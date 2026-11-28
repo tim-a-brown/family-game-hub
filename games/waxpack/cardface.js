@@ -134,7 +134,7 @@
   function artSrc(k, small) { return BASE + 'art/' + k + (small ? '-s' : '') + '.webp'; }
   // the player's own photograph where Wikimedia Commons has a free one (photos/index.js, WaxPhotos), loaded by the
   // device from Wikimedia; the game's painting stands in until it arrives and if it can't
-  function realPhoto(c, wpx) { var P = root.WaxPhotos; return c && c.pid && !(c.kind && c.kind !== 'player') && P ? P.get(c.pid, wpx) : null; }
+  function realPhoto(c, wpx, alt) { var P = root.WaxPhotos; return c && c.pid && !(c.kind && c.kind !== 'player') && P ? P.get(c.pid, wpx, alt) : null; }
   function swapIn(img, pr) {
     pr.then(function (url) {
       if (!url) return;
@@ -145,6 +145,7 @@
   }
 
   // ── Building ────────────────────────────────────────────────────────────────────────────────────────────────
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
   function h(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function nameParts(c) {
     if (c.kid) return ['Sandlot', 'Kid'];
@@ -258,7 +259,7 @@
     if (p.s === 'diamond') { box.style.clipPath = 'polygon(50% 0,100% 50%,50% 100%,0 50%)'; box.style.boxShadow = 'none'; }
     if (p.b) box.style.boxShadow = col(p.b);
     var im = box.querySelector('img');
-    if (im && PFILT[p.f] && !box.classList.contains('own')) im.style.filter = PFILT[p.f];
+    if (im && p.f && !box.classList.contains('own')) im.style.filter = PFILT[p.f] || p.f;
     // a set printed on a plain field of color (T206, the 1958 Topps, Goudey): the color closes in round the player
     if (p.bg && im && !box.classList.contains('own')) { var fl = h('i', 'wxt-field'); fl.style.setProperty('--fc', bgOf(p.bg, c)); box.appendChild(fl); }
     el.appendChild(box);
@@ -318,11 +319,22 @@
         var k = o.art || artFor(c); if (!k || o.photo) return;
         n = h('div', 'wxt-in'); place(n, l[1], l[2], l[3], l[4]);
         var im2 = h('img'); im2.alt = ''; im2.src = artSrc(k, true); im2.decoding = 'async'; n.appendChild(im2);
-        var ru2 = !o.art && realPhoto(c, 480); if (ru2) swapIn(im2, ru2);
-        var s3 = l[5] || {}; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f && PFILT[s3.f]) im2.style.filter = PFILT[s3.f]; var s4 = Object.assign({}, s3); delete s4.f; delete s4.s; sty(n, s4);
+        var ru2 = !o.art && realPhoto(c, 480, true); if (ru2) swapIn(im2, ru2);
+        var s3 = l[5] || {}; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) im2.style.objectPosition = s3.pos; if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; var s4 = Object.assign({}, s3); delete s4.f; delete s4.s; sty(n, s4);
+      }
+      else if (t === 'sv') {
+        n = h('div', 'wxt-sv'); place(n, l[1], l[2], l[3], l[4]);
+        var cl2 = colors(c), CV = { t1: cl2[0], t2: cl2[1], i1: ink(cl2[0]), i2: ink(cl2[1]) };
+        var sv = String(l[5]).replace(/\{(t1|t2|i1|i2)\}/g, function (m, k) { return CV[k]; })
+          .replace(/\{(NM|FN|LN|TM|CT|FT|PS|PF|YR|nm|fn|ln|tm|ct|ft|ps|pf|yr)\}/g, function (m, k) { return esc(fieldText(k, c, o)); });
+        n.innerHTML = sv; if (l[6]) sty(n, l[6]);
       }
       if (n) host.appendChild(n);
     });
+    // the card stock and the printing: grain, a halftone, a glossy coat, an old card's softness (spec.tex), a filter
+    // over the whole face (spec.ink)
+    if (spec.tex) [].concat(spec.tex).forEach(function (t) { var tx = h('i', 'wxt-tex ' + t); d.appendChild(tx); });
+    if (spec.ink) host.style.filter = spec.ink;
     // a small card's own plate: his last name and his position (the design's words are too small to read there)
     var nm = nameParts(c), pos = posOf(c, o);
     if (c.kind && c.kind !== 'player') { nm = ['', SPN[c.kind] || 'Card']; pos = ''; }

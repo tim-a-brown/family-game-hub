@@ -21,6 +21,10 @@
 //   Colors may name the team's: t1 t2 (its colors), i1 i2 (the ink that reads on each).
 //   back: {st: cardboard, ink, hd: header, hi: header ink, bx: the stat box, pn: a panel (quiz | fact | cartoon),
 //          fr: 1 for French and English headers (O-Pee-Chee)}
+//   ['sv', x, y, w, h, svg, style] a drawn shape (V): pennants, banners, curved lettering (see V below)
+//   ph.f may also be any CSS filter, the year's color grading of its photographs; spec.tex lays the card stock's look over
+//   the whole face: 'grain' (old cardboard), 'dots' (a halftone screen), 'gloss' (a glossy coat), 'fade' (an old card
+//   gone soft), or a list of them; spec.ink a CSS filter over the whole face (a set's printing: warm, washed, crisp)
 //   sure: how sure the layout is from what could be checked: a the set's look as widely pictured, b the main parts,
 //   c a fair guess at the year's look (see games/waxpack/designs-notes.txt).
 (function (root) {
@@ -32,8 +36,12 @@
   function K(x, y, w, h, s) { return ['mk', x, y, w, h, s || {}]; }
   function S(x, y, w, h, s) { return ['sg', x, y, w, h, s || {}]; }
   function I(x, y, w, h, s) { return ['in', x, y, w, h, s || {}]; }
+  // a drawn shape (a pennant, a banner, a ribbon, lettering on a curve): an SVG whose {t1} {t2} {i1} {i2} are the team's
+  // colors and inks and {NM} {FN} {LN} {nm} {fn} {ln} {TM} {tm} {CT} {ct} {FT} {ft} {PS} {PF} {pf} {YR} the card's words
+  // (capitals for upper case), drawn to fill the box
+  function V(x, y, w, h, svg, s) { return ['sv', x, y, w, h, svg, s || {}]; }
   function def(brand, years, spec) {
-    (Array.isArray(years) ? years : [years]).forEach(function (y) { D[brand + ':' + y] = spec; (BR[brand] = BR[brand] || []).push(y); });
+    (Array.isArray(years) ? years : [years]).forEach(function (y) { if (!D[brand + ':' + y]) (BR[brand] = BR[brand] || []).push(y); D[brand + ':' + y] = spec; });
   }
   function range(a, b) { var o = []; for (var y = a; y <= b; y++) o.push(y); return o; }
   var WH = '#fbfaf6', CREAM = '#efe6cc', GRAY = '#cfcac0';
@@ -230,7 +238,7 @@
   def('topps', 1979, { bg: WH, ph: P(4, 4, 92, 112, {}),
     L: [B(4, 104, 18, 18, { bg: '#fff', rd: 50, sh: '0 0 0 .6cqw #c8352b' }), T('ps', 4, 108, 18, 10, { f: 'blk', z: 5, c: '#111', al: 'c' }),
       T('NM', 24, 116, 52, 8, { f: 'blk', z: 5.4, c: 't1' }), T('ps', 76, 116, 18, 8, { f: 'blk', z: 5, c: 't1', al: 'r' }),
-      B(6, 124, 88, 12, { bg: '#e2642a', cp: 'polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)' }), T('TM', 10, 124, 80, 12, { f: 'bung', z: 7, c: '#1d1d1d', al: 'c' })],
+      B(6, 124, 88, 12, { bg: '#e2642a', cp: 'polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)' }), T('TM', 10, 124, 80, 12, { f: 'bung', z: 7, c: '#1d1d1d', al: 'c' }), K(2.5, 111, 19, 19)],
     bk: bk('gray', { st: '#cbbf9c', hd: '#2f6b3a' }), sure: 'a' });
   // 1980: the position on a pennant at the upper left, the name at the upper right, the team's name on a pennant at
   // the lower right, a signature
@@ -245,7 +253,7 @@
   def('topps', 1981, { bg: WH, ph: P(5, 5, 90, 120, { b: '0 0 0 .8cqw t1' }),
     L: [B(2, 106, 40, 26, { bg: 't1', rd: '50% 50% 6% 30% / 70% 70% 10% 30%', sh: '0 0 0 .5cqw #1d1d1d' }), T('PF', 4, 113, 34, 6, { f: 'blk', z: 3.8, c: 'i1', al: 'c', rot: -8 }),
       T('TM', 4, 119, 34, 10, { f: 'blk', z: 6.4, c: 'i1', al: 'c', rot: -8 }), T('FN', 44, 124, 50, 6, { f: 'blk', z: 4.4, c: 't1', al: 'r' }), T('LN', 44, 129, 50, 8, { f: 'blk', z: 5.6, c: 't1', al: 'r' }),
-      K(78, 109, 16, 10, { c: '#c8352b', bg: '#fff', z: 3.6, rd: '50%' })],
+      K(81, 113.5, 14, 14)],
     bk: bk('gray', { st: '#d9cfb8', hd: '#b3261e' }), sure: 'a', note: 'the cap with the team name' });
   // 1982: two stripes in the team's colors down the left and along the foot, the team's name in large letters, the
   // position and name under it, a signature
@@ -253,7 +261,7 @@
     L: [B(5, 4, 34, 104, { sh: 'inset 3.2cqw -3.2cqw 0 t2', rd: '0 0 0 7cqw' }), B(2, 4, 1.3, 122, { bg: 't1' }),
       B(2, 125, 32, 8, { bg: 't1', rd: '0 0 0 1.5cqw' }), T('PF', 3, 125, 30, 8, { f: 'blk', z: 3.8, c: 'i1', al: 'c' }),
       T('TM', 36, 108, 60, 12, { f: 'blk', z: 9, c: 't2', al: 'r' }), T('NM', 36, 120, 60, 13, { f: 'blk', z: 7.4, c: 't1', al: 'r' }),
-      S(30, 62, 50, 22, { c: '#1d1d1d', z: 9 }), K(76, 93, 18, 9, { c: '#fff', z: 4.6, it: 1 })],
+      S(30, 62, 50, 22, { c: '#1d1d1d', z: 9 }), K(73, 104.5, 20, 9)],
     bk: bk('gray', { st: '#d6d6c8', hd: '#2a6b37' }), sure: 'a', note: 'hockey sticks' });
   // 1983: the photograph in a colored frame, a second picture in a circle at the lower left, the name, position and
   // team at the lower right
@@ -262,217 +270,217 @@
       I(5, 88, 46, 46, { s: 'circle', sh: '0 0 0 .9cqw #f4efe2, 0 0 0 1.9cqw t2' }),
       T('FN', 52, 109.5, 40, 6, { f: 'blk', z: 4.8, c: 't1', al: 'r' }), T('LN', 52, 115, 40, 6.5, { f: 'blk', z: 5.4, c: 't1', al: 'r' }),
       T('PF', 52, 121.5, 40, 5, { f: 'cond', z: 3.6, c: '#222', al: 'r' }), T('TM', 52, 126.5, 40, 9.5, { f: 'blk', z: 6.4, c: 'i1', al: 'r' }),
-      K(72, 2.5, 20, 7, { c: 't2', z: 4.4, it: 1 })],
+      K(73, 2.5, 21, 9.5)],
     bk: bk('gray', { st: '#d6c7a1', hd: '#c25a1f' }), sure: 'a' });
   // 1984: the team's name down the left side in large colored letters, a second picture at the lower left, the name and
   // position at the lower right
   def('topps', 1984, { bg: WH, ph: P(18, 4, 78, 118, {}),
     L: [T('TM', -45, 50, 122, 15, { f: 'bung', z: 13, c: 't1', rot: -90, al: 'c' }), I(4, 100, 32, 34, { sh: '0 0 0 .8cqw t2' }),
-      T('NM', 38, 124, 58, 7, { f: 'blk', z: 4.8, c: 't1', al: 'r' }), T('ps', 38, 130, 58, 6, { f: 'blk', z: 4.4, c: '#1d1d1d', al: 'r' }), K(78, 6, 16, 7, { c: '#fff', z: 3.4 })],
+      T('NM', 38, 124, 58, 7, { f: 'blk', z: 4.8, c: 't1', al: 'r' }), T('ps', 38, 130, 58, 6, { f: 'blk', z: 4.4, c: '#1d1d1d', al: 'r' }), K(77.5, 2.5, 17.5, 8)],
     bk: bk('gray', { st: '#d0c8b0', hd: '#6d2f8a' }), sure: 'a' });
   // 1985: the photograph to a thin frame, the team's name in large letters on a slanted band across the lower left, the
   // team's mark in a circle at the lower right, the name under it
   def('topps', 1985, { bg: WH, ph: P(4, 4, 92, 126, { b: '0 0 0 .5cqw #1d1d1d' }),
     L: [B(2, 112, 70, 14, { bg: 't1', rot: -8, sh: '0 0 0 .5cqw #fff' }), T('TM', 4, 112, 66, 14, { f: 'bung', z: 9, c: 'i1', al: 'c', rot: -8 }),
       B(72, 106, 24, 24, { bg: '#fff', rd: 50, sh: '0 0 0 .7cqw t1' }), G(75, 109, 18, 18), T('NM', 40, 131, 56, 6, { f: 'blk', z: 4.4, c: '#1d1d1d', al: 'r' }),
-      T('ps', 30, 126, 10, 5, { f: 'blk', z: 3.6, c: '#1d1d1d' }), K(6, 6, 14, 7, { c: '#fff', z: 3.4 })],
+      T('ps', 30, 126, 10, 5, { f: 'blk', z: 3.6, c: '#1d1d1d' }), K(7.5, 5.5, 15, 6.5)],
     bk: bk('gray', { st: '#d3c39d', hd: '#b3261e' }), sure: 'a' });
   // 1986: a black band at the top with the team's name, white below, the position in a circle at the photo's lower
   // left, the name spaced out along the foot
   def('topps', 1986, { bg: WH, ph: P(5, 19, 90, 107, {}),
     L: [B(0, 0, 100, 18, { bg: '#111' }), T('TM', 4, 1, 92, 17, { f: 'bung', z: 13, c: 'color-mix(in srgb,t1 55%,#fff)', al: 'c' }),
       B(7, 112, 12, 12, { bg: 't1', rd: 50, sh: '0 0 0 .5cqw #fff' }), T('ps', 7, 114, 12, 8, { f: 'blk', z: 4, c: 'i1', al: 'c' }),
-      T('NM', 5, 127, 90, 9, { f: 'blk', z: 6, c: '#1d1d1d', al: 'c', ls: '.18em' }), K(80, 20, 14, 7, { c: '#fff', z: 3.4 })],
+      T('NM', 5, 127, 90, 9, { f: 'blk', z: 6, c: '#1d1d1d', al: 'c', ls: '.18em' }), K(77.5, 21.5, 15, 6.5)],
     bk: bk('gray', { st: '#ccbfa6', hd: '#b3261e' }), sure: 'a', note: 'the black band at the top' });
   // 1987: wood grain round the photograph, the team's mark in a circle at the upper left, the name on a colored plate
   // across the foot
   def('topps', 1987, { bg: 'oak', ph: P(6, 6, 88, 114, { b: '0 0 0 .6cqw #1f140a' }),
     L: [B(3, 3, 24, 24, { bg: 't1', rd: 50, sh: '0 0 0 .9cqw #fff, 0 0 0 1.4cqw #1f140a' }), G(6.5, 6.5, 17, 17),
       B(30, 120, 46, 14, { bg: 't1', sh: '0 0 0 .5cqw #1f140a' }), T('NM', 31, 120, 44, 14, { f: 'blk', z: 5.8, c: 'i1', al: 'c', sh: 1 }),
-      K(8, 124, 18, 8, { c: '#1d1d1d', z: 4.6, it: 1 })],
+      K(10, 127, 16, 7)],
     bk: bk('gray', { st: '#c9b98f', hd: '#2a4f8f' }), sure: 'a', note: 'wood grain' });
   // 1988: the photograph to a thin frame, the team's name in large outlined letters over its top, the name on a slanted
   // band at the lower right
   def('topps', 1988, { bg: WH, ph: P(4, 4, 92, 132, { b: '0 0 0 .6cqw t1' }),
     L: [T('TM', 5, 4, 90, 17, { f: 'bung', z: 13, c: 't2', al: 'c', sh: 3 }), B(42, 112, 62, 14, { bg: 't1', rot: -34, sh: '0 0 0 .5cqw #fff' }),
-      T('NM', 46, 112, 54, 14, { f: 'blk', z: 5, c: 'i1', al: 'c', rot: -34 }), K(6, 126, 14, 7, { c: '#fff', z: 3.4 })],
+      T('NM', 46, 112, 54, 14, { f: 'blk', z: 5, c: 'i1', al: 'c', rot: -34 }), K(11, 121, 14, 6.5)],
     bk: bk('gray', { st: '#e3c09a', hd: '#c25a1f' }), sure: 'a' });
   // 1989: the photograph in a rounded colored frame, the team's name in script at the lower right, the name on a
   // banner under it
   def('topps', 1989, { bg: WH, ph: P(4, 4, 92, 126, { s: 'rd', b: '0 0 0 .8cqw t2' }),
     L: [T('tm', 34, 104, 60, 18, { f: 'scr', z: 15, c: 't1', al: 'r', sh: 2 }), B(22, 121, 74, 11, { bg: 't2', rd: '40% 40% 40% 40% / 100% 100% 30% 30%', sh: '0 0 0 .5cqw #fff' }),
-      T('NM', 24, 121, 70, 11, { f: 'blk', z: 5, c: 'i2', al: 'c' }), K(6, 6, 14, 7, { c: '#fff', z: 3.4 })],
+      T('NM', 24, 121, 70, 11, { f: 'blk', z: 5, c: 'i2', al: 'c' }), K(14.5, 13, 14, 6.5)],
     bk: bk('gray', { st: '#e7b5b6', hd: '#2b2b2b' }), sure: 'a' });
   // 1990: bright two-color speckled borders, the team's name in italic letters at the top left, the name on a colored
   // band along the foot
   def('topps', 1990, { bg: 'dots', ph: P(7, 7, 86, 117, { b: '0 0 0 .9cqw t2' }),
     L: [T('TM', 9, 6, 66, 14, { f: 'cond8', z: 11.5, c: 'color-mix(in srgb,t2 55%,#fff)', sh: 3 }), B(18, 124, 75, 10, { bg: 't2', sh: '0 0 0 .5cqw #111' }),
-      T('NM', 20, 124, 71, 10, { f: 'blk', z: 5.4, c: 'i2', al: 'r', it: 1 }), K(76, 9, 16, 7, { c: '#fff', z: 4.2, it: 1 })],
+      T('NM', 20, 124, 71, 10, { f: 'blk', z: 5.4, c: 'i2', al: 'r', it: 1 }), K(75, 11, 14, 6.5)],
     bk: bk('gray', { st: '#e7b24f', hd: '#2b2b2b' }), sure: 'a', note: 'speckled two-color borders' });
   // 1991: the fortieth year: white borders, the photograph in a double colored line, the team's name in script on the
   // photograph's lower right, the position and the name along the foot
   def('topps', 1991, { bg: WH, ph: P(6, 6, 88, 120, { b: '0 0 0 .5cqw t1, 0 0 0 1.2cqw #fff, 0 0 0 1.7cqw t2' }),
     L: [T('tm', 40, 108, 52, 16, { f: 'scr', z: 12, c: 't1', al: 'r', sh: 2 }), T('ps', 6, 129, 14, 7, { f: 'pag', z: 4.2, c: '#1d1d1d' }),
-      T('NM', 20, 129, 74, 7, { f: 'pag', z: 4.6, c: '#1d1d1d', al: 'r' }), B(6, 6, 16, 14, { bg: '#c9a33a', rd: 1.5, sh: '0 0 0 .5cqw #fff' }), T('yr', 6, 8, 16, 10, { f: 'blk', z: 4.6, c: '#111', al: 'c' })],
+      T('NM', 20, 129, 74, 7, { f: 'pag', z: 4.6, c: '#1d1d1d', al: 'r' }), B(6, 6, 16, 14, { bg: '#c9a33a', rd: 1.5, sh: '0 0 0 .5cqw #fff' }), T('yr', 6, 8, 16, 10, { f: 'blk', z: 4.6, c: '#111', al: 'c' }), K(3, 3.5, 22, 19.5)],
     bk: bk('gray', { st: '#d9c08a', hd: '#b3261e' }), sure: 'a', note: 'the fortieth year' });
   // 1992: white borders, the photograph in a frame of three colored lines, the name spaced out in a colored box at the
   // lower left and the team in a box at the lower right
   def('topps', 1992, { bg: WH, ph: P(7, 6, 86, 116, { b: '0 0 0 .5cqw #111, 0 0 0 1.1cqw #e2642a, 0 0 0 1.6cqw #f6d33c' }),
     L: [B(8, 120, 52, 9, { bg: 't1', sh: '0 0 0 .4cqw #fff' }), T('NM', 9, 120, 50, 9, { f: 'blk', z: 4, c: 'i1', al: 'c', ls: '.14em' }),
-      B(62, 122, 32, 10, { bg: '#f6d33c', sh: '0 0 0 .4cqw #111' }), T('tm', 63, 122, 30, 10, { f: 'scr', z: 6, c: '#1d1d1d', al: 'c' })],
+      B(62, 122, 32, 10, { bg: '#f6d33c', sh: '0 0 0 .4cqw #111' }), T('tm', 63, 122, 30, 10, { f: 'scr', z: 6, c: '#1d1d1d', al: 'c' }), K(71.5, 14.5, 14, 6)],
     bk: bk('white', { st: '#e9e4d6' }), sure: 'a' });
   // 1993: white borders, the name spaced out on a dark band with angled ends at the foot, the team's name under it
   def('topps', 1993, { bg: WH, ph: P(4, 4, 92, 116, {}),
     L: [B(4, 116, 92, 10, { bg: '#1d1d1d', cp: 'polygon(0 0,100% 0,94% 100%,6% 100%)' }), B(4, 112, 92, 4, { bg: '#c8352b', cp: 'polygon(0 0,100% 0,100% 100%,0 100%)' }),
-      T('NM', 8, 116, 84, 10, { f: 'pag', z: 4.8, c: '#fff', al: 'c', ls: '.2em' }), T('TM', 8, 127, 84, 8, { f: 'blk', z: 5, c: 't1', al: 'c' })],
+      T('NM', 8, 116, 84, 10, { f: 'pag', z: 4.8, c: '#fff', al: 'c', ls: '.2em' }), T('TM', 8, 127, 84, 8, { f: 'blk', z: 5, c: 't1', al: 'c' }), K(8.5, 7, 13.5, 6)],
     bk: bk('white', {}), sure: 'a' });
   // 1994: the photograph to a thin white edge, the name in script over a slanted colored strip at the lower left, the
   // team and position under it
   def('topps', 1994, { bg: WH, ph: P(3, 3, 94, 134, {}),
     L: [B(-2, 116, 74, 10, { bg: 't1', rot: -6, sh: '0 0 0 .5cqw #fff' }), T('nm', 4, 110, 66, 14, { f: 'scr', z: 9, c: '#fff', sh: 1, rot: -6 }),
-      B(3, 128, 94, 9, { bg: '#fff' }), T('TM', 5, 128, 60, 9, { f: 'blk', z: 4.6, c: '#1d1d1d' }), T('ps', 70, 128, 25, 9, { f: 'blk', z: 4.6, c: '#1d1d1d', al: 'r' })],
+      B(3, 128, 94, 9, { bg: '#fff' }), T('TM', 5, 128, 60, 9, { f: 'blk', z: 4.6, c: '#1d1d1d' }), T('ps', 70, 128, 25, 9, { f: 'blk', z: 4.6, c: '#1d1d1d', al: 'r' }), K(8, 5.5, 14, 6)],
     bk: bk('white', {}), sure: 'a' });
   // 1995: a cream border torn ragged round the photograph, the name in script at the lower left, the position and team
   // spaced out along the foot
   def('topps', 1995, { bg: '#efe6cc', ph: P(5, 5, 90, 118, { b: '0 0 0 .8cqw rgba(201,163,58,.6)' }),
     L: [T('nm', 6, 112, 70, 13, { f: 'scr', z: 9, c: '#1d1d1d', sh: 2 }), T('PF', 6, 127, 28, 8, { f: 'pag', z: 3.8, c: '#8a6b1f', ls: '.2em' }),
-      T('FT', 34, 127, 60, 8, { f: 'pag', z: 3.8, c: '#8a6b1f', al: 'r', ls: '.2em' })],
+      T('FT', 34, 127, 60, 8, { f: 'pag', z: 3.8, c: '#8a6b1f', al: 'r', ls: '.2em' }), K(75, 8, 14, 6)],
     bk: bk('white', {}), sure: 'a' });
   // 1996: the photograph nearly to the edge inside a thin white border, the team's mark at the upper left, the name on a
   // dark band at the lower right
   def('topps', 1996, { bg: WH, ph: P(3, 3, 94, 134, {}),
     L: [G(6, 6, 16, 16), B(28, 120, 69, 12, { bg: 'linear-gradient(90deg,transparent,rgba(0,0,0,.8) 30%)' }),
-      T('NM', 34, 120, 61, 12, { f: 'blk', z: 5.6, c: '#d4d4da', al: 'r', ls: '.08em' }), K(6, 124, 16, 7, { c: '#fff', z: 3.6, it: 1 })],
+      T('NM', 34, 120, 61, 12, { f: 'blk', z: 5.6, c: '#d4d4da', al: 'r', ls: '.08em' }), K(16, 107.5, 15, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // 1997: the photograph in a dark colored border that fades into it, the name large across the foot, the team's name
   // in script at the lower left
   def('topps', 1997, { bg: 't1', ph: P(5, 5, 90, 124, { b: '0 0 1.6cqw 1.2cqw rgba(0,0,0,.6)' }),
     L: [B(5, 112, 90, 22, { bg: 'linear-gradient(0deg,rgba(0,0,0,.8),transparent)' }), T('tm', 7, 112, 40, 10, { f: 'scr', z: 7, c: '#f6d33c' }),
-      T('NM', 7, 121, 86, 12, { f: 'pag', z: 7, c: '#fff', al: 'c', ls: '.06em' }), K(78, 7, 14, 7, { c: '#fff', z: 3.4 })],
+      T('NM', 7, 121, 86, 12, { f: 'pag', z: 7, c: '#fff', al: 'c', ls: '.06em' }), K(75, 8, 15, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // 1998: a bronze border, the photograph in a thin dark line, the name spaced out on a dark band at the foot
   def('topps', 1998, { bg: '#a07a3c', ph: P(6, 6, 88, 116, { b: '0 0 0 .5cqw #2a2015' }),
     L: [B(6, 123, 88, 11, { bg: '#1b2a4a', sh: '0 0 0 .4cqw #2a2015' }), T('NM', 8, 123, 84, 11, { f: 'pag', z: 5, c: '#c9a33a', al: 'c', ls: '.22em' }),
-      K(8, 113, 14, 7, { c: '#fff', z: 3.4 })],
+      K(11.5, 107.5, 15, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // 1999: a bronze border, the name running up the photograph's left edge, the team's name small at the lower right
   def('topps', 1999, { bg: '#9c7a45', ph: P(6, 6, 88, 126, { b: '0 0 0 .5cqw #e9d9a8' }),
     L: [T('NM', -48, 60, 116, 8, { f: 'pag', z: 4.4, c: '#fff', rot: -90, al: 'c', ls: '.2em', sh: 1 }), T('ft', 40, 122, 52, 8, { f: 'scr', z: 5, c: '#fff', al: 'r', sh: 1 }),
-      K(8, 8, 14, 7, { c: '#fff', z: 3.4 })],
+      K(8, 6.5, 14, 6)],
     bk: bk('white', {}), sure: 'a' });
   // 2000: a tan border, the photograph to a thin line, the name on a red band at the foot, the team's mark at its left
   def('topps', 2000, { bg: '#8b7a5c', ph: P(5, 5, 90, 118, { b: '0 0 0 .5cqw #e9d9a8' }),
     L: [B(5, 123, 90, 12, { bg: '#c8352b' }), G(6, 108, 14, 14), T('NM', 22, 123, 72, 12, { f: 'blk', z: 5.6, c: '#1d1d1d', al: 'r', ls: '.06em' }),
-      K(78, 7, 14, 7, { c: '#fff', z: 3.4 })],
+      K(78.5, 8.5, 14, 6)],
     bk: bk('white', {}), sure: 'a' });
   // 2001: the fiftieth year: dark green borders, the team's mark at the lower left, the name in large gold letters
   def('topps', 2001, { bg: '#123a26', ph: P(5, 5, 90, 116, { b: '0 0 0 .5cqw #c9a33a' }),
     L: [G(6, 118, 14, 14), T('FN', 22, 121, 30, 7, { f: 'blk', z: 4.4, c: '#c9a33a', al: 'r' }), T('LN', 52, 120, 44, 14, { f: 'bung', z: 8, c: '#c9a33a', al: 'r' }),
-      B(78, 7, 14, 14, { bg: '#c9a33a', rd: 1.5 }), T('yr', 78, 9, 14, 10, { f: 'blk', z: 4.4, c: '#123a26', al: 'c' })],
+      B(78, 7, 14, 14, { bg: '#c9a33a', rd: 1.5 }), T('yr', 78, 9, 14, 10, { f: 'blk', z: 4.4, c: '#123a26', al: 'c' }), K(77.5, 12, 11.5, 15.7)],
     bk: bk('white', { hd: '#1f6b3a', hi: '#fff' }), sure: 'a', note: 'the dark green borders of the fiftieth year' });
   // 2002: gold borders, the year on a banner at the top, the name on a dark swoosh across the foot
   def('topps', 2002, { bg: '#c98a1e', ph: P(5, 5, 90, 124, { b: '0 0 0 .5cqw #5a3c0c' }),
     L: [G(6, 6, 16, 16), T('yr', 40, 6, 52, 7, { f: 'pag', z: 4.4, c: '#fff', al: 'r', ls: '.3em', sh: 1 }),
       B(8, 116, 88, 12, { bg: '#1b2a6a', rot: -6, rd: '50% 10% 50% 10% / 100% 30% 100% 30%', sh: '0 0 0 .5cqw #e9d9a8' }), T('NM', 14, 116, 78, 12, { f: 'pag', z: 4.8, c: '#e9d9a8', al: 'c', ls: '.12em', rot: -6 }),
-      K(6, 130, 14, 7, { c: '#2a1a05', z: 3.4 })],
+      K(10, 130.5, 14, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // 2003: blue borders, a second picture in a team-colored badge at the lower left, the name and position on a red
   // band at the lower right
   def('topps', 2003, { bg: '#1c34a8', ph: P(5, 5, 90, 124, { b: '0 0 0 .5cqw #fff' }),
     L: [B(36, 114, 59, 15, { bg: '#c8352b', sh: '0 0 0 .4cqw #fff' }), I(5, 104, 32, 28, { rd: '0 0 50% 50%', sh: '0 0 0 .8cqw t1' }),
-      T('NM', 38, 114, 55, 9, { f: 'pag', z: 4.8, c: '#f6d33c', al: 'r', ls: '.08em' }), T('PF', 38, 122, 55, 7, { f: 'blk', z: 3.8, c: '#fff', al: 'r' }), K(6, 6, 14, 7, { c: '#fff', z: 3.4 })],
+      T('NM', 38, 114, 55, 9, { f: 'pag', z: 4.8, c: '#f6d33c', al: 'r', ls: '.08em' }), T('PF', 38, 122, 55, 7, { f: 'blk', z: 3.8, c: '#fff', al: 'r' }), K(7.5, 6.5, 14, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // 2004: white borders, the team's name in large gray letters across the top, the photograph in a colored frame, the
   // team's mark at its lower right, the name and position small at the foot
   def('topps', 2004, { bg: WH, ph: P(6, 18, 88, 106, { b: '0 0 0 .6cqw #fff, 0 0 0 1.3cqw t1' }),
     L: [T('TM', 4, 3, 92, 14, { f: 'blk', z: 11, c: '#7a7d84', al: 'c', ls: '.06em' }), G(74, 102, 18, 18), T('NM', 40, 126, 54, 6, { f: 'blk', z: 4, c: '#5a5d64', al: 'r', it: 1 }),
-      T('PF', 40, 131, 54, 5, { f: 'blk', z: 3.6, c: '#5a5d64', al: 'r', it: 1 }), K(80, 19, 13, 6, { c: '#c8352b', z: 3.2 })],
+      T('PF', 40, 131, 54, 5, { f: 'blk', z: 3.6, c: '#5a5d64', al: 'r', it: 1 }), K(73, 19.5, 15.5, 7)],
     bk: bk('white', {}), sure: 'a' });
   // 2005: white borders, the last name in large letters at the top, the photograph in a thick rounded team-colored
   // frame with the team and the name running down its sides, the team's name in script at the foot
   def('topps', 2005, { bg: WH, ph: P(8, 18, 84, 104, { s: 'rd', b: '0 0 0 .6cqw #fff, 0 0 0 2.2cqw t1, 0 0 0 2.8cqw #111' }),
     L: [T('LN', 4, 2, 92, 15, { f: 'pag', z: 11, c: '#4a2410', al: 'c', ls: '.04em' }), T('FT', -46, 66, 104, 6, { f: 'blk', z: 3.6, c: '#fff', rot: -90, al: 'c' }),
-      T('NM', 42, 66, 104, 6, { f: 'blk', z: 3.6, c: '#fff', rot: 90, al: 'c' }), T('tm', 10, 118, 80, 18, { f: 'scr', z: 13, c: 't1', al: 'c', sh: 2 })],
+      T('NM', 42, 66, 104, 6, { f: 'blk', z: 3.6, c: '#fff', rot: 90, al: 'c' }), T('tm', 10, 118, 80, 18, { f: 'scr', z: 13, c: 't1', al: 'c', sh: 2 }), K(72.5, 120.5, 15, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // 2006: white borders, the team's name on a dark arched plate at the top, the photograph in a light frame, the team's
   // name in script on the photograph's foot and the name and position under it
   def('topps', 2006, { bg: WH, ph: P(5, 5, 90, 124, { b: '0 0 0 1cqw #8fb6e0' }),
     L: [B(20, 5, 60, 10, { bg: '#2a2a2a', rd: '0 0 30% 30%' }), T('TM', 20, 5, 60, 10, { f: 'bung', z: 6, c: '#fff', al: 'c' }),
       T('tm', 6, 100, 88, 20, { f: 'scr', z: 15, c: '#fff', al: 'c', sh: 1 }), B(10, 120, 80, 10, { bg: 't1', rd: 2 }), T('NM', 11, 120, 78, 6, { f: 'blk', z: 4, c: 'i1', al: 'c' }),
-      T('PF', 11, 125, 78, 5, { f: 'blk', z: 3.4, c: 'i1', al: 'c' }), K(80, 7, 13, 6, { c: '#c8352b', z: 3.2 })],
+      T('PF', 11, 125, 78, 5, { f: 'blk', z: 3.4, c: 'i1', al: 'c' }), K(77, 24, 14, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // 2007: black borders dotted in the corners, the team's name small at the top, the name in large silver letters at
   // the foot, a signature
   def('topps', 2007, { bg: '#111', ph: P(5, 8, 90, 118, {}),
     L: [B(2, 2, 10, 6, { bg: 'radial-gradient(circle,#2a64b8 30%,transparent 32%) 0 0/3cqw 3cqw' }), B(88, 2, 10, 6, { bg: 'radial-gradient(circle,#2a64b8 30%,transparent 32%) 0 0/3cqw 3cqw' }),
       T('FT', 10, 9, 80, 6, { f: 'blk', z: 4, c: '#fff', al: 'c', sh: 1 }), S(10, 90, 80, 24, { c: '#1d1d1d', z: 12 }),
-      T('FN', 10, 120, 80, 5, { f: 'blk', z: 3.6, c: '#c9c9cf', al: 'c' }), T('LN', 6, 125, 88, 11, { f: 'blk', z: 8, c: '#c9c9cf', al: 'c', ls: '.1em' }), K(43, 2, 14, 6, { c: '#fff', z: 3.2 })],
+      T('FN', 10, 120, 80, 5, { f: 'blk', z: 3.6, c: '#c9c9cf', al: 'c' }), T('LN', 6, 125, 88, 11, { f: 'blk', z: 8, c: '#c9c9cf', al: 'c', ls: '.1em' }), K(43, 3, 16, 7)],
     bk: bk('white', {}), sure: 'a', note: 'black borders' });
   // 2008: white borders, the team's name across the top a letter to each colored disc, the photograph in a frame, the
   // name in small capitals at the foot
   def('topps', 2008, { bg: WH, ph: P(6, 19, 88, 106, { b: '0 0 0 .5cqw #111' }),
     L: [T('TM', 4, 4, 92, 14, { f: 'bung', z: 9, c: 't1', al: 'c', ls: '.3em' }), T('NM', 6, 127, 88, 8, { f: 'pag', z: 5, c: '#1d1d1d', al: 'c', ls: '.1em' }),
-      S(50, 106, 40, 14, { c: '#1d1d1d', z: 7 }), K(42, 19, 16, 6, { c: '#fff', z: 3.2 })],
+      S(50, 106, 40, 14, { c: '#1d1d1d', z: 7 }), K(43, 21.5, 15, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // 2009: white borders, a stripe across the photograph's lower right corner with the team's mark, the name at the foot
   def('topps', 2009, { bg: '#ecebe8', ph: P(5, 5, 90, 122, { b: '0 0 0 .5cqw #fff' }),
     L: [B(60, 104, 36, 20, { bg: 't1', cp: 'polygon(30% 0,100% 0,100% 100%,0 100%)' }), G(78, 106, 16, 16),
-      T('NM', 6, 128, 70, 8, { f: 'blk', z: 4.8, c: '#5a5d64', al: 'c', ls: '.12em' }), T('ps', 76, 128, 18, 8, { f: 'blk', z: 4, c: '#5a5d64', al: 'r' }), K(78, 7, 14, 6, { c: '#c8352b', z: 3.2 })],
+      T('NM', 6, 128, 70, 8, { f: 'blk', z: 4.8, c: '#5a5d64', al: 'c', ls: '.12em' }), T('ps', 76, 128, 18, 8, { f: 'blk', z: 4, c: '#5a5d64', al: 'r' }), K(77.5, 7, 15, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // 2010: the photograph nearly to the edge with a curved stripe down its left, the team's name in script large at the
   // foot, the name on a strip under it
   def('topps', 2010, { bg: WH, ph: P(4, 4, 92, 124, {}),
     L: [B(4, 4, 6, 124, { bg: 'linear-gradient(90deg,t1,t2)', rd: '0 50% 50% 0' }), T('tm', 8, 104, 70, 20, { f: 'scr', z: 15, c: 't1', sh: 2 }),
-      B(4, 128, 92, 8, { bg: 't1' }), T('NM', 8, 128, 86, 8, { f: 'blk', z: 4.6, c: 'i1', al: 'c' }), K(80, 6, 14, 6, { c: '#fff', z: 3.2 })],
+      B(4, 128, 92, 8, { bg: 't1' }), T('NM', 8, 128, 86, 8, { f: 'blk', z: 4.6, c: 'i1', al: 'c' }), K(6.5, 6.5, 15, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // 2011: white borders, the name on an arched band at the lower left, the team's mark in a circle at the lower right
   def('topps', 2011, { bg: WH, ph: P(5, 5, 90, 124, {}),
     L: [B(2, 116, 70, 14, { bg: 't1', rd: '40% 60% 0 0 / 100% 100% 0 0', sh: '0 0 0 .5cqw #fff' }), T('NM', 6, 116, 62, 9, { f: 'pag', z: 4.8, c: '#fff', al: 'c' }),
-      T('PF', 6, 125, 62, 5, { f: 'blk', z: 3.4, c: '#fff', al: 'c' }), B(70, 106, 26, 26, { bg: '#fff', rd: 50, sh: '0 0 0 .8cqw t1' }), G(73, 109, 20, 20), K(6, 7, 14, 6, { c: '#fff', z: 3.2 })],
+      T('PF', 6, 125, 62, 5, { f: 'blk', z: 3.4, c: '#fff', al: 'c' }), B(70, 106, 26, 26, { bg: '#fff', rd: 50, sh: '0 0 0 .8cqw t1' }), G(73, 109, 20, 20), K(6.5, 6.5, 15, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // 2012: white borders, the photograph in a rounded frame, the name on a colored swoosh at the foot with the team's
   // mark at its left
   def('topps', 2012, { bg: WH, ph: P(5, 5, 90, 122, { s: 'rd', b: '0 0 0 .5cqw #c9a33a' }),
     L: [B(10, 116, 80, 14, { bg: 't1', rd: '40% 40% 40% 40% / 100% 100% 100% 100%', sh: '0 0 0 .5cqw #fff' }), G(6, 113, 18, 18),
-      T('FN', 26, 116, 60, 6, { f: 'blk', z: 3.8, c: '#fff', al: 'c', ls: '.14em' }), T('LN', 26, 121, 60, 8, { f: 'blk', z: 5.4, c: '#fff', al: 'c', ls: '.1em' }), K(6, 7, 14, 6, { c: '#fff', z: 3.2 })],
+      T('FN', 26, 116, 60, 6, { f: 'blk', z: 3.8, c: '#fff', al: 'c', ls: '.14em' }), T('LN', 26, 121, 60, 8, { f: 'blk', z: 5.4, c: '#fff', al: 'c', ls: '.1em' }), K(6.5, 8, 14.5, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // 2013 to 2025: the photograph to a thin white edge; each year places the name, team and mark its own way
-  var FB = function (L) { return { bg: '#fff', ph: P(3, 3, 94, 134, { s: 'rd' }), L: L.concat([K(80, 6, 14, 6, { c: '#fff', z: 3.2 })]), bk: bk('white', {}), sure: 'a' }; };
+  var FB = function (L, k) { return { bg: '#fff', ph: P(3, 3, 94, 134, { s: 'rd' }), L: L.concat([k || K(80, 6, 14, 6, { c: '#fff', z: 3.2 })]), bk: bk('white', {}), sure: 'a' }; };
   // 2013: a colored swoosh rising from the lower left, the name at the foot, the team's mark at the lower right
   def('topps', 2013, FB([B(3, 118, 94, 19, { bg: '#fff', cp: 'polygon(0 30%,60% 60%,100% 40%,100% 100%,0 100%)' }), B(3, 116, 70, 6, { bg: 't2', rot: 8 }),
-    T('NM', 6, 128, 64, 8, { f: 'blk', z: 4.6, c: '#1d1d1d' }), G(76, 118, 18, 18)]));
+    T('NM', 6, 128, 64, 8, { f: 'blk', z: 4.6, c: '#1d1d1d' }), G(76, 118, 18, 18)], K(77.5, 8, 14.5, 6.5)));
   // 2014: a colored border inside the white with the team's name down the right, the name on a plate at the foot
   def('topps', 2014, FB([B(3, 3, 94, 134, { bg: 'transparent', sh: 'inset 0 0 0 1.6cqw t1' }), T('TM', 46, 62, 100, 5, { f: 'blk', z: 3.2, c: '#fff', rot: 90, al: 'c', ls: '.4em' }),
-    B(44, 126, 50, 9, { bg: '#fff', rd: '60% 0 0 0' }), T('PF', 46, 125, 46, 4, { f: 'blk', z: 3, c: '#5a5d64', al: 'r' }), T('NM', 46, 129, 46, 6, { f: 'blk', z: 4.4, c: '#1d1d1d', al: 'r', ls: '.1em' }), G(5, 118, 16, 16)]));
+    B(44, 126, 50, 9, { bg: '#fff', rd: '60% 0 0 0' }), T('PF', 46, 125, 46, 4, { f: 'blk', z: 3, c: '#5a5d64', al: 'r' }), T('NM', 46, 129, 46, 6, { f: 'blk', z: 4.4, c: '#1d1d1d', al: 'r', ls: '.1em' }), G(5, 118, 16, 16)], K(6.5, 8.5, 14.5, 6.5)));
   // 2015: a colored border with a crackle, the name and team at the lower left, the team's mark in a circle at the right
   def('topps', 2015, FB([B(3, 3, 94, 134, { bg: 'transparent', sh: 'inset 0 0 0 2cqw t1' }), B(5, 122, 90, 13, { bg: 'linear-gradient(0deg,rgba(0,0,0,.6),transparent)' }),
     T('NM', 7, 123, 60, 7, { f: 'blk', z: 4.8, c: '#fff' }), T('FT', 7, 129, 60, 5, { f: 'blk', z: 3.4, c: '#fff' }), T('ps', 66, 123, 8, 7, { f: 'blk', z: 3.6, c: '#fff' }),
-    B(76, 116, 18, 18, { bg: '#fff', rd: 50, sh: '0 0 0 .6cqw t1' }), G(78, 118, 14, 14)]));
+    B(76, 116, 18, 18, { bg: '#fff', rd: 50, sh: '0 0 0 .6cqw t1' }), G(78, 118, 14, 14)], K(7, 5.5, 14.5, 6.5)));
   // 2016: a smoky band rising from the lower left, the team's mark in it, the name at the lower right
   def('topps', 2016, FB([B(3, 108, 94, 29, { bg: 'linear-gradient(20deg,t1 0 35%,transparent 65%)' }), G(5, 116, 18, 18),
-    T('FN', 30, 122, 64, 5, { f: 'blk', z: 3.6, c: '#fff', al: 'r' }), T('LN', 30, 126, 64, 8, { f: 'blk', z: 6, c: '#fff', al: 'r' }), T('ps', 82, 132, 12, 5, { f: 'blk', z: 3.4, c: '#fff', al: 'r' })]));
+    T('FN', 30, 122, 64, 5, { f: 'blk', z: 3.6, c: '#fff', al: 'r' }), T('LN', 30, 126, 64, 8, { f: 'blk', z: 6, c: '#fff', al: 'r' }), T('ps', 82, 132, 12, 5, { f: 'blk', z: 3.4, c: '#fff', al: 'r' })], K(6.5, 5.5, 14, 6.5)));
   // 2017: a team-colored panel behind the player and a white stripe across the foot with the name, the team's mark at
   // the lower left
   def('topps', 2017, FB([B(55, 3, 42, 100, { bg: 't1', o: .55 }), B(0, 118, 100, 10, { bg: '#fff', rot: -14, sh: '0 0 0 .4cqw t1' }),
-    T('NM', 30, 116, 66, 10, { f: 'blk', z: 4.6, c: '#1d1d1d', al: 'r', rot: -14 }), G(4, 122, 16, 16)]));
+    T('NM', 30, 116, 66, 10, { f: 'blk', z: 4.6, c: '#1d1d1d', al: 'r', rot: -14 }), G(4, 122, 16, 16)], K(83, 7.5, 13.5, 6)));
   // 2018: a colored wave across the foot with the team's mark at the left, the name on it
   def('topps', 2018, FB([B(3, 118, 94, 19, { bg: 'linear-gradient(90deg,t1,t2)', cp: 'polygon(0 40%,30% 20%,60% 45%,100% 25%,100% 100%,0 100%)' }), G(5, 114, 18, 18),
-    T('NM', 26, 126, 56, 8, { f: 'blk', z: 4.6, c: '#fff' }), T('ps', 82, 126, 12, 8, { f: 'blk', z: 4, c: '#fff', al: 'r' })]));
+    T('NM', 26, 126, 56, 8, { f: 'blk', z: 4.6, c: '#fff' }), T('ps', 82, 126, 12, 8, { f: 'blk', z: 4, c: '#fff', al: 'r' })], K(83, 2.5, 13.5, 6)));
   // 2019: the photograph in a fading white frame, the last name large and the first name small at the lower left
   def('topps', 2019, FB([B(3, 3, 94, 134, { bg: 'transparent', sh: 'inset 0 0 1cqw 1.4cqw #fff' }), T('LN', 6, 118, 70, 11, { f: 'blk', z: 9, c: '#fff', o: .9, sh: 1 }),
-    T('FN', 6, 128, 40, 5, { f: 'blk', z: 3.6, c: '#fff' }), T('FT', 40, 132, 40, 4, { f: 'blk', z: 3, c: '#fff' }), G(78, 116, 16, 16)]));
+    T('FN', 6, 128, 40, 5, { f: 'blk', z: 3.6, c: '#fff' }), T('FT', 40, 132, 40, 4, { f: 'blk', z: 3, c: '#fff' }), G(78, 116, 16, 16)], K(74.5, 4.5, 14.5, 6.5)));
   // 2020: a white bar standing up the photograph's right edge with the name down it, the team's mark at its foot
   def('topps', 2020, FB([B(80, 60, 10, 74, { bg: '#fff', cp: 'polygon(0 6%,100% 0,100% 100%,0 100%)' }), T('NM', 52, 94, 66, 6, { f: 'blk', z: 3.8, c: '#1d1d1d', rot: -90, al: 'c' }),
-    G(80, 118, 14, 14)]));
+    G(80, 118, 14, 14)], K(5.5, 4, 14, 6.5)));
   // 2021: angled stripes in the team's colors across the lower corners, the name along them, the team's mark
   def('topps', 2021, FB([B(3, 96, 94, 41, { bg: 'linear-gradient(135deg,transparent 40%,t1 40% 46%,transparent 46% 52%,t2 52% 58%,transparent 58%)' }),
-    T('NM', 50, 116, 46, 6, { f: 'blk', z: 3.8, c: '#fff', rot: -45, al: 'c' }), G(78, 116, 16, 16)]));
+    T('NM', 50, 116, 46, 6, { f: 'blk', z: 3.8, c: '#fff', rot: -45, al: 'c' }), G(78, 116, 16, 16)], K(74.5, 7.5, 14.5, 14.5)));
   // 2022: a white frame curving round the foot, the team's mark at the lower left, the name on a plate
   def('topps', 2022, FB([B(3, 118, 94, 19, { bg: '#fff', rd: '0 0 3cqw 3cqw', cp: 'polygon(0 0,15% 30%,100% 30%,100% 100%,0 100%)' }), G(4, 116, 18, 18),
-    B(28, 124, 66, 7, { bg: 't1', rd: 1 }), T('NM', 30, 124, 62, 7, { f: 'blk', z: 4, c: 'i1', al: 'c', ls: '.1em' })]));
+    B(28, 124, 66, 7, { bg: 't1', rd: 1 }), T('NM', 30, 124, 62, 7, { f: 'blk', z: 4, c: 'i1', al: 'c', ls: '.1em' })], K(7.5, 6, 14.5, 6.5)));
   // 2023 to 2025: a white plate at the foot with the name, the team's mark and position at its right
   def('topps', range(2023, 2025), FB([B(3, 124, 94, 13, { bg: '#fff', cp: 'polygon(0 30%,8% 0,100% 0,100% 100%,0 100%)' }),
-    T('NM', 8, 126, 64, 8, { f: 'blk', z: 4.6, c: '#1d1d1d', ls: '.06em' }), G(72, 118, 14, 14), T('ps', 86, 126, 10, 8, { f: 'blk', z: 4, c: '#1d1d1d', al: 'r' })]));
+    T('NM', 8, 126, 64, 8, { f: 'blk', z: 4.6, c: '#1d1d1d', ls: '.06em' }), G(72, 118, 14, 14), T('ps', 86, 126, 10, 8, { f: 'blk', z: 4, c: '#1d1d1d', al: 'r' })], K(79, 6, 14.5, 6.5)));
 
   // ── Bowman (owned by Topps) ─────────────────────────────────────────────────────────────────────────────────
   def('bowman', 1948, { bg: '#f4efe0', ph: P(6, 6, 88, 128, { f: 'bw', b: '0 0 0 .4cqw #333' }), L: [], bk: bk('early', { st: '#d9d0b6', hd: '#2a2a2a' }), sure: 'a', note: 'a black-and-white photograph and nothing else on the front' });
@@ -537,11 +545,14 @@
   def('skybox', range(1997, 2001), { bg: '#0f1d3a', ph: P(5, 5, 90, 118, { s: 'rd', b: '0 0 0 .6cqw #8fbce6' }), L: [T('NM', 6, 124, 70, 9, { f: 'cond8', z: 7, c: '#fff', up: 1 }), K(74, 125, 22, 7, { c: '#8fbce6' }), T('tm', 6, 132, 70, 6, { f: 'cond', z: 4.4, c: '#8fbce6', up: 1 })], bk: bk('white', {}), sure: 'c' });
 
   // O-Pee-Chee: Topps' fronts of the same year with OPC's name in Topps' corner, a French and English back
-  range(1965, 1994).forEach(function (y) {
-    var t = D['topps:' + y]; if (!t) return;
-    var s = Array.isArray(t) ? t[0] : t;
-    def('opc', y, Object.assign({}, s, { L: s.L.concat([K(70, 0.6, 28, 4.4, { c: '#111', bg: 'rgba(255,255,255,.85)', z: 3.6 })]), bk: Object.assign({}, s.bk, { fr: 1 }), sure: s.sure === 'a' ? 'b' : 'c', note: "Topps' design with O-Pee-Chee's name" }));
-  });
+  // (built when a card is drawn, from Topps' design of that year as it then stands, so a redrawn Topps year carries over;
+  // opcK is where OPC's name stands: a design may set its own)
+  range(1965, 1994).forEach(function (y) { if (D['topps:' + y]) def('opc', y, { opcOf: y }); });
+  function opcFrom(y) {
+    var t = D['topps:' + y]; if (!t) return null;
+    var s = Array.isArray(t) ? t[0] : t, k = s.opcK || K(70, 0.6, 28, 4.4, { c: '#111', bg: 'rgba(255,255,255,.85)', z: 3.6 });
+    return Object.assign({}, s, { L: s.L.filter(function (l) { return l[0] !== 'mk'; }).concat([k]), bk: Object.assign({}, s.bk, { fr: 1 }), sure: s.sure === 'a' ? 'b' : 'c', note: "Topps' design with O-Pee-Chee's name" });
+  }
 
   // ── The makers ──────────────────────────────────────────────────────────────────────────────────────────────
   // name: what a player reads; mk: the lettering of the maker's name on a card; by: whose permission covers it;
@@ -579,11 +590,15 @@
   function design(c, pick) {
     var mk = makerOf(c); if (!mk) return null;
     var d = D[mk + ':' + c.year];
+    if (d && d.opcOf) d = opcFrom(d.opcOf);
     if (Array.isArray(d)) d = d[(pick >>> 0) % d.length];
     return d ? { mk: mk, d: d } : null;
   }
   function fromScan(text) {
     var out = ''; ORDER.some(function (b) { if (MAKERS[b].scan.test(text || '')) { out = b; return true; } return false; }); return out;
   }
-  root.WaxDesigns = { D: D, BR: BR, MAKERS: MAKERS, ORDER: ORDER, makersFor: makersFor, makerOf: makerOf, design: design, fromScan: fromScan };
+  // the parts, for the design files of each era (designs/*.js, loaded after this file): a later def of a maker's year
+  // takes the earlier one's place
+  var KIT = { def: def, P: P, B: B, T: T, G: G, K: K, S: S, I: I, V: V, range: range, bk: bk, WH: WH, CREAM: CREAM, GRAY: GRAY };
+  root.WaxDesigns = { kit: KIT, D: D, BR: BR, MAKERS: MAKERS, ORDER: ORDER, makersFor: makersFor, makerOf: makerOf, design: design, fromScan: fromScan };
 })(this);
