@@ -1660,7 +1660,7 @@ html.mm-dk #app.t-col .fin.dk-fin{grid-template-columns:minmax(0,1fr);}
     '<h3>A turn</h3><ul>' +
     '<li>The person who thought to play goes first, and the turn passes to the left.</li>' +
     '<li>On your turn you roll the die, then draw a card and choose one of the three questions on it, or make up your own question. The little slips on a question show how many responses it asks for.</li>' +
-    '<li>Everyone, you included, writes their responses on their own paper in secret. With the timer on, everyone has 2 minutes, and whatever is on your paper when it runs out goes in.</li></ul>' +
+    '<li>Everyone, you included, writes their responses on their own paper in secret. With the timer on, everyone has 2 minutes (or 1 minute, set in the game's options), and whatever is on your paper when it runs out goes in.</li></ul>' +
     '<h3>Scoring</h3><ul>' +
     '<li>You score <b>1 point for each response you wrote</b>, and <b>1 more for each other player who wrote a matching response</b>.</li>' +
     '<li>If you wrote two responses that match each other, only one of them scores the matches; the other still scores its 1 point. You can’t get the same matches on more than one response.</li>' +
@@ -1696,7 +1696,7 @@ html.mm-dk #app.t-col .fin.dk-fin{grid-template-columns:minmax(0,1fr);}
         range: function (m) { return m === 'solo' ? [1, 1] : m === 'cpu' ? [3, 24] : m === 'pass' ? [3, 24] : [1, 1]; } },
       options: [
         { id: 'levels', label: 'Board', value: '6', choices: [['6', '6 levels', 'The board’s 6-level side, for a speedier game.'], ['8', '8 levels', 'The board’s 8-level side, for a longer game.']] },
-        { id: 'timer', label: 'Timer', value: '120', choices: [['120', '2 minutes', 'Everyone has 2 minutes to write, as in the box. When the time runs out, whatever is on your paper goes in.'], ['0', 'Off', 'No timer: the responses are turned over once everyone has handed theirs in.']] }
+        { id: 'timer', label: 'Timer', value: '120', choices: [['120', '2 minutes', 'Everyone has 2 minutes to write, as in the box. When the time runs out, whatever is on your paper goes in.'], ['60', '1 minute', 'Everyone has 1 minute to write, for a quicker game. When the time runs out, whatever is on your paper goes in.'], ['0', 'Off', 'No timer: the responses are turned over once everyone has handed theirs in.']] }
       ],
       start: 'Start the game',
       onStart: onStart
