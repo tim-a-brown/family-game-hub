@@ -30,7 +30,7 @@
   }
   function make(v, want, alt, sy) {
     if (!v) return null;
-    var L = order(v, sy), e = alt ? (L[1] || null) : L[0];
+    var L = order(v, sy), e = alt ? (L[1] || null) : L[0];   // a second picture only where there is a second photo
     return e ? url(e.e, want) : null;
   }
   root.WaxPhotos = {

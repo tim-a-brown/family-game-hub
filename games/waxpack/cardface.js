@@ -339,8 +339,10 @@
         var k = o.art || artFor(c); if (!k || o.photo) return;
         n = h('div', 'wxt-in'); place(n, l[1], l[2], l[3], l[4]);
         var im2 = h('img'); im2.alt = ''; im2.src = artSrc(k, true); im2.decoding = 'async'; n.appendChild(im2);
-        var ru2 = !o.art && realPhoto(c, 480, true); if (ru2) swapIn(im2, ru2);
-        var s3 = l[5] || {}; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) { im2.style.objectPosition = s3.pos; im2.dataset.pos = s3.pos; } if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; var s4 = Object.assign({}, s3); delete s4.f; delete s4.s; sty(n, s4);
+        // the second photo; with none, the first photo again, or (need2) no second picture at all
+        var ru2 = !o.art && realPhoto(c, 480, true);
+        if (ru2) { var nn = n, nd2 = s3.need2; swapIn(im2, ru2.then(function (u) { if (u) return u; if (nd2) { nn.style.display = 'none'; return null; } return realPhoto(c, 480); })); }
+        var s3 = l[5] || {}; if (s3.zi != null) n.style.zIndex = s3.zi; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) { im2.style.objectPosition = s3.pos; im2.dataset.pos = s3.pos; } if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; var s4 = Object.assign({}, s3); delete s4.f; delete s4.s; delete s4.need2; delete s4.pos; delete s4.zm; sty(n, s4);
       }
       else if (t === 'sv') {
         n = h('div', 'wxt-sv'); place(n, l[1], l[2], l[3], l[4]);
