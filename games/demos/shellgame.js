@@ -1,5 +1,5 @@
 // Shell Game's demo (demo.js; CLAUDE.md, Demos): the first level with the gold ring riding on the cup that hides the ball,
-// and you pick the cup yourself; then a miss on level 2 costs a chance, and level 7 brings a fourth cup.
+// and you pick the cup yourself; then level 7 brings a fourth cup, and a miss there ends the run.
 (function () {
   'use strict';
   var X = window.__shell;
@@ -15,11 +15,11 @@
 
   Kit.demoScript({
     intro: 'Here’s how the Shell Game goes. You’ll find the ball yourself.',
-    beats: 11,
+    beats: 8,
     end: 'Watch the one cup with the ball under it, not the whole table, and tap it when the cups stop.',
     start: function () {
       var me = (localStorage.getItem('my_name') || '').trim() || 'You';
-      X.start({ mode: 'solo', players: [{ name: me, color: Kit.color(0) }], options: { lives: 3, pace: 'classic' } });
+      X.start({ mode: 'solo', players: [{ name: me, color: Kit.color(0) }], options: { pace: 'classic' } });
     },
     steps: async function (D) {
       await D.say('One cup is lifted, so you can see the red ball under it.', { at: ball, pos: 'below', avoid: [lifted] });
@@ -33,15 +33,7 @@
       await D.wait(500);
       if (S().runs[0].cleared) {
         await D.say('You found it, so you clear level 1. Every level adds more moves, and the cups get faster.', { at: board });
-        await D.tap(go, { after: 200 });
-        await D.say('Now watch what happens when you lose track of the ball.', { pos: 'top', ring: false, wait: false });
-        await D.wait(picking, 15000);
-        await D.tap(otherCup, { after: 300 });
-        await D.wait(shown, 4000);
-        await D.wait(400);
       } else D.ring(null);
-      await D.say('Not that one! The ball was under the cup that’s lifted now.', { at: ball, pos: 'below', avoid: [lifted] });
-      await D.say('A wrong cup costs one of your three chances, and you play the same level again.', { at: '.sg-lives' });
       // later in the run
       await D.set(function () { X.level(7); });
       await D.say('Now we skip ahead to level 7, where a fourth cup joins the table. Level 13 brings a fifth.', { at: board });
@@ -51,7 +43,7 @@
       await D.wait(picking, 15000);
       await D.tap(ballCup, { after: 300 });
       await D.wait(shown, 4000);
-      await D.say('Found it! Clear as many levels as you can before your three chances run out.', { at: board });
+      await D.say('Found it! One wrong cup ends the run, so clear as many levels as you can before you miss.', { at: board });
     }
   });
 })();

@@ -213,8 +213,7 @@ html.ls .sg-go{grid-area:go;min-height:52px;}
       '<h3>It gets harder</h3><ul><li>Every level adds more moves, and the hands get faster.</li>' +
       '<li>Level 7 brings a <b>fourth cup</b>. Level 13 brings a <b>fifth</b>.</li>' +
       '<li>Later on, two pairs swap at the same time, or three cups slide around in a circle.</li></ul>' +
-      '<h3>Chances</h3><p><b>Three misses</b> (the default): a miss costs a chance and you try the same level again. ' +
-      '<b>One miss</b> is the classic street game: one wrong cup and the run is over.</p>' +
+      '<h3>One miss ends the run</h3><p>As in the street game, a wrong cup ends your run. Your score is the number of levels you cleared.</p>' +
       '<h3>No tricks</h3><p>This is an honest table. The ball never leaves its cup and only moves when its cup moves. Follow the cup and you will find the ball.</p>' +
       '<h3>Pass and play</h3><p>Each player takes a full run. Whoever clears the most levels wins.</p>' +
       '<h3>Tips</h3><ul><li>Watch the one cup, not the whole table.</li><li>On a keyboard, press 1 to 5 to pick a cup and Space to shuffle.</li></ul>'
@@ -305,7 +304,6 @@ html.ls .sg-go{grid-area:go;min-height:52px;}
       modes: Kit.modes(['solo', { id: 'pass', kind: 'local' }]),
       players: { range: function (m) { return m === 'pass' ? [2, 4] : [1, 1]; }, count: 1 },
       options: [
-        { id: 'lives', label: 'Chances', help: 'How many wrong picks you get before the game is over.', value: 3, choices: [[3, 'Three misses'], [1, 'One miss']] },
         { id: 'pace', label: 'Shuffle speed', value: 'classic', choices: [['gentle', 'Gentle', 'The cups move slower, so they’re easier to follow.'], ['classic', 'Classic', 'Normal speed. The cups still get faster every level.'], ['fast', 'Hustler', 'Quick hands, like a real street hustler. Hard to follow!']] }
       ],
       start: 'Play',
@@ -317,7 +315,7 @@ html.ls .sg-go{grid-area:go;min-height:52px;}
       var nm = p.name; if (c.mode === 'solo' && /^Player \d$/.test(nm)) nm = 'You';
       return { name: nm, color: p.color || Kit.color(i) };
     });
-    S = { mode: c.mode === 'pass' ? 'pass' : 'solo', lives: Number(c.options.lives) === 1 ? 1 : 3,
+    S = { mode: c.mode === 'pass' ? 'pass' : 'solo', lives: 1,
       pace: PACE[c.options.pace] ? c.options.pace : 'classic', players: players, cur: 0,
       runs: players.map(newRun), phase: 'ready', started: Date.now() };
     S.recordAtStart = record(S.lives).v;
@@ -435,7 +433,7 @@ html.ls .sg-go{grid-area:go;min-height:52px;}
     var c = cfg(r.level, S.pace);
     R.info.textContent = c.n + ' cups and ' + c.moves + ' moves';
     R.lives.innerHTML = '';
-    for (var i = 0; i < S.lives; i++) R.lives.appendChild(el('i', { class: i < S.lives - r.misses ? '' : 'gone' }));
+    if (S.lives > 1) for (var i = 0; i < S.lives; i++) R.lives.appendChild(el('i', { class: i < S.lives - r.misses ? '' : 'gone' }));
     if (DK) deskRoom();
   }
   function bump(node) { node.classList.remove('pop'); void node.offsetWidth; node.classList.add('pop'); }
@@ -632,7 +630,7 @@ html.ls .sg-go{grid-area:go;min-height:52px;}
     var hl = highlights();
     if (!solo && !tie) hl.push(top[0].name + ' won by ' + (top[0].score - top[1].score) + ' level' + (top[0].score - top[1].score === 1 ? '' : 's'));
     if (newRec) hl.push(rec ? 'New table record (the old one was ' + rec + ')' : 'First table record set');
-    var modeLbl = (solo ? 'Solo' : 'Pass and play') + ' · ' + (S.lives === 1 ? 'One miss' : 'Three misses') + (S.pace !== 'classic' ? ' · ' + (S.pace === 'fast' ? 'Hustler' : 'Gentle') : '');
+    var modeLbl = (solo ? 'Solo' : 'Pass and play') + ' · ' + (S.pace === 'fast' ? 'Hustler' : S.pace === 'gentle' ? 'Gentle' : 'Classic');
     Kit.record(KEY, {
       started: S.started, mode: modeLbl, players: players,
       winner: solo ? null : tie ? null : top[0].name,
@@ -645,7 +643,7 @@ html.ls .sg-go{grid-area:go;min-height:52px;}
       }) },
       meta: { lives: S.lives, pace: S.pace, rounds: solo ? players[0].score : top[0].score, result: solo ? (newRec ? 'record' : 'done') : 'done' }
     });
-    var again = function () { start({ mode: S.mode, players: S.players.map(function (p) { return { name: p.name, color: p.color }; }), options: { lives: S.lives, pace: S.pace } }); };
+    var again = function () { start({ mode: S.mode, players: S.players.map(function (p) { return { name: p.name, color: p.color }; }), options: { pace: S.pace } }); };
     var sc = top[0].score;
     clearSave(); S.phase = 'over';
     if (solo) {
@@ -749,7 +747,7 @@ html.ls .sg-go{grid-area:go;min-height:52px;}
     if (!all.length) return null;
     all.sort(function (a, b) { return b.s - a.s || a.at - b.at; });
     var pn = el('div', { class: 'gpn gbest' }), list = el('div', { class: 'glist' });
-    pn.appendChild(el('h4', { text: S.lives === 1 ? 'Best runs with one miss' : 'Best runs with three misses' })); pn.appendChild(list);
+    pn.appendChild(el('h4', { text: 'Best runs' })); pn.appendChild(list);
     all.slice(0, 10).forEach(function (r, i) {
       var day = r.at ? new Date(r.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
       list.appendChild(el('div', { class: 'grow' }, [el('span', { class: 'gk', text: String(i + 1) }), el('span', { class: 'gb' }, [el('b', { text: r.n }), day ? el('small', { text: day }) : null]), el('span', { class: 'gn', text: r.s + (r.s === 1 ? ' level' : ' levels') })]));
