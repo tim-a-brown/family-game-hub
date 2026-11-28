@@ -86,6 +86,7 @@
 .tag{position:absolute;transform:translate(-50%,-100%);z-index:6;pointer-events:none;padding:4px 11px;border-radius:999px;background:rgba(12,14,22,.92);box-shadow:0 0 0 1px var(--gl-line),0 3px 8px rgba(0,0,0,.5);font-size:.8rem;font-weight:800;white-space:nowrap;color:#fff;}
 .tag.good{background:rgba(70,52,8,.95);color:#ffe9a3;box-shadow:0 0 0 1.5px #c99a3c,0 3px 10px rgba(0,0,0,.5);}
 .tag.bad{background:rgba(120,22,12,.95);}
+.tag.over{opacity:0;pointer-events:none;}
 .tag.pt{pointer-events:auto;cursor:help;font-size:.95rem;padding:4px 12px;}
 .tag.pt small{font-size:.72em;font-weight:700;opacity:.8;margin-left:2px;}
 .tag.chn{font-size:.72rem;padding:2px 8px;transform:translate(-50%,-50%);background:rgba(25,18,2,.92);color:#ffe9a3;box-shadow:0 0 0 1.5px var(--cc,#c99a3c);}
@@ -877,6 +878,30 @@ html.ct-dk .tag.pt{font-size:calc(1rem * var(--dk));}
       var x = Math.max(w, Math.min(r.width - w, p.x)), y = n.dataset.mid ? p.y : Math.max(n.offsetHeight + 6, p.y);
       n.style.left = x + 'px'; n.style.top = y + 'px';
     });
+    // the card's own words (its points, or why it doesn't fit) never lie on a card on the table: they stand off the
+    // side of the card that meets nothing, so the colors where the cards join stay in view
+    var own = layEl.querySelector('.tag.pt') || layEl.querySelector('.tag.bad');
+    if (own && GH) {
+      var gx = GH.x + off.x, gy = GH.y + off.y, tw = own.offsetWidth, th = own.offsetHeight;
+      var cards = S.pl.map(function (q) { var a = toPx(q[2], q[3]), b = toPx(q[2] + 4, q[3] + 4); return { l: a.x, t: a.y, r: b.x, b: b.y }; });
+      var a0 = toPx(gx, gy), a1 = toPx(gx + 4, gy + 4), g = 6, cand = [];
+      // anchor is the pill's bottom middle (translate -50% -100%)
+      cand.push({ x: (a0.x + a1.x) / 2, y: a0.y - g });            // above
+      cand.push({ x: (a0.x + a1.x) / 2, y: a1.y + g + th });       // below
+      cand.push({ x: a0.x - g - tw / 2, y: (a0.y + a1.y) / 2 + th / 2 });  // left
+      cand.push({ x: a1.x + g + tw / 2, y: (a0.y + a1.y) / 2 + th / 2 });  // right
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (d) { cand.push({ x: d[0] < 0 ? a0.x - g - tw / 2 : a1.x + g + tw / 2, y: d[1] < 0 ? a0.y - g : a1.y + g + th }); });
+      function cost(c) {
+        var L = c.x - tw / 2, T = c.y - th, R = c.x + tw / 2, Bm = c.y, o = 0;
+        if (L < 2 || R > r.width - 2 || T < 2 || Bm > r.height - 2) o += 1e6;
+        cards.forEach(function (k) { var w = Math.min(R, k.r) - Math.max(L, k.l), h = Math.min(Bm, k.b) - Math.max(T, k.t); if (w > 0 && h > 0) o += w * h; });
+        return o;
+      }
+      var best = cand[0], bc = cost(best);
+      for (var i = 1; i < cand.length && bc > 0; i++) { var c2 = cost(cand[i]); if (c2 < bc) { bc = c2; best = cand[i]; } }
+      own.style.left = best.x + 'px'; own.style.top = best.y + 'px';
+      own.classList.toggle('over', bc > 0);
+    }
     // the chains' labels never lie on each other or on the points: each steps down (or up) until it is clear
     var main = layEl.querySelector('.tag.pt'), done = main ? [main.getBoundingClientRect()] : [];
     layEl.querySelectorAll('.tag.chn').forEach(function (n) {
