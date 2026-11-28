@@ -132,6 +132,17 @@
   function ink(col) { var c = rgb(col).map(function (v) { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] > .36 ? '#141414' : '#fff'; }
   function paintColors(d, cl) { d.style.setProperty('--t1', cl[0]); d.style.setProperty('--t2', cl[1]); d.style.setProperty('--i1', ink(cl[0])); d.style.setProperty('--i2', ink(cl[1])); }
   function artSrc(k, small) { return BASE + 'art/' + k + (small ? '-s' : '') + '.webp'; }
+  // the player's own photograph where Wikimedia Commons has a free one (photos/index.js, WaxPhotos), loaded by the
+  // device from Wikimedia; the game's painting stands in until it arrives and if it can't
+  function realPhoto(c, wpx) { var P = root.WaxPhotos; return c && c.pid && !(c.kind && c.kind !== 'player') && P ? P.get(c.pid, wpx) : null; }
+  function swapIn(img, pr) {
+    pr.then(function (url) {
+      if (!url) return;
+      var t = new Image(); t.decoding = 'async'; t.referrerPolicy = 'no-referrer';
+      t.onload = function () { img.removeAttribute('srcset'); img.referrerPolicy = 'no-referrer'; img.src = url; img.style.objectPosition = '50% 22%'; if (img.parentNode) img.parentNode.classList.add('real'); };
+      t.src = url;
+    });
+  }
 
   // ── Building ────────────────────────────────────────────────────────────────────────────────────────────────
   function h(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
@@ -163,6 +174,7 @@
       img.sizes = typeof o.size === 'number' ? Math.round(o.size * .9) + 'px' : (o.size || '260px');
       var a = (art().byKey || {})[k]; if (a && a.fy != null) img.style.objectPosition = '50% ' + a.fy + '%';
       box.dataset.art = k;
+      var ru = !o.art && realPhoto(c, 480); if (ru) swapIn(img, ru);
     }
     box.appendChild(img);
     return box;
@@ -276,7 +288,11 @@
     d.setAttribute('aria-label', (c.kind && c.kind !== 'player' ? SPN[c.kind] || 'Card' : (c.name || 'Card')) + (c.year ? ', ' + c.year + ' ' + (M.name || '') : ''));
     d.style.background = bgOf(spec.bg || '#fbfaf6', c);
     if (o.photo && o.photoWhole) { d.classList.add('wxc-whole'); var im = h('img'); im.alt = ''; im.src = photoUrl(o.photo); d.appendChild(im); d.appendChild(h('i', 'wxc-fx')); return d; }
-    designPic(c, o, spec.ph || { r: [5, 5, 90, 110] }, d);
+    // a set printed sideways (1955, 1956, 1960 Topps): its design is laid out on a card lying on its side, 140 wide
+    // and 100 tall, and turned a quarter to stand upright, so it reads from the foot of the card to its head
+    var host = d;
+    if (spec.hz) { host = h('div', 'wxt-hz'); host.style.background = bgOf(spec.bg || '#fbfaf6', c); d.appendChild(host); d.classList.add('wxt-side'); }
+    designPic(c, o, spec.ph || { r: [5, 5, 90, 110] }, host);
     (spec.L || []).forEach(function (l) {
       var t = l[0], n;
       if (t === 'tx') {
@@ -291,15 +307,21 @@
         if (/^(ln|nm|NM|LN)$/.test(l[1])) n.classList.add('nm');
       } else if (t === 'box') { n = h('i', 'wxt-box'); place(n, l[1], l[2], l[3], l[4]); sty(n, l[5]); }
       else if (t === 'lg') { n = logoEl(c, l[5]); place(n, l[1], l[2], l[3], l[4]); }
-      else if (t === 'mk') { n = h('div', 'wxt-mk'); place(n, l[1], l[2], l[3], l[4]); var s2 = Object.assign({ f: M.f || 'blk' }, l[5]); n.appendChild(h('span', '', M.mk || '')); n.style.fontSize = 'max(9px,' + (s2.z || 5) + 'cqw)'; sty(n, s2); }
+      else if (t === 'mk') {
+        // the maker's own logo as that year printed it (logos/topps.js), else its name in lettering
+        var TL = pk.mk === 'topps' && root.WaxToppsLogo && root.WaxToppsLogo[c.year];
+        if (TL) { n = h('div', 'wxt-mk svg'); place(n, l[1], l[2], l[3], l[4]); n.innerHTML = TL; if (l[5] && l[5].rot) n.style.transform = 'rotate(' + l[5].rot + 'deg)'; }
+        else { n = h('div', 'wxt-mk'); place(n, l[1], l[2], l[3], l[4]); var s2 = Object.assign({ f: M.f || 'blk' }, l[5]); n.appendChild(h('span', '', M.mk || '')); n.style.fontSize = 'max(9px,' + (s2.z || 5) + 'cqw)'; sty(n, s2); }
+      }
       else if (t === 'sg') { var nm2 = c.kid || (c.kind && c.kind !== 'player') ? '' : c.name; if (!nm2) return; n = h('div', 'wxt-sg'); place(n, l[1], l[2], l[3], l[4]); n.appendChild(h('span', '', nm2)); n.style.fontSize = 'max(9px,' + (l[5].z || 9) + 'cqw)'; sty(n, Object.assign({ f: 'vib' }, l[5])); }
       else if (t === 'in') {
         var k = o.art || artFor(c); if (!k || o.photo) return;
         n = h('div', 'wxt-in'); place(n, l[1], l[2], l[3], l[4]);
         var im2 = h('img'); im2.alt = ''; im2.src = artSrc(k, true); im2.decoding = 'async'; n.appendChild(im2);
+        var ru2 = !o.art && realPhoto(c, 480); if (ru2) swapIn(im2, ru2);
         var s3 = l[5] || {}; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f && PFILT[s3.f]) im2.style.filter = PFILT[s3.f]; var s4 = Object.assign({}, s3); delete s4.f; delete s4.s; sty(n, s4);
       }
-      if (n) d.appendChild(n);
+      if (n) host.appendChild(n);
     });
     // a small card's own plate: his last name and his position (the design's words are too small to read there)
     var nm = nameParts(c), pos = posOf(c, o);

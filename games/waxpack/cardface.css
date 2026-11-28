@@ -215,7 +215,10 @@
 @font-face { font-family: 'Wax Cinzel'; src: url('../../fonts/cinzel-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'Wax Pagella'; src: url('../../fonts/pagella-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'Wax Rye'; src: url('../../fonts/rye.woff2') format('woff2'); font-display: swap; }
-.wxt > .wxc-ph { z-index: 1; }
+.wxt > .wxc-ph, .wxt-hz > .wxc-ph { z-index: 1; }
+.wxt-mk.svg { display: block; }
+.wxt-mk.svg svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wxt-hz { position: absolute; left: 0; top: 0; width: 140cqw; height: 100cqw; transform-origin: 0 0; transform: translateY(140cqw) rotate(-90deg); overflow: hidden; }
 .wxt-box, .wxt-tx, .wxt-lg, .wxt-mk, .wxt-sg, .wxt-in, .wxt-curl { position: absolute; z-index: 2; }
 .wxt-tx { z-index: 3; display: flex; align-items: center; white-space: nowrap; line-height: 1; overflow: visible; }
 .wxt-tx > span, .wxt-mk > span, .wxt-sg > span { display: inline-block; white-space: nowrap; transform-origin: left center; }

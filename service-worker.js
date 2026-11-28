@@ -431,6 +431,8 @@ const PRECACHE_URLS = [
   '/games/waxpack/ui.js',
   '/games/waxpack/designs.js',
   '/games/waxpack/logos/index.js',
+  '/games/waxpack/logos/topps.js',
+  '/games/waxpack/photos/photos.js',
   '/games/waxpack/cardface.js',
   '/games/waxpack/cardface.css',
   '/games/waxpack/photo.js',

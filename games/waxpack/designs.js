@@ -81,18 +81,18 @@
     bk: bk('gray', { hd: '#2f6b3a', pn: 'cartoon' }), sure: 'a' });
   // 1955: a portrait and an action picture on one color, the name, position and team in a white band along the foot,
   // the team's mark on a diamond at the upper right (a horizontal card, drawn upright)
-  def('topps', 1955, { bg: 'field', ph: P(3, 3, 94, 118, { f: 'paint', bg: 'field' }),
-    L: [B(76, 4, 18, 18, { bg: '#fff', rot: 45, sh: '0 0 0 .6cqw t1' }), G(78, 6, 14, 14), S(34, 92, 58, 14, { c: '#1d1d1d', z: 9 }),
-      B(3, 121, 94, 16, { bg: '#fff' }), T('NM', 5, 122, 34, 14, { f: 'blk', z: 5, c: '#111' }), T('pf', 40, 122, 18, 14, { f: 'cond', z: 4.4, c: '#c8352b', it: 1 }),
-      T('FT', 58, 122, 37, 14, { f: 'blk', z: 4.4, c: '#1f4e9a', al: 'r' })],
-    bk: bk('gray', { hd: '#3a6f9b', pn: 'cartoon' }), sure: 'a', note: 'a horizontal card in real life, drawn upright' });
-  // 1956: the name on a colored tab at the top left with the position and team under it, the team's mark, a large
-  // portrait over an action scene (a horizontal card, drawn upright)
-  def('topps', 1956, { bg: WH, ph: P(3, 3, 94, 134, { f: 'paint' }),
-    L: [B(5, 5, 58, 8, { bg: 't1' }), T('NM', 6, 5, 56, 8, { f: 'blk', z: 5, c: 'i1' }), B(5, 13, 58, 6, { bg: '#c8352b' }),
-      T('pf', 6, 13, 22, 6, { f: 'cond', z: 4.2, c: '#fff', it: 1 }), T('FT', 28, 13, 34, 6, { f: 'cond', z: 4.2, c: '#fff', al: 'r' }),
-      G(70, 5, 24, 22), I(5, 88, 38, 46, { rd: 1, sh: '0 0 0 .8cqw #fff' })],
-    bk: bk('gray', { pn: 'cartoon' }), sure: 'a', note: 'a horizontal card in real life, drawn upright' });
+  def('topps', 1955, { hz: 1, bg: 'field', ph: P(3, 3, 74, 82, { f: 'paint', bg: 'field' }),
+    L: [I(80, 6, 40, 72, { f: 'paint', bg: 'field' }), B(112, 5, 20, 20, { bg: '#c8352b', rot: 45, sh: '0 0 0 .6cqw #fff' }), G(114, 7, 16, 16),
+      S(72, 60, 62, 16, { c: '#1d1d1d', z: 8 }),
+      B(3, 85, 134, 12, { bg: '#fff' }), T('NM', 6, 86, 50, 10, { f: 'blk', z: 5.4, c: '#1f6e4a' }), T('pf', 57, 86, 20, 10, { f: 'cond', z: 4.6, c: '#c8352b', it: 1 }),
+      T('FT', 77, 86, 57, 10, { f: 'blk', z: 4.8, c: '#1f4e9a', al: 'r' })],
+    bk: bk('gray', { hd: '#3a6f9b', pn: 'cartoon' }), sure: 'a', note: 'printed sideways: a portrait, the player in action at the right, the team diamond at the top right' });
+  // 1956: the action scene across the card, the portrait large at the right, the name on a colored tab at the top left
+  // with the position and team on a white bar under it (printed sideways)
+  def('topps', 1956, { hz: 1, bg: WH, ph: P(3, 3, 134, 94, { f: 'paint', b: '0 0 0 .5cqw #fff' }),
+    L: [I(66, 3, 71, 94, { f: 'paint' }), B(5, 6, 60, 9, { bg: 't1' }), T('NM', 7, 6, 56, 9, { f: 'blk', z: 5.2, c: 'i1', up: 1 }), B(5, 15, 60, 8, { bg: '#fff' }),
+      T('pf', 7, 15, 18, 8, { f: 'cond', z: 4.4, c: '#c8352b', it: 1 }), T('FT', 25, 15, 38, 8, { f: 'blk', z: 4.4, c: '#1f4e9a', up: 1 })],
+    bk: bk('gray', { pn: 'cartoon' }), sure: 'a', note: 'printed sideways' });
   // 1957: the first full-color photographs, to a white edge, with the name and team lettered on the photograph
   def('topps', 1957, { bg: WH, ph: P(4, 4, 92, 132, {}),
     L: [B(4, 112, 92, 24, { bg: 'linear-gradient(0deg,rgba(0,0,0,.35),transparent)' }),
@@ -113,10 +113,11 @@
     bk: bk('gray', { hd: '#a23a2d', pn: 'quiz' }), sure: 'a' });
   // 1960: a color portrait with a black-and-white action picture, the name in large letters on a colored band along
   // the foot with the team and position under it, the team's mark on the band (a horizontal card, drawn upright)
-  def('topps', 1960, { bg: WH, ph: P(3, 3, 94, 106, {}),
-    L: [I(4, 4, 36, 50, { f: 'bw', sh: '0 0 0 .6cqw #fff' }), B(3, 109, 94, 28, { bg: 't1' }), G(5, 112, 18, 18),
-      T('NM', 25, 110, 70, 15, { f: 'blk', z: 10, c: '#f6d33c', al: 'c' }), T('FT', 25, 126, 48, 8, { f: 'cond', z: 4.6, c: '#fff' }), T('PF', 72, 126, 23, 8, { f: 'cond', z: 4.6, c: '#fff', al: 'r' })],
-    bk: bk('gray', { hd: '#2f6b3a', pn: 'cartoon' }), sure: 'a', note: 'a horizontal card in real life, drawn upright' });
+  def('topps', 1960, { hz: 1, bg: WH, ph: P(40, 3, 97, 79, {}),
+    L: [B(3, 3, 35, 79, { bg: 't1' }), I(6, 6, 29, 54, { f: 'bw', sh: '0 0 0 .5cqw #fff' }), G(7, 63, 26, 16),
+      B(3, 82, 134, 15, { bg: 't2' }), T('NM', 3, 82, 134, 9, { f: 'blk', z: 7, c: '#f6d33c', al: 'c', up: 1, ls: '.08em' }),
+      T('FT', 8, 90, 70, 7, { f: 'cond', z: 4.2, c: '#fff', up: 1 }), T('PF', 80, 90, 52, 7, { f: 'cond', z: 4.2, c: '#fff', al: 'r', up: 1 })],
+    bk: bk('gray', { hd: '#2f6b3a', pn: 'cartoon' }), sure: 'a', note: 'printed sideways: the player in black and white on a colored panel at the left' });
   // 1961: the photograph to a white edge, the name and position on a colored band at the lower left, the team in a
   // box of its own at the lower right
   def('topps', 1961, { bg: WH, ph: P(4, 4, 92, 132, { b: '0 0 0 .4cqw #222' }),
