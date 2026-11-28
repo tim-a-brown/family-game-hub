@@ -3,6 +3,8 @@
 // Keeps only pictures on Wikimedia Commons (freely licensed) in formats a browser draws, not logos or signatures.
 const fs = require('fs');
 const R = JSON.parse(fs.readFileSync(process.argv[2]));
+// the player's playing years (from the lookup's pool: [pid, first, last, born, firstYear, lastYear])
+const POOL = {}; try { JSON.parse(fs.readFileSync(require('path').join(require('path').dirname(process.argv[2]), 'pool.json'))).forEach(p => { POOL[p[0]] = [p[4], p[5]]; }); } catch (e) {}
 const R2 = process.argv[3] && fs.existsSync(process.argv[3]) ? JSON.parse(fs.readFileSync(process.argv[3])) : {};
 function pathOf(u) { const m = /\/wikipedia\/commons\/(?:thumb\/)?([0-9a-f]\/[0-9a-f]{2}\/[^/?]+)/.exec(u || ''); return m && m[1]; }
 let alts = 0;
@@ -21,7 +23,7 @@ for (const pid in R) {
     L.push(a + '|0|' + (x.y || 0)); if (L.length >= 5) break;
   }
   if (L.length > 1) alts++;
-  out[pid] = L.join(';'); n++;
+  const yy = POOL[pid]; out[pid] = (yy ? yy[0] + '-' + yy[1] + '~' : '') + L.join(';'); n++;
 }
 fs.writeFileSync(__dirname + '/../games/waxpack/photos/index.json', JSON.stringify({ v: new Date().toISOString().slice(0, 10), p: out }));
 console.log('photos', n, 'with a second', alts, 'skipped', skip);

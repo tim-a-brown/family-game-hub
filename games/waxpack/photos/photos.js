@@ -24,8 +24,13 @@
   }
   // the photos in order for a season: the nearest year first (a photo with no year counts as far off but ahead of
   // nothing; the lead photo wins a tie)
+  // A photo from far outside the player's playing years (a retired player at a ceremony, a manager) is never used: a
+  // photo dated outside them by more than a few years is left out, and one with no date only for a career that ended
+  // before 1950 (old photos are of the playing days) or after 2005 (most photos on Commons are from games)
   function order(v, sy) {
+    var y0 = 0, y1 = 0, m = /^(\d{4})-(\d{4})~/.exec(v); if (m) { y0 = +m[1]; y1 = +m[2]; v = v.slice(m[0].length); }
     var L = v.split(';').map(function (e, i) { var y = +e.split('|')[2] || 0; return { e: e, i: i, d: !sy ? i : y ? Math.abs(y - sy) : 30 + i }; });
+    if (y1) L = L.filter(function (o) { var y = +o.e.split('|')[2] || 0; return y ? y >= y0 - 3 && y <= y1 + 2 : (y1 < 1950 || y1 >= 2005); });
     return L.sort(function (a, b) { return a.d - b.d || a.i - b.i; });
   }
   function make(v, want, alt, sy) {
@@ -37,7 +42,7 @@
     // a promise of the picture's address for a player, or null
     get: function (pid, want, alt, sy) { return load().then(function (I) { return make(I[pid], want || 500, alt, sy); }); },
     has: function (pid) { return !!(IDX && IDX[pid]); },
-    page: function (pid) { if (!IDX || !IDX[pid]) return null; var p = IDX[pid].split(';')[0].split('|')[0]; return 'https://commons.wikimedia.org/wiki/File:' + p.slice(p.lastIndexOf('/') + 1); },
+    page: function (pid) { if (!IDX || !IDX[pid]) return null; var p = IDX[pid].replace(/^\d{4}-\d{4}~/, '').split(';')[0].split('|')[0]; return 'https://commons.wikimedia.org/wiki/File:' + p.slice(p.lastIndexOf('/') + 1); },
     load: load
   };
   load();
