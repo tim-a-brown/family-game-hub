@@ -271,6 +271,7 @@
     if (p.bg) box.style.background = bgOf(p.bg, c);
     if (PSHAPE[p.s]) box.style.borderRadius = PSHAPE[p.s];
     if (p.cp) { box.style.clipPath = p.cp; box.style.borderRadius = '0'; }
+    if (p.br) box.style.borderRadius = p.br;
     if (p.s === 'curl') box.style.clipPath = 'polygon(0 0,100% 0,100% 84%,86% 100%,0 100%)';
     if (p.s === 'diamond') { box.style.clipPath = 'polygon(50% 0,100% 50%,50% 100%,0 50%)'; box.style.boxShadow = 'none'; }
     if (p.b) box.style.boxShadow = col(p.b);

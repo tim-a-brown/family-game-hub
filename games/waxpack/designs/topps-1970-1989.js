@@ -206,4 +206,43 @@
       T('PS', 50, 126.6, 46, 5, { f: 'cond', z: 3.4, c: '#141414', al: 'r' }), T('NM', 30, 130.5, 66, 7, { f: 'blk', z: 5, c: '#141414', up: 1, al: 'r' }),
       K.K(7.5, 5.5, 15, 6.5)],
     bk: bk('gray', { st: '#d6cbaa', hd: '#d8342d' }), sure: 'a' });
+
+  // 1986: a black band across the top with the team's name in heavy capitals in its color, white sides and foot, the
+  // photograph in a thin dark line, the position in a colored circle at its lower left, the name in widely spaced
+  // black capitals along the foot
+  def('topps', 1986, { bg: 'linear-gradient(180deg,#121212 0 12.6%,#f6f4ee 12.6% 100%)', tex: ['grain'],
+    ph: P(4.4, 18, 91.2, 106, { b: '0 0 0 .35cqw #141414', f: 'saturate(1.04) contrast(1.02) sepia(.03)' }),
+    L: [B(0, 12.6, 100, 4.5, { bg: '#121212' }), V(3, 1, 94, 17, '<svg viewBox="0 0 94 17"><text x="47" y="14.6" text-anchor="middle" style="font-family:\'Wax Heavy\';font-size:16px;letter-spacing:.02em" fill="color-mix(in srgb,{t1} 70%,#fff)" data-fit="92">{TM}</text></svg>'),
+      B(7.5, 111, 10.5, 10.5, { bg: 'color-mix(in srgb,t1 70%,#fff)', rd: 50, sh: '0 0 0 .4cqw #141414' }), T('PS', 7.5, 111, 10.5, 10.5, { f: 'grot', z: 4.4, c: '#141414', al: 'c' }),
+      T('NM', 3, 125.5, 94, 10, { f: 'grot', z: 6, c: '#141414', up: 1, al: 'c', ls: '.22em' }), K.K(77.5, 21.5, 15, 6.5)],
+    bk: bk('gray', { st: '#d6cbaa', hd: '#d8342d' }), sure: 'a' });
+
+  // 1987: wood grain round the photograph, the team's mark in a circle breaking its top left corner, the name in heavy
+  // capitals on a box in a team color at the lower right, the Topps logo on the wood at the lower left
+  def('topps', 1987, { bg: 'oak', tex: ['grain'],
+    ph: P(6.5, 5.5, 87, 113, { b: '0 0 0 .35cqw #141414', f: 'saturate(1.02) contrast(1.01) sepia(.05)', cp: 'polygon(0 0,100% 0,100% 94%,96% 100%,0 100%)' }),
+    L: [B(2, 2, 24, 24, { bg: '#fbf8ef', rd: 50, sh: '0 0 0 .5cqw #141414' }), G(4.5, 4.5, 19, 19),
+      B(30, 117.5, 64, 15, { bg: 't1', sh: '0 0 0 .45cqw #141414' }), T('FN', 30, 117.5, 64, 7.5, { f: 'hvy', z: 5.4, c: 'i1', up: 1, al: 'c' }), T('LN', 30, 124.6, 64, 7.8, { f: 'hvy', z: 5.8, c: 'i1', up: 1, al: 'c' }),
+      K.K(10, 127, 16, 7)],
+    bk: bk('gray', { st: '#d6cbaa', hd: '#2f6b3a' }), sure: 'a', note: 'wood grain' });
+
+  // 1988: a white card, the photograph in two thin colored lines, the team's name in large outlined slab-serif
+  // capitals across its top, the name in serif capitals on a colored band across its lower right corner
+  def('topps', 1988, { bg: '#f6f4ee', tex: ['grain'], pal: ['#d8342d', '#3a4fa8', '#2f8a46', '#e8632b', '#8a3a9c'], pal2: ['#f2d63a', '#3f7fd0', '#e8519a', '#88c540', '#f28a2e'],
+    ph: P(6.5, 5, 87, 125, { b: '0 0 0 .3cqw #141414, 0 0 0 1.1cqw pk, 0 0 0 1.4cqw #141414', f: 'saturate(1.06) contrast(1.02)' }),
+    L: [V(5, 4, 90, 18, '<svg viewBox="0 0 90 18"><text x="45" y="15.6" text-anchor="middle" style="font-family:\'Wax Slab\';font-size:15px" fill="{t1}" stroke="#141414" stroke-width=".55" paint-order="stroke" data-fit="86">{TM}</text></svg>'),
+      V(48, 92, 47, 40, '<svg viewBox="0 0 47 40" preserveAspectRatio="none"><path d="M47 0V14L15 40H0Z" fill="{pk2}" stroke="#141414" stroke-width=".4"/>' +
+        '<text x="29" y="27" text-anchor="middle" transform="rotate(-50 29 22)" style="font-family:\'Wax Pagella\',Georgia,serif;font-weight:700;font-size:6.8px" fill="#141414" data-fit="44">{NM}</text></svg>', { zi: 3 }),
+      K.K(11, 121, 14, 6.5)],
+    bk: bk('gray', { st: '#d6cbaa', hd: '#d8342d' }), sure: 'a' });
+
+  // 1989: a white card, the photograph in a thin colored frame with a rounded top left corner, the team's name in its
+  // own script over a curved band in a second color carrying the name in heavy white capitals at the foot
+  def('topps', 1989, { bg: '#f6f4ee', tex: ['grain'], pal: ['#e8a42c', '#3a4fa8', '#d8342d', '#2f8a46', '#8a3a9c'], pal2: ['#e8632b', '#3fb3d6', '#d8342d', '#3a4fa8', '#2f8a46'],
+    ph: P(6.5, 5.5, 87, 120, { b: '0 0 0 .5cqw #fbf9f2, 0 0 0 1.2cqw pk', f: 'saturate(1.04) contrast(1.01) sepia(.04)', br: '9cqw 0 0 0' }),
+    L: [V(14, 104, 84, 34, '<svg viewBox="0 0 84 34"><path d="M2 22Q42 12 82 30L80 34Q42 20 4 30Z" fill="#141414"/><path d="M2 20Q42 10 82 27L81 32Q42 17 4 28Z" fill="{pk2}"/>' +
+        '<defs><path id="b89" d="M5 26Q42 16 80 30"/></defs><text style="font-family:\'Wax Heavy\';font-size:6px" fill="#fff"><textPath href="#b89" startOffset="50%" text-anchor="middle" data-fit="70">{NM}</textPath></text>' +
+        '<text x="80" y="12" text-anchor="end" style="font-family:\'Wax Script\';font-size:14px" fill="{pk}" stroke="#141414" stroke-width=".45" paint-order="stroke" transform="rotate(-6 80 12)" data-fit="66">{tm}</text></svg>', { zi: 3 }),
+      K.K(14.5, 13, 14, 6.5)],
+    bk: bk('gray', { st: '#d6cbaa', hd: '#3a4fa8' }), sure: 'a' });
 })(typeof window !== 'undefined' ? window : globalThis);
