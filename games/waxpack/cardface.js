@@ -309,7 +309,7 @@
       else if (t === 'lg') { n = logoEl(c, l[5]); place(n, l[1], l[2], l[3], l[4]); }
       else if (t === 'mk') {
         // the maker's own logo as that year printed it (logos/topps.js), else its name in lettering
-        var TL = pk.mk === 'topps' && root.WaxToppsLogo && root.WaxToppsLogo[c.year];
+        var TL = pk.mk === 'topps' ? root.WaxToppsLogo && root.WaxToppsLogo[c.year] : root.WaxMakerLogos && root.WaxMakerLogos[pk.mk + ':' + c.year];
         if (TL) { n = h('div', 'wxt-mk svg'); place(n, l[1], l[2], l[3], l[4]); n.innerHTML = TL; if (l[5] && l[5].rot) n.style.transform = 'rotate(' + l[5].rot + 'deg)'; }
         else { n = h('div', 'wxt-mk'); place(n, l[1], l[2], l[3], l[4]); var s2 = Object.assign({ f: M.f || 'blk' }, l[5]); n.appendChild(h('span', '', M.mk || '')); n.style.fontSize = 'max(9px,' + (s2.z || 5) + 'cqw)'; sty(n, s2); }
       }
