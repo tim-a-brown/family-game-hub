@@ -68,12 +68,37 @@ Topps (the flagship set of each year): checked against a real card, 2026-11-28. 
     1989-1990; 2024 and 2025 have no reference and take 2023's silver mark.
 Bowman (Topps): a 1948, 1953, 1955 (the television set); b 1949-1952, 1954; c 1989-2025 (one look)
 Play Ball (Topps): b 1939-1941
-Upper Deck: b 1989-1990; c 1991-2010 (two looks)
-Fleer: b 1981-1992 (1987 blue, 1988 stripes, 1989 pinstripes, 1991 yellow, 1992 green); c 1963, 1993-2007
+Upper Deck's brands, 2026-11-28: each year below marked a was laid beside a real card front of that year from
+  Cardboard Connection (set pages and player pages; the one compared is kept in the session scratchpad's
+  ud/ref/<maker>/<year>.jpg) and redrawn to match: border, picture window, bands and strips, where the name, team and
+  position sit and in what lettering, the team's mark, and the maker's own logo of that year (logos/makers.js). Type is
+  Helvetica, Copperplate and Times as printed (the phone's own fonts; Arial, Cinzel and Georgia stand in elsewhere).
+  Years marked c had no real card to compare and carry the nearest checked year's look.
+Upper Deck: a 1989 (Griffey, Sheffield, Randy Johnson), 1990 (Sosa), 1991 (Chipper Jones, Bo Jackson, Bagwell), 1992
+  (Ripken), 1993 (Ozzie Smith), 1994 (Frank Thomas, A-Rod), 1995 (Chipper Jones, Nomo), 2001 (Pujols);
+  c 1996-2000 (as 1995), 2002-2010 (as 2001). Still differing: the 1989 and 1990 Rookie and Star Rookie badges and the
+  1991 Top Prospect plate are left out (they mark a card, not the set); 1993's Top Prospect cards differ; the 1994 strip's
+  dark field has ghosted lettering on the real card.
+Fleer: a 1963 (Mays; the drawn batter in the yellow diamond is a simpler figure), 1982 (Ripken), 1983 (Gwynn, Sandberg,
+  Boggs), 1987 (Larkin), 1989 (Griffey, Randy Johnson, Sheffield: the slanted stripe is a team color), 1990 (Sosa),
+  1997 (Ortiz); b 1986 (only a two-player Prospects card of the set was found: the navy border, the white frame and
+  FLEER; the plain card's band and mark are from memory); b from memory, not compared: 1981, 1984, 1985, 1988,
+  1991, 1992; c 1993, 1994 (the table's looks),
+  1995, 1996, 1998-2007 (as 1997).
 O-Pee-Chee: Topps' design of the same year with O-Pee-Chee's name and French and English headings on the back,
-  1965-1994 (one grade below Topps' own for that year)
-Ultra c 1991-2007, Flair c 1993-1998, SP c 1993-2010, Collector's Choice c 1994-1998, SkyBox c 1997-2001
-Goudey: a 1933, b 1934, c 1935-1941 (the 1935 four-in-one and 1938 Heads-Up drawn bodies are left out)
+  1965-1994 (one grade below Topps' own for that year). Checked: 1983 (Gwynn: O-PEE-CHEE in black italic capitals on a
+  white tag inside the photo's top right, about x 74-94, y 3-8) and 1989 (Randy Johnson: O-Pee-Chee in thin capitals
+  and small letters on the photo's top right, about x 66-92, y 4-10); the logo is drawn in logos/makers.js, its place is
+  Topps' design's opcK.
+Ultra: a 1991 (Bagwell), 1997 (Ortiz); c 1992-1995 (as 1991), 1996, 1998-2007 (as 1997)
+Flair: a 1994 (A-Rod: the second, faded photo is the player's second photo where there is one, else the same one);
+  c 1993, 1995-1998 (as 1994)
+SP: a 1993 (Jeter, a Premier Prospects card: the base card's look is the same), 1994 (A-Rod), 1995 (Thomas, from a
+  small picture only); c 1996-2010 (as 1995)
+Collector's Choice c 1994-1998, SkyBox c 1997-2001: no real card front of a base card was found (only a 1994 Future
+  Foundation card, a sideways subset); the looks are guesses with each maker's logo.
+Goudey: a 1933 (Ruth, Foxx, Gehrig, Ott), 1934 (Gehrig, Greenberg: the small portrait of Gehrig on the band is left
+  out); c 1938 (DiMaggio was found but the Heads-Up drawn body and its cartoons are not drawn); c 1935-1937, 1939-1941
 Public domain: Old Judge a 1887-1890, T206 a 1909-1911, T205 b 1911, T207 b 1912, Cracker Jack b 1914-1915,
   The Sporting News M101 b 1916-1917, American Caramel c 1909-1922 (one look for its several sets)
 

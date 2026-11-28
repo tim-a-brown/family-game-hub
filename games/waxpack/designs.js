@@ -579,9 +579,9 @@
   // white, the name up it in copper foil (the first name in script), the team spaced up the right edge in copper, the
   // copper mark at the foot of the strip
   def('upperdeck', 1994, { bg: '#1b1b1b', ph: P(17.6, 0, 82.4, 140, { f: 'saturate(1.05) contrast(1.06)' }),
-    L: [I(0, 0, 17.6, 140, { f: 'grayscale(1) sepia(.25) contrast(1.15) brightness(.92)', pos: '50% 25%', zm: 1.2 }),
-      B(0, 0, 17.6, 140, { bg: 'linear-gradient(180deg,rgba(20,18,16,.85) 0 42%,rgba(20,18,16,.15) 60%,rgba(20,18,16,.35))' }), B(17.2, 0, .6, 140, { bg: '#b07848' }),
-      V(0, 4, 17.6, 66, '<svg viewBox="0 0 176 660" xmlns="http://www.w3.org/2000/svg"><text data-fit="640" transform="translate(78 650) rotate(-90)" style="font-family:\'Wax Script\',cursive;font-size:56px" fill="#d39a68">{fn}</text><text data-fit="640" transform="translate(140 650) rotate(-90)" style="font-family:Copperplate,\'Copperplate Gothic Bold\',\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:58px" fill="#c98a58" stroke="#3a2210" stroke-width="1" paint-order="stroke">{LN}</text></svg>'),
+    L: [B(0, 0, 17.6, 140, { bg: 'repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 .4cqw,transparent .4cqw 1.2cqw),linear-gradient(180deg,#2a2622,#141210)' }),
+      I(0, 50, 17.6, 90, { f: 'grayscale(1) sepia(.25) contrast(1.15) brightness(.92)', pos: '50% 25%', zm: 1.2 }), B(17.2, 0, .6, 140, { bg: '#b07848' }),
+      V(0, 3, 17.6, 48, '<svg viewBox="0 0 176 480" xmlns="http://www.w3.org/2000/svg"><text data-fit="460" transform="translate(78 470) rotate(-90)" style="font-family:\'Wax Script\',cursive;font-size:56px" fill="#d39a68">{fn}</text><text data-fit="460" transform="translate(140 470) rotate(-90)" style="font-family:Copperplate,\'Copperplate Gothic Bold\',\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:58px" fill="#c98a58" stroke="#3a2210" stroke-width="1" paint-order="stroke">{LN}</text></svg>'),
       T('TM', 61, 66, 72, 5, { f: CP, w: 700, z: 3.6, c: '#c98a58', ls: '.9em', al: 'c', rot: -90 }), K(1.8, 120, 14, 14)],
     bk: UDBK, sure: 'a' });
   // 1995 (Chipper Jones, Nomo): the photo to the edges, the copper mark at the top left, the name in copper capitals
