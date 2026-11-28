@@ -506,8 +506,20 @@
   def('amcaramel', range(1909, 1922), { bg: '#ece2c6', ph: P(9, 7, 82, 108, { bg: 'field', f: 'tint' }), L: [T('NM', 8, 117, 84, 8, { f: 'pag', z: 6, c: '#2a2015', up: 1, al: 'c' }), T('ft', 8, 125, 84, 7, { f: 'pag', z: 4.6, c: '#2a2015', up: 1, al: 'c' })], bk: { st: '#efe6cc', ink: '#2a2015', hd: '#2a2015', hi: '#efe6cc', bx: '#f7f0dc' }, sure: 'c', note: 'American Caramel printed several sets; one look stands for them' });
 
   // ── Goudey (Upper Deck) ─────────────────────────────────────────────────────────────────────────────────────
-  def('goudey', 1933, { bg: '#f1e9d2', ph: P(6, 6, 88, 112, { bg: 'field', f: 'paint' }), L: [B(6, 118, 88, 16, { bg: '#f1e9d2' }), T('NM', 6, 119, 88, 8, { f: 'blk', z: 6.4, c: '#1f1f1f', up: 1, al: 'c' }), T('mk', 6, 127, 88, 6, { f: 'blk', z: 4.4, c: '#b3261e', up: 1, al: 'c', lit: 'Big League Chewing Gum' })], bk: bk('early', { st: '#efe6cc', hd: '#2a2a2a' }), sure: 'a', note: 'painted portraits on a field of color' });
-  def('goudey', 1934, { bg: '#f1e9d2', ph: P(6, 6, 88, 112, { bg: 'field', f: 'paint' }), L: [B(6, 6, 28, 20, { bg: '#f1e9d2', cp: 'polygon(0 0,100% 0,0 100%)' }), B(6, 118, 88, 16, { bg: 't1' }), T('NM', 6, 119, 88, 14, { f: 'blk', z: 6.6, c: 'i1', up: 1, al: 'c' })], bk: bk('early', { st: '#efe6cc' }), sure: 'b' });
+  // 1933 (Ruth, Foxx, Gehrig, Ott): a painted portrait on a field of color to a thin cream edge, the name in black
+  // capitals at the top left, BIG LEAGUE CHEWING GUM in white on a red band along the foot
+  def('goudey', 1933, { bg: '#f3ecd6', tex: ['grain', 'fade'], ph: P(2.6, 2.4, 94.8, 133, { bg: 'field', f: 'paint' }),
+    L: [T('NM', 5, 6, 60, 7, { f: HV, w: 500, z: 4.6, c: '#2a2a2a', up: 1 }),
+      V(3.6, 124.6, 92.8, 11.4, '<svg viewBox="0 0 928 114" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect width="928" height="114" fill="#e2353f"/><text x="20" y="90" textLength="560" lengthAdjust="spacingAndGlyphs" style="font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-weight:500;font-size:88px" fill="#fff">BIG LEAGUE</text><text x="760" y="50" text-anchor="middle" textLength="290" lengthAdjust="spacingAndGlyphs" style="font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-weight:500;font-size:44px" fill="#fff">CHEWING</text><text x="760" y="98" text-anchor="middle" style="font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-weight:500;font-size:44px" fill="#fff">GUM</text></svg>')],
+    bk: bk('early', { st: '#efe6cc', hd: '#2a2a2a' }), sure: 'a', note: 'painted portraits on a field of color' });
+  // 1934 (Gehrig, Greenberg): a painted close portrait on yellow with drawn ballplayers in black at the left, the name
+  // in black capitals at the top right, a blue band across the foot with Lou Gehrig says... in white script (the small
+  // portrait of Gehrig on the band is left out)
+  def('goudey', 1934, { bg: '#f3ecd6', tex: ['grain', 'fade'], ph: P(2.6, 2.4, 94.8, 133, { bg: '#f1d63a', f: 'paint' }),
+    L: [V(4, 20, 34, 80, '<svg viewBox="0 0 340 800" xmlns="http://www.w3.org/2000/svg"><g fill="#1c2420"><circle cx="70" cy="420" r="16"/><path d="M58 440 40 520 20 600 40 604 66 530 80 600 100 596 86 520 96 450Z"/><circle cx="210" cy="280" r="14"/><path d="M200 296 186 360 170 420 186 424 206 368 216 420 232 418 222 360 228 300Z"/></g><path d="M20 640 60 610 100 640 60 670Z" fill="none" stroke="#1c2420" stroke-width="4"/></svg>'),
+      T('NM', 40, 4, 56, 7, { f: HV, w: 500, z: 4.6, c: '#222', al: 'r', up: 1 }),
+      V(2.6, 112, 94.8, 23.4, '<svg viewBox="0 0 948 234" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 120 948 0V234H0Z" fill="#1f3a9a"/><text x="330" y="190" style="font-family:\'Wax Script\',cursive;font-size:92px" fill="#fff">Lou Gehrig</text><text x="760" y="205" style="font-family:\'Wax Script\',cursive;font-size:60px" fill="#fff">says...</text></svg>')],
+    bk: bk('early', { st: '#efe6cc' }), sure: 'a' });
   def('goudey', [1935, 1936, 1937], { bg: WH, ph: P(8, 8, 84, 106, { f: 'bw' }), L: [T('NM', 8, 116, 84, 9, { f: 'blk', z: 6.4, c: '#111', up: 1, al: 'c' }), T('ft', 8, 125, 84, 7, { f: 'cond', z: 4.6, c: '#333', up: 1, al: 'c' })], bk: bk('early', { st: '#efe6cc' }), sure: 'c', note: 'black-and-white photographs' });
   def('goudey', 1938, { bg: '#e7dcbf', ph: P(14, 6, 72, 72, { s: 'circle', bg: 'field' }), L: [B(10, 80, 80, 36, { bg: 't1', rd: 6 }), T('NM', 6, 118, 88, 8, { f: 'blk', z: 6.4, c: '#1f1f1f', up: 1, al: 'c' }), T('ft', 6, 126, 88, 7, { f: 'cond', z: 4.6, c: '#333', up: 1, al: 'c' })], bk: bk('early', { st: '#efe6cc' }), sure: 'c', note: 'Heads-Up: a large head over a small drawn body; the body here is a plain shape' });
   def('goudey', [1939, 1940, 1941], { bg: 'field', ph: P(8, 8, 84, 106, { f: 'tint', b: '0 0 0 .6cqw #fff' }), L: [T('NM', 8, 117, 84, 9, { f: 'blk', z: 6.4, c: '#fff', up: 1, al: 'c' }), T('ft', 8, 126, 84, 7, { f: 'cond', z: 4.6, c: '#fff', up: 1, al: 'c' })], bk: bk('early', { st: '#efe6cc' }), sure: 'c' });
@@ -561,7 +573,7 @@
     L: [K(7, 5.4, 87, 7), B(4, 121.6, 92.6, 6.4, { bg: 'linear-gradient(90deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.5)),t1' }),
       B(4, 128, 92.6, 7.4, { bg: 'linear-gradient(180deg,#ead6b8,#d0b08a)' }),
       T('nm', 18, 116, 64, 12, { f: 'var(--scr)', z: 10, c: '#e8b552', al: 'c', sh: 3 }),
-      V(4, 128.4, 92.6, 6.8, '<svg viewBox="0 0 926 68" xmlns="http://www.w3.org/2000/svg"><text x="463" y="50" text-anchor="middle" style="font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-weight:700;font-size:40px;letter-spacing:14px" fill="#fff" stroke="#3a2614" stroke-width="5" paint-order="stroke">{TM} • {PS}</text></svg>')],
+      V(4, 128.4, 92.6, 6.8, '<svg viewBox="0 0 926 68" xmlns="http://www.w3.org/2000/svg"><text data-fit="910" x="463" y="50" text-anchor="middle" style="font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-weight:700;font-size:40px;letter-spacing:14px" fill="#fff" stroke="#3a2614" stroke-width="5" paint-order="stroke">{TM} • {PS}</text></svg>')],
     bk: UDBK, sure: 'a' });
   // 1994 (Frank Thomas, Alex Rodriguez): the photo to the edges, a strip down the left with a second photo in black and
   // white, the name up it in copper foil (the first name in script), the team spaced up the right edge in copper, the
@@ -569,7 +581,7 @@
   def('upperdeck', 1994, { bg: '#1b1b1b', ph: P(17.6, 0, 82.4, 140, { f: 'saturate(1.05) contrast(1.06)' }),
     L: [I(0, 0, 17.6, 140, { f: 'grayscale(1) sepia(.25) contrast(1.15) brightness(.92)', pos: '50% 25%', zm: 1.2 }),
       B(0, 0, 17.6, 140, { bg: 'linear-gradient(180deg,rgba(20,18,16,.85) 0 42%,rgba(20,18,16,.15) 60%,rgba(20,18,16,.35))' }), B(17.2, 0, .6, 140, { bg: '#b07848' }),
-      V(0, 4, 17.6, 66, '<svg viewBox="0 0 176 660" xmlns="http://www.w3.org/2000/svg"><text transform="translate(78 650) rotate(-90)" style="font-family:\'Wax Script\',cursive;font-size:56px" fill="#d39a68">{fn}</text><text transform="translate(140 650) rotate(-90)" style="font-family:Copperplate,\'Copperplate Gothic Bold\',\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:58px" fill="#c98a58" stroke="#3a2210" stroke-width="1" paint-order="stroke">{LN}</text></svg>'),
+      V(0, 4, 17.6, 66, '<svg viewBox="0 0 176 660" xmlns="http://www.w3.org/2000/svg"><text data-fit="640" transform="translate(78 650) rotate(-90)" style="font-family:\'Wax Script\',cursive;font-size:56px" fill="#d39a68">{fn}</text><text data-fit="640" transform="translate(140 650) rotate(-90)" style="font-family:Copperplate,\'Copperplate Gothic Bold\',\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:58px" fill="#c98a58" stroke="#3a2210" stroke-width="1" paint-order="stroke">{LN}</text></svg>'),
       T('TM', 61, 66, 72, 5, { f: CP, w: 700, z: 3.6, c: '#c98a58', ls: '.9em', al: 'c', rot: -90 }), K(1.8, 120, 14, 14)],
     bk: UDBK, sure: 'a' });
   // 1995 (Chipper Jones, Nomo): the photo to the edges, the copper mark at the top left, the name in copper capitals
@@ -578,7 +590,7 @@
     L: [K(3, 5.4, 15.6, 14.6), B(0, 104, 100, 36, { bg: 'linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55))' }),
       T('NM', 8, 120.6, 84, 8, { f: CP, w: 700, z: 6, c: '#d79a62', al: 'c', sh: 1 }),
       V(22, 128.6, 56, 2.6, '<svg viewBox="0 0 560 26" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 13H245M315 13H560" stroke="#d79a62" stroke-width="3"/><path d="M280 2 296 13 280 24 264 13Z" fill="#d79a62"/></svg>'),
-      V(6, 131, 88, 7, '<svg viewBox="0 0 880 70" xmlns="http://www.w3.org/2000/svg"><text x="440" y="50" text-anchor="middle" style="font-family:\'Times New Roman\',Times,Georgia,serif;font-style:italic;font-weight:700;font-size:44px" fill="#fff">{ft}<tspan style="font-size:34px;font-style:normal"> – {PS}</tspan></text></svg>')],
+      V(6, 131, 88, 7, '<svg viewBox="0 0 880 70" xmlns="http://www.w3.org/2000/svg"><text data-fit="870" x="440" y="50" text-anchor="middle" style="font-family:\'Times New Roman\',Times,Georgia,serif;font-style:italic;font-weight:700;font-size:44px" fill="#fff">{ft}<tspan style="font-size:34px;font-style:normal"> – {PS}</tspan></text></svg>')],
     bk: UDBK, sure: 'a' };
   def('upperdeck', 1995, UD95);
   // 1996 to 2000: the photo to the edges with the name in copper foil, as 1995 (not checked against a card of each year)
@@ -620,7 +632,7 @@
   def('fleer', 1963, { bg: '#fbfaf5', ph: P(3.4, 2.4, 93.4, 108.6, { f: 'saturate(.9) contrast(1.05) sepia(.08)' }),
     L: [V(2.2, 84, 48, 54, '<svg viewBox="0 0 100 112" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 2 98 56 50 110 2 56Z" fill="#f2df52"/>' + BATTER + '</svg>'),
       T('NM', 46, 114, 51, 9, { f: "'Wax Block',var(--blk)", z: 6.2, c: '#151515', al: 'r', up: 1 }),
-      V(40, 123, 57, 7, '<svg viewBox="0 0 570 70" xmlns="http://www.w3.org/2000/svg"><text x="568" y="50" text-anchor="end" style="font-family:\'Wax Cond\',\'Arial Narrow\',sans-serif;font-weight:600;font-size:46px" fill="#151515">{ft}—{pf}</text></svg>')],
+      V(40, 123, 57, 7, '<svg viewBox="0 0 570 70" xmlns="http://www.w3.org/2000/svg"><text data-fit="560" x="568" y="50" text-anchor="end" style="font-family:\'Wax Cond\',\'Arial Narrow\',sans-serif;font-weight:600;font-size:46px" fill="#151515">{ft}—{pf}</text></svg>')],
     bk: FLBK, sure: 'a' });
   // 1982 (Ripken): cream, the photo inside a thick rounded frame in the team's color, the name on a plate of the same
   // color at the foot with the team and position under it
@@ -628,7 +640,7 @@
     L: [B(3, 3.4, 94, 132.8, { rd: 3.4, sh: 'inset 0 0 0 3cqw t1, inset 0 0 0 3.4cqw #f8f4e6' }),
       B(17.4, 119.4, 65.2, 14.6, { bg: 't1', rd: 6, sh: '0 0 0 .7cqw #f8f4e6, 0 0 0 1.2cqw t1' }),
       T('nm', 19, 120.4, 62, 7.6, { f: HV, w: 700, z: 5.6, c: 'i1', al: 'c' }),
-      V(19, 127.6, 62, 4.6, '<svg viewBox="0 0 620 46" xmlns="http://www.w3.org/2000/svg"><text x="310" y="36" text-anchor="middle" style="font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-weight:700;font-size:34px" fill="{i1}" fill-opacity=".8">{TM} • {PF}</text></svg>')],
+      V(19, 127.6, 62, 4.6, '<svg viewBox="0 0 620 46" xmlns="http://www.w3.org/2000/svg"><text data-fit="610" x="310" y="36" text-anchor="middle" style="font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-weight:700;font-size:34px" fill="{i1}" fill-opacity=".8">{TM} • {PF}</text></svg>')],
     bk: FLBK, sure: 'a' });
   // 1983 (Gwynn, Sandberg, Boggs): a tan border, FLEER in red at the top left, the photo with rounded corners in a
   // brown line, the team's mark in a white disc at the lower left, the name in bold Helvetica and the position under it
@@ -673,7 +685,7 @@
     L: [K(72, 3, 24, 5.6), B(0, 104, 100, 36, { bg: 'linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.35))' }),
       T('FN', 40, 104.6, 40, 6.6, { f: "'Wax Block',var(--blk)", z: 5, c: '#c9a548', al: 'r', sh: 1 }),
       T('LN', 26, 110, 70, 15, { f: "'Wax Block',var(--blk)", it: 1, z: 13, c: '#d8b45a', al: 'r', sh: 3 }),
-      V(3, 125, 94, 10, '<svg viewBox="0 0 940 100" xmlns="http://www.w3.org/2000/svg"><text x="10" y="72" style="font-family:\'Wax Script\',cursive;font-size:62px" fill="#d8b45a" stroke="#2a1e08" stroke-width="1.5" paint-order="stroke">{ft} • {pf}</text></svg>')],
+      V(3, 125, 94, 10, '<svg viewBox="0 0 940 100" xmlns="http://www.w3.org/2000/svg"><text data-fit="920" x="10" y="72" style="font-family:\'Wax Script\',cursive;font-size:62px" fill="#d8b45a" stroke="#2a1e08" stroke-width="1.5" paint-order="stroke">{ft} • {pf}</text></svg>')],
     bk: FLBK2, sure: 'a' };
   def('fleer', 1997, FL97);
   def('fleer', [1995, 1996].concat(range(1998, 2007)), Object.assign({}, FL97, { sure: 'c' }));
@@ -687,6 +699,64 @@
   def('sp', range(1993, 2010), { bg: '#fff', ph: P(3, 3, 94, 134, { s: 'rd' }), L: [B(3, 3, 94, 134, { bg: 'linear-gradient(118deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.25) 48%,rgba(255,255,255,0) 60%)' }), B(3, 112, 94, 25, { bg: 'linear-gradient(0deg,t1,transparent)' }), T('NM', 7, 118, 70, 10, { f: 'cond8', z: 8, c: '#fff', up: 1 }), T('tm', 7, 128, 60, 7, { f: 'cond', z: 4.8, c: '#fff', up: 1 }), K(78, 120, 16, 12, { c: '#c9a33a', f: 'blk' })], bk: bk('white', {}), sure: 'c', note: 'the foil front' });
   def('cc', range(1994, 1998), { bg: WH, ph: P(6, 6, 88, 112, {}), L: [B(6, 118, 88, 17, { bg: 't1' }), T('NM', 8, 119, 84, 9, { f: 'cond8', z: 7, c: 'i1', up: 1 }), T('tm', 8, 127.5, 54, 7, { f: 'cond', z: 4.8, c: 'i1', up: 1 }), K(60, 127.5, 32, 7, { c: 'i1' })], bk: bk('white', {}), sure: 'c', note: "Collector's Choice" });
   def('skybox', range(1997, 2001), { bg: '#0f1d3a', ph: P(5, 5, 90, 118, { s: 'rd', b: '0 0 0 .6cqw #8fbce6' }), L: [T('NM', 6, 124, 70, 9, { f: 'cond8', z: 7, c: '#fff', up: 1 }), K(74, 125, 22, 7, { c: '#8fbce6' }), T('tm', 6, 132, 70, 6, { f: 'cond', z: 4.4, c: '#8fbce6', up: 1 })], bk: bk('white', {}), sure: 'c' });
+
+  // The years drawn from a real card of the year (they take the places of the looks above)
+  // Ultra 1991 (Bagwell): the photo to the edges, FLEER ULTRA at the top left, a gray marbled band along the foot with
+  // the name in white serif capitals and the team over the position in white at its right
+  var UL91 = { bg: '#8d8984', ph: P(0, 0, 100, 124, { f: 'saturate(.96) contrast(1.04) sepia(.06)' }),
+    L: [K(3, 2.6, 22, 9), B(0, 124, 100, 16, { bg: 'radial-gradient(ellipse at 30% 40%,rgba(255,255,255,.18),transparent 60%),linear-gradient(180deg,#9b9790,#7e7a74)', sh: 'inset 0 .4cqw 0 rgba(255,255,255,.35)' }),
+      T('NM', 4, 126.4, 52, 9, { f: TNR, w: 700, z: 5.6, c: '#fff', al: 'r' }), T('TM', 59, 126, 38, 5, { f: HV, w: 700, z: 3.6, c: '#fff' }), T('PF', 59, 130.6, 38, 5, { f: HV, w: 700, z: 3.6, c: '#fff', up: 1 })],
+    bk: bk('white', {}), sure: 'a' };
+  def('ultra', 1991, UL91);
+  def('ultra', range(1992, 1995), Object.assign({}, UL91, { sure: 'c' }));
+  // Ultra 1997 (Ortiz): the photo to the edges, '97 FLEER ULTRA in silver at the top right, the name in a large white
+  // script outlined in the team's color across the foot, a white swoosh under it with the team and position
+  var UL97 = { bg: '#333', tex: 'gloss', ph: P(0, 0, 100, 140, { f: 'saturate(1.1) contrast(1.06)' }),
+    L: [K(74, 2.4, 22, 9.4),
+      V(2, 96, 98, 44, '<svg viewBox="0 0 980 440" xmlns="http://www.w3.org/2000/svg"><path d="M10 420Q300 330 950 300L960 330Q520 350 60 430Z" fill="#fbfbfb" stroke="{t1}" stroke-width="6"/>' +
+        '<text data-fit="760" transform="translate(150 405) rotate(-8)" style="font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-weight:700;font-size:40px" fill="#151515">{FT} • {PS}</text>' +
+        '<text data-fit="820" transform="translate(120 270) rotate(-10)" style="font-family:\'Wax Script\',cursive;font-size:150px" fill="#fff" stroke="{t1}" stroke-width="14" paint-order="stroke">{nm}</text></svg>')],
+    bk: bk('white', {}), sure: 'a' };
+  def('ultra', 1997, UL97);
+  def('ultra', [1996].concat(range(1998, 2007)), Object.assign({}, UL97, { sure: 'c' }));
+  // Flair 1994 (A-Rod): two photos on one face, the large close one faded behind the action; '94 Flair in gold script at
+  // the top right, the name in a gold script with its initial on a crowned shield in the middle, the team spaced in
+  // thin capitals between two rules under it
+  var FL94 = { bg: '#3a2f2a', tex: 'gloss', ph: P(0, 0, 100, 140, { f: 'saturate(1.05) contrast(1.04)' }),
+    L: [I(0, 0, 70, 96, { o: .42, f: 'saturate(.8) blur(.2px)', pos: '50% 20%', zm: 1.4 }), K(64, 2, 32, 12),
+      B(0, 106, 100, 34, { bg: 'linear-gradient(180deg,rgba(255,240,220,0),rgba(255,240,220,.35) 60%,rgba(255,240,220,.15))' }),
+      V(39, 98, 22, 32, '<svg viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fl94" x2="1" y2="1"><stop offset="0" stop-color="#f3e2a4"/><stop offset=".5" stop-color="#9c7a34"/><stop offset="1" stop-color="#e6cc84"/></linearGradient></defs><path d="M20 40 60 0 80 34 110 0 140 34 160 0 200 40V230L110 318 20 230Z" fill="url(#fl94)" stroke="#4a3a1a" stroke-width="5"/><clipPath id="fl94c"><rect x="44" y="40" width="132" height="230"/></clipPath><text x="48" y="230" clip-path="url(#fl94c)" style="font-family:\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:180px" fill="#4a3a1a">{LN}</text></svg>'),
+      T('nm', 3, 117.6, 94, 10, { f: 'var(--scr)', z: 8.4, c: '#c9a560', al: 'c', sh: 1 }),
+      V(3, 129, 94, 6, '<svg viewBox="0 0 940 60" xmlns="http://www.w3.org/2000/svg"><path d="M0 8H940M0 52H940" stroke="#c9a560" stroke-width="2"/><text data-fit="930" x="470" y="42" text-anchor="middle" style="font-family:\'Times New Roman\',Times,serif;font-size:34px;letter-spacing:16px" fill="#e8dcc0">{FT}</text></svg>')],
+    bk: bk('white', { st: '#f3eee0' }), sure: 'a' };
+  def('flair', 1994, FL94);
+  def('flair', [1993].concat(range(1995, 1998)), Object.assign({}, FL94, { sure: 'c' }));
+  // SP 1993 (Jeter): the photo on a dark silver foil face, the city and the team stacked up the left edge in blue and
+  // red, the name in small gold foil capitals at the foot, the gold mark at the lower right
+  def('sp', 1993, { bg: 'linear-gradient(135deg,#55585e,#8a8e95 40%,#4a4d52 70%,#7d8187)', ph: P(0, 0, 100, 140, { f: 'saturate(.9) contrast(1.05) brightness(.95)' }),
+    L: [B(0, 0, 100, 140, { bg: 'linear-gradient(118deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.18) 48%,rgba(255,255,255,0) 60%)' }),
+      V(0, 82, 10, 58, '<svg viewBox="0 0 100 580" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="240" fill="#c8202e"/><rect y="240" width="100" height="340" fill="#1d2f78"/>' +
+        '<text data-fit="210" transform="translate(66 225) rotate(-90)" style="font-family:\'Times New Roman\',Times,serif;font-weight:700;font-size:44px" fill="#fff">{tm}</text>' +
+        '<text data-fit="310" transform="translate(66 565) rotate(-90)" style="font-family:\'Times New Roman\',Times,serif;font-weight:700;font-size:44px" fill="#fff">{ct}</text></svg>'),
+      V(14, 4, 72, 16, '<svg viewBox="0 0 720 160" xmlns="http://www.w3.org/2000/svg"><path id="sp93a" d="M40 150Q360 -40 680 150" fill="none" stroke="#b9a256" stroke-width="5"/><text style="font-family:Copperplate,\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:34px;letter-spacing:18px" fill="#b9a256"><textPath href="#sp93a" startOffset="50%" text-anchor="middle" dy="-12">UPPER DECK</textPath></text></svg>'),
+      T('NM', 13, 128.6, 50, 5.4, { f: CP, w: 700, z: 3.6, c: '#c8b06a' }), K(84, 124, 12, 12)],
+    bk: bk('white', {}), sure: 'a' });
+  // SP 1994 (A-Rod): the photo to the edges, the copper SP mark at the top right, the name in a gold script up the left
+  // edge, a dark bar at the foot with the team in gold capitals
+  def('sp', 1994, { bg: '#2a1d14', ph: P(0, 0, 100, 140, { f: 'saturate(1.04) contrast(1.06)' }),
+    L: [K(86, 2.4, 11, 11), T('nm', -30, 62, 76, 12, { f: 'var(--scr)', z: 8, c: '#d7b05e', sh: 1, rot: -90 }),
+      B(4, 125, 92, 6, { bg: 'linear-gradient(90deg,#3a2414,#6b4426 50%,#3a2414)', sh: 'inset 0 0 0 .3cqw #c49a4c' }),
+      T('FT', 6, 125, 88, 6, { f: CP, w: 700, z: 3.2, c: '#d7b05e', al: 'c', ls: '.2em' })],
+    bk: bk('white', {}), sure: 'a' });
+  // SP 1995 (Thomas): a red foil band down the left with a gold edge that comes to a point at its middle, Upper Deck up
+  // it in gold script and the SP mark on the point, the name in white script at the lower right with the team under it
+  var SP95 = { bg: '#1a1a1a', ph: P(14, 0, 86, 140, { f: 'saturate(1.06) contrast(1.05)' }),
+    L: [V(0, 0, 24, 140, '<svg viewBox="0 0 240 1400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="sp95" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#a8141c"/><circle cx="4" cy="4" r="2.4" fill="#d43a3a"/><circle cx="10" cy="9" r="1.6" fill="#6e0a10"/></pattern></defs><path d="M0 0H140L200 700 140 1400H0Z" fill="url(#sp95)" stroke="#c9a85a" stroke-width="12"/></svg>'),
+      T('mk', -30, 30, 76, 8, { f: 'var(--scr)', z: 5.4, c: '#d7b866', rot: -90, al: 'c', lit: 'Upper Deck' }), K(4, 62, 14, 14),
+      T('nm', 40, 124, 56, 8, { f: 'var(--scr)', z: 6.6, c: '#fff', al: 'r', sh: 1 }), T('ft', 40, 131.6, 56, 4.4, { f: HV, w: 700, z: 2.6, c: '#fff', al: 'r' })],
+    bk: bk('white', {}), sure: 'a' };
+  def('sp', 1995, SP95);
+  def('sp', range(1996, 2010), Object.assign({}, SP95, { sure: 'c' }));
 
   // O-Pee-Chee: Topps' fronts of the same year with OPC's name in Topps' corner, a French and English back
   // (built when a card is drawn, from Topps' design of that year as it then stands, so a redrawn Topps year carries over;

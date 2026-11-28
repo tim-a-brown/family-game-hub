@@ -11,3 +11,6 @@ The block plates also use the repo's Alfa Slab One (fonts/alfa-slab-one.woff2, f
 Archivo Black (fonts/waxpack-archivo-black.woff2): Copyright 2017 The Archivo Black Project Authors
 (https://github.com/Omnibus-Type/ArchivoBlack). Licensed under the SIL Open Font License, Version 1.1
 (https://openfontlicense.org). Subset to Latin.
+
+Archivo SemiBold (fonts/waxpack-archivo-600.woff2): Copyright 2020 The Archivo Project Authors
+(https://github.com/Omnibus-Type/Archivo). Licensed under the SIL Open Font License, Version 1.1. Subset to Latin.

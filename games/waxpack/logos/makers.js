@@ -90,5 +90,9 @@
   for (var k = 1997; k <= 2001; k++) L['skybox:' + k] = svg(170, 50, '<path d="M4 44Q80 30 166 40" fill="none" stroke="#8fbce6" stroke-width="4"/><text x="2" y="34" textLength="164" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:36px" fill="#fff" stroke="#0f1d3a" stroke-width="1.5" paint-order="stroke">SKYBOX</text>');
 
   // ── O-Pee-Chee: the name in the corner Topps' logo takes ────────────────────────────────────────────────────
-  for (var o = 1965; o <= 1994; o++) L['opc:' + o] = svg(200, 40, '<text x="100" y="31" text-anchor="middle" textLength="194" lengthAdjust="spacingAndGlyphs" style="' + HV + ';font-size:30px" fill="#111">O-PEE-CHEE</text>');
+  // (1983, Gwynn: O-PEE-CHEE in black italic capitals on a white tag; 1989, Randy Johnson: O-Pee-Chee in thin black
+  // capitals and small letters printed on the photo)
+  for (var o = 1965; o <= 1994; o++) L['opc:' + o] = o <= 1984
+    ? svg(200, 40, '<path d="M4 4H186L198 20 186 36H4Z" fill="#fff" stroke="#222" stroke-width="2"/><text x="96" y="30" text-anchor="middle" textLength="170" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-size:26px" fill="#111">O-PEE-CHEE</text>')
+    : svg(200, 40, '<text x="100" y="30" text-anchor="middle" textLength="194" lengthAdjust="spacingAndGlyphs" style="font-family:\'Times New Roman\',Times,serif;font-size:30px" fill="#1a1a1a">O-Pee-Chee</text>');
 })(typeof window !== 'undefined' ? window : globalThis);
