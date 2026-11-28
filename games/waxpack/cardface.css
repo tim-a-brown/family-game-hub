@@ -6,6 +6,7 @@
 @font-face { font-family: 'Wax Cond'; src: url('../../fonts/waxpack-barlow-condensed-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'Wax Cond'; src: url('../../fonts/waxpack-barlow-condensed-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: 'Wax Cond'; src: url('../../fonts/waxpack-barlow-condensed-800i.woff2') format('woff2'); font-weight: 800; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Wax Heavy'; src: url('../../fonts/waxpack-archivo-black.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Wax Slab'; src: url('../../fonts/alfa-slab-one.woff2') format('woff2'); font-display: swap; }
 
 .wxc, .wxb {

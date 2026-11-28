@@ -513,10 +513,88 @@
   def('goudey', [1939, 1940, 1941], { bg: 'field', ph: P(8, 8, 84, 106, { f: 'tint', b: '0 0 0 .6cqw #fff' }), L: [T('NM', 8, 117, 84, 9, { f: 'blk', z: 6.4, c: '#fff', up: 1, al: 'c' }), T('ft', 8, 126, 84, 7, { f: 'cond', z: 4.6, c: '#fff', up: 1, al: 'c' })], bk: bk('early', { st: '#efe6cc' }), sure: 'c' });
 
   // ── Upper Deck ──────────────────────────────────────────────────────────────────────────────────────────────
-  def('upperdeck', 1989, { bg: WH, ph: P(6, 6, 78, 112, {}), L: [B(86, 6, 8, 112, { bg: 't1' }), B(84, 6, 1.4, 112, { bg: 't2' }), T('NM', 6, 120, 88, 8, { f: 'cond8', z: 7, c: '#111', up: 1 }), T('pf', 6, 128, 60, 7, { f: 'cond', z: 4.8, c: '#555', up: 1 }), K(66, 128, 28, 7, { c: '#7a5c1e' })], bk: bk('white', { pn: 'fact' }), sure: 'b', note: 'the hologram on the back is not drawn' });
-  def('upperdeck', 1990, { bg: WH, ph: P(14, 6, 80, 112, {}), L: [B(6, 6, 6, 112, { bg: 't1' }), T('NM', 6, 120, 88, 8, { f: 'cond8', z: 7, c: '#111', up: 1 }), T('tm', 6, 128, 60, 7, { f: 'cond', z: 4.8, c: 't1', up: 1 }), K(66, 128, 28, 7, { c: '#7a5c1e' })], bk: bk('white', { pn: 'fact' }), sure: 'b' });
-  def('upperdeck', range(1991, 1992), { bg: WH, ph: P(6, 6, 88, 110, {}), L: [B(6, 116, 88, 19, { bg: 't1' }), B(6, 116, 88, 1.2, { bg: 't2' }), T('NM', 9, 117, 82, 10, { f: 'cond8', z: 7.4, c: 'i1', up: 1 }), T('tm', 9, 127, 50, 7, { f: 'cond', z: 4.8, c: 'i1', up: 1 }), K(64, 127, 28, 7, { c: 'i1' })], bk: bk('white', { pn: 'fact' }), sure: 'c' });
-  def('upperdeck', range(1993, 2010), { bg: '#fff', ph: P(3, 3, 94, 134, { s: 'rd' }), L: [B(3, 110, 94, 27, { bg: 'linear-gradient(0deg,t1,transparent)' }), T('NM', 7, 118, 70, 10, { f: 'cond8', z: 8, c: '#fff', up: 1 }), T('tm', 7, 128, 70, 7, { f: 'cond', z: 4.8, c: '#fff', up: 1 }), K(74, 128, 21, 7, { c: '#fff' })], bk: bk('white', { pn: 'fact' }), sure: 'c' });
+  // the type of the Upper Deck brands' fronts: Helvetica (the phone's own; Arial where there is none), Copperplate, Times
+  var HV = "'Helvetica Neue',Helvetica,Arial,sans-serif", HVC = "'Helvetica Neue','Wax Cond','Arial Narrow',sans-serif",
+    CP = "Copperplate,'Copperplate Gothic Bold','Wax Cinzel',Georgia,serif", TNR = "'Times New Roman',Times,Georgia,serif";
+  // a printed speckle (1989 Upper Deck's turf and base path): two dot screens over a color
+  function speck(base, dk, lt) { return 'radial-gradient(circle,' + dk + ' 28%,transparent 36%) 0 0/1.05cqw 1.05cqw,radial-gradient(circle,' + lt + ' 24%,transparent 32%) .45cqw .55cqw/1.3cqw 1.3cqw,' + base; }
+  var UDBK = bk('white', { pn: 'fact' });
+  // 1989 (Griffey #1, Sheffield, Randy Johnson): a light gray border, the photo boxed in a thin black line with a strip
+  // down its right side, brown speckled base path and green speckled turf with a white chalk line; the position in a
+  // gray tab at the photo's top right, the name in light condensed type at the lower right, the hologram-colored mark
+  // at the lower left
+  def('upperdeck', 1989, { bg: '#eeebe5', tex: 'grain', ph: P(4, 3.4, 78.8, 122.4, { f: 'saturate(1.06) contrast(1.05)' }),
+    L: [B(82.6, 3.4, 13.9, 122.4, { bg: speck('#3f8a3c', 'rgba(20,50,15,.6)', 'rgba(190,235,150,.45)') }),
+      B(82.6, 3.4, 5.4, 122.4, { bg: speck('#9b7046', 'rgba(45,22,6,.62)', 'rgba(245,205,150,.5)') }),
+      V(88.2, 3.4, 3.6, 53, '<svg viewBox="0 0 36 530" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 0V520H30V0" fill="none" stroke="#fbfbf6" stroke-width="5"/></svg>'),
+      B(4, 3.4, 92.5, 122.4, { sh: 'inset 0 0 0 .42cqw #262626' }),
+      B(77, 5, 5.4, 5.4, { bg: '#5e5e5e', rd: .5, sh: 'inset 0 0 0 .3cqw #c8c8c8' }), T('PS', 77, 5, 5.4, 5.4, { f: HV, w: 700, z: 3.4, c: '#fff', al: 'c' }),
+      T('nm', 24, 128.2, 73, 9, { f: HVC, w: 500, z: 7.2, c: '#1c1c1c', al: 'r' }), K(3, 128.4, 11.5, 9)],
+    bk: Object.assign({}, UDBK, { note: 'the hologram on the back is not drawn' }), sure: 'a' });
+  // 1990 (Sosa): white, the photo boxed in a thin dark line, a green and gold rule along its top from the position tab
+  // at the left to the diamond mark at the right, the name in bold Helvetica under the photo at the left
+  def('upperdeck', 1990, { bg: '#f7f6f2', tex: 'grain', ph: P(3.3, 8.4, 92.2, 122.4, { b: '0 0 0 .35cqw #2a2a2a', f: 'saturate(1.08) contrast(1.04)' }),
+    L: [V(9.6, 3.7, 72, 3.8, '<svg viewBox="0 0 720 38" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect width="720" height="19" fill="#2c7a3a"/><rect y="19" width="720" height="19" fill="#e6d27c"/></svg>'),
+      B(3.3, 3.2, 6.3, 5.6, { bg: '#6e6e6e', sh: 'inset 0 0 0 .35cqw #d0d0d0' }), T('PS', 3.3, 3.2, 6.3, 5.6, { f: HV, w: 700, z: 3.3, c: '#fff', al: 'c' }),
+      K(79.5, 0.8, 16.5, 13.4), T('nm', 3.6, 131.3, 80, 8, { f: HV, w: 700, z: 6.6, c: '#262626' })],
+    bk: UDBK, sure: 'a' });
+  // 1991 (Chipper Jones, Bo Jackson, Bagwell): white, the photo with its top left corner rounded away round the mark, a
+  // green bar down its left side that turns along the foot, a salmon band under the photo with the name, the position
+  // in a gray disc and the team's mark on a white home plate at the lower right
+  def('upperdeck', 1991, { bg: '#f8f7f3', tex: 'grain', ph: P(9.4, 4.6, 86.6, 123.8, { f: 'saturate(1.08) contrast(1.04)' }),
+    L: [V(9.4, 4.6, 10, 10, '<svg viewBox="0 0 100 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 0H100A100 100 0 0 0 0 100Z" fill="#f8f7f3"/></svg>'),
+      B(4.4, 129.7, 76, 6.9, { bg: '#f1b48c' }), B(4.4, 19, 3.1, 114, { bg: speck('#2f8a3f', 'rgba(15,60,20,.55)', 'rgba(170,230,150,.4)') }),
+      B(4.4, 129.7, 19.6, 3.2, { bg: speck('#2f8a3f', 'rgba(15,60,20,.55)', 'rgba(170,230,150,.4)') }),
+      B(7.6, 120.4, 7.4, 7.4, { bg: '#dcdcdc', rd: 50, sh: '0 0 0 .5cqw #fff' }), T('PS', 7.6, 120.4, 7.4, 7.4, { f: HV, w: 700, z: 2.8, c: '#8a8a8a', al: 'c' }),
+      T('nm', 24, 130, 48, 6.6, { f: HV, w: 700, z: 4.6, c: '#6b4a33', al: 'c' }),
+      V(71.5, 111.5, 25, 26, '<svg viewBox="0 0 250 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M125 4 246 125V256H4V125Z" fill="#fff" stroke="#bdbdbd" stroke-width="5"/><path d="M125 22 228 125" stroke="#e6e6e6" stroke-width="4"/></svg>'),
+      G(76.5, 120, 15, 14), K(1.6, 1.4, 17, 14)],
+    bk: UDBK, sure: 'a' });
+  // 1992 (Ripken): white, the photo lifted off the card by a gray shadow at its right and foot, the name in
+  // Copperplate capitals at the top right, the mark at the top left with a baseball flying out of it
+  def('upperdeck', 1992, { bg: '#f8f7f3', tex: 'grain', ph: P(4.4, 10.4, 90.4, 120.6, { b: '1.4cqw 1.6cqw 1.2cqw rgba(60,60,60,.45)', f: 'saturate(1.06) contrast(1.05)' }),
+    L: [K(3.4, 1.6, 33, 10), T('NM', 38, 2.6, 57.4, 7.2, { f: CP, w: 700, z: 4.6, c: '#1b1b1b', al: 'r' })],
+    bk: UDBK, sure: 'a' });
+  // 1993 (Ozzie Smith): a white border, UPPER DECK spaced across the top of the photo, the name in gold script over a
+  // band in the team's color fading out at the right, the team and position spaced in white capitals on a tan band
+  def('upperdeck', 1993, { bg: '#fbfbf9', ph: P(4, 4, 92.6, 131.4, { f: 'saturate(1.12) contrast(1.06)' }),
+    L: [K(7, 5.4, 87, 7), B(4, 121.6, 92.6, 6.4, { bg: 'linear-gradient(90deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.5)),t1' }),
+      B(4, 128, 92.6, 7.4, { bg: 'linear-gradient(180deg,#ead6b8,#d0b08a)' }),
+      T('nm', 18, 116, 64, 12, { f: 'var(--scr)', z: 10, c: '#e8b552', al: 'c', sh: 3 }),
+      V(4, 128.4, 92.6, 6.8, '<svg viewBox="0 0 926 68" xmlns="http://www.w3.org/2000/svg"><text x="463" y="50" text-anchor="middle" style="font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-weight:700;font-size:40px;letter-spacing:14px" fill="#fff" stroke="#3a2614" stroke-width="5" paint-order="stroke">{TM} • {PS}</text></svg>')],
+    bk: UDBK, sure: 'a' });
+  // 1994 (Frank Thomas, Alex Rodriguez): the photo to the edges, a strip down the left with a second photo in black and
+  // white, the name up it in copper foil (the first name in script), the team spaced up the right edge in copper, the
+  // copper mark at the foot of the strip
+  def('upperdeck', 1994, { bg: '#1b1b1b', ph: P(17.6, 0, 82.4, 140, { f: 'saturate(1.05) contrast(1.06)' }),
+    L: [I(0, 0, 17.6, 140, { f: 'grayscale(1) sepia(.25) contrast(1.15) brightness(.92)', pos: '50% 25%', zm: 1.2 }),
+      B(0, 0, 17.6, 140, { bg: 'linear-gradient(180deg,rgba(20,18,16,.85) 0 42%,rgba(20,18,16,.15) 60%,rgba(20,18,16,.35))' }), B(17.2, 0, .6, 140, { bg: '#b07848' }),
+      V(0, 4, 17.6, 66, '<svg viewBox="0 0 176 660" xmlns="http://www.w3.org/2000/svg"><text transform="translate(78 650) rotate(-90)" style="font-family:\'Wax Script\',cursive;font-size:56px" fill="#d39a68">{fn}</text><text transform="translate(140 650) rotate(-90)" style="font-family:Copperplate,\'Copperplate Gothic Bold\',\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:58px" fill="#c98a58" stroke="#3a2210" stroke-width="1" paint-order="stroke">{LN}</text></svg>'),
+      T('TM', 61, 66, 72, 5, { f: CP, w: 700, z: 3.6, c: '#c98a58', ls: '.9em', al: 'c', rot: -90 }), K(1.8, 120, 14, 14)],
+    bk: UDBK, sure: 'a' });
+  // 1995 (Chipper Jones, Nomo): the photo to the edges, the copper mark at the top left, the name in copper capitals
+  // over a fine copper rule with a diamond, the team and position in white italic under it
+  var UD95 = { bg: '#1b1b1b', ph: P(0, 0, 100, 140, { f: 'saturate(1.08) contrast(1.05)' }),
+    L: [K(3, 5.4, 15.6, 14.6), B(0, 104, 100, 36, { bg: 'linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55))' }),
+      T('NM', 8, 120.6, 84, 8, { f: CP, w: 700, z: 6, c: '#d79a62', al: 'c', sh: 1 }),
+      V(22, 128.6, 56, 2.6, '<svg viewBox="0 0 560 26" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 13H245M315 13H560" stroke="#d79a62" stroke-width="3"/><path d="M280 2 296 13 280 24 264 13Z" fill="#d79a62"/></svg>'),
+      V(6, 131, 88, 7, '<svg viewBox="0 0 880 70" xmlns="http://www.w3.org/2000/svg"><text x="440" y="50" text-anchor="middle" style="font-family:\'Times New Roman\',Times,Georgia,serif;font-style:italic;font-weight:700;font-size:44px" fill="#fff">{ft}<tspan style="font-size:34px;font-style:normal"> – {PS}</tspan></text></svg>')],
+    bk: UDBK, sure: 'a' };
+  def('upperdeck', 1995, UD95);
+  // 1996 to 2000: the photo to the edges with the name in copper foil, as 1995 (not checked against a card of each year)
+  def('upperdeck', range(1996, 2000), Object.assign({}, UD95, { sure: 'c' }));
+  // 2001 (Pujols): the photo to the edges, the copper mark at the top left, the name in bronze condensed capitals at
+  // the foot, the team's mark struck in copper on a plate at the lower right, the team's color glowing along the foot
+  var UD01 = { bg: '#1b1b1b', ph: P(0, 0, 100, 140, { f: 'saturate(.92) contrast(1.04) sepia(.08)' }),
+    L: [K(5.6, 3.6, 16, 11), B(0, 118, 100, 22, { bg: 'linear-gradient(90deg,rgba(0,0,0,0) 25%,t1 70%,rgba(0,0,0,0))', o: .75 }),
+      B(0, 110, 76, 17, { bg: 'linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.12) 50%,rgba(255,255,255,0))' }),
+      T('NM', 20, 112, 54, 13, { f: "'Wax Block',var(--blk)", z: 8.6, c: '#5b3a1f', al: 'r', sh: 2 }),
+      B(74.8, 104.8, 22.4, 30.4, { bg: 'linear-gradient(135deg,#6b3e1c,#c98c5e 45%,#7a4824 70%,#b77a4c)', sh: 'inset 0 0 0 .45cqw #3a2210, .4cqw .4cqw 1cqw rgba(0,0,0,.5)' }),
+      G(77.4, 108, 17.2, 17), T('yr', 76, 126, 20, 6, { f: CP, w: 700, z: 3, c: '#3a2210', al: 'c' })],
+    bk: UDBK, sure: 'a' };
+  def('upperdeck', 2001, UD01);
+  // 2002 to 2010: as 2001 (not checked against a card of each year)
+  def('upperdeck', range(2002, 2010), Object.assign({}, UD01, { sure: 'c' }));
 
   // ── Fleer ───────────────────────────────────────────────────────────────────────────────────────────────────
   def('fleer', 1963, { bg: WH, ph: P(6, 6, 88, 110, {}), L: [B(6, 118, 88, 17, { bg: 't1' }), T('NM', 8, 119, 84, 9, { f: 'blk', z: 6.6, c: 'i1', up: 1, al: 'c' }), T('ft', 8, 127.5, 84, 6, { f: 'cond', z: 4.6, c: 'i1', up: 1, al: 'c' })], bk: bk('gray', {}), sure: 'c' });

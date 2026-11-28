@@ -24,7 +24,14 @@ Topps (the flagship set of each year): checked against a real card, 2026-11-28. 
     against a plain color (1954, 1955, 1958) shows a photograph with the color closing in round it;
   - Topps' trophy and rookie badges are left out (the logo itself is drawn: below);
   - the 1951 Red and Blue Backs leave out the play printed in two corners;
-  - 2024 and 2025, which the references stop short of, use the 2023 layout;
+  - 1990 to 2025 were redrawn again on 2026-11-28 in designs/topps-1990-2025.js, each year's layout in plain shapes
+    and type (the 1990 border colors in seven pairs, the 1992 ruled frames in four, foil names as metal gradients in
+    1996-2001, 2007 and 2010, the 1996 and 2003 second pictures, the 2015-2020 and 2024-2025 full-bleed fronts).
+    Still differing: the 1990 team name keeps one size of letter (the real one grows at the first letter); 2003's
+    head shot is the whole second photograph, not framed to the head; 2004's small player outline at the lower left
+    and the rookie trophies are left out; 2005's left edge prints the team in dark ink on the frame, not on white;
+  - 2024 and 2025, which the references stop short of (Cardboard Connection's 2024 page had no pictures of the
+    cards and it has no 2025 page), are drawn from memory as their own full-bleed designs (sure c);
   - the backs were not in the references and are unchanged (a fair guess at each year's cardboard and inks).
   The Topps logo (logos/topps.js, Topps' permission, 2026-11-28), drawn as SVG from each year's real card, enlarged:
   - no Topps logo on the front: 1951 to 1978 and 1980 (the 1961-1969 and 1987/1990 trophies are rookie badges, not

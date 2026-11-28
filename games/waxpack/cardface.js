@@ -134,12 +134,12 @@
   function artSrc(k, small) { return BASE + 'art/' + k + (small ? '-s' : '') + '.webp'; }
   // the player's own photograph where Wikimedia Commons has a free one (photos/index.js, WaxPhotos), loaded by the
   // device from Wikimedia; the game's painting stands in until it arrives and if it can't
-  function realPhoto(c, wpx, alt) { var P = root.WaxPhotos; return c && c.pid && !(c.kind && c.kind !== 'player') && P ? P.get(c.pid, wpx, alt) : null; }
+  function realPhoto(c, wpx, alt) { var P = root.WaxPhotos; return c && c.pid && !(c.kind && c.kind !== 'player') && P ? P.get(c.pid, wpx, alt, c.sy || (c.year ? c.year - 1 : 0)) : null; }
   function swapIn(img, pr) {
     pr.then(function (url) {
       if (!url) return;
       var t = new Image(); t.decoding = 'async'; t.referrerPolicy = 'no-referrer';
-      t.onload = function () { img.removeAttribute('srcset'); img.referrerPolicy = 'no-referrer'; img.src = url; img.style.objectPosition = '50% 22%'; if (img.parentNode) img.parentNode.classList.add('real'); };
+      t.onload = function () { img.removeAttribute('srcset'); img.referrerPolicy = 'no-referrer'; img.src = url; if (!img.style.objectPosition || !img.dataset.pos) img.style.objectPosition = img.dataset.pos || '50% 22%'; if (img.parentNode) img.parentNode.classList.add('real'); };
       t.src = url;
     });
   }
@@ -198,7 +198,7 @@
   var FIELDS = ['#d9b45a', '#9fb7a0', '#c97f6b', '#8fa6c4', '#d8c48e', '#b5a3c9', '#e0a96d', '#a7c3a1', '#c9c08d', '#9db4bf'];
   function col(v) {   // a color or a CSS background that may name the team's colors
     if (v == null) return '';
-    return String(v).replace(/\b(t1|t2|i1|i2)\b/g, function (m) { return 'var(--' + m + ')'; });
+    return String(v).replace(/\b(t1|t2|i1|i2|pk|pk2)\b/g, function (m) { return 'var(--' + m + ')'; });
   }
   function bgOf(v, c) {
     if (v === 'wood') return 'repeating-linear-gradient(92deg,#6b4423 0 1.6cqw,#7b5130 1.6cqw 2.4cqw,#5c3a1d 2.4cqw 4.6cqw,#80563a 4.6cqw 5.4cqw),#6b4423';
@@ -229,7 +229,7 @@
     if (c.kid && (k === 'tm' || k === 'ct' || k === 'ft')) t = 'Sandlot';
     return up ? String(t || '').toUpperCase() : String(t || '');
   }
-  var FONT = { blk: 'var(--blk)', cond: 'var(--cond)', cond8: 'var(--cond)', slab: 'var(--slab)', scr: 'var(--scr)', bung: "'Wax Bungee', var(--blk)", russo: "'Wax Russo', var(--blk)",
+  var FONT = { hvy: "'Wax Heavy', var(--blk)", blk: 'var(--blk)', cond: 'var(--cond)', cond8: 'var(--cond)', slab: 'var(--slab)', scr: 'var(--scr)', bung: "'Wax Bungee', var(--blk)", russo: "'Wax Russo', var(--blk)",
     lil: "'Wax Lilita', var(--blk)", vib: "'Wax Vibes', var(--scr)", fell: "'Wax Fell', Georgia, serif", cinz: "'Wax Cinzel', Georgia, serif", pag: "'Wax Pagella', Georgia, serif", rye: "'Wax Rye', var(--slab)" };
   function sty(n, s) {
     var st = n.style;
@@ -284,6 +284,10 @@
     var d = h('div', 'wxc wxt wxt-' + pk.mk + (c.kind && c.kind !== 'player' ? ' wxc-sp' : ''));
     d.dataset.mk = pk.mk; d.dataset.yr = c.year || '';
     paintColors(d, cl); sizeOf(d, o);
+    // a set that colored its parts from a fixed palette by team, not by the team's own colors (spec.pal, spec.pal2:
+    // lists of colors; pk, pk2 in a design's colors, {pk} {pk2} in its shapes)
+    var tk = hash(c.tc || c.team || c.name || ''), PK = spec.pal ? spec.pal[tk % spec.pal.length] : '', PK2 = spec.pal2 ? spec.pal2[(tk >>> 4) % spec.pal2.length] : '';
+    if (PK) d.style.setProperty('--pk', PK); if (PK2) d.style.setProperty('--pk2', PK2);
     d.setAttribute('role', 'img');
     var M = (Wd().MAKERS[pk.mk] || {});
     d.setAttribute('aria-label', (c.kind && c.kind !== 'player' ? SPN[c.kind] || 'Card' : (c.name || 'Card')) + (c.year ? ', ' + c.year + ' ' + (M.name || '') : ''));
@@ -320,12 +324,12 @@
         n = h('div', 'wxt-in'); place(n, l[1], l[2], l[3], l[4]);
         var im2 = h('img'); im2.alt = ''; im2.src = artSrc(k, true); im2.decoding = 'async'; n.appendChild(im2);
         var ru2 = !o.art && realPhoto(c, 480, true); if (ru2) swapIn(im2, ru2);
-        var s3 = l[5] || {}; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) im2.style.objectPosition = s3.pos; if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; var s4 = Object.assign({}, s3); delete s4.f; delete s4.s; sty(n, s4);
+        var s3 = l[5] || {}; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) { im2.style.objectPosition = s3.pos; im2.dataset.pos = s3.pos; } if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; var s4 = Object.assign({}, s3); delete s4.f; delete s4.s; sty(n, s4);
       }
       else if (t === 'sv') {
         n = h('div', 'wxt-sv'); place(n, l[1], l[2], l[3], l[4]);
-        var cl2 = colors(c), CV = { t1: cl2[0], t2: cl2[1], i1: ink(cl2[0]), i2: ink(cl2[1]) };
-        var sv = String(l[5]).replace(/\{(t1|t2|i1|i2)\}/g, function (m, k) { return CV[k]; })
+        var cl2 = colors(c), CV = { t1: cl2[0], t2: cl2[1], i1: ink(cl2[0]), i2: ink(cl2[1]), pk: PK, pk2: PK2 };
+        var sv = String(l[5]).replace(/\{(t1|t2|i1|i2|pk|pk2)\}/g, function (m, k) { return CV[k]; })
           .replace(/\{(NM|FN|LN|TM|CT|FT|PS|PF|YR|nm|fn|ln|tm|ct|ft|ps|pf|yr)\}/g, function (m, k) { return esc(fieldText(k, c, o)); });
         n.innerHTML = sv; if (l[6]) sty(n, l[6]);
       }

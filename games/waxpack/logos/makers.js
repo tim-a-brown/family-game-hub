@@ -2,7 +2,93 @@
 // The other makers' logos as each year's cards printed them on the front (Upper Deck's permission, 2026-11-28, for
 // Upper Deck, Fleer, Ultra, Flair, SkyBox, SP, Collector's Choice, O-Pee-Chee and Goudey; Topps' for Bowman and Play
 // Ball), drawn as SVG from real cards. WaxMakerLogos['fleer:1987'] = '<svg ...>'; cardface.js puts it in the design's
-// maker box (designs.js K(...)). One not listed keeps the maker's name in lettering.
+// maker box (designs.js K(...)). One not listed keeps the maker's name in lettering. The real cards each logo was drawn
+// from are listed in games/waxpack/designs-notes.txt.
 (function (root) {
-  root.WaxMakerLogos = {};
+  var L = root.WaxMakerLogos = {};
+  var NS = ' xmlns="http://www.w3.org/2000/svg"';
+  var HV = "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:700";
+  var HVI = HV + ';font-style:italic';
+  function svg(w, h, body) { return '<svg viewBox="0 0 ' + w + ' ' + h + '"' + NS + '>' + body + '</svg>'; }
+  function grad(id, stops, x2, y2) {
+    return '<linearGradient id="' + id + '" x1="0" y1="0" x2="' + (x2 == null ? 1 : x2) + '" y2="' + (y2 == null ? 1 : y2) + '">' +
+      stops.map(function (s, i) { return '<stop offset="' + (i / (stops.length - 1)) + '" stop-color="' + s + '"/>'; }).join('') + '</linearGradient>';
+  }
+  var COPPER = ['#f7c48c', '#b8642c', '#f0b07a', '#8e4a1e', '#e9a56c'], GOLD = ['#fbe7a2', '#b98a2c', '#f6dc8a', '#8a6418', '#e8c870'],
+    SILVER = ['#ffffff', '#9aa0a8', '#f2f4f6', '#6f757d', '#dfe3e8'];
+  // Upper Deck's mark: a diamond with a band across it lettered UPPER over DECK, each letter in a cell of its own
+  // o: dia (the diamond), band, ink (the letters), line (the edge), yr ('90': 19 over the band and 90 under it)
+  function udMark(o) {
+    var id = 'ud' + Math.random().toString(36).slice(2, 7), defs = '', dia = o.dia, band = o.band;
+    if (o.foil) { defs = '<defs>' + grad(id + 'f', o.foil) + '</defs>'; dia = band = 'url(#' + id + 'f)'; }
+    var b = defs + '<path d="M50 3 97 50 50 97 3 50Z" fill="' + dia + '" stroke="' + (o.line || '#fff') + '" stroke-width="3"/>' +
+      '<rect x="1" y="33" width="98" height="34" fill="' + band + '" stroke="' + (o.bline || 'none') + '" stroke-width="1.5"/>';
+    var up = 'UPPER'.split(''), dk = 'DECK'.split('');
+    up.forEach(function (ch, i) { b += '<text x="' + (12 + i * 19) + '" y="48" text-anchor="middle" style="' + HV + ';font-size:15px" fill="' + o.ink + '">' + ch + '</text>'; });
+    dk.forEach(function (ch, i) { b += '<text x="' + (12 + i * 25.3) + '" y="64" text-anchor="middle" style="' + HV + ';font-size:15px" fill="' + (o.ink2 || o.ink) + '">' + ch + '</text>'; });
+    if (o.yr) b += '<text x="50" y="27" text-anchor="middle" style="' + HV + ';font-size:16px" fill="#fff">19</text><text x="50" y="87" text-anchor="middle" style="' + HV + ';font-size:16px" fill="#fff">' + o.yr + '</text>';
+    return b;
+  }
+  // 1989: the hologram-colored diamond at the foot, the band gold with brown letters
+  L['upperdeck:1989'] = svg(100, 100, udMark({ dia: '#1f8a72', band: '#c9a25a', ink: '#5a3a1a', line: '#d9d4c4' }));
+  // 1990, 1991: green diamond, 19 and the year in it, the band gold and orange
+  ['90', '91'].forEach(function (y) { L['upperdeck:19' + y] = svg(100, 100, udMark({ dia: '#24703a', band: '#e9c24a', ink: '#24703a', ink2: '#d2462a', line: '#fff', yr: y })); });
+  // 1992: the diamond with a baseball flying out of it, its trail fading behind
+  L['upperdeck:1992'] = svg(330, 100, '<defs><linearGradient id="u92" x1="0" x2="1"><stop offset="0" stop-color="#f2b98a" stop-opacity=".15"/><stop offset="1" stop-color="#f6e2d2"/></linearGradient></defs>' +
+    '<rect x="96" y="30" width="200" height="40" rx="20" fill="url(#u92)"/>' +
+    [130, 175, 220].map(function (x, i) { return '<circle cx="' + x + '" cy="50" r="19" fill="#fbfbfb" fill-opacity="' + (0.35 + i * 0.2) + '" stroke="#c9483a" stroke-opacity="' + (0.25 + i * 0.2) + '" stroke-width="2"/>'; }).join('') +
+    '<circle cx="272" cy="50" r="21" fill="#fff" stroke="#bdbdbd" stroke-width="2"/><path d="M262 33q8 17 0 34M282 33q-8 17 0 34" fill="none" stroke="#c9483a" stroke-width="2.4" stroke-dasharray="3 2"/>' +
+    udMark({ dia: '#24703a', band: '#e8b93c', ink: '#24703a', ink2: '#c8401f', line: '#fff', yr: '92' }));
+  // 1993: the name spelled out in spaced white italic capitals across the top of the photograph
+  L['upperdeck:1993'] = svg(880, 70, '<text x="0" y="56" textLength="880" lengthAdjust="spacing" style="' + HVI + ';font-size:62px" fill="#fff" stroke="#1d1d1d" stroke-width="1.2" paint-order="stroke">UPPER DECK</text>');
+  // 1994 to 2010: the mark stamped in copper foil
+  for (var y = 1994; y <= 2010; y++) L['upperdeck:' + y] = svg(100, 100, udMark({ foil: COPPER, ink: '#4a2410', line: '#6e3a18', bline: '#6e3a18' }));
+
+  // ── Fleer ────────────────────────────────────────────────────────────────────────────────────────────────────
+  function fleerWord(fill, o) {
+    o = o || {};
+    return '<text x="0" y="' + (o.y || 40) + '" textLength="' + (o.w || 160) + '" lengthAdjust="spacingAndGlyphs" style="' + (o.it ? HVI : HV) + ';font-weight:900;font-size:' + (o.z || 44) + 'px" fill="' + fill + '"' + (o.st ? ' stroke="' + o.st + '" stroke-width="' + (o.sw || 2) + '" paint-order="stroke"' : '') + '>FLEER' + (o.yr ? '' : '') + '</text>';
+  }
+  L['fleer:1983'] = svg(160, 44, fleerWord('#d42a1e'));
+  L['fleer:1984'] = svg(160, 44, fleerWord('#d42a1e'));
+  L['fleer:1985'] = svg(160, 44, fleerWord('#d42a1e'));
+  L['fleer:1986'] = svg(160, 44, fleerWord('#fff', { it: 1 }));
+  L['fleer:1987'] = svg(160, 44, fleerWord('#fff'));
+  L['fleer:1988'] = svg(160, 44, fleerWord('#1a1a1a', { it: 1 }));
+  L['fleer:1989'] = svg(160, 44, fleerWord('#111', { it: 1 }));
+  L['fleer:1990'] = svg(230, 52, '<text x="2" y="42" textLength="150" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:46px" fill="#111">FLEER</text>' +
+    '<text x="158" y="42" textLength="66" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:46px" fill="#d42a1e">’90</text><rect x="0" y="47" width="226" height="4" fill="#d42a1e"/>');
+  L['fleer:1991'] = svg(160, 44, fleerWord('#111', { it: 1 }));
+  L['fleer:1992'] = svg(160, 44, fleerWord('#fff', { it: 1 }));
+  for (var f = 1993; f <= 1994; f++) L['fleer:' + f] = svg(160, 44, fleerWord('#fff', { it: 1, st: '#1a1a1a' }));
+  for (var g = 1995; g <= 2007; g++) L['fleer:' + g] = svg(220, 48, '<defs>' + grad('fg' + g, GOLD, 0, 1) + '</defs><text x="0" y="40" textLength="216" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:44px" fill="url(#fg' + g + ')" stroke="#3a2a08" stroke-width="1.2" paint-order="stroke">FLEER’' + String(g).slice(2) + '</text>');
+
+  // ── Ultra: FLEER in a small red box over ULTRA in silver capitals ─────────────────────────────────────────────
+  function ultra(id, fill, o) {
+    o = o || {};
+    return '<defs>' + grad(id, fill, 0, 1) + '</defs>' + (o.yr ? '<text x="0" y="17" style="' + HVI + ';font-size:16px" fill="#e9e9e9" stroke="#333" stroke-width=".6">’' + o.yr + '</text>' : '') +
+      '<rect x="' + (o.yr ? 30 : 4) + '" y="2" width="62" height="18" fill="#d42a1e"/><text x="' + (o.yr ? 34 : 8) + '" y="16" textLength="54" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-size:15px" fill="#fff">FLEER</text>' +
+      '<text x="2" y="58" textLength="146" lengthAdjust="spacingAndGlyphs" style="font-family:Copperplate,\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:40px" fill="url(#' + id + ')" stroke="#2c2c2c" stroke-width="1" paint-order="stroke">ULTRA</text>';
+  }
+  for (var u = 1991; u <= 2007; u++) L['ultra:' + u] = svg(150, 62, ultra('ul' + u, u >= 1996 ? GOLD : SILVER, u >= 1996 ? { yr: String(u).slice(2) } : {}));
+
+  // ── Flair: the word in a flowing script, gold foil ────────────────────────────────────────────────────────────
+  for (var fl = 1993; fl <= 1998; fl++) L['flair:' + fl] = svg(150, 60, '<defs>' + grad('fl' + fl, GOLD, 1, 0) + '</defs><text x="2" y="48" textLength="140" lengthAdjust="spacingAndGlyphs" style="font-family:\'Wax Vibes\',\'Snell Roundhand\',cursive;font-size:56px" fill="url(#fl' + fl + ')" stroke="#3a2a08" stroke-width=".8" paint-order="stroke">Flair</text>' +
+    '<text x="118" y="18" style="' + HVI + ';font-size:13px" fill="url(#fl' + fl + ')">’' + String(fl).slice(2) + '</text>');
+
+  // ── SP: the two letters on a diamond, in foil ─────────────────────────────────────────────────────────────────
+  for (var s = 1993; s <= 2010; s++) L['sp:' + s] = svg(100, 100, '<defs>' + grad('sp' + s, s === 1993 ? GOLD : COPPER) + '</defs><path d="M50 3 97 50 50 97 3 50Z" fill="url(#sp' + s + ')" stroke="#4a2a10" stroke-width="3"/>' +
+    '<text x="50" y="64" text-anchor="middle" style="font-family:Copperplate,\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:42px" fill="#3a1f0a">SP</text>');
+
+  // ── Collector's Choice: the words stacked in a black box, Upper Deck's small diamond beside them ──────────────
+  for (var c = 1994; c <= 1998; c++) L['cc:' + c] = svg(170, 60, '<rect x="1" y="1" width="112" height="58" fill="#111" stroke="#fff" stroke-width="2"/>' +
+    '<text x="57" y="27" text-anchor="middle" textLength="100" lengthAdjust="spacingAndGlyphs" style="' + HV + ';font-size:22px" fill="#fff">COLLECTOR’S</text>' +
+    '<text x="57" y="51" text-anchor="middle" textLength="100" lengthAdjust="spacingAndGlyphs" style="' + HV + ';font-size:22px" fill="#fff">CHOICE</text>' +
+    '<g transform="translate(118 6) scale(.48)">' + udMark({ dia: '#24703a', band: '#e8b93c', ink: '#24703a', ink2: '#c8401f', line: '#fff' }) + '</g>');
+
+  // ── SkyBox: the name in its italic block letters with a swoosh ───────────────────────────────────────────────
+  for (var k = 1997; k <= 2001; k++) L['skybox:' + k] = svg(170, 50, '<path d="M4 44Q80 30 166 40" fill="none" stroke="#8fbce6" stroke-width="4"/><text x="2" y="34" textLength="164" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:36px" fill="#fff" stroke="#0f1d3a" stroke-width="1.5" paint-order="stroke">SKYBOX</text>');
+
+  // ── O-Pee-Chee: the name in the corner Topps' logo takes ────────────────────────────────────────────────────
+  for (var o = 1965; o <= 1994; o++) L['opc:' + o] = svg(200, 40, '<text x="100" y="31" text-anchor="middle" textLength="194" lengthAdjust="spacingAndGlyphs" style="' + HV + ';font-size:30px" fill="#111">O-PEE-CHEE</text>');
 })(typeof window !== 'undefined' ? window : globalThis);

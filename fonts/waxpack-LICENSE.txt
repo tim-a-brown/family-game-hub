@@ -7,3 +7,7 @@ waxpack-barlow-condensed-500.woff2, -600.woff2, -800i.woff2: Barlow Condensed Me
 waxpack-yellowtail.woff2: Yellowtail. Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI).
   Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
 The block plates also use the repo's Alfa Slab One (fonts/alfa-slab-one.woff2, fonts/alfa-slab-one-LICENSE.txt).
+
+Archivo Black (fonts/waxpack-archivo-black.woff2): Copyright 2017 The Archivo Black Project Authors
+(https://github.com/Omnibus-Type/ArchivoBlack). Licensed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org). Subset to Latin.
