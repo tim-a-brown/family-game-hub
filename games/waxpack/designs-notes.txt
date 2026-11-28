@@ -22,11 +22,27 @@ Topps (the flagship set of each year): checked against a real card, 2026-11-28. 
     rearranged to fit a card that stands up;
   - the player is a painting from the game's own art, not the real photograph, so a set that cut the player out
     against a plain color (1954, 1955, 1958) shows a photograph with the color closing in round it;
-  - the maker's name is plain lettering in the maker's corner, never the maker's own logo artwork, and Topps' trophy,
-    rookie and anniversary badges are left out;
+  - Topps' trophy and rookie badges are left out (the logo itself is drawn: below);
   - the 1951 Red and Blue Backs leave out the play printed in two corners;
   - 2024 and 2025, which the references stop short of, use the 2023 layout;
   - the backs were not in the references and are unchanged (a fair guess at each year's cardboard and inks).
+  The Topps logo (logos/topps.js, Topps' permission, 2026-11-28), drawn as SVG from each year's real card, enlarged:
+  - no Topps logo on the front: 1951 to 1978 and 1980 (the 1961-1969 and 1987/1990 trophies are rookie badges, not
+    the logo); these years print none and draw none;
+  - 1979: the 1970s mark (a t whose stem curls up into a u, "opps" under its crossbar) in a baseball with pink
+    stitches, lower left; 1981: TOPPS in condensed capitals in a baseball, lower right;
+  - 1982 on: the lowercase italic wordmark, its t's crossbar running out to the left: 1982 blue outlined in white and
+    a dark line, lower right; 1983 green outlined in white, top right on the frame; 1984 near-black outlined in white,
+    top right; 1985-1987 black (1985 top left, 1986 top right in the picture, 1987 lower left on the wood); 1988-1990
+    and 1993-1994 white on the picture; 1992 black; 1995-1999 foil (dark, silver-dark, black, gold-dark, gold);
+    2000 black; 2002 black; 2003, 2004 and 2006 red; 2005 gold; 2007 silver; 2008-2011 black or dark foil;
+    2012-2018 dark foil with a silver edge; 2019-2025 silver foil;
+  - anniversary marks, the regular mark on that year's base cards: 1991 (40 Years of Baseball: the red wordmark over
+    a baseball with a gold 40 and a red ribbon), 2001 (a gold plaque, the wordmark over 50 and YEARS), 2021 (a silver
+    plaque, 70 with a baseball for the 0, the wordmark under it);
+  - still differing: the wordmark is one hand-drawn shape for every year (Topps' own letters vary a little), foil is
+    a flat gradient, the 1991 and 2001 marks are simplified, the registered mark is drawn only on 1983-1987 and
+    1989-1990; 2024 and 2025 have no reference and take 2023's silver mark.
 Bowman (Topps): a 1948, 1953, 1955 (the television set); b 1949-1952, 1954; c 1989-2025 (one look)
 Play Ball (Topps): b 1939-1941
 Upper Deck: b 1989-1990; c 1991-2010 (two looks)
