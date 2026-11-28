@@ -163,4 +163,47 @@
       T('FN', 48, 119.5, 46, 7, { f: 'hvy', z: 4.8, c: '#141414' }), T('LN', 48, 126, 46, 8, { f: 'hvy', z: 5.2, c: '#141414' }),
       Kk(81, 113.5, 14, 14)],
     bk: bk('gray', { st: '#d6cbaa', hd: '#1f3f78' }), sure: 'a' });
+
+  // 1982: a white card, two thin colored lines down the left of the photograph that turn along its foot, the team's
+  // name in heavy capitals and the name under it at the lower right, the position on a tab at the lower left
+  def('topps', 1982, { bg: '#f6f4ee', tex: ['grain'], pal: ['#3f7fd0', '#d8342d', '#2f8a46', '#7b3a1f', '#3a4fa8', '#8a3a9c'], pal2: ['#ee8a2e', '#f2c22c', '#d8342d', '#3f9ad6', '#e8632b'],
+    ph: P(9.5, 3.5, 86.5, 113, { b: '0 0 0 .3cqw #141414', f: 'saturate(1.02) contrast(1) sepia(.06) brightness(1.02)' }),
+    L: [V(0, 0, 100, 140, '<svg viewBox="0 0 100 140"><path d="M4.4 3.5V124H34" fill="none" stroke="{pk}" stroke-width="1.5"/><path d="M6.9 3.5V121.4H34" fill="none" stroke="{pk2}" stroke-width="1.5"/></svg>', { zi: 0 }),
+      B(4, 127.5, 30, 8.5, { bg: 'pk' }), T('PF', 4, 127.5, 30, 8.5, { f: 'grot', z: 3.6, c: '#fff', up: 1, al: 'c' }),
+      T('TM', 34, 118.5, 62, 9.5, { f: 'hvy', z: 7, c: 'pk2', al: 'r' }), T('NM', 34, 127.5, 62, 8.5, { f: 'hvy', z: 6, c: 'pk', al: 'r' }),
+      K.K(73, 106, 20, 9)],
+    bk: bk('gray', { st: '#d6cbaa', hd: '#2f6b3a' }), sure: 'a' });
+
+  // 1983: the photograph in a thin colored line, a round second picture at its lower left ringed in the same color,
+  // the name in two lines and the position at the lower right on cream, the team's name on a colored bar under them
+  def('topps', 1983, { bg: '#f0ead8', tex: ['grain'], pal: ['#2f8a46', '#d8342d', '#3f7fd0', '#7b3a1f', '#e8632b', '#8a3a9c'],
+    ph: P(5.5, 4.2, 89, 108, { b: '0 0 0 .6cqw #f9f6ec, 0 0 0 1.1cqw pk', f: 'saturate(1.02) contrast(1) sepia(.06) brightness(1.02)' }),
+    L: [B(32, 114, 64, 22, { bg: '#f9f6ec', sh: '0 0 0 .5cqw pk' }), B(32, 127.5, 64, 8.5, { bg: 'pk' }),
+      I(4, 91, 47, 45, { s: 'circle', sh: '0 0 0 .8cqw #f9f6ec, 0 0 0 1.5cqw pk', zm: 1.5, pos: '50% 18%', zi: 4 }),
+      T('FN', 52, 113.6, 42, 5.6, { f: 'grot', z: 4.8, c: 'pk', up: 1, al: 'r' }), T('LN', 52, 118.6, 42, 6, { f: 'grot', z: 4.8, c: 'pk', up: 1, al: 'r' }),
+      T('PF', 52, 123.4, 42, 4.2, { f: 'cond', z: 3.3, c: '#141414', up: 1, al: 'r' }), T('TM', 52, 127.5, 42, 8.5, { f: 'hvy', z: 5.2, c: '#f2d63a', up: 1, al: 'r' }),
+      K.K(73, 2.5, 21, 9.5)],
+    bk: bk('gray', { st: '#d6cbaa', hd: '#7b2b2b' }), sure: 'a' });
+
+  // 1984: a white card, the team's name in heavy outlined capitals down the left edge, the photograph beside it, a
+  // second, square picture at the lower left on a colored ground, the name and position in color at the lower right
+  def('topps', 1984, { bg: '#f6f4ee', tex: ['grain'], pal: ['#8a3a9c', '#d8342d', '#3f7fd0', '#2f8a46', '#e8632b', '#3a4fa8'], pal2: ['#ee8a2e', '#f2c22c', '#3f9ad6', '#88c540'],
+    ph: P(17.5, 3.5, 78.5, 105, { b: '0 0 0 .3cqw #141414', f: 'saturate(1.04) contrast(1) sepia(.04)' }),
+    L: [V(3, 3, 13, 90, '<svg viewBox="0 0 13 90"><text x="6.5" y="1" style="font-family:\'Wax Heavy\';font-size:12.5px;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-.04em" fill="{pk}" stroke="#141414" stroke-width=".35" paint-order="stroke" data-fit="88">{TM}</text></svg>'),
+      B(4, 94, 33, 42, { bg: 'pk2', sh: '0 0 0 .3cqw #141414' }), I(6.5, 97, 28, 36.5, { zm: 1.4, pos: '50% 15%', sh: '0 0 0 .3cqw #141414' }),
+      T('FN', 40, 113, 56, 7, { f: 'grot', z: 5.6, c: 'pk', up: 1 }), T('LN', 40, 120.5, 40, 8, { f: 'grot', z: 6, c: 'pk', up: 1 }),
+      T('PS', 80, 120.5, 16, 8, { f: 'grot', z: 5.6, c: 'pk', al: 'r' }), K.K(77.5, 2.5, 17.5, 8)],
+    bk: bk('gray', { st: '#d6cbaa', hd: '#3a4fa8' }), sure: 'a' });
+
+  // 1985: the photograph nearly to the edge in a thin dark line, the team's name in heavy capitals on a slanted
+  // colored banner across its lower left, the team's mark in a circle at its lower right, the position over the name
+  // in black at the foot
+  def('topps', 1985, { bg: '#f6f4ee', tex: ['grain'], pal: ['#3a4fa8', '#d8342d', '#2f8a46', '#e8632b', '#141414', '#8a3a9c'], pal2: ['#e8632b', '#f2d63a', '#f2f2f2', '#d8342d'],
+    ph: P(4.2, 3.8, 91.6, 123, { b: '0 0 0 .4cqw #141414', f: 'saturate(1.04) contrast(1.02) sepia(.03)' }),
+    L: [V(3, 98, 76, 27, '<svg viewBox="0 0 76 27"><path d="M1 12L73 1L75 16L3 27Z" fill="{pk}" stroke="#141414" stroke-width=".45"/>' +
+        '<text x="37" y="20" text-anchor="middle" transform="rotate(-8.6 37 15)" style="font-family:\'Wax Heavy\';font-size:11px" fill="{pk2}" stroke="#141414" stroke-width=".35" paint-order="stroke" data-fit="64">{TM}</text></svg>'),
+      B(74, 99, 22, 22, { bg: '#fff', rd: 50, sh: '0 0 0 .5cqw pk, 0 0 0 .8cqw #141414' }), G(77, 102, 16, 16),
+      T('PS', 50, 126.6, 46, 5, { f: 'cond', z: 3.4, c: '#141414', al: 'r' }), T('NM', 30, 130.5, 66, 7, { f: 'blk', z: 5, c: '#141414', up: 1, al: 'r' }),
+      K.K(7.5, 5.5, 15, 6.5)],
+    bk: bk('gray', { st: '#d6cbaa', hd: '#d8342d' }), sure: 'a' });
 })(typeof window !== 'undefined' ? window : globalThis);
