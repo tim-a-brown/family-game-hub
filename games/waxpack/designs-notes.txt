@@ -33,6 +33,22 @@ Topps (the flagship set of each year): checked against a real card, 2026-11-28. 
   - 2024 and 2025, which the references stop short of (Cardboard Connection's 2024 page had no pictures of the
     cards and it has no 2025 page), are drawn from memory as their own full-bleed designs (sure c);
   - the backs were not in the references and are unchanged (a fair guess at each year's cardboard and inks).
+  - 1951 to 1969 were redrawn again on 2026-11-28 in designs/topps-1951-1969.js, measured on a 10-unit grid against
+    four to six real cards of each set (Cardboard Connection's set pages): each year's border, frame and bands at their
+    measured places, and the set's own color schemes as variants a card takes by its player (1952 the logo square's
+    color; 1953 a black or red plate, the mark at the right in a round badge or at the left on a diamond; 1954 six
+    fields with the mark at either top corner; 1955 five fields, a black or red band, the portrait at either side;
+    1956 the red or blue tab at either top corner; 1958 six fields and their name inks with a red or blue band; 1959
+    six pastels; 1960 five panel and band pairs; 1961 five pairs of boxes; 1962 the corner peeled back to the wood with
+    the curl standing on the fold; 1963 six bands and circles; 1964 six team-name and band pairs; 1965 eight frames
+    with the yellow pennant; 1966 five corner bands; 1967 five team-name inks; 1968 six circles on burlap; 1969 five
+    circles). Each era's photographs are graded (paintings 1952-1956, warm early color 1957-1962, 1960s color).
+    Sure a for 1952-1969, b for 1951. Still differing: the lettering is the game's own faces (Oswald, Russo One,
+    Pagella), close in weight and width but not the original type; 1955, 1956 and 1958 can't cut the player out of
+    his photograph; 1956's portrait is a rectangle beside the scene, not cut out over it; 1960's left panel holds the
+    second photograph whole; the rookie trophies, the 1961 and 1962 stars and the special cards (leaders, rookie stars,
+    checklists) are not drawn; text in two parts on one line (1953, 1954, 1955, 1956, 1957) sits in fixed places, so
+    a short position leaves a wider gap than the real card's.
   The Topps logo (logos/topps.js, Topps' permission, 2026-11-28), drawn as SVG from each year's real card, enlarged:
   - no Topps logo on the front: 1951 to 1978 and 1980 (the 1961-1969 and 1987/1990 trophies are rookie badges, not
     the logo); these years print none and draw none;

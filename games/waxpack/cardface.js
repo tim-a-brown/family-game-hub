@@ -145,6 +145,20 @@
   }
 
   // ── Building ────────────────────────────────────────────────────────────────────────────────────────────────
+  // lettering in a drawn shape that must fit its room (data-fit: the most it may run, in the shape's units): squeezed
+  // to fit once it is on the page and its font has loaded, never stretched
+  function fitSvg(n) {
+    function go() {
+      if (!n.isConnected) return false;
+      n.querySelectorAll('[data-fit]').forEach(function (t) {
+        t.removeAttribute('textLength'); var max = +t.getAttribute('data-fit'), w = 0;
+        try { w = t.getComputedTextLength(); } catch (e) {}
+        if (w > max) { t.setAttribute('textLength', max); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+      return true;
+    }
+    var k = 0; (function tick() { if (!go() && ++k < 40) return setTimeout(tick, 50); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); })();
+  }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
   function h(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function nameParts(c) {
@@ -229,7 +243,7 @@
     if (c.kid && (k === 'tm' || k === 'ct' || k === 'ft')) t = 'Sandlot';
     return up ? String(t || '').toUpperCase() : String(t || '');
   }
-  var FONT = { hvy: "'Wax Heavy', var(--blk)", blk: 'var(--blk)', cond: 'var(--cond)', cond8: 'var(--cond)', slab: 'var(--slab)', scr: 'var(--scr)', bung: "'Wax Bungee', var(--blk)", russo: "'Wax Russo', var(--blk)",
+  var FONT = { grot: "'Wax Grot', var(--cond)", hvy: "'Wax Heavy', var(--blk)", blk: 'var(--blk)', cond: 'var(--cond)', cond8: 'var(--cond)', slab: 'var(--slab)', scr: 'var(--scr)', bung: "'Wax Bungee', var(--blk)", russo: "'Wax Russo', var(--blk)",
     lil: "'Wax Lilita', var(--blk)", vib: "'Wax Vibes', var(--scr)", fell: "'Wax Fell', Georgia, serif", cinz: "'Wax Cinzel', Georgia, serif", pag: "'Wax Pagella', Georgia, serif", rye: "'Wax Rye', var(--slab)" };
   function sty(n, s) {
     var st = n.style;
@@ -241,6 +255,7 @@
     if (s.up) st.textTransform = 'uppercase';
     if (s.lo) st.textTransform = 'lowercase';
     if (s.ls) st.letterSpacing = s.ls;
+    if (s.zi != null) st.zIndex = s.zi;
     if (s.rd != null) st.borderRadius = typeof s.rd === 'number' ? s.rd + (s.rd >= 50 ? '%' : 'cqw') : s.rd;
     if (s.sh) st.boxShadow = typeof s.sh === 'string' ? col(s.sh) : '';
     if (s.cp) st.clipPath = s.cp;
@@ -332,6 +347,7 @@
         var sv = String(l[5]).replace(/\{(t1|t2|i1|i2|pk|pk2)\}/g, function (m, k) { return CV[k]; })
           .replace(/\{(NM|FN|LN|TM|CT|FT|PS|PF|YR|nm|fn|ln|tm|ct|ft|ps|pf|yr)\}/g, function (m, k) { return esc(fieldText(k, c, o)); });
         n.innerHTML = sv; if (l[6]) sty(n, l[6]);
+        if (n.querySelector('[data-fit]')) fitSvg(n);
       }
       if (n) host.appendChild(n);
     });
