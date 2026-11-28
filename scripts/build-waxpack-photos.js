@@ -14,9 +14,14 @@ for (const pid in R) {
   if (!m) { skip++; continue; }
   const path = m[1], file = decodeURIComponent(path.split('/').pop());
   if (!/\.(jpe?g|png|webp|gif|tiff?)$/i.test(file) || /logo|signature|autograph|\.svg/i.test(file)) { skip++; continue; }
-  out[pid] = path + '|' + (r.w || 0); n++;
-  const a = R2[pid] && R2[pid].img && pathOf(R2[pid].img);
-  if (a && a !== path && /\.(jpe?g|png|webp)$/i.test(a)) { out[pid] += '|' + a + '|0'; alts++; }
+  const yr = f => { const m = /(?:^|[^0-9])(18[6-9]\d|19\d\d|20[0-2]\d)(?:[^0-9]|$)/.exec(f); return m ? +m[1] : 0; };
+  const L = [path + '|' + (r.w || 0) + '|' + yr(file)];
+  for (const x of (R2[pid] && R2[pid].list) || []) {
+    const a = pathOf(x.img); if (!a || a === path || !/\.(jpe?g|png|webp)$/i.test(a)) continue;
+    L.push(a + '|0|' + (x.y || 0)); if (L.length >= 5) break;
+  }
+  if (L.length > 1) alts++;
+  out[pid] = L.join(';'); n++;
 }
 fs.writeFileSync(__dirname + '/../games/waxpack/photos/index.json', JSON.stringify({ v: new Date().toISOString().slice(0, 10), p: out }));
 console.log('photos', n, 'with a second', alts, 'skipped', skip);
