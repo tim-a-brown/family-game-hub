@@ -127,9 +127,14 @@ const commons = () => { const p = JSON.parse(fs.readFileSync(IDX)).p; const o = 
     for (const [pid, fn, ln, , y0, y1] of rd('pool.json', [])) {
       const m = (ids[pid] || {}).m;
       if (pid in R || y0 > 1935 || (m && H[m]) || (B[pid] && B[pid].length) || commonsOk(C[pid])) continue;
-      const r = await get('https://www.loc.gov/photos/?q=' + encodeURIComponent('"' + fn + ' ' + ln + '" baseball') + '&fo=json&c=25&at=results', { wait429: 20000 });
-      if (!r || !r.ok) continue;
-      const j = await r.json(), L = [], F1 = fold(fn).split(' ')[0], L1 = fold(ln);
+      // with curl: Node's fetch through the proxy never hears back from loc.gov, whose searches can take 30 s or more
+      let j = null;
+      for (let t = 0; t < 3 && !j; t++) {
+        try { j = JSON.parse(require('child_process').execFileSync('curl', ['-s', '-f', '--max-time', '90', '-A', UA, 'https://www.loc.gov/photos/?q=' + encodeURIComponent('"' + fn + ' ' + ln + '" baseball') + '&fo=json&c=25&at=results'], { maxBuffer: 1e8 })); }
+        catch (e) { await sleep(15000 * (t + 1)); }
+      }
+      if (!j) continue;
+      const L = [], F1 = fold(fn).split(' ')[0], L1 = fold(ln);
       for (const x of j.results || []) {
         if (!(x.group || []).includes('ggbain')) continue;
         const ti = fold(x.title).replace(/^\[/, ''), head = ti.split(',')[0];

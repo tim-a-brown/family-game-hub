@@ -18,6 +18,11 @@ service firebase.storage {
       allow read: if true;
       allow write: if false;
     }
+    // Wax Pack's team marks, era by era (uploaded by scripts/upload-waxpack-logos.js; the device keeps its own copies)
+    match /waxpack/logos/{path=**} {
+      allow read: if true;
+      allow write: if false;
+    }
     // The Stock Market game's prices (written by the market-data Action)
     match /market/{path=**} {
       allow read: if true;
