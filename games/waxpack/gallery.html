@@ -36,6 +36,7 @@
 <script src="designs/panini.js"></script>
 <script src="designs/diamondstars.js"></script>
 <script src="designs/leaf-modern.js"></script>
+<script src="backdesigns.js"></script>
 <script src="logos/index.js"></script>
 <script src="logos/topps.js"></script>
 <script src="logos/makers.js"></script>
@@ -77,11 +78,11 @@
         var o = playerFor(y, i); if (!o) return;
         var c = cardOf(o, mk), d = D.D[mk + ':' + y]; d = Array.isArray(d) ? d[0] : d;
         var box = document.createElement('div'); box.className = 'yr';
-        var t = document.createElement('b'); t.textContent = y + ' ' + D.MAKERS[mk].name + ' (' + (d.sure || '?') + ')'; box.appendChild(t);
+        var bk = window.WaxBacks && WaxBacks.spec(c), t = document.createElement('b'); t.textContent = y + ' ' + D.MAKERS[mk].name + ' (' + (d.sure || '?') + '), back ' + (bk ? bk.s.sure : 'none'); box.appendChild(t);
         var pair = document.createElement('div'); pair.className = 'pair';
         pair.appendChild(WaxCard.face(c, { size: W }));
         if (back) pair.appendChild(WaxCard.back(c, { size: Math.max(280, W) }));
-        var sm = document.createElement('div'); sm.className = 'sm'; sm.appendChild(WaxCard.face(c, { size: 92 })); sm.appendChild(WaxCard.face(c, { size: 60 })); pair.appendChild(sm);
+        var sm = document.createElement('div'); sm.className = 'sm'; sm.appendChild(WaxCard.face(c, { size: 92 })); sm.appendChild(WaxCard.face(c, { size: 60 })); if (back) sm.appendChild(WaxCard.back(c, { size: 92 })); pair.appendChild(sm);
         box.appendChild(pair);
         if (d.note) { var n = document.createElement('i'); n.textContent = d.note; box.appendChild(n); }
         row.appendChild(box);

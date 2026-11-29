@@ -313,3 +313,107 @@
 @media (prefers-reduced-motion: reduce) { .wxt-cut.cut > img { animation: none; } }
 /* inks letter by letter (T alt) */
 .wxt-al { display: inline; }
+
+/* ── The back as the set printed it (backdesigns.js; cardface.js backDesign): blocks in the card's own units ── */
+@font-face { font-family: 'Wax B Roman'; src: url('../../fonts/waxpack-f-oldstandard-400.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Wax B Roman'; src: url('../../fonts/waxpack-f-oldstandard-700.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: 'Wax B Cond'; src: url('../../fonts/waxpack-f-robotocond-300.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Wax B Narrow'; src: url('../../fonts/waxpack-f-archivonarrow600.woff2') format('woff2'); font-weight: 400 650; font-display: swap; }
+@font-face { font-family: 'Wax B Narrow'; src: url('../../fonts/waxpack-f-archivonarrow700.woff2') format('woff2'); font-weight: 651 900; font-display: swap; }
+@font-face { font-family: 'Wax B Franklin'; src: url('../../fonts/waxpack-f-librefranklin900.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Wax B Hand'; src: url('../../fonts/patrick-hand.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Wax B Grot'; src: url('../../fonts/waxpack-f-arimo-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Wax B Grot'; src: url('../../fonts/waxpack-f-arimo-700.woff2') format('woff2'); font-weight: 500 900; font-display: swap; }
+@font-face { font-family: 'Wax B Grot'; src: url('../../fonts/waxpack-f-arimo-700i.woff2') format('woff2'); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Wax B Times'; src: url('../../fonts/waxpack-f-tinos-700.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Wax B Times'; src: url('../../fonts/waxpack-f-tinos-700i.woff2') format('woff2'); font-style: italic; font-display: swap; }
+@font-face { font-family: 'Wax B Futura'; src: url('../../fonts/waxpack-f-jost800.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Wax B Type'; src: url('../../fonts/waxpack-f-courierprime-700.woff2') format('woff2'); font-display: swap; }
+.wxb.wbk { display: block; font-family: 'Wax B Narrow', var(--cond); font-weight: 600; line-height: 1.1; }
+.wxb.wbk::before { content: none; }
+.wxb.wbk > * { margin: 0; }
+.wbk-hz { z-index: 1; }
+.wbk-box, .wbk-tx, .wbk-num, .wbk-bio, .wbk-tbl, .wbk-two, .wbk-hl, .wbk-blurb, .wbk-cart, .wbk-gw, .wbk-ad, .wbk-mk, .wbk-ph, .wbk-ring, .wbk .wxt-lg { position: absolute; z-index: 2; }
+.wbk-box { z-index: 1; }
+.wbk-tx { z-index: 3; line-height: 1; white-space: nowrap; }
+.wbk-tx.wxt-tx { display: flex; align-items: center; }
+.wbk-tx.wrap { display: flex; flex-direction: column; white-space: normal; overflow: hidden; line-height: 1.12; }
+.wbk-tx.wrap.va-c { justify-content: center; } .wbk-tx.wrap.va-b { justify-content: flex-end; }
+.wbk-tx .drop::first-letter { font-size: 1.9em; }
+.wbk-num { z-index: 3; }
+.wbk-no { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.wbk-no > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wbk-no b { position: relative; font: inherit; font-size: 1em; }
+.wbk-no small { position: relative; font-size: .42em; letter-spacing: .08em; margin-bottom: .05em; }
+.wbk-no.ball, .wbk-no.bball { aspect-ratio: 1; margin: auto; max-width: 100%; max-height: 100%; }
+.wbk-no.box, .wbk-no.tab { background: inherit; }
+.wbk-bio { display: flex; flex-direction: column; justify-content: center; overflow: hidden; line-height: 1.18; }
+.wbk-bio p { margin: 0; display: flex; flex-wrap: wrap; column-gap: 1.1em; }
+.wbk-bio.stack p, .wbk-bio.col p { display: block; }
+.wbk-bio .f { white-space: nowrap; }
+.wbk-bio .lb { font-weight: inherit; }
+.wbk-bio.c p { justify-content: center; } .wbk-bio.r p { justify-content: flex-end; }
+.wbk-tbl, .wbk-two { overflow: hidden; }
+.wbk-st { border-collapse: collapse; font-variant-numeric: tabular-nums; transform-origin: 0 0; white-space: nowrap; line-height: 1.13; width: 100%; }
+.wbk-st th, .wbk-st td { padding: 0 .28em; text-align: right; font-weight: inherit; }
+.wbk-st th.l, .wbk-st td.l { text-align: left; }
+.wbk-st thead th { vertical-align: bottom; }
+.wbk-st th small { font-size: .8em; }
+.wbk-st i.ld { font-style: italic; }
+.wbk-st b.tie { font-weight: inherit; font-size: .85em; margin-left: .1em; }
+.wbk-st tfoot td { padding-top: .1em; }
+.wbk-hl, .wbk-blurb, .wbk-ad { overflow: hidden; line-height: 1.16; display: flex; flex-direction: column; justify-content: center; }
+.wbk-hl p, .wbk-blurb p, .wbk-ad p { margin: 0; }
+.wbk-hl h4 { margin: 0 0 .25em; font: inherit; font-size: 1.15em; }
+.wbk-hl.dated p, .wbk-hl.star p, .wbk-hl.list p { margin-bottom: .2em; }
+.wbk-blurb { text-align: justify; justify-content: flex-start; }
+.wbk-hl { justify-content: flex-start; }
+.wbk-hl h4 { font-family: 'Wax Heavy', var(--blk); font-weight: 400; }
+.wbk-hlx b { font-weight: inherit; }
+.wbk-bio.sp p { justify-content: space-between; }
+.wbk-cart { overflow: hidden; }
+.wbk-cx { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.wbk-cx .fig { flex: 1 1 auto; min-height: 0; color: #1b1b1b; display: flex; justify-content: center; }
+.wbk-cx .fig svg { height: 100%; width: auto; max-width: 100%; }
+.wbk-cx .cap { flex: 0 0 auto; margin: 0; padding: .3em .4em; font-family: 'Wax B Hand', 'Comic Sans MS', cursive; text-transform: uppercase; line-height: 1.02; text-align: center; }
+.wbk-cx .cap::first-letter { font-size: 1.5em; }
+.wbk-cx.cap-right { flex-direction: row; } .wbk-cx.cap-right .cap, .wbk-cx.cap-left .cap { flex: 1 1 50%; align-self: center; }
+.wbk-cx.cap-left { flex-direction: row; }
+.wbk-gw { display: flex; justify-content: center; gap: 2.4em; align-items: center; white-space: nowrap; }
+.wbk-mk { z-index: 3; display: grid; place-items: center; }
+.wbk-mk.svg svg { width: 100%; height: 100%; display: block; }
+.wbk-ph { overflow: hidden; }
+.wbk-ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+.wbk-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wbk-ring .wxt-lg { position: absolute; }
+/* a small card keeps the back's look (its stock, its inks, its panels); the words would read under 9px, so they go */
+@container wxc (max-width: 199px) {
+  .wbk .wbk-tbl, .wbk .wbk-two, .wbk .wbk-bio, .wbk .wbk-hl, .wbk .wbk-blurb, .wbk .wbk-gw, .wbk .wbk-ad, .wbk .wbk-cx .cap, .wbk .wbk-tx:not(.big) { visibility: hidden; }
+}
+.wbk-hlx p { margin: 0 0 .2em; }
+.wbk-hlx.one p { margin: 0; }
+.wbk-hlx b.st, .wbk-blurb b.st { font-weight: inherit; }
+.wbk-bio .lc { text-transform: none; }
+.wbk-cx.only .cap { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; }
+.wbk-st th.l, .wbk-st td.l { width: 1%; }
+.wbk-st thead th { font-weight: inherit; }
+/* the sets' rulings: a rule under the headings and over the totals (rule), each cell ruled (ruled), a yellow totals
+   band (band), every other row shaded (zebra), Score's blue head between rules (score) */
+.wbk-st.rule thead tr th { border-bottom: .14em solid currentColor; }
+.wbk-st.rule tfoot tr td { border-top: .14em solid currentColor; }
+.wbk-st.ruled th, .wbk-st.ruled td { border: .08em solid currentColor; text-align: center; }
+.wbk-st.ruledk td.rl { background: #1b1b1b; color: #e9b13b; text-align: center; }
+.wbk-st.ruled td.rl { text-align: left; }
+.wbk-st.band thead tr th { border-bottom: .1em solid #1b1b1b; }
+.wbk-st.band tfoot tr { background: #f4d03f; }
+.wbk-st.band tfoot td { font-weight: 700; }
+.wbk-st.zebra tbody tr:nth-child(even) td { background: rgba(0, 0, 0, .06); }
+.wbk-st.zebra thead th { font-weight: 700; }
+.wbk-st.score thead tr th { color: #2546a0; border-top: .1em solid #2546a0; border-bottom: .1em solid #2546a0; }
+.wbk-st.score tfoot td { color: #2546a0; }
+.wbk-st.two td.rl { font-weight: 700; }
+.wbk-rot { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.wbk-sg { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.wbk-st tr.gw td { text-align: center; padding-top: .15em; border: 0 !important; background: none !important; }
+.wbk-st td.lab { position: relative; }
+.wbk-st td.lab > span { position: absolute; left: .28em; bottom: 0; white-space: nowrap; }

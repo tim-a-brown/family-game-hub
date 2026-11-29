@@ -330,9 +330,8 @@ Public domain, round 3 (each laid beside a real card from the Library of Congres
   narrower than the game's card (T206 about 1.45 by 2.6 inches), so they are drawn on the game's shape; the cards' own
   numbers and the M101 number are left out; Old Judge and E90-1 colors vary card to card and are drawn from a few.
 
-Backs: the cardboard color and inks are a guess for most years (c), except the gray stock of the 1950s to 1980s
-Topps and the white stock of the 1990s on. Topps' cartoon panels are not drawn; a framed panel holds a line from
-the player's own record instead.
+Backs: superseded by backdesigns.js (see "Card backs" at the end of this file). The designs' bk colors above are
+kept only for a card a back design does not cover.
 
 Years with no design here use the game's own six designs (cardface.js): 1918-1932, 1942-1947, and any year a card's
 maker made no set.
@@ -538,3 +537,66 @@ Kit features for the designs (cardface.js, 2026-11-29; the keys are listed in de
   shape (spec.cw over 100: Goudey and Diamond Stars 115.6, Bowman 1948-50 115.5, Play Ball 112, Cracker Jack 105) is
   drawn whole, scaled to the frame's width and centered in it with the frame clear above and below (a first version
   cut it to a strip: its clip was in cqw, which on the card itself is read against the page).
+
+
+Card backs (backdesigns.js, WaxBacks; cardface.js backDesign; 2026-11-29)
+=====================================================================
+Every maker-year the game draws now has a back laid out as that set printed it: blocks in the card's own units (100 by
+140, or 140 by 100 for a set printed sideways, turned as a front's hz is), drawn from the man's record only
+(games/waxpack/backs/, WaxCard.backData): his number, the facts in the set's order and abbreviations, every season he
+played on its own line (no folding: the type size fits the rows, as the real cards did, and the table is set condensed
+before anything is cut at the right), the set's column headings and totals label, the year as '73 or 1973, the club as
+the set wrote it (ROYALS, Royals, New York, L. A. Dodgers), league leaders in italics with the set's tie mark where the
+set marked them, the dated highlights of his last season, the GW-RBI line of 1980-1988 seasons. Where a real back held
+trivia, a quiz, a comic or a cartoon's joke, the panel and its frame are drawn in the set's look and hold one true fact
+from the record (a league lead, a highlight, a career total). Nothing is made up; a fact the record lacks is left out
+(HOME, uniform numbers, minor league seasons, fielding records, contract status, the team-by-team splits of 1989-91
+Bowman). The old generic back remains for a card with no maker, a kid card and the special cards.
+
+Innings as printed: sets before 1982 printed whole innings and figured the ERA from them (Bird's 1973 102 IP 3.00,
+Koufax's 1959 153 IP 4.06, Koufax's LIFE 517 IP = the seasons as printed added up); 1982-1991 cards print seasons
+before 1982 whole and later ones in thirds, totals in thirds (Bird's 1984: 1983 67.2, totals 1213.2); thirds from 1992.
+Leaders in italics from 1989 Topps (the label says so), on 2004 Topps in red; none before 1989 on Topps (the 1987 and
+1988 references show none); Donruss 1982-90 an asterisk ("*Denotes Led League").
+
+Ratings. a: laid out from a real back of that year (backref/, Tim's seven and Cardboard Connection's backs), checked side
+by side with a 50% blend for the same player (scratchpad sameback.js); b: from a real back with a part the record cannot
+fill, or a real back of a sister year; c: by its family's plan in the year's colors, no back of the year to compare.
+  a  Topps 1952, 1955, 1957-1974, 1977, 1980, 1984, 1987-1989, 2004; Bowman 1948, 1950-1955; Fleer 1963, 1991;
+     Score 1989; Donruss 1981; Upper Deck 1989; Goudey 1933, 1938; Play Ball 1940-41; Cracker Jack 1914-15; T205 1911;
+     T206 1909-11 (Piedmont's back); T207 1912
+  b  Topps 1953, 1954, 1956; O-Pee-Chee in the years whose Topps back is a or b (Topps' back on browner board, PTD. IN
+     CANADA, French headings and the French label from 1970: the French abbreviations are ours, unchecked); Bowman 1949,
+     1989-1991 (season lines in the team-breakdown frame), 1993, 1995; Upper Deck 1990-1995; Score 1988; Donruss 1984,
+     1988; Goudey 1934 (Gehrig's words not reproduced); Diamond Stars 1934-36 (his record in the tip's place); Old Judge
+  c  everything else: Topps 1951 (Red and Blue Backs as plain game-card backs), 1975, 1976, 1978, 1979 (the 1977 plan),
+     1981-1983, 1985, 1986, 1990-2003 (the 1984-89 plan in each year's colors, white board from 1992), 2005-2025 (the 2004
+     plan); Bowman 1992, 1996-2025; Upper Deck 1996-2010; Fleer 1981-1990, 1992-2007 (the 1991 plan); Score 1990-1998;
+     Donruss 1982-83, 1985-87, 1989-2005, 2014-2025 (the 1984/88 plan); Goudey 1935-37, 1939-41; Play Ball 1939;
+     American Caramel, M101; and Ultra, Flair, SP, Collector's Choice, SkyBox, Diamond Kings, Pinnacle, Select, Studio,
+     Leaf, Sportflics, Pacific (one photo-back plan in each maker's colors: no back of these makers was gathered).
+Tally: 50 a, 42 b, 324 c of 416 maker-years (WaxBacks.table()).
+
+Tim's seven, number by number (our back against his card):
+  1984 Topps Bird: every row and the totals match (G IP W L R ER SO BB GS CG SHO SV ERA, 1981 in two rows, 1983 67.2,
+    totals 432 1213.2 73 60 590 538 680 296 100 8 3 60 3.99), number 82, highlight, born 3-5-50 Corona, Calif. One
+    figure differs: 1980 ERA 2.65 here (15 ER over 51 whole innings) where the card prints 2.66. The record has no draft
+    the record can stand behind for him (it holds Cleveland 1968, not the Royals' 1969 special draft) and no
+    acquisition, so DRAFTED and ACQ are left out; no HOME.
+  1989 Topps Wilson: every row and the totals match, italics on 705 133 230 15◆ 15 21 15 11◆ .332; number 168; draft
+    ROYALS 1-JUNE 1974, VIA DRAFT, born 7-9-55 Montgomery, Alabama. Differs: weight 190 (card 195), GW-RBI career 34
+    (card 42: the record has no 1984 GW-RBI), and the stolen-base italics: the record has him leading the A.L. with 83
+    in 1979 (true: Henderson led in 1980 with 100); the card italicizes 79 in the 1980 row.
+  1977 Topps Schmidt: every row and the totals match (625 2115 358 532 104 14 131 373 .252), number 140, Phillies #2-June,
+    1971, Via Draft, born 9-27-49 Dayton, Ohio. Differs: weight 195 (card 198); no HOME.
+  2004 Topps Millwood: every row and the totals match (203 1226.1 89 58 ... WHIP 1.22 ERA 3.78), red italics on 1999
+    WHIP 1.00, 2000 GS 35◆, 2003 SHO 3◆, number 11, Braves #11-June, 1993, born 12-24-74 Gastonia, NC. Differs: weight
+    230 (card 220); no ACQ (the record holds no 2003 acquisition) and no HOME; the story is told from his record, not
+    the card's quotation.
+  1960 Topps Koufax: YEAR 35 153 8 6 .571 136 74 69 173 92 4.06 and LIFE 137 517 28 27 .509 450 264 239 486 ... 4.16
+    match; number 343; HEIGHT 6:02, THROWS L, BATS R, born December 30, 1935. Differs: LIFE walks 305 (card 309),
+    weight 210 (card 204); three dated highlights from the record (June 22, Aug. 24, Aug. 31) where the card has five.
+  1989 Score Flannery: every row and the career totals match (.257 899 2343 246 601 72 25 9 201 20), number 513, Bats
+    Left Throws Right, born September 29, 1957, Tulsa, Oklahoma. Differs: weight 175 (card 176); no uniform number.
+  1991 Fleer Griffey Jr.: his 1989 and 1990 Mariners rows and totals match what can be read; the card's minor league
+    rows are not in the record. The record has no fleer:1991 number, so the number is the game's own (card 450).

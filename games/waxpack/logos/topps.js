@@ -128,4 +128,5 @@
   for (var y = 2012; y <= 2018; y++) L[y] = wmFoil('d' + y, '#40444c', '#121418', '#2a2d33', [['rgba(225,228,234,.8)', 0.8]]);
   for (y = 2019; y <= 2025; y++) if (y !== 2021) L[y] = wmFoil('s' + y, '#ffffff', '#c3c7ce', '#9ea3ab', [['rgba(30,32,38,.45)', 0.7]]);
   root.WaxToppsLogo = L;
+  root.WaxToppsMark = wm;   // the 1982-on wordmark in any ink, for the backs (backdesigns.js)
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -758,7 +758,7 @@
     var mk = c.mk || (Wd() ? Wd().makerOf(c) : '') || 'topps';
     return { rows: rows, role: role, upto: upto, given: a.g || '', suffix: a.x || '', ht: a.ht || 0, wt: a.wt || 0, bt: a.bt || '', born: a.bd || '', place: a.bp || '', debut: a.db || '',
       drafted: (a.dr || []).filter(function (d) { return !upto || d[0] <= upto; }), acquired: aq,
-      gwrbi: a.gw && upto ? a.gw[String(upto)] || 0 : 0, highlights: (a.hl || {})[String(upto)] || [], number: (a.no || {})[mk + ':' + c.year] || 0, numbers: a.no || {} };
+      gwrbi: a.gw && upto ? a.gw[String(upto)] || 0 : 0, gwCareer: a.gw ? Object.keys(a.gw).reduce(function (t, y) { return t + (!upto || +y <= upto ? a.gw[y] || 0 : 0); }, 0) : 0, highlights: (a.hl || {})[String(upto)] || [], number: (a.no || {})[mk + ':' + c.year] || 0, numbers: a.no || {} };
   }
   function htStr(i) { return i ? Math.floor(i / 12) + "'" + (i % 12) + '"' : ''; }
   function bornStr(d) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return m ? +m[2] + '-' + +m[3] + '-' + m[1].slice(2) : d ? d.slice(0, 4) : ''; }
@@ -814,8 +814,477 @@
     if (s.ab >= 300) return 'He batted ' + f3(s.h / s.ab) + ' in ' + s.y + '.';
     return 'He played in ' + s.g + ' games in ' + s.y + '.';
   }
+  // ── The back as the set printed it (backdesigns.js, WaxBacks) ───────────────────────────────────────────────
+  // A back design is a list of blocks in the card's own units (100 by 140 upright, 140 by 100 for a set printed
+  // sideways, turned as a front's hz is). The blocks that print the man (his number, his facts, his record, his
+  // highlights, a cartoon's fact) are drawn from the record (backData) once his file has come, and again on resize the
+  // record is fitted by its type size, as the real cards were: every season on its own line, nothing cut at the right.
+  function WB() { return root.WaxBacks || null; }
+  var ST_OLD = { AL: 'Ala.', AK: 'Alaska', AZ: 'Ariz.', AR: 'Ark.', CA: 'Calif.', CO: 'Colo.', CT: 'Conn.', DE: 'Del.', DC: 'D.C.', FL: 'Fla.', GA: 'Ga.', HI: 'Hawaii',
+    ID: 'Idaho', IL: 'Ill.', IN: 'Ind.', IA: 'Iowa', KS: 'Kan.', KY: 'Ky.', LA: 'La.', ME: 'Me.', MD: 'Md.', MA: 'Mass.', MI: 'Mich.', MN: 'Minn.', MS: 'Miss.', MO: 'Mo.',
+    MT: 'Mont.', NE: 'Neb.', NV: 'Nev.', NH: 'N.H.', NJ: 'N.J.', NM: 'N.M.', NY: 'N.Y.', NC: 'N.C.', ND: 'N.D.', OH: 'Ohio', OK: 'Okla.', OR: 'Ore.', PA: 'Pa.', RI: 'R.I.',
+    SC: 'S.C.', SD: 'S.D.', TN: 'Tenn.', TX: 'Tex.', UT: 'Utah', VT: 'Vt.', VA: 'Va.', WA: 'Wash.', WV: 'W.Va.', WI: 'Wis.', WY: 'Wyo.', ON: 'Ont.', QC: 'Que.', BC: 'B.C.' };
+  var ST_FULL = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'D.C.', FL: 'Florida',
+    GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland',
+    MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire',
+    NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania',
+    RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington',
+    WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', ON: 'Ontario', QC: 'Quebec', BC: 'British Columbia', 'D.R.': 'Dominican Republic', 'P.R.': 'Puerto Rico' };
+  var CITY_AB = { 'New York': 'N. Y.', 'Los Angeles': 'L. A.', 'Kansas City': 'K. C.', 'San Francisco': 'S. F.', 'St. Louis': 'St. L.', 'San Diego': 'S. D.',
+    Chicago: 'Chi.', Philadelphia: 'Phila.', Pittsburgh: 'Pitt.', Cincinnati: 'Cin.', Cleveland: 'Cle.', Detroit: 'Det.', Boston: 'Bos.', Baltimore: 'Balt.',
+    Washington: 'Wash.', Milwaukee: 'Milw.', Minnesota: 'Minn.', Houston: 'Hou.', Atlanta: 'Atl.', Montreal: 'Mont.', Oakland: 'Oak.', California: 'Calif.',
+    Seattle: 'Sea.', Texas: 'Tex.', Toronto: 'Tor.', Brooklyn: 'Bklyn.' };
+  var MON3 = ['', 'Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+  var LGP = { AL: 'A.L.', NL: 'N.L.', AA: 'A.A.', FL: 'F.L.', UA: 'U.A.', PL: 'P.L.' };
+  var POSB = { full: { P: 'Pitcher', C: 'Catcher', '1B': 'First Base', '2B': 'Second Base', '3B': 'Third Base', SS: 'Shortstop', OF: 'Outfield', DH: 'Designated Hitter' },
+    ord: { P: 'Pitcher', C: 'Catcher', '1B': '1st Base', '2B': '2nd Base', '3B': '3rd Base', SS: 'Shortstop', OF: 'Outfield', DH: 'Des. Hitter' },
+    low: { P: 'p', C: 'c', '1B': '1b', '2B': '2b', '3B': '3b', SS: 'ss', OF: 'of', DH: 'dh' },
+    ab: { P: 'P', C: 'C', '1B': '1B', '2B': '2B', '3B': '3B', SS: 'SS', OF: 'OF', DH: 'DH' },
+    fielder: { P: 'Pitcher', C: 'Catcher', '1B': 'First Baseman', '2B': 'Second Baseman', '3B': 'Third Baseman', SS: 'Shortstop', OF: 'Outfielder', DH: 'Designated Hitter' },
+    infield: { P: 'Pitcher', C: 'Catcher', '1B': 'Infield', '2B': 'Infield', '3B': 'Infield', SS: 'Infield', OF: 'Outfield', DH: 'Des. Hitter' } };
+  function bkPos(c, o, st) { var p = posOf(c, o); p = /^(LF|CF|RF)$/.test(p) ? 'OF' : p; var T = POSB[st || 'full'] || POSB.full; return T[p] || p || ''; }
+  function stateOf(place, how) {   // "Corona, CA" as the set wrote it: 'old' Corona, Calif. | 'full' Corona, California | 'postal' Corona, CA
+    if (!place) return '';
+    var m = /^(.*), ([^,]+)$/.exec(place); if (!m) return place;
+    var s = m[2], w = how === 'full' ? ST_FULL[s] : how === 'old' ? ST_OLD[s] : s;
+    return m[1] + ', ' + (w || s);
+  }
+  function bornOf(d, how) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); if (!m) return d ? d.slice(0, 4) : '';
+    var y = +m[1], mo = +m[2], da = +m[3];
+    return how === 'long' ? MON[mo] + ' ' + da + ', ' + y : how === 'short' ? MON3[mo] + ' ' + da + ', ' + y : how === 'slash' ? mo + '/' + da + '/' + String(y).slice(2)
+      : how === 'year' ? String(y) : mo + '-' + da + '-' + String(y).slice(2);
+  }
+  function htOf(i, how) { if (!i) return ''; var f = Math.floor(i / 12), n = i % 12; return how === 'colon' ? f + ':' + (n < 10 ? '0' : '') + n : how === 'colon1' ? f + ':' + n : how === 'ft' ? f + ' ft. ' + (n ? n + ' in.' : '') : how === 'sp2' ? f + "' " + n + '"' : f + "'" + n + '"'; }
+  // a team in a season as the set wrote it: 'nick' Royals, 'city' Kansas City, 'full' Kansas City Royals, 'ab' K. C. Royals
+  function teamAs(tc, y, how) {
+    if (!tc) return '';
+    var c0 = { tc: tc, sy: y, team: '' }, nk = nickFor(c0) || tc, ft = fullTeam(c0);
+    if (how === 'city') return ft.city || nk;
+    if (how === 'full') return ft.full || nk;
+    if (how === 'ab') return (CITY_AB[ft.city] || ft.city) + ' ' + nk;
+    if (how === 'code') return tc;
+    return nk;
+  }
+  // a stint's or a total's numbers: each column a value, a leader's marked {v, ld}
+  function wholeIp(ipo) { return Math.round(ipo / 3); }
+  function ipMode(spec, y) { var m = spec.ip || 'thirds'; return m === 'whole' ? 'w' : m === 'mix' ? (y < 1982 ? 'w' : 't') : 't'; }
+  function statVal(k, s, role, spec, isTot) {
+    var mode = isTot ? (spec.ip === 'whole' ? 'w' : 't') : ipMode(spec, s.y);
+    var ipw = isTot && spec.ip === 'whole' ? s.ipw : mode === 'w' ? wholeIp(s.ipo) : 0;
+    switch (k) {
+      case 'G': return s.g; case 'AB': return s.ab; case 'R': return s.r; case 'H': return s.h; case '2B': return s.d; case '3B': return s.tr; case 'HR': return s.hr;
+      case 'RBI': return s.rbi; case 'SB': return s.sb; case 'CS': return s.cs; case 'BB': return s.bb; case 'SO': return s.so; case 'W': return s.w; case 'L': return s.l;
+      case 'GS': return s.gs; case 'CG': return s.cg; case 'SHO': return s.sho; case 'SV': return s.sv; case 'ER': return s.er; case 'HBP': return s.hbp; case 'TB': return s.h + s.d + 2 * s.tr + 3 * s.hr;
+      case 'AVG': return f3(s.h / Math.max(1, s.ab));
+      case 'SLG': return f3((s.h + s.d + 2 * s.tr + 3 * s.hr) / Math.max(1, s.ab));
+      case 'OBP': { var dn = s.ab + s.bb + (s.hbp || 0) + (s.sf || 0); return f3(dn ? (s.h + s.bb + (s.hbp || 0)) / dn : 0); }
+      case 'OPS': { var dn2 = s.ab + s.bb + (s.hbp || 0) + (s.sf || 0), ob = dn2 ? (s.h + s.bb + (s.hbp || 0)) / dn2 : 0; return f3(ob + (s.h + s.d + 2 * s.tr + 3 * s.hr) / Math.max(1, s.ab)); }
+      case 'IP': return mode === 'w' ? String(ipw) : ipStr(s.ipo);
+      case 'ERA': return mode === 'w' ? (ipw ? (s.er * 9 / ipw).toFixed(2) : '0.00') : s.ipo ? (s.er * 27 / s.ipo).toFixed(2) : '0.00';
+      case 'WHIP': return s.ipo ? ((s.h + s.bb) * 3 / s.ipo).toFixed(2) : '0.00';
+      case 'PCT': return s.w + s.l ? f3(s.w / (s.w + s.l)) : '.000';
+      case 'PH': return s.h;   // hits allowed
+    }
+    return '';
+  }
+  var BKEY = ['g', 'ab', 'r', 'h', 'd', 'tr', 'hr', 'rbi', 'sb', 'cs', 'bb', 'so', 'hbp', 'sf'], PKEY = ['g', 'gs', 'cg', 'sho', 'sv', 'ipo', 'h', 'r', 'er', 'hr', 'bb', 'so', 'w', 'l', 'hbp'];
+  function sumRows(R, role) {
+    var t = {}, K = role === 'p' ? PKEY : BKEY; K.forEach(function (k) { t[k] = 0; }); t.ipw = 0;
+    R.forEach(function (s) { K.forEach(function (k) { t[k] += s[k] || 0; }); t.ipw += wholeIp(s.ipo || 0); });
+    return t;
+  }
+  function yrOf(y, how) { return how === 2 ? String(y).slice(2) : how === "'" ? '’' + String(y).slice(2) : String(y); }
+  function seasonsN(R) { var s = {}; R.forEach(function (r) { s[r.y] = 1; }); return Object.keys(s).length; }
+  function totLabel(t, R) { var n = seasonsN(R); return String(t || 'Totals').replace('{N}', n).replace('{Yrs}', n === 1 ? 'Yr.' : 'Yrs.'); }
+  // the cells of one row: the club and year, then each column; a leader's number {v, ld}
+  function bkCells(s, role, spec, cols, tot, R) {
+    return cols.map(function (k) {
+      if (k === 'y') return tot ? totLabel(spec.tot, R) : yrOf(s.y, spec.yr);
+      if (k === 'club') return tot ? '' : (function (t) { return spec.tmUp === false ? t : t.toUpperCase(); })(teamAs(s.t, s.y, spec.tm || 'nick'));
+      if (k === 'lg') return tot ? '' : LGP[s.lg] || s.lg || '';
+      var v = statVal(k, s, role, spec, tot);
+      var L = !tot && s.ld ? s.ld[k === 'PH' ? 'H' : k] : 0;
+      return L && spec.lead ? { v: v, ld: L } : v;
+    });
+  }
+  // a short date ("8-31-59") from the end of a highlight, and the highlight without it
+  function hlSplit(t) {
+    var m = /^(.*?),\s*(\d{1,2})-(\d{1,2})-(\d\d)(\s*\((?:1st|2nd) game\))?\.?$/.exec(t || ''); if (!m) return { t: String(t || '').replace(/\.$/, ''), d: null };
+    return { t: m[1], mo: +m[2], da: +m[3], yy: m[4], g: (m[5] || '').trim(), d: m[2] + '-' + m[3] + '-' + m[4] };
+  }
+  function vsThe(t) { return t.replace(/\bvs\. (?!the )([A-Z][\w.']*(?: [A-Z][\w.']*)?)/, function (m, n) { return /s$|Sox$/.test(n) ? 'vs. the ' + n : m; }); }
+  // what the man did, as whole sentences from the record only (never made up): his league leads, his highlights, his year
+  var LDW = { G: 'games', AB: 'at-bats', R: 'runs', H: 'hits', '2B': 'doubles', '3B': 'triples', HR: 'home runs', RBI: 'RBI', SB: 'stolen bases', BB: 'walks', SO: 'strikeouts',
+    AVG: 'batting', SLG: 'slugging', OBP: 'on-base percentage', W: 'wins', L: 'losses', GS: 'starts', CG: 'complete games', SHO: 'shutouts', SV: 'saves', IP: 'innings',
+    ER: 'earned runs', ERA: 'ERA', WHIP: 'WHIP', PCT: 'winning percentage' };
+  var LDOK = { h: ['HR', 'RBI', 'AVG', 'H', 'SB', 'R', '2B', '3B', 'SLG', 'BB'], p: ['W', 'ERA', 'SO', 'SV', 'SHO', 'CG', 'IP', 'PCT', 'WHIP'] };
+  function wl(a) { return a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function leadFacts(D, role) {   // [{y, lg, keys}] newest first
+    var by = {}; D.rows.forEach(function (s) { Object.keys(s.ld || {}).forEach(function (k) { if (LDOK[role].indexOf(k) < 0) return; var key = s.y + ' ' + s.lg; (by[key] = by[key] || { y: s.y, lg: s.lg, k: [] }); if (by[key].k.indexOf(k) < 0) by[key].k.push(k); }); });
+    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.y - a.y; });
+  }
+  function leadLine(f, short) { var ks = f.k.sort(function (a, b) { return LDOK.h.concat(LDOK.p).indexOf(a) - LDOK.h.concat(LDOK.p).indexOf(b); }).map(function (k) { return LDW[k]; }); return 'Led the ' + (LGP[f.lg] || f.lg) + ' in ' + wl(ks) + ' in ' + f.y + (short ? '' : '.'); }
+  function seasonSay(s, role, first) {
+    if (!s) return '';
+    if (role === 'p') {
+      var era = s.ipo ? (s.er * 27 / s.ipo).toFixed(2) : '';
+      if (s.sv >= 10) return 'In ' + s.y + ' ' + first + ' saved ' + s.sv + ' games' + (era ? ' with a ' + era + ' ERA' : '') + '.';
+      return 'In ' + s.y + ' ' + first + ' went ' + s.w + '-' + s.l + (era ? ' with a ' + era + ' ERA' : '') + ' and struck out ' + s.so + '.';
+    }
+    if (s.ab < 50) return 'In ' + s.y + ' ' + first + ' played in ' + s.g + ' games.';
+    return 'In ' + s.y + ' ' + first + ' batted ' + f3(s.h / Math.max(1, s.ab)) + (s.hr ? ' with ' + s.hr + ' home run' + (s.hr === 1 ? '' : 's') : '') + (s.rbi ? (s.hr ? ' and ' : ' with ') + s.rbi + ' RBI' : '') + '.';
+  }
+  function hlWords(t) { return vsThe(t.charAt(0).toLowerCase() + t.slice(1)).replace(/^(pitched|hit) (no-hitter|shutout|\d-hit shutout|first major league homer|grand slam)/, '$1 a $2').replace(/^(won|earned) first/, '$1 his first').replace(/^hit a first/, 'hit his first'); }
+  function storyFacts(c, D, role) {
+    var first = (nameOf(c).f || '').split(' ')[0] || 'He', out = [], last = D.rows.filter(function (s) { return s.y === D.upto; }), tot = last.length ? sumRows(last, role) : null;
+    function who() { return out.length ? 'He' : first; }
+    if (tot) { tot.y = D.upto; }
+    leadFacts(D, role).filter(function (f) { return f.y === D.upto; }).forEach(function (f) { out.push(who() + ' ' + leadLine(f).charAt(0).toLowerCase() + leadLine(f).slice(1)); });
+    (D.highlights || []).forEach(function (t, i) { if (i > 1) return; var q = hlSplit(t); out.push(who() + ' ' + hlWords(q.t) + (q.d ? ' on ' + MON[q.mo] + ' ' + q.da + ', ' + D.upto : '') + (q.g ? ' ' + q.g : '') + '.'); });
+    if (tot) out.push(seasonSay(tot, role, out.length ? 'he' : first));
+    var older = leadFacts(D, role).filter(function (f) { return f.y < D.upto; });
+    if (older.length) out.push(who() + ' ' + leadLine(older[0]).charAt(0).toLowerCase() + leadLine(older[0]).slice(1));
+    if (D.debut && out.length < 3) { var y0 = +D.debut.slice(0, 4), r0 = D.rows[0]; if (r0) out.push(who() + ' broke in with the ' + teamAs(r0.t, r0.y, 'nick') + ' in ' + y0 + '.'); }
+    return out;
+  }
+  // one short true fact for a cartoon's caption
+  function cartFact(c, D, role, i) {
+    var first = (nameOf(c).f || '').split(' ')[0] || nameOf(c).l, L = leadFacts(D, role), out = [], seen = {};
+    L.forEach(function (f) { f.k.forEach(function (k) {   // the same lead in more than one season reads as one
+      var id = k + f.lg; if (seen[id]) return; seen[id] = 1;
+      var ys = L.filter(function (g) { return g.k.indexOf(k) >= 0 && g.lg === f.lg; }).map(function (g) { return g.y; }).sort();
+      out.push(first + ' led the ' + (LGP[f.lg] || f.lg) + ' in ' + LDW[k] + ' in ' + wl(ys) + '.');
+    }); });
+    (D.highlights || []).forEach(function (hl) { var q = hlSplit(hl); out.push(first + ' ' + hlWords(q.t) + (q.d ? ' on ' + MON3[q.mo] + ' ' + q.da + ', ' + D.upto : '') + '.'); });
+    var T = sumRows(D.rows, role), n = seasonsN(D.rows);
+    if (role === 'p') out.push(first + ' won ' + T.w + ' game' + (T.w === 1 ? '' : 's') + ' and struck out ' + T.so + ' in ' + n + ' season' + (n === 1 ? '' : 's') + '.');
+    else out.push(first + ' had ' + T.h + ' hit' + (T.h === 1 ? '' : 's') + ' in ' + n + ' season' + (n === 1 ? '' : 's') + ' in the majors.');
+    return out[Math.min(i || 0, out.length - 1)];
+  }
+  function draftOf(D, how) {   // as careerLine: only a draft the record can stand behind
+    var dr = D.drafted[D.drafted.length - 1], first = D.rows[0];
+    if (!dr || !dr[4] || !(dr[0] >= 1987 || (first && first.t === dr[4]))) return '';
+    var nk = teamAs(dr[4], dr[0], 'nick'), mo = MON[dr[1]] || '';
+    return how === 'hash' ? nk + ' #' + dr[2] + '-' + mo + ', ' + dr[0] : how === 'hashy' ? nk + ' #' + dr[2] + '-' + mo + ", '" + String(dr[0]).slice(2)
+      : how === 'dash' ? nk + ' ' + dr[2] + '-' + mo + ' ' + dr[0] : nk + ' #' + dr[2] + '-' + mo + ', ' + dr[0];
+  }
+  function acqOf(D, how) {
+    var q = D.acquired; if (!q) return '';
+    var dt = q[1] ? (+q[1].slice(5, 7)) + '-' + (+q[1].slice(8, 10)) + '-' + q[1].slice(2, 4) : '';
+    var from = q[2] ? teamAs(q[2], +q[1].slice(0, 4) || D.upto, 'nick') : '';
+    if (q[0] === 'draft') return 'Via Draft';
+    if (q[0] === 'trade') return how === 'with' ? 'Trade with ' + from + (dt ? ', ' + dt : '') : 'Trade' + (dt ? ', ' + dt : '');
+    if (q[0] === 'free agent') return 'Free Agent' + (dt ? ', ' + dt : '');
+    if (q[0] === 'waivers') return 'Waivers' + (dt ? ', ' + dt : '');
+    if (q[0] === 'rule 5') return 'Rule 5 Draft' + (dt ? ', ' + dt : '');
+    if (q[0] === 'purchase') return 'Purchase' + (dt ? ', ' + dt : '');
+    return '';
+  }
+  var HANDW = { R: 'Right', L: 'Left', B: 'Both', S: 'Both' };
+  // one fact for a bio line: {k: field, l: label}; the set's formats in the block's style
+  function bioVal(k, c, D, pl, s, o) {
+    var bt = (D && D.bt) || (pl && pl.bt) || '';
+    switch (k) {
+      case 'HT': return htOf(D && D.ht, s.htf);
+      case 'WT': return D && D.wt ? String(D.wt) + (s.lb ? ' lb.' : '') : '';
+      case 'HW': return D && D.ht ? htOf(D.ht, s.htf) + (D.wt ? ' ' + D.wt + ' \u2009lb.' : '') : '';
+      case 'BATS': return s.hl ? bt.charAt(0) : HANDW[bt.charAt(0)] || '';
+      case 'THROWS': return s.hl ? bt.charAt(1) : HANDW[bt.charAt(1)] || '';
+      case 'BT': return (HANDW[bt.charAt(0)] || '') + (bt ? ', Throws ' + (HANDW[bt.charAt(1)] || '') : '');
+      case 'BORN': return D && D.born ? bornOf(D.born, s.bf) + (s.bp && D.place ? ', ' + stateOf(D.place, s.st) : '') : '';
+      case 'BDATE': return D && D.born ? bornOf(D.born, s.bf) : '';
+      case 'BPLACE': return D && D.place ? stateOf(D.place, s.st) : '';
+      case 'DRAFT': return D ? draftOf(D, s.df) : '';
+      case 'ACQ': return D ? acqOf(D, s.af) : '';
+      case 'POS': return bkPos(c, o, s.ps);
+      case 'TEAM': return teamAs(c.tc, c.sy || (c.year ? c.year - 1 : 0), s.tf || 'full');
+      case 'DEBUT': return D && D.debut ? bornOf(D.debut, s.bf) : '';
+    }
+    return '';
+  }
+  // the words of a text block: {NAME} {GIVEN} {FIRST} {LAST} {POS} {TEAM} {CITY} {FULLTEAM} {ABTEAM} {NO} {YR} {PY} {LG}
+  function bkWords(t, c, D, o, s) {
+    var N = nameOf(c), sy = c.sy || (c.year ? c.year - 1 : 0), first = N.f, last = N.l + sfxText(N, s && s.sfx);
+    return String(t).replace(/\{(\w+)\}/g, function (m, k) {
+      switch (k) {
+        case 'NAME': return (first ? first + ' ' : '') + last;
+        case 'GIVEN': return D && D.given ? D.given + ' ' + last : (first ? first + ' ' : '') + last;
+        case 'FIRST': return first; case 'LAST': return last; case 'L1': return last.charAt(0); case 'LR': return last.slice(1);
+        case 'FMI': { var gv = D && D.given ? D.given.split(' ') : []; return (first ? first + ' ' : '') + (gv[1] ? gv[1].charAt(0) + '. ' : '') + last; }
+        case 'N1': return (first || last).charAt(0); case 'NR': return ((first ? first + ' ' : '') + last).slice(1);
+        case 'POS': return bkPos(c, o, s && s.ps);
+        case 'PS': return bkPos(c, o, 'ab');
+        case 'TEAM': return teamAs(c.tc, sy, 'nick'); case 'CITY': return teamAs(c.tc, sy, 'city'); case 'FULLTEAM': return teamAs(c.tc, sy, 'full'); case 'ABTEAM': return teamAs(c.tc, sy, 'ab');
+        case 'NO': return D && D.number && !o.number ? String(D.number) : String(o.number || 1 + hash((c.pid || c.name || '') + c.year) % (o.nmax || 792));
+        case 'YR': return c.year ? String(c.year) : ''; case 'PY': return sy ? String(sy) : ''; case 'PY2': return sy ? String(sy).slice(2) : '';
+        case 'LG': { var r = D && D.rows.filter(function (x) { return x.y === sy; }).pop(); return r ? LGP[r.lg] || r.lg : ''; }
+        case 'ROLE': return D && D.role === 'p' || c.role === 'p' ? 'PITCHING' : 'BATTING';
+        case 'ROLEm': return D && D.role === 'p' || c.role === 'p' ? 'Pitching' : 'Batting';
+        case 'ROLEf': return D && D.role === 'p' || c.role === 'p' ? 'LANCEUR' : 'FRAPPEUR';
+        case 'DEBUTY': return D && D.debut ? D.debut.slice(0, 4) : '';
+        case 'CLUBHOUSE': return D ? careerLine(D) || (D.debut ? 'He came up to the majors in ' + D.debut.slice(0, 4) + '.' : '') : '';
+      }
+      return m;
+    });
+  }
+  // ── the blocks ──
+  function bkStyle(n, s) {
+    var st = n.style;
+    if (s.c) st.color = col(s.c);
+    if (s.bg) st.background = bgOf(s.bg, {});
+    if (s.bd) st.border = col(s.bd);
+    if (s.f) st.fontFamily = BKF[s.f] || FONT[s.f] || s.f;
+    if (s.w) st.fontWeight = s.w;
+    if (s.it) st.fontStyle = 'italic';
+    if (s.up) st.textTransform = 'uppercase';
+    if (s.lo) st.textTransform = 'lowercase';
+    if (s.ls) st.letterSpacing = s.ls;
+    if (s.lh) st.lineHeight = s.lh;
+    if (s.z) st.fontSize = s.z + 'cqw';
+    if (s.al) st.textAlign = { l: 'left', c: 'center', r: 'right', j: 'justify' }[s.al];
+    if (s.rd != null) st.borderRadius = typeof s.rd === 'number' ? s.rd + 'cqw' : s.rd;
+    if (s.sh) st.boxShadow = col(s.sh);
+    if (s.cp) st.clipPath = s.cp;
+    if (s.rot) st.transform = 'rotate(' + s.rot + 'deg)';
+    if (s.o != null) st.opacity = s.o;
+    if (s.zi != null) st.zIndex = s.zi;
+    if (s.pad) st.padding = s.pad;
+  }
+  var BKF = { roman: "'Wax B Roman', Georgia, serif", romanb: "'Wax B Roman', Georgia, serif", cond: "'Wax B Cond', 'Wax Cond', sans-serif", narrow: "'Wax B Narrow', 'Wax Cond', sans-serif",
+    heavy: "'Wax Heavy', var(--blk)", frank: "'Wax B Franklin', 'Wax Heavy', sans-serif", hand: "'Wax B Hand', 'Comic Sans MS', cursive", grot: "'Wax B Grot', Arial, sans-serif",
+    times: "'Wax B Times', 'Times New Roman', serif", script: 'var(--scr)', slab: 'var(--slab)', blk: 'var(--blk)', futura: "'Wax B Futura', 'Wax Heavy', sans-serif",
+    type: "'Wax B Type', 'Courier New', monospace", fell: "'Wax Fell', Georgia, serif", cinz: "'Wax Cinzel', Georgia, serif", pag: "'Wax Pagella', Georgia, serif" };
+  function bkTable(R, role, spec, s) {   // the year-by-year record: every stint a line, the totals
+    var def = role === 'p' ? s.p || s.b : s.b || s.p, cols = def.k.split(' '), hd = (def.hd || def.k).split(' ');
+    if (s.last) { var ys = []; R.forEach(function (r) { if (ys.indexOf(r.y) < 0) ys.push(r.y); }); ys = ys.slice(-s.last); R = R.filter(function (r) { return ys.indexOf(r.y) >= 0; }); }
+    var t = h('table', 'wbk-st' + (s.cls ? ' ' + s.cls : '')), th = h('thead'), tr = h('tr');
+    hd.forEach(function (x, i) { var c0 = h('th', '', x === '-' ? '' : x.replace(/_/g, ' ')); if (def.fr) { var fr = def.fr.split(' ')[i]; if (fr && fr !== '-') { c0.appendChild(h('br')); c0.appendChild(h('small', '', fr.replace(/_/g, ' '))); } } if (/^(y|club|lg)$/.test(cols[i])) c0.className = 'l'; tr.appendChild(c0); });
+    th.appendChild(tr); t.appendChild(th);
+    var tb = h('tbody');
+    R.forEach(function (row) { var r = h('tr'); bkCells(row, role, spec, cols).forEach(function (v, i) { r.appendChild(bkTd(v, spec, i < 2 && /^(y|club|lg)$/.test(cols[i]))); }); tb.appendChild(r); });
+    t.appendChild(tb);
+    if (R.length && s.tot !== false) {
+      var tf = h('tfoot'), r2 = h('tr', 'tot'), T = sumRows(R, role), cl = bkCells(T, role, spec, cols, true, R);
+      var lab = h('td', 'l lab'); lab.appendChild(h('span', '', cl[0])); lab.colSpan = 0; cols.forEach(function (k, i) { if (i === lab.colSpan && /^(y|club|lg)$/.test(k)) lab.colSpan++; }); lab.colSpan = Math.max(1, lab.colSpan); r2.appendChild(lab);
+      for (var i = lab.colSpan; i < cl.length; i++) r2.appendChild(bkTd(cl[i], spec));
+      tf.appendChild(r2); t.appendChild(tf);
+    }
+    t.dataset.rows = R.length + 1 + (R.length && s.tot !== false ? 1 : 0);
+    return t;
+  }
+  function bkTd(v, spec, l) {
+    var c0 = h('td', l ? 'l' : '');
+    if (v && typeof v === 'object') {
+      var L = spec.lead || {};
+      if (L.star) { c0.textContent = '*' + v.v; return c0; }
+      var i = h('i', 'ld', String(v.v)); if (L.c) i.style.color = col(L.c); c0.appendChild(i);
+      if (v.ld === 2 && L.tie) { var tm = h('b', 'tie', L.tie); if (L.c) tm.style.color = col(L.c); if (L.pre) c0.insertBefore(tm, i); else c0.appendChild(tm); }
+    } else c0.textContent = v == null ? '' : String(v);
+    return c0;
+  }
+  // the two-line record (YEAR and LIFE) of the 1950s, across or (vt) down
+  function bkTwo(D, role, spec, s, c) {
+    var def = role === 'p' ? s.p || s.b : s.b || s.p, cols = def.k.split(' '), hd = (def.hd || def.k).split(' ');
+    var last = D.rows.filter(function (r) { return r.y === D.upto; }), L1 = last.length ? sumRows(last, role) : null, LT = sumRows(D.rows, role);
+    if (L1) { L1.y = D.upto; L1.ipw = last.reduce(function (a, r) { return a + wholeIp(r.ipo || 0); }, 0); }
+    var rl = (s.rows || ['YEAR', 'LIFE']).map(function (x) { return bkWords(x, c, D, {}, s); });
+    var sp2 = Object.assign({}, spec, { ip: spec.ip === 'whole' ? 'whole' : 'thirds' });
+    var V = [L1 ? cols.map(function (k) { return statVal(k, L1, role, sp2, true); }) : cols.map(function () { return ''; }), cols.map(function (k) { return statVal(k, LT, role, sp2, true); })];
+    if (s.blank) V.push(cols.map(function () { return ''; }));
+    var t = h('table', 'wbk-st two' + (s.vt ? ' vt' : '') + (s.cls ? ' ' + s.cls : ''));
+    if (s.vt) {
+      var tr0 = h('tr'); tr0.appendChild(h('th', 'l', s.corner || '')); rl.forEach(function (x) { tr0.appendChild(h('th', '', x)); }); var th0 = h('thead'); th0.appendChild(tr0); t.appendChild(th0);
+      var tb0 = h('tbody'); hd.forEach(function (x, i) { var r = h('tr'); r.appendChild(h('td', 'l', x.replace(/_/g, ' '))); V.forEach(function (v) { r.appendChild(h('td', '', String(v[i]))); }); tb0.appendChild(r); }); t.appendChild(tb0);
+      t.dataset.rows = hd.length + 1;
+    } else {
+      var tr = h('tr'); tr.appendChild(h('th', 'l', s.corner || '')); hd.forEach(function (x) { tr.appendChild(h('th', '', x.replace(/_/g, ' '))); }); var th = h('thead'); th.appendChild(tr); t.appendChild(th);
+      var tb = h('tbody'); V.forEach(function (v, j) { var r = h('tr'); r.appendChild(h('td', 'l rl', rl[j] || '')); v.forEach(function (x) { r.appendChild(h('td', '', String(x))); }); tb.appendChild(r); }); t.appendChild(tb);
+      t.dataset.rows = V.length + 1;
+    }
+    return t;
+  }
+  function bkHl(D, s, c) {   // the highlights of his last season, as the set printed them
+    var L = (D.highlights || []).slice(0, s.n || 3), box = h('div', 'wbk-hlx ' + (s.mode || 'one'));
+    if (!L.length) return null;
+    if (s.mode === 'dated') {
+      var Q = L.map(hlSplit).filter(function (q) { return q.d; }).sort(function (a, b) { return a.mo - b.mo || a.da - b.da; });
+      Q.forEach(function (q) { var p = h('p'); if (s.bul) { var bu = h('b', 'bul', '\u2022 '); bu.style.color = col(s.bul); p.appendChild(bu); } var b = h('b', '', (s.mup ? MON3[q.mo].toUpperCase() : MON3[q.mo]) + ' ' + q.da + ':'); p.appendChild(b); p.appendChild(document.createTextNode(' ' + vsThe(q.t) + (q.g ? ' ' + q.g : '') + '.')); box.appendChild(p); });
+    } else if (s.mode === 'otd') {
+      var q0 = hlSplit(L[0]); var p0 = h('p'); if (q0.d) { p0.appendChild(h('b', '', MON[q0.mo] + ' ' + q0.da + ', ' + (function (u) { var y = Math.floor(u / 100) * 100 + +q0.yy; return y > u + 1 ? y - 100 : y; })(D.upto || 1990) + ':')); p0.appendChild(document.createTextNode(' ')); }
+      p0.appendChild(document.createTextNode(vsThe(q0.t) + (q0.g ? ' ' + q0.g : '') + '.')); box.appendChild(p0);
+    } else if (s.mode === 'star' || s.mode === 'list') {
+      L.forEach(function (t) { var p = h('p'); if (s.mode === 'star') p.appendChild(h('b', 'st', '★ ')); p.appendChild(document.createTextNode(t.replace(/\.?$/, '.'))); box.appendChild(p); });
+    } else box.appendChild(h('p', '', L[0].replace(/\.?$/, '.')));
+    return box;
+  }
+  // a cartoon: the panel and its frame in the set's look, a drawn ballplayer and one true fact, hand-lettered
+  var FIG = {
+    bat: '<path d="M30 92 L38 62 L34 44 Q34 34 44 32 L56 32 Q64 34 64 44 L60 62 L70 92" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="20" r="10" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M38 15 Q50 3 62 15 L68 16" fill="currentColor"/><path d="M60 40 L76 34 L92 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="46" cy="21" r="1.6" fill="currentColor"/><path d="M45 27 Q50 30 55 27" fill="none" stroke="currentColor" stroke-width="2"/>',
+    pitch: '<path d="M28 92 L40 64 L38 44 Q40 34 50 33 Q60 34 62 44 L66 60 L82 90" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="20" r="10" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M38 15 Q50 3 62 15 L68 16" fill="currentColor"/><path d="M40 42 L22 30 L14 14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="13" cy="11" r="4" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M60 42 L78 50" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="46" cy="21" r="1.6" fill="currentColor"/><path d="M45 27 Q50 30 55 27" fill="none" stroke="currentColor" stroke-width="2"/>'
+  };
+  function bkCart(c, D, role, s) {
+    var box = h('div', 'wbk-cx' + (s.cap ? ' cap-' + s.cap : '') + (s.capOnly ? ' only' : ''));
+    var fig = h('div', 'fig'); fig.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet">' + ((role === 'p') !== !!s.alt ? FIG.pitch : FIG.bat) + '</svg>'; if (s.fc) fig.style.color = col(s.fc);
+    var cap = h('p', 'cap', cartFact(c, D, role, s.alt ? 1 : 0)); if (s.cc) cap.style.color = col(s.cc); if (s.cbg) cap.style.background = col(s.cbg);
+    if (s.capOnly) { box.appendChild(cap); return box; }
+    if (s.cap === 'none') { box.appendChild(fig); return box; }
+    if (s.cap === 'bottom' || s.cap === 'right') { box.appendChild(fig); box.appendChild(cap); } else { box.appendChild(cap); box.appendChild(fig); }
+    return box;
+  }
+  function bkNum(t, s) {   // the card's number: in a baseball, a box, a tab, plain
+    var n = h('div', 'wbk-no ' + (s.sh || 'plain'));
+    if (s.tag) n.appendChild(h('small', '', s.tag));
+    var b = h('b', '', t); n.appendChild(b);
+    if (s.sh === 'ball' || s.sh === 'bball') n.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="' + (s.sh === 'bball' ? (s.bc ? col(s.bc) : '#1b1b1b') : (s.bc ? col(s.bc) : '#fbf8ef')) + '" stroke="' + (s.ring ? col(s.ring) : '#1b1b1b') + '" stroke-width="3"/><path d="M14 22 Q34 50 14 78 M86 22 Q66 50 86 78" fill="none" stroke="' + (s.st ? col(s.st) : '#c8352b') + '" stroke-width="2.4" stroke-dasharray="3 3.4"/></svg>');
+    return n;
+  }
+  function bkLogo(c, s, bw, bh) {   // the team's mark, or (ring) the mark in a ring with the city over it and the nickname under it
+    if (!s.ring) return logoEl(c, s, bw, bh);
+    var d = h('div', 'wbk-ring'), sy = c.sy || (c.year ? c.year - 1 : 0), ct = teamAs(c.tc, sy, 'city').toUpperCase(), nk = teamAs(c.tc, sy, 'nick').toUpperCase(), r = s.ring;
+    d.innerHTML = '<svg viewBox="0 0 100 100"><defs><path id="wt" d="M14 50 A36 36 0 0 1 86 50"/><path id="wb" d="M10 50 A40 40 0 0 0 90 50"/></defs><circle cx="50" cy="50" r="47" fill="none" stroke="' + col(r.c1) + '" stroke-width="2.6"/><circle cx="50" cy="50" r="29" fill="none" stroke="' + col(r.c1) + '" stroke-width="1.4"/>' +
+      '<text font-family="Wax Heavy" font-size="13" fill="' + col(r.c2) + '" text-anchor="middle"><textPath href="#wt" startOffset="50%">' + esc(ct) + '</textPath></text><text font-family="Wax Heavy" font-size="13" fill="' + col(r.c1) + '" text-anchor="middle"><textPath href="#wb" startOffset="50%">' + esc(nk) + '</textPath></text></svg>';
+    var lg = logoEl(c, { kind: s.kind || 'primary' }, bw * .5, bh * .5); lg.style.left = '25%'; lg.style.top = '25%'; lg.style.width = '50%'; lg.style.height = '50%'; d.appendChild(lg);
+    return d;
+  }
+  function bkMark(mk, y, s) {   // the maker's own mark on a back
+    var n = h('div', 'wbk-mk');
+    if (mk === 'topps' && root.WaxToppsMark) { n.innerHTML = root.WaxToppsMark(col(s.c || '#1b1b1b'), s.line ? [[col(s.line), s.lw || 1.2]] : [], { r: s.r }); n.classList.add('svg'); }
+    else { var M = Wd() && Wd().MAKERS[mk]; n.appendChild(h('span', '', s.t || (M ? M.mk : mk))); }
+    return n;
+  }
+  function bkPhoto(c, o, s) {
+    var n = h('div', 'wbk-ph'), im = h('img'); im.alt = ''; im.decoding = 'async'; im.draggable = false;
+    var k = o.art || artFor(c); if (k) im.src = artSrc(k, true);
+    n.appendChild(im);
+    var ru = !o.art && realPhoto(c, 480, true); if (ru) swapIn(im, ru.then(function (u) { return u || realPhoto(c, 480); }));
+    if (s.f) im.style.filter = PFILT[s.f] || s.f;
+    return n;
+  }
+  function backDesign(c, o, B) {
+    var spec = B.s, mk = B.mk;
+    if (spec.nmax) o = Object.assign({}, o, { nmax: spec.nmax });
+    var d = h('div', 'wxb wxb-t wbk wbk-' + mk + (spec.hz ? ' wbk-side' : ''));
+    d.dataset.mk = mk; d.dataset.yr = c.year || ''; d.dataset.bk = B.key;
+    paintColors(d, colors(c)); sizeOf(d, o);
+    d.style.setProperty('--bst', col(spec.st || '#c9c1ad'));
+    d.style.background = col(spec.st || '#c9c1ad');
+    d.style.color = col(spec.ink || '#1b1b1b');
+    if (spec.font) d.style.fontFamily = BKF[spec.font] || spec.font;
+    var host = d;
+    if (spec.hz) { host = h('div', 'wxt-hz wbk-hz'); host.style.background = 'transparent'; d.appendChild(host); }
+    var e = E(), pl = c.pid && e && e.byId ? e.byId(c.pid) : null, role = c.role === 'p' ? 'p' : 'h';
+    d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'Back of ' + (c.name || 'the card') + (c.year ? ', ' + c.year : ''));
+    var dyn = [];
+    (spec.B || []).forEach(function (l) {
+      var t = l[0], s = l[5] || {}, n = null;
+      if (s.role && s.role !== role) return;
+      if (t === 'box') { n = h('i', 'wbk-box'); }
+      else if (t === 'tx') {
+        n = h('div', 'wbk-tx' + (s.wrap ? ' wrap' : ' wxt-tx'));
+        var sp = h('span', ''); n.appendChild(sp);
+        if (s.wrap) n.classList.add('va-' + (s.va || 't'));
+        else { n.style.justifyContent = s.al === 'c' ? 'center' : s.al === 'r' ? 'flex-end' : 'flex-start'; if (s.al === 'c') sp.style.transformOrigin = 'center center'; else if (s.al === 'r') sp.style.transformOrigin = 'right center'; }
+        if (/\{(NO|LG|GIVEN|FMI|ROLE\w*)\}/.test(s.t || '') || s.dyn) dyn.push({ l: l, n: n, sp: sp });
+        else sp.textContent = bkWords(s.t || '', c, null, o, s);
+        if (s.drop) sp.classList.add('drop');
+      }
+      else if (t === 'lg') n = bkLogo(c, s, l[3], l[4]);
+      else if (t === 'mk') n = bkMark(mk, c.year, s);
+      else if (t === 'ph') n = bkPhoto(c, o, s);
+      else if (t === 'sg') {
+        n = h('div', 'wbk-sg'); var SG = root.WaxSigs, su = c.pid && SG && SG.url(c.pid), hd2 = sigHand(c);
+        if (su) { var im3 = h('i', 'wxt-sgi'); im3.style.webkitMaskImage = im3.style.maskImage = 'url("' + su + '")'; n.appendChild(im3); }
+        else if (c.name && !c.kid) { var sp3 = h('span', '', c.name); sp3.style.fontFamily = hd2.f; n.style.fontSize = (l[4] * .7 * hd2.z).toFixed(2) + 'cqw'; n.appendChild(sp3); n.style.transform = 'rotate(' + hd2.r + 'deg)'; }
+      }
+      else if (t === 'cut') { if (spec.cutSrc) return; n = h('div', 'wbk-cut'); }
+      else { n = h('div', 'wbk-' + t); dyn.push({ l: l, n: n }); }
+      place(n, l[1], l[2], l[3], l[4]); bkStyle(n, s);
+      if (s.cls && t !== 'tbl' && t !== 'two') s.cls.split(' ').forEach(function (k) { n.classList.add(k); });
+      if (s.z) { n.dataset.z = s.z; if (t === 'tbl' || t === 'two') n.dataset.zmax = s.z; }
+      host.appendChild(n);
+    });
+    var upto = c.sy || (c.year ? c.year - 1 : 0);
+    function fill(D) {
+      if (!D) {   // until his file comes: mlb.json's season lines
+        var L = pl && e.seasons ? e.seasons(pl, role).filter(function (s) { return !upto || s.y <= upto; }) : [];
+        D = { rows: L.map(function (s) { var o2 = Object.assign({ r: 0, cs: 0, cg: 0, sho: 0, hbp: 0 }, s); o2.ld = {}; return o2; }), role: role, upto: upto, given: '', ht: 0, wt: 0, bt: pl ? pl.bt : '', born: '', place: '', debut: '', drafted: [], acquired: null, gwrbi: 0, gwCareer: 0, highlights: [], number: 0 };
+        D.pending = true;
+      }
+      dyn.forEach(function (q) {
+        var t = q.l[0], s = q.l[5] || {}, n = q.n;
+        if (t === 'tx') { q.sp.textContent = bkWords(s.t || '', c, D, o, s); return; }
+        n.textContent = '';
+        if (t === 'num') { n.appendChild(bkNum(bkWords('{NO}', c, D, o, s), s)); n.className = 'wbk-num'; return; }
+        if (t === 'bio') {
+          (s.L || []).forEach(function (line) {
+            var p = h('p'), any = false;
+            line.forEach(function (f) {
+              var v = bioVal(f[1], c, D, pl, s, o); if (!v) return; any = true;
+              var sp = h('span', 'f');
+              if (f[0]) { var lb = h('b', 'lb', f[0]); if (s.lc) lb.style.color = col(s.lc); sp.appendChild(lb); sp.appendChild(document.createTextNode(s.sep != null ? s.sep : ' ')); }
+              if (/\u2009lb\.$/.test(v)) { sp.appendChild(document.createTextNode(v.replace(/ \u2009lb\.$/, ' '))); sp.appendChild(h('span', 'lc', 'lb.')); } else sp.appendChild(document.createTextNode(v)); p.appendChild(sp);
+            });
+            if (any) n.appendChild(p);
+          });
+          return;
+        }
+        if (t === 'tbl') { if (!D.rows.length) return; var tbx = n; if (s.turn) { tbx = h('div', 'wbk-rot'); tbx.style.width = q.l[4] + 'cqw'; tbx.style.height = q.l[3] + 'cqw'; tbx.style.transform = 'translateX(' + q.l[3] + 'cqw) rotate(90deg)'; n.appendChild(tbx); } var tbl = bkTable(D.rows, role, spec, s); tbx.appendChild(tbl);
+          if (s.gw && role === 'h' && upto >= 1980 && upto <= 1988) { var gr = h('tr', 'gw'), gc = h('td', '', 'GW-RBI (' + upto + '): ' + (D.gwrbi || 0) + '\u2003\u2003GW-RBI (CAREER): ' + (D.gwCareer || 0)); gc.colSpan = 40; gr.appendChild(gc); (tbl.tFoot || tbl).appendChild(gr); tbl.dataset.rows = +tbl.dataset.rows + 1; }
+          return; }
+        if (t === 'two') { if (D.rows.length) n.appendChild(bkTwo(D, role, spec, s, c)); return; }
+        if (t === 'hl') { var hb = bkHl(D, s, c); if (s.head) n.appendChild(h('h4', '', s.head)); if (hb) n.appendChild(hb); else if (s.alt === 'story') { var F0 = storyFacts(c, D, role); if (F0.length) n.appendChild(h('p', '', F0[0])); } return; }
+        if (t === 'blurb') { var F = storyFacts(c, D, role).slice(0, s.n || 4); var p = h('p'); if (s.lead) p.appendChild(h('b', 'st', s.lead + ' ')); p.appendChild(document.createTextNode(F.join(s.join || ' '))); n.appendChild(p); return; }
+        if (t === 'cart') { n.appendChild(bkCart(c, D, role, s)); return; }
+        if (t === 'gw') {
+          if (role !== 'h' || !(upto >= 1980 && upto <= 1988)) return;
+          n.appendChild(h('span', '', 'GW-RBI (' + upto + '): ' + (D.gwrbi || 0))); n.appendChild(h('span', '', 'GW-RBI (CAREER): ' + (D.gwCareer || 0))); return;
+        }
+        if (t === 'ad') { n.appendChild(h('p', '', bkWords(s.t || '', c, D, o, s))); return; }
+      });
+      d.classList.toggle('wbk-wait', !!D.pending);
+    }
+    var have = pl ? backOf(pl.id) : null;
+    fill(have ? backData(c, have) : null);
+    if (pl && have === undefined) backLoad(pl.id).then(function (a) { if (a) { fill(backData(c, a)); if (d.isConnected) fitOne(d); } });
+    if (spec.tex) [].concat(spec.tex).forEach(function (tx) { d.appendChild(h('i', 'wxt-tex ' + tx)); });
+    d.appendChild(h('i', 'wxc-fx'));
+    watch(d);
+    return d;
+  }
+  // the record fitted to its box by its type size (and set condensed, as the cards were, before anything is cut)
+  function fitBack(card) {
+    card.querySelectorAll('.wbk-tbl, .wbk-two').forEach(function (b0) {
+      var t = b0.querySelector('table'); if (!t) return;
+      var b = b0.querySelector('.wbk-rot') || b0, bw = b.clientWidth, bh = b.clientHeight; if (!bw || !bh) return;
+      t.style.transform = ''; t.style.width = '';
+      var n = +t.dataset.rows || 1, lh = parseFloat(getComputedStyle(t).lineHeight) / (parseFloat(getComputedStyle(t).fontSize) || 1) || 1.15;
+      var cw = card.clientWidth / 100, zmax = parseFloat(b0.dataset.zmax) || 3.4;
+      var z = Math.min(zmax * cw, bh / (n * lh + .3));
+      t.style.fontSize = z + 'px';
+      t.querySelectorAll('td.lab').forEach(function (td) { td.style.paddingRight = ''; var sp = td.firstChild, d = sp.offsetWidth + 6 - td.clientWidth; if (d > 0) td.style.paddingRight = d + 'px'; });
+      for (var k = 0; k < 4 && t.offsetHeight > bh + .5; k++) { z *= bh / t.offsetHeight; t.style.fontSize = z + 'px'; }
+      var tw = t.scrollWidth;
+      if (tw > bw + .5) {
+        var sx = bw / tw;
+        if (sx < .72) { z *= sx / .72; t.style.fontSize = z + 'px'; tw = t.scrollWidth; sx = Math.min(1, bw / tw); }
+        t.style.width = tw + 'px'; t.style.transform = 'scaleX(' + sx.toFixed(4) + ')';
+      } else t.style.width = '100%';
+    });
+    card.querySelectorAll('.wbk-tx.wrap, .wbk-blurb, .wbk-hl, .wbk-bio, .wbk-cx .cap, .wbk-ad').forEach(function (b) {
+      b.style.fontSize = b.dataset.z ? b.dataset.z + 'cqw' : ''; var z = parseFloat(getComputedStyle(b).fontSize); if (!b.clientHeight || !z) return;
+      var over = function () { if (b.scrollHeight > b.clientHeight + .5 || b.scrollWidth > b.clientWidth + .5) return true; return [].some.call(b.querySelectorAll('.f'), function (f) { return f.offsetParent === b && (f.offsetLeft < -.5 || f.offsetLeft + f.offsetWidth > b.clientWidth + .5); }); };
+      for (var k = 0; k < 14 && over() && z > 3; k++) { z *= .92; b.style.fontSize = z + 'px'; }
+      if (/\b(wbk-blurb|wbk-hl|wbk-bio|wbk-ad|cap)\b/.test(b.className)) {   // a short story set larger, as the cards did, to fill its box
+        for (var g = 0, z0 = z; g < 8; g++) { var z1 = z * 1.06; if (z1 > z0 * 1.7) break; b.style.fontSize = z1 + 'px'; if (over()) { b.style.fontSize = z + 'px'; break; } z = z1; }
+      }
+    });
+  }
+
   function back(c, o) {
     c = c || {}; o = o || {};
+    var BB = !o.style && !c.kid && !(c.kind && c.kind !== 'player') && WB() ? WB().spec(c) : null;
+    if (BB) return backDesign(c, o, BB);
     var cl = colors(c), d = h('div', 'wxb');
     paintColors(d, cl);
     sizeOf(d, o);
@@ -885,6 +1354,7 @@
   // ── Names that run long are set condensed, as card makers did, never cut ───────────────────────────────────
   var RO = null;
   function fitOne(card) {
+    if (card.classList && card.classList.contains('wbk')) fitBack(card);
     card.querySelectorAll('.wxc-ln,.wxc-fn,.wxc-tm,.wxb-name,.wxt-tx > span,.wxt-mk > span,.wxt-sg > span,.wxt-lg.txt > span').forEach(function (n) {
       n.style.transform = ''; n.style.letterSpacing = '';
       if (n.parentNode.dataset && n.parentNode.dataset.jw) {   // spread a short word across its box
