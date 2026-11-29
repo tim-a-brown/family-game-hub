@@ -27,9 +27,12 @@
   // A photo from far outside the player's playing years (a retired player at a ceremony, a manager) is never used: a
   // photo dated outside them by more than a few years is left out, and one with no date only for a career that ended
   // before 1950 (old photos are of the playing days) or after 2005 (most photos on Commons are from games)
+  var NOTMAN = /([_\W]jersey|autograph|signed|plaque|statue|sculpture|[_\W]grave[_.(]|[_\W]tomb[_.(]|headstone|memorial|mural|bobblehead|cartoon|card[_\W]back|glove(\.|_\()|logo|baseball[_\W]bat[_.])/i;
   function order(v, sy) {
     var y0 = 0, y1 = 0, m = /^(\d{4})-(\d{4})~/.exec(v); if (m) { y0 = +m[1]; y1 = +m[2]; v = v.slice(m[0].length); }
     var L = v.split(';').map(function (e, i) { var y = +e.split('|')[2] || 0; return { e: e, i: i, d: !sy ? i : y ? Math.abs(y - sy) : 30 + i }; });
+    // never a picture of a thing in place of the man: a jersey, a signed ball, a card, a plaque, a statue, a grave
+    L = L.filter(function (o) { return !NOTMAN.test(decodeURIComponent(o.e.split('|')[0].split('/').pop())); });
     if (y1) L = L.filter(function (o) { var y = +o.e.split('|')[2] || 0; return y ? y >= y0 - 3 && y <= y1 + 2 : (y1 < 1950 || y1 >= 2005); });
     return L.sort(function (a, b) { return a.d - b.d || a.i - b.i; });
   }

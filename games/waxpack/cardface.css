@@ -283,3 +283,12 @@
 .wxb-t .wxb-st th small { font-size: .78em; font-weight: 500; opacity: .9; }
 .wxb-t .wxb-bio { border-top-color: var(--bhd); }
 .wxb-t .wxb-bio.pn { border: .6cqw solid var(--bhd); border-radius: 1.6cqw; padding: 2cqw 2.4cqw !important; background: #fffaf0; color: #1d170f; flex: 0 0 auto; }
+/* A stand-in: no photograph of this player could be had, so the game's painting of a ballplayer is on the card. It
+   says so without a word: the picture goes a step toward gray, a dashed placeholder frame runs just inside its edge,
+   and an empty head-and-shoulders outline sits at its top middle. Gone on a small card, where it would be noise. */
+.wxc-ph.stand img { filter: saturate(.55) contrast(.96) brightness(1.02); }
+.wxc-ph.stand::after { content: ''; position: absolute; inset: 1.6cqw; pointer-events: none; z-index: 2;
+  border: .5cqw dashed rgba(255, 255, 255, .8); border-radius: 1.2cqw;
+  box-shadow: 0 0 0 .2cqw rgba(0, 0, 0, .12), inset 0 0 0 .2cqw rgba(0, 0, 0, .12);
+  background: no-repeat 50% 2.4cqw / 11cqw 11cqw url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11.5' fill='%23000' fill-opacity='.32'/%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.3' stroke-width='2.4'%3E%3Ccircle cx='12' cy='9' r='3.6'/%3E%3Cpath d='M5.4 19.6c.6-3.8 3.2-5.8 6.6-5.8s6 2 6.6 5.8'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.95' stroke-width='1.4' stroke-dasharray='2 1.5'%3E%3Ccircle cx='12' cy='9' r='3.6'/%3E%3Cpath d='M5.4 19.6c.6-3.8 3.2-5.8 6.6-5.8s6 2 6.6 5.8'/%3E%3C/g%3E%3C/svg%3E"); }
+@container wxc (max-width: 110px) { .wxc-ph.stand::after { display: none; } }

@@ -144,10 +144,12 @@
   // the player's own photograph where Wikimedia Commons has a free one (photos/index.js, WaxPhotos), loaded by the
   // device from Wikimedia; the game's painting stands in until it arrives and if it can't
   function realPhoto(c, wpx, alt) { var P = root.WaxPhotos; return c && c.pid && !(c.kind && c.kind !== 'player') && P ? P.get(c.pid, wpx, alt, c.sy || (c.year ? c.year - 1 : 0)) : null; }
-  function swapIn(img, pr) {
+  // miss(): no photo of the player could be had, so the game's painting of a ballplayer stands in for him
+  function swapIn(img, pr, miss) {
     pr.then(function (url) {
-      if (!url) return;
+      if (!url) { if (miss) miss(); return; }
       var t = new Image(); t.decoding = 'async'; t.referrerPolicy = 'no-referrer';
+      t.onerror = function () { if (miss) miss(); };
       t.onload = function () { img.removeAttribute('srcset'); img.referrerPolicy = 'no-referrer'; img.src = url; if (!img.style.objectPosition || !img.dataset.pos) img.style.objectPosition = img.dataset.pos || '50% 22%'; if (img.parentNode) img.parentNode.classList.add('real'); };
       t.src = url;
     });
@@ -198,7 +200,9 @@
       img.sizes = typeof o.size === 'number' ? Math.round(o.size * .9) + 'px' : (o.size || '260px');
       var a = (art().byKey || {})[k]; if (a && a.fy != null) img.style.objectPosition = '50% ' + a.fy + '%';
       box.dataset.art = k;
-      var ru = !o.art && realPhoto(c, 480); if (ru) swapIn(img, ru);
+      // a stand-in painting is marked as one (.stand: a dashed placeholder frame and an empty silhouette, no words)
+      var ru = !o.art && realPhoto(c, 480);
+      if (ru) swapIn(img, ru, function () { box.classList.add('stand'); }); else if (!o.art && c.kind !== 'team') box.classList.add('stand');
     }
     box.appendChild(img);
     return box;
