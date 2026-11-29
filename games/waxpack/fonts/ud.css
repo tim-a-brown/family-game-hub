@@ -1,1 +1,23 @@
 /* Wax Pack: fonts for the ud designs (Google Fonts, OFL or Apache; licenses in fonts/waxpack-f-LICENSE-ud.txt). */
+/* Helvetica, Times and Copperplate stand first in the designs (the phone's own faces); these stand in where they are missing */
+@font-face { font-family: 'Wax F Arimo'; src: url('../../../fonts/waxpack-f-arimo-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Wax F Arimo'; src: url('../../../fonts/waxpack-f-arimo-700.woff2') format('woff2'); font-weight: 500 900; font-display: swap; }
+@font-face { font-family: 'Wax F Arimo'; src: url('../../../fonts/waxpack-f-arimo-700i.woff2') format('woff2'); font-weight: 500 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Wax F Tinos'; src: url('../../../fonts/waxpack-f-tinos-700.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Wax F Tinos'; src: url('../../../fonts/waxpack-f-tinos-700i.woff2') format('woff2'); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Wax F Roboto Condensed'; src: url('../../../fonts/waxpack-f-robotocond-300.woff2') format('woff2'); font-weight: 100 500; font-display: swap; }
+/* the tobacco and candy cards: Old Standard (T205's, American Caramel's roman), Domine (Clarendon: M101), Pathway Gothic
+   (Old Judge's tall capitals), Coustard (Cracker Jack's title) */
+@font-face { font-family: 'Wax F Old Standard TT'; src: url('../../../fonts/waxpack-f-oldstandard-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Wax F Old Standard TT'; src: url('../../../fonts/waxpack-f-oldstandard-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Wax F Domine'; src: url('../../../fonts/waxpack-f-domine-700.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Wax F Pathway Gothic One'; src: url('../../../fonts/waxpack-f-pathwaygothic.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Wax F Coustard'; src: url('../../../fonts/waxpack-f-coustard-900.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+/* Goudey and Play Ball's geometric capitals (Futura's look) */
+@font-face { font-family: 'Wax F Jost'; src: url('../../../fonts/waxpack-f-jost600.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+/* Bowman's names of the 1990s and 2000s */
+@font-face { font-family: 'Wax F Big Shoulders'; src: url('../../../fonts/waxpack-f-bigshoulders-900.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Wax F Courier Prime'; src: url('../../../fonts/waxpack-f-courierprime-700.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Wax F Michroma'; src: url('../../../fonts/waxpack-f-michroma.woff2') format('woff2'); font-display: swap; }
+/* Flair's formal script */
+@font-face { font-family: 'Wax F Pinyon Script'; src: url('../../../fonts/waxpack-f-pinyon.woff2') format('woff2'); font-display: swap; }

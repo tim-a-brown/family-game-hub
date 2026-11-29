@@ -1,0 +1,15 @@
+Fonts for Wax Pack's Upper Deck, Fleer, Bowman, Goudey, Play Ball and pre-1923 card designs (games/waxpack/fonts/ud.css),
+from Google Fonts, subset to Latin and converted to WOFF2:
+waxpack-f-arimo-400/700/700i.woff2  Arimo (Steve Matteson)            Apache License 2.0
+waxpack-f-tinos-700/700i.woff2      Tinos (Steve Matteson)            Apache License 2.0
+waxpack-f-robotocond-300.woff2      Roboto Condensed (Christian Robertson)  Apache License 2.0 / SIL OFL 1.1
+waxpack-f-oldstandard-400/700.woff2 Old Standard TT (Alexey Kryukov)  SIL Open Font License 1.1
+waxpack-f-domine-700.woff2          Domine (Impallari Type)           SIL Open Font License 1.1
+waxpack-f-pathwaygothic.woff2       Pathway Gothic One (Eduardo Tunni) SIL Open Font License 1.1
+waxpack-f-coustard-900.woff2        Coustard (Vernon Adams)           SIL Open Font License 1.1
+waxpack-f-bigshoulders-900.woff2    Big Shoulders Display (Patric King) SIL Open Font License 1.1
+waxpack-f-courierprime-700.woff2    Courier Prime (Alan Dague-Greene) SIL Open Font License 1.1
+waxpack-f-michroma.woff2            Michroma (Vernon Adams)           SIL Open Font License 1.1
+waxpack-f-pinyon.woff2              Pinyon Script (Nicole Fally)      SIL Open Font License 1.1
+Also used: waxpack-f-jost600.woff2 (Jost, Owen Earl, SIL OFL 1.1), added by another group.
+The SIL Open Font License 1.1: https://openfontlicense.org ; the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0

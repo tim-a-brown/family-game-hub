@@ -1,0 +1,9 @@
+Fonts for Wax Pack's Topps 1970-1989 designs (games/waxpack/fonts/topps70s80s.css), from Google Fonts, subset to Latin:
+- Archivo Narrow 600 and 700 (waxpack-f-archivonarrow600.woff2, waxpack-f-archivonarrow700.woff2): Copyright The Archivo Narrow Project Authors. SIL Open Font License 1.1.
+- Jost 600 (waxpack-f-jost600.woff2): Copyright The Jost Project Authors. SIL Open Font License 1.1.
+- Poppins 500 (waxpack-f-poppins500.woff2): Copyright Indian Type Foundry. SIL Open Font License 1.1.
+- Kaushan Script (waxpack-f-kaushanscript.woff2): Copyright Impallari Type. SIL Open Font License 1.1.
+- Damion (waxpack-f-damion.woff2): Copyright Vernon Adams. SIL Open Font License 1.1.
+- Bitter 800 (waxpack-f-bitter800.woff2): Copyright The Bitter Project Authors. SIL Open Font License 1.1.
+Also used, shared with the Topps 1990-2025 designs (licenses in waxpack-f-LICENSE-topps90s.txt): Anton, Archivo Expanded.
+SIL OFL 1.1: https://openfontlicense.org

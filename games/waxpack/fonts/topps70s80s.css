@@ -1,1 +1,10 @@
 /* Wax Pack: fonts for the topps70s80s designs (Google Fonts, OFL or Apache; licenses in fonts/waxpack-f-LICENSE-topps70s80s.txt). */
+@font-face{font-family:'Wax F Archivo Narrow';src:url('../../../fonts/waxpack-f-archivonarrow600.woff2') format('woff2');font-weight:400 600;font-display:swap}
+@font-face{font-family:'Wax F Archivo Narrow';src:url('../../../fonts/waxpack-f-archivonarrow700.woff2') format('woff2');font-weight:700 900;font-display:swap}
+@font-face{font-family:'Wax F Jost';src:url('../../../fonts/waxpack-f-jost600.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Wax F Poppins';src:url('../../../fonts/waxpack-f-poppins500.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Wax F Kaushan Script';src:url('../../../fonts/waxpack-f-kaushanscript.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Wax F Damion';src:url('../../../fonts/waxpack-f-damion.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Wax F Bitter';src:url('../../../fonts/waxpack-f-bitter800.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Wax F Anton';src:url('../../../fonts/waxpack-f-anton.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Wax F Archivo Expanded';src:url('../../../fonts/waxpack-f-archivoexpanded.woff2') format('woff2');font-weight:400 900;font-display:swap}
