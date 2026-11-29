@@ -10,8 +10,9 @@
 //                    a photo on Wikimedia Commons: its width, the year its name, words or date give (0 when none), the
 //                    player's own teams its name or words name (Lahman codes, comma-separated, '' when none), what it
 //                    is besides a photo of the man alone in his playing days (g a group or an occasion, k a card, a
-//                    magazine or a drawing, x not his major league self) and where his face is (x,y,h: the middle of the
-//                    face across and down and its height, in hundredths of the picture; '' when not found)
+//                    magazine or a drawing, x not his major league self or after his last season, n its name and title
+//                    don't name him) and where his face is (x,y,h: the middle of the face across and down and its
+//                    height, in hundredths of the picture; '' when not found)
 //   m:121578|teams|face   MLB's headshot of the man (img.mlbstatic.com, by his MLBAM id), with the team the headshot
 //                    most likely shows (the one he played for longest; his last as well when he played on past 2008:
 //                    MLB keeps a curated photo for older players and the latest one for the rest)
@@ -30,7 +31,7 @@
       .then(function (j) { IDX = j.p || {}; FD = j.fd || {}; return IDX; }).catch(function () { IDX = {}; return IDX; });
     return WAIT;
   }
-  var BASE = (function () { var s = root.document && document.currentScript && document.currentScript.src; return s ? s.replace(/photos\/photos\.js.*$/, '') : '/games/waxpack/'; })();
+  var BASE = (function () { var d = root.document, s = d && d.currentScript && d.currentScript.src; return s ? s.replace(/photos\/photos\.js.*$/, '') : '/games/waxpack/'; })();
   var STEPS = [330, 500, 960];
   var MLB = 'https://img.mlbstatic.com/mlb-photos/image/upload/', BR = 'https://www.baseball-reference.com/req/202610290/images/headshots/';
   function kindOf(e) { var m = /^([mbl]):/.exec(e); return m ? m[1] : 'c'; }
@@ -82,7 +83,7 @@
       var kind = o.k === 'c' ? (o.w && o.w < 260 ? 0.5 : 0) - (o.i === 0 && !o.y ? 0.3 : 0) : o.k === 'm' ? 0.3 : o.k === 'l' ? 0.8 : 1.2;
       // an undated photo of a man whose career ended between 1950 and 2004 is more often him later in life
       if (o.k === 'c' && !o.y && y1 >= 1950 && y1 < 2005) kind += 1.5;
-      var bad = (/g/.test(o.f) ? 8 : 0) + (/k/.test(o.f) ? 6 : 0) + (/x/.test(o.f) ? 5 : 0);
+      var bad = (/g/.test(o.f) ? 8 : 0) + (/k/.test(o.f) ? 6 : 0) + (/x/.test(o.f) ? 5 : 0) + (/n/.test(o.f) ? 2 : 0);
       o.r = team + age + kind + bad;
     });
     return L.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
@@ -126,6 +127,14 @@
       if (ia > fa) { var sw = ia / fa; px = sw > 1 ? Math.max(0, Math.min(100, (f.x * sw - fx) / (sw - 1) * 100)) : 50; }   // wider: slide across
       else { var sh = fa / ia; py = sh > 1 ? Math.max(0, Math.min(100, (f.y * sh - fy) / (sh - 1) * 100)) : 50; }          // taller: slide down
       return px.toFixed(1) + '% ' + py.toFixed(1) + '%';
+    },
+    // how much closer (a transform scale, 1 to 3) to come so the face is fh of the frame's height, for a picture of
+    // natural size nw by nh filling a frame of aspect fa by object-fit: cover; 1 when the face is already that large
+    // or isn't known (a photo can't be drawn smaller than its frame)
+    zoom: function (u, nw, nh, fa, fh) {
+      var f = FACE[u]; if (!f || !nw || !nh || !fa) return 1;
+      var hn = Math.max(1, fa / (nw / nh));   // the picture's height in frame heights
+      return Math.max(1, Math.min(3, (fh || 0.45) / (f.h * hn)));
     },
     // where the picture for a card comes from (its page), for credit
     page: function (pid, sy, ct) {

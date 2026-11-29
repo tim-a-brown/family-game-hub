@@ -41,7 +41,7 @@
 // wide or more (two at most). Every other card keeps its finish still, with the light where it rests. A moving layer
 // moves by transform or opacity alone, and the few that need more (a foil highlight on letters) are small.
 (function (root) {
-  var BIG = 170, MAXLIVE = 2, REST = [0.32, 0.26];
+  var BIG = 170, MAXLIVE = 2, REST = [0.32, 0.26], PSTEP = 0.06;
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function calm() { try { return root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
@@ -416,7 +416,13 @@
   var CARDS = [], FORCED = null, TILT = { on: false, x: 0, y: 0, base: null, listening: false, asked: false }, PTR = null, RAF = 0, IO = null;
   function place(rec, x, y) {
     var dx = x - 0.5, dy = y - 0.5, key = x.toFixed(3) + y.toFixed(3); if (rec.key === key) return; rec.key = key;
+    // the layers that move by transform or opacity follow every frame; the few that must be painted again (a foil
+    // highlight on letters or in a drawn shape, embossing's light) follow the light in steps while it moves, so a card
+    // under the pointer paints a few times a second, not every frame
+    var live = rec.el.classList.contains('wxf-live'), pt = !live || rec.px == null || Math.abs(x - rec.px) + Math.abs(y - rec.py) >= PSTEP;
+    if (pt) { rec.px = x; rec.py = y; }
     rec.L.forEach(function (l) {
+      if (!pt && l.t !== 'move' && l.t !== 'lenti') return;
       if (l.t === 'move') {
         l.n.style.transform = 'translate(' + (dx * l.ax).toFixed(2) + '%,' + (dy * l.ay).toFixed(2) + '%)';
         if (l.fade) l.n.style.opacity = (l.fade[0] + Math.min(1 - l.fade[0], Math.hypot(dx, dy) * 1.2)).toFixed(3);
@@ -473,10 +479,13 @@
     document.addEventListener('pointermove', function (e) {
       var r = recOf(e.target);
       if (r && isBig(r) && (e.pointerType !== 'touch' || e.pressure)) {
-        var b = r.el.getBoundingClientRect(); PTR = { rec: r, x: (e.clientX - b.left) / b.width, y: (e.clientY - b.top) / b.height }; wake();
+        // the card's box, read once while the pointer stays on it (reading it every move forced a layout every move)
+        var now = e.timeStamp || 0, b = PTR && PTR.rec === r && now - PTR.t < 400 ? PTR.b : r.el.getBoundingClientRect();
+        PTR = { rec: r, b: b, t: PTR && PTR.rec === r && now - PTR.t < 400 ? PTR.t : now, x: (e.clientX - b.left) / b.width, y: (e.clientY - b.top) / b.height }; wake();
       } else if (PTR) { PTR = null; wake(); }
     }, { passive: true });
     document.addEventListener('pointerleave', function () { if (PTR) { PTR = null; wake(); } }, { passive: true });
+    root.addEventListener('scroll', function () { if (PTR) PTR.t = -1e9; }, { passive: true, capture: true });
     document.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch' && PTR) { PTR = null; wake(); } }, { passive: true });
     document.addEventListener('click', function (e) { if (recOf(e.target)) ask(); }, true);
     if (typeof IntersectionObserver !== 'undefined') IO = new IntersectionObserver(function (es) {

@@ -3,6 +3,12 @@
 // it (build-waxpack-photos.js, build-waxpack-photos-mlb.js); every step is resumable and keeps its results in <work>:
 //   node scripts/build-waxpack-photos-tag.js <work> meta     each Commons photo's words: its description, title, date
 //                                                            taken and categories (50 a request), as meta.json
+//   node scripts/build-waxpack-photos-tag.js <work> cats     more photos for the stars (the Hall of Fame, three All-Star
+//                                                            games) with seasons on a team none of their photos shows:
+//                                                            the Commons category named for the man (and its subcategories
+//                                                            for a team or a year), the photos whose words name one of
+//                                                            his teams or a year of his career, as cats.json (needs
+//                                                            <work>/results.json, the Wikipedia lookup's article titles)
 //   node scripts/build-waxpack-photos-tag.js <work> images   a small copy of each photo for the face finder (Commons'
 //                                                            330px copy, MLB's headshot), in <work>/img and <work>/mimg
 //   python3 scripts/waxpack-faces.py <yunet.onnx> <work>/faces.json <work>/img <work>/mimg
@@ -46,14 +52,27 @@ const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
 const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), has = (t, w) => new RegExp('(^|[^a-z])' + esc(w) + '([^a-z]|$)').test(t);
 const ALLNICK = new Set(); for (const k in NICK) NICK[k].forEach(w => { if (w.length > 4 && !/^(stars|giants|reds|blues|grays|club|sox|caps|bears|eagles)$/.test(w)) ALLNICK.add(w); });
 // a photo of more than the man, or of an occasion (read in the file's name and title, where it names who is in it)
-const GROUP = /(^|[^a-z])(and|&|meets|meeting|visits?|visiting|greets?|greeting|president|white house|ceremony|ceremonial|parade|induction|inducted|hall of fame|funeral|award|awarded|presented|presents|presenting|honou?red|honou?ring|dinner|banquet|reception|celebrat\w*|day|reunion|team photo|team picture|teammates|core four|crowd|fans|signing|press conference|interview|announc\w*|broadcast\w*|pre-?game show|on fox|espn|commentator|anthem|throws? out|first pitch|obama|bush|trump|biden|clinton|reagan|nixon|kennedy|eisenhower|truman|roosevelt|coolidge|harding|hoover|mayor|governor|senator|congressman|wedding|wife|family|daughter|children|troops|uso|hospital|rally|retired number|retirement|old-?timers|alumni|museum)([^a-z]|$)/;
+const GROUP = /(^|[^a-z])(and|&|meets|meeting|visits?|visiting|greets?|greeting|president|white house|ceremony|ceremonial|parade|induction|inducted|hall of fame|funeral|award|awarded|presented|presents|presenting|honou?red|honou?ring|dinner|banquet|reception|celebrat\w*|day|reunion|returns?|etc|team photo|team picture|teammates|core four|crowd|fans|signing|press conference|interview|announc\w*|broadcast\w*|pre-?game show|on fox|espn|commentator|anthem|throws? out|first pitch|mayor|governor|senator|congressman|wedding|wife|family|daughter|children|troops|uso|hospital|rally|retired number|retirement|old-?timers|alumni|museum)([^a-z]|$)/;
 // a card, a magazine, a printed page or a drawing of him, not a photo
-const CARD = /(^|[^a-z])(bowman|topps|goudey|t20\d|t21\d|play ?ball|leaf|fleer|donruss|upper deck|o-?pee-?chee|cracker ?jack|old judge|diamond stars|exhibits?|baseball card|trading card|card|cards|baseball guide|guide|magazine|cover|sporting news|baseball digest|yearbook|program|scorecard|advertis\w*|poster|illustration|drawing|painting|caricature|cartoon|sketch|lithograph|newspaper|clipping|cincinnatian|annual|stamp|comic|pennant|ticket|p\d+)([^a-z]|$)/;
+const CARD = /(bowman|topps|goudey|playball|crackerjack|oldjudge|card(?![a-z]))|(^|[^a-z])(t20\d|t21\d|play ?ball|leaf|fleer|donruss|upper deck|o-?pee-?chee|cracker ?jack|old judge|diamond stars|exhibits?|baseball guide|guide|magazine|cover|sporting news|baseball digest|yearbook|program|scorecard|advertis\w*|poster|illustration|drawing|painting|caricature|cartoon|sketch|lithograph|newspaper|clipping|cincinnatian|annual|stamp|comic|pennant|ticket)([^a-z]|$)/;
 // the man out of his major league days: college, the military, a coach or a broadcaster, later life
-const NOTPLAY = /(^|[^a-z])(college|university|high school|varsity|freshman|basketball|football|track|ucla|usc|navy|naval|army|military|marines?|air force|active duty|soldier|sailor|coach|coaching|manager|managing|broadcaster|announcer|umpire|scout|executive|general manager|owner|minor league|winter league|little league|american legion|elderly|later years|retired)([^a-z]|$)/;
+const NOTPLAY = /(^|[^a-z])(college|university|high school|school|class|dental|varsity|freshman|basketball|football|track|ucla|usc|navy|naval|army|military|marines?|air force|active duty|soldier|sailor|coach|coaching|manager|managing|broadcaster|announcer|umpire|scout|executive|general manager|owner|minor league|winter league|little league|american legion|elderly|later years|retired)([^a-z]|$)/;
+// the names of every player in the register ("honus wagner"), to find a photo that names a second man
+let NAMES = null;
+function namesSet() { if (NAMES) return NAMES; NAMES = new Set(); E.db().list.forEach(pl => { const n = fold(pl.f + ' ' + pl.l).replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim(); if (n.split(' ').length >= 2 && n.length >= 8) NAMES.add(n); }); return NAMES; }
+function otherMan(t, own) {
+  const w = t.replace(/[^a-z]+/g, ' ').trim().split(' '), N = namesSet();
+  const mine = new Set(own.split(' '));
+  for (let i = 0; i + 1 < w.length; i++) { const n = w[i] + ' ' + w[i + 1]; if (N.has(n) && !(mine.has(w[i]) && mine.has(w[i + 1]))) return true; }
+  return false;
+}
+// the surnames of the Hall of Famers: two of them besides his own in a file name is a photo of several stars
+let HOFS = null;
+function hofSet() { if (HOFS) return HOFS; HOFS = new Set(); E.db().list.forEach(pl => { if (E.honors(pl).H) { const l = fold(pl.l).replace(/[^a-z]/g, ''); if (l.length > 3 && !/^(white|brown|black|young|rice|wells|ford|bell|banks|hill|stone|lyons|gibson|jackson|johnson|williams|robinson|davis|jones|smith|wilson|evans|thomas|thompson|morgan|ryan|walker)$/.test(l)) HOFS.add(l); } }); return HOFS; }
+function stars(t, own) { const H = hofSet(), sur = own.split(' ').pop(); return new Set(t.replace(/[^a-z]+/g, ' ').trim().split(' ').filter(w => w !== sur && H.has(w))).size >= 2; }
 function yearsIn(t) { const o = [], re = /(?:^|[^0-9])(18[6-9]\d|19\d\d|20[0-2]\d)(?=[^0-9]|$)/g; let m; while ((m = re.exec(t))) o.push(+m[1]); return o; }
 function teamsByYear(pid) { const pl = E.byId(pid), o = {}; if (!pl) return o; ['h', 'p'].forEach(r => E.seasons(pl, r).forEach(s => (o[s.y] = o[s.y] || new Set()).add(s.t))); return o; }
-function classify(p, meta, pteams, y0, y1, faces) {
+function classify(p, meta, pteams, y0, y1, faces, pid) {
   const file = fold(decodeURIComponent(p.slice(p.lastIndexOf('/') + 1)).replace(/\.\w+$/, ''));
   const title = fold(meta && meta.o), desc = fold(meta && meta.d), cats = fold(meta && meta.c), all = file + ' | ' + title + ' | ' + desc;
   const mine = new Set(); Object.values(pteams).forEach(s => s.forEach(t => mine.add(t)));
@@ -84,12 +103,17 @@ function classify(p, meta, pteams, y0, y1, faces) {
   // a team named that isn't one of his: a minor league, college or Negro league club he isn't on record with
   let other = false;
   if (!named.size) for (const w of ALLNICK) if (has(file + ' | ' + title, w) && ![...mine].some(c => (NICK[c] || []).includes(w))) { other = true; break; }
-  const gtxt = file + ' | ' + title;
+  const gtxt = file + ' | ' + title, pl = pid && E.byId(pid), own = pl ? fold(pl.f + ' ' + pl.l).replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim() : '';
+  // "Cards" in a Cardinal's file name is his team, not a card
+  const ctxt = [...mine].some(c => /cardinals/.test(fold(TEAMS[c]))) ? gtxt.replace(/cards/g, 'cardinals') : gtxt;
   let fl = '';
   const many = faces && faces.f && faces.f.length > 1 && faces.f.filter(b => b[4] >= 0.8 && b[2] * b[3] >= 0.3 * faces.f[0][2] * faces.f[0][3]).length > 1;
-  if (GROUP.test(gtxt) || many || /(^|\|)(group photographs|team photographs|ceremonies|parades|presidents of the united states|white house|hall of fame inductions)/.test(cats)) fl += 'g';
-  if (CARD.test(gtxt) || /baseball cards|trading cards|magazine covers|tobacco cards|illustrations|paintings|drawings/.test(cats)) fl += 'k';
-  if (NOTPLAY.test(gtxt) || other) fl += 'x';
+  if (GROUP.test(gtxt) || many || (own && (otherMan(gtxt, own) || stars(file, own))) || /(^|\|)(group photographs|team photographs|ceremonies|parades|presidents of the united states|white house|hall of fame inductions)/.test(cats)) fl += 'g';
+  if (CARD.test(ctxt) || /baseball cards|trading cards|magazine covers|tobacco cards|illustrations|paintings|drawings/.test(cats)) fl += 'k';
+  // after his last season (the register runs to 2025, so not for a man still playing): retired, at an occasion
+  if (NOTPLAY.test(gtxt) || other || (y && y > y1 && y1 < 2025)) fl += 'x';
+  // a photo whose name and title don't name him (a team photo, a game, "Colorado Rockies (23777694373)")
+  if (pl) { const sur = fold(pl.l).replace(/[^a-z]/g, ''), flat = gtxt.replace(/[^a-z]/g, ''); if (sur.length > 2 && !flat.includes(sur) && !flat.includes(sur.slice(0, 5))) fl += 'n'; }
   return { y, team: [...named].join(','), fl };
 }
 // where the largest face is: x,y,h in hundredths of the picture
@@ -118,7 +142,8 @@ if (MAIN) (async () => {
         iiextmetadatafilter: 'ImageDescription|DateTimeOriginal|ObjectName|Categories', titles: Object.keys(byT).join('|') });
       let j = null;
       for (let t = 0; t < 60 && !j; t++) {
-        const r = await fetch('https://commons.wikimedia.org/w/api.php', { method: 'POST', body, headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60000) }).catch(() => null);
+        // through the English Wikipedia's API, which reads Commons' files and their categories too
+        const r = await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', body, headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60000) }).catch(() => null);
         if (r && r.ok) j = await r.json(); else { const ra = r && +r.headers.get('retry-after'); await sleep(ra ? ra * 1000 + 3000 : 15000); }
       }
       if (!j) continue;
@@ -134,6 +159,53 @@ if (MAIN) (async () => {
       await sleep(700);
     }
     wr('meta.json', R); console.log('read', Object.keys(R).length);
+  }
+  if (STEP === 'cats') {
+    const M = rd('meta.json', {}), R = rd('cats.json', {}), titles = rd('results.json', {}), strip = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600);
+    const api = async q => {
+      for (let t = 0; t < 60; t++) {
+        const r = await fetch('https://commons.wikimedia.org/w/api.php?' + new URLSearchParams(Object.assign({ action: 'query', format: 'json', formatversion: '2' }, q)), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60000) }).catch(() => null);
+        if (r && r.ok) return r.json();
+        const ra = r && +r.headers.get('retry-after'); await sleep(ra ? ra * 1000 + 3000 : 15000);
+      }
+      return null;
+    };
+    const filesIn = async cat => {
+      const j = await api({ generator: 'categorymembers', gcmtitle: cat, gcmtype: 'file|subcat', gcmlimit: '100', prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiextmetadatafilter: 'ImageDescription|DateTimeOriginal|ObjectName|Categories' });
+      const files = [], subs = [];
+      for (const pg of (j && j.query && j.query.pages) || []) {
+        if (pg.ns === 14) { subs.push(pg.title); continue; }
+        const ii = (pg.imageinfo || [])[0], m = ii && /\/wikipedia\/commons\/([0-9a-f]\/[0-9a-f]{2}\/[^/?]+)$/.exec(ii.url); if (!m || !/\.(jpe?g|png|webp)$/i.test(m[1])) continue;
+        const em = ii.extmetadata || {}, g = k => strip(em[k] && em[k].value);
+        M[m[1]] = { w: ii.width, h: ii.height, d: g('ImageDescription'), o: g('ObjectName'), t: g('DateTimeOriginal'), c: g('Categories') };
+        files.push(m[1]);
+      }
+      await sleep(1000); return { files, subs };
+    };
+    const stars = [];
+    for (const pid in J.p) {
+      const pl = E.byId(pid), t = titles[pid] && titles[pid].t; if (!pl || !t || pid in R) continue;
+      const h = E.honors(pl); if (!(h.H || (h.A && h.A.length >= 3))) continue;
+      const S = [...E.seasons(pl, 'h').filter(x => x.ab >= 250), ...E.seasons(pl, 'p').filter(x => x.ipo >= 240)], pt = teamsByYear(pid), have = new Set();
+      for (const e of J.p[pid].replace(/^\d{4}-\d{4}~/, '').split(';')) {
+        if (e.startsWith('m:')) mlbTeams(pid).split(',').forEach(x => have.add(x));
+        else if (!/^[bl]:/.test(e)) { const p = e.split('|')[0], y = +e.split('|')[2], c = classify(p, M[p], pt, 0, 9999, null, pid); if (!c.fl.replace('n', '')) (c.team ? c.team.split(',') : y && pt[y] ? [...pt[y]] : []).forEach(x => have.add(x)); }
+      }
+      if (S.filter(x => !have.has(x.t)).length >= 2) stars.push([pid, t]);
+    }
+    console.log('stars to look for', stars.length); let n = 0;
+    for (const [pid, t] of stars) {
+      const [y0, y1] = (/^(\d{4})-(\d{4})~/.exec(J.p[pid]) || [0, 0, 9999]).slice(1).map(Number), pt = teamsByYear(pid), mine = new Set(); Object.values(pt).forEach(x => x.forEach(c => mine.add(c)));
+      const name = decodeURIComponent(t).replace(/_/g, ' '), top = await filesIn('Category:' + name.replace(/ \((baseball|baseball player|pitcher|outfielder|infielder|catcher)\)$/, ''));
+      let all = top.files;
+      // the subcategories for a team or a year of his ("Willie Mays with the San Francisco Giants", "Babe Ruth in 1927")
+      const subs = top.subs.filter(c => { const k = fold(c); return /\b(18|19|20)\d\d\b/.test(k) || [...mine].some(x => (NICK[x] || []).some(w => has(k, w))); }).slice(0, 4);
+      for (const c of subs) all = all.concat((await filesIn(c)).files);
+      const have = new Set(J.p[pid].split(';').map(e => e.replace(/^\d{4}-\d{4}~/, '').split('|')[0]));
+      R[pid] = [...new Set(all)].filter(p => !have.has(p)).map(p => [p, classify(p, M[p], pt, y0, y1, null, pid)]).filter(([p, c]) => !c.fl && (c.team || c.y)).slice(0, 8).map(x => x[0]);
+      if (++n % 10 === 0) { wr('cats.json', R); wr('meta.json', M); console.log(n, new Date().toISOString()); }
+    }
+    wr('cats.json', R); wr('meta.json', M); console.log('stars', n, 'with more photos', Object.values(R).filter(x => x.length).length, 'photos', Object.values(R).reduce((a, x) => a + x.length, 0));
   }
   if (STEP === 'images') {
     for (const d of ['img', 'mimg']) if (!fs.existsSync(f(d))) fs.mkdirSync(f(d));
@@ -160,16 +232,18 @@ if (MAIN) (async () => {
     console.log('images', n);
   }
   if (STEP === 'tag') {
-    const M = rd('meta.json', {}), FC = rd('faces.json', {}), LC = rd('loc.json', {}), pool = rd('pool.json', []), yrs = {};
+    const M = rd('meta.json', {}), FC = rd('faces.json', {}), LC = rd('loc.json', {}), CT = rd('cats.json', {}), pool = rd('pool.json', []), yrs = {};
+    // the photos the stars' categories gave, after the ones the player has (a second tag adds none twice)
+    for (const pid in CT) { const v = J.p[pid]; if (!v) continue; const L = CT[pid].filter(p => !v.includes(p + '|') && !v.endsWith(p)); if (L.length) J.p[pid] = v + ';' + L.map(p => p + '|' + ((M[p] && M[p].w) || 0) + '|0').join(';'); }
     pool.forEach(p => yrs[p[0]] = [p[4], p[5]]);
-    const st = { photos: 0, year: 0, team: 0, g: 0, k: 0, x: 0, face: 0, mface: 0 }, mf = [];
+    const st = { photos: 0, year: 0, team: 0, g: 0, k: 0, x: 0, n: 0, face: 0, mface: 0 }, mf = [];
     for (const pid in J.p) {
       let v = J.p[pid], pre = ''; const m = /^(\d{4})-(\d{4})~/.exec(v); if (m) { pre = m[0]; v = v.slice(pre.length); }
       const [y0, y1] = m ? [+m[1], +m[2]] : yrs[pid] || [0, 9999], pt = teamsByYear(pid);
       J.p[pid] = pre + v.split(';').map(e => {
         const k = /^([mbl]):/.exec(e), parts = e.split('|');
         if (!k) {
-          const p = parts[0], fc = FC[imgName(p)], c = classify(p, M[p], pt, y0, y1, fc), w = +parts[1] || (M[p] && M[p].w) || 0, fs_ = faceStr(fc);
+          const p = parts[0], fc = FC[imgName(p)], c = classify(p, M[p], pt, y0, y1, fc, pid), w = +parts[1] || (M[p] && M[p].w) || 0, fs_ = faceStr(fc);
           const y = c.y || +parts[2] || 0; st.photos++; if (y) st.year++; if (c.team) st.team++; if (fs_) st.face++; for (const ch of c.fl) st[ch]++;
           return [p, w, y, c.team, c.fl, fs_].join('|').replace(/\|+$/, '');
         }
@@ -179,9 +253,10 @@ if (MAIN) (async () => {
         return parts[0];
       }).join(';');
     }
-    // where the face is on a headshot whose own wasn't found: the middle of MLB's (Baseball-Reference's are cut the same way)
+    // where the face is on a headshot whose own wasn't found: the middle of MLB's, and Baseball-Reference's as measured on
+    // 16 of them (cut closer: the face fills more of the picture)
     const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
-    if (mf.length) { const d = [0, 1, 2].map(i => med(mf.map(r => r[i]))).join(','); J.fd = { m: d, b: d }; }
+    if (mf.length) J.fd = { m: [0, 1, 2].map(i => med(mf.map(r => r[i]))).join(','), b: '50,50,55' };
     J.v = new Date().toISOString().slice(0, 10);
     fs.writeFileSync(IDX, JSON.stringify(J)); console.log(st, J.fd);
   }

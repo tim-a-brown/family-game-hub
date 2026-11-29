@@ -1129,7 +1129,7 @@
     var S1 = last.length ? sumRows(last, role) : null, ST = D.rows.length ? sumRows(D.rows, role) : null;
     var t = h('table', 'wbk-st spl' + (s.cls ? ' ' + s.cls : '')), th = h('thead'), tr = h('tr'), hh = s.hh || 4.6, ink = s.ink ? col(s.ink) : '';
     var c0 = h('th', 'l cor'); c0.style.height = hh + 'em'; c0.style.position = 'relative';
-    if (s.corner) { var cs = h('span', '', bkWords(s.corner, c, D, {}, s)); cs.style.cssText = 'position:absolute;left:.2em;bottom:.3em;transform-origin:0 100%;transform:rotate(' + (s.hdr === 'slant' ? -38 : -90) + 'deg);white-space:nowrap;font-size:.8em'; c0.appendChild(cs); }
+    if (s.corner) { var cs = h('span', ''), cw = bkWords(s.corner, c, D, {}, s).split(' '); cs.appendChild(document.createTextNode(cw.slice(0, -1).join(' '))); cs.appendChild(h('br')); cs.appendChild(document.createTextNode(cw[cw.length - 1])); cs.style.cssText = 'position:absolute;left:.2em;bottom:.3em;transform-origin:0 100%;transform:rotate(' + (s.hdr === 'slant' ? -38 : -90) + 'deg);white-space:nowrap;font-size:.8em;line-height:1'; c0.appendChild(cs); }
     tr.appendChild(c0);
     var heads = teams.map(function (tc) { return teamAs(tc, D.upto, 'nick').toUpperCase(); }).concat([bkWords(s.st1 || '{PY} TOTALS', c, D, {}, s), bkWords(s.st2 || 'CAREER TOTALS', c, D, {}, s)]);
     heads.forEach(function (x, i) {
