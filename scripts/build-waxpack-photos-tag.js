@@ -8,7 +8,8 @@
 //                                                            the Commons category named for the man (and its subcategories
 //                                                            for a team or a year), the photos whose words name one of
 //                                                            his teams or a year of his career, as cats.json (needs
-//                                                            <work>/results.json, the Wikipedia lookup's article titles)
+//                                                            <work>/results.json, the Wikipedia lookup's article titles;
+//                                                            player ids after the step look for those players alone)
 //   node scripts/build-waxpack-photos-tag.js <work> images   a small copy of each photo for the face finder (Commons'
 //                                                            330px copy, MLB's headshot), in <work>/img and <work>/mimg
 //   python3 scripts/waxpack-faces.py <yunet.onnx> <work>/faces.json <work>/img <work>/mimg
@@ -48,15 +49,17 @@ for (const k in TEAMS) {
 const ABBR = { NY1: ['ny', 'new york'], SFN: ['sf', 'san francisco'], BRO: ['brooklyn'], LAN: ['la', 'los angeles'], PHA: ['philadelphia', 'philly'],
   KC1: ['kansas city', 'kc'], OAK: ['oakland'], BSN: ['boston'], ML1: ['milwaukee'], ATL: ['atlanta'], WS1: ['washington'], WS2: ['washington'], MIN: ['minnesota'], TEX: ['texas'],
   SLA: ['st. louis', 'st louis'], BAL: ['baltimore'], SE1: ['seattle'], MIL: ['milwaukee'] };
+// the leagues of the teams that shared a city with another (New York, Chicago, Boston, Philadelphia, St. Louis...)
+const ALT = new Set(['NYA', 'CHA', 'BOS', 'PHA', 'SLA', 'WS1', 'WS2', 'BLA', 'ML4', 'KC1', 'KCA', 'DET', 'CLE']), NLT = new Set(['NY1', 'NYN', 'CHN', 'BSN', 'PHI', 'SLN', 'BRO', 'ML1', 'PIT', 'CIN', 'WAS']);
 const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/%27/g, "'").replace(/[_]+/g, ' ');
 const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), has = (t, w) => new RegExp('(^|[^a-z])' + esc(w) + '([^a-z]|$)').test(t);
 const ALLNICK = new Set(); for (const k in NICK) NICK[k].forEach(w => { if (w.length > 4 && !/^(stars|giants|reds|blues|grays|club|sox|caps|bears|eagles)$/.test(w)) ALLNICK.add(w); });
 // a photo of more than the man, or of an occasion (read in the file's name and title, where it names who is in it)
-const GROUP = /(^|[^a-z])(and|&|meets|meeting|visits?|visiting|greets?|greeting|president|white house|ceremony|ceremonial|parade|induction|inducted|hall of fame|funeral|award|awarded|presented|presents|presenting|honou?red|honou?ring|dinner|banquet|reception|celebrat\w*|day|reunion|returns?|etc|team photo|team picture|teammates|core four|crowd|fans|signing|press conference|interview|announc\w*|broadcast\w*|pre-?game show|on fox|espn|commentator|anthem|throws? out|first pitch|mayor|governor|senator|congressman|wedding|wife|family|daughter|children|troops|uso|hospital|rally|retired number|retirement|old-?timers|alumni|museum)([^a-z]|$)/;
-// a card, a magazine, a printed page or a drawing of him, not a photo
-const CARD = /(bowman|topps|goudey|playball|crackerjack|oldjudge|card(?![a-z]))|(^|[^a-z])(t20\d|t21\d|play ?ball|leaf|fleer|donruss|upper deck|o-?pee-?chee|cracker ?jack|old judge|diamond stars|exhibits?|baseball guide|guide|magazine|cover|sporting news|baseball digest|yearbook|program|scorecard|advertis\w*|poster|illustration|drawing|painting|caricature|cartoon|sketch|lithograph|newspaper|clipping|cincinnatian|annual|stamp|comic|pennant|ticket)([^a-z]|$)/;
+const GROUP = /(^|[^a-z])(and|&|meets|meeting|visits?|visiting|greets?|greeting|president|white house|ceremony|ceremonial|parade|induction|inducted|hall of fame|funeral|award|awarded|honors?|receives?|receiving|manuscript|autobiography|presented|presents|presenting|honou?red|honou?ring|dinner|banquet|reception|celebrat\w*|day|reunion|returns?|etc|team photo|team picture|teammates|core four|crowd|fans|signing|press conference|interview|announc\w*|broadcast\w*|pre-?game show|on fox|espn|commentator|anthem|throws? out|first pitch|mayor|governor|senator|congressman|wedding|wife|family|daughter|children|troops|uso|hospital|rally|retired number|retirement|old-?timers|alumni|museum)([^a-z]|$)/;
+// a card, a magazine, a printed page or a drawing of him, or a thing of his (his birthplace, his signature), not a photo
+const CARD = /(bowman|topps|goudey|playball|crackerjack|oldjudge|card(?![a-z]))|(^|[^a-z])(t20\d|t21\d|play ?ball|leaf|fleer|donruss|upper deck|o-?pee-?chee|cracker ?jack|old judge|diamond stars|exhibits?|baseball guide|guide|magazine|cover|sporting news|baseball digest|yearbook|program|scorecard|advertis\w*|poster|illustration|drawing|painting|caricature|karikatur\w*|karrikatur\w*|cartoon|sketch|lithograph|newspaper|clipping|cincinnatian|annual|stamp|comic|pennant|ticket|birthplace|boyhood|house|signature|sign|monument|marker|uniform|locker|cleats|shoes|cap|hat|trophy|ring|medal|jersey|autograph|signed|plaque|statue|sculpture|grave|tomb|headstone|memorial|mural|bobblehead|logo|glove|baseball bat|game used)([^a-z]|$)|sign$/;
 // the man out of his major league days: college, the military, a coach or a broadcaster, later life
-const NOTPLAY = /(^|[^a-z])(college|university|high school|school|class|dental|varsity|freshman|basketball|football|track|ucla|usc|navy|naval|army|military|marines?|air force|active duty|soldier|sailor|coach|coaching|manager|managing|broadcaster|announcer|umpire|scout|executive|general manager|owner|minor league|winter league|little league|american legion|elderly|later years|retired)([^a-z]|$)/;
+const NOTPLAY = /(^|[^a-z])(father|college|university|high school|school|class|dental|varsity|freshman|basketball|football|track|ucla|usc|navy|naval|army|military|marines?|air force|active duty|soldier|sailor|coach|coaching|manager|managing|broadcaster|announcer|umpire|scout|executive|general manager|owner|minor league|winter league|little league|american legion|elderly|later years|retired)([^a-z]|$)/;
 // the names of every player in the register ("honus wagner"), to find a photo that names a second man
 let NAMES = null;
 function namesSet() { if (NAMES) return NAMES; NAMES = new Set(); E.db().list.forEach(pl => { const n = fold(pl.f + ' ' + pl.l).replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim(); if (n.split(' ').length >= 2 && n.length >= 8) NAMES.add(n); }); return NAMES; }
@@ -74,6 +77,7 @@ function yearsIn(t) { const o = [], re = /(?:^|[^0-9])(18[6-9]\d|19\d\d|20[0-2]\
 function teamsByYear(pid) { const pl = E.byId(pid), o = {}; if (!pl) return o; ['h', 'p'].forEach(r => E.seasons(pl, r).forEach(s => (o[s.y] = o[s.y] || new Set()).add(s.t))); return o; }
 function classify(p, meta, pteams, y0, y1, faces, pid) {
   const file = fold(decodeURIComponent(p.slice(p.lastIndexOf('/') + 1)).replace(/\.\w+$/, ''));
+  const gtxt0 = file + ' | ' + fold(meta && meta.o);
   const title = fold(meta && meta.o), desc = fold(meta && meta.d), cats = fold(meta && meta.c), all = file + ' | ' + title + ' | ' + desc;
   const mine = new Set(); Object.values(pteams).forEach(s => s.forEach(t => mine.add(t)));
   // the year: the file name's, then the title's and the description's, then the date taken, within his years
@@ -99,6 +103,14 @@ function classify(p, meta, pteams, y0, y1, faces, pid) {
     }
   };
   look(all);
+  // no nickname: the city alone, as the Library of Congress titles them ("Ty Cobb, Detroit AL"), where it is one of
+  // his teams' cities, the league settling two teams of one city
+  if (!named.size) {
+    const byCity = [...mine].filter(c => CITY[c] && CITY[c].length > 3 && has(gtxt0, CITY[c]));
+    const al = has(gtxt0, 'al') || has(gtxt0, 'american league'), nl = has(gtxt0, 'nl') || has(gtxt0, 'national league');
+    const L = byCity.filter(c => !(al && NLT.has(c)) && !(nl && ALT.has(c)));
+    if (L.length === 1 || (L.length > 1 && y && L.filter(c => pteams[y] && pteams[y].has(c)).length === 1)) named.add(L.length === 1 ? L[0] : L.find(c => pteams[y].has(c)));
+  }
   if (!named.size) { const tc = cats.split('|').filter(c => / with the | (in|of) \d{4}|uniforms?$|caps$|in action/.test(c)).join(' | '); if (tc) look(tc); }
   // a team named that isn't one of his: a minor league, college or Negro league club he isn't on record with
   let other = false;
@@ -108,10 +120,12 @@ function classify(p, meta, pteams, y0, y1, faces, pid) {
   const ctxt = [...mine].some(c => /cardinals/.test(fold(TEAMS[c]))) ? gtxt.replace(/cards/g, 'cardinals') : gtxt;
   let fl = '';
   const many = faces && faces.f && faces.f.length > 1 && faces.f.filter(b => b[4] >= 0.8 && b[2] * b[3] >= 0.3 * faces.f[0][2] * faces.f[0][3]).length > 1;
-  if (GROUP.test(gtxt) || many || (own && (otherMan(gtxt, own) || stars(file, own))) || /(^|\|)(group photographs|team photographs|ceremonies|parades|presidents of the united states|white house|hall of fame inductions)/.test(cats)) fl += 'g';
+  if (GROUP.test(gtxt) || /(^|[^a-z])[a-z]+, [a-z]+(, | and | & |, and )[a-z]+(,|$| \d)/.test(file) || many || (own && (otherMan(gtxt, own) || stars(file, own))) || /(^|\|)(group photographs|team photographs|ceremonies|parades|presidents of the united states|white house|hall of fame inductions)/.test(cats)) fl += 'g';
   if (CARD.test(ctxt) || /baseball cards|trading cards|magazine covers|tobacco cards|illustrations|paintings|drawings/.test(cats)) fl += 'k';
-  // after his last season (the register runs to 2025, so not for a man still playing): retired, at an occasion
-  if (NOTPLAY.test(gtxt) || other || (y && y > y1 && y1 < 2025)) fl += 'x';
+  // over a year after his last season (the register runs to 2025, so not for a man still playing): retired
+  // "Sr." on a man with no son of his name in the register is his father (Babe Ruth's)
+  const sr = /(^|[^a-z])sr([^a-z]|$)|[a-z]sr([^a-z]|$)/.test(gtxt) && own && E.db().list.filter(q => fold(q.f + ' ' + q.l).replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim() === own).length < 2;
+  if (NOTPLAY.test(gtxt) || other || sr || /(^|\|)[^|]*(air force base|military|united states navy|united states army|marine corps|uso tour|college baseball|university)/.test(cats) || (y && y > y1 + 1 && y1 < 2025)) fl += 'x';
   // a photo whose name and title don't name him (a team photo, a game, "Colorado Rockies (23777694373)")
   if (pl) { const sur = fold(pl.l).replace(/[^a-z]/g, ''), flat = gtxt.replace(/[^a-z]/g, ''); if (sur.length > 2 && !flat.includes(sur) && !flat.includes(sur.slice(0, 5))) fl += 'n'; }
   return { y, team: [...named].join(','), fl };
@@ -122,10 +136,14 @@ function faceStr(fc) {
   const [x, y, w, h] = fc.f[0]; return [Math.round((x + w / 2) / fc.w * 100), Math.round((y + h / 2) / fc.h * 100), Math.round(h / fc.h * 100)].join(',');
 }
 // the team MLB's headshot most likely shows: the one he played for longest; his last too when he played on past 2008
+// (judged by eye on 60 of them: about four in five right)
 function mlbTeams(pid) {
   const T = teamsByYear(pid), n = {}; let last = 0;
   for (const y in T) { T[y].forEach(t => n[t] = (n[t] || 0) + 1); if (+y > last) last = +y; }
   const top = Math.max(0, ...Object.values(n)), o = new Set(Object.keys(n).filter(t => n[t] === top));
+  // a man still playing in the last ten years wears his latest team (MLB changes it every spring, so a move after the
+  // register's last season shows a team it doesn't have)
+  if (last >= 2016) return [...T[last]].join(',');
   if (last >= 2009) T[last].forEach(t => o.add(t));
   return [...o].join(',');
 }
@@ -175,16 +193,17 @@ if (MAIN) (async () => {
       const files = [], subs = [];
       for (const pg of (j && j.query && j.query.pages) || []) {
         if (pg.ns === 14) { subs.push(pg.title); continue; }
-        const ii = (pg.imageinfo || [])[0], m = ii && /\/wikipedia\/commons\/([0-9a-f]\/[0-9a-f]{2}\/[^/?]+)$/.exec(ii.url); if (!m || !/\.(jpe?g|png|webp)$/i.test(m[1])) continue;
+        const ii = (pg.imageinfo || [])[0], m = ii && /\/wikipedia\/commons\/([0-9a-f]\/[0-9a-f]{2}\/[^/?]+)/.exec(ii.url); if (!m || !/\.(jpe?g|png|webp)$/i.test(m[1])) continue;
         const em = ii.extmetadata || {}, g = k => strip(em[k] && em[k].value);
         M[m[1]] = { w: ii.width, h: ii.height, d: g('ImageDescription'), o: g('ObjectName'), t: g('DateTimeOriginal'), c: g('Categories') };
         files.push(m[1]);
       }
       await sleep(1000); return { files, subs };
     };
-    const stars = [];
-    for (const pid in J.p) {
-      const pl = E.byId(pid), t = titles[pid] && titles[pid].t; if (!pl || !t || pid in R) continue;
+    const stars = [], only = process.argv.slice(4);   // the players named after the step, or every star
+    for (const pid of only.length ? only : Object.keys(J.p)) {
+      if (!J.p[pid]) continue;
+      const pl = E.byId(pid), t = (titles[pid] && titles[pid].t) || (pl && E.name(pl, true)); if (!pl || !t || pid in R) continue;
       const h = E.honors(pl); if (!(h.H || (h.A && h.A.length >= 3))) continue;
       const S = [...E.seasons(pl, 'h').filter(x => x.ab >= 250), ...E.seasons(pl, 'p').filter(x => x.ipo >= 240)], pt = teamsByYear(pid), have = new Set();
       for (const e of J.p[pid].replace(/^\d{4}-\d{4}~/, '').split(';')) {

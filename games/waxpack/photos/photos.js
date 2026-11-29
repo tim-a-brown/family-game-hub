@@ -14,8 +14,9 @@
 //                    don't name him) and where his face is (x,y,h: the middle of the face across and down and its
 //                    height, in hundredths of the picture; '' when not found)
 //   m:121578|teams|face   MLB's headshot of the man (img.mlbstatic.com, by his MLBAM id), with the team the headshot
-//                    most likely shows (the one he played for longest; his last as well when he played on past 2008:
-//                    MLB keeps a curated photo for older players and the latest one for the rest)
+//                    most likely shows (the one he played for longest; his last as well when he played on past 2008,
+//                    and his last alone past 2015: MLB keeps a curated photo for older players and the latest for the
+//                    rest)
 //   b:1/120cf380_sabr     a photo on his Baseball-Reference page (SABR's, Davis's...: 120 by 180, the only size kept)
 //   l:ggbain/26800/26800v|year   a Bain News Service photo (about 1910 to 1925) at the Library of Congress
 // fd: where the face is on MLB's and Baseball-Reference's headshots when the photo has none of its own (x,y,h)
@@ -77,8 +78,8 @@
       if (o.t) { PT = set(o.t.split(',')); soft = o.k === 'm'; }
       else if (o.y && TYS && TYS[o.y]) PT = TYS[o.y];
       var team = !CT || !PT ? 1.5 : inter(PT, CT) ? 0 : soft ? 2.5 : 4;
-      // the years between the photo and the card's season (MLB's: late in the career of a man who played on past 2008)
-      var age = !sy ? 0 : o.y ? Math.min(Math.abs(o.y - sy), 12) * 0.25 : o.k === 'm' ? (y1 >= 2009 ? Math.min(Math.abs(y1 - sy), 12) * 0.15 : 0.75) : 1.5;
+      // the years between the photo and the card's season (MLB's: his latest, for a man who played on past 2015)
+      var age = !sy ? 0 : o.y ? Math.min(Math.abs(o.y - sy), 12) * 0.25 : o.k === 'm' ? (y1 >= 2016 ? Math.min(Math.abs(y1 - sy), 12) * 0.15 : 0.75) : 1.5;
       // what kind of picture: a clean studio headshot is a little ahead of a candid photo's crop; a small one behind
       var kind = o.k === 'c' ? (o.w && o.w < 260 ? 0.5 : 0) - (o.i === 0 && !o.y ? 0.3 : 0) : o.k === 'm' ? 0.3 : o.k === 'l' ? 0.8 : 1.2;
       // an undated photo of a man whose career ended between 1950 and 2004 is more often him later in life

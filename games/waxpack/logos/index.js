@@ -9,6 +9,9 @@
 // waxpack/logos/<key>.webp (scripts/upload-waxpack-logos.js), so the app never loads from that site. A few marks
 // SportsLogos.Net lacks are Wikimedia Commons files, loaded from Wikimedia. Three kinds of mark, each split by season:
 //   cap      the cap's mark (letters, a monogram, the cap's bird or star): the home cap where a season had several
+//            (SportsLogos.Net draws it on a patch of the cap's color; the copies here are the mark alone, the patch
+//            taken off, as a card prints it, and a white or light mark keeps a thin outline of the cap's color so it
+//            reads on a white card; <key>-m.webp. A few whose patch can't come off cleanly keep it.)
 //   primary  the team's primary logo (the Orioles' bird, the Brewers' ball in glove, the Padres' friar, the
 //            Cardinals' birds on the bat ...)
 //   word     the team's script or wordmark ("Dodgers", "Orioles", "Braves")
