@@ -1,1 +1,11 @@
 /* Wax Pack: fonts for the panini designs (Google Fonts, OFL or Apache; licenses in fonts/waxpack-f-LICENSE-panini.txt). */
+/* Fraunces 72pt SuperSoft ExtraBold: a soft wedge serif, close to the Souvenir of 1991 Donruss and the Diamond Kings */
+@font-face { font-family: 'Wax F Fraunces'; src: url('../../../fonts/waxpack-f-fraunces800soft.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+/* Saira Semi Condensed Medium: the squared sans of 2004 Donruss's name */
+@font-face { font-family: 'Wax F Saira'; src: url('../../../fonts/waxpack-f-sairasemicond500.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+/* Bebas Neue: the tall condensed capitals of 2005 Donruss and the 1990s name bands */
+@font-face { font-family: 'Wax F Bebas'; src: url('../../../fonts/waxpack-f-bebasneue.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+/* Anton (shared with the Topps 1990s file): the heavy condensed capitals of 1992 Donruss */
+@font-face { font-family: 'Wax F Anton'; src: url('../../../fonts/waxpack-f-anton.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+/* Jost SemiBold (shared): a geometric sans, the spaced capitals of 1997 Donruss */
+@font-face { font-family: 'Wax F Jost'; src: url('../../../fonts/waxpack-f-jost600.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }

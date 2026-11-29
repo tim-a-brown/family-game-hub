@@ -7,7 +7,7 @@
 (function (root) {
   var L = root.WaxMakerLogos = {};
   var NS = ' xmlns="http://www.w3.org/2000/svg"';
-  var HV = "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:700";
+  var HV = "font-family:'Helvetica Neue',Helvetica,'Wax F Arimo',Arial,sans-serif;font-weight:700";
   var HVI = HV + ';font-style:italic';
   function svg(w, h, body) { return '<svg viewBox="0 0 ' + w + ' ' + h + '"' + NS + '>' + body + '</svg>'; }
   function grad(id, stops, x2, y2) {
@@ -50,7 +50,7 @@
     return '<text x="0" y="' + (o.y || 40) + '" textLength="' + (o.w || 160) + '" lengthAdjust="spacingAndGlyphs" style="' + (o.it ? HVI : HV) + ';font-weight:900;font-size:' + (o.z || 44) + 'px" fill="' + fill + '"' + (o.st ? ' stroke="' + o.st + '" stroke-width="' + (o.sw || 2) + '" paint-order="stroke"' : '') + '>FLEER' + (o.yr ? '' : '') + '</text>';
   }
   L['fleer:1983'] = svg(160, 44, fleerWord('#d42a1e'));
-  L['fleer:1984'] = svg(160, 44, fleerWord('#d42a1e'));
+  L['fleer:1984'] = svg(160, 44, fleerWord('#fff'));
   L['fleer:1985'] = svg(160, 44, fleerWord('#d42a1e'));
   L['fleer:1986'] = svg(160, 44, fleerWord('#fff', { it: 1 }));
   L['fleer:1987'] = svg(160, 44, fleerWord('#fff'));
@@ -58,8 +58,7 @@
   L['fleer:1989'] = svg(160, 44, fleerWord('#111', { it: 1 }));
   L['fleer:1990'] = svg(230, 52, '<text x="2" y="42" textLength="150" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:46px" fill="#111">FLEER</text>' +
     '<text x="158" y="42" textLength="66" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:46px" fill="#d42a1e">’90</text><rect x="0" y="47" width="226" height="4" fill="#d42a1e"/>');
-  L['fleer:1991'] = svg(160, 44, fleerWord('#111', { it: 1 }));
-  L['fleer:1992'] = svg(160, 44, fleerWord('#fff', { it: 1 }));
+  ['91', '92'].forEach(function (y) { L['fleer:19' + y] = svg(210, 48, '<text x="4" y="40" textLength="140" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:42px" fill="#fff" stroke="#111" stroke-width="5" paint-order="stroke">FLEER</text><text x="150" y="40" textLength="54" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:42px" fill="#d8232a" stroke="#fff" stroke-width="5" paint-order="stroke">’' + y + '</text>'); });
   for (var f = 1993; f <= 1994; f++) L['fleer:' + f] = svg(160, 44, fleerWord('#fff', { it: 1, st: '#1a1a1a' }));
   for (var g = 1995; g <= 2007; g++) L['fleer:' + g] = svg(220, 48, '<defs>' + grad('fg' + g, GOLD, 0, 1) + '</defs><text x="0" y="40" textLength="216" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:44px" fill="url(#fg' + g + ')" stroke="#3a2a08" stroke-width="1.2" paint-order="stroke">FLEER’' + String(g).slice(2) + '</text>');
 
@@ -85,6 +84,25 @@
     '<text x="57" y="27" text-anchor="middle" textLength="100" lengthAdjust="spacingAndGlyphs" style="' + HV + ';font-size:22px" fill="#fff">COLLECTOR’S</text>' +
     '<text x="57" y="51" text-anchor="middle" textLength="100" lengthAdjust="spacingAndGlyphs" style="' + HV + ';font-size:22px" fill="#fff">CHOICE</text>' +
     '<g transform="translate(118 6) scale(.48)">' + udMark({ dia: '#24703a', band: '#e8b93c', ink: '#24703a', ink2: '#c8401f', line: '#fff' }) + '</g>');
+
+  // ── Goudey 1941: BIG LEAGUE Gum in a white disc ringed in blue, the words in blue italic (Hubbell) ──────────────
+  L['goudey:1941'] = svg(100, 100, '<circle cx="50" cy="50" r="46" fill="#fbfbf6" stroke="#1f3c8a" stroke-width="4"/><circle cx="50" cy="50" r="39" fill="none" stroke="#1f3c8a" stroke-width="1.5"/>' +
+    '<g transform="rotate(-14 50 50)" style="' + HVI + ';font-weight:900" fill="#1f3c8a"><text x="50" y="38" text-anchor="middle" font-size="19" textLength="44" lengthAdjust="spacingAndGlyphs">BIG</text><text x="50" y="58" text-anchor="middle" font-size="17" textLength="62" lengthAdjust="spacingAndGlyphs">LEAGUE</text>' +
+    '<text x="50" y="78" text-anchor="middle" style="font-family:\'Wax Script\',cursive;font-style:normal" font-size="22">Gum</text></g>');
+
+  // ── Bowman (Topps' permission): the marks of its revival from 1989 ──────────────────────────────────────────
+  // 1989 to 1991 (Griffey, Sosa, Bagwell): a yellow diamond edged in red, BOWMAN arched over a large red B outlined black
+  for (var bw = 1989; bw <= 1991; bw++) L['bowman:' + bw] = svg(100, 100, '<path d="M50 4 96 50 50 96 4 50Z" fill="#f6d33c" stroke="#d8232a" stroke-width="5"/><path d="M50 12 88 50 50 88 12 50Z" fill="none" stroke="#fff" stroke-width="2"/>' +
+    '<path id="bwa' + bw + '" d="M20 46Q50 14 80 46" fill="none"/><text style="' + HV + ';font-size:13px" fill="#d8232a" letter-spacing="1"><textPath href="#bwa' + bw + '" startOffset="50%" text-anchor="middle">BOWMAN</textPath></text>' +
+    '<text x="50" y="80" text-anchor="middle" style="font-family:\'Wax F Anton\',' + HV.slice(12) + ';font-size:44px" fill="#d8232a" stroke="#111" stroke-width="3" paint-order="stroke">B</text>');
+  // 1992 (Piazza): a red italic B with blue speed lines trailing at its left
+  L['bowman:1992'] = svg(160, 60, '<path d="M2 14H70M10 26H66M18 38H62" stroke="#1f3c8a" stroke-width="7"/><text x="72" y="54" style="' + HVI + ';font-weight:900;font-size:60px" fill="#d8232a" stroke="#fff" stroke-width="4" paint-order="stroke">B</text>');
+  // 1993 (Jeter): a large red B with OWMAN small beside its top
+  L['bowman:1993'] = svg(170, 56, '<text x="2" y="52" style="' + HV + ';font-weight:900;font-size:58px" fill="#d8232a" stroke="#fff" stroke-width="3" paint-order="stroke">B</text><text x="44" y="26" textLength="120" lengthAdjust="spacingAndGlyphs" style="' + HV + ';font-size:22px" fill="#d8232a">OWMAN</text>');
+  // 1995 to 2004: Bowman in a red brush script outlined in black (Guerrero, Jeter, Berkman, Hamilton)
+  for (var bs = 1995; bs <= 2004; bs++) L['bowman:' + bs] = svg(200, 64, '<text x="100" y="48" text-anchor="middle" textLength="188" lengthAdjust="spacingAndGlyphs" style="font-family:\'Wax F Kaushan Script\',\'Wax Script\',cursive;font-size:50px" fill="#d8232a" stroke="#111" stroke-width="3" paint-order="stroke">Bowman</text>');
+  // 2005 on (Kemp): the white B on a blue square
+  for (var bn = 2005; bn <= 2025; bn++) L['bowman:' + bn] = svg(60, 60, '<rect x="2" y="2" width="56" height="56" rx="4" fill="#1d5fb8" stroke="#fff" stroke-width="3"/><text x="30" y="47" text-anchor="middle" style="' + HVI + ';font-weight:900;font-size:44px" fill="#fff">B</text>');
 
   // ── SkyBox: the name in its italic block letters with a swoosh ───────────────────────────────────────────────
   for (var k = 1997; k <= 2001; k++) L['skybox:' + k] = svg(170, 50, '<path d="M4 44Q80 30 166 40" fill="none" stroke="#8fbce6" stroke-width="4"/><text x="2" y="34" textLength="164" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:36px" fill="#fff" stroke="#0f1d3a" stroke-width="1.5" paint-order="stroke">SKYBOX</text>');

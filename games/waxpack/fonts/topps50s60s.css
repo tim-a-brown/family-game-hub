@@ -1,1 +1,11 @@
 /* Wax Pack: fonts for the topps50s60s designs (Google Fonts, OFL or Apache; licenses in fonts/waxpack-f-LICENSE-topps50s60s.txt). */
+/* Libre Franklin: Franklin Gothic, the 1950s and 1960s Topps workhorse (1952 and 1958 lettering, 1961, 1963 to 1967 names and team names) */
+@font-face{font-family:'Wax F Franklin 50s';src:url('../../../fonts/waxpack-f-librefranklin800.woff2') format('woff2');font-weight:400 849;font-display:swap}
+@font-face{font-family:'Wax F Franklin 50s';src:url('../../../fonts/waxpack-f-librefranklin900.woff2') format('woff2');font-weight:850 1000;font-display:swap}
+/* Jost: a Futura, for the geometric names (1955 to 1957, 1960, 1968, 1969) */
+@font-face{font-family:'Wax F Futura 50s';src:url('../../../fonts/waxpack-f-jost800.woff2') format('woff2');font-weight:400 1000;font-style:normal;font-display:swap}
+@font-face{font-family:'Wax F Futura 50s';src:url('../../../fonts/waxpack-f-jost800i.woff2') format('woff2');font-weight:400 1000;font-style:italic;font-display:swap}
+/* Old Standard TT Bold: the 1958 names' Century-like serif (the file is shared with another group) */
+@font-face{font-family:'Wax F Century 58';src:url('../../../fonts/waxpack-f-oldstandard-700.woff2') format('woff2');font-weight:400 1000;font-display:swap}
+/* Archivo Narrow Bold: the 1959 names in lower case, small condensed captions (the file is shared with another group) */
+@font-face{font-family:'Wax F Narrow 59';src:url('../../../fonts/waxpack-f-archivonarrow700.woff2') format('woff2');font-weight:400 1000;font-display:swap}

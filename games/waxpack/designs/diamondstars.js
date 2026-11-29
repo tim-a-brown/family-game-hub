@@ -17,12 +17,36 @@
   var W = root.WaxDesigns, K = W && W.kit; if (!K) return;
   var def = K.def, P = K.P, T = K.T, V = K.V, bk = K.bk;
   var CREAM = '#efe4c4', NAVY = '#22305e';
+  // a painted, lithographed look for a photograph: an SVG filter (put in the page once) that wobbles the edges a
+  // little, as a brush would, softens the detail and prints the color in a few flat steps, as the stone did
+  function filters() {
+    if (typeof document === 'undefined' || document.getElementById('wxds-flt')) return;
+    var lv = function (n) { var a = []; for (var i = 0; i < n; i++) a.push((i / (n - 1)).toFixed(3)); return a.join(' '); };
+    var ct = function (n) { return '<feComponentTransfer><feFuncR type="discrete" tableValues="' + lv(n) + '"/><feFuncG type="discrete" tableValues="' + lv(n) + '"/><feFuncB type="discrete" tableValues="' + lv(n) + '"/></feComponentTransfer>'; };
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.id = 'wxds-flt'; s.setAttribute('aria-hidden', 'true'); s.setAttribute('width', '0'); s.setAttribute('height', '0');
+    s.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    // the photographs of the 1930s are black and white: the stone printed the painter's few inks over them, so the
+    // tones are mapped to the card's inks (a dark blue line, warm flesh, the cream of a home uniform), in flat steps
+    var gm = '<feColorMatrix in="b" type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>' +
+      '<feComponentTransfer><feFuncR type="discrete" tableValues="0 .1 .2 .3 .4 .5 .6 .7 .8 .9 1"/><feFuncG type="discrete" tableValues="0 .1 .2 .3 .4 .5 .6 .7 .8 .9 1"/><feFuncB type="discrete" tableValues="0 .1 .2 .3 .4 .5 .6 .7 .8 .9 1"/></feComponentTransfer>' +
+      '<feComponentTransfer result="m"><feFuncR type="table" tableValues=".16 .36 .66 .86 .95 .98"/><feFuncG type="table" tableValues=".19 .27 .47 .7 .88 .95"/>' +
+      '<feFuncB type="table" tableValues=".36 .38 .42 .6 .8 .88"/></feComponentTransfer>';
+    // the photograph's own colors are kept in part, so a red cap or a blue sleeve stays red or blue
+    var keep = '<feColorMatrix in="b" type="saturate" values="1.5" result="c"/><feComposite in="m" in2="c" operator="arithmetic" k2=".62" k3=".42" k4="-.02"/>';
+    s.innerHTML = '<defs><filter id="wxds-tint" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+      '<feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="7" result="n"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="d"/>' +
+      '<feGaussianBlur in="d" stdDeviation=".8" result="b"/>' + gm + keep + '<feGaussianBlur stdDeviation=".35"/></filter></defs>';
+    document.documentElement.appendChild(s);
+  }
+  filters();
   // the painted look: lithographed inks, warm and full, a little flat
-  var PAINT = 'sepia(.5) saturate(1.7) contrast(1.18) brightness(1.08) hue-rotate(-6deg)';
+  var PAINT = 'url(#wxds-tint) saturate(1.1) contrast(1.04)';
   // the blocks round the player, drawn in the painting's own space (95 by 135) with the player's place left open
   function deco(body) {
     return '<svg viewBox="0 0 95 135" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs>' +
-      '<radialGradient id="dsg"><stop offset=".58" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>' +
+      '<radialGradient id="dsg"><stop offset=".72" stop-color="#000"/><stop offset=".97" stop-color="#fff"/></radialGradient>' +
       '<mask id="dsm" maskUnits="userSpaceOnUse" x="0" y="0" width="95" height="135"><rect width="95" height="135" fill="#fff"/>' +
       '<ellipse cx="47.5" cy="82" rx="38" ry="74" fill="url(#dsg)"/></mask></defs><g mask="url(#dsm)">' + body + '</g></svg>';
   }

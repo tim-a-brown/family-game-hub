@@ -1,0 +1,11 @@
+Fonts used by Wax Pack's Topps 1951-1969 card designs (games/waxpack/fonts/topps50s60s.css), from Google Fonts,
+subset to Latin and converted to WOFF2. All are under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org/open-font-license-official-text/).
+
+waxpack-f-librefranklin800.woff2, waxpack-f-librefranklin900.woff2: Libre Franklin, Copyright 2015 The Libre Franklin
+  Project Authors (https://github.com/impallari/Libre-Franklin). SIL OFL 1.1.
+waxpack-f-jost800.woff2, waxpack-f-jost800i.woff2: Jost, Copyright 2020 The Jost Project Authors
+  (https://github.com/indestructible-type/Jost). SIL OFL 1.1.
+waxpack-f-oldstandard-700.woff2 (shared): Old Standard TT, Copyright 2006-2011 Alexey Kryukov. SIL OFL 1.1.
+waxpack-f-archivonarrow700.woff2 (shared): Archivo Narrow, Copyright 2012 The Archivo Narrow Project Authors
+  (https://github.com/Omnibus-Type/ArchivoNarrow). SIL OFL 1.1.

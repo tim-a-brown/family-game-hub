@@ -446,6 +446,8 @@ const PRECACHE_URLS = [
   '/games/waxpack/fonts/topps90s.css',
   '/games/waxpack/fonts/ud.css',
   '/games/waxpack/fonts/panini.css',
+  '/fonts/waxpack-f-fraunces800soft.woff2', '/fonts/waxpack-f-sairasemicond500.woff2', '/fonts/waxpack-f-bebasneue.woff2',
+  '/fonts/waxpack-f-librefranklin800.woff2', '/fonts/waxpack-f-librefranklin900.woff2', '/fonts/waxpack-f-jost800.woff2', '/fonts/waxpack-f-jost800i.woff2',
   '/fonts/waxpack-f-arimo-400.woff2', '/fonts/waxpack-f-arimo-700.woff2', '/fonts/waxpack-f-arimo-700i.woff2', '/fonts/waxpack-f-tinos-700.woff2', '/fonts/waxpack-f-tinos-700i.woff2', '/fonts/waxpack-f-robotocond-300.woff2', '/fonts/waxpack-f-oldstandard-400.woff2', '/fonts/waxpack-f-oldstandard-700.woff2', '/fonts/waxpack-f-domine-700.woff2', '/fonts/waxpack-f-pathwaygothic.woff2', '/fonts/waxpack-f-coustard-900.woff2', '/fonts/waxpack-f-bigshoulders-900.woff2', '/fonts/waxpack-f-courierprime-700.woff2', '/fonts/waxpack-f-michroma.woff2', '/fonts/waxpack-f-pinyon.woff2',
   '/fonts/waxpack-f-archivonarrow600.woff2', '/fonts/waxpack-f-archivonarrow700.woff2', '/fonts/waxpack-f-jost600.woff2', '/fonts/waxpack-f-poppins500.woff2',
   '/fonts/waxpack-f-kaushanscript.woff2', '/fonts/waxpack-f-damion.woff2', '/fonts/waxpack-f-bitter800.woff2',

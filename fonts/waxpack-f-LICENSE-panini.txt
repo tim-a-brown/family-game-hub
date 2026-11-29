@@ -1,0 +1,6 @@
+Fonts for Wax Pack's Panini, Leaf and Diamond Stars designs (games/waxpack/fonts/panini.css), from Google Fonts, subset to Latin:
+- Fraunces, 72pt SuperSoft ExtraBold (waxpack-f-fraunces800soft.woff2): Copyright The Fraunces Project Authors. SIL Open Font License 1.1.
+- Saira Semi Condensed Medium (waxpack-f-sairasemicond500.woff2): Copyright The Saira Project Authors. SIL Open Font License 1.1.
+- Bebas Neue (waxpack-f-bebasneue.woff2): Copyright The Bebas Neue Project Authors (Dharma Type). SIL Open Font License 1.1.
+- Also used from the Topps fonts: Anton (waxpack-f-anton.woff2) and Jost SemiBold (waxpack-f-jost600.woff2), both SIL Open Font License 1.1.
+SIL OFL 1.1: https://openfontlicense.org
