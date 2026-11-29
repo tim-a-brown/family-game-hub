@@ -506,22 +506,51 @@
       Bl(3, 20, 80, 70, { f: 'roman', z: 3.4 }), B(86, 28, 51, 55, { bg: '#e2803b', rot: 4, mul: 1 }),
       Tw(89, 31, 45, 49, { vt: 1, rows: ['PAST YR.', 'LIFE'], b: { k: 'G AB R H HR RBI AVG', hd: 'Games At_Bat Runs Hits Homers R.B.I. Bat._Avg.' }, p: { k: 'G IP W L PCT SO BB ERA', hd: 'Games Inn._Pitched Won Lost Pct. Strikeouts Walks E.R.A.' }, f: 'cond', z: 3, rot: 4 }),
       T('©B.G.H.L.I.  PRINTED IN U.S.A.', 3, 92, 100, 4, { f: 'narrow', z: 2.2, legal: 1 })] }));
-  // 1989-1991: the last season split by the clubs he played against; the record holds no such split, so the grid
-  // shows his season and career totals in the set's own frame
-  function BW9(y, col, tone) {
-    return { hz: 1, st: y === 1989 ? '#f4f1ea' : '#c9c2ae', ink: '#1b1b1b', ip: 'mix', yr: 2, tm: 'nick', tot: 'CAREER TOTALS', sure: 'b', note: 'the team-by-team split of the real back is not in the record: season lines instead',
-      B: [B(1.5, 1.5, 137, 97, { bg: col, rd: 1.5, mul: 1 }), B(3, 2, 14, 12, { bg: '#fbf8ef', rd: '0 0 50% 50%' }), T('B', 3, 2, 14, 12, { f: 'times', z: 8, c: '#c8352b', al: 'c' }),
-        T('{NAME}', 20, 3, 70, 6, { f: 'frank', z: 4.6, up: 1 }), T('{FULLTEAM}', 88, 3, 25, 6, { f: 'narrow', w: 700, z: 2.6, up: 1, al: 'r' }),
-        B(116, 3, 19, 6, { bd: '.4cqw solid #1b1b1b' }), T('{PS}', 116, 3, 19, 6, { f: 'frank', z: 3.6, al: 'c' }),
-        Bio(20, 9.5, 115, 6, [[['Born:', 'BORN'], ['Ht.:', 'HT'], ['Wt.:', 'WT'], ['Bats:', 'BATS'], ['Throws:', 'THROWS']]], { f: 'narrow', z: 2.4, bf: 'mdy', bp: 1, st: 'old', htf: 'sp' }),
-        B(3, 17, 115, 80, { bg: tone, rd: 1 }), T('{PY} SEASON AND CAREER', 3, 17, 115, 5, { f: 'frank', z: 3, al: 'c' }),
-        Tb(4, 23, 113, 50, { b: { k: 'y club G AB R H 2B 3B HR RBI SB SLG BB SO AVG', hd: 'YR TEAM G AB R H 2B 3B HR RBI SB SLG BB SO AVG' }, p: { k: 'y club W L ERA G GS CG SHO SV IP PH ER BB SO', hd: 'YR TEAM W L ERA G GS CG SHO SV IP H ER BB SO' }, f: 'narrow', w: 600, z: 3, cls: 'rule' }),
-        Bl(8, 74, 105, 22, { f: 'frank', z: 3.2, n: 2, rot: -4 }), N(121, 40, 15, 30, { sh: 'plain', f: 'frank', z: 8, rot: -90 }),
-        T('©' + y + ' THE TOPPS COMPANY, INC.', 120, 86, 17, 10, { f: 'narrow', z: 1.6, wrap: 1, legal: 1 })] };
+  // 1989-1991: the last season split by the clubs he played against (TEAM BREAKDOWN): a row a stat down the left, a
+  // column for every other club in his league in the league's own order, then the season's totals and his career's.
+  // The splits are Retrosheet's box scores; a man with no major league season to split (the real cards printed his
+  // minor league lines there) has the grid empty with his story over it, as a rookie's card did. Laid out from Ken
+  // Griffey Jr. 1989 #220, Frank Thomas 1990 #320 and Chipper Jones 1991 #569 (backref/bowman); the pitchers' rows
+  // are not from a real back
+  var BWCOLS = { AL: 'BAL BOS CAL CHA CLE DET KCA ML4 MIN NYA OAK SEA TEX TOR', NL: 'ATL CHN CIN HOU LAN MON NYN PHI PIT SLN SDN SFN' };
+  var BWSB = { k: 'G AB R H 2B 3B HR RBI SB SLG BB SO AVG', hd: 'G AB R H 2B 3B HR RBI SB SLG BB SO AVG' },
+    BWSP = { k: 'W L ERA G GS CG SHO SV IP PH ER BB SO', hd: 'W L ERA G GS CG SHO SV IP H ER BB SO' };
+  function bwShield(x, y, w, h, c) {   // the Bowman shield: BOWMAN over a big B
+    return [B(x, y, w, h, { bg: '#fbf8ef', rd: '8% 8% 50% 50%', bd: '.35cqw solid ' + c }), T('BOWMAN', x, y + h * .06, w, h * .22, { f: 'narrow', w: 700, z: h * .17, c: c, al: 'c' }),
+      T('B', x, y + h * .22, w, h * .7, { f: 'times', w: 700, z: h * .62, c: c, al: 'c' })];
   }
-  def('bowman', 1989, BW9(1989, '#e04b5a', '#fbf8ef'));
-  def('bowman', 1990, BW9(1990, '#3aa0d8', '#eef6fb'));
-  def('bowman', 1991, BW9(1991, '#48c26a', '#eff8f1'));
+  var BW9S = { hz: 1, ink: '#1b1b1b', ip: 'mix', yr: 2, tm: 'nick', sure: 'b', note: 'the team breakdown from Retrosheet\'s box scores; the pitchers\' rows are not from a real back' };
+  def('bowman', 1989, merge(BW9S, { st: '#f4f1ea',
+    B: [B(0, 0, 140, 100, { bg: '#e04b5a', mul: 1 }), B(2.5, 2.5, 113, 15, { bg: '#d6d2c6' })].concat(bwShield(3.5, 2.5, 14, 13, '#c8352b'), [
+      T('{NAME}', 20, 3, 76, 6.5, { f: 'frank', z: 5, up: 1 }),
+      B(96, 3, 21, 6.5, { bg: '#fbf8ef', bd: '.3cqw solid #1b1b1b' }), T('{FULLTEAM}', 96.5, 3.2, 20, 6, { f: 'narrow', w: 700, z: 2.2, up: 1, al: 'c', wrap: 1, va: 'c' }),
+      B(118, 2.5, 19, 7, { bg: '#fbf8ef', bd: '.3cqw solid #c8352b' }), T('{PS}', 118, 2.5, 19, 7, { f: 'frank', z: 4.6, c: '#c8352b', al: 'c' }),
+      Bio(20, 10, 96, 7.5, [[['', 'HW'], ['BATS:', 'BATS'], ['THROWS:', 'THROWS'], ['DRFT:', 'DRAFT']], [['ACQ:', 'ACQ'], ['BORN:', 'BORN']]], { f: 'narrow', w: 600, z: 2.3, up: 1, bf: 'mdy', bp: 1, st: 'full', htf: 'sp', lb: 1, df: 'hash' }),
+      B(2.5, 18.5, 112, 79, { bg: '#d6d2c6' }),
+      ['spl', 3, 19, 111, 78, { cols: BWCOLS, b: BWSB, p: BWSP, hdr: 'slant', hh: 5.2, corner: '{PY} TEAM BREAKDOWN', st1: '{PY} TOTALS', st2: 'CAREER TOTALS', cls: 'ruled', cb: '#fbf8ef', f: 'narrow', w: 700, z: 3 }],
+      Bl(14, 46, 78, 34, { f: 'frank', z: 3.4, n: 2, rot: -8, noSplit: 1 }),
+      B(117, 18.5, 14, 79, { bg: '#bdb7aa' }), N(117, 30, 14, 40, { sh: 'plain', f: 'frank', z: 9, rot: -90 }),
+      V('©1989 BOWMAN GUM, INC.', 135, 80, 30, 3.5, { f: 'narrow', z: 1.9, c: '#fbf8ef', legal: 1 })]) }));
+  def('bowman', 1990, merge(BW9S, { st: '#c9c2ae',
+    B: [B(0, 0, 140, 100, { bg: '#3aa0d8', mul: 1 }), B(2, 2, 136, 96, { bg: '#d4d0c4' }),
+      B(2.5, 2.5, 13, 7, { bg: '#fbf8ef', bd: '.3cqw solid #1b1b1b' }), N(2.5, 2.5, 13, 7, { sh: 'plain', f: 'frank', z: 4.6 }),
+      T('{NAME}  {PS}', 18, 2.5, 80, 7, { f: 'frank', z: 4.8, up: 1 }),
+      T('{CITY}', 98, 2.5, 22, 3.5, { f: 'narrow', w: 700, z: 2.6, up: 1, al: 'r' }), T('{TEAM}', 98, 6, 22, 3.5, { f: 'narrow', w: 700, z: 2.6, up: 1, al: 'r' })].concat(bwShield(122, 2.5, 14, 13, '#2a6aa8'), [
+      Bio(18, 10, 102, 7, [[['HT:', 'HT'], ['WT:', 'WT'], ['BATS:', 'BATS'], ['THROWS:', 'THROWS'], ['DRFT:', 'DRAFT']], [['ACQ:', 'ACQ'], ['BORN:', 'BORN']]], { f: 'narrow', w: 600, z: 2.2, up: 1, bf: 'mdy', bp: 1, st: 'full', htf: 'sp', df: 'hash' }),
+      V('{PY} TEAM BREAKDOWN', 6, 32, 24, 4, { f: 'narrow', w: 700, z: 2.4 }),
+      ['spl', 8, 17.5, 129, 80, { cols: BWCOLS, b: BWSB, p: BWSP, hdr: 'up', hh: 5.6, st1: '{PY} TOTALS', st2: 'CAREER TOTALS', cls: 'ruled', cb: '#fbf8ef', f: 'narrow', w: 700, z: 3 }],
+      Bl(22, 50, 84, 30, { f: 'times', w: 700, z: 3.6, n: 2, rot: -8, noSplit: 1 }),
+      V('©1990 THE TOPPS COMPANY, INC.', 138.6, 72, 40, 2.2, { f: 'narrow', z: 1.6, legal: 1 })]) }));
+  def('bowman', 1991, merge(BW9S, { st: '#c9c2ae',
+    B: [B(0, 0, 140, 100, { bg: '#48c26a', mul: 1 }), B(2, 2, 136, 96, { bg: '#d4d0c4' }),
+      B(2.5, 2.5, 9, 13, { bg: '#fbf8ef', bd: '.3cqw solid #1b1b1b', rd: '0 0 1.5cqw 0' }), N(2.5, 3, 9, 12, { sh: 'plain', f: 'frank', z: 3.8, rot: -90 }),
+      V('{PY} TEAM BREAKDOWN', 4.5, 44, 40, 4, { f: 'narrow', w: 700, z: 2.6 }),
+      ['spl', 6.5, 2.5, 126, 70, { cols: BWCOLS, b: BWSB, p: BWSP, hdr: 'up', hh: 5, st1: '{PY} TOTALS', st2: 'CAREER TOTALS', cls: 'ruled', cb: '#fbf8ef', f: 'narrow', w: 700, z: 3 }],
+      Bl(24, 30, 82, 30, { f: 'frank', z: 3.4, n: 2, rot: -6, noSplit: 1 })].concat(bwShield(3.5, 76, 16, 15, '#2a7a3a'), [
+      T('{POS}', 24, 75, 40, 5, { f: 'frank', it: 1, z: 3.4, up: 1, ps: 'full' }), T('{FULLTEAM}', 64, 75, 66, 5, { f: 'frank', it: 1, z: 3.4, up: 1, al: 'r' }),
+      T('{NAME}', 24, 80, 106, 8, { f: 'frank', z: 6.4, up: 1, al: 'r' }),
+      Bio(24, 88.5, 106, 8, [[['', 'HW'], ['BATS:', 'BATS'], ['THROWS:', 'THROWS'], ['DRFT:', 'DRAFT']], [['ACQ:', 'ACQ'], ['BORN:', 'BORN']]], { f: 'narrow', w: 600, z: 2.2, up: 1, bf: 'mdy', bp: 1, st: 'full', htf: 'sp', lb: 1, df: 'hash', cls: 'r' }),
+      V('©1991 THE TOPPS COMPANY, INC.', 135.5, 38, 34, 2.4, { f: 'narrow', z: 1.6, legal: 1 })]) }));
   // 1992 on: a photograph beside the story and the last season and career totals (1993, 1995 from real backs)
   function BWm(y) {
     return { hz: 1, st: '#fbfaf6', ink: '#1b1b1b', ip: 'thirds', yr: 2, tm: 'nick', sure: y === 1993 || y === 1995 ? 'b' : 'c',

@@ -4,6 +4,7 @@
 //   2. the league leaders worked out again here from the rows (other code, the same rules), ties too
 //   3. by hand: the real backs Tim showed (2026-11-29), line by line and the totals (HAND below). A number a card
 //      printed that the record has since corrected is listed as such, not as a fault.
+//   4. the team splits (sp) added up over every opponent against the season's lines (Retrosheet against Lahman)
 //   node scripts/check-waxpack-backs.js [--quiet]
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -147,10 +148,36 @@ let hand = 0;
   hand += check('1990 Mariners', { team: E.nick(y.t), AVG: f3(y.H / y.AB), HR: y.HR }, { team: 'Mariners', AVG: '.300', HR: 22 });
   hand += check('Name', { name: E.name(E.byId(pid)), suffix: A[pid].x }, { name: 'Ken Griffey Jr.', suffix: 'Jr.' });
 }
+{ // the draft and how he came to the club, as the 1984 and 1989 Topps backs print them (cardface.js draftOf, acqOf)
+  console.log(' Drafted and acquired');
+  const aqAt = (pid, y, t) => { const q = A[pid].aq || {}, ks = Object.keys(q).filter(k => +k.slice(0, 4) <= y && k.slice(5) === t).sort(), v = ks.length ? q[ks[ks.length - 1]] : null; return v && v.length ? v : null; };
+  const nk = { KCA: 'ROYALS', BOS: 'RED SOX' }, ph = { S: ' (SPEC.)', A: ' (SPEC.)', L: ' (LEGION)' }, mo = ['', 'JAN.', '', '', '', '', 'JUNE', '', 'AUG.'];
+  const sg = d => (d || []).filter(x => x[7] === 1).pop();
+  const acq = q => !q ? '' : q[0] === 'draft' ? 'VIA DRAFT' : q[0] === 'trade' ? 'TRADE, ' + (+q[1].slice(5, 7)) + '-' + (+q[1].slice(8, 10)) + '-' + q[1].slice(2, 4) : q[0].toUpperCase();
+  const bd = sg(A['bird-doug-1973'].dr), wid = Object.keys(A).find(k => k.startsWith('wilson-willie-1976'));
+  hand += check('Bird 1984 Topps', { DRAFTED: bd ? (nk[bd[4]] || bd[4]) + ' #' + bd[2] + (ph[bd[6]] || '') + '-' + mo[bd[1]] + ", '" + String(bd[0]).slice(2) : '', ACQ: acq(aqAt('bird-doug-1973', 1983, 'BOS')), drafts: (A['bird-doug-1973'].dr || []).length },
+    { DRAFTED: "ROYALS #3 (SPEC.)-JUNE, '69", ACQ: 'TRADE, 12-10-82', drafts: 3 });
+  hand += check('Wilson 1989 Topps', { ACQ: acq(aqAt(wid, 1988, 'KCA')) }, { ACQ: 'VIA DRAFT' });
+  const kh = ((A['koufax-sandy-1955'].hl || {})['1959'] || []).map(t => (/(\d+-\d+)-\d\d( \(\w+ game\))?$/.exec(t) || [])[1]).sort().join(' ');
+  hand += check('Koufax 1960 Topps, the dates of SEASON\'S HIGHLIGHTS', { dates: kh }, { dates: '6-22 6-27 8-24 8-31 9-6' });
+}
 { // card numbers against the cards themselves
   console.log(' Card numbers');
   hand += check('Bird 1984 Topps, Koufax 1960 Topps, Schmidt 1977 Topps', { bird: (A['bird-doug-1973'].no || {})['topps:1984'], koufax: (A['koufax-sandy-1955'].no || {})['topps:1960'], schmidt: (A['schmidt-mike-1972'].no || {})['topps:1977'] },
     { bird: 82, koufax: 343, schmidt: 140 });
+}
+// 4. the team splits (Bowman 1989-1991) added up against the season's lines: Retrosheet's box scores against the record
+console.log('4. Team splits against the season');
+{
+  const SB = { AB: 1, H: 2, R: 3, RBI: 4, BB: 5, SO: 6, '2B': 7, HR: 8, SB: 9, '3B': 10 }, SPK = { IPO: 1, H: 2, ER: 3, BB: 4, SO: 5, GS: 6, W: 7, L: 8, CG: 9, SV: 10, SHO: 11 };
+  let n = 0, diff = 0, cells = 0, cdiff = 0;
+  for (const pid in A) for (const y in A[pid].sp || {}) for (const [role, M, K] of [['b', SB, BK], ['p', SPK, PK]]) {
+    const S = A[pid].sp[y][role]; if (!S) continue;
+    const season = sum(rowsOf(pid, role === 'p' ? 'p' : 'h', +y).filter(r => r.y === +y), K); n++; let d = 0;
+    for (const k in M) { const v = Object.values(S).reduce((t, a) => t + (a[M[k]] || 0), 0); cells++; if (v !== season[k]) { cdiff++; d++; if (diff < 6 && !Q) console.log('    ' + pid + ' ' + y + ' ' + role + ' ' + k + ': splits ' + v + ', season ' + season[k]); } }
+    if (d) diff++;
+  }
+  console.log('  ' + n + ' player-seasons split, ' + diff + ' with a number the box scores and the record count differently (' + cdiff + ' of ' + cells + ' numbers)');
 }
 console.log('\n' + (bad ? bad + ' faults in parts 1 and 2' : 'Parts 1 and 2: no faults') + '; ' + hand + ' numbers on the real backs differ (see above)');
 process.exit(bad ? 1 : 0);

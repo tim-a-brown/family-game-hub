@@ -67,7 +67,7 @@
         B(0, 0, 100, 140, { bg: 'pk.dk', cp: 'polygon(0 0,20% 0,20% 4.2%,5.3% 4.2%,5.3% 12%,0 12%)' }),
         B(5.3, 5.9, 89.1, 129.1, { bg: 'pk.fr', sh: '0 0 0 .3cqw #111', zi: 0 }),
         B(5.3, 5.9, 89.1, 129.1, { bg: 'pk.br', zi: 0, cp: 'polygon(96.6% 0,100% 0,100% 100%,3.6% 100%,3.6% 98%,96.6% 98%)' }),
-        T('TM', 8, 6.6, 76, 9.4, { f: WIDE, w: 800, it: 1, z: 7.4, c: 'pk.tm', ls: '-.02em' }),
+        T('{TM0}{TM1}', 8, 6.6, 76, 9.4, { f: WIDE, w: 800, it: 1, z: 7.4, c: 'pk.tm', ls: '-.02em', rz: [1.5], kl: { w: .28, c: '#111' }, ts: '.35cqw .35cqw 0 #111' }),
         B(20, 123.4, 72, 8.2, { bg: 'pk.pl', sh: '0 0 0 .3cqw #111', cp: 'polygon(3% 0,100% 0,98.6% 100%,0 100%)' }),
         T('NM', 24, 123.4, 64.5, 8.2, { f: ARCC, w: 900, it: 1, z: 6.2, c: 'pk.nk', al: 'r', up: 1, ls: '.06em' }),
         V(5, 104, 20, 28, CUP90, { when: 'asr' }), M(75.5, 10.5, 13.5, 7)],
@@ -264,11 +264,11 @@
   // ── 2008: white borders, the team's name across the top a letter to each team-colored disc, the photograph in a
   // heavy black frame with rounded corners notched for the logo, a signature, the name in serif capitals ─────────
   def('topps', 2008, { bg: WH, ph: P(7.2, 24.4, 85.6, 102, { cp: 'polygon(0 0,38.5% 0,38.5% 3.5%,39.5% 6.6%,41.5% 7.6%,58.5% 7.6%,60.5% 6.6%,61.5% 3.5%,61.5% 0,100% 0,100% 100%,0 100%)' }),
-    L: [T('TM', 3, 5.6, 94, 16, { f: CPR, w: 700, z: 10.4, c: '#fff', al: 'c', up: 1 }),
+    L: [T('TM', 3, 5.6, 94, 16, { f: CPR, w: 700, z: 10.4, c: '#fff', al: 'c', up: 1, disc: { c: ['t1', 't2'] } }),
       sv(5, 22.4, 90, 106, '<path d="M2.6 2H33.6Q35 2 35.2 3.4L35.6 6.6Q36 9.6 38.6 9.6H51.4Q54 9.6 54.4 6.6L54.8 3.4Q55 2 56.4 2H87.4Q88 2 88 2.6V103.4Q88 104 87.4 104H2.6Q2 104 2 103.4V2.6Q2 2 2.6 2Z" fill="none" stroke="#111" stroke-width="1.6"/>' +
         '<path d="M2.6 2H33.6Q35 2 35.2 3.4L35.6 6.6Q36 9.6 38.6 9.6H51.4Q54 9.6 54.4 6.6L54.8 3.4Q55 2 56.4 2H87.4Q88 2 88 2.6V103.4Q88 104 87.4 104H2.6Q2 104 2 103.4V2.6Q2 2 2.6 2Z" fill="none" stroke="#fff" stroke-width=".35" transform="translate(45 53) scale(.985) translate(-45 -53)"/>'),
       S(40, 100, 30, 22, { c: '#1d1d1d', z: 7 }), T('NM', 6, 129.6, 88, 7, { f: CPR, w: 700, z: 5.6, c: '#111', al: 'c', up: 1 }), M(43, 24.6, 14, 6.8)],
-    bk: bk('white', {}), sure: 'a', note: 'a disc for each letter of the team name (fonts/topps90s.css draws them under a monospaced slab face)' });
+    bk: bk('white', {}), sure: 'a', note: 'a disc for each letter of the team name, the team\'s two colors in turn' });
   // ── 2009: a pale gray border, the photograph in a team-colored line with a blue fade along its left, the team's
   // mark in a tilted silver square at the lower right, the team's name small over the name in spaced capitals ─────
   def('topps', 2009, { bg: WH, ph: P(4.7, 4.4, 90.7, 131.1, { b: '0 0 0 .45cqw #3a86d6' }),
@@ -400,7 +400,7 @@
     T('LN', 4.4, 118.6, 68, 10, { f: ARCB, w: 900, z: 9, c: 'rgba(190,194,200,.95)', up: 1 }), T('FN', 9, 127.6, 40, 5, { f: ARCB, w: 900, z: 4, c: '#6c86b4', up: 1 }),
     B(0, 127.4, 31, 1.9, { bg: 't1' }), T('ps', 29, 130.6, 10, 4.6, { f: ARCB, w: 900, z: 2.9, c: '#e2232e', al: 'r', up: 1 }), B(40.6, 131.6, .3, 2.6, { bg: '#888' }),
     T('FT', 42.2, 130.6, 54, 4.6, { f: ARCB, w: 900, z: 2.9, c: 't1', up: 1 }),
-    G(71.5, 113.5, 17, 14.5, { kind: 'cap' })], M(75, 3.5, 13.5, 6)));
+    G(71.5, 113.5, 17, 14.5, { kind: 'cap', tint: '#fff', lf: 'drop-shadow(0 0 .3cqw rgba(0,0,0,.35))' })], M(75, 3.5, 13.5, 6)));
   // ── 2020: the photograph full to the edge, a white column standing up the right side with the name running up it
   // in a team-colored band and the team's mark at its foot ─────────────────────────────────────────────────────
   def('topps', 2020, FULL([sv(68, 0, 32, 140, '<defs><linearGradient id="s20" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#e3e6ea" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient></defs>' +

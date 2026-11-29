@@ -249,6 +249,12 @@
 /* no mark for the team that season (or not loaded yet): the team's name printed on the card, in the team's color
    with a white keyline and a drop of its second color, the way a set's own team lettering is printed */
 .wxt-lg.txt { overflow: visible; }
+/* a mark in one flat ink (a design's G(..., {tint})) */
+.wxt-lgt { display: block; width: 100%; height: 100%; -webkit-mask: no-repeat center / contain; mask: no-repeat center / contain; }
+/* a disc under each letter (a design's T(..., {disc})): each letter in a cell of its own, the disc behind it */
+.wxt-tx > span.wxt-dsc { line-height: var(--dw); height: var(--dw); }
+.wxt-dl { display: inline-block; width: var(--dw); text-align: center; }
+.wxt-dl.sp { width: calc(var(--dw) * .5); }
 .wxt-lg.txt > span { display: inline-block; font-family: 'Wax Heavy', var(--blk); font-weight: 400; font-size: max(9px, 3.6cqw); line-height: .92; color: var(--t1); text-transform: uppercase; text-align: center; white-space: nowrap; transform-origin: center center; -webkit-text-stroke: .45cqw #fff; paint-order: stroke fill; text-shadow: .35cqw .4cqw 0 var(--t2); }
 .wxt-lg.txt.k-word > span { font-family: var(--scr); text-transform: none; line-height: 1.05; padding: 0 1cqw; }
 .wxt-in { overflow: hidden; z-index: 3; }

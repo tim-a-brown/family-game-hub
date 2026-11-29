@@ -75,6 +75,18 @@
 //   Palettes by team: spec.pal and spec.pal2 may be a map {ATL: value, ..., _: the other clubs' value (or a list, picked
 //     by team as the arrays are)} alongside the arrays. A value is one color, or named inks {fr: '#e0482b', ex:
 //     '#b8e04a'}: pk.fr, pk2.ex in a style's colors, {pk.fr} in a V shape; pk alone is the first named ink (or its _).
+//   The team's name split at its first letter: tm0 (the first letter), tm1 (the rest), as ln0 and ln1 split the last
+//     name (TM0, TM1 in capitals; in T and in a V shape).
+//   Runs in one line: T('{TM0}{TM1}', ..., {rz: [1.5]}): a T whose field is several fields in braces (words between
+//     them kept as written) sets each as a run of its own, rz each run's size in ems (1 the layer's size): a raised
+//     first letter (1990 Topps team names).
+//   Keyline and drop on lettering: T(..., {kl: {w: cqw, c: color}, ts: a CSS text shadow}): an outline round the
+//     letters, drawn under the fill, and a shadow ('.35cqw .35cqw 0 #111', a hard drop) (1990 Topps).
+//   A disc under each letter: T(field, ..., {disc: {c: [inks in turn], d: the disc, w: the letter's cell, in ems
+//     (1.38, 1.4)}}): every letter in a cell of its own over a disc, the inks in turn letter by letter, a space half a
+//     cell with no disc (2008 Topps team names). {disc: ['t1', 't2']} is the same with the default sizes.
+//   A mark in one flat ink: G(..., {tint: '#fff', lf: a CSS filter on the mark}): the team's mark drawn as a flat
+//     shape of that ink (its own colors and the white halo dropped), lf its shadow (2019 Topps' white cap mark).
 (function (root) {
   var D = {}, BR = {};
   function P(x, y, w, h, o) { return Object.assign({ r: [x, y, w, h] }, o || {}); }

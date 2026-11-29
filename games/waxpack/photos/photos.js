@@ -1,32 +1,41 @@
 'use strict';
 // Real photographs of the players (WaxPhotos), from four places (index.json, built by scripts/build-waxpack-photos.js
-// for Wikimedia Commons and scripts/build-waxpack-photos-mlb.js for the rest). The device loads the picture when a card
-// is drawn and the browser keeps it; a player with none keeps the game's painting. (MLB's action photos and minor league
-// headshots were tried and left out: the action photo is a wide picture with the man anywhere in it, or a team's
-// stadium, and the minor league headshot of an older player is his photo as a coach.)
-// index.json: {v, p: {pid: "1954-1976~entry;entry;..."}}: the player's years in the majors, then his photos:
-//   a/ab/File.jpg|width|year   a photo on Wikimedia Commons (the Wikipedia article's lead photo first, then up to four
-//                              more of its photos), with the year its file name gives (0 when it gives none)
-//   m:121578                   MLB's headshot of the man (img.mlbstatic.com, by his MLBAM id)
-//   b:1/120cf380_sabr          a photo on his Baseball-Reference page (SABR's, Davis's...: small, about 120 by 180)
-//   l:ggbain/26800/26800v      a Bain News Service photo (about 1910 to 1925) at the Library of Congress, by its file
-// The order for a card: a Commons photo dated within a few years of the card's season (a game photo of that era), then
-// MLB's headshot, then the Library of Congress's, then Baseball-Reference's, then any other Commons photo. A design's
-// second picture (an inset, an action shot) is another photo, of another kind than the first where there is one.
+// for Wikimedia Commons, scripts/build-waxpack-photos-mlb.js for the rest and scripts/build-waxpack-photos-tag.js for
+// what each photo shows). The device loads the picture when a card is drawn and the browser keeps it; a player with
+// none keeps the game's painting. (MLB's action photos and minor league headshots were tried and left out: the action
+// photo is a wide picture with the man anywhere in it, or a team's stadium, and the minor league headshot of an older
+// player is his photo as a coach.)
+// index.json: {v, p: {pid: "1954-1976~entry;entry;..."}, fd: {m, b}}: the player's years in the majors, then his photos:
+//   a/ab/File.jpg|width|year|teams|flags|face
+//                    a photo on Wikimedia Commons: its width, the year its name, words or date give (0 when none), the
+//                    player's own teams its name or words name (Lahman codes, comma-separated, '' when none), what it
+//                    is besides a photo of the man alone in his playing days (g a group or an occasion, k a card, a
+//                    magazine or a drawing, x not his major league self) and where his face is (x,y,h: the middle of the
+//                    face across and down and its height, in hundredths of the picture; '' when not found)
+//   m:121578|teams|face   MLB's headshot of the man (img.mlbstatic.com, by his MLBAM id), with the team the headshot
+//                    most likely shows (the one he played for longest; his last as well when he played on past 2008:
+//                    MLB keeps a curated photo for older players and the latest one for the rest)
+//   b:1/120cf380_sabr     a photo on his Baseball-Reference page (SABR's, Davis's...: 120 by 180, the only size kept)
+//   l:ggbain/26800/26800v|year   a Bain News Service photo (about 1910 to 1925) at the Library of Congress
+// fd: where the face is on MLB's and Baseball-Reference's headshots when the photo has none of its own (x,y,h)
+// The order for a card: the right man in the right uniform at the right age first. Each photo is weighed by its team
+// against the card's (the team its words name, else his team in the year it was taken, else MLB's likely team), by how
+// many years lie between it and the card's season, and by its kind (a clean studio headshot ahead of a small one), and a
+// group, an occasion, a card or magazine, or the man out of his major league days goes last.
 (function (root) {
-  var IDX = null, WAIT = null;
+  var IDX = null, FD = {}, WAIT = null;
   function load() {
     if (IDX || WAIT) return WAIT || Promise.resolve(IDX);
     WAIT = fetch(BASE + 'photos/index.json').then(function (r) { return r.ok ? r.json() : { p: {} }; })
-      .then(function (j) { IDX = j.p || {}; return IDX; }).catch(function () { IDX = {}; return IDX; });
+      .then(function (j) { IDX = j.p || {}; FD = j.fd || {}; return IDX; }).catch(function () { IDX = {}; return IDX; });
     return WAIT;
   }
-  var BASE = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/photos\/photos\.js.*$/, '') : '/games/waxpack/'; })();
+  var BASE = (function () { var s = root.document && document.currentScript && document.currentScript.src; return s ? s.replace(/photos\/photos\.js.*$/, '') : '/games/waxpack/'; })();
   var STEPS = [330, 500, 960];
   var MLB = 'https://img.mlbstatic.com/mlb-photos/image/upload/', BR = 'https://www.baseball-reference.com/req/202610290/images/headshots/';
   function kindOf(e) { var m = /^([mbl]):/.exec(e); return m ? m[1] : 'c'; }
   function url(e, want) {
-    var step = STEPS.filter(function (s) { return s >= want; })[0] || 960, k = kindOf(e), id = e.slice(2);
+    var step = STEPS.filter(function (s) { return s >= want; })[0] || 960, k = kindOf(e), id = e.slice(2).split('|')[0];
     if (k === 'm') return MLB + 'w_' + Math.min(step, 640) + ',q_auto:best/v1/people/' + id + '/headshot/67/current';
     if (k === 'b') return BR + id + '.jpg';
     if (k === 'l') return 'https://tile.loc.gov/storage-services/service/pnp/' + (step <= 500 ? id.replace(/v$/, 'r') : id) + '.jpg';
@@ -34,49 +43,102 @@
     if (w && w <= step) return 'https://upload.wikimedia.org/wikipedia/commons/' + path;
     return 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + path + '/' + step + 'px-' + file + (/\.(tiff?|pdf|webm)$/i.test(file) ? '.jpg' : '');
   }
-  // A Commons photo from far outside the player's playing years (a retired player at a ceremony, a manager) is never
-  // used: one dated outside them by more than a few years is left out, and one with no date only for a career that
-  // ended before 1950 (old photos are of the playing days) or after 2005 (most photos on Commons are from games).
-  // Never a picture of a thing in place of the man: a jersey, a signed ball, a card, a plaque, a statue, a grave.
+  // Never a picture of a thing in place of the man: a jersey, a signed ball, a card back, a plaque, a statue, a grave.
   var NOTMAN = /([_\W]jersey|autograph|signed|plaque|statue|sculpture|[_\W]grave[_.(]|[_\W]tomb[_.(]|headstone|memorial|mural|bobblehead|cartoon|card[_\W]back|glove(\.|_\()|logo|baseball[_\W]bat[_.])/i;
-  var RANK = { m: 1, l: 2, b: 2.5, c: 3 };   // after the Commons photos near the season (0)
-  function order(v, sy) {
+  // the player's teams by year, from the game's own register (WaxEngine) when the page has it
+  var TY = {};
+  function teamsOf(pid) {
+    if (TY[pid]) return TY[pid];
+    var E = root.WaxEngine, pl = E && E.byId && E.byId(pid), o = {};
+    if (!pl) return null;
+    ['h', 'p'].forEach(function (r) { (E.seasons(pl, r) || []).forEach(function (s) { (o[s.y] = o[s.y] || {})[s.t] = 1; }); });
+    return (TY[pid] = o);
+  }
+  function inter(a, b) { for (var k in a) if (b[k]) return true; return false; }
+  function set(list) { var o = {}; (list || []).forEach(function (t) { if (t) o[t] = 1; }); return o; }
+  function order(pid, v, sy, ct) {
     var y0 = 0, y1 = 0, m = /^(\d{4})-(\d{4})~/.exec(v); if (m) { y0 = +m[1]; y1 = +m[2]; v = v.slice(m[0].length); }
+    var TYS = teamsOf(pid), CT = ct ? set([].concat(ct)) : (TYS && sy && TYS[sy]) || null;
     var L = v.split(';').map(function (e, i) {
-      var k = kindOf(e), y = k === 'c' ? +e.split('|')[2] || 0 : 0;
-      return { e: e, i: i, k: k, y: y, d: !sy ? i : y ? Math.abs(y - sy) : 30 + i };
+      var k = kindOf(e), p = e.split('|');
+      return { e: e, i: i, k: k, w: k === 'c' ? +p[1] || 0 : 0, y: k === 'c' || k === 'l' ? +p[k === 'c' ? 2 : 1] || 0 : 0,
+        t: k === 'c' ? p[3] || '' : k === 'm' ? p[1] || '' : '', f: k === 'c' ? p[4] || '' : '' };
     });
     L = L.filter(function (o) {
       if (o.k !== 'c') return true;
       if (NOTMAN.test(decodeURIComponent(o.e.split('|')[0].split('/').pop()))) return false;
-      return !y1 || (o.y ? o.y >= y0 - 3 && o.y <= y1 + 2 : (y1 < 1950 || y1 >= 2005));
+      // a photo dated far outside his playing years is the man retired (a ceremony, a manager): never used
+      return !y1 || !o.y || (o.y >= y0 - 3 && o.y <= y1 + 2);
     });
-    L.forEach(function (o) { o.r = o.k !== 'c' ? RANK[o.k] : (sy ? (o.y && o.d <= 3 ? 0 : 3) : (o.i === 0 ? 0 : 3)); });
-    return L.sort(function (a, b) { return a.r - b.r || (a.k === 'c' ? a.d - b.d : 0) || a.i - b.i; });
+    L.forEach(function (o) {
+      // the team the photo shows: the one its words name, else his team the year it was taken, else MLB's likely team
+      var PT = null, soft = false;
+      if (o.t) { PT = set(o.t.split(',')); soft = o.k === 'm'; }
+      else if (o.y && TYS && TYS[o.y]) PT = TYS[o.y];
+      var team = !CT || !PT ? 1.5 : inter(PT, CT) ? 0 : soft ? 2.5 : 4;
+      // the years between the photo and the card's season (MLB's: late in the career of a man who played on past 2008)
+      var age = !sy ? 0 : o.y ? Math.min(Math.abs(o.y - sy), 12) * 0.25 : o.k === 'm' ? (y1 >= 2009 ? Math.min(Math.abs(y1 - sy), 12) * 0.15 : 0.75) : 1.5;
+      // what kind of picture: a clean studio headshot is a little ahead of a candid photo's crop; a small one behind
+      var kind = o.k === 'c' ? (o.w && o.w < 260 ? 0.5 : 0) - (o.i === 0 && !o.y ? 0.3 : 0) : o.k === 'm' ? 0.3 : o.k === 'l' ? 0.8 : 1.2;
+      // an undated photo of a man whose career ended between 1950 and 2004 is more often him later in life
+      if (o.k === 'c' && !o.y && y1 >= 1950 && y1 < 2005) kind += 1.5;
+      var bad = (/g/.test(o.f) ? 8 : 0) + (/k/.test(o.f) ? 6 : 0) + (/x/.test(o.f) ? 5 : 0);
+      o.r = team + age + kind + bad;
+    });
+    return L.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
   }
-  function pick(v, alt, sy) {
-    var L = order(v, sy); if (!L.length) return null;
+  function pick(pid, v, alt, sy, ct) {
+    var L = order(pid, v, sy, ct); if (!L.length) return null;
     if (!alt) return L[0];
-    // a second picture only where there is a second photo: of another kind than the first where one is had
-    for (var i = 1; i < L.length; i++) if (L[i].k !== L[0].k) return L[i];
-    return L[1] || null;
+    // a second picture only where there is a second good photo: of another kind than the first where one is had
+    for (var i = 1; i < L.length; i++) if (L[i].k !== L[0].k && L[i].r < 5) return L[i];
+    return L[1] && L[1].r < 5 ? L[1] : null;
   }
-  function make(v, want, alt, sy) { if (!v) return null; var o = pick(v, alt, sy); return o ? url(o.e, want) : null; }
+  function make(pid, want, alt, sy, ct) { var v = IDX && IDX[pid]; if (!v) return null; var o = pick(pid, v, alt, sy, ct); return o ? url(o.e, want) : null; }
+  // where the face is in a picture the page was given (x, y: its middle; h: its height; fractions of the picture)
+  var FACE = {};
+  function faceOf(o) {
+    var p = o.e.split('|'), s = o.k === 'c' ? p[5] : o.k === 'm' ? p[2] : '';
+    if (!s && (o.k === 'm' || o.k === 'b')) s = FD[o.k];
+    var a = (s || '').split(',').map(Number);
+    return a.length === 3 && a[2] ? { x: a[0] / 100, y: a[1] / 100, h: a[2] / 100 } : null;
+  }
   root.WaxPhotos = {
-    // a promise of the picture's address for a player, or null
-    get: function (pid, want, alt, sy) { return load().then(function (I) { return make(I[pid], want || 500, alt, sy); }); },
+    // a promise of the picture's address for a player, or null. sy: the card's season; ct: the card's team (a Lahman
+    // code; when left out, his team that season in the game's register)
+    get: function (pid, want, alt, sy, ct) {
+      return load().then(function (I) {
+        var v = I[pid]; if (!v) return null; var o = pick(pid, v, alt, sy, ct); if (!o) return null;
+        var u = url(o.e, want || 500), f = faceOf(o); if (f) FACE[u] = f; return u;
+      });
+    },
     has: function (pid) { return !!(IDX && IDX[pid]); },
     // what kind of picture an address is: 'head' for a tight studio headshot (MLB's, Baseball-Reference's), else ''
     kind: function (u) { return /mlbstatic\.com\/.*\/headshot\/|baseball-reference\.com\/.*\/headshots\//.test(u || '') ? 'head' : ''; },
+    // where the face is in a picture get() gave ({x, y, h}, fractions of the picture), or null when not known
+    face: function (u) { return FACE[u] || null; },
+    // an object-position that sets the face at (fx, fy) of a frame of aspect fa (width over height) when the picture,
+    // of natural size nw by nh, fills the frame by object-fit: cover; null when the face isn't known
+    pos: function (u, nw, nh, fa, fx, fy) {
+      var f = FACE[u]; if (!f || !nw || !nh || !fa) return null;
+      fx = fx == null ? 0.5 : fx; fy = fy == null ? 0.38 : fy;
+      var ia = nw / nh, px = 50, py = 50;
+      if (ia > fa) { var sw = ia / fa; px = sw > 1 ? Math.max(0, Math.min(100, (f.x * sw - fx) / (sw - 1) * 100)) : 50; }   // wider: slide across
+      else { var sh = fa / ia; py = sh > 1 ? Math.max(0, Math.min(100, (f.y * sh - fy) / (sh - 1) * 100)) : 50; }          // taller: slide down
+      return px.toFixed(1) + '% ' + py.toFixed(1) + '%';
+    },
     // where the picture for a card comes from (its page), for credit
-    page: function (pid, sy) {
-      var o = IDX && IDX[pid] && pick(IDX[pid], false, sy); if (!o) return null;
-      if (o.k === 'm') return 'https://www.mlb.com/player/' + o.e.slice(2);
+    page: function (pid, sy, ct) {
+      var o = IDX && IDX[pid] && pick(pid, IDX[pid], false, sy, ct); if (!o) return null;
+      var id = o.e.slice(2).split('|')[0];
+      if (o.k === 'm') return 'https://www.mlb.com/player/' + id;
       if (o.k === 'b') return url(o.e, 0);
       if (o.k === 'l') return url(o.e, 960);
       var p = o.e.split('|')[0]; return 'https://commons.wikimedia.org/wiki/File:' + p.slice(p.lastIndexOf('/') + 1);
     },
+    // the photos of a player in the order a card of season sy takes them (for tests and the build): [{e, r}]
+    order: function (pid, sy, ct) { var v = IDX && IDX[pid]; return v ? order(pid, v, sy, ct).map(function (o) { return { e: o.e, r: +o.r.toFixed(2) }; }) : []; },
     load: load
   };
-  load();
-})(window);
+  if (root.fetch && root.document) load();
+})(typeof window !== 'undefined' ? window : this);

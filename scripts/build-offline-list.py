@@ -27,6 +27,9 @@ for f in sorted(files):
     if not f or not os.path.isfile(f) or hidden(f): continue
     if f.endswith(('.py', '.md', '.yml', '.yaml', '.sh', '.txt')) or f.startswith(('.github/', 'scripts/', 'art/')): continue
     if f in ('offline-files.json', 'package.json', 'package-lock.json', 'service-worker.js') or '/tools/' in f: continue
+    # Wax Pack's player cutout (its model and the ONNX runtime, about 16 MB) stays online only: offline, a design that
+    # cuts the player out shows the photo softened into the window's color instead
+    if f.startswith('games/waxpack/cutout/') and (f.endswith(('.wasm', '.onnx')) or os.path.basename(f).startswith('ort')): continue
     p = '/' + f
     if p in pre or (p.endswith('.html') and '/' + f in pre): continue
     size = os.path.getsize(f); total += size

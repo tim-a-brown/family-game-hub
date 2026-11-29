@@ -367,6 +367,7 @@
     else t = k === 'fn' ? nm[0] : k === 'ln' ? nm[1] : k === 'nm' ? (nm[0] ? nm[0] + ' ' : '') + nm[1] : k === 'tm' ? nickFor(c) : k === 'ct' ? ft.city : k === 'ft' ? ft.full
       : k === 'ps' ? posWord(pos, false, sp.pos, s.pm) : k === 'pf' ? posWord(pos, true, sp.pos, s.pm) : k === 'yr' ? (c.year ? String(c.year) : '')
       : k === 'lo' ? N.l : k === 'sx' ? N.x : k === 'ln1' ? nm[1].slice(1) : k === 'ln0' ? nm[1].charAt(0)
+      : k === 'tm1' ? (c.kid ? 'Sandlot' : nickFor(c) || '').slice(1) : k === 'tm0' ? (c.kid ? 'Sandlot' : nickFor(c) || '').charAt(0)
       : k === 'as' ? (c.as && !spc ? 'All-Star' : '') : k === 'rc' ? (isRookie(c) ? 'Rookie' : '') : k === 'asr' ? (asrOf(c) ? String(asrOf(c)) : '') : '';
     if (c.kid && (k === 'tm' || k === 'ct' || k === 'ft')) t = 'Sandlot';
     return up ? String(t || '').toUpperCase() : String(t || '');
@@ -521,7 +522,13 @@
     if (p) p.then(function (u) {
       if (!u) return;
       var im = h('img'); im.alt = ''; im.decoding = 'async'; im.draggable = false;
-      im.onload = function () { d.innerHTML = ''; d.classList.remove('txt'); d.appendChild(im); };
+      im.onload = function () {
+        d.innerHTML = ''; d.classList.remove('txt');
+        // tint: the mark in one flat ink (2019 Topps prints it in white), lf a filter on the mark (its shadow)
+        if (s.tint) { var ti = h('i', 'wxt-lgt'); ti.style.webkitMaskImage = ti.style.maskImage = 'url("' + u + '")'; ti.style.background = col(s.tint); d.appendChild(ti); }
+        else d.appendChild(im);
+        if (s.lf) d.style.filter = s.lf;
+      };
       im.src = u;
     });
     return d;
@@ -578,9 +585,21 @@
       var t = l[0], n, ls = l[l.length - 1];
       if (ls && typeof ls === 'object' && !Array.isArray(ls) && ls.when && !whenOk(c, ls.when)) return;
       if (t === 'tx') {
-        var s = l[6] || {}, txt = s.lit || fieldText(l[1], c, o, spec, s); if (!txt) return;
+        var s = l[6] || {}, runs = null, txt;
+        // a field of several runs: '{TM0}{TM1}' (each a field, or words between them), each run its own size (s.rz, ems)
+        if (!s.lit && /\{/.test(l[1])) { runs = String(l[1]).split(/(\{[A-Za-z0-9]+\})/).filter(Boolean).map(function (r) { var m = /^\{(\w+)\}$/.exec(r); return m ? fieldText(m[1], c, o, spec, s) : r; }); txt = runs.join(''); }
+        else txt = s.lit || fieldText(l[1], c, o, spec, s);
+        if (!txt) return;
         n = h('div', 'wxt-tx'); place(n, l[2], l[3], l[4], l[5]);
-        var sp = h('span', '', s.alt ? null : txt); n.appendChild(sp);
+        var sp = h('span', '', s.alt || runs || s.disc ? null : txt); n.appendChild(sp);
+        if (runs) runs.forEach(function (r, ri) { var rs = h('span', 'wxt-run', r); if (s.rz && s.rz[ri] != null && s.rz[ri] !== 1) rs.style.fontSize = s.rz[ri] + 'em'; sp.appendChild(rs); });
+        // disc: a disc under each letter, in its colors in turn ({c: [inks], d: the disc's width, w: the letter's cell, in ems})
+        if (s.disc && !runs) { var DC = [].concat(s.disc.c || s.disc), dd = s.disc.d || 1.38, dw = s.disc.w || 1.4, di = 0;
+          sp.classList.add('wxt-dsc'); sp.style.setProperty('--dw', dw + 'em');
+          Array.from(txt).forEach(function (ch) { var li = h('span', /\s/.test(ch) ? 'wxt-dl sp' : 'wxt-dl', ch); if (!/\s/.test(ch)) li.style.background = 'radial-gradient(circle ' + (dd / 2) + 'em at 50% 50%,' + col(DC[di++ % DC.length]) + ' 98%,transparent 100%)'; sp.appendChild(li); }); }
+        // kl: a keyline round the letters {w: cqw, c}; ts: a text shadow (a drop: '.35cqw .35cqw 0 #111')
+        if (s.kl) { sp.style.webkitTextStroke = (s.kl.w || .3) + 'cqw ' + col(s.kl.c || '#111'); sp.style.paintOrder = 'stroke fill'; }
+        if (s.ts) sp.style.textShadow = col(s.ts);
         // alt: inks in turn, letter by letter (altBy: 'w' word by word); spaces take none
         if (s.alt) { var A = [].concat(s.alt), ai = 0; (s.altBy === 'w' ? txt.split(/(\s+)/) : Array.from(txt)).forEach(function (ch) { if (!ch) return; if (/^\s+$/.test(ch)) { sp.appendChild(document.createTextNode(ch)); return; } var li = h('span', 'wxt-al', ch); li.style.color = col(A[ai++ % A.length]); sp.appendChild(li); }); }
         // jw: spread across the box's width by letter spacing (a short word), squeezed like any other (a long one)
@@ -631,7 +650,7 @@
         n = h('div', 'wxt-sv'); place(n, l[1], l[2], l[3], l[4]);
         var cl2 = colors(c), CV = { t1: cl2[0], t2: cl2[1], i1: ink(cl2[0]), i2: ink(cl2[1]), pk: PK, pk2: PK2 };
         var sv = String(l[5]).replace(/\{(pk2?\.[a-z0-9]+)\}/g, function (m, k) { return PKN[k] || ''; }).replace(/\{(t1|t2|i1|i2|pk|pk2)\}/g, function (m, k) { return CV[k]; })
-          .replace(/\{(NM|FN|LN|TM|CT|FT|PS|PF|YR|LO|SX|LN1|LN0|AS|RC|ASR|nm|fn|ln|tm|ct|ft|ps|pf|yr|lo|sx|ln1|ln0|as|rc|asr|fL|Fl)\}/g, function (m, k) { return esc(fieldText(k, c, o, spec, l[6])); });
+          .replace(/\{(NM|FN|LN|TM|CT|FT|PS|PF|YR|LO|SX|LN1|LN0|TM1|TM0|AS|RC|ASR|nm|fn|ln|tm|ct|ft|ps|pf|yr|lo|sx|ln1|ln0|tm1|tm0|as|rc|asr|fL|Fl)\}/g, function (m, k) { return esc(fieldText(k, c, o, spec, l[6])); });
         n.innerHTML = sv; if (l[6]) sty(n, l[6]);
         if (n.querySelector('[data-fit]')) fitSvg(n);
       }
@@ -754,11 +773,12 @@
     var upto = c.sy || (c.year ? c.year - 1 : 0), role = c.role === 'p' ? 'p' : 'h';
     var rows = stintRows(a, role).filter(function (s) { return !upto || s.y <= upto; });
     var aq = null, keys = Object.keys(a.aq || {}).filter(function (k) { var y = +k.slice(0, 4); return (!upto || y <= upto) && (!c.tc || k.slice(5) === c.tc); }).sort();
-    if (keys.length) aq = a.aq[keys[keys.length - 1]];
+    if (keys.length) aq = a.aq[keys[keys.length - 1]];   // written only where it changes: the last key for his club at or before the season
+    if (aq && !aq.length) aq = null;
     var mk = c.mk || (Wd() ? Wd().makerOf(c) : '') || 'topps';
     return { rows: rows, role: role, upto: upto, given: a.g || '', suffix: a.x || '', ht: a.ht || 0, wt: a.wt || 0, bt: a.bt || '', born: a.bd || '', place: a.bp || '', debut: a.db || '',
       drafted: (a.dr || []).filter(function (d) { return !upto || d[0] <= upto; }), acquired: aq,
-      gwrbi: a.gw && upto ? a.gw[String(upto)] || 0 : 0, gwCareer: a.gw ? Object.keys(a.gw).reduce(function (t, y) { return t + (!upto || +y <= upto ? a.gw[y] || 0 : 0); }, 0) : 0, highlights: (a.hl || {})[String(upto)] || [], number: (a.no || {})[mk + ':' + c.year] || 0, numbers: a.no || {} };
+      gwrbi: a.gw && upto ? a.gw[String(upto)] || 0 : 0, gwCareer: a.gw ? Object.keys(a.gw).reduce(function (t, y) { return t + (!upto || +y <= upto ? a.gw[y] || 0 : 0); }, 0) : 0, highlights: (a.hl || {})[String(upto)] || [], splits: (a.sp || {})[String(upto)] || null, number: (a.no || {})[mk + ':' + c.year] || 0, numbers: a.no || {} };
   }
   function htStr(i) { return i ? Math.floor(i / 12) + "'" + (i % 12) + '"' : ''; }
   function bornStr(d) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return m ? +m[2] + '-' + +m[3] + '-' + m[1].slice(2) : d ? d.slice(0, 4) : ''; }
@@ -767,10 +787,9 @@
   // the draft and how he came to the club, as whole sentences, from the record only
   function careerLine(D) {
     var out = [], nk = function (tc, y) { return nickFor({ tc: tc, sy: y, team: '' }) || tc; };
-    // the draft he signed from: his last one, where the record can say it was (MLB's list has only the June draft, so
-    // before 1987, when there was a January draft too, only when the club that drafted him is the one he came up with)
-    var dr = D.drafted[D.drafted.length - 1], first = D.rows[0];
-    if (dr && dr[4] && (dr[0] >= 1987 || (first && first.t === dr[4]))) out.push('He was drafted by the ' + nk(dr[4], dr[0]) + ' in the ' + ordinal(dr[2]) + ' round, ' + MON[dr[1]] + ' ' + dr[0] + '.');
+    // the draft he signed from (signedDraft)
+    var dr = signedDraft(D);
+    if (dr) out.push('He was drafted by the ' + nk(dr[4], dr[0]) + ' in the ' + ordinal(dr[2]) + ' round' + (PHASEW[dr[6]] ? ' of the ' + PHASEW[dr[6]] : '') + ', ' + MON[dr[1]] + ' ' + dr[0] + '.');
     var q = D.acquired;
     if (q && q[0] !== 'draft') {
       var dt = q[1] ? MON[+q[1].slice(5, 7)] + ' ' + (+q[1].slice(8, 10)) + ', ' + q[1].slice(0, 4) : '';
@@ -780,6 +799,7 @@
         q[0] === 'waivers' ? 'He was claimed on waivers' + (from ? ' from the ' + from : '') + (dt ? ' on ' + dt : '') + '.' :
         q[0] === 'rule 5' ? 'He was taken in the Rule 5 draft' + (dt ? ' on ' + dt : '') + '.' :
         q[0] === 'purchase' ? 'His contract was bought' + (from ? ' from the ' + from : '') + (dt ? ' on ' + dt : '') + '.' :
+        q[0] === 'expansion' ? 'He was taken in the expansion draft' + (from ? ' from the ' + from : '') + (dt ? ' on ' + dt : '') + '.' :
         'He signed' + (dt ? ' on ' + dt : '') + '.');
     }
     return out.join(' ');
@@ -962,12 +982,22 @@
     else out.push(first + ' had ' + T.h + ' hit' + (T.h === 1 ? '' : 's') + ' in ' + n + ' season' + (n === 1 ? '' : 's') + ' in the majors.');
     return out[Math.min(i || 0, out.length - 1)];
   }
+  // the draft he signed from: the one Retrosheet marks signed (dr[7] 1), January and secondary phases too; without
+  // that mark his last one, and before 1987 (when MLB's list has only the June draft) only when the club that drafted
+  // him is the one he came up with
+  var PHASEW = { S: 'secondary phase', A: 'secondary phase', L: 'American Legion draft' }, PHASEC = { S: ' (Spec.)', A: ' (Spec.)', L: ' (Legion)' };
+  function signedDraft(D) {
+    var L = D.drafted || [], sg = L.filter(function (x) { return x[7] === 1 && x[4]; });
+    if (sg.length) return sg[sg.length - 1];
+    var dr = L.filter(function (x) { return x[7] !== 0; }).pop(), first = D.rows[0];
+    return dr && dr[4] && (dr[0] >= 1987 || (first && first.t === dr[4])) ? dr : null;
+  }
   function draftOf(D, how) {   // as careerLine: only a draft the record can stand behind
-    var dr = D.drafted[D.drafted.length - 1], first = D.rows[0];
-    if (!dr || !dr[4] || !(dr[0] >= 1987 || (first && first.t === dr[4]))) return '';
-    var nk = teamAs(dr[4], dr[0], 'nick'), mo = MON[dr[1]] || '';
-    return how === 'hash' ? nk + ' #' + dr[2] + '-' + mo + ', ' + dr[0] : how === 'hashy' ? nk + ' #' + dr[2] + '-' + mo + ", '" + String(dr[0]).slice(2)
-      : how === 'dash' ? nk + ' ' + dr[2] + '-' + mo + ' ' + dr[0] : nk + ' #' + dr[2] + '-' + mo + ', ' + dr[0];
+    var dr = signedDraft(D);
+    if (!dr) return '';
+    var nk = teamAs(dr[4], dr[0], 'nick'), mo = dr[1] === 1 ? 'Jan.' : MON[dr[1]] || '', ph = PHASEC[dr[6]] || '';
+    return how === 'hash' ? nk + ' #' + dr[2] + ph + '-' + mo + ', ' + dr[0] : how === 'hashy' ? nk + ' #' + dr[2] + ph + '-' + mo + ", '" + String(dr[0]).slice(2)
+      : how === 'dash' ? nk + ' ' + dr[2] + ph + '-' + mo + ' ' + dr[0] : nk + ' #' + dr[2] + ph + '-' + mo + ', ' + dr[0];
   }
   function acqOf(D, how) {
     var q = D.acquired; if (!q) return '';
@@ -979,6 +1009,7 @@
     if (q[0] === 'waivers') return 'Waivers' + (dt ? ', ' + dt : '');
     if (q[0] === 'rule 5') return 'Rule 5 Draft' + (dt ? ', ' + dt : '');
     if (q[0] === 'purchase') return 'Purchase' + (dt ? ', ' + dt : '');
+    if (q[0] === 'expansion') return 'Expansion Draft';
     return '';
   }
   var HANDW = { R: 'Right', L: 'Left', B: 'Both', S: 'Both' };
@@ -1082,6 +1113,43 @@
       if (v.ld === 2 && L.tie) { var tm = h('b', 'tie', L.tie); if (L.c) tm.style.color = col(L.c); if (L.pre) c0.insertBefore(tm, i); else c0.appendChild(tm); }
     } else c0.textContent = v == null ? '' : String(v);
     return c0;
+  }
+  // the last season split by the clubs he played against (Bowman 1989-1991): a row a stat, a column an opponent in his
+  // league's order (s.cols by league, his own club left out), then the season's totals and his career's. The splits are
+  // Retrosheet's box scores (backs' sp); the totals are the record's. An opponent he never met is left empty.
+  var SPB = ['g', 'ab', 'h', 'r', 'rbi', 'bb', 'so', 'd', 'hr', 'sb', 'tr'], SPP = ['g', 'ipo', 'h', 'er', 'bb', 'so', 'gs', 'w', 'l', 'cg', 'sv', 'sho'];
+  function bkSplit(c, D, role, spec, s) {
+    var def = role === 'p' ? s.p || s.b : s.b || s.p, keys = def.k.split(' '), hd = (def.hd || def.k).split(' ');
+    var last = D.rows.filter(function (r) { return r.y === D.upto; }), mine = last.filter(function (r) { return r.t === c.tc; }).pop() || last[last.length - 1] || D.rows[D.rows.length - 1];
+    var lg = mine ? mine.lg : '', own = c.tc || (mine && mine.t), teams = String((s.cols || {})[lg] || '').split(' ').filter(function (t) { return t && t !== own; });
+    var SP = D.splits && D.splits[role === 'p' ? 'p' : 'b'] || {}, K = role === 'p' ? SPP : SPB;
+    function obj(a) { var o = { y: D.upto, cs: 0, hbp: 0, sf: 0 }; K.forEach(function (k, i) { o[k] = a[i] || 0; }); return o; }
+    var cols = teams.map(function (t) { return SP[t] ? obj(SP[t]) : null; });
+    var sp2 = Object.assign({}, spec, { ip: 'thirds' });
+    var S1 = last.length ? sumRows(last, role) : null, ST = D.rows.length ? sumRows(D.rows, role) : null;
+    var t = h('table', 'wbk-st spl' + (s.cls ? ' ' + s.cls : '')), th = h('thead'), tr = h('tr'), hh = s.hh || 4.6, ink = s.ink ? col(s.ink) : '';
+    var c0 = h('th', 'l cor'); c0.style.height = hh + 'em'; c0.style.position = 'relative';
+    if (s.corner) { var cs = h('span', '', bkWords(s.corner, c, D, {}, s)); cs.style.cssText = 'position:absolute;left:.2em;bottom:.3em;transform-origin:0 100%;transform:rotate(' + (s.hdr === 'slant' ? -38 : -90) + 'deg);white-space:nowrap;font-size:.8em'; c0.appendChild(cs); }
+    tr.appendChild(c0);
+    var heads = teams.map(function (tc) { return teamAs(tc, D.upto, 'nick').toUpperCase(); }).concat([bkWords(s.st1 || '{PY} TOTALS', c, D, {}, s), bkWords(s.st2 || 'CAREER TOTALS', c, D, {}, s)]);
+    heads.forEach(function (x, i) {
+      var c1 = h('th', i >= teams.length ? 'tot' : ''), sp = h('span', '', x); c1.style.cssText = 'height:' + hh + 'em;position:relative;padding:0;min-width:' + (i >= teams.length ? 2.6 : 2.1) + 'em';
+      if (s.hdr === 'slant') sp.style.cssText = 'position:absolute;left:55%;bottom:.25em;transform-origin:0 100%;transform:rotate(-58deg);white-space:nowrap;font-size:.86em';
+      else sp.style.cssText = 'position:absolute;left:50%;bottom:.25em;transform-origin:0 100%;transform:translateX(.45em) rotate(-90deg);white-space:nowrap;font-size:.86em';
+      c1.appendChild(sp); tr.appendChild(c1);
+    });
+    th.appendChild(tr); t.appendChild(th);
+    var tb = h('tbody');
+    keys.forEach(function (k, j) {
+      var r = h('tr'), l = h('td', 'l', hd[j].replace(/_/g, ' ')); r.appendChild(l);
+      cols.forEach(function (o) { var td = h('td', '', o ? String(statVal(k, o, role, sp2, true)) : ''); if (s.cb) td.style.background = col(s.cb); r.appendChild(td); });
+      [S1, ST].forEach(function (o) { var td = h('td', 'tot', o ? String(statVal(k, o, role, sp2, true)) : ''); if (s.cb) td.style.background = col(s.cb); r.appendChild(td); });
+      tb.appendChild(r);
+    });
+    t.appendChild(tb);
+    if (ink) t.style.color = ink;
+    t.dataset.rows = (keys.length + hh / 1.13 + .3).toFixed(2);
+    return t;
   }
   // the two-line record (YEAR and LIFE) of the 1950s, across or (vt) down
   function bkTwo(D, role, spec, s, c) {
@@ -1198,10 +1266,11 @@
         else if (c.name && !c.kid) { var sp3 = h('span', '', c.name); sp3.style.fontFamily = hd2.f; n.style.fontSize = (l[4] * .7 * hd2.z).toFixed(2) + 'cqw'; n.appendChild(sp3); n.style.transform = 'rotate(' + hd2.r + 'deg)'; }
       }
       else if (t === 'cut') { if (spec.cutSrc) return; n = h('div', 'wbk-cut'); }
+      else if (t === 'spl') { n = h('div', 'wbk-tbl wbk-spl'); dyn.push({ l: l, n: n }); }
       else { n = h('div', 'wbk-' + t); dyn.push({ l: l, n: n }); }
       place(n, l[1], l[2], l[3], l[4]); bkStyle(n, s);
-      if (s.cls && t !== 'tbl' && t !== 'two') s.cls.split(' ').forEach(function (k) { n.classList.add(k); });
-      if (s.z) { n.dataset.z = s.z; if (t === 'tbl' || t === 'two') n.dataset.zmax = s.z; }
+      if (s.cls && t !== 'tbl' && t !== 'two' && t !== 'spl') s.cls.split(' ').forEach(function (k) { n.classList.add(k); });
+      if (s.z) { n.dataset.z = s.z; if (t === 'tbl' || t === 'two' || t === 'spl') n.dataset.zmax = s.z; }
       host.appendChild(n);
     });
     var upto = c.sy || (c.year ? c.year - 1 : 0);
@@ -1233,8 +1302,9 @@
           if (s.gw && role === 'h' && upto >= 1980 && upto <= 1988) { var gr = h('tr', 'gw'), gc = h('td', '', 'GW-RBI (' + upto + '): ' + (D.gwrbi || 0) + '\u2003\u2003GW-RBI (CAREER): ' + (D.gwCareer || 0)); gc.colSpan = 40; gr.appendChild(gc); (tbl.tFoot || tbl).appendChild(gr); tbl.dataset.rows = +tbl.dataset.rows + 1; }
           return; }
         if (t === 'two') { if (D.rows.length) n.appendChild(bkTwo(D, role, spec, s, c)); return; }
+        if (t === 'spl') { n.appendChild(bkSplit(c, D, role, spec, s)); return; }
         if (t === 'hl') { var hb = bkHl(D, s, c); if (s.head) n.appendChild(h('h4', '', s.head)); if (hb) n.appendChild(hb); else if (s.alt === 'story') { var F0 = storyFacts(c, D, role); if (F0.length) n.appendChild(h('p', '', F0[0])); } return; }
-        if (t === 'blurb') { var F = storyFacts(c, D, role).slice(0, s.n || 4); var p = h('p'); if (s.lead) p.appendChild(h('b', 'st', s.lead + ' ')); p.appendChild(document.createTextNode(F.join(s.join || ' '))); n.appendChild(p); return; }
+        if (t === 'blurb') { if (s.noSplit && D.splits && D.splits[role === 'p' ? 'p' : 'b']) return; var F = storyFacts(c, D, role).slice(0, s.n || 4); var p = h('p'); if (s.lead) p.appendChild(h('b', 'st', s.lead + ' ')); p.appendChild(document.createTextNode(F.join(s.join || ' '))); n.appendChild(p); return; }
         if (t === 'cart') { n.appendChild(bkCart(c, D, role, s)); return; }
         if (t === 'gw') {
           if (role !== 'h' || !(upto >= 1980 && upto <= 1988)) return;

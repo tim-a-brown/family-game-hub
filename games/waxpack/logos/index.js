@@ -17,6 +17,10 @@
 // the card prints the team's name in lettering (cardface.js logoEl).
 //   WaxLogos.find(teamCode, season, kind) -> {k, kind, u: the picture's address, page: where it came from} or null
 //   WaxLogos.url(teamCode, season, kind) -> a promise of an address to draw (a blob from the cache), or null
+// Where the cards of the day printed a team's other mark, the seasons follow the cards (key '<team>-a-<year>', listed as
+// 'primary'): the 1950s Topps sets printed the Red Sox' sock with a bat (SportsLogos.Net's alternate, 1950 to 1959),
+// the Dodgers script on a diamond (alternate, 1952 to 1957) and the Braves' head in a yellow circle (alternate, 1953 to
+// 1956; a 1958 card, the 1957 season, still printed it, so it runs to 1957 and the laughing brave starts in 1958).
 // T: [key, [team codes], first season, last season, kind]. Team codes are the Lahman database's (BRO, ML1, KC1, WS2 ...).
 // U: key -> [picture, source page]. A picture 'st:<file>' is the Storage copy waxpack/logos/<file>; a page 'sl:<path>'
 // is SportsLogos.Net's /logos/view/<path>; anything else is a full address (Wikimedia's 250px picture and its page).
@@ -95,7 +99,9 @@
     ["bos-p-1908", ["BOS"], 1908, 1908, 'primary'],
     ["bos-p-1909", ["BOS"], 1909, 1911, 'primary'],
     ["bos-p-1912", ["BOS"], 1912, 1923, 'primary'],
-    ["bos-p-1924", ["BOS"], 1924, 1960, 'primary'],
+    ["bos-p-1924", ["BOS"], 1924, 1949, 'primary'],
+    ["bos-a-1950", ["BOS"], 1950, 1959, 'primary'],
+    ["bos-p-1924", ["BOS"], 1960, 1960, 'primary'],
     ["bos-p-1961", ["BOS"], 1961, 1969, 'primary'],
     ["bos-p-1970", ["BOS"], 1970, 1975, 'primary'],
     ["bos-p-1976", ["BOS"], 1976, 2008, 'primary'],
@@ -130,7 +136,8 @@
     ["bro-p-1932", ["BRO"], 1932, 1936, 'primary'],
     ["bro-p-1937", ["BRO"], 1937, 1937, 'primary'],
     ["bro-p-1938", ["BRO"], 1938, 1944, 'primary'],
-    ["bro-p-1945", ["BRO"], 1945, 1957, 'primary'],
+    ["bro-p-1945", ["BRO"], 1945, 1951, 'primary'],
+    ["bro-a-1952", ["BRO"], 1952, 1957, 'primary'],
     ["bro-w-w1945", ["BRO"], 1945, 1957, 'word'],
     ["bsn-c-1909", ["BSN"], 1909, 1909, 'cap'],
     ["bsn-c-1915", ["BSN"], 1915, 1920, 'cap'],
@@ -451,8 +458,8 @@
     ["min-w-2010", ["MIN"], 2010, 2022, 'word'],
     ["min-w-w2023", ["MIN"], 2023, 2025, 'word'],
     ["ml1-c-1953", ["ML1"], 1953, 1965, 'cap'],
-    ["ml1-p-1953", ["ML1"], 1953, 1955, 'primary'],
-    ["ml1-p-1956", ["ML1"], 1956, 1965, 'primary'],
+    ["ml1-a-1953", ["ML1"], 1953, 1957, 'primary'],
+    ["ml1-p-1956", ["ML1"], 1958, 1965, 'primary'],
     ["ml4-c-1970", ["ML4"], 1970, 1977, 'cap'],
     ["ml4-c-1978", ["ML4"], 1978, 1985, 'cap'],
     ["ml4-c-1986", ["ML4"], 1986, 1993, 'cap'],
@@ -839,6 +846,7 @@
     "bal-w-w2009": ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Baltimore_Orioles_Script.svg/250px-Baltimore_Orioles_Script.svg.png", "https://commons.wikimedia.org/wiki/File:Baltimore_Orioles_Script.svg"],
     "bla-p-1901": ["st:bla-p-1901.webp", "sl:575/Baltimore-Orioles-Logo/1901/Primary-Logo"],
     "bla-p-1902": ["st:bla-p-1902.webp", "sl:557/Baltimore-Orioles-Logo/1902/Primary-Logo"],
+    "bos-a-1950": ["st:bos-a-1950.webp", "sl:2909/Boston-Red-Sox-Logo/1950/Alternate-Logo"],
     "bos-c-1931": ["st:bos-c-1931.webp", "sl:5390201931/Boston-Red-Sox-Logo/1931/Cap-Logo"],
     "bos-c-1933": ["st:bos-c-1933.webp", "sl:5344931933/Boston-Red-Sox-Logo/1933/Cap-Logo"],
     "bos-c-1936": ["st:bos-c-1936.webp", "sl:5326931936/Boston-Red-Sox-Logo/1936/Cap-Logo"],
@@ -858,6 +866,7 @@
     "bos-p-1976": ["st:bos-p-1976.webp", "sl:671/Boston-Red-Sox-Logo/1976/Primary-Logo"],
     "bos-p-2009": ["st:bos-p-2009.webp", "sl:c0whfsa9j0vbs079opk2s05lx/Boston-Red-Sox-Logo/2009/Primary-Logo"],
     "bos-w-1960": ["st:bos-w-1960.webp", "sl:ba0u6pkfm7zmorlyyy00cx0os/Boston-Red-Sox-Logo/1960/Wordmark-Logo"],
+    "bro-a-1952": ["st:bro-a-1952.webp", "sl:2910/Brooklyn-Dodgers-Logo/1952/Alternate-Logo"],
     "bro-c-1914": ["st:bro-c-1914.webp", "sl:6117/Brooklyn-Robins-Logo/1914/Cap-Logo"],
     "bro-c-1916": ["st:bro-c-1916.webp", "sl:146418151916/Brooklyn-Robins-Logo/1916/Cap-Logo"],
     "bro-c-1917": ["st:bro-c-1917.webp", "sl:146447951917/Brooklyn-Robins-Logo/1917/Cap-Logo"],
@@ -1208,8 +1217,8 @@
     "min-w-1987": ["st:min-w-1987.webp", "sl:eaafct3qie27khxgz00n9y6vj/Minnesota-Twins-Logo/1987/Wordmark-Logo"],
     "min-w-2010": ["st:min-w-2010.webp", "sl:golr0kg0e62fhsq0z7ei8tl6n/Minnesota-Twins-Logo/2010/Wordmark-Logo"],
     "min-w-w2023": ["https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Minnesota_Twins_wordmark_logo_%282023_rebrand%29.svg/250px-Minnesota_Twins_wordmark_logo_%282023_rebrand%29.svg.png", "https://commons.wikimedia.org/wiki/File:Minnesota_Twins_wordmark_logo_(2023_rebrand).svg"],
+    "ml1-a-1953": ["st:ml1-a-1953.webp", "sl:sxaxg73x78cga7e4gvbs/Milwaukee-Braves-Logo/1953/Alternate-Logo"],
     "ml1-c-1953": ["st:ml1-c-1953.webp", "sl:8438041953/Milwaukee-Braves-Logo/1953/Cap-Logo"],
-    "ml1-p-1953": ["st:ml1-p-1953.webp", "sl:8440961953/Milwaukee-Braves-Logo/1953/Primary-Logo"],
     "ml1-p-1956": ["st:ml1-p-1956.webp", "sl:8432731956/Milwaukee-Braves-Logo/1956/Primary-Logo"],
     "ml4-c-1970": ["st:ml4-c-1970.webp", "sl:jjv3bckjoxp45r2uwc84kefeg/Milwaukee-Brewers-Logo/1970/Cap-Logo"],
     "ml4-c-1978": ["st:ml4-c-1978.webp", "sl:147767361978/Milwaukee-Brewers-Logo/1978/Cap-Logo"],

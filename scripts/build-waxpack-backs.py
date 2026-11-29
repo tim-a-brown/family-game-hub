@@ -14,6 +14,9 @@ The work dir holds what was downloaded, each step optional (a missing one leaves
   api/draft-<y>.json  statsapi.mlb.com/api/v1/draft/<y> (the June draft, 1965 on)
   api/tr-<y>-<m>.json statsapi.mlb.com/api/v1/transactions?startDate&endDate (full from about 2005, thin before)
   api/teams.json      statsapi.mlb.com/api/v1/teams?sportId=1 (MLB's team ids, for the two above)
+  rs/tran.txt         Retrosheet's transactions (www.retrosheet.org/transactions/tranDB.zip, its readme.txt the format):
+                      every amateur draft phase with the pick he signed, and every trade, purchase, waiver claim, free
+                      agent signing, Rule 5 and expansion pick back to the 1870s
   cl/<maker>-<y>.html cardboardconnection.com's checklist of the set (the card numbers)
 
 A player's entry (every field optional except b or p):
@@ -28,12 +31,21 @@ A player's entry (every field optional except b or p):
   lb, lp  league leaders by "year league" ("1980 AL"): the columns he led in, "*" after a column led in a tie:
        "AB R H 3B* AVG". Batting AVG, SLG, OBP and pitching ERA, WHIP, PCT count only qualified players.
   gw   game-winning RBI by year {"1983": 12} (an official stat 1980 to 1988)
-  hl   his best games by year, real and dated, most notable first: {"1983": ["Pitched 6 innings for Win vs.
-       Twins, 5-19-83", ...]}
-  dr   drafts: [[year, month, round, overall pick, team code, team name]] (the June draft only)
+  hl   his best games by year, real and dated, most notable first, three and up to five where the others are notable:
+       {"1983": ["Pitched 6 innings for Win vs. Twins, 5-19-83", ...]}; runs of games too ("Hit safely in his 30th
+       straight game vs. ...", "Struck out 41 in 3 straight games, ending vs. ...") in seasons Retrosheet has whole
+  sp   the season split by opponent, 1988-1990 (Bowman's TEAM BREAKDOWN, 1989-1991): {"1989": {"b": {"BAL": [G, AB,
+       H, R, RBI, BB, SO, 2B, HR, SB, 3B], ...}, "p": {"BAL": [G, IPouts, H, ER, BB, SO, GS, W, L, CG, SV, SHO]}}},
+       zeros at the end left off; batting for a man with 20 at-bats or more or who didn't pitch
+  dr   drafts: [[year, month, round, overall pick, team code, team name, phase, signed]]: MLB's June regular phase
+       (1965 on) and Retrosheet's every phase (month 1 January, 6 June, 8 American Legion; phase '' regular, S secondary,
+       A secondary active, L Legion; signed 1 the draft he signed from, 0 one he didn't), the last two only where
+       Retrosheet has the pick
   aq   how he came to each stint's club by the card's season: {"1988 KCA": [kind, "yyyy-mm-dd" or "", from team code
-       or ""]}, kind one of draft, trade, free agent, waivers, rule 5, purchase, signed. Only from records: a dated
-       transaction, or the draft when the draft team is the only club he had played for.
+       or ""]}, kind one of draft, trade, free agent, waivers, rule 5, purchase, expansion, signed. Only from records:
+       Retrosheet's transactions (seasons before 2005) or MLB's (2005 on), or the draft when the draft team is the only
+       club he had played for. A key is written only where the answer changes: a later season with the same club reads
+       back to the last key for that club at or before it, and [] means the record no longer knows.
   no   card numbers in the sets' real checklists: {"topps:1984": 82}
 """
 import sys, os, re, json, glob, html, math, collections, unicodedata
@@ -235,6 +247,14 @@ def iv(x):
     try: v = int(x)
     except ValueError: return None
     return v if v >= 0 else None
+# the team splits Bowman printed in 1989-1991 (the season before), every opponent, from the same box scores
+SPLIT_YEARS = {1988, 1989, 1990}
+SPB = collections.defaultdict(lambda: collections.defaultdict(lambda: [0] * 11))   # (pid, y) -> opp -> batting
+SPP = collections.defaultdict(lambda: collections.defaultdict(lambda: [0] * 12))   # (pid, y) -> opp -> pitching
+GL = collections.defaultdict(list)   # (pid, y) -> his games in order: ('b', h, hr, pa, ab, sf, tail) or ('p', so, tail)
+def ordn(k): return str(k) + ('th' if 10 < k % 100 < 14 else {1: 'st', 2: 'nd', 3: 'rd'}.get(k % 10, 'th'))
+def add(pid, y, rank, text, kind=None, game=None):
+    HL[pid][y].append((rank, text, kind or text.split(' vs. ')[0], game or text.split(' vs. ')[-1]))
 if glob.glob(W('box/*')):
     for y, g in boxes():
         I = g['info']; d = (I.get('date') or '').replace('/', '')
@@ -242,29 +262,38 @@ if glob.glob(W('box/*')):
         tm = [I.get('visteam'), I.get('hometeam')]
         def opp(side):
             o = tm[1 - int(side)]; return nick(retro2lah.get((o, y), o), y)
+        def oppT(side):
+            o = tm[1 - int(side)]; return retro2lah.get((o, y), o)
         tail = lambda side: ' vs. ' + opp(side) + ', ' + dstr(d) + dayOf(g)
         if I.get('gwrbi') and I['gwrbi'] in retroOf: GW[retroOf[I['gwrbi']]][y] += 1
+        bat = collections.OrderedDict()   # a man's lines in this game added up (one who changed his place in the order has two)
         for b in g['b']:
             pid = retroOf.get(b[0])
             if not pid: continue
-            side = b[1]; v = [iv(x) for x in b[4:]]
-            ab, r, h, d2, d3, hr, rbi = v[0:7]; sb = v[13] if len(v) > 13 else None
-            if h is None: continue
-            k = (pid, y)
+            v = [iv(x) for x in b[4:]]
+            if v[2] is None: continue
+            if pid not in bat: bat[pid] = (b[1], [0] * 17)
+            s = bat[pid][1]
+            for i in range(min(17, len(v))): s[i] += v[i] or 0
+        for pid, (side, v) in bat.items():
+            ab, r, h, d2, d3, hr, rbi = v[0:7]; sh, sf, hbp, bb, k, sb = v[7], v[8], v[9], v[10], v[12], v[13]
             if hr and pid not in firstHR:
                 firstHR.add(pid)
-                if allWhole(pid, y): HL[pid][y].append((70, 'Hit first major league homer' + tail(side)))
-            if d2 is not None and d3 is not None and hr is not None and h - d2 - d3 - hr >= 1 and d2 >= 1 and d3 >= 1 and hr >= 1:
-                HL[pid][y].append((95, 'Hit for the cycle' + tail(side)))
-            if hr and hr >= 3: HL[pid][y].append((90 + hr, 'Hit %d homers' % hr + tail(side)))
-            elif hr == 2: HL[pid][y].append((40 + z(rbi), 'Hit 2 homers' + tail(side)))
-            if h >= 5: HL[pid][y].append((80 + h, 'Had %d hits' % h + tail(side)))
-            elif h == 4: HL[pid][y].append((45 + z(rbi) / 10, 'Had 4 hits' + tail(side)))
-            if rbi and rbi >= 6: HL[pid][y].append((75 + rbi, 'Drove in %d runs' % rbi + tail(side)))
-            elif rbi == 5: HL[pid][y].append((44, 'Drove in 5 runs' + tail(side)))
-            if sb and sb >= 4: HL[pid][y].append((60 + sb, 'Stole %d bases' % sb + tail(side)))
-            elif sb == 3: HL[pid][y].append((35, 'Stole 3 bases' + tail(side)))
-            if h == 3 and (rbi or 0) >= 3: HL[pid][y].append((20 + rbi, 'Had 3 hits, %d RBI' % rbi + tail(side)))
+                if allWhole(pid, y): add(pid, y, 70, 'Hit first major league homer' + tail(side))
+            if h - d2 - d3 - hr >= 1 and d2 >= 1 and d3 >= 1 and hr >= 1: add(pid, y, 95, 'Hit for the cycle' + tail(side))
+            if hr >= 3: add(pid, y, 90 + hr, 'Hit %d homers' % hr + tail(side))
+            elif hr == 2: add(pid, y, 40 + rbi, 'Hit 2 homers' + tail(side))
+            if h >= 5: add(pid, y, 80 + h, 'Had %d hits' % h + tail(side))
+            elif h == 4: add(pid, y, 45 + rbi / 10, 'Had 4 hits' + tail(side))
+            if rbi >= 6: add(pid, y, 75 + rbi, 'Drove in %d runs' % rbi + tail(side))
+            elif rbi == 5: add(pid, y, 44, 'Drove in 5 runs' + tail(side))
+            if sb >= 4: add(pid, y, 60 + sb, 'Stole %d bases' % sb + tail(side))
+            elif sb == 3: add(pid, y, 35, 'Stole 3 bases' + tail(side))
+            if h == 3 and rbi >= 3: add(pid, y, 20 + rbi, 'Had 3 hits, %d RBI' % rbi + tail(side))
+            GL[(pid, y)].append(('b', h, hr, ab + bb + hbp + sh + sf, ab, sf, tail(side)))
+            if y in SPLIT_YEARS:
+                a = SPB[(pid, y)][oppT(side)]
+                for i, x in enumerate([1, ab, h, r, rbi, bb, k, d2, hr, sb, d3]): a[i] += x
         sides = collections.defaultdict(list)
         for p in g['p']: sides[p[1]].append(p)
         for side, ps in sides.items():
@@ -278,32 +307,78 @@ if glob.glob(W('box/*')):
                 win, sv = I.get('wp') == p[0], I.get('save') == p[0]
                 if win and pid not in firstW:
                     firstW.add(pid)
-                    if allWhole(pid, y): HL[pid][y].append((68, 'Won first major league game' + tail(side)))
+                    if allWhole(pid, y): add(pid, y, 68, 'Won first major league game' + tail(side))
                 if sv and pid not in firstSV:
                     firstSV.add(pid)
-                    if allWhole(pid, y): HL[pid][y].append((50, 'Earned first major league save' + tail(side)))
-                if alone and outs >= 27 and h == 0: HL[pid][y].append((100, 'Pitched no-hitter' + tail(side)))
-                elif alone and r == 0 and outs >= 27 and h is not None:
-                    HL[pid][y].append(((85 if h == 1 else 70 - 3 * h), ('Pitched %d-hit shutout' % h if h <= 3 else 'Pitched shutout') + tail(side)))
-                if so and so >= 15: HL[pid][y].append((88 + so / 10, 'Struck out %d' % so + tail(side)))
-                elif so and so >= 11: HL[pid][y].append((50 + so, 'Struck out %d' % so + tail(side)))
-                if win and outs >= 15: HL[pid][y].append((10 + outs / 3 - z(er), 'Pitched %s innings for Win' % ip(outs) + tail(side)))
-                if sv and outs >= 6 and r == 0: HL[pid][y].append((12 + outs / 3, 'Pitched %s scoreless innings for Save' % ip(outs) + tail(side)))
+                    if allWhole(pid, y): add(pid, y, 50, 'Earned first major league save' + tail(side))
+                sho = alone and r == 0 and outs >= 27 and h is not None
+                if alone and outs >= 27 and h == 0: add(pid, y, 100, 'Pitched no-hitter' + tail(side))
+                elif sho: add(pid, y, 85 if h == 1 else 75 - 2 * h, 'Pitched %d-hit shutout' % h + tail(side))
+                if win and alone and so and so >= 10 and h is not None and h <= 5 and not sho:
+                    add(pid, y, (88.5 + so / 10) if so >= 15 else 52 + so, 'Struck out %d in %d-hit win' % (so, h) + tail(side))
+                if so and so >= 15: add(pid, y, 88 + so / 10, 'Struck out %d' % so + tail(side))
+                elif so and so >= 11: add(pid, y, 50 + so, 'Struck out %d' % so + tail(side))
+                if win and outs >= 15: add(pid, y, 10 + outs / 3 - z(er), 'Pitched %s innings for Win' % ip(outs) + tail(side))
+                if sv and outs >= 6 and r == 0: add(pid, y, 12 + outs / 3 + (0.5 if outs > 9 else 0), 'Pitched %s scoreless innings for Save' % ip(outs) + tail(side))
+                GL[(pid, y)].append(('p', so or 0, tail(side)))
+                if y in SPLIT_YEARS:
+                    a = SPP[(pid, y)][oppT(side)]
+                    first = p[2] == '1'
+                    for i, x in enumerate([1, outs, z(h), z(er), z(bb), z(so), 1 if first else 0, 1 if win else 0, 1 if I.get('lp') == p[0] else 0,
+                                           1 if alone and first else 0, 1 if sv else 0, 1 if alone and first and r == 0 else 0]): a[i] += x
+    # runs of games, in seasons Retrosheet has whole (a game missing from the record would break "straight")
+    for (pid, y), L in GL.items():
+        if y not in whole: continue
+        B_ = [x for x in L if x[0] == 'b']; P_ = [x for x in L if x[0] == 'p']
+        best, run = None, 0   # hit safely in N straight games (a game of walks, hit-by-pitches and sacrifice bunts alone leaves it running; a sacrifice fly ends it)
+        for x in B_:
+            if x[1] > 0: run += 1; best = (run, x[6]) if run >= 20 and (not best or run >= best[0]) else best
+            elif x[3] == 0 or (x[4] == 0 and x[5] == 0): continue
+            else: run = 0
+        if best: add(pid, y, 58 + best[0] - 20, 'Hit safely in his %s straight game' % ordn(best[0]) + best[1], 'hstreak', 'h' + best[1])
+        best, run = None, 0   # homered in N straight games
+        for x in B_:
+            if x[3] == 0: continue
+            if x[2] > 0: run += 1; best = (run, x[6]) if run >= 3 and (not best or run >= best[0]) else best
+            else: run = 0
+        if best: add(pid, y, 40 if best[0] == 3 else 55 + 5 * (best[0] - 4), 'Homered in his %s straight game' % ordn(best[0]) + best[1], 'hrstreak', 'r' + best[1])
+        best = None   # strikeouts in two or three straight games he pitched
+        for n_, need, base in ((3, 35, 60), (2, 28, 55)):
+            for i in range(len(P_) - n_ + 1):
+                t = sum(x[1] for x in P_[i:i + n_])
+                if t >= need:
+                    rk = base + t / 5
+                    if not best or rk > best[0]: best = (rk, 'Struck out %d in %d straight games, ending' % (t, n_) + P_[i + n_ - 1][2])
+        if best: add(pid, y, best[0], best[1], 'kstreak', 'k' + best[1])
     for pid in HL:
         e = ent.get(pid)
         if not e: continue
         hl = {}
         for y, L in HL[pid].items():
             L.sort(key=lambda x: -x[0]); seen, keep = set(), []
-            for _, t in L:
-                kind, game = t.split(' vs. ')[0], t.split(' vs. ')[-1]
+            for rank, t, kind, game in L:
                 if kind in seen or game in seen: continue   # one line a game, one line of a kind
+                if len(keep) >= 3 and rank < 50: break        # past three, only the notable ones, up to five (1960 Topps printed five)
                 seen.add(kind); seen.add(game); keep.append(t)
-                if len(keep) == 3: break
+                if len(keep) == 5: break
             hl[str(y)] = keep
         e['hl'] = hl
     for pid, c in GW.items():
         if pid in ent: ent[pid]['gw'] = {str(y): v for y, v in sorted(c.items()) if 1980 <= y <= 1988}
+    # the splits a back can print: batting for a man who batted (20 at-bats or more, or never pitched that season),
+    # pitching for one who pitched; each opponent's numbers with zeros at the end left off
+    def trim(a):
+        a = list(a)
+        while a and not a[-1]: a.pop()
+        return a
+    for (pid, y), S in list(SPB.items()) + [((k[0], k[1]), None) for k in SPP if k not in SPB]:
+        e = ent.get(pid)
+        if not e: continue
+        o = {}
+        pitched = (pid, y) in SPP
+        if S and (not pitched or sum(a[1] for a in S.values()) >= 20): o['b'] = {t: trim(a) for t, a in sorted(S.items())}
+        if pitched: o['p'] = {t: trim(a) for t, a in sorted(SPP[(pid, y)].items())}
+        if o: e.setdefault('sp', {})[str(y)] = o
 
 # ── statsapi: the draft and the transactions ─────────────────────────────────────────────────────────────────
 mlbTeam = {}   # MLB team id -> franchID
@@ -349,26 +424,123 @@ for f in sorted(glob.glob(W('api/tr-*.json'))):
         if k == 'rule 5' and 'Rule 5' not in (t.get('description') or ''): continue
         fr = mlbTeam.get((t.get('fromTeam') or {}).get('id'), '')
         trans[pid].append((t.get('date') or '', k, to, fr))
+# Retrosheet's transactions (rs/tran.txt, www.retrosheet.org/transactions/tranDB.zip; the format in its readme.txt):
+# every phase of the amateur draft (January and June, the regular and secondary phases, whether he signed), and how
+# he came to every club, back to the 1870s
+RLAH = {}
+for (rt, yy), tid in retro2lah.items(): RLAH.setdefault(rt, {})[yy] = tid
+def rlah(code, y):   # a Retrosheet club code in a year (or the nearest season it played: an expansion club drafts before its first)
+    Y = RLAH.get(code)
+    if not Y: return ''
+    return Y.get(y) or Y[min(Y, key=lambda yy: (abs(yy - y), yy))]
+RACQ = {'T': 'trade', 'Tp': 'trade', 'C': 'trade', 'F': 'free agent', 'P': 'purchase', 'W': 'waivers', 'Wf': 'waivers', 'D': 'rule 5',
+        'Da': 'draft', 'Df': 'draft', 'Dm': 'draft', 'Ds': 'draft', 'X': 'expansion', 'Xe': 'expansion', 'Xm': 'expansion', 'Xp': 'expansion',
+        'Fa': 'signed', 'Fo': 'signed', 'Fb': 'signed', 'J': 'signed'}
+RRET = {'Tr', 'Pr', 'Wr', 'Dr', 'Cr', 'Xr', 'Lr', 'Jr'}                       # back to the club he came from: as if he never left
+RVOID = {'Tv': 'T', 'Pv': 'P', 'Wv': 'W', 'Fv': 'F', 'Dv': 'Da'}
+rdr = collections.defaultdict(list); rtr = collections.defaultdict(list); rvoid = collections.defaultdict(list)
+if os.path.exists(W('rs/tran.txt')):
+    import csv as _csv
+    for r in _csv.reader(open(W('rs/tran.txt'), encoding='latin-1')):
+        if len(r) < 15: continue
+        pid = retroOf.get(r[6].strip()); ty = r[7].strip()
+        if not pid or not re.match(r'^\d{8}$', r[0]): continue
+        y, mo, da = int(r[0][:4]), int(r[0][4:6]), int(r[0][6:8])
+        key = (r[0] if mo else r[0][:4] + '0200') + (r[1] or '0') + '%07d' % int(r[5] or 0)
+        date = '%04d-%02d-%02d' % (y, mo, da) if mo and da and not r[2].strip() else ''
+        to = r[10].strip(); tid = rlah(to, y) if re.match(r'^[A-Z0-9]{3}$', to) else ''
+        frm = r[8].strip(); ftid = rlah(frm, y) if re.match(r'^[A-Z0-9]{3}$', frm) else ''
+        if ty in ('Da', 'Dn') and tid:
+            rd_ = r[13].strip(); pk = int(r[14]) if r[14].strip().isdigit() else None
+            rdr[pid].append([y, 1 if mo <= 3 else 8 if mo == 8 else 6, rd_, pk, tid, tyear.get((tid, y)) or tyear.get(club(fran.get((tid, y)) or '', y) or ('', 0), ''),
+                             r[12].strip(), 1 if ty == 'Da' else 0])
+        if ty in RVOID: rvoid[pid].append((key, RVOID[ty], fran.get((tid, y)) if tid else ''))
+        elif (ty in RACQ or ty in RRET) and tid and fran.get((tid, y), fran.get((tid, y + 1), fran.get((tid, y - 1)))):
+            rtr[pid].append((key, date, RACQ.get(ty, 'return'), fran.get((tid, y)) or fran.get((tid, y + 1)) or fran.get((tid, y - 1)), ftid, ty, y))
+    for pid, V in rvoid.items():   # a voided move never happened
+        for key, base, fv in V:
+            L = [t for t in rtr[pid] if t[5] == base and t[0] <= key and (not fv or t[3] == fv)]
+            if L: rtr[pid].remove(max(L))
+def mergeDrafts(api, rs):
+    # MLB's list (every June regular pick, overall numbers) and Retrosheet's (every phase, and the one he signed from)
+    out = [list(x) for x in api]
+    for x in rs:
+        m = [o for o in out if o[0] == x[0] and o[1] == x[1] and str(o[2]) == str(x[2]) and (o[6] if len(o) > 6 else '') == x[6]
+             and (fran.get((o[4], o[0])) or o[4]) == (fran.get((x[4], x[0])) or x[4])]
+        if m:
+            o = m[0]
+            while len(o) < 8: o.append('' if len(o) == 6 else None)
+            o[7] = x[7] if o[7] is None else max(o[7], x[7])
+            if o[3] is None: o[3] = x[3]
+        else: out.append(list(x))
+    for o in out:   # [y, month, round, pick, club, club name] (+ [phase, 1 signed | 0 didn't] where Retrosheet says)
+        while len(o) > 6 and (o[-1] is None or (len(o) == 7 and o[-1] == '')): o.pop()
+    return sorted(out, key=lambda o: (o[0], o[1], -(o[7] if len(o) > 7 else 0)))
+def stintOrder(e):   # every stint in the order he played them: (year, its place that year, franchise)
+    seen, out = set(), []
+    for rs_ in (e.get('b', []), e.get('p', [])):
+        k = collections.Counter()
+        for r in rs_:
+            k[r[0]] += 1
+            if (r[0], r[1]) in seen: continue
+            seen.add((r[0], r[1])); out.append((r[0], k[r[0]], fran.get((r[1], r[0])), r[1]))
+    return sorted(out)
+def rsAcq(pid, e, y, fr, cut, order, me):
+    # how he came to the club as of the card's season: the last move that brought him there before the next season,
+    # where re-signing with the club he was already with (granted free agency, then signed again) is not a new way
+    # in, nor a return after a voided or conditional move
+    S = order
+    def otherBetween(X, y0, y1): return any(f != X and y0 < s <= y1 for s, _, f, _ in S)
+    aqOf, last = {}, None
+    for t in sorted(rtr.get(pid, [])):
+        if t[0][:8] >= cut: break
+        X = t[3]
+        if t[2] == 'return':
+            if X in aqOf: last = X
+            continue
+        if t[2] == 'free agent' and X == last and X in aqOf and not otherBetween(X, aqOf[X][6], t[6]): continue
+        aqOf[X] = t; last = X
+    A = aqOf.get(fr)
+    if not A: return None
+    # the move must stand: no club in between that the record has him playing for and no move for
+    if any(f != fr and s > A[6] and (s, k) < me for s, k, f, _ in S): return None
+    return [A[2], A[1] if A[2] not in ('draft',) else '', A[4] or '']
+cover = collections.Counter()
 for pid, e in ent.items():
-    if pid in drafts: e['dr'] = sorted(drafts[pid])
+    dr_ = mergeDrafts(drafts.get(pid, []), rdr.get(pid, []))
+    if dr_: e['dr'] = dr_
     T_ = sorted(set(trans.get(pid, [])))
+    order = stintOrder(e)
     stints = [(r[0], r[1]) for r in e.get('b', []) + e.get('p', [])]
     aq = {}
-    for y, tid in sorted(set(stints)):
-        fr = fran.get((tid, y))
-        if not fr: continue
+    for y, k, fr, tid in order:
+        if not fr or '%d %s' % (y, tid) in aq: continue
         cut = '%d-04-01' % (y + 1)
+        api = None
         got = [t for t in T_ if t[2] == fr and t[0] < cut]
         if got:
             t = got[-1]; fc = club(t[3], int(t[0][:4])) if t[3] else None
-            aq['%d %s' % (y, tid)] = [t[1], t[0], fc[0] if fc else '']
-            continue
+            api = [t[1], t[0], fc[0] if fc else '']
+        rs_ = rsAcq(pid, e, y, fr, '%d0401' % (y + 1), order, (y, k))
+        # MLB's own list where it is whole (2005 on), Retrosheet's before
+        pick = (api or rs_) if y >= 2005 else (rs_ or api)
+        if pick: aq['%d %s' % (y, tid)] = pick; cover['rs' if pick is rs_ else 'api'] += 1; continue
         # the draft, only where the draft team is every club he had played for through this season
         dr = [x for x in e.get('dr', []) if x[4] and fran.get((x[4], x[0])) == fr]
         before = set(fran.get((s[1], s[0])) for s in stints if s[0] <= y)
         if dr and before == {fr} and not [t for t in T_ if t[0] < cut]:
-            aq['%d %s' % (y, tid)] = ['draft', '', '']
-    if aq: e['aq'] = aq
+            aq['%d %s' % (y, tid)] = ['draft', '', '']; cover['draft only'] += 1
+    # kept small: a key only where the answer changes, the club's later seasons reading back to it (cardface.js
+    # backData takes the last key at or before the card's season); [] where it changes to unknown
+    small, prev = {}, {}
+    for y, k, fr, tid in order:
+        key = '%d %s' % (y, tid)
+        if key in small or fr is None: continue
+        v = aq.get(key, [])
+        if prev.get(tid, []) != v: small[key] = v
+        prev[tid] = v
+    if small: e['aq'] = small
+print('acquired, by source:', dict(cover))
 
 # ── card numbers from the sets' checklists ───────────────────────────────────────────────────────────────────
 KEEP = set()   # tags that are part of a name, none so far
