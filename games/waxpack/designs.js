@@ -6,8 +6,8 @@
 // allows Upper Deck, Fleer, Ultra, Flair, SkyBox, SP, Collector's Choice, O-Pee-Chee and Goudey. The tobacco and candy
 // sets before 1923 (Old Judge, T206, T205, T207, Cracker Jack, Sporting News M101, American Caramel) are in the public
 // domain. Panini America (2026-11-29) allows Donruss, Score, Pinnacle, Select, Studio, Diamond Kings, Pacific,
-// Sportflics and historical Leaf, the whole card as published. Never drawn here: Diamond Stars, Double Play, Berk Ross,
-// and Leaf's own cards from 2007 on.
+// Sportflics and historical Leaf, the whole card as published. Upper Deck (2026-11-29) adds Diamond Stars (1934-36);
+// Leaf Trading Cards (2026-11-29) allows 1948-49 Leaf and its modern releases. Never drawn here: Double Play, Berk Ross.
 //
 // A design is the card's layout drawn in boxes on a card 100 units wide and 140 tall (container units of the card):
 //   {bg, ph: picture, L: [layers], bk: back, sure: 'a' | 'b' | 'c', note}
