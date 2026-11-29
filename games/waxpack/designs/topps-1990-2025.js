@@ -278,10 +278,18 @@
     bk: bk('white', {}), sure: 'a' });
   // ── 2011: white borders, a curved team-colored ribbon across the lower left with the name in block capitals and
   // the position under it, the team's mark in a ringed circle at the lower right ─────────────────────────────────
-  def('topps', 2011, { bg: WH, ph: P(3.5, 3.5, 93, 133, {}),
-    L: [sv(2, 110, 76, 28, '<path d="M0 12Q38 0 76 5L74 16Q38 11 2 22Z" fill="{t1}" stroke="#fff" stroke-width=".9"/><path d="M2 22Q38 11 74 16L72 26Q38 21 3 28Z" fill="#f4f4f2" stroke="{t1}" stroke-width=".4"/>'),
-      T('NM', 5, 113, 66, 9, { f: 'pag', w: 800, z: 6, c: '#fff', rot: -7, up: 1 }), T('PF', 14, 126.5, 52, 5, { f: WIDE, w: 500, z: 3.2, c: '#444', rot: -5, al: 'c', up: 1, ls: '.08em' }),
-      B(68, 103, 29, 29, { bg: '#fff', rd: 50, sh: '0 0 0 1.4cqw t1, 0 0 0 1.8cqw #fff, 0 .4cqw 1cqw rgba(0,0,0,.4)' }), G(71.5, 106.5, 22, 22, { kind: 'primary' }), M(5, 5.5, 15, 6.5)],
+  def('topps', 2011, { bg: WH, ph: P(4.6, 5, 91, 129.4, {}),
+    L: [sv(4.6, 110, 91, 24.4, '<defs><linearGradient id="g11" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f3"/><stop offset=".5" stop-color="#c9cdd4"/><stop offset="1" stop-color="#e6e8ec"/></linearGradient></defs>' +
+        '<path d="M0 12.6Q30 8 66 5.6V24.4H0Z" fill="{t1}"/><path d="M0 12.6Q30 8 66 5.6" fill="none" stroke="#fff" stroke-width=".5"/>' +
+        '<path d="M4 23.4Q12 15.6 34 15.6H66V22.4H30Q14 22.4 6 24.4Z" fill="url(#g11)" stroke="#1d1d1d" stroke-width=".25"/>'),
+      sv(6, 115, 60, 10, tx('{NM}', 1, 8.4, 6.6, { f: 'slab', w: 700, c: '#1a1f3c', sk: '#c9d2f0', sw: .3, tr: 'rotate(-3.2 0 8)' }).replace('<text ', '<text data-fit="56" ')),
+      T('PF', 30, 127.2, 40, 5, { f: ARCB, w: 900, z: 3.1, c: '#4a4d55', al: 'c', up: 1, ls: '.06em' }),
+      sv(66.3, 106.8, 30.4, 28.6, '<path id="t11" d="M4.4 14.3A10.8 10.8 0 0 1 26 14.3"/><path id="b11" d="M3.8 14.3A11.4 11.4 0 0 0 26.6 14.3"/>' +
+        '<circle cx="15.2" cy="14.3" r="14" fill="{t1}" stroke="#fff" stroke-width=".5"/><circle cx="15.2" cy="14.3" r="9.4" fill="#fbfbfb" stroke="#141414" stroke-width=".35"/>' +
+        '<path d="M8 8.4Q11 14.3 8 20.2M22.4 8.4Q19.4 14.3 22.4 20.2" fill="none" stroke="#d23a3a" stroke-width=".35" stroke-dasharray=".6 .5"/>' +
+        '<text font-size="2.6" style="font-family:' + ARCB + ';font-weight:900;letter-spacing:.06em" fill="#fff" text-anchor="middle"><textPath href="#t11" startOffset="50%">{FT}</textPath></text>' +
+        '<text font-size="2.6" style="font-family:' + ARCB + ';font-weight:900;letter-spacing:.06em" fill="#fff" text-anchor="middle" dominant-baseline="hanging"><textPath href="#b11" startOffset="50%" side="right">{FT}</textPath></text>'),
+      G(73.5, 113.5, 16, 15.6, { kind: 'primary' }), M(5.8, 6.5, 14.5, 6.8)],
     bk: bk('white', {}), sure: 'a' });
   // ── 2012: a pale border with a thin team-colored line round the photograph, the team's mark at the lower left in a
   // white disc, two curved bands rising to the right: the first name dark on the team's second color, the last name

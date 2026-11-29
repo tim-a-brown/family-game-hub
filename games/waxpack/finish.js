@@ -278,8 +278,10 @@
         var id = 'wxfS' + (++UID), defs = sv.querySelector('defs') || sv.insertBefore(document.createElementNS(SVGNS, 'defs'), sv.firstChild);
         var g = document.createElementNS(SVGNS, 'linearGradient');
         g.setAttribute('id', id); g.setAttribute('gradientUnits', 'objectBoundingBox'); g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '1'); g.setAttribute('y2', '.5');
-        g.innerHTML = '<stop offset="0" stop-color="rgb(' + tone[0] + ')" stop-opacity="0"/><stop offset=".34" stop-color="rgb(' + tone[0] + ')" stop-opacity="0"/>' +
-          '<stop offset=".5" stop-color="rgb(' + tone[1] + ')" stop-opacity="' + Math.min(1, s).toFixed(2) + '"/><stop offset=".62" stop-color="rgb(' + tone[0] + ')" stop-opacity="0"/><stop offset="1" stop-color="rgb(' + tone[0] + ')" stop-opacity="0"/>';
+        // a faint brightening over the whole part (foil is always a little brighter than ink) and the band of light
+        var b0 = (0.12 * s).toFixed(2);
+        g.innerHTML = '<stop offset="0" stop-color="rgb(' + tone[0] + ')" stop-opacity="' + b0 + '"/><stop offset=".36" stop-color="rgb(' + tone[0] + ')" stop-opacity="' + b0 + '"/>' +
+          '<stop offset=".5" stop-color="rgb(' + tone[1] + ')" stop-opacity="' + Math.min(1, s).toFixed(2) + '"/><stop offset=".64" stop-color="rgb(' + tone[0] + ')" stop-opacity="' + b0 + '"/><stop offset="1" stop-color="rgb(' + tone[0] + ')" stop-opacity="' + b0 + '"/>';
         defs.appendChild(g);
         var cp = t.n.cloneNode(true);
         cp.removeAttribute('stroke'); cp.removeAttribute('stroke-width'); cp.removeAttribute('filter'); cp.removeAttribute('opacity');
@@ -287,7 +289,7 @@
         cp.querySelectorAll('[fill]').forEach(function (k) { k.setAttribute('fill', 'url(#' + id + ')'); });
         if (cp.style) { cp.style.stroke = 'none'; cp.style.fill = ''; }
         t.n.parentNode.insertBefore(cp, t.n.nextSibling);
-        L.push({ t: 'grad', g: g, s: 1.6 });
+        L.push({ t: 'grad', g: g, s: 1.15 });
       } else if (t.t === 'html') {
         var c2 = t.n.cloneNode(true); c2.classList.add('wxf-tc'); c2.classList.remove('nm'); c2.setAttribute('aria-hidden', 'true');
         c2.style.textShadow = 'none'; c2.style.webkitTextStroke = '0';
@@ -406,7 +408,7 @@
         l.n.style.transform = 'translate3d(' + (dx * l.ax).toFixed(2) + '%,' + (dy * l.ay).toFixed(2) + '%,0)';
         if (l.fade) l.n.style.opacity = (l.fade[0] + Math.min(1 - l.fade[0], Math.hypot(dx, dy) * 1.2)).toFixed(3);
       } else if (l.t === 'grad') l.g.setAttribute('gradientTransform', 'translate(' + (dx * l.s).toFixed(3) + ' ' + (dy * 0.5).toFixed(3) + ')');
-      else if (l.t === 'bgpos') l.n.style.backgroundPosition = (50 - dx * 160).toFixed(1) + '% ' + (50 - dy * 80).toFixed(1) + '%';
+      else if (l.t === 'bgpos') l.n.style.backgroundPosition = (50 - dx * 120).toFixed(1) + '% ' + (50 - dy * 80).toFixed(1) + '%';
       else if (l.t === 'emb') l.n.setAttribute('transform', 'translate(' + (-dx * 1.2 * l.d).toFixed(2) + ' ' + (-dy * 1.2 * l.d).toFixed(2) + ')');
       else if (l.t === 'tsh') { var ox = (-dx * 0.9).toFixed(2), oy = (-dy * 0.9).toFixed(2); l.n.style.textShadow = ox + 'cqw ' + oy + 'cqw 0 rgba(255,255,255,.55), ' + (-ox) + 'cqw ' + (-oy) + 'cqw 0 rgba(0,0,0,.45)' + (l.base ? ', ' + l.base : ''); }
       else if (l.t === 'lenti') {

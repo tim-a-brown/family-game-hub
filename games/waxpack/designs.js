@@ -905,10 +905,10 @@
   // 1984 (Puckett): an off-white card, FLEER in white on a band of the team's color across the top, the photo in a thin
   // dark line, the name in white on a band of the team's color across the foot to the card's left edge, the team's mark
   // breaking its right end, the position in gray capitals under it
-  def('fleer', 1984, { bg: '#f4f2ec', tex: 'grain', ph: P(1.6, 8.6, 96.8, 109.2, { b: '0 0 0 .3cqw #3a3a3a', f: 'saturate(1.06) contrast(1.02) sepia(.06)' }),
-    L: [B(0, 3.4, 100, 4.8, { bg: 't1' }), K(3, 3.7, 14, 4.2), B(0, 118.4, 76, 7.4, { bg: 't1' }), B(0, 117.8, 76, .6, { bg: 't2' }),
-      T('nm', 3.4, 118.4, 66, 7.4, { f: HV, w: 700, z: 5.6, c: 'i1' }), T('PF', 3.4, 126.6, 60, 5.6, { f: HV, w: 500, z: 3.8, c: '#5a5a5a', up: 1 }),
-      G(72, 108.4, 24, 22, { kind: 'primary' })],
+  def('fleer', 1984, { bg: '#f4f2ec', tex: 'grain', ph: P(1.6, 8.6, 96.8, 104, { b: '0 0 0 .3cqw #3a3a3a', f: 'saturate(1.06) contrast(1.02) sepia(.06)' }),
+    L: [B(0, 3.4, 100, 4.8, { bg: 't1' }), K(3, 3.7, 14, 4.2), B(0, 113, 92, 7.6, { bg: 't1' }), B(0, 112.6, 92, .5, { bg: 't2' }),
+      T('nm', 3.4, 113, 66, 7.6, { f: HV, w: 700, z: 5.6, c: 'i1' }), T('PF', 3.4, 121.4, 60, 5.6, { f: HV, w: 500, z: 3.8, c: '#5a5a5a', up: 1 }),
+      B(0, 128, 100, 1.4, { bg: 't1' }), G(72, 103, 22, 21, { kind: 'primary' })],
     bk: FLBK, sure: 'a' });
   // 1985: as 1984 with the team's color on a gray card (not checked against a card of the year)
   def('fleer', 1985, { bg: '#d7d3ca', tex: 'grain', ph: P(5, 9.6, 88.6, 113.4, { b: '0 0 0 .6cqw t1', f: 'saturate(1.06) contrast(1.02) sepia(.04)' }),

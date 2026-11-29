@@ -27,3 +27,5 @@
 /* Diamond Kings: Dick Perez painted the head and shoulders close up, so a photograph of the whole figure is brought in
    on the face (a studio headshot, already close, is left as it is) */
 .wxt-dk .wxt-ph.real:not(.head) > img { transform: scale(1.6); transform-origin: 50% 16%; }
+/* Panini's Diamond Kings (2014 on): the painting runs to the frame, the sky paling into the card only at its edges */
+.wxt-dk[data-yr^="201"] .wxt-field { background: linear-gradient(90deg, var(--fc), transparent 14%, transparent 94%, var(--fc)), linear-gradient(0deg, var(--fc), transparent 8%), linear-gradient(180deg, var(--fc), transparent 6%); }
