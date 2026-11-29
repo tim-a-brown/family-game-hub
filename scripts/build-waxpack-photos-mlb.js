@@ -17,6 +17,10 @@
 //                                                             players still without a photo: a file named for the man
 //                                                             (his whole name, nobody else's), a photo of his playing years
 //   node scripts/build-waxpack-photos-mlb.js <work> merge     writes the entries into index.json and counts
+// Then scripts/build-waxpack-photos-tag.js says what each photo shows (its year, team, kind and face), which a card's
+// choice of photo reads; a merge here writes the MLB and Library of Congress entries without that, so tag again after.
+// (Baseball-Reference keeps one size of its photos, 120 by 180: the page's larger copy is cdn.ssref.net's resize of
+// that same picture, and no larger file sits beside it on www.baseball-reference.com.)
 // Node's fetch needs NODE_USE_ENV_PROXY=1 behind a proxy. The User-Agent says who is asking.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), IDX = path.join(ROOT, 'games/waxpack/photos/index.json');

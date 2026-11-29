@@ -10,6 +10,10 @@
 //                                                            his teams or a year of his career, as cats.json (needs
 //                                                            <work>/results.json, the Wikipedia lookup's article titles;
 //                                                            player ids after the step look for those players alone)
+//   node scripts/build-waxpack-photos-tag.js <work> mlbteam  the club each recent player (one who played past 2015) is
+//                                                            with now, from MLB's statsapi (100 a request), as
+//                                                            mlbteam.json: MLB's headshot of him is in that club's cap,
+//                                                            which can be a club he joined after the register's last year
 //   node scripts/build-waxpack-photos-tag.js <work> images   a small copy of each photo for the face finder (Commons'
 //                                                            330px copy, MLB's headshot), in <work>/img and <work>/mimg
 //   python3 scripts/waxpack-faces.py <yunet.onnx> <work>/faces.json <work>/img <work>/mimg
@@ -137,7 +141,14 @@ function faceStr(fc) {
 }
 // the team MLB's headshot most likely shows: the one he played for longest; his last too when he played on past 2008
 // (judged by eye on 60 of them: about four in five right)
-function mlbTeams(pid) {
+// MLB's club ids and the register's codes for the club in the uniform it wears now
+const MLBID = { 108: 'LAA,ANA', 109: 'ARI', 110: 'BAL', 111: 'BOS', 112: 'CHN', 113: 'CIN', 114: 'CLE', 115: 'COL', 116: 'DET', 117: 'HOU',
+  118: 'KCA', 119: 'LAN', 120: 'WAS', 121: 'NYN', 133: 'OAK,ATH', 134: 'PIT', 135: 'SDN', 136: 'SEA', 137: 'SFN', 138: 'SLN', 139: 'TBA', 140: 'TEX',
+  141: 'TOR', 142: 'MIN', 143: 'PHI', 144: 'ATL', 145: 'CHA', 146: 'MIA', 147: 'NYA', 158: 'MIL,ML4' };
+let NOW = null;
+function mlbTeams(pid, mid) {
+  if (NOW === null) NOW = MAIN && W && fs.existsSync(f('mlbteam.json')) ? JSON.parse(fs.readFileSync(f('mlbteam.json'))) : {};
+  if (mid && NOW[mid] && MLBID[NOW[mid]]) return '!' + MLBID[NOW[mid]];   // known, not guessed
   const T = teamsByYear(pid), n = {}; let last = 0;
   for (const y in T) { T[y].forEach(t => n[t] = (n[t] || 0) + 1); if (+y > last) last = +y; }
   const top = Math.max(0, ...Object.values(n)), o = new Set(Object.keys(n).filter(t => n[t] === top));
@@ -226,6 +237,22 @@ if (MAIN) (async () => {
     }
     wr('cats.json', R); wr('meta.json', M); console.log('stars', n, 'with more photos', Object.values(R).filter(x => x.length).length, 'photos', Object.values(R).reduce((a, x) => a + x.length, 0));
   }
+  if (STEP === 'mlbteam') {
+    const R = rd('mlbteam.json', {}), ids = [];
+    for (const pid in J.p) {
+      const m = /(?:^|;|~)m:(\d+)/.exec(J.p[pid]), T = teamsByYear(pid), last = Math.max(0, ...Object.keys(T).map(Number));
+      if (m && last >= 2016 && !(m[1] in R)) ids.push(m[1]);
+    }
+    for (let i = 0; i < ids.length; i += 100) {
+      const B = ids.slice(i, i + 100);
+      const r = await fetch('https://statsapi.mlb.com/api/v1/people?hydrate=currentTeam&personIds=' + B.join(','), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60000) }).catch(() => null);
+      if (!r || !r.ok) { await sleep(10000); i -= 100; continue; }
+      const j = await r.json(); B.forEach(id => R[id] = 0);
+      for (const p of j.people || []) { const t = p.currentTeam; if (t) R[p.id] = t.parentOrgId || t.id; }
+      await sleep(1000);
+    }
+    wr('mlbteam.json', R); console.log('recent players', Object.keys(R).length, 'with a club', Object.values(R).filter(x => MLBID[x]).length);
+  }
   if (STEP === 'images') {
     for (const d of ['img', 'mimg']) if (!fs.existsSync(f(d))) fs.mkdirSync(f(d));
     const ids = new Set(); for (const k in J.p) { const m = /(?:^|;|~)m:(\d+)/.exec(J.p[k]); if (m) ids.add(m[1]); }
@@ -267,7 +294,7 @@ if (MAIN) (async () => {
           return [p, w, y, c.team, c.fl, fs_].join('|').replace(/\|+$/, '');
         }
         const id = parts[0].slice(2);
-        if (k[1] === 'm') { const fc = FC[id + '.jpg'], s = faceStr(fc); if (s) { st.mface++; mf.push(s.split(',').map(Number)); } return ['m:' + id, mlbTeams(pid), s].join('|').replace(/\|+$/, ''); }
+        if (k[1] === 'm') { const fc = FC[id + '.jpg'], s = faceStr(fc); if (s) { st.mface++; mf.push(s.split(',').map(Number)); } return ['m:' + id, mlbTeams(pid, id), s].join('|').replace(/\|+$/, ''); }
         if (k[1] === 'l') { const hit = (LC[pid] || []).find(x => x.split('|')[0] === id), yy = hit ? +hit.split('|')[1] || 0 : 0; return yy ? 'l:' + id + '|' + yy : 'l:' + id; }
         return parts[0];
       }).join(';');
