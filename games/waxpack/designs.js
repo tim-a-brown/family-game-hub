@@ -69,7 +69,9 @@
 //     position no longer needs one <text> per position.
 //   Flags: the card root has .is-as (All-Star), .is-rc (a rookie: c.rk, or a card whose season is his first in the
 //     majors) and .is-rb (record breaker); any layer's style may say when: 'as' | 'rc' | 'rb' | '!as' | '!rc' | '!rb'
-//     and is left off the other cards.
+//     and is left off the other cards. The Topps All-Star Rookie team (asrookie.js, WaxASR {season: [pid, ...]}): when:
+//     'asr' (or '!asr'), .is-asr on the root and the field asr, the season he made the team (the card's season, c.sy or
+//     the year before the card's), empty otherwise; no WaxASR loaded is no one on the team.
 //   Palettes by team: spec.pal and spec.pal2 may be a map {ATL: value, ..., _: the other clubs' value (or a list, picked
 //     by team as the arrays are)} alongside the arrays. A value is one color, or named inks {fr: '#e0482b', ex:
 //     '#b8e04a'}: pk.fr, pk2.ex in a style's colors, {pk.fr} in a V shape; pk alone is the first named ink (or its _).

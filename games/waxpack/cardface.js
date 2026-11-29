@@ -245,11 +245,17 @@
     var e = E(), pl = c.pid && e && e.byId ? e.byId(c.pid) : null, sy = c.sy || (c.year ? c.year - 1 : 0);
     return !!(pl && pl.y0 && sy && sy <= pl.y0);
   }
+  // the Topps All-Star Rookie team (asrookie.js: WaxASR {season: [pid, ...]}): the card's season when he was on it,
+  // else 0 (and 0 while the file has not come)
+  function asrOf(c) {
+    var A = root.WaxASR, sy = c.sy || (c.year ? c.year - 1 : 0);
+    return A && c.pid && sy && A[sy] && A[sy].indexOf(c.pid) >= 0 ? sy : 0;
+  }
   // a layer shown only on some cards: s.when 'as' (an All-Star card), 'rc' (a rookie), 'rb' (a record breaker), with
   // '!' for the others ('!rc')
   function whenOk(c, w) {
     if (!w) return true;
-    var neg = w.charAt(0) === '!', k = neg ? w.slice(1) : w, v = k === 'as' ? !!c.as : k === 'rc' ? isRookie(c) : k === 'rb' ? !!c.rb : true;
+    var neg = w.charAt(0) === '!', k = neg ? w.slice(1) : w, v = k === 'as' ? !!c.as : k === 'rc' ? isRookie(c) : k === 'rb' ? !!c.rb : k === 'asr' ? !!asrOf(c) : true;
     return neg ? !v : v;
   }
   // The position as a set worded it: spec.pos (the whole design) or a layer's pm (that layer), each a preset name, a
@@ -361,7 +367,7 @@
     else t = k === 'fn' ? nm[0] : k === 'ln' ? nm[1] : k === 'nm' ? (nm[0] ? nm[0] + ' ' : '') + nm[1] : k === 'tm' ? nickFor(c) : k === 'ct' ? ft.city : k === 'ft' ? ft.full
       : k === 'ps' ? posWord(pos, false, sp.pos, s.pm) : k === 'pf' ? posWord(pos, true, sp.pos, s.pm) : k === 'yr' ? (c.year ? String(c.year) : '')
       : k === 'lo' ? N.l : k === 'sx' ? N.x : k === 'ln1' ? nm[1].slice(1) : k === 'ln0' ? nm[1].charAt(0)
-      : k === 'as' ? (c.as && !spc ? 'All-Star' : '') : k === 'rc' ? (isRookie(c) ? 'Rookie' : '') : '';
+      : k === 'as' ? (c.as && !spc ? 'All-Star' : '') : k === 'rc' ? (isRookie(c) ? 'Rookie' : '') : k === 'asr' ? (asrOf(c) ? String(asrOf(c)) : '') : '';
     if (c.kid && (k === 'tm' || k === 'ct' || k === 'ft')) t = 'Sandlot';
     return up ? String(t || '').toUpperCase() : String(t || '');
   }
@@ -545,7 +551,7 @@
     var PK = palOf(spec.pal, 0, 'pk'), PK2 = palOf(spec.pal2, 4, 'pk2');
     if (PK) d.style.setProperty('--pk', PK); if (PK2) d.style.setProperty('--pk2', PK2);
     // the card's flags as classes, for a design's own CSS (layers can say when: 'as' | 'rc' | 'rb' | '!rc' instead)
-    if (c.as) d.classList.add('is-as'); if (isRookie(c)) d.classList.add('is-rc'); if (c.rb) d.classList.add('is-rb');
+    if (c.as) d.classList.add('is-as'); if (isRookie(c)) d.classList.add('is-rc'); if (c.rb) d.classList.add('is-rb'); if (asrOf(c)) d.classList.add('is-asr');
     d.setAttribute('role', 'img');
     var M = (Wd().MAKERS[pk.mk] || {});
     d.setAttribute('aria-label', (c.kind && c.kind !== 'player' ? SPN[c.kind] || 'Card' : (c.name || 'Card')) + (c.year ? ', ' + c.year + ' ' + (M.name || '') : ''));
@@ -625,7 +631,7 @@
         n = h('div', 'wxt-sv'); place(n, l[1], l[2], l[3], l[4]);
         var cl2 = colors(c), CV = { t1: cl2[0], t2: cl2[1], i1: ink(cl2[0]), i2: ink(cl2[1]), pk: PK, pk2: PK2 };
         var sv = String(l[5]).replace(/\{(pk2?\.[a-z0-9]+)\}/g, function (m, k) { return PKN[k] || ''; }).replace(/\{(t1|t2|i1|i2|pk|pk2)\}/g, function (m, k) { return CV[k]; })
-          .replace(/\{(NM|FN|LN|TM|CT|FT|PS|PF|YR|LO|SX|LN1|LN0|AS|RC|nm|fn|ln|tm|ct|ft|ps|pf|yr|lo|sx|ln1|ln0|as|rc|fL|Fl)\}/g, function (m, k) { return esc(fieldText(k, c, o, spec, l[6])); });
+          .replace(/\{(NM|FN|LN|TM|CT|FT|PS|PF|YR|LO|SX|LN1|LN0|AS|RC|ASR|nm|fn|ln|tm|ct|ft|ps|pf|yr|lo|sx|ln1|ln0|as|rc|asr|fL|Fl)\}/g, function (m, k) { return esc(fieldText(k, c, o, spec, l[6])); });
         n.innerHTML = sv; if (l[6]) sty(n, l[6]);
         if (n.querySelector('[data-fit]')) fitSvg(n);
       }
