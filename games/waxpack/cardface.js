@@ -565,13 +565,15 @@
   var MON = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   // the draft and how he came to the club, as whole sentences, from the record only
   function careerLine(D) {
-    var out = [], E0 = E();
-    var dr = D.drafted[D.drafted.length - 1];
-    if (dr) out.push('He was drafted by the ' + (E0 ? E0.nick(dr[4]) : dr[5]) + ' in the ' + ordinal(dr[2]) + ' round, ' + MON[dr[1]] + ' ' + dr[0] + '.');
+    var out = [], nk = function (tc, y) { return nickFor({ tc: tc, sy: y, team: '' }) || tc; };
+    // the draft he signed from: his last one, where the record can say it was (MLB's list has only the June draft, so
+    // before 1987, when there was a January draft too, only when the club that drafted him is the one he came up with)
+    var dr = D.drafted[D.drafted.length - 1], first = D.rows[0];
+    if (dr && dr[4] && (dr[0] >= 1987 || (first && first.t === dr[4]))) out.push('He was drafted by the ' + nk(dr[4], dr[0]) + ' in the ' + ordinal(dr[2]) + ' round, ' + MON[dr[1]] + ' ' + dr[0] + '.');
     var q = D.acquired;
     if (q && q[0] !== 'draft') {
       var dt = q[1] ? MON[+q[1].slice(5, 7)] + ' ' + (+q[1].slice(8, 10)) + ', ' + q[1].slice(0, 4) : '';
-      var from = q[2] && E0 ? E0.nick(q[2]) : '';
+      var from = q[2] ? nk(q[2], +q[1].slice(0, 4) || D.upto) : '';
       out.push(q[0] === 'trade' ? 'He came in a trade' + (from ? ' with the ' + from : '') + (dt ? ' on ' + dt : '') + '.' :
         q[0] === 'free agent' ? 'He signed as a free agent' + (dt ? ' on ' + dt : '') + '.' :
         q[0] === 'waivers' ? 'He was claimed on waivers' + (from ? ' from the ' + from : '') + (dt ? ' on ' + dt : '') + '.' :
@@ -698,5 +700,6 @@
   }
   function fit(rootEl) { (rootEl || document).querySelectorAll('.wxc,.wxb').forEach(fitOne); }
 
-  root.WaxCard = { face: face, back: back, backData: function (c) { var pl = c && c.pid && E() && E().byId ? E().byId(c.pid) : null; return pl ? backLoad(pl.id).then(function (a) { return backData(c, a); }) : Promise.resolve(null); }, makerOf: function (c) { return Wd() ? Wd().makerOf(c) : ''; }, fullTeam: fullTeam, artFor: artFor, styleFor: styleFor, colors: colors, fit: fit, STYLES: STYLES, TEAM: TEAM, artSrc: artSrc };
+  function fin(f, side) { return function (c, o) { var d = f(c, o); if (root.WaxFinish) root.WaxFinish.apply(d, null, c || {}, side, o); return d; }; }   // finish.js: foil, gloss, holograms, the board
+  root.WaxCard = { face: fin(face, 'front'), back: fin(back, 'back'), backData: function (c) { var pl = c && c.pid && E() && E().byId ? E().byId(c.pid) : null; return pl ? backLoad(pl.id).then(function (a) { return backData(c, a); }) : Promise.resolve(null); }, makerOf: function (c) { return Wd() ? Wd().makerOf(c) : ''; }, fullTeam: fullTeam, artFor: artFor, styleFor: styleFor, colors: colors, fit: fit, STYLES: STYLES, TEAM: TEAM, artSrc: artSrc };
 })(this);

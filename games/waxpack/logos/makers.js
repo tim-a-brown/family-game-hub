@@ -187,13 +187,19 @@
   L['donruss:2019'] = svg(100, 50, '<g transform="scale(.56)">' + dcaps('#fff', '#111') + '</g>' + word('2019', 54, 46, 40, 17, '#fff', null, { f: HV + ';font-weight:800', it: 1 }));
   // Diamond Kings: DONRUSS on the green tab over the banner
   for (var k2 = 1982; k2 <= 1998; k2++) L['dk:' + k2] = svg(180, 26, word('DONRUSS', 90, 21, 150, 22, '#f2d23a', null, { f: SERIF + ';font-weight:700', a: 'middle' }));
+  // 2014 on (Yasiel Puig): the Donruss d in white on a black square, stripes of cyan and pink beside its stem, DONRUSS on
+  // a black tab under it
+  for (var k3 = 2014; k3 <= 2016; k3++) L['dk:' + k3] = svg(44, 40, '<rect x="5" y="0" width="34" height="30" fill="#141414"/>' +
+    '<path d="M28 4H33V26H28V24Q25 26 21 26Q12 26 12 17Q12 9 20 9Q25 9 28 11ZM21 14Q17 14 17 17.5Q17 21 21 21Q28 21 28 17.5Q28 14 21 14Z" fill="#fff"/>' +
+    '<path d="M30 9 34 4M30 15 34 10" stroke="#5ec6e4" stroke-width="1.4"/><path d="M30 12 34 7" stroke="#ef6f9c" stroke-width="1.4"/>' +
+    '<rect x="8" y="30" width="28" height="7.4" fill="#141414"/>' + word('DONRUSS', 10, 35.8, 24, 5.4, '#fff', null, { f: HV + ';font-weight:800' }));
 
   // ── Score: SCORE in heavy italic capitals with speed lines trailing from the S ──────────────────────────────
   function scoreMark(fill, st, lines) {
     return [0, 1, 2].map(function (i) { return '<path d="M0 ' + (12 + i * 8) + 'H22" stroke="' + lines + '" stroke-width="3"/>'; }).join('') +
       word('SCORE', 18, 38, 140, 40, fill, st, { f: HV + ';font-weight:900', it: 1, sw: 2 });
   }
-  L['score:1988'] = svg(160, 44, scoreMark('#fff', '#111', '#fff'));
+  L['score:1988'] = svg(160, 44, scoreMark('#fde6a4', null, '#fde6a4'));
   L['score:1989'] = svg(160, 44, scoreMark('#fff', null, '#fff'));
   L['score:1990'] = svg(160, 72, word('’90', 2, 30, 56, 30, '#fff', '#111', { f: HV + ';font-weight:900', it: 1 }) + '<g transform="translate(0 28)">' + scoreMark('#fff', '#111', '#fff') + '</g>');
   // 1991 (Ivan Rodriguez): SCORE in red on a pale slanted plate with the speed lines at its left, 91 in navy in a white
@@ -203,6 +209,9 @@
     word('SCORE', 34, 50, 128, 42, '#e03a2a', '#fff', { f: HV + ';font-weight:900', it: 1, sw: 1.6 }) +
     '<rect x="172" y="16" width="44" height="44" fill="#fff" stroke="#1f3c9a" stroke-width="2.4"/>' + word('91', 178, 54, 32, 38, '#1f3c9a', null, { f: HV + ';font-weight:900' }));
   for (var sc = 1992; sc <= 1998; sc++) L['score:' + sc] = svg(160, 44, scoreMark(sc === 1994 ? '#fff' : '#d8232a', sc === 1994 ? '#111' : '#fff', sc === 1994 ? '#2a7a5a' : '#d8232a'));
+  // 1995 (Barry Bonds): SCORE '95 in spaced white capitals on a dark band, a green S swept up behind it
+  L['score:1995'] = svg(120, 76, '<path d="M30 8Q70 0 96 6Q62 10 52 22Q44 34 74 40Q94 48 70 62Q48 74 18 70Q50 64 58 54Q66 44 40 38Q14 30 30 8Z" fill="#2f8a5a" stroke="#123a26" stroke-width="1.4"/>' +
+    '<rect x="2" y="30" width="116" height="16" rx="2" fill="#141414" stroke="#9aa49a" stroke-width="1"/>' + word('SCORE&#8217;95', 8, 43, 104, 13, '#f4f2ea', null, { f: HV + ';font-weight:900' }));
   // 1993 (Derek Jeter): SCORE in black italic with the speed lines, plain on the cream
   L['score:1993'] = svg(160, 44, scoreMark('#1b1b1b', null, '#1b1b1b'));
 

@@ -1,0 +1,95 @@
+/* Wax Pack's printed finishes (finish.js): layers over a drawn card. A moving layer is a <b> larger than its box that
+   finish.js moves by transform (and sometimes opacity) alone; it is a layer of its own only while its card is the one
+   being looked at (.wxf-live), so cards in a grid paint their finish once and keep it still. */
+.wxf-gloss, .wxf-chrome, .wxf-chtint, .wxf-rfx, .wxf-rsp, .wxf-dfx, .wxf-dfl, .wxf-lens, .wxf-frame, .wxf-stk, .wxf-abs {
+  position: absolute; inset: 0; pointer-events: none; border-radius: inherit; overflow: hidden; }
+.wxf-gloss > b, .wxf-chrome > b, .wxf-rfx > b, .wxf-dfl > b, .wxf-frame > b, .wxf-boxs > b, .wxf-holo > b {
+  position: absolute; display: block; left: -60%; top: -60%; width: 220%; height: 220%; }
+.wxf-live .wxf-gloss > b, .wxf-live .wxf-chrome > b, .wxf-live .wxf-rfx > b, .wxf-live .wxf-dfl > b, .wxf-live .wxf-frame > b,
+.wxf-live .wxf-boxs > b, .wxf-live .wxf-holo > b { will-change: transform, opacity; }
+
+/* A clear coat: one soft, wide highlight, as a light over the table falls on a glossy card */
+.wxf-gloss { z-index: 10; }
+.wxf-gloss > b { background:
+  radial-gradient(24% 18% at 50% 50%, rgba(255, 255, 255, .7), rgba(255, 255, 255, .2) 45%, rgba(255, 255, 255, 0) 72%),
+  linear-gradient(118deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, .12) 47%, rgba(255, 255, 255, 0) 56%);
+  mix-blend-mode: screen; }
+
+/* Foil: the copy of the part in a band of light (SVG parts fill their own gradient; text clips one) */
+.wxt-sv svg .wxf-fs { mix-blend-mode: screen; pointer-events: none; }
+.wxf-tc { pointer-events: none; z-index: 6; }
+.wxf-tc, .wxf-tc * { color: transparent !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; }
+.wxf-tcs, .wxf-tc:not(:has(span)) { background: linear-gradient(105deg, transparent 38%, var(--wxf-a, rgba(255,250,225,.9)) 50%, transparent 62%) 50% 50% / 320% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text; mix-blend-mode: screen; }
+.wxf-boxs { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; mix-blend-mode: screen; z-index: 6; }
+.wxf-boxs.wxf-abs { inset: auto; }
+.wxf-boxs > b { background: linear-gradient(105deg, transparent 40%, var(--wxf-a) 50%, transparent 60%); }
+/* the card outside its picture in foil: a fine brushed grain under the moving band */
+.wxf-frame { z-index: 6; mix-blend-mode: screen; background: repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 .25cqw, rgba(255,255,255,0) .25cqw .6cqw); }
+.wxf-frame > b { background: linear-gradient(110deg, transparent 36%, var(--wxf-a) 48%, rgba(255,255,255,.08) 52%, transparent 64%); }
+
+/* Chrome: the whole card on metal stock: a cool, bright cast, then streaks of light that run across it as it turns */
+.wxf-chtint { z-index: 9; mix-blend-mode: soft-light; background: linear-gradient(160deg, rgba(225,235,255,.7), rgba(90,100,120,.45) 45%, rgba(235,240,255,.65)); }
+.wxf-chrome { z-index: 10; mix-blend-mode: overlay; }
+.wxf-chrome > b { background: repeating-linear-gradient(100deg, rgba(255,255,255,0) 0 8%, rgba(255,255,255,.75) 11%, rgba(255,255,255,0) 14%, rgba(0,0,0,.25) 18%, rgba(255,255,255,0) 22% 30%); }
+/* a refractor: the rainbow over the chrome, strongest where the light is, and the fine prismatic speckle of the stock */
+.wxf-rfx { z-index: 11; mix-blend-mode: color-dodge; }
+.wxf-rfx > b { background: repeating-linear-gradient(120deg,
+  rgba(255,60,60,0) 0%, rgba(255,90,90,.2) 6%, rgba(255,220,90,.22) 12%, rgba(120,255,140,.2) 18%, rgba(80,200,255,.22) 24%, rgba(160,100,255,.2) 30%, rgba(255,80,200,0) 38%); }
+
+/* Dufex: etched foil, a fine pattern of rays cut into it that flares in color where the light falls */
+.wxf-dfx { z-index: 10; mix-blend-mode: overlay; opacity: .3;
+  background: repeating-conic-gradient(from 0deg at 50% 46%, rgba(255,255,255,.55) 0 1.2deg, rgba(0,0,0,.35) 1.2deg 2.4deg),
+    repeating-radial-gradient(circle at 50% 46%, rgba(255,255,255,.2) 0 .4cqw, rgba(0,0,0,.15) .4cqw .8cqw); }
+.wxf-dfl { z-index: 11; mix-blend-mode: color-dodge; }
+.wxf-dfl > b { background: radial-gradient(22% 18% at 50% 50%, rgba(255,240,200,.7), rgba(120,200,255,.35) 40%, rgba(255,120,220,.2) 60%, rgba(0,0,0,0) 75%); }
+
+/* A hologram patch: silver foil with its emblem pressed in, the rainbow sliding across it, a glint following the light */
+.wxf-holo { position: absolute; z-index: 6; overflow: hidden; pointer-events: none; isolation: isolate;
+  box-shadow: 0 0 0 .3cqw rgba(0,0,0,.25); }
+.wxf-hb { position: absolute; inset: 0; background:
+  repeating-linear-gradient(45deg, rgba(255,255,255,.25) 0 .3cqw, rgba(0,0,0,.08) .3cqw .6cqw),
+  linear-gradient(135deg, #e9edf2, #9aa3ae 30%, #f6f8fa 50%, #8b939e 72%, #dfe4ea); }
+.wxf-he { position: absolute; inset: 8%; display: block; opacity: .55; mix-blend-mode: multiply; filter: invert(1); }
+.wxf-he svg { display: block; width: 100%; height: 100%; }
+.wxf-holo > .wxf-hr { mix-blend-mode: color-dodge; background: repeating-linear-gradient(115deg,
+  rgba(255,60,60,0) 0%, rgba(255,80,80,.8) 4%, rgba(255,210,70,.8) 8%, rgba(110,255,120,.8) 12%, rgba(70,200,255,.8) 16%, rgba(150,90,255,.8) 20%, rgba(255,80,200,0) 24%); }
+.wxf-holo > .wxf-hg { mix-blend-mode: screen; background: radial-gradient(closest-side at 50% 50%, rgba(255,255,255,.75), rgba(255,255,255,0) 60%); }
+
+/* Sportflics' lens: fine ridges across the card, the pictures under it changing with the angle */
+.wxf-lens { z-index: 12; opacity: .9;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 .35cqw, rgba(0,0,0,.07) .35cqw .7cqw),
+    linear-gradient(170deg, rgba(255,255,255,.18), rgba(255,255,255,0) 40%, rgba(255,255,255,.08) 70%, rgba(255,255,255,0)); }
+.wxf-lf { position: absolute; inset: 0; overflow: hidden; opacity: .06; pointer-events: none; }
+.wxf-lf img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wxf-live .wxf-lf { will-change: opacity; }
+
+/* The cardboard. Gray board (Topps' backs, 1950s to 1991): unbleached, flecked with darker fibers; brown board (Canada,
+   old judges' mounts) warmer; cream board (1930s and 1940s) yellowed; white stock clean with a faint tooth; tobacco
+   cards' thin board with a satin, lacquered sheen; an albumen photograph's glaze; a thick premium stock's edge */
+.wxf-stk { z-index: 7; }
+.wxf-stk.bk, .wxf-stk.fr { mix-blend-mode: multiply; }
+.wxf-stk::before, .wxf-stk::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+/* fibers: a baked noise, a rougher one for board, and flecks */
+.wxf-stk.gray::before, .wxf-stk.brown::before, .wxf-stk.cream::before, .wxf-stk.tobacco::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .12' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .3 0 0 0 0 .27 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 34cqw 34cqw;
+  opacity: .3; }
+.wxf-stk.gray::after, .wxf-stk.brown::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='.9' numOctaves='1' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .15 0 0 0 -9 6.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 46cqw 46cqw,
+    radial-gradient(120% 90% at 50% 45%, rgba(0,0,0,0) 60%, rgba(60,50,35,.16));
+  opacity: .55; }
+.wxf-stk.gray { background: rgba(150, 146, 136, .05); }
+.wxf-stk.brown { background: rgba(150, 110, 70, .14); }
+.wxf-stk.cream { background: rgba(214, 190, 140, .14); }
+.wxf-stk.cream::after, .wxf-stk.tobacco::after { background: radial-gradient(130% 100% at 50% 45%, rgba(0,0,0,0) 55%, rgba(110,80,40,.28)); }
+.wxf-stk.white { mix-blend-mode: multiply; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .52 0 0 0 .6 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 30cqw 30cqw; opacity: .5; }
+.wxf-stk.tobacco { background: rgba(205, 180, 130, .12); }
+.wxf-stk.tobacco.fr, .wxf-stk.albumen { mix-blend-mode: normal; }
+.wxf-stk.tobacco.fr::before { mix-blend-mode: multiply; opacity: .35; }
+.wxf-stk.tobacco.fr::after { background: linear-gradient(125deg, rgba(255,250,235,0) 25%, rgba(255,250,235,.22) 42%, rgba(255,250,235,0) 58%), radial-gradient(130% 100% at 50% 45%, rgba(0,0,0,0) 55%, rgba(110,80,40,.25)); }
+.wxf-stk.albumen::before { background: linear-gradient(130deg, rgba(255,248,230,0) 30%, rgba(255,248,230,.25) 46%, rgba(255,248,230,0) 60%); }
+.wxf-stk.albumen::after { background: radial-gradient(110% 90% at 50% 45%, rgba(0,0,0,0) 50%, rgba(90,60,25,.35)); mix-blend-mode: multiply; }
+.wxf-stk.thick { mix-blend-mode: normal; box-shadow: inset 0 0 0 .5cqw rgba(255,255,255,.18), inset 0 0 0 .9cqw rgba(0,0,0,.15); }
+.wxf-st-gray, .wxf-st-brown, .wxf-st-cream, .wxf-st-tobacco { box-shadow: 0 0 0 .5px rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.25), 0 4px 10px -4px rgba(0,0,0,.35), inset 0 0 0 1px rgba(90,80,60,.25); }
+
+@media (prefers-reduced-motion: reduce) { .wxf-live * { will-change: auto !important; } }

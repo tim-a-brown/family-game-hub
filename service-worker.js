@@ -474,6 +474,8 @@ const PRECACHE_URLS = [
   '/games/waxpack/cardface.css',
   '/games/waxpack/photo.js',
   '/games/waxpack/photo.css',
+  '/games/waxpack/finish.js',
+  '/games/waxpack/finish.css',
   '/games/waxpack/art/index.js',
   '/games/axisallies-score.html',
   '/games/marblesolitaire.html',

@@ -56,7 +56,7 @@ function lead(rowsKey, K, flagKey, rates) {
     for (const [name, fn, low, ok, dp] of cols) {
       let best = null, who = [];
       for (const pid in S) {
-        const s = S[pid]; if (!ok(key, s)) continue; let v = fn(s); if (v == null) continue; if (dp != null) v = +v.toFixed(dp);
+        const s = S[pid]; if (!ok(key, s)) continue; let v = fn(s); if (v == null) continue; if (dp != null) v = Math.floor(v * 10 ** dp + .5 + 1e-9) / 10 ** dp;
         if (best === null || (low ? v < best : v > best)) { best = v; who = [pid]; } else if (v === best) who.push(pid);
       }
       if (best === null || (!low && best <= 0)) continue;
@@ -104,6 +104,9 @@ let hand = 0;
     { G: 54, IP: 102, W: 4, L: 4, R: 37, ER: 34, SO: 83, BB: 30, GS: 0, CG: 0, SHO: 0, SV: 20, ERA: '3.00' });
   hand += check('Major league totals', { G: t.G, IP: ip(t.IPO), W: t.W, L: t.L, R: t.R, ER: t.ER, SO: t.SO, BB: t.BB, GS: t.GS, CG: t.CG, SHO: t.SHO, SV: t.SV, ERA: (t.ER * 27 / t.IPO).toFixed(2) },
     { G: 432, IP: '1213.2', W: 73, L: 60, R: 590, ER: 538, SO: 680, BB: 296, GS: 100, CG: 8, SHO: 3, SV: 60, ERA: '3.99' });
+  hand += check('The highlight on the back', { hl: ((A['bird-doug-1973'].hl || {})['1983'] || [])[0] }, { hl: 'Pitched 6 innings for Win vs. Twins, 5-19-83' });
+  const w = Math.round(r73.IPO / 3);   // sets before 1982 printed innings whole (102.1 as 102) and the ERA from them
+  hand += check('1973 Royals as the set printed it (whole innings)', { IP: w, ERA: (r73.ER * 9 / w).toFixed(2) }, { IP: 102, ERA: '3.00' });
   const s81 = rowsOf('bird-doug-1973', 'p', 1981).filter(r => r.y === 1981);
   hand += check('1981 in two rows', { rows: s81.map(r => r.t).join(' ') }, { rows: 'NYA CHN' });
 }
@@ -133,7 +136,10 @@ let hand = 0;
   if (!Q) { console.log('    ' + pline(y)); console.log('    ' + pline(Object.assign({}, t, { y: 'Life' }))); }
   hand += check('1959', { G: y.G, IP: ip(y.IPO), W: y.W, L: y.L, PCT: f3(y.W / (y.W + y.L)), H: y.H, R: y.R, ER: y.ER, SO: y.SO, BB: y.BB, ERA: (y.ER * 27 / y.IPO).toFixed(2) },
     { G: 35, IP: 153, W: 8, L: 6, PCT: '.571', H: 136, R: 74, ER: 69, SO: 173, BB: 92, ERA: '4.06' });
-  hand += check('Life', { G: t.G, IP: ip(t.IPO), W: t.W, L: t.L, ERA: (t.ER * 27 / t.IPO).toFixed(2) }, { G: 137, IP: 517, W: 36, L: 40, ERA: '4.16' });
+  const w = Math.round(y.IPO / 3), wl = R.reduce((t, r) => t + Math.round(r.IPO / 3), 0);
+  hand += check('1959 as the set printed it (whole innings)', { IP: w, ERA: (y.ER * 9 / w).toFixed(2) }, { IP: 153, ERA: '4.06' });
+  hand += check('Life as the set printed it (whole innings, season by season)', { IP: wl }, { IP: 517 });
+  hand += check('Life', { G: t.G, IP: ip(t.IPO), W: t.W, L: t.L, ERA: (t.ER * 27 / t.IPO).toFixed(2) }, { G: 137, IP: 517, W: 36, L: 40, ERA: '4.16' });   // W and L as Tim read them, marked "(check)"; the record is 28-27
 }
 { // Ken Griffey Jr., through 1990 (a 1991 Fleer)
   console.log(' Ken Griffey Jr., 1991 Fleer'); const pid = 'griffey-ken-1989', R = rowsOf(pid, 'h', 1990), y = R.filter(r => r.y === 1990)[0];

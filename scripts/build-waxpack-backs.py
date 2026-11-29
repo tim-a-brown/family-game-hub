@@ -36,7 +36,7 @@ A player's entry (every field optional except b or p):
        transaction, or the draft when the draft team is the only club he had played for.
   no   card numbers in the sets' real checklists: {"topps:1984": 82}
 """
-import sys, os, re, json, glob, html, collections, unicodedata
+import sys, os, re, json, glob, html, math, collections, unicodedata
 import pyarrow.parquet as pq
 
 LAH, WORK = sys.argv[1], sys.argv[2]
@@ -118,7 +118,7 @@ def leaders(D, keys, rates):
             if k in ('IBB', 'HBP', 'SH', 'SF', 'GF', 'BFP', 'WP', 'BK'): continue
             cols[k] = {p: s[k] for p, s in S.items()}
         for name, (fn, qual, low, dp) in rates.items():
-            cols[name] = {p: round(fn(s), dp) for p, s in S.items() if qual(y, lg, s) and fn(s) is not None}
+            cols[name] = {p: rnd(fn(s), dp) for p, s in S.items() if qual(y, lg, s) and fn(s) is not None}
             cols[name]['__low'] = low
         for name, vals in cols.items():
             low = vals.pop('__low', False)
@@ -128,6 +128,7 @@ def leaders(D, keys, rates):
             who = [p for p, v in vals.items() if v == best]
             for p in who: out[p]['%d %s' % (y, lg)].append(name.replace('IPOuts', 'IP') + ('*' if len(who) > 1 else ''))
     return out
+def rnd(v, dp): return math.floor(v * 10 ** dp + 0.5 + 1e-9) / 10 ** dp   # as printed: half up
 def avg(s): return s['H'] / s['AB'] if s['AB'] else None
 def slg(s): return (s['H'] + s['2B'] + 2 * s['3B'] + 3 * s['HR']) / s['AB'] if s['AB'] else None
 def obp(s):

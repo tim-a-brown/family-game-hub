@@ -6,8 +6,16 @@
 @font-face{font-family:'Wax F T9 Archivo Cond';src:url('../../../fonts/waxpack-f-t9-archivocond900i.woff2') format('woff2');font-weight:900;font-style:italic;font-display:swap}
 @font-face{font-family:'Wax F T9 Archivo Black';src:url('../../../fonts/waxpack-f-t9-archivo900.woff2') format('woff2');font-weight:900;font-display:swap}
 @font-face{font-family:'Wax F T9 Caveat Brush';src:url('../../../fonts/waxpack-f-t9-caveatbrush.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Wax F T9 Courier Prime';src:url('../../../fonts/waxpack-f-t9-courierprime700.woff2') format('woff2');font-weight:700;font-display:swap}
 /* 1990: the team's name has a larger first letter and a black keyline with a drop (printed lettering, not a font) */
 .wxt-topps[data-yr="1990"] .wxt-tx:not(.nm) > span { -webkit-text-stroke: .28cqw #111; text-shadow: .35cqw .35cqw 0 #111; paint-order: stroke fill; }
 .wxt-topps[data-yr="1990"] .wxt-tx:not(.nm) > span::first-letter { font-size: 1.5em; }
 /* 1994: the name in script, white with a black keyline */
 .wxt-topps[data-yr="1994"] .wxt-tx.nm > span { -webkit-text-stroke: .5cqw #111; paint-order: stroke fill; }
+/* 2008: a disc under each letter of the team's name, the team's two colors in turn. The face is monospaced, so every letter
+   (with its letter-spacing) takes the same cell, 1.4em, and the discs are a background repeated every two cells; the
+   trailing letter-space is cut off */
+.wxt-topps[data-yr="2008"] .wxt-tx:not(.nm) > span { letter-spacing: .8em; padding-left: .4em; line-height: 1.4em; height: 1.4em;
+  background: radial-gradient(circle .69em at .7em 50%, var(--t1) 98%, transparent 100%) 0 0/2.8em 100% repeat-x,
+    radial-gradient(circle .69em at 2.1em 50%, var(--t2) 98%, transparent 100%) 0 0/2.8em 100% repeat-x;
+  clip-path: inset(0 .4em 0 0); margin-right: -.4em; text-shadow: none; }

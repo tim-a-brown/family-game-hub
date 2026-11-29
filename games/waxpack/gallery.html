@@ -8,6 +8,7 @@
      at the sizes the game draws small (a hand card, a lineup chip). ?mk=topps&from=1952&to=1959 narrows it;
      &w=240 sets the full size. A real player of that year and a real team are on each card. -->
 <link rel="stylesheet" href="cardface.css">
+<link rel="stylesheet" href="finish.css">
 <link rel="stylesheet" href="./fonts/topps50s60s.css">
 <link rel="stylesheet" href="./fonts/topps70s80s.css">
 <link rel="stylesheet" href="./fonts/topps90s.css">
@@ -40,6 +41,7 @@
 <script src="photos/photos.js"></script>
 <script src="sigs/sigs.js"></script>
 <script src="cardface.js"></script>
+<script src="finish.js"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search), W = +q.get('w') || 240, only = q.get('mk'), from = +q.get('from') || 0, to = +q.get('to') || 9999, back = q.get('back') !== '0';
@@ -62,7 +64,7 @@
     }
     function cardOf(o, mk) {
       var pl = E.byId(o.pid), s = E.cardSeason(pl, o.role, o.year);
-      return { kind: 'player', pid: pl.id, name: E.name(pl), year: o.year, sy: s ? s.y : o.year, tc: s ? s.t : '', team: s ? E.nick(s.t) : '', role: o.role, pos: o.role === 'p' ? ['P'] : [s && s.pos || 'OF'], mk: mk, line: s };
+      return { kind: 'player', pid: pl.id, name: E.name(pl), year: o.year, sy: s ? s.y : o.year, tc: s ? s.t : '', team: s ? E.nick(s.t) : '', role: o.role, pos: o.role === 'p' ? ['P'] : [s && s.pos || 'OF'], mk: mk, line: s, par: q.get('par') || undefined };
     }
     D.ORDER.forEach(function (mk) {
       if (only && only.split(',').indexOf(mk) < 0) return;
@@ -84,6 +86,8 @@
         row.appendChild(box);
       });
     });
+    // &lx=&ly= puts the light of the finishes (finish.js) still at that place; &par=refractor and the rest lays a parallel on
+    if (q.get('lx') && window.WaxFinish) WaxFinish.light(+q.get('lx'), +(q.get('ly') || .5));
     document.body.dataset.ready = '1';
   });
 })();

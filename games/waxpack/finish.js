@@ -11,7 +11,8 @@
 //       'maker:year:back' (backs), else the cardboard of the card's era on a back; a card's own c.fin (a list) or c.par
 //       (a parallel's name in PAR: 'refractor', 'chrome', 'gold', 'tiffany', 'dufex', 'holo') is laid on top.
 //   WaxFinish.light(x, y)   puts the light at x, y (0 to 1 across and down the card) on every card at once, still (for
-//       proofs and screenshots); WaxFinish.light(null) lets the pointer and the tilt have it again.
+//       proofs and screenshots); WaxFinish.light(null) lets the pointer and the tilt have it again;
+//       WaxFinish.lightOn(card, x, y) one card's.
 //   WaxFinish.ask()   asks for the tilt (an iPhone asks only from a tap; a yes is remembered in waxpack_tilt_dev, the
 //       same key as photo.js's, so one yes covers both).
 //   WaxFinish.T, WaxFinish.PAR, WaxFinish.STOCK   the tables; WaxFinish.forKey('topps:1998') the finishes of a set.
@@ -276,9 +277,9 @@
         var sv = t.n.ownerSVGElement; if (!sv) return;
         var id = 'wxfS' + (++UID), defs = sv.querySelector('defs') || sv.insertBefore(document.createElementNS(SVGNS, 'defs'), sv.firstChild);
         var g = document.createElementNS(SVGNS, 'linearGradient');
-        g.setAttribute('id', id); g.setAttribute('gradientUnits', 'objectBoundingBox'); g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '1'); g.setAttribute('y2', '.35');
-        g.innerHTML = '<stop offset="0" stop-color="rgb(' + tone[0] + ')" stop-opacity="0"/><stop offset=".42" stop-color="rgb(' + tone[0] + ')" stop-opacity="0"/>' +
-          '<stop offset=".5" stop-color="rgb(' + tone[1] + ')" stop-opacity="' + (0.85 * s).toFixed(2) + '"/><stop offset=".58" stop-color="rgb(' + tone[0] + ')" stop-opacity="0"/><stop offset="1" stop-color="rgb(' + tone[0] + ')" stop-opacity="0"/>';
+        g.setAttribute('id', id); g.setAttribute('gradientUnits', 'objectBoundingBox'); g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '1'); g.setAttribute('y2', '.5');
+        g.innerHTML = '<stop offset="0" stop-color="rgb(' + tone[0] + ')" stop-opacity="0"/><stop offset=".34" stop-color="rgb(' + tone[0] + ')" stop-opacity="0"/>' +
+          '<stop offset=".5" stop-color="rgb(' + tone[1] + ')" stop-opacity="' + Math.min(1, s).toFixed(2) + '"/><stop offset=".62" stop-color="rgb(' + tone[0] + ')" stop-opacity="0"/><stop offset="1" stop-color="rgb(' + tone[0] + ')" stop-opacity="0"/>';
         defs.appendChild(g);
         var cp = t.n.cloneNode(true);
         cp.removeAttribute('stroke'); cp.removeAttribute('stroke-width'); cp.removeAttribute('filter'); cp.removeAttribute('opacity');
@@ -315,7 +316,7 @@
   }
 
   function glossLayer(card, f, L) {
-    var n = el('i', 'wxf-gloss'); n.style.opacity = Math.min(1, 0.55 * (f.s == null ? 1 : f.s)).toFixed(2);
+    var n = el('i', 'wxf-gloss'); n.style.opacity = Math.min(1, 0.72 * (f.s == null ? 1 : f.s)).toFixed(2);
     var b = el('b'); n.appendChild(b); card.appendChild(n); L.push({ t: 'move', n: b, ax: 70, ay: 60 });
   }
   function chromeLayer(card, f, L, rainbow) {
@@ -323,9 +324,8 @@
     var b = el('b'); n.appendChild(b); card.appendChild(n); L.push({ t: 'move', n: b, ax: 90, ay: 30 });
     var t = el('i', 'wxf-chtint'); card.appendChild(t);
     if (rainbow) {
-      var r = el('i', 'wxf-rfx'); r.style.opacity = Math.min(1, 0.75 * s).toFixed(2);
-      var rb = el('b'); r.appendChild(rb); card.appendChild(r); L.push({ t: 'move', n: rb, ax: -80, ay: -50, fade: [0.45, 1] });
-      var sp = el('i', 'wxf-rsp'); card.appendChild(sp);
+      var r = el('i', 'wxf-rfx'); r.style.opacity = Math.min(1, 0.8 * s).toFixed(2);
+      var rb = el('b'); r.appendChild(rb); card.appendChild(r); L.push({ t: 'move', n: rb, ax: -80, ay: -50, fade: [0.35, 1] });
     }
   }
   function dufexLayer(card, f, L) {
@@ -535,5 +535,7 @@
     CARDS.forEach(function (r) { r.key = ''; if (r.el.isConnected) rest(r); });
     if (!FORCED) wake();
   }
-  root.WaxFinish = { apply: apply, light: light, ask: ask, T: T, PAR: PAR, STOCK: STOCK, forKey: forKey, stockFor: stockFor, _cards: function () { return CARDS; } };
+  // one card's light, still (a proof sheet sets each card its own)
+  function lightOn(card, x, y) { CARDS.forEach(function (r) { if (r.el === card) { r.key = ''; place(r, x, y); } }); }
+  root.WaxFinish = { apply: apply, light: light, lightOn: lightOn, ask: ask, T: T, PAR: PAR, STOCK: STOCK, forKey: forKey, stockFor: stockFor, _cards: function () { return CARDS; } };
 })(this);

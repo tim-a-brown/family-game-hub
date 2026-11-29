@@ -24,3 +24,6 @@
 .wxt-leaf[data-yr="1948"] .wxt-field { background: radial-gradient(ellipse 50% 58% at 50% 42%, transparent 50%, color-mix(in srgb, var(--fc) 85%, transparent) 74%, var(--fc) 90%); }
 /* 1990 Score: each word of the name starts with a white capital on a red square */
 .wxt-score[data-yr="1990"] .wxt-tx > span::first-letter { background: #d8232a; color: #fff; padding: 0 .08em; margin-right: .04em; box-shadow: 0 0 0 .04em #8a1010; }
+/* Diamond Kings: Dick Perez painted the head and shoulders close up, so a photograph of the whole figure is brought in
+   on the face (a studio headshot, already close, is left as it is) */
+.wxt-dk .wxt-ph.real:not(.head) > img { transform: scale(1.6); transform-origin: 50% 16%; }

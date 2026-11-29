@@ -195,7 +195,7 @@
     pal2: byTeam({ CIN: '#f4d83a' }, ['#f4d83a', '#4fb6e0', '#f4d83a', '#f4d83a', '#a98ad6', '#f28a2e', '#f4d83a'], 4),
     ph: P(4, 3.5, 92, 110, { b: '0 0 0 .7cqw pk2, 0 0 0 1cqw #141414', f: 'saturate(.95) contrast(1) sepia(.08) brightness(1.02)' }),
     L: [B(4, 114, 92, 8.5, { bg: 'pk' }), B(4, 122.5, 92, 8.5, { bg: 'pk2' }),
-      T('NM', 24, 114, 72, 8.5, { f: AX, w: 800, z: 5.4, c: '#fbf6e2', al: 'c', up: 1, ls: '.06em' }), T('TM', 24, 122.5, 72, 8.5, { f: XB, z: 6.6, c: '#141414', al: 'c', up: 1, ls: '.04em' }),
+      T('NM', 24, 114, 72, 8.5, { f: AX, w: 800, z: 6.1, c: '#fbf6e2', al: 'c', up: 1, ls: '.06em' }), T('TM', 24, 122.5, 72, 8.5, { f: XB, z: 7.4, c: '#141414', al: 'c', up: 1, ls: '.04em' }),
       V(4, 103, 18, 28, '<svg viewBox="0 0 18 28"><g transform="translate(-1 1) scale(.24 .3)">' + FIG.replace('#141414', '#fff').replace('fill="#fff"', 'fill="#fff" stroke="#141414" stroke-width="2.4"') + '</g></svg>', { zi: 4 })],
     bk: bk('gray', { st: '#d6cbaa', hd: '#2f6b3a' }), sure: 'a' });
 
@@ -206,7 +206,7 @@
     pal: byTeam({ NYA: '#e8962a' }, ['#e8962a', '#e8519a', '#3ea3e0', '#88c540', '#d8342d', '#8a5bb5', '#f4d83a']),
     pal2: byTeam({ NYA: '#3ea3e0' }, ['#3ea3e0', '#f4e23a', '#f08a2e', '#88c540', '#e8519a', '#3fb3d6'], 4),
     ph: P(5, 21.5, 90, 114.5, { b: '0 0 0 .4cqw #fbf9f2, 0 0 0 .9cqw pk2, 0 0 0 1.15cqw #141414', f: 'saturate(.95) contrast(.98) sepia(.1) brightness(1.03)' }),
-    L: [V(4, 1.5, 70, 19, '<svg viewBox="0 0 70 19"><text x="1" y="12.4" style="font-family:\'Wax F Archivo XBI\';font-size:14.6px;letter-spacing:-.03em;fill:{pk}" stroke="#141414" stroke-width=".55" paint-order="stroke" data-fit="55">{TM}</text>' +
+    L: [V(4, 1.5, 70, 19, '<svg viewBox="0 0 70 19"><text x="1" y="12.4" style="font-family:\'Wax F Archivo XBI\';font-size:14.6px;letter-spacing:-.03em;fill:{pk}" stroke="#141414" stroke-width=".55" paint-order="stroke" data-fit="62">{TM}</text>' +
         '<text x="1.8" y="17.6" font-size="5.8" fill="#1a1a1a" style="font-family:\'Wax F Archivo Narrow\';font-weight:700" data-fit="60">{NM}</text></svg>'),
       V(70, 1.5, 28, 17, pwSvg(28, 17, PW_UP, 'x="12.6" y="10.6" text-anchor="middle" transform="rotate(-18 13 8)" style="font-family:\'Wax F Archivo Narrow\';font-weight:700;font-size:4.4px" fill="#141414" data-fit="19"', '{PF}',
         '<g transform="rotate(-18 13 8)"><path d="M1.5 4H27L23 8.5L27 13H1.5Z" fill="{pk2}" stroke="#141414" stroke-width=".45"/><path d="M1.5 4V17" stroke="#141414" stroke-width=".7"/></g>')),
@@ -233,8 +233,8 @@
     pal: byTeam({ SDN: '#4aa8e0' }, ['#4aa8e0', '#2f8a46', '#c23b6a', '#e05a2a', '#7b2d2b', '#3a4fa8']),
     pal2: byTeam({ SDN: '#e8632b' }, ['#e8632b', '#f2d63a', '#8a3a9c', '#f2d63a', '#d8342d', '#3f8fd0'], 4),
     ph: P(4.2, 3.6, 91.6, 113, { b: '0 0 0 .35cqw #141414', f: 'saturate(.95) contrast(.98) sepia(.08) brightness(1.02)' }),
-    L: [T('NM', 23, 116.8, 54, 7.6, { f: AX, w: 800, z: 4.8, c: 'pk', up: 1, al: 'c' }),
-      V(77, 116.8, 19, 7.6, pwSvg(19, 7.6, PW_AB, 'x="19" y="6" text-anchor="end" style="font-family:\'Wax F Archivo Expanded\';font-weight:800;font-size:4.8px;fill:{pk}" data-fit="17"', '{PS}')),
+    L: [T('NM', 21, 116.8, 56, 7.6, { f: AX, w: 800, z: 5.5, c: 'pk', up: 1, al: 'c' }),
+      V(77, 116.8, 19, 7.6, pwSvg(19, 7.6, PW_AB, 'x="19" y="6" text-anchor="end" style="font-family:\'Wax F Archivo Expanded\';font-weight:800;font-size:5.5px;fill:{pk}" data-fit="17"', '{PS}')),
       V(10, 124, 87, 12, '<svg viewBox="0 0 87 12"><path d="M0 1H87L84 6L87 11H0L3 6Z" fill="#141414"/><path d="M2 2H85L82.5 6L85 10H2L4.5 6Z" fill="{pk2}"/>' +
         '<text x="46" y="9.6" text-anchor="middle" style="font-family:\'Wax F Archivo XB\';font-size:8.4px" fill="#141414" data-fit="66">{TM}</text></svg>'),
       Kk(2.5, 111, 19, 19)],
@@ -262,14 +262,15 @@
   // in black, the name in two lines in a second ink at the lower right, the Topps logo on a baseball over the frame
   def('topps', 1981, { bg: '#f4f2ec', tex: ['grain'],
     pal: byTeam({ HOU: '#3f9ad6' }, ['#3f9ad6', '#88c540', '#e8632b', '#d8342d', '#f2c22c', '#8a3a9c', '#3a4fa8']),
-    pal2: byTeam({ HOU: '#d4e03a' }, ['#d4e03a', '#f6f2e0', '#f2d63a', '#f6f2e0', '#3a4fa8', '#f2d63a', '#f2d63a'], 4),
+    pal2: inks(['n', 'c'], { HOU: ['#d4e03a', '#e8502a'] }, [['#d4e03a', '#e8502a'], ['#f6f2e0', '#f2c22c'], ['#f2d63a', '#e8502a'], ['#f6f2e0', '#f2c22c'], ['#3a4fa8', '#e8632b'], ['#f2d63a', '#88c540'], ['#f2d63a', '#d8342d']], 4),
     ph: P(6, 5, 88, 112.5, { b: '0 0 0 .35cqw #141414, 0 0 0 1.5cqw pk, 0 0 0 1.85cqw #141414', f: 'saturate(1) contrast(1) sepia(.05)' }),
     L: [B(4.5, 117.5, 91, 14.2, { bg: 'pk', sh: '0 0 0 .35cqw #141414' }),
-      V(0.5, 106.5, 50, 31, '<svg viewBox="0 0 50 31"><g transform="rotate(-9 24 18)"><path d="M5 26C2 13 9 4 21 3.4C32 3 38.4 10 39 19.4C45 20.4 49.5 23.6 47.4 27C36 30.6 16 30.4 6 28.6Z" fill="{t1}" stroke="#141414" stroke-width=".8"/>' +
+      V(0.5, 106.5, 50, 31, '<svg viewBox="0 0 50 31" style="{pk2}"><g transform="rotate(-9 24 18)"><path d="M5 26C2 13 9 4 21 3.4C32 3 38.4 10 39 19.4C45 20.4 49.5 23.6 47.4 27C36 30.6 16 30.4 6 28.6Z" style="fill:var(--c)" stroke="#141414" stroke-width=".8"/>' +
         '<path d="M39 19.4Q30 22.6 5.6 25" fill="none" stroke="#141414" stroke-width=".55"/><path d="M21 3.4Q19 13 18 24" fill="none" stroke="#141414" stroke-width=".25" opacity=".5"/>' +
         '<text x="21" y="13.2" text-anchor="middle" style="font-family:\'Wax F Archivo Narrow\';font-weight:700;font-size:5.2px;letter-spacing:.03em" fill="#141414" data-fit="24">{PF}</text>' +
         '<text x="21.4" y="21.6" text-anchor="middle" style="font-family:\'Wax F Archivo Narrow\';font-weight:700;font-size:9px" fill="#141414" data-fit="30">{TM}</text></g></svg>'),
-      T('FN', 51, 119.8, 32, 6, { f: AX, w: 800, z: 5.2, c: 'pk2', up: 1, al: 'c' }), T('LN', 51, 125.2, 32, 6.4, { f: AX, w: 800, z: 5.2, c: 'pk2', up: 1, al: 'c' }),
+      V(51, 119.6, 32, 12, '<svg viewBox="0 0 32 12" style="{pk2}"><g style="font-family:\'Wax F Archivo Expanded\';font-weight:800;font-size:5.2px;fill:var(--n);text-transform:uppercase" text-anchor="middle">' +
+        '<text x="16" y="5" data-fit="31">{fn}</text><text x="16" y="10.6" data-fit="31">{ln}</text></g></svg>'),
       Kk(82, 112.5, 14, 14)],
     bk: bk('gray', { st: '#d6cbaa', hd: '#1f3f78' }), sure: 'a' });
 
@@ -309,7 +310,7 @@
     pal: byTeam({ NYA: '#8a3a9c' }, ['#8a3a9c', '#d8342d', '#3f7fd0', '#2f8a46', '#e8632b', '#3a4fa8']),
     pal2: byTeam({ NYA: '#f28a2e' }, ['#f28a2e', '#f2c22c', '#3f9ad6', '#88c540'], 4),
     ph: P(17.5, 3.5, 78.5, 118, { b: '0 0 0 .3cqw #141414', f: 'saturate(1.04) contrast(1) sepia(.04)' }),
-    L: [V(3, 3.5, 13, 91, '<svg viewBox="0 0 13 91"><g style="font-family:\'Wax F Archivo XB\';font-size:12.6px;writing-mode:vertical-rl;text-orientation:upright" stroke="#141414" stroke-width=".3" paint-order="stroke">' +
+    L: [V(3, 3.5, 13, 91, '<svg viewBox="0 0 13 91"><g style="font-family:\'Wax F Archivo XB\';font-size:11.2px;letter-spacing:-.3em;writing-mode:vertical-rl;text-orientation:upright" stroke="#141414" stroke-width=".3" paint-order="stroke">' +
         '<text x="7.4" y=".8" textLength="90" lengthAdjust="spacingAndGlyphs" style="fill:color-mix(in srgb,{pk} 40%,#fff)" stroke="none">{TM}</text><text x="6.6" y=".2" textLength="90" lengthAdjust="spacingAndGlyphs" style="fill:{pk}">{TM}</text></g></svg>'),
       B(4.5, 97, 41, 39, { bg: 'pk2', sh: '0 0 0 .3cqw #141414' }), I(4.5, 97, 41, 39, { zm: 1.5, pos: '50% 12%', o: .96 }),
       T('FN', 49, 123.4, 47, 6.4, { f: AN, w: 700, z: 6.2, c: 'pk', up: 1 }),
@@ -327,7 +328,7 @@
     ph: P(4.6, 4.2, 90.8, 110, { b: '0 0 0 .35cqw #141414', f: 'saturate(1.04) contrast(1.02) sepia(.03)' }),
     L: [B(4.6, 112, 90.8, 21.5, { bg: 'pk2', sh: '0 0 0 .35cqw #141414' }),
       V(3, 97, 74, 30, '<svg viewBox="0 0 74 30"><path d="M1.6 15.4L70 2L72.6 17.2L4.2 30Z" fill="{pk}" stroke="#141414" stroke-width=".5"/>' +
-        '<text x="37" y="23.6" text-anchor="middle" transform="rotate(-11 37 17)" style="font-family:\'Wax F Archivo XB\';font-size:11.6px;fill:{pk2}" stroke="#141414" stroke-width=".4" paint-order="stroke" data-fit="55">{TM}</text></svg>'),
+        '<text x="37" y="23.6" text-anchor="middle" transform="rotate(-11 37 17)" style="font-family:\'Wax F Archivo XB\';font-size:11.6px;fill:{pk2}" stroke="#141414" stroke-width=".4" paint-order="stroke" data-fit="62">{TM}</text></svg>'),
       B(73.5, 101, 22.5, 22.5, { bg: '#fff', rd: 50, sh: '0 0 0 .5cqw pk2, 0 0 0 .8cqw #141414' }), G(76, 103.5, 17.5, 17.5, { kind: 'primary' }),
       V(30, 121.8, 63, 4.6, pwSvg(63, 4.6, PW_AB, 'x="29" y="4.2" text-anchor="middle" style="font-family:\'Wax F Archivo Narrow\';font-weight:700;font-size:4.2px" fill="#141414"', '{PS}')),
       T('NM', 26, 125.6, 68, 7.6, { f: AN, w: 700, z: 6.6, c: '#141414', up: 1, al: 'r' }),
@@ -383,9 +384,9 @@
     pal2: inks(['u', 'o', 's', 'n'], { HOU: ['#2f4fa8', '#ee7a2e', '#ee7a2e', '#f6e04a'] },
       [['#2f4fa8', '#ee7a2e', '#ee7a2e', '#f6e04a'], ['#d8342d', '#3f9ad6', '#3f9ad6', '#fbfaf2'], ['#3a4fa8', '#2f8a46', '#2f8a46', '#fbfaf2'], ['#2f8a46', '#e8632b', '#e8632b', '#f6e04a'], ['#8a3a9c', '#f2c22c', '#d8342d', '#141414']], 4),
     ph: P(6.5, 5.5, 87, 120, { b: '0 0 0 .5cqw #fbf9f2, 0 0 0 1.3cqw pk', f: 'saturate(1.04) contrast(1.01) sepia(.04)', br: '9cqw 0 0 0' }),
-    L: [V(12, 104, 86, 34, '<svg viewBox="0 0 86 34" style="{pk2}"><path d="M2 24Q42 13 84 30L82.4 34.4Q42 20.6 4 32Z" style="fill:var(--u)" stroke="#141414" stroke-width=".35"/><path d="M2 21.4Q42 10.4 84 27L83 31.6Q42 17 4 29.4Z" style="fill:var(--o)" stroke="#141414" stroke-width=".35"/>' +
-        '<defs><path id="b89" d="M5.4 27.6Q42 16.4 82 29.6"/></defs><text style="font-family:\'Wax F Archivo XB\';font-size:5.6px;letter-spacing:.06em;fill:var(--n)"><textPath href="#b89" startOffset="50%" text-anchor="middle" data-fit="72">{NM}</textPath></text>' +
-        '<text x="82" y="13" text-anchor="end" style="font-family:\'Wax F Kaushan Script\';font-size:13.6px;fill:var(--s)" stroke="#141414" stroke-width=".45" transform="rotate(-6 82 13)" data-fit="66">{tm}</text></svg>', { zi: 3 }),
+    L: [V(12, 104, 86, 34, '<svg viewBox="0 0 86 34" style="{pk2}"><path d="M1 25Q42 13.4 84 30.6L82.2 34.6Q42 21.6 3.2 33.4Z" style="fill:var(--u)" stroke="#141414" stroke-width=".35"/><path d="M1 20.6Q42 9 84 26.6L83 31.8Q42 17.4 3.4 30.4Z" style="fill:var(--o)" stroke="#141414" stroke-width=".35"/>' +
+        '<defs><path id="b89" d="M5 28Q42 16.6 82 30"/></defs><text style="font-family:\'Wax F Archivo XB\';font-size:6.6px;letter-spacing:.06em;fill:var(--n)"><textPath href="#b89" startOffset="50%" text-anchor="middle" data-fit="72">{NM}</textPath></text>' +
+        '<text x="83" y="14.6" text-anchor="end" style="font-family:\'Wax F Kaushan Script\';font-size:17px;fill:var(--s)" stroke="#141414" stroke-width=".5" transform="rotate(-6 83 14.6)" data-fit="56">{tm}</text></svg>', { zi: 3 }),
       Kk(14.5, 13, 14, 6.5)],
     bk: bk('gray', { st: '#d6cbaa', hd: '#3a4fa8' }), sure: 'a' });
 })(typeof window !== 'undefined' ? window : globalThis);

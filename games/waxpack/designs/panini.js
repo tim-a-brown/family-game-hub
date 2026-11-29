@@ -420,21 +420,43 @@
       bk: bk('white', { st: '#f3eedc', ink: '#1d2f6e', hd: '#1d2f6e', pn: 'fact' }), sure: k.sure, note: k.sure === 'a' ? 'Diamond Kings' : 'Diamond Kings: the 1987 layout, this year\'s colors from memory' });
   });
 
+  // 2014 (Yasiel Puig, Panini's Diamond Kings): a pale gray card, red and blue bunting swagged across the top with the
+  // Donruss d in its black square at the middle, a red line round the painting arched in at its upper corners,
+  // DIAMOND KINGS in blue engraved capitals on a white plate outlined in red, the portrait painted close up at the right,
+  // the name in blue capitals on a red-edged ribbon at the foot over blue swags
+  var DK14 = { bg: '#ebeaee', tex: ['grain'], ph: P(26, 35, 69, 85, { f: PAINTDK, bg: '#e4e6ee' }),
+    L: [V(0, 0, 100, 140, sv(100, 140, '<path d="M4 4Q20 18 40 7M60 7Q80 18 96 4" fill="none" stroke="#d24a2e" stroke-width="2.6"/>' +
+        '<path d="M4 8Q20 20 40 11M60 11Q80 20 96 8" fill="none" stroke="#3a50a8" stroke-width="2.4"/>' +
+        '<path d="M14 13Q6 13 6 22V112Q6 121 14 121H86Q94 121 94 112V22Q94 13 86 13" fill="none" stroke="#d24a2e" stroke-width=".9"/>' +
+        '<path d="M8 128Q30 138 50 132Q70 138 92 128" fill="none" stroke="#3a50a8" stroke-width="2"/><path d="M8 131Q30 140 50 135Q70 140 92 131" fill="none" stroke="#d24a2e" stroke-width="1.2"/>' +
+        '<path d="M20 121Q24 121 24 124V133H76V124Q76 121 80 121" fill="none" stroke="#d24a2e" stroke-width=".9"/>' +
+        '<path d="M24 124H76V133Q50 136 24 133Z" fill="#f3f2f4" stroke="#d24a2e" stroke-width=".9"/>' +
+        '<rect x="15" y="23.4" width="70" height="11" rx="5.5" fill="#f6f6f8" stroke="#d24a2e" stroke-width=".9"/>' +
+        tx(50, 32.2, 64, "font-family:'Wax Cinzel','Wax F Fraunces',Georgia,serif;font-weight:700;font-size:8.6px", '#3a4ea0', 'D<tspan style="font-size:6.6px">IAMOND</tspan> K<tspan style="font-size:6.6px">INGS</tspan>', { a: 'middle' }) +
+        tx(50, 131.4, 46, "font-family:'Wax Cinzel','Wax F Fraunces',Georgia,serif;font-weight:700;font-size:5px", '#3a4ea0', '{NM}', { a: 'middle' })), { zi: 3 }),
+      MK(40.6, 4, 18.8, 17, { zi: 4 })],
+    bk: bk('white', { st: '#f3f2f0', ink: '#1d2f6e', hd: '#3a4ea0', pn: 'fact' }), sure: 'a', note: 'checked against Yasiel Puig of 2014 Diamond Kings' };
+  def('dk', 2014, DK14);
+  def('dk', range(2015, 2016), Object.assign({}, DK14, { sure: 'b', note: 'as 2014 (Panini\'s Diamond Kings kept its look a few years)' }));
+
   // ── Score ───────────────────────────────────────────────────────────────────────────────────────────────────
   var SBK = bk('white', { st: '#f6f4ee', ink: '#151515', hd: '#1c2f78', hi: '#fff', bx: '#ffffff', note: 'a color photograph on the back' });
   // 1988 (Nolan Ryan): a border in one of the set's six colors, the photograph in a thin white line, three stars at the
   // lower left, the name in white condensed capitals with the position under it, the Score mark at the lower right
-  def('score', 1988, { bg: 'pk', tex: ['grain'], pal: ['#f07a1a', '#2a56c2', '#d8232a', '#2c9a4a', '#7d3aa8', '#f2c51a'],
-    ph: P(5.5, 4.4, 89, 115, { f: G80, b: '0 0 0 .45cqw #fbfbf6' }),
-    L: [T('lit', 6, 123, 14, 6, { f: HV, w: 800, z: 4.2, c: '#f2e14a', lit: '★★★' }),
-      T('NM', 22, 122, 56, 8, { f: "'Wax Block'", z: 5.6, c: '#fff', al: 'c', up: 1 }), T('PS', 22, 129.6, 56, 5, { f: HV, w: 700, z: 3.2, c: '#fff', al: 'c' }),
-      MK(78, 125, 18, 7)],
+  def('score', 1988, { bg: 'pk', tex: ['grain'], pal: ['#2a56c2', '#d8232a', '#2c9a4a', '#f07a1a', '#7d3aa8', '#f2c51a'],
+    ph: P(4, 3.6, 92, 115.6, { f: G80 }),
+    L: [B(6.2, 5.4, 87.6, 111.8, { bg: 'transparent', sh: 'inset 0 0 0 .45cqw #fbfbf6', zi: 2 }),
+      V(4, 119.6, 92, 10, sv(92, 10, '<path d="M0 0H92L46 10Z" fill="color-mix(in srgb,{pk} 62%,#ffe08a)"/>'), { zi: 2 }),
+      T('NM', 18, 122.4, 64, 8.6, { f: "'Wax F Bebas','Wax Block',sans-serif", z: 8.2, c: '#fff3d6', al: 'c', up: 1, zi: 3 }),
+      T('PS', 40, 129.8, 20, 4.4, { f: HV, w: 700, z: 3, c: '#fff3d6', al: 'c', zi: 3 }),
+      T('lit', 4.6, 127.4, 20, 7, { f: HV, w: 800, z: 6.2, c: '#f6e34a', lit: '\u2605\u2605\u2605', zi: 3 }),
+      MK(78, 126.4, 17.6, 6.8, { zi: 3 })],
     bk: SBK, sure: 'a' });
   // 1989 (Ken Griffey Jr., Rookie & Traded 100T, the base front): a white card, the photograph in a thin line of one of
   // the set's colors, a band of that color across the foot with the name in white capitals, a half disc in a second
   // color standing on the band with the team's name arched in yellow over the position, the Score mark white on a tab
   // of the second color at the top right
-  def('score', 1989, { bg: '#f7f6f1', tex: ['grain'], pal: ['#1f3fb0', '#1c8a5c', '#d8232a', '#5a2f9a', '#e06a1a'], pal2: ['#e8412c', '#e0407a', '#1f63c8', '#f2c21a', '#1f3fb0'],
+  def('score', 1989, { bg: '#f7f6f1', tex: ['grain'], pal: ['#1c8a5c', '#1f3fb0', '#5a2f9a', '#1f3fb0', '#e06a1a', '#d8232a'], pal2: ['#e0407a', '#f2c21a', '#e8412c', '#e8412c', '#1f63c8', '#e0407a'],
     ph: P(4.6, 4.4, 90.8, 120.8, { f: G80, b: '0 0 0 .55cqw pk' }),
     L: [B(4, 125, 92, 11, { bg: 'pk', zi: 2 }), T('NM', 5, 125.6, 90, 10, { f: HV, w: 800, z: 5.2, c: '#fff', al: 'c', up: 1, zi: 4 }),
       V(29, 113.6, 41, 11.6, sv(41, 11.6, '<path d="M.5 11.6A20 11.2 0 0 1 40.5 11.6Z" fill="{pk2}"/>' +
@@ -446,7 +468,7 @@
   // deepens at the foot into a band holding the name in red condensed capitals, each word's first letter white on a red
   // square, and the position; '90 SCORE on a yellow corner at the top left, the team's mark in a white disc at the
   // lower right over the frame
-  def('score', 1990, { bg: 'pk', tex: ['grain'], pal: ['#2343a8', '#1c8a7a', '#d8232a', '#2c8a3c', '#6a3a9a', '#e0701a'],
+  def('score', 1990, { bg: 'pk', tex: ['grain'], pal: ['#1c8a7a', '#d8232a', '#2c8a3c', '#6a3a9a', '#e0701a', '#2343a8'],
     ph: P(6.2, 5.8, 88.6, 119, { f: G90 }),
     L: [V(0, 0, 100, 140, sv(100, 140, '<path d="M5 4.8H95.6V136H5ZM6.2 5.8V124.8H94.8V5.8Z" fill="#f4d62c" fill-rule="evenodd"/>' +
         '<path d="M6.2 5.8H19L6.2 17.6Z" fill="#f4d62c"/>'), { zi: 2 }),
@@ -499,7 +521,7 @@
       T('fn', 5, 14.6, 40, 7.4, { f: HV, w: 800, z: 6.6, c: '#4a8fd6', zi: 4 }), T('ln', 5, 21.6, 40, 7.4, { f: HV, w: 800, z: 6.6, c: '#4a8fd6', zi: 4 }),
       MK(77, 4.8, 18, 5.6, { zi: 4 })],
     bk: SBK, sure: 'b', note: 'checked against a Derek Jeter Draft Pick card; the player is not yet cut out' });
-  // 1994 (Barry Bonds): a teal border printed with rows of dots, the photograph in a thin line, the name in white
+  // 1994 (no real card of the year seen; the Barry Bonds card it was drawn from is 1995 Score): a teal border printed with rows of dots, the photograph in a thin line, the name in white
   // condensed capitals on a blue band at its foot with the position and the team's mark at its right, the Score mark
   // at the top left
   def('score', 1994, { bg: 'radial-gradient(circle,#7fbf9c 24%,transparent 32%) 0 0/1.3cqw 1.3cqw,#0f4a34', tex: ['grain'],
@@ -507,10 +529,37 @@
     L: [V(6, 112, 88, 12, sv(88, 12, '<path d="M0 1H82L88 6 82 11H0Z" fill="#1f3c8f"/>' + tx(3, 8.6, 54, "font-family:'Wax Block';font-size:7.4px", '#fff', '{NM}') +
         tx(64, 8, 8, HVF + ';font-weight:800;font-size:4px', '#fff', '{PS}')), { zi: 3 }),
       G(76, 109, 14, 14), MK(5, 1, 18, 6)],
-    bk: SBK, sure: 'a' });
-  // 1995 to 1998 (from memory): the photograph to a narrow white edge, a band in the team's color at the foot with the
-  // name in white capitals and the team under it, the Score mark at the top
-  def('score', range(1995, 1998), { bg: '#f7f6f2', tex: ['gloss'], ph: P(3, 3, 94, 119, { f: G90 }),
+    bk: SBK, sure: 'c', note: 'from memory; no 1994 card seen' });
+  // a ragged edge: a closed path round x, y, w, h whose sides jump in and out by up to a (a torn or deckled edge)
+  function torn(x, y, w, h, a, st, sd) {
+    var r = sd || 7, p = [];
+    function n() { r = (r * 16807) % 2147483647; return (r / 2147483647 - .5) * 2 * a; }
+    for (var u = 0; u < w; u += st) p.push([x + u, y + n()]);
+    for (var v = 0; v < h; v += st) p.push([x + w + n(), y + v]);
+    for (u = w; u > 0; u -= st) p.push([x + u, y + h + n()]);
+    for (v = h; v > 0; v -= st) p.push([x + n(), y + v]);
+    return 'M' + p.map(function (q) { return q[0].toFixed(2) + ' ' + q[1].toFixed(2); }).join('L') + 'Z';
+  }
+  // a torn green strip down an edge printed with a column of white dots
+  function dotStrip(x, y, w, h, sd) {
+    var d = ''; for (var v = y + 2.4; v < y + h - 1; v += 4.6) d += '<ellipse cx="' + (x + w / 2) + '" cy="' + v + '" rx="' + (w * .3) + '" ry="1.5" fill="#f2ead6"/>';
+    return '<path d="' + torn(x, y, w, h, .5, 1.6, sd) + '" fill="#1f5a3e"/>' + d;
+  }
+  // 1995 (Barry Bonds): a mottled tan card with torn green strips printed with white dots down both edges, the
+  // photograph torn ragged and darkened at its edge, SCORE '95 on a dark band with a green S at the top left, the name
+  // in white condensed capitals on a torn navy strip at the foot with the position and the team's script mark at its
+  // right
+  var B95 = 'radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 40%),radial-gradient(circle at 70% 80%,rgba(120,90,50,.18),transparent 45%),#dbcaa9';
+  def('score', 1995, { bg: B95, tex: ['grain'], ph: P(6.4, 5.6, 87.2, 122, { f: G90 }),
+    L: [V(0, 0, 100, 140, sv(100, 140, '<path d="M0 0H100V140H0Z' + torn(7, 6.2, 86, 121, .45, 1.1, 11).slice(1).replace(/^/, 'M') + '" fill="#d8c7a4" fill-rule="evenodd"/>' +
+        '<path d="' + torn(7, 6.2, 86, 121, .45, 1.1, 11) + '" fill="none" stroke="#1d1a16" stroke-opacity=".75" stroke-width=".9"/>' +
+        dotStrip(.6, 11, 5.4, 118, 3) + dotStrip(94, 12.6, 5.4, 115, 5)), { zi: 2 }),
+      V(14.6, 120.6, 82.6, 13.2, sv(82.6, 13.2, '<path d="' + torn(.6, .6, 81.4, 12, .55, 1.2, 9) + '" fill="#2a3c8c"/>' +
+        tx(3.4, 10.4, 37, "font-family:'Wax F Bebas','Wax Block',sans-serif;font-size:9.8px", '#f2f0ea', '{NM}') +
+        tx(53, 10, 7, "font-family:'Wax F Bebas','Wax Block',sans-serif;font-size:8px", '#f2f0ea', '{PS}')), { zi: 3 }),
+      G(74.4, 121.4, 21.4, 11.6, { kind: 'primary', zi: 4 }), MK(8.6, 7, 20, 12.6, { zi: 4 })],
+    bk: SBK, sure: 'a', note: 'checked against Barry Bonds of 1995 Score' });
+  def('score', range(1996, 1998), { bg: '#f7f6f2', tex: ['gloss'], ph: P(3, 3, 94, 119, { f: G90 }),
     L: [B(3, 122, 94, 15, { bg: 't1' }), T('NM', 6, 122.6, 70, 8, { f: "'Wax Block'", z: 6, c: 'i1', up: 1 }), T('ft', 6, 130.2, 70, 6, { f: HV, w: 700, z: 3.4, c: 'i1', up: 1 }),
       T('PS', 76, 123, 18, 8, { f: HV, w: 800, z: 4.6, c: 'i1', al: 'r' }), MK(76, 4, 18, 6)],
     bk: SBK, sure: 'c', note: 'from memory' });

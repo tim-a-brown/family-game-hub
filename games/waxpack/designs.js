@@ -523,25 +523,25 @@
     L: [B(18, 123.6, 78.6, 11.4, { bg: 'linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)),t1' }), S(20, 122, 74, 13.6, { c: '#151515', z: 9 })], bk: BWBK, sure: 'a' });
   // 1955 (Banks, Aaron): the color television, a sideways card: dark red wood grain round the set, the picture on its
   // rounded screen in a black bezel, the last name on a white tag at the screen's lower right, a brass dial plate at the foot
-  def('bowman', 1955, { hz: 1, bg: 'repeating-linear-gradient(92deg,#6a2216 0 1.4cqw,#8a3422 1.4cqw 2.2cqw,#561a10 2.2cqw 4.2cqw,#7c2c1c 4.2cqw 5cqw),#6a2216', tex: 'fade',
-    ph: P(6.5, 5.5, 127, 80, { s: 'tv', b: '0 0 0 .9cqw #141210, 0 0 0 1.5cqw #d9b77a', f: 'saturate(1.2) contrast(1.02) sepia(.08)' }),
-    L: [B(97, 74.5, 24, 6.6, { bg: '#fbfaf4', sh: '0 0 0 .25cqw #222' }), T('LN', 97, 74.5, 24, 6.6, { f: HV, w: 700, z: 3.6, c: '#111', al: 'c', up: 1 }),
-      B(52, 89.6, 36, 6, { bg: 'linear-gradient(180deg,#f1d68e,#b98a3a 60%,#e6c47a)', rd: 1, sh: '0 0 0 .3cqw #3a2210' }),
-      V(52, 89.6, 36, 6, svt(360, 60, '<circle cx="34" cy="30" r="16" fill="#5a3a16"/><circle cx="326" cy="30" r="16" fill="#5a3a16"/><text x="180" y="42" text-anchor="middle" textLength="220" lengthAdjust="spacingAndGlyphs" style="' + sHV + ';font-weight:700;font-size:34px" fill="#3a2210">{PF}</text>'))],
+  def('bowman', 1955, { hz: 1, bg: 'repeating-linear-gradient(90deg,transparent 0 .9cqw,rgba(40,6,4,.55) .9cqw 1.2cqw,transparent 1.2cqw 2.1cqw,rgba(240,120,90,.25) 2.1cqw 2.3cqw,transparent 2.3cqw 3.3cqw),#9a2c1c', tex: 'fade',
+    ph: P(11.6, 6.4, 116.8, 78.4, { s: 'tv', b: '0 0 0 .4cqw #9cc6d4', f: 'saturate(1.2) contrast(1.02) sepia(.08)' }),
+    L: [B(5.6, 3.2, 128.8, 84.6, { bg: 'radial-gradient(ellipse at 50% 50%,#ee7a30 0,#de5e26 62%,#f09a4e 100%)', sh: 'inset 0 0 0 .3cqw #f7e0b0', zi: 0 }),
+      B(73.4, 74.4, 19.4, 6.6, { bg: '#fbfaf4', sh: '0 0 0 .2cqw #444' }), T('LN', 73.4, 74.4, 19.4, 6.6, { f: HV, w: 700, z: 4, c: '#111', al: 'c', up: 1 }),
+      V(39, 88.6, 60, 7.6, svt(600, 76, '<defs><linearGradient id="b55" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc9a"/><stop offset=".55" stop-color="#b9873a"/><stop offset="1" stop-color="#e6c47a"/></linearGradient></defs><rect x="2" y="2" width="596" height="72" fill="url(#b55)" stroke="#3a2210" stroke-width="3"/><circle cx="38" cy="38" r="22" fill="#d9b56a" stroke="#5a3a16" stroke-width="5"/><circle cx="562" cy="38" r="22" fill="#d9b56a" stroke="#5a3a16" stroke-width="5"/><path d="M64 38H220M380 38H536" stroke="#5a3a16" stroke-width="5"/><text x="300" y="52" text-anchor="middle" style="font-family:\'Wax Script\',cursive;font-style:italic;font-size:44px" fill="#3a2210">Color TV</text>'))],
     bk: BWBK, sure: 'a', note: 'printed sideways: the television set' });
   // 1989 (Griffey): a white card, the photo framed in a red line inside a white one, the Bowman diamond on its top left
   // corner and the player's signature on the photo at the lower left
-  def('bowman', 1989, { bg: '#fbfaf6', tex: 'grain', ph: P(7.6, 7.2, 84.8, 124, { b: '0 0 0 .7cqw #fbfaf6, 0 0 0 1.5cqw #d8262b, 0 0 0 1.8cqw #151515', f: 'saturate(1.12) contrast(1.05)' }),
-    L: [K(1.6, 1.6, 17, 17), S(8, 110, 64, 20, { c: '#151515', z: 11 })], bk: BWBK2, sure: 'a' });
+  def('bowman', 1989, { bg: '#fbfaf6', tex: 'grain', ph: P(7.2, 5.2, 85.6, 127.4, { b: '0 0 0 .5cqw #fbfaf6, 0 0 0 1.15cqw #d8262b', f: 'saturate(1.12) contrast(1.05)' }),
+    L: [K(9, 9.4, 19, 19), S(8, 110, 64, 20, { c: '#151515', z: 11 })], bk: BWBK2, sure: 'a' });
   // 1990 (Sosa, Thomas): a cream card, the photo inside stripes of yellow, red and blue, the team and the name spaced
   // in small black capitals on the stripe at the foot, the diamond at the top left
   def('bowman', 1990, { bg: '#f4f0e2', tex: 'grain', ph: P(6.8, 7, 86.4, 120.6, { b: '0 0 0 .5cqw #2a5fb8, 0 0 0 1cqw #e8302c, 0 0 0 2.2cqw #f2c63a', f: 'saturate(1.12) contrast(1.05)' }),
-    L: [K(1.4, 1.4, 14, 14), V(6, 128.2, 88, 4, svt(880, 40, '<text data-fit="860" x="440" y="31" text-anchor="middle" style="' + sHV + ';font-weight:700;font-size:30px;letter-spacing:5px" fill="#151515">{TM} • {NM}</text>'))],
+    L: [K(3, 1.2, 18, 18), V(6, 128.2, 88, 4, svt(880, 40, '<text data-fit="860" x="440" y="31" text-anchor="middle" style="' + sHV + ';font-weight:700;font-size:30px;letter-spacing:5px" fill="#151515">{TM} • {NM}</text>'))],
     bk: BWBK2, sure: 'a' });
   // 1991 (Bagwell, Thome): a cream card, the photo in a thin gold line, the name in spaced white capitals on a bar shading
   // from the team's color to violet along the foot, the diamond on its left end
-  def('bowman', 1991, { bg: '#f3ecd8', tex: 'grain', ph: P(5.6, 5, 88.8, 116, { b: '0 0 0 .5cqw #c9a24e', f: 'saturate(1.1) contrast(1.05)' }),
-    L: [B(5.6, 122.6, 88.8, 7.6, { bg: 'linear-gradient(90deg,t1,#8a4fb0 70%,#c45aa0)', sh: '0 0 0 .3cqw #c9a24e' }),
+  def('bowman', 1991, { bg: '#f3ecd8', tex: 'grain', ph: P(5.6, 5, 88.8, 116, { b: '0 0 0 .6cqw #2c4aa0', f: 'saturate(1.1) contrast(1.05)' }),
+    L: [B(5.6, 122.6, 88.8, 7.6, { bg: 'linear-gradient(90deg,#3c4ab0,#6e56b8 55%,#c25ca6)', sh: '0 0 0 .3cqw #2c4aa0' }),
       T('NM', 20, 122.6, 72, 7.6, { f: HV, w: 700, z: 4, c: '#fff', al: 'c', up: 1, ls: '.16em' }), K(5.2, 114.6, 14, 14)], bk: BWBK2, sure: 'a' });
   // 1992 (Piazza, Rivera): a pale gray card, the red B with blue speed lines at the top left, the name in white
   // capitals on a red-orange band along the photo's foot ending in black diagonal stripes
@@ -551,34 +551,35 @@
       T('NM', 16, 125, 66, 6.8, { f: HV, w: 700, z: 4.2, c: '#fff', al: 'c', up: 1 })], bk: BWBK2, sure: 'a' });
   // 1993 (Jeter): a white card, the red B and OWMAN at the top left, the name in tall condensed cream capitals edged in
   // black at the photo's lower right
-  def('bowman', 1993, { bg: '#f7f6f1', tex: 'grain', ph: P(4.4, 4.2, 91.2, 131.6, { f: 'saturate(1.1) contrast(1.05) sepia(.05)' }),
-    L: [K(4, 4.2, 30, 10), V(28, 120, 68, 14, svt(680, 140, '<text data-fit="660" x="672" y="118" text-anchor="end" style="font-family:\'Wax F Big Shoulders\',sans-serif;font-weight:900;font-size:120px;letter-spacing:4px" fill="#efe2bf" stroke="#2a1d10" stroke-width="10" paint-order="stroke">{NM}</text>'))],
+  def('bowman', 1993, { bg: '#f7f6f1', tex: 'grain', ph: P(2.6, 2.6, 94.8, 134.8, { f: 'saturate(1.1) contrast(1.05) sepia(.05)' }),
+    L: [K(5, 4, 30, 8.4), V(44, 122, 52, 11, svt(680, 140, '<text data-fit="660" x="672" y="118" text-anchor="end" style="font-family:\'Wax F Big Shoulders\',sans-serif;font-weight:900;font-size:120px;letter-spacing:4px" fill="#efe2bf" stroke="#2a1d10" stroke-width="10" paint-order="stroke">{NM}</text>'))],
     bk: BWBK2, sure: 'a' });
   // 1995 (Guerrero, Andruw Jones): the photo to the edges with a strip down the left tinted green with a second picture
   // in it, Bowman in red script at the top right, the team's mark at the lower left, the first name in white capitals
   // over the last name in large wide silver capitals
-  var BW95 = { bg: '#1c2a1c', ph: P(0, 0, 100, 140, { f: 'saturate(1.12) contrast(1.06)' }),
-    L: [B(0, 0, 21, 140, { bg: 'linear-gradient(90deg,rgba(40,70,30,.92),rgba(60,100,40,.7))' }), I(0, 0, 21, 112, { need2: 1, f: 'grayscale(1) sepia(1) hue-rotate(50deg) saturate(1.6) brightness(.85)', o: .7, pos: '50% 20%', zm: 1.3 }),
-      K(60, 2.4, 36, 11.4), G(3, 116, 21, 21),
-      T('FN', 30, 113, 66, 6, { f: MIC, z: 3.8, c: '#fff', al: 'r', up: 1, ls: '.06em', sh: 1 }),
-      V(24, 119, 74, 17, svt(740, 170, '<defs><linearGradient id="bw95" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#8e96a0"/><stop offset="1" stop-color="#d6dbe0"/></linearGradient></defs><text data-fit="730" x="736" y="130" text-anchor="end" style="font-family:\'Wax F Michroma\',sans-serif;font-size:96px" fill="url(#bw95)" stroke="#20242a" stroke-width="4" paint-order="stroke">{LN}</text>'))],
+  var BW95 = { bg: '#f8f8f5', ph: P(2.4, 2.4, 95.2, 132.4, { f: 'saturate(1.12) contrast(1.06)' }),
+    L: [B(2.4, 2.4, 18.6, 132.4, { bg: 'linear-gradient(90deg,rgba(40,70,30,.92),rgba(60,100,40,.7))' }), I(2.4, 2.4, 18.6, 108, { need2: 1, f: 'grayscale(1) sepia(1) hue-rotate(50deg) saturate(1.6) brightness(.85)', o: .7, pos: '50% 20%', zm: 1.3 }),
+      K(64, 2.8, 30, 8.6), G(3.6, 111, 19, 19, { kind: 'primary' }),
+      T('FN', 40, 107.6, 56, 5.6, { f: MIC, z: 3.6, c: '#fff', al: 'r', up: 1, ls: '.06em', sh: 1 }),
+      V(22, 113, 74, 15, svt(740, 150, '<defs><linearGradient id="bw95" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#8e96a0"/><stop offset="1" stop-color="#d6dbe0"/></linearGradient></defs><text data-fit="730" x="736" y="118" text-anchor="end" style="font-family:\'Wax F Michroma\',sans-serif;font-size:92px" fill="url(#bw95)" stroke="#20242a" stroke-width="4" paint-order="stroke">{LN}</text>'))],
     bk: BWBK2, sure: 'a' };
   def('bowman', 1995, BW95);
   // 1996 (Jeter): a speckled kraft card, the photo with its top left and lower right corners cut off, Bowman in red
   // script at the top left, the team's mark at the top right, the name in dark serif capitals at the photo's foot
-  def('bowman', 1996, { bg: 'radial-gradient(circle,rgba(90,60,30,.35) 22%,transparent 30%) 0 0/1.2cqw 1.2cqw,radial-gradient(circle,rgba(255,240,215,.4) 20%,transparent 28%) .6cqw .5cqw/1.5cqw 1.5cqw,#cda882', tex: 'grain',
-    ph: P(5, 9, 90, 124, { cp: 'polygon(9% 0,100% 0,100% 93%,91% 100%,0 100%,0 7%)', f: 'saturate(1.08) contrast(1.05) sepia(.06)' }),
-    L: [K(3, 2.2, 30, 9.6), G(80, 2.2, 17.4, 17.4),
+  def('bowman', 1996, { bg: 'linear-gradient(180deg,#d6b48a,#cba57a)', tex: 'grain',
+    ph: P(4, 12.4, 92, 120, { cp: 'polygon(0 0,87% 0,100% 10%,100% 100%,13% 100%,0 90%)', f: 'saturate(1.08) contrast(1.05) sepia(.06)' }),
+    L: [K(3, 2.4, 28, 8.6), G(78, 1.6, 17, 14, { kind: 'primary' }),
       V(6, 124, 86, 9, svt(860, 90, '<text data-fit="840" x="10" y="70" style="' + sTNR + ';font-weight:700;font-size:66px;letter-spacing:3px" fill="#2a1d12" stroke="#efe4cc" stroke-width="5" paint-order="stroke">{NM}</text>'))],
     bk: BWBK2, sure: 'a' });
   // 1997 (Berkman, Halladay): a black textured card, the photo in a rounded window ringed in light blue, Bowman at the
   // top right, the first and last names in a heavy typewriter face on a blue plate at the lower left, the team's mark
   // at the lower right
   var BW97 = { bg: 'repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 .3cqw,transparent .3cqw 1cqw),#121418', tex: 'grain',
-    ph: P(6.6, 8, 86.8, 113, { br: '6cqw', b: '0 0 0 1.2cqw #7fb7e2, 0 0 0 1.6cqw #e8f2fa', f: 'saturate(1.1) contrast(1.05)' }),
-    L: [K(62, 1.6, 34, 9.4), B(4, 120.6, 64, 15, { bg: 'linear-gradient(180deg,#9cc8ea,#5d98c9)', rd: 2, sh: '0 0 0 .4cqw #e8f2fa' }),
-      T('FN', 6, 121.2, 60, 6.6, { f: COUR, w: 700, z: 5.4, c: '#151a22', up: 1 }), T('LN', 6, 127.8, 60, 7.4, { f: COUR, w: 700, z: 6.2, c: '#151a22', up: 1 }),
-      G(76, 118, 19, 17)],
+    ph: P(9.6, 11.4, 80.8, 101.6, { br: '4cqw', b: '0 0 0 .3cqw #2a5a88', f: 'saturate(1.1) contrast(1.05)' }),
+    L: [B(5, 7.4, 90, 125, { bg: 'linear-gradient(180deg,#b4d8f2,#7fb2de 60%,#6aa2d2)', rd: '7cqw', sh: '0 0 0 .5cqw #e8f2fa', zi: 0 }),
+      K(62, 1.2, 34, 9.4),
+      T('FN', 10, 115, 58, 7.4, { f: DOM, w: 900, z: 6.4, c: '#10161e', up: 1 }), T('LN', 10, 122, 58, 8, { f: DOM, w: 900, z: 6.6, c: '#10161e', up: 1 }),
+      G(70, 116, 21, 13, { kind: 'primary' })],
     bk: BWBK2, sure: 'a' };
   def('bowman', 1997, BW97);
   // 1999 (Hamilton, Sabathia): a dark textured card with a silver sheen, the photo with rounded corners in a teal line,
@@ -758,7 +759,7 @@
   def('upperdeck', 1990, { bg: '#f7f6f2', tex: 'grain', ph: P(3.3, 8.4, 92.2, 122.4, { b: '0 0 0 .35cqw #2a2a2a', f: 'saturate(1.08) contrast(1.04)' }),
     L: [V(9.6, 3.7, 72, 3.8, '<svg viewBox="0 0 720 38" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect width="720" height="19" fill="#2c7a3a"/><rect y="19" width="720" height="19" fill="#e6d27c"/></svg>'),
       B(3.3, 3.2, 6.3, 5.6, { bg: '#6e6e6e', sh: 'inset 0 0 0 .35cqw #d0d0d0' }), T('PS', 3.3, 3.2, 6.3, 5.6, { f: HV, w: 700, z: 3.3, c: '#fff', al: 'c' }),
-      K(79.5, 0.8, 16.5, 13.4), T('nm', 3.6, 131.3, 80, 8, { f: HV, w: 700, z: 6.6, c: '#262626' })],
+      K(77.6, 0.4, 18.4, 14.6), T('nm', 3.6, 131.4, 80, 7, { f: HV, w: 700, z: 5.2, c: '#2a2a2a' })],
     bk: UDBK, sure: 'a' });
   // 1991 (Chipper Jones, Bo Jackson, Bagwell): white, the photo with its top left corner rounded away round the mark, a
   // green bar down its left side that turns along the foot, a salmon band under the photo with the name, the position
@@ -779,11 +780,11 @@
     bk: UDBK, sure: 'a' });
   // 1993 (Ozzie Smith): a white border, UPPER DECK spaced across the top of the photo, the name in gold script over a
   // band in the team's color fading out at the right, the team and position spaced in white capitals on a tan band
-  def('upperdeck', 1993, { bg: '#fbfbf9', ph: P(4, 4, 92.6, 131.4, { f: 'saturate(1.12) contrast(1.06)' }),
-    L: [K(7, 5.4, 87, 7), B(4, 121.6, 92.6, 6.4, { bg: 'linear-gradient(90deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.5)),t1' }),
-      B(4, 128, 92.6, 7.4, { bg: 'linear-gradient(180deg,#ead6b8,#d0b08a)' }),
-      T('nm', 18, 116, 64, 12, { f: 'var(--scr)', z: 10, c: '#e8b552', al: 'c', sh: 3 }),
-      V(4, 128.4, 92.6, 6.8, '<svg viewBox="0 0 926 68" xmlns="http://www.w3.org/2000/svg"><text data-fit="910" x="463" y="50" text-anchor="middle" style="font-family:\'Helvetica Neue\',Helvetica,\'Wax F Arimo\',Arial,sans-serif;font-weight:700;font-size:40px;letter-spacing:14px" fill="#fff" stroke="#3a2614" stroke-width="5" paint-order="stroke">{TM} • {PS}</text></svg>')],
+  def('upperdeck', 1993, { bg: '#fbfbf9', ph: P(2.4, 2.4, 95.2, 133.4, { f: 'saturate(1.12) contrast(1.06)' }),
+    L: [K(7, 5.4, 87, 7), B(2.4, 120.4, 95.2, 6.4, { bg: 'linear-gradient(90deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.5)),t1' }),
+      B(2.4, 126.8, 95.2, 7.4, { bg: 'linear-gradient(180deg,#ead6b8,#d0b08a)' }),
+      T('nm', 18, 113.6, 64, 12, { f: 'var(--scr)', z: 10, c: '#e8b552', al: 'c', sh: 3 }),
+      V(2.4, 127.2, 95.2, 6.8, '<svg viewBox="0 0 926 68" xmlns="http://www.w3.org/2000/svg"><text data-fit="910" x="463" y="50" text-anchor="middle" style="font-family:\'Helvetica Neue\',Helvetica,\'Wax F Arimo\',Arial,sans-serif;font-weight:700;font-size:40px;letter-spacing:14px" fill="#fff" stroke="#3a2614" stroke-width="5" paint-order="stroke">{TM} • {PS}</text></svg>')],
     bk: UDBK, sure: 'a' });
   // 1994 (Frank Thomas, Alex Rodriguez): the photo to the edges, a strip down the left with a second photo in black and
   // white, the name up it in copper foil (the first name in script), the team spaced up the right edge in copper, the
@@ -809,11 +810,11 @@
   // 2001 (Pujols): the photo to the edges, the copper mark at the top left, the name in bronze condensed capitals at
   // the foot, the team's mark struck in copper on a plate at the lower right, the team's color glowing along the foot
   var UD01 = { bg: '#1b1b1b', ph: P(0, 0, 100, 140, { f: 'saturate(.92) contrast(1.04) sepia(.08)' }),
-    L: [K(5.6, 3.6, 16, 11), B(0, 118, 100, 22, { bg: 'linear-gradient(90deg,rgba(0,0,0,0) 25%,t1 70%,rgba(0,0,0,0))', o: .75 }),
+    L: [K(5.6, 3.6, 16, 11), B(0, 118, 100, 22, { bg: 'linear-gradient(90deg,rgba(0,0,0,0) 25%,t1 70%,rgba(0,0,0,0))', o: .35 }),
       B(0, 110, 76, 17, { bg: 'linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.12) 50%,rgba(255,255,255,0))' }),
-      T('NM', 20, 112, 54, 13, { f: "'Wax Block',var(--blk)", z: 8.6, c: '#5b3a1f', al: 'r', sh: 2 }),
-      B(74.8, 104.8, 22.4, 30.4, { bg: 'linear-gradient(135deg,#6b3e1c,#c98c5e 45%,#7a4824 70%,#b77a4c)', sh: 'inset 0 0 0 .45cqw #3a2210, .4cqw .4cqw 1cqw rgba(0,0,0,.5)' }),
-      G(77.4, 108, 17.2, 17), T('yr', 76, 126, 20, 6, { f: CP, w: 700, z: 3, c: '#3a2210', al: 'c' })],
+      T('NM', 22, 111, 54, 13, { f: "'Wax Block',var(--blk)", z: 9, c: '#6a4426', al: 'r', sh: 2 }),
+      B(75.4, 103.4, 21.6, 28.4, { bg: 'linear-gradient(135deg,#4a2a14,#8a5a34 45%,#4e2e16 70%,#7a4c2a)', sh: 'inset 0 0 0 .45cqw #3a2210, .4cqw .4cqw 1cqw rgba(0,0,0,.5)' }),
+      G(77.8, 106, 16.8, 17.4, { o: .5 }), T('yr', 75.8, 124.6, 20.8, 5.4, { f: CP, w: 700, z: 2.8, c: '#2a1608', al: 'c' })],
     bk: UDBK, sure: 'a' };
   def('upperdeck', 2001, UD01);
   // 2002 to 2010: as 2001 (not checked against a card of each year)
@@ -839,7 +840,8 @@
   var FLBK = bk('gray', { st: '#cdc4ac', hd: '#c8102e' }), FLBK2 = bk('gray', { st: '#efe9dc', hd: '#c8102e' });
   // 1963 (Mays, Koufax, Clemente): white, the photo across the top, a yellow diamond with a drawn batter at the lower
   // left, the name in black capitals and the team and position under it at the lower right
-  var BATTER = '<g fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><circle cx="44" cy="30" r="5" fill="#111"/><path d="M44 36 50 58 42 76M50 58 60 74M45 42 58 46M58 46 78 30M30 78H70"/></g>';
+  var BATTER = '<g fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M40 24C41 19 47 18 49 22 51 26 48 30 44 30 41 29 40 27 40 24Z" fill="#f2df52"/><path d="M39 23C40 18 46 16 50 19L53 21 48 22" fill="#111"/>' +
+    '<path d="M44 30 42 36 36 40 33 46 37 47 40 42 46 40 50 34 47 30M42 36 46 40 52 46 49 58 46 70 40 78 34 80M52 46 54 58 60 68 64 78 70 80M49 58 54 58"/><path d="M36 40 58 28 66 16M58 28 62 30" stroke-width="2.2"/><path d="M33 80 40 80M63 80 71 80" stroke-width="2.6"/><path d="M24 82H80" stroke-width="1"/></g>';
   def('fleer', 1963, { bg: '#fbfaf5', ph: P(3.4, 2.4, 93.4, 108.6, { f: 'saturate(.9) contrast(1.05) sepia(.08)' }),
     L: [V(2.2, 84, 48, 54, '<svg viewBox="0 0 100 112" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 2 98 56 50 110 2 56Z" fill="#f2df52"/>' + BATTER + '</svg>'),
       T('NM', 46, 114, 51, 9, { f: "'Wax Block',var(--blk)", z: 6.2, c: '#151515', al: 'r', up: 1 }),
@@ -903,10 +905,10 @@
   // 1984 (Puckett): an off-white card, FLEER in white on a band of the team's color across the top, the photo in a thin
   // dark line, the name in white on a band of the team's color across the foot to the card's left edge, the team's mark
   // breaking its right end, the position in gray capitals under it
-  def('fleer', 1984, { bg: '#f2efe8', tex: 'grain', ph: P(5, 9.6, 88.6, 113.4, { b: '0 0 0 .35cqw #3a3a3a', f: 'saturate(1.06) contrast(1.02) sepia(.06)' }),
-    L: [B(0, 4.4, 95, 4, { bg: 't1' }), K(4.6, 4.7, 14, 3.4), B(0, 124.6, 92, 7.2, { bg: 't1' }), B(0, 123.8, 92, .8, { bg: 't2' }),
-      T('nm', 3, 124.6, 66, 7.2, { f: HV, w: 700, z: 5.4, c: 'i1' }), T('PF', 3.4, 132.6, 60, 5, { f: HV, w: 500, z: 3.4, c: '#6a6a6a', up: 1 }),
-      B(72, 111, 22, 22, { bg: '#fff', rd: 2, sh: '0 0 0 .4cqw t1' }), G(73.4, 112.4, 19.2, 19.2, { kind: 'primary' })],
+  def('fleer', 1984, { bg: '#f4f2ec', tex: 'grain', ph: P(1.6, 8.6, 96.8, 109.2, { b: '0 0 0 .3cqw #3a3a3a', f: 'saturate(1.06) contrast(1.02) sepia(.06)' }),
+    L: [B(0, 3.4, 100, 4.8, { bg: 't1' }), K(3, 3.7, 14, 4.2), B(0, 118.4, 76, 7.4, { bg: 't1' }), B(0, 117.8, 76, .6, { bg: 't2' }),
+      T('nm', 3.4, 118.4, 66, 7.4, { f: HV, w: 700, z: 5.6, c: 'i1' }), T('PF', 3.4, 126.6, 60, 5.6, { f: HV, w: 500, z: 3.8, c: '#5a5a5a', up: 1 }),
+      G(72, 108.4, 24, 22, { kind: 'primary' })],
     bk: FLBK, sure: 'a' });
   // 1985: as 1984 with the team's color on a gray card (not checked against a card of the year)
   def('fleer', 1985, { bg: '#d7d3ca', tex: 'grain', ph: P(5, 9.6, 88.6, 113.4, { b: '0 0 0 .6cqw t1', f: 'saturate(1.06) contrast(1.02) sepia(.04)' }),
