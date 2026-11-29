@@ -175,30 +175,57 @@ Years with no design here use the game's own six designs (cardface.js): 1918-193
 maker made no set.
 
 Panini America's brands (designs/panini.js, 2026-11-29; Panini's permission). The real cards checked side by side are
-kept in the session scratchpad's ud/ref/<brand>/<year>.jpg (Cardboard Connection's set and player pages, and one
-Internet Archive scan); the contact sheets are sheets/out/<brand>.jpg there.
+kept in the session scratchpad's ud/ref/<brand>/<year>.jpg (Cardboard Connection's set, player and "top" pages, its
+"Evolution of Donruss Baseball Card Designs" page for 1991 to 2005, and one Internet Archive scan); the contact sheets
+are sheets/out/<brand>-r3.jpg there (donruss-r3a, donruss-r3b, dk-r3, score-r3, leaf-r3, and the rest).
   Checked side by side with a real card of the year:
   - Donruss 1981 (Rickey Henderson), 1982 (Cal Ripken), 1983 (Tony Gwynn), 1984 (Don Mattingly), 1985 (Kirby
     Puckett), 1986 (Jose Canseco), 1987 (Greg Maddux), 1988 (Tom Glavine), 1989 (Ken Griffey Jr.), 1990 (Sammy Sosa),
     1993 (Mike Piazza), 2014 (Bryce Harper), 2015 (Madison Bumgarner), 2016 (Michael Conforto), 2017 (Kris Bryant),
     2018 (Ken Griffey Jr.), 2019 (Ronald Acuna Jr.), 2020 (Bo Bichette); 2021 (Cristian Pache) and 2022 (Oneil Cruz)
     from Holo Blue parallels, whose layout is the base card's.
-  - Diamond Kings 1987 (Roger Clemens).
-  - Score 1988 (Nolan Ryan), 1989 (Randy Johnson, a 1989 Rookie card), 1990 (Frank Thomas), 1994 (Barry Bonds); 1991
-    (Chipper Jones) and 1993 (Derek Jeter) from Draft Pick cards of the set, so the base layout is partly from memory.
-  - Pinnacle 1993 (Derek Jeter). Select 1993 (Derek Jeter). Studio 1991 (Jeff Bagwell). Leaf 1948 (Babe Ruth), 1990
-    (Frank Thomas). Sportflics 1986 (Barry Bonds) and 1989 (Gary Sheffield): the border and name band; the lens is drawn
-    as one still frame with fine ribs over it.
-  From memory (sure c; no real base card of the year could be reached: Cardboard Connection has no page for these sets,
-  and Wikimedia Commons and the Internet Archive have no scans of them):
-  - Donruss 1991, 1992, 1994 to 1998, 2001 to 2005, 2023 to 2025 (as 2022).
-  - Diamond Kings 1982 to 1986 and 1988 to 1998: the 1987 frame in each year's colors; the real frames differ by year.
+  - Round 3 (2026-11-29), redrawn from a real card: Donruss 1991 (Frank Thomas: blue or green by team, the confetti
+    edges, the red and cyan bands with the name in Souvenir), 1992 (Greg Maddux: DONRUSS 1992 spaced on a pale blue
+    band, the chrome name), 1994 (Albert Belle: the gold DONRUSS tile over the team's mark in a red frame with 19 and
+    94, the gold name with its script initial), 1995 (Jim Thome: the gold script, the second picture in a red home
+    plate under stars, the gold-edged ribbon), 1996 (Derek Jeter: the name on a red bar at the top, the silver-framed
+    plate with the team standing down it), 1997 (Alex Rodriguez: the team stood letter over letter down a dark strip,
+    the silver spaced name), 1998 (Pedro Martinez: the rays, stars and ribbons), 2001 (Mark McGwire: the red border,
+    stars, the white script name), 2002 (Albert Pujols: pinstripes, the hollow corners, the arched ribbon), 2003
+    (Chipper Jones), 2004 (Ichiro), 2005 (Mariano Rivera). The Donruss marks of 1991 and 1994 to 2005 in
+    logos/makers.js were redrawn from the same cards (the oval swoosh and wide DONRUSS from 1997, the year spaced under
+    it from 2001; the gold script of 1995; silver in 1996).
+  - Diamond Kings 1987 (Roger Clemens), 1988 (Billy Hatcher) and 1989 (Andres Galarraga), the last two from Super
+    Diamond Kings (the same front, larger): each year's frame and pattern (1987 pink and blue bands, 1988 blue bands,
+    red diamonds and red and yellow bands, 1989 the yellow speckled field), DONRUSS on the green tab, the banner and the
+    name plate in Fraunces. The photograph is painted by an SVG filter (soft brushwork, the color in flat steps) and
+    the panel closes in round the player (fonts/panini.css). Still differs: the real portraits are close-up paintings;
+    ours are photographs, often a whole figure.
+  - Score 1988 (Nolan Ryan), 1989 (Randy Johnson, a 1989 Rookie card), 1990 (Frank Thomas; the name now in Bebas small
+    capitals, so each word's first letter stands tall), 1991 (Ivan Rodriguez, from a small picture on Cardboard
+    Connection's 1991 page: redrawn, the border in one of the set's colors, the serif name with its tall first letter),
+    1994 (Barry Bonds); 1993 (Derek Jeter) from a Draft Pick card of the set.
+  - Pinnacle 1993 (Derek Jeter). Select 1993 (Derek Jeter). Studio 1991 (Jeff Bagwell). Leaf 1948 (Babe Ruth; the
+    photograph now tinted by hand in an SVG filter, flesh and cream over black, on the flat color, the name in Bebas),
+    1990 (Frank Thomas). Sportflics 1986 (Barry Bonds) and 1989 (Gary Sheffield): the border and name band; the lens is
+    drawn as one still frame with fine ribs over it.
+  From memory (sure c; no real base card of the year could be reached: Cardboard Connection has no set page for these,
+  its search and REST API are closed, and Wikimedia Commons, the Internet Archive and Panini's site have no scans;
+  TCDB, Beckett, COMC, eBay and the fandom wikis are outside this session's network):
+  - Donruss 2023 to 2025 (as 2022).
+  - Diamond Kings 1982 to 1986 and 1990 to 1998: the 1987 layout in each year's colors; the real frames differ by year.
   - Score 1992, 1995 to 1998. Pinnacle 1992 (as 1993), 1994 to 1998. Select 1994, 1995, 1996, 1998 (as 1993; 1995 was
-    likely printed sideways). Studio 1992 to 1998 (1995 sideways, as a credit card). Leaf 1960, 1991 to 1998.
-    Sportflics 1987, 1988, 1990. Pacific Crown Collection 1993 to 1998 (no real card found for any year).
-  Logos (logos/makers.js) are drawn from the references above where the year was checked (the d tiles of 1981-1985,
-  Donruss '86, DONRUSS 1987-1990, the 1993 D tile, the modern d tile, Score 1988-1990, Pinnacle, Score Select, Studio
-  '91, Leaf 1990); the rest are each brand's mark from memory.
+    likely printed sideways). Studio 1992 to 1998 (1995 sideways, as a credit card). Leaf 1960, 1991 to 1998 (1991's
+    base card shows only as a thumbnail in a pack picture). Sportflics 1987, 1988, 1990. Pacific Crown Collection 1993
+    to 1998 (no real card found for any year).
+  Lettering (fonts/panini.css, fonts/waxpack-f-LICENSE-panini.txt): Fraunces SuperSoft ExtraBold for the Souvenir of
+  1991 Donruss and the Diamond Kings; Bebas Neue for the tall condensed capitals (1994, 2002, 2003, 2005 Donruss,
+  1990 Score, 1948 Leaf); Saira Semi Condensed for 2004 Donruss; Anton for 1992 Donruss's chrome name; Jost for 1997;
+  Kaushan Script for 1995's and 1998's scripts; Cinzel for 1995's engraved name; Tinos (Times) for 1991 Score; Arimo
+  in place of Helvetica where a device has none. A first letter of its own (1991 Score, 1994 Donruss) is a rule in
+  fonts/panini.css.
+  Logos (logos/makers.js) are drawn from the references above where the year was checked; the rest are each brand's
+  mark from memory.
 
 Diamond Stars (National Chicle, 1934 to 1936; designs/diamondstars.js; Upper Deck's permission, 2026-11-29)
   Checked side by side (sure a) against seven fronts and two backs from Cardboard Connection's 1934-36 Diamond Stars page
@@ -209,8 +236,13 @@ Diamond Stars (National Chicle, 1934 to 1936; designs/diamondstars.js; Upper Dec
   Traynor, 1936 Greenberg.
   - The real card is 2-3/8 by 2-7/8 inches (1 to 1.21); ours is 1 to 1.4. The painting fills our card to the same thin
     cream edge (not set small in a mat), since the flat deco blocks take the taller card without looking stretched.
-  - Still differs: the real figure is painted and cut crisply over the blocks; ours is a photograph graded warm and
-    full, with the blocks closing in round it through a soft mask. Names on the real cards are nicknames in quotes
+  - Round 3: the photograph is now painted by an SVG filter (diamondstars.js puts it in the page once): a little
+    brush wobble, softened detail, the tones mapped to the card's inks (a dark blue line, warm flesh, the cream of a
+    home uniform) in flat steps with some of the photograph's own color kept, so a black-and-white photograph of the
+    1930s comes out hand-colored like the lithographs. The blocks close in nearer the player (a tighter mask).
+  - Still differs: the real figure is a close-up painting cut crisply over the blocks; ours is a photograph (often a
+    whole figure) with the blocks closing in round it through a soft mask. No way to cut the player out was found that
+    works on every photograph. Names on the real cards are nicknames in quotes
     ("LEFTY" GROVE) where the player had one; ours set the first name. The name's place is one per background.
   - No logo on the front, so none in logos/makers.js. Font added: Josefin Sans SemiBold ('Wax Deco') for the name.
 
@@ -225,7 +257,8 @@ Leaf, modern (Leaf Trading Cards, 2011 on; designs/leaf-modern.js; Leaf Trading 
     Marcelo Mayer and Colton Cowser seen. 2022 Druw Jones. 2023 Shohei Ohtani (Gold Super Prismatic; drawn in silver;
     the base has no signature).
   - From memory (sure c): 2014 (as 2013: Cardboard Connection's 2014 page has no card pictures) and 2024 to 2026 (as
-    2023: no page found).
+    2023). Round 3: Leaf's own product pages (leaftradingcards.com/products/2024-, 2025-, 2026-leaf-metal-baseball)
+    show the base cards, but their pictures are on a host this session's network refuses, so they are still unseen.
   - Still differs: the real players are cut out on the chrome; ours keep the photograph's background, with the chrome
     drawn over its edges through a soft mask. The chrome patterns (speckle, halftone, waves, mosaic) are close in kind,
     not in the exact pattern. The LEAF X RC ROOKIE mark (2020 on) is left out, since it marks rookies only.

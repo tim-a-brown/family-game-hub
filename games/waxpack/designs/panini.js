@@ -357,7 +357,13 @@
       '<feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3" result="n"/>' +
       '<feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/>' +
       '<feGaussianBlur in="d" stdDeviation=".9"/><feComponentTransfer><feFuncR type="discrete" tableValues="' + st(9) + '"/><feFuncG type="discrete" tableValues="' + st(9) + '"/>' +
-      '<feFuncB type="discrete" tableValues="' + st(9) + '"/></feComponentTransfer><feGaussianBlur stdDeviation=".4"/></filter></defs>';
+      '<feFuncB type="discrete" tableValues="' + st(9) + '"/></feComponentTransfer><feGaussianBlur stdDeviation=".4"/></filter>' +
+      // 1948 Leaf: a black-and-white photograph tinted by hand, flesh and cream over a deep black, a little of the
+      // photograph's own color left in
+      '<filter id="wxlf-tint" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".35" result="b"/>' +
+      '<feColorMatrix in="b" type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>' +
+      '<feComponentTransfer result="m"><feFuncR type="table" tableValues=".1 .3 .66 .86 .95 .98"/><feFuncG type="table" tableValues=".09 .2 .45 .7 .88 .94"/><feFuncB type="table" tableValues=".09 .16 .32 .55 .78 .86"/></feComponentTransfer>' +
+      '<feColorMatrix in="b" type="saturate" values="1.2" result="c"/><feComposite in="m" in2="c" operator="arithmetic" k2=".8" k3=".22"/></filter></defs>';
     document.documentElement.appendChild(s);
   }
   dkFilter();
@@ -541,8 +547,8 @@
   // 1948 (Babe Ruth): the black-and-white portrait tinted by hand on a field of one bright color, the name in white
   // capitals on a black band at the foot
   def('leaf', 1948, { bg: 'pk', tex: ['grain', 'fade'], pal: ['#e33a2a', '#f2c21a', '#2a8ad8', '#3aa64a', '#e8732a'],
-    ph: P(5, 5, 90, 110, { f: 'grayscale(.6) sepia(.35) contrast(1.15) brightness(1.04)', bg: 'pk' }),
-    L: [B(5, 117, 90, 17, { bg: '#1d1d1d' }), T('NM', 6, 117, 88, 17, { f: "'Wax Block'", z: 7.6, c: '#efe9d8', al: 'c', up: 1, ls: '.08em' })],
+    ph: P(5, 5, 90, 110, { f: 'url(#wxlf-tint) contrast(1.12)', bg: 'pk' }),
+    L: [B(5, 117, 90, 17, { bg: '#1d1d1d' }), T('NM', 6, 117, 88, 17, { f: "'Wax F Bebas','Wax Block',sans-serif", z: 9.4, c: '#efe9d8', al: 'c', up: 1, ls: '.06em' })],
     bk: bk('early', { st: '#c9bb98', ink: '#2a2a2a', hd: '#2a2a2a' }), sure: 'a' });
   // 1960 (from memory): a black-and-white portrait to a white border, the name and team in black under it
   def('leaf', 1960, { bg: '#f4f1e8', tex: ['grain'], ph: P(6, 6, 88, 112, { f: 'grayscale(1) contrast(1.08)' }),
