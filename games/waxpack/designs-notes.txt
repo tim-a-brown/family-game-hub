@@ -445,9 +445,10 @@ Kit features for the designs (cardface.js, 2026-11-29; the keys are listed in de
     photo servers send access-control-allow-origin: * (upload.wikimedia.org, img.mlbstatic.com, baseball-reference.com,
     tile.loc.gov), checked 2026-11-29. Measured on 39 real photos (Wikimedia action and portrait shots, color and black
     and white, MLB headshots and action photos, a Baseball-Reference photo, a team photo): 36 cut cleanly with the bat
-    and glove kept, the team photo and a batter with the umpire and catcher in frame were refused (shown uncut), and a
-    portrait in a dark jersey on a dark ground lost the jersey. About 1.7 s a picture on one laptop core (the model 1.5
-    s, the edge work 0.2 s), 1 ms from the cache.
+    and glove kept; 3 were refused and show uncut: the team photo, a batter with the umpire and catcher in frame, and
+    a portrait in a dark jersey on a dark ground whose body the model lost. Weak spots that remain: a player in the
+    background touching the figure can stay with it, and a stray piece of the scene now and then. About 1.7 to 1.9 s
+    a picture on one laptop core (the model about 1.6 s, the edge work 0.2 s), 1 ms from the cache.
   Soft edges (feather), torn edges (torn), a card's real shape (spec.cw), letters in turn (alt), spread to width (jw),
   the name's parts and suffix (fL, Fl, lo, sx, ln1, ln0, spec.sfx), the position as the set worded it (spec.pos, a
   layer's pm), All-Star and rookie flags (as, rc fields, .is-as, .is-rc, .is-rb, a layer's when) and palettes by team as

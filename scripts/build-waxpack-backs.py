@@ -436,8 +436,14 @@ for f in sorted(glob.glob(W('ba/*-*.html'))):
         seen[pidOf[ids[0]]].append((no, note))
     hit = 0
     for pid, L in seen.items():
-        # his own card: the one with no note (All-Star, Highlight, Record Breaker, Leaders are noted), or a rookie's
-        plain = [x for x in L if not x[1]] or [x for x in L if re.search(r'rookie|^rc$', x[1], re.I)] or L
+        # his own card: the one with no note (All-Star, Highlight, Record Breaker, Leaders are noted; "Doc Gooden on
+        # Card" only says how his name is printed), or a rookie's; of two such (1958 Topps had its All-Stars unnoted),
+        # the one cardboardconnection's checklist names too, else the lower number (the sets' subsets come after)
+        plain = [x for x in L if not x[1] or re.search(r'on card$', x[1], re.I)] or [x for x in L if re.search(r'rookie|^rc$', x[1], re.I)] or L
+        other = CL[pid].get(mk + ':' + yr)
+        both = [x for x in plain if x[0] == other]
+        plain = both or sorted(plain, key=lambda x: (not isinstance(x[0], int), x[0] if isinstance(x[0], int) else 0))[:1]
+        plain = [plain[0], plain[0]]
         k2 = mk + ':' + yr
         if k2 in CL[pid]:
             agree[CL[pid][k2] == plain[-1][0]] += 1
