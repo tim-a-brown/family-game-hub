@@ -12,7 +12,7 @@
 //                    is besides a photo of the man alone in his playing days (g a group or an occasion, k a card, a
 //                    magazine or a drawing, x not his major league self or after his last season, n its name and title
 //                    don't name him) and where his face is (x,y,h: the middle of the face across and down and its
-//                    height, in hundredths of the picture; '' when not found)
+//                    height, in hundredths of the picture; '-' when looked for and not found, '' when not looked for)
 //   m:121578|teams|face   MLB's headshot of the man (img.mlbstatic.com, by his MLBAM id), with the team the headshot
 //                    shows: '!' and the club he is with now for a man who played past 2015 (MLB's statsapi; the
 //                    headshot is his latest), else a guess (the one he played for longest, and his last as well when he
@@ -81,12 +81,17 @@
       else if (o.y && TYS && TYS[o.y]) PT = TYS[o.y];
       var team = !CT || !PT ? 1.5 : inter(PT, CT) ? (soft ? 0.7 : 0) : soft ? 2.5 : 4;
       // the years between the photo and the card's season (MLB's: his latest, for a man who played on past 2015)
-      var age = !sy ? 0 : o.y ? Math.min(Math.abs(o.y - sy), 12) * 0.25 : o.k === 'm' ? (y1 >= 2016 ? Math.min(Math.abs(y1 - sy), 12) * 0.15 : 0.75) : 1.5;
+      var age = !sy ? 0 : o.y ? Math.min(Math.abs(o.y - sy), 12) * 0.2 : o.k === 'm' ? (y1 >= 2016 ? Math.min(Math.abs(y1 - sy), 12) * 0.15 : 0.75) : 1.5;
       // what kind of picture: MLB's studio headshot is always the man alone, a little ahead of a candid photo (which can
       // hold others round him); a small one, the Library of Congress's and Baseball-Reference's (120 by 180) behind
-      var kind = o.k === 'c' ? 0.6 + (o.w && o.w < 260 ? 0.5 : 0) - (o.i === 0 && !o.y ? 0.3 : 0) : o.k === 'm' ? 0 : o.k === 'l' ? 0.9 : 1.4;
-      // an undated photo of a man whose career ended between 1950 and 2004 is more often him later in life
-      if (o.k === 'c' && !o.y && y1 >= 1950 && y1 < 2005) kind += 1.5;
+      var kind = o.k === 'c' ? 0.6 + (o.w && o.w < 260 ? 1 : 0) - (o.i === 0 && !o.y ? 0.3 : 0) : o.k === 'm' ? 0 : o.k === 'l' ? 0.9 : 1.4;
+      // an undated photo of a man whose career ended between 1950 and 2004 is more often him later in life, unless its
+      // words name a team of his
+      if (o.k === 'c' && !o.y && !o.t && y1 >= 1950 && y1 < 2005) kind += 1.5;
+      // how large his face is, where it was measured: a far-off figure in an action photo, or no face at all, reads
+      // poorly on a card's portrait
+      var fs = o.k === 'c' ? o.e.split('|')[5] || '' : '', fh = +(fs.split(',')[2] || 0);
+      if (fs === '-') kind += 1; else if (fh && fh < 8) kind += 1.5; else if (fh && fh < 15) kind += 0.6;
       var bad = (/g/.test(o.f) ? 8 : 0) + (/k/.test(o.f) ? 6 : 0) + (/x/.test(o.f) ? 5 : 0) + (/n/.test(o.f) ? 2 : 0);
       o.r = team + age + kind + bad;
     });

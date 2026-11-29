@@ -61,7 +61,7 @@ const ALLNICK = new Set(); for (const k in NICK) NICK[k].forEach(w => { if (w.le
 // a photo of more than the man, or of an occasion (read in the file's name and title, where it names who is in it)
 const GROUP = /(^|[^a-z])(and|&|meets|meeting|visits?|visiting|greets?|greeting|president|white house|ceremony|ceremonial|parade|induction|inducted|hall of fame|funeral|award|awarded|honors?|receives?|receiving|manuscript|autobiography|presented|presents|presenting|honou?red|honou?ring|dinner|banquet|reception|celebrat\w*|day|reunion|returns?|etc|team photo|team picture|teammates|core four|crowd|fans|signing|press conference|interview|announc\w*|broadcast\w*|pre-?game show|on fox|espn|commentator|anthem|throws? out|first pitch|mayor|governor|senator|congressman|wedding|wife|family|daughter|children|troops|uso|hospital|rally|retired number|retirement|old-?timers|alumni|museum)([^a-z]|$)/;
 // a card, a magazine, a printed page or a drawing of him, or a thing of his (his birthplace, his signature), not a photo
-const CARD = /(bowman|topps|goudey|playball|crackerjack|oldjudge|card(?![a-z]))|(^|[^a-z])(t20\d|t21\d|play ?ball|leaf|fleer|donruss|upper deck|o-?pee-?chee|cracker ?jack|old judge|diamond stars|exhibits?|baseball guide|guide|magazine|cover|sporting news|baseball digest|yearbook|program|scorecard|advertis\w*|poster|illustration|drawing|painting|caricature|karikatur\w*|karrikatur\w*|cartoon|sketch|lithograph|newspaper|clipping|cincinnatian|annual|stamp|comic|pennant|ticket|birthplace|boyhood|house|signature|sign|monument|marker|uniform|locker|cleats|shoes|cap|hat|trophy|ring|medal|jersey|autograph|signed|plaque|statue|sculpture|grave|tomb|headstone|memorial|mural|bobblehead|logo|glove|baseball bat|game used)([^a-z]|$)|sign$/;
+const CARD = /(bowman|topps|goudey|playball|crackerjack|oldjudge|card(?![a-z]))|(^|[^a-z])(t20\d|t21\d|play ?ball|leaf|fleer|donruss|upper deck|o-?pee-?chee|cracker ?jack|old judge|diamond stars|exhibits?|baseball guide|guide|magazine|popular science|cover|sporting news|baseball digest|yearbook|program|scorecard|advertis\w*|poster|illustration|drawing|painting|caricature|karikatur\w*|karrikatur\w*|cartoon|sketch|lithograph|newspaper|clipping|cincinnatian|annual|stamp|comic|pennant|ticket|birthplace|boyhood|house|signature|sign|monument|marker|uniform|locker|cleats|shoes|cap|hat|trophy|ring|medal|jersey|autograph|signed|plaque|statue|sculpture|grave|tomb|headstone|memorial|mural|bobblehead|logo|glove|baseball bat|game used)([^a-z]|$)|sign$/;
 // the man out of his major league days: college, the military, a coach or a broadcaster, later life
 const NOTPLAY = /(^|[^a-z])(father|college|university|high school|school|class|dental|varsity|freshman|basketball|football|track|ucla|usc|navy|naval|army|military|marines?|air force|active duty|soldier|sailor|coach|coaching|manager|managing|broadcaster|announcer|umpire|scout|executive|general manager|owner|minor league|winter league|little league|american legion|elderly|later years|retired)([^a-z]|$)/;
 // the names of every player in the register ("honus wagner"), to find a photo that names a second man
@@ -106,7 +106,10 @@ function classify(p, meta, pteams, y0, y1, faces, pid) {
       named.add(c);
     }
   };
-  look(all);
+  // the file name and title first; the description only where they name none, and never against the year (a
+  // description often tells his whole career: "Mays, who later played for the San Francisco Giants")
+  look(file + ' | ' + title);
+  if (!named.size) { look(desc); if (y && pteams[y] && named.size && ![...named].some(c => pteams[y].has(c))) named.clear(); }
   // no nickname: the city alone, as the Library of Congress titles them ("Ty Cobb, Detroit AL"), where it is one of
   // his teams' cities, the league settling two teams of one city
   if (!named.size) {
@@ -134,9 +137,10 @@ function classify(p, meta, pteams, y0, y1, faces, pid) {
   if (pl) { const sur = fold(pl.l).replace(/[^a-z]/g, ''), flat = gtxt.replace(/[^a-z]/g, ''); if (sur.length > 2 && !flat.includes(sur) && !flat.includes(sur.slice(0, 5))) fl += 'n'; }
   return { y, team: [...named].join(','), fl };
 }
-// where the largest face is: x,y,h in hundredths of the picture
+// where the largest face is: x,y,h in hundredths of the picture ('-' when none was found)
 function faceStr(fc) {
-  if (!fc || !fc.f || !fc.f.length) return '';
+  if (!fc || !fc.f) return '';
+  if (!fc.f.length) return '-';   // looked for and none found: his back, or a figure too small to see
   const [x, y, w, h] = fc.f[0]; return [Math.round((x + w / 2) / fc.w * 100), Math.round((y + h / 2) / fc.h * 100), Math.round(h / fc.h * 100)].join(',');
 }
 // the team MLB's headshot most likely shows: the one he played for longest; his last too when he played on past 2008
@@ -290,11 +294,11 @@ if (MAIN) (async () => {
         const k = /^([mbl]):/.exec(e), parts = e.split('|');
         if (!k) {
           const p = parts[0], fc = FC[imgName(p)], c = classify(p, M[p], pt, y0, y1, fc, pid), w = +parts[1] || (M[p] && M[p].w) || 0, fs_ = faceStr(fc);
-          const y = c.y || +parts[2] || 0; st.photos++; if (y) st.year++; if (c.team) st.team++; if (fs_) st.face++; for (const ch of c.fl) st[ch]++;
+          const y = c.y || +parts[2] || 0; st.photos++; if (y) st.year++; if (c.team) st.team++; if (fs_ && fs_ !== '-') st.face++; for (const ch of c.fl) st[ch]++;
           return [p, w, y, c.team, c.fl, fs_].join('|').replace(/\|+$/, '');
         }
         const id = parts[0].slice(2);
-        if (k[1] === 'm') { const fc = FC[id + '.jpg'], s = faceStr(fc); if (s) { st.mface++; mf.push(s.split(',').map(Number)); } return ['m:' + id, mlbTeams(pid, id), s].join('|').replace(/\|+$/, ''); }
+        if (k[1] === 'm') { const fc = FC[id + '.jpg'], s = faceStr(fc).replace('-', ''); if (s) { st.mface++; mf.push(s.split(',').map(Number)); } return ['m:' + id, mlbTeams(pid, id), s].join('|').replace(/\|+$/, ''); }
         if (k[1] === 'l') { const hit = (LC[pid] || []).find(x => x.split('|')[0] === id), yy = hit ? +hit.split('|')[1] || 0 : 0; return yy ? 'l:' + id + '|' + yy : 'l:' + id; }
         return parts[0];
       }).join(';');
