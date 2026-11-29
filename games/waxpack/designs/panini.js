@@ -430,25 +430,33 @@
       T('NM', 22, 122, 56, 8, { f: "'Wax Block'", z: 5.6, c: '#fff', al: 'c', up: 1 }), T('PS', 22, 129.6, 56, 5, { f: HV, w: 700, z: 3.2, c: '#fff', al: 'c' }),
       MK(78, 125, 18, 7)],
     bk: SBK, sure: 'a' });
-  // 1989 (Randy Johnson, a 1989 Rookie): a colored border, the photograph in a thin black line, the team's name on a
-  // half circle in a second color at its foot over the position, the name in white on a band under it
-  def('score', 1989, { bg: 'pk', tex: ['grain'], pal: ['#f2d22a', '#2a56c2', '#d8232a', '#2c9a4a', '#f07a1a', '#7d3aa8'], pal2: ['#e5352c', '#f07a1a', '#2a56c2', '#f2d22a'],
-    ph: P(5, 6, 90, 114, { f: G80, b: '0 0 0 .4cqw #141414' }),
-    L: [V(30, 106, 40, 16, sv(40, 16, '<path d="M2 16A18 16 0 0 1 38 16Z" fill="{pk2}" stroke="#141414" stroke-width=".4"/>' +
-        '<defs><path id="s89" d="M7 15A13 11 0 0 1 33 15"/></defs><text style="' + HVF + ';font-weight:800;font-size:5px" fill="#fff"><textPath href="#s89" startOffset="50%" text-anchor="middle" data-fit="24">{TM}</textPath></text>' +
-        tx(20, 15, 6, HVF + ';font-weight:800;font-size:3.6px', '#fff', '{PS}', { a: 'middle' })), { zi: 3 }),
-      B(5, 121, 90, 11, { bg: '#1f3c9a' }), T('NM', 6, 121, 88, 11, { f: HV, w: 800, z: 5.4, c: '#fff', al: 'c', up: 1 }),
-      MK(76, 1, 18, 5)],
-    bk: SBK, sure: 'a' });
-  // 1990 (Frank Thomas): a border in one of the set's colors with a darker line inside it, the photograph, the name at
-  // the lower left in condensed capitals with large first letters, the position, the team's mark in a white circle at
-  // the lower right
-  def('score', 1990, { bg: 'pk', tex: ['grain'], pal: ['#6fbf4a', '#e5352c', '#2a6fd8', '#f2a21a', '#8a4ac2', '#1fa6b8'],
-    ph: P(5, 4.4, 90, 117, { f: G90, b: '0 0 0 .5cqw rgba(0,0,0,.35)' }),
-    L: [V(5, 121, 70, 12, sv(70, 12, tx(1, 10, 66, "font-family:'Wax F Bebas','Wax Block',sans-serif;font-size:9.4px;font-variant:small-caps", '#fff', '{nm}', { st: '#141414', sw: .35 }))),
-      T('PS', 62, 124, 12, 8, { f: HV, w: 800, z: 4, c: '#fff' }),
-      B(76, 112, 20, 20, { bg: '#fff', rd: 50, sh: '0 0 0 .5cqw #141414' }), G(78.5, 114.5, 15, 15), MK(4, 1, 14, 8)],
-    bk: SBK, sure: 'a' });
+  // 1989 (Ken Griffey Jr., Rookie & Traded 100T, the base front): a white card, the photograph in a thin line of one of
+  // the set's colors, a band of that color across the foot with the name in white capitals, a half disc in a second
+  // color standing on the band with the team's name arched in yellow over the position, the Score mark white on a tab
+  // of the second color at the top right
+  def('score', 1989, { bg: '#f7f6f1', tex: ['grain'], pal: ['#1f3fb0', '#1c8a5c', '#d8232a', '#5a2f9a', '#e06a1a'], pal2: ['#e8412c', '#e0407a', '#1f63c8', '#f2c21a', '#1f3fb0'],
+    ph: P(4.6, 4.4, 90.8, 120.8, { f: G80, b: '0 0 0 .55cqw pk' }),
+    L: [B(4, 125, 92, 11, { bg: 'pk', zi: 2 }), T('NM', 5, 125.6, 90, 10, { f: HV, w: 800, z: 5.2, c: '#fff', al: 'c', up: 1, zi: 4 }),
+      V(29, 113.6, 41, 11.6, sv(41, 11.6, '<path d="M.5 11.6A20 11.2 0 0 1 40.5 11.6Z" fill="{pk2}"/>' +
+        '<defs><path id="s89" d="M7 10.6A13.5 8.4 0 0 1 34 10.6"/></defs><text style="' + HVF + ';font-weight:800;font-size:3.6px" fill="#f6dc3a"><textPath href="#s89" startOffset="50%" text-anchor="middle" data-fit="26">{TM}</textPath></text>' +
+        tx(20.5, 10.6, 8, HVF + ';font-weight:800;font-size:3.6px', '#fff', '{PS}', { a: 'middle' })), { zi: 3 }),
+      B(74, 4.4, 21.4, 6.8, { bg: 'pk2', zi: 3 }), MK(75.4, 5, 18.6, 5.6, { zi: 4 })],
+    bk: SBK, sure: 'a', note: 'checked against Ken Griffey Jr. of 1989 Score Rookie & Traded and the set\'s 1989 Rookie cards' });
+  // 1990 (Sammy Sosa, card 558): a border in one of the set's colors, the photograph in a broad yellow frame that
+  // deepens at the foot into a band holding the name in red condensed capitals, each word's first letter white on a red
+  // square, and the position; '90 SCORE on a yellow corner at the top left, the team's mark in a white disc at the
+  // lower right over the frame
+  def('score', 1990, { bg: 'pk', tex: ['grain'], pal: ['#2343a8', '#1c8a7a', '#d8232a', '#2c8a3c', '#6a3a9a', '#e0701a'],
+    ph: P(6.2, 5.8, 88.6, 119, { f: G90 }),
+    L: [V(0, 0, 100, 140, sv(100, 140, '<path d="M5 4.8H95.6V136H5ZM6.2 5.8V124.8H94.8V5.8Z" fill="#f4d62c" fill-rule="evenodd"/>' +
+        '<path d="M6.2 5.8H19L6.2 17.6Z" fill="#f4d62c"/>'), { zi: 2 }),
+      V(6.4, 6, 13, 11, sv(13, 11, '<g transform="rotate(-42 5 6)">' + tx(1.2, 5, 5, HVF + ';font-weight:800;font-style:italic;font-size:3.2px', '#1a1a1a', '&#8217;90') +
+        tx(-.6, 8.6, 9, HVF + ';font-weight:900;font-style:italic;font-size:3.6px', '#1a1a1a', 'SCORE') + '</g>', 1), { zi: 3 }),
+      T('fn', 6.6, 126, 30, 9.4, { f: "'Wax F Bebas','Wax Block',sans-serif", z: 7, c: '#d8232a', up: 1, zi: 4 }),
+      T('ln', 30, 126, 34, 9.4, { f: "'Wax F Bebas','Wax Block',sans-serif", z: 7, c: '#d8232a', up: 1, zi: 4 }),
+      V(62, 126, 12, 9.4, sv(12, 9.4, tx(1, 7.6, 10, "font-family:'Wax F Bebas','Wax Block',sans-serif;font-size:7px", '#d8232a', '{PS}')), { zi: 4 }),
+      B(72.4, 111.4, 22.6, 22.6, { bg: 'radial-gradient(circle at 40% 35%,#fff,#dfe6ee)', rd: 50, sh: '0 0 0 .5cqw #9aa6b6', zi: 4 }), G(75.4, 114.4, 16.6, 16.6, { kind: 'primary', zi: 5 })],
+    bk: SBK, sure: 'a', note: 'checked against Sammy Sosa, card 558; the frame is yellow on the cards seen, the border color by team' });
   // 1991 (Ivan Rodriguez, Nolan Ryan): a border in one of the set's colors (white for the rookie prospects), the name
   // across the top in white serif capitals with a tall first letter (fonts/panini.css draws the letter), the team
   // small under it and the position at the right, the photograph in a thin white line, Score '91 at its lower right

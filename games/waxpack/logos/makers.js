@@ -194,7 +194,7 @@
       word('SCORE', 18, 38, 140, 40, fill, st, { f: HV + ';font-weight:900', it: 1, sw: 2 });
   }
   L['score:1988'] = svg(160, 44, scoreMark('#fff', '#111', '#fff'));
-  L['score:1989'] = svg(160, 44, scoreMark('#d8232a', '#fff', '#d8232a'));
+  L['score:1989'] = svg(160, 44, scoreMark('#fff', null, '#fff'));
   L['score:1990'] = svg(160, 72, word('’90', 2, 30, 56, 30, '#fff', '#111', { f: HV + ';font-weight:900', it: 1 }) + '<g transform="translate(0 28)">' + scoreMark('#fff', '#111', '#fff') + '</g>');
   // 1991 (Ivan Rodriguez): SCORE in red on a pale slanted plate with the speed lines at its left, 91 in navy in a white
   // box at its right

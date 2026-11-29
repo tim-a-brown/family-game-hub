@@ -22,3 +22,5 @@
    the figure on the white (Diamond Kings) or the flat color (1948 Leaf) */
 .wxt-dk .wxt-field { background: radial-gradient(ellipse 46% 54% at 50% 46%, transparent 42%, color-mix(in srgb, var(--fc) 80%, transparent) 70%, var(--fc) 88%); }
 .wxt-leaf[data-yr="1948"] .wxt-field { background: radial-gradient(ellipse 50% 58% at 50% 42%, transparent 50%, color-mix(in srgb, var(--fc) 85%, transparent) 74%, var(--fc) 90%); }
+/* 1990 Score: each word of the name starts with a white capital on a red square */
+.wxt-score[data-yr="1990"] .wxt-tx > span::first-letter { background: #d8232a; color: #fff; padding: 0 .08em; margin-right: .04em; box-shadow: 0 0 0 .04em #8a1010; }

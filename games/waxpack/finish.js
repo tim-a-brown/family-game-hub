@@ -225,7 +225,7 @@
     }
     if (L.length < 2) return false;
     var spread = Math.max.apply(null, L) - Math.min.apply(null, L);
-    return spread > 0.28 && gray + warm >= L.length - 0 && /^(f|d9|lmb|lb|bw|fl|sp|pin|dk)/.test(g.id || 'f') || (spread > 0.35 && gray + warm === L.length && st.length >= 3);
+    return spread > 0.28 && gray + warm === L.length && st.length >= 3;
   }
   var TONE = { gold: ['255,236,170', '255,250,225'], silver: ['235,242,255', '255,255,255'], copper: ['255,205,170', '255,240,225'], red: ['255,150,150', '255,230,230'], blue: ['160,200,255', '235,245,255'], green: ['170,255,190', '235,255,240'] };
 
@@ -457,7 +457,7 @@
     if (hooked || typeof document === 'undefined') return; hooked = true;
     document.addEventListener('pointermove', function (e) {
       var r = recOf(e.target);
-      if (r && isBig(r) && e.pointerType !== 'touch' || r && isBig(r) && e.pressure) {
+      if (r && isBig(r) && (e.pointerType !== 'touch' || e.pressure)) {
         var b = r.el.getBoundingClientRect(); PTR = { rec: r, x: (e.clientX - b.left) / b.width, y: (e.clientY - b.top) / b.height }; wake();
       } else if (PTR) { PTR = null; wake(); }
     }, { passive: true });
@@ -527,22 +527,13 @@
     });
     var rec = { el: card, L: L, vis: false, born: Date.now(), key: '' };
     rest(rec);
-    if (L.length && !small) { hook(); CARDS.push(rec); if (IO) IO.observe(card); }
+    if (L.length) { hook(); CARDS.push(rec); if (IO && !small) IO.observe(card); }
     return card;
   }
   function light(x, y) {
     FORCED = x == null ? null : [x, y];
-    CARDS.forEach(function (r) { r.key = ''; rest(r); });
-    document.querySelectorAll('.wxf-on').forEach(function (n) { if (!CARDS.some(function (r) { return r.el === n; })) { /* small cards: kept still at rest */ } });
+    CARDS.forEach(function (r) { r.key = ''; if (r.el.isConnected) rest(r); });
     if (!FORCED) wake();
   }
-  // small cards are not in CARDS (they never move); a proof that moves the light redraws them too
-  var SMALL = [];
-  var apply0 = apply;
-  apply = function (card, def, c, side, o) {
-    var r = apply0(card, def, c, side, o);
-    if (card && card.__wxf && !CARDS.some(function (x) { return x.el === card; })) { /* still card */ }
-    return r;
-  };
   root.WaxFinish = { apply: apply, light: light, ask: ask, T: T, PAR: PAR, STOCK: STOCK, forKey: forKey, stockFor: stockFor, _cards: function () { return CARDS; } };
 })(this);

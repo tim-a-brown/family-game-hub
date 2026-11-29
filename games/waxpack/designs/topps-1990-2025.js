@@ -193,13 +193,19 @@
   // ── 2004: white borders, the team's name in large gray capitals across the top, the photograph inside a team-
   // colored line that steps in at the lower left, the team's mark at the photograph's lower right, the name in
   // italic capitals and the position in a small box at the foot ────────────────────────────────────────────────
-  def('topps', 2004, { bg: WH, ph: P(9, 22, 82, 96, { b: '0 0 0 .5cqw #111' }),
-    L: [sv(4, 3, 92, 15, '<text x="46" y="12.6" font-size="13" text-anchor="middle" data-fit="91" style="font-family:' + WIDE + ';font-weight:800" fill="#4d5057">{TM}</text>'),
-      sv(4, 17.5, 92, 112, '<path d="M2 1H90V99H18L14 104H2Z" fill="none" stroke="{t1}" stroke-width="1.6"/><path d="M4 3H88V97" fill="none" stroke="#111" stroke-width=".35"/><path d="M14 104H94" stroke="#111" stroke-width=".35"/>'),
-      G(70, 96, 18, 18, { kind: 'primary' }), T('NM', 40, 122, 52, 7, { f: 'blk', z: 4.6, c: '#1d1d1d', al: 'r', it: 1, up: 1 }),
-      B(66, 130, 28, 6, { bg: '#fff', sh: '0 0 0 .3cqw #444', cp: 'polygon(6% 0,100% 0,100% 100%,0 100%)' }), T('PF', 68, 130, 25, 6, { f: 'blk', z: 3.4, c: '#333', al: 'c', up: 1, ls: '.1em' }),
-      M(73, 19.5, 15.5, 7)],
-    bk: bk('white', {}), sure: 'a' });
+  def('topps', 2004, { bg: WH, ph: P(7, 17.3, 84, 103.4, {}),
+    L: [sv(2, 2.6, 96, 11, '<text x="47" y="9.4" font-size="11" text-anchor="middle" data-fit="91" style="font-family:' + WIDE + ';font-weight:800;letter-spacing:.04em" fill="#50545b">{TM}</text>'),
+      sv(0, 12, 100, 128, '<path d="M2.5 1H94.7V111H25.6L21.6 102.6H2.5Z" fill="none" stroke="{t2}" stroke-width="2.4"/>' +
+        '<path d="M4.6 3.2H92.6V108.8H26.8L23.4 100.6H4.6Z" fill="none" stroke="#fff" stroke-width=".8"/><path d="M5.2 3.8H92V108.2H27.2L23.8 100H5.2Z" fill="none" stroke="#1d2346" stroke-width=".45"/>' +
+        '<path d="M3.2 103.4H20.6L25 112.4H94.2" fill="none" stroke="#1d2346" stroke-width=".35"/>' +
+        '<path d="M3.4 104.2H20.2L23.8 112.4V121.6H3.4Z" fill="#fff" stroke="#8a8f96" stroke-width=".3"/>' +
+        '<path d="M66 118.8H95.4V123.4H67.6Z" fill="#fff" stroke="#3a3d44" stroke-width=".35"/>'),
+      sv(4, 116.5, 18, 17, '<g fill="none" stroke="#9aa0a8" stroke-width=".35"><circle cx="6" cy="2.6" r="1.4"/><path d="M6 4L8 9L5 13M8 9L12 12M7 6L11 5M7 6L3 8"/></g>'),
+      T('lit', 6, 127.5, 10, 5, { f: ARCB, w: 900, z: 3.6, c: '#3a3d44', lit: '' }),
+      G(72.5, 103.5, 15, 14, { kind: 'primary' }), T('NM', 40, 125.6, 54, 5.4, { f: ARCB, w: 900, z: 4, c: '#1d1d1d', al: 'r', it: 1, up: 1 }),
+      T('PF', 69, 130.8, 25, 4.6, { f: ARCB, w: 900, z: 2.8, c: '#3a3d44', al: 'c', up: 1, ls: '.16em' }),
+      M(74, 19.6, 15.5, 7)],
+    bk: bk('white', {}), sure: 'a', note: 'the frame in the team\'s second color (the Mariners teal); the uniform number in the corner is left out (no numbers in the data)' });
   // ── 2005: white borders, the last name in large brown block capitals at the top, the photograph inside a thick
   // rounded frame with a red band at its right, the team's name running down the left and the name down the right,
   // the team's mark large at the foot ────────────────────────────────────────────────────────────────────────────
