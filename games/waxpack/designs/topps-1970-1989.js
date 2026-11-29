@@ -24,6 +24,8 @@
     o._ = dflt.map(function (d) { return Object.assign({}, d, nl); });
     return o;
   }
+  // which of the team's name (tn) or the A's own A'S (ta) shows
+  function nameShow(m) { var o = {}; for (var k in m) o[k] = Object.assign({ tn: 'inline', ta: 'none' }, m[k]); return o; }
   function one(map, dflt) { var o = Object.assign({}, map); o._ = dflt; return o; }
 
   // ── The position as each set worded it (spec.pos, or a layer's pm) ──
@@ -68,8 +70,8 @@
   // photograph (each card in one of the set's inks; the A's say A'S), the name in script and the position in red
   // capitals on the gray band along the foot, a short white rule between them
   def('topps', 1970, { bg: 'radial-gradient(circle at 30% 20%,#b5b5b3,#a3a3a1 60%,#9c9c9a)', tex: ['grain'], pos: PW_UP,
-    pal: one({ PIT: { tm: '#d8262c' }, ATL: { tm: '#d8262c' }, NYN: { tm: '#ffffff' }, CIN: { tm: '#ffffff' }, OAK: { tm: '#d8262c', ta: 'inline', tn: 'none' } },
-      [{ tm: '#d8262c' }, { tm: '#ffffff' }, { tm: '#151a2e' }, { tm: '#f0c22c' }, { tm: '#2f63b8' }, { tm: '#e5531a' }]),
+    pal: one(nameShow({ PIT: { tm: '#d8262c' }, ATL: { tm: '#d8262c' }, NYN: { tm: '#ffffff' }, CIN: { tm: '#ffffff' }, OAK: { tm: '#d8262c', ta: 'inline', tn: 'none' } }),
+      [{ tm: '#d8262c' }, { tm: '#ffffff' }, { tm: '#151a2e' }, { tm: '#f0c22c' }, { tm: '#2f63b8' }, { tm: '#e5531a' }].map(function (b) { return Object.assign({ tn: 'inline', ta: 'none' }, b); })),
     ph: P(4.5, 4.5, 91, 124, { f: G70, b: '0 0 0 .8cqw #f4f2ec' }),
     L: [V(26, 5, 66.5, 14, '<svg viewBox="0 0 66.5 14"><g style="font-family:\'Wax F Archivo Narrow\';font-weight:700;font-size:14.4px;fill:{pk.tm}" text-anchor="end">' +
         '<text x="66.5" y="12.6" style="display:{pk.tn}" data-fit="66">{TM}</text><text x="66.5" y="12.6" style="display:{pk.ta}">A’s</text></g></svg>'),
@@ -296,7 +298,6 @@
   // cards say A'S. Inks: fr the frame, a the team's pennant, b the position's, tn and ta which name shows.
   var B80 = [{ fr: '#3f9ad6', a: '#3e9a4e', b: '#f2e23a' }, { fr: '#d8342d', a: '#d8342d', b: '#f2d63a' }, { fr: '#3a4fa8', a: '#3a4fa8', b: '#f28a2e' }, { fr: '#e8632b', a: '#e8632b', b: '#3f9ad6' },
     { fr: '#8a3a9c', a: '#8a3a9c', b: '#88c540' }, { fr: '#2f8a46', a: '#e8519a', b: '#f2e23a' }];
-  function nameShow(m) { var o = {}; for (var k in m) o[k] = Object.assign({ tn: 'inline', ta: 'none' }, m[k]); return o; }
   def('topps', 1980, { bg: '#f4f2ec', tex: ['grain'], pos: PW_UP,
     pal: one(nameShow({ OAK: { fr: '#3f9ad6', a: '#3e9a4e', b: '#f2e23a', tn: 'none', ta: 'inline' } }), B80.map(function (b) { return Object.assign({ tn: 'inline', ta: 'none' }, b); })),
     ph: P(6, 12, 88, 123.5, { s: 'rd', b: '0 0 0 .45cqw #fbf9f2, 0 0 0 1.5cqw pk.fr', f: 'saturate(.98) contrast(.98) sepia(.06) brightness(1.02)' }),
