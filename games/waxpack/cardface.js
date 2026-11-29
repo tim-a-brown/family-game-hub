@@ -87,6 +87,15 @@
     return y % 2 ? 'gloss' : 'stripe';
   }
 
+  // A player's handwriting where no picture of his signature is known: one of seven signature faces with its own size,
+  // slant and pen weight, chosen from his id so every card of his is signed alike (fonts/waxpack-sig-*, cardface.css)
+  var HANDS = [['Wax Sig Herr', 1.25, 0], ['Wax Sig Delafield', 1.2, 0], ['Wax Sig Dawning', 1.05, .06], ['Wax Sig Zeyada', 1.05, .05],
+    ['Wax Sig Aurore', .95, .03], ['Wax Sig Dafoe', .9, 0], ['Wax Sig Allura', 1.05, .02]];
+  function sigHand(c) {
+    var k = hash('sig|' + (c.pid || c.name || '')), H = HANDS[k % HANDS.length];
+    return { f: "'" + H[0] + "', var(--scr)", z: H[1] * (.92 + ((k >> 4) % 9) * .02), k: H[2], r: -2 - ((k >> 8) % 9) };
+  }
+
   // ── The pictures ────────────────────────────────────────────────────────────────────────────────────────────
   function art() { return root.WaxArt || { list: [] }; }
   function bt(c) { var e = E(), pl = c.pid && e && e.byId ? e.byId(c.pid) : null; return pl && pl.bt ? pl.bt : ''; }
@@ -335,7 +344,21 @@
         if (TL) { n = h('div', 'wxt-mk svg'); place(n, l[1], l[2], l[3], l[4]); n.innerHTML = TL; if (l[5] && l[5].rot) n.style.transform = 'rotate(' + l[5].rot + 'deg)'; }
         else { n = h('div', 'wxt-mk'); place(n, l[1], l[2], l[3], l[4]); var s2 = Object.assign({ f: M.f || 'blk' }, l[5]); n.appendChild(h('span', '', M.mk || '')); n.style.fontSize = 'max(9px,' + (s2.z || 5) + 'cqw)'; sty(n, s2); }
       }
-      else if (t === 'sg') { var nm2 = c.kid || (c.kind && c.kind !== 'player') ? '' : c.name; if (!nm2) return; n = h('div', 'wxt-sg'); place(n, l[1], l[2], l[3], l[4]); n.appendChild(h('span', '', nm2)); n.style.fontSize = 'max(9px,' + (l[5].z || 9) + 'cqw)'; sty(n, Object.assign({ f: 'vib' }, l[5])); }
+      else if (t === 'sg') {
+        var nm2 = c.kid || (c.kind && c.kind !== 'player') ? '' : c.name; if (!nm2) return;
+        n = h('div', 'wxt-sg'); place(n, l[1], l[2], l[3], l[4]);
+        var SG = root.WaxSigs, su = c.pid && SG && SG.url(c.pid), hd = sigHand(c);
+        if (su) {
+          // the player's own signature, an ink mask colored in the set's ink
+          var im3 = h('i', 'wxt-sgi'); im3.style.webkitMaskImage = im3.style.maskImage = 'url("' + su + '")'; n.appendChild(im3); n.classList.add('real');
+          sty(n, Object.assign({}, l[5], { f: '' }));
+        } else {
+          // no picture of his signature: a hand of his own, the same on every card of his, never the same as the next man's
+          n.appendChild(h('span', '', nm2)); n.style.fontSize = 'max(9px,' + ((l[5].z || 9) * hd.z).toFixed(2) + 'cqw)';
+          sty(n, Object.assign({}, l[5], { f: hd.f })); if (hd.k) n.style.webkitTextStroke = hd.k + 'cqw currentColor';
+        }
+        if (l[5].rot == null) n.style.transform = 'rotate(' + hd.r + 'deg)';
+      }
       else if (t === 'in') {
         var k = o.art || artFor(c); if (!k || o.photo) return;
         n = h('div', 'wxt-in'); place(n, l[1], l[2], l[3], l[4]);

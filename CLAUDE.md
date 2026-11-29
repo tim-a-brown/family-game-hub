@@ -2296,6 +2296,16 @@ Underlying principles for everything:
   different one for a second picture); the device loads them from upload.wikimedia.org and the game's painting stands in
   until one arrives or where there is none. References and the side-by-side scripts are in the scratchpad (`cbc/ref`,
   `t7089/view.js`, `ud/ref`, `ud/check.js`, `sheets/sheet.js`).
+- **Signatures** (Tim, 2026-11-29: "how do we replicate the signatures accurately ... so it's not just a script font?"). A
+  design's signature layer (`S`, `'sg'` in cardface.js) draws the player's real signature where one is known:
+  `games/waxpack/sigs/sigs.js` (`WaxSigs`) lists them, each an ink mask `sigs/<pid>.webp` (black, the ink's darkness as
+  opacity, 140px tall, made by the scratchpad's `wxsigpy/mask.py`) laid in as a CSS mask in the set's ink (`.wxt-sgi`).
+  Wikimedia Commons had usable ones for only 8 players (Comiskey, DiMaggio, Greenberg, Shoeless Joe Jackson, Mantle,
+  Mathewson, Spalding, Tener): a search of every player's article and of the usual file names found 70 candidates, most
+  of them other people of the same name or photos of players signing (the scratchpad's `wxsig/` has `find.js`,
+  `guess.js`, `verify.js`, `dl.js`). Every other player signs in a hand of his own (`sigHand`): one of seven signature
+  faces (`fonts/waxpack-sig-*.woff2`, OFL), with a size, slant and pen weight from his id, the same on every card of his.
+  Still to do: cutting the signature out of a card Tim photographs, so each card logged adds a real one.
 - Scanning is `scan.js` (`WaxScan`), Tesseract.js vendored in `games/waxpack/ocr/` and loaded only on the first scan,
   nothing sent anywhere: the photo read upright and turned a quarter each way, names matched fuzzily with nicknames,
   the year from the copyright line or the stat table; the person always picks from the top three or types the name.

@@ -17,3 +17,8 @@ Archivo SemiBold (fonts/waxpack-archivo-600.woff2): Copyright 2020 The Archivo P
 
 Josefin Sans SemiBold (fonts/waxpack-josefin-600.woff2): Copyright 2010 The Josefin Sans Project Authors
 (https://github.com/ThomasJockin/JosefinSansFont-master). Licensed under the SIL Open Font License, Version 1.1. Subset to Latin.
+
+Signature faces (waxpack-sig-*.woff2), from Google Fonts, each under the SIL Open Font License 1.1
+(https://openfontlicense.org): Herr Von Muellerhoff, Mrs Saint Delafield, Mr Dafoe and Allura (Sudtipos /
+Robert Leuschke), Dawning of a New Day, Zeyada and La Belle Aurore (Kimberly Geswein). Used for a player's
+signature on a card where no picture of the real signature is known.

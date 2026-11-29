@@ -213,6 +213,13 @@
 @font-face { font-family: 'Wax Bungee'; src: url('../../fonts/bungee.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Wax Russo'; src: url('../../fonts/russo-one.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Wax Lilita'; src: url('../../fonts/lilita-one.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Wax Sig Herr'; src: url('../../fonts/waxpack-sig-herrvonmuellerhoff.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Wax Sig Delafield'; src: url('../../fonts/waxpack-sig-mrssaintdelafield.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Wax Sig Dawning'; src: url('../../fonts/waxpack-sig-dawningofanewday.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Wax Sig Zeyada'; src: url('../../fonts/waxpack-sig-zeyada.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Wax Sig Aurore'; src: url('../../fonts/waxpack-sig-labelleaurore.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Wax Sig Dafoe'; src: url('../../fonts/waxpack-sig-mrdafoe.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Wax Sig Allura'; src: url('../../fonts/waxpack-sig-allura.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Wax Vibes'; src: url('../../fonts/great-vibes.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Wax Fell'; src: url('../../fonts/im-fell-english.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Wax Cinzel'; src: url('../../fonts/cinzel-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
@@ -234,6 +241,8 @@
 .wxt-tx > span, .wxt-mk > span, .wxt-sg > span { display: inline-block; white-space: nowrap; transform-origin: left center; }
 .wxt-mk { z-index: 3; display: flex; align-items: center; justify-content: center; border-radius: 1cqw; line-height: 1; }
 .wxt-mk > span, .wxt-sg > span { transform-origin: center center; }
+/* a real signature: its ink mask in the text's color, as large as its box allows */
+.wxt-sgi { display: block; width: 100%; height: 100%; background: currentColor; -webkit-mask: no-repeat center / contain; mask: no-repeat center / contain; }
 .wxt-sg { z-index: 3; display: flex; align-items: center; justify-content: center; line-height: 1; transform: rotate(-6deg); }
 .wxt-lg { z-index: 3; display: grid; place-items: center; }
 .wxt-lg img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 .35cqw rgba(255, 255, 255, .85)); }

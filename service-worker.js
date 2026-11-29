@@ -10,7 +10,7 @@
 // the first visit. Total cache size ~3-5MB.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'v994-2026-11-29-wax-diamondstars-leaf';
+const CACHE_VERSION = 'v995-2026-11-29-wax-signatures';
 // Preview channels (familygames-da3e5--name-xyz.web.app) and local testing: pages and code always from the network
 const PREVIEW = self.location.hostname.includes('--') || /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const CACHE_NAME = 'game-night-' + CACHE_VERSION;
@@ -440,6 +440,22 @@ const PRECACHE_URLS = [
   '/games/waxpack/designs/leaf-modern.js',
   '/games/waxpack/logos/makers.js',
   '/games/waxpack/photos/photos.js',
+  '/games/waxpack/sigs/sigs.js',
+  '/games/waxpack/sigs/comiskey-charlie-1882.webp',
+  '/games/waxpack/sigs/dimaggio-joe-1936.webp',
+  '/games/waxpack/sigs/greenberg-hank-1930.webp',
+  '/games/waxpack/sigs/jackson-shoelessjoe-1908.webp',
+  '/games/waxpack/sigs/mantle-mickey-1951.webp',
+  '/games/waxpack/sigs/mathewson-christy-1900.webp',
+  '/games/waxpack/sigs/spalding-al-1871.webp',
+  '/games/waxpack/sigs/tener-john-1885.webp',
+  '/fonts/waxpack-sig-herrvonmuellerhoff.woff2',
+  '/fonts/waxpack-sig-mrssaintdelafield.woff2',
+  '/fonts/waxpack-sig-dawningofanewday.woff2',
+  '/fonts/waxpack-sig-zeyada.woff2',
+  '/fonts/waxpack-sig-labelleaurore.woff2',
+  '/fonts/waxpack-sig-mrdafoe.woff2',
+  '/fonts/waxpack-sig-allura.woff2',
   '/games/waxpack/cardface.js',
   '/games/waxpack/cardface.css',
   '/games/waxpack/photo.js',
