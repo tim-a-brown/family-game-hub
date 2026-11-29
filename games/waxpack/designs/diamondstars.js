@@ -8,16 +8,17 @@
 // flags, a field) that differs from card to card, and the player's name small in plain capitals, first name over last,
 // lettered in a corner of the painting. No maker's mark and no team on the front.
 //
-// The real card is nearly square (2-3/8 by 2-7/8 inches, 1 to 1.21), and ours has its shape (spec.cw). The player is
+// The real card is nearly square (2-3/8 by 2-7/8 inches, 1 to 1.21; CW below). The player is
 // cut out of his photograph (the kit's cut) and set over the deco blocks, as the painter set the figure; the
 // photograph is graded toward the painted look. A photograph that can't be cut shows in a soft vignette over the blocks.
 (function (root) {
   var W = root.WaxDesigns, K = W && W.kit; if (!K) return;
   var def = K.def, P = K.P, T = K.T, V = K.V, bk = K.bk;
   var CREAM = '#efe4c4', NAVY = '#22305e';
-  // the card's real shape (the kit's spec.cw): 2-3/8 by 2-7/8 inches, 115.6 wide when 140 tall; the backgrounds were
-  // drawn 95 wide and are stretched across (SX), the player cut out of his photograph and set over them
-  var CW = 115.6, SX = (CW - 5) / 95;
+  // the card's real shape is 2-3/8 by 2-7/8 inches, 115.6 wide when 140 tall (the kit's spec.cw); a card wider than
+  // 100 draws wrongly in the kit as it stands (round 5: Goudey's too), so it stays 100 until that is mended: set CW to
+  // 115.6 then. The backgrounds were drawn 95 wide and are stretched across (SX)
+  var CW = 100, SX = (CW - 5) / 95;
   // a painted, lithographed look for a photograph: an SVG filter (put in the page once) that wobbles the edges a
   // little, as a brush would, softens the detail and prints the color in a few flat steps, as the stone did
   function filters() {
@@ -84,7 +85,7 @@
       T('LN', x, y + 6.2, w, 6.4, { f: "'Wax Deco','Wax Grot',sans-serif", z: 5, c: c, up: 1, al: al, zi: 4 })];
   }
   function front(b, ink, sure, note) {
-    return { cw: CW, bg: CREAM, tex: ['grain', 'fade'], ph: P(2.5, 2.5, CW - 5, 135, { f: PAINT, cut: { bg: 'rgba(239,228,196,0)', edge: 1 } }),
+    return { cw: CW > 100 ? CW : undefined, bg: CREAM, tex: ['grain', 'fade'], ph: P(2.5, 2.5, CW - 5, 135, { f: PAINT, cut: { bg: 'rgba(239,228,196,0)', edge: 1 } }),
       L: [V(2.5, 2.5, CW - 5, 135, deco(b.svg), { zi: 0 })].concat(names(b.n)),
       // the back: cream stock, DIAMOND STARS, No. and a playing tip by Austen Lake in one ink, the player's line under it
       bk: bk('early', { st: '#ece3c6', ink: ink, hd: '#ece3c6', hi: ink, bx: '#ece3c6', pn: 'fact' }), sure: sure, note: note };

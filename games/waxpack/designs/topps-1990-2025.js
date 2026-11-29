@@ -431,7 +431,6 @@
         '<path d="M66 14.6L74.4 6.2H89.2V30.4H67.6L80.6 18.6Z" fill="url(#d23)"/>' +
         '<path d="M75 11.4H85.6V18.8L80.3 24.4L75 18.8Z" fill="#8a8e96" stroke="#d6d9de" stroke-width=".4"/>' +
         '<path d="M30 8H66L74.4 16.4L68.6 25.6H30Z" fill="#000" opacity=".0"/>' + tx('{FT}', 39.4, 7.2, 2.4, { f: ARCB, w: 900, a: 'middle', c: '{t1}', ls: '.06em' }).replace('<text ', '<text data-fit="33" ') +
-        tx('{NM}', 39, 29.4, 3.8, { f: ARCB, w: 900, a: 'middle', c: '#fff', ls: '.08em' }).replace('<text ', '<text data-fit="62" ') +
         tx('{PS}', 80.3, 18.6, 4.4, { f: ARCB, w: 900, a: 'middle', c: '#fff' })),
       G(36, 111.6, 38, 18, { kind: 'primary', o: .85 }),
       sv(5.4, 129.6, 76, 5, '<path d="M0 0H74.4L70.8 4.8H0Z" fill="url(#n23)"/>' + tx('{NM}', 39, 3.8, 3.8, { f: ARCB, w: 900, a: 'middle', c: '#fff', ls: '.08em' }).replace('<text ', '<text data-fit="62" '), { zi: 4 }),
