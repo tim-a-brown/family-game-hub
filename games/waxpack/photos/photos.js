@@ -96,7 +96,6 @@
     for (var i = 1; i < L.length; i++) if (L[i].k !== L[0].k && L[i].r < 5) return L[i];
     return L[1] && L[1].r < 5 ? L[1] : null;
   }
-  function make(pid, want, alt, sy, ct) { var v = IDX && IDX[pid]; if (!v) return null; var o = pick(pid, v, alt, sy, ct); return o ? url(o.e, want) : null; }
   // where the face is in a picture the page was given (x, y: its middle; h: its height; fractions of the picture)
   var FACE = {};
   function faceOf(o) {
