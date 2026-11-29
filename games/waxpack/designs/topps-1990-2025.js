@@ -70,8 +70,8 @@
         T('TM', 8, 6.6, 76, 9.4, { f: WIDE, w: 800, it: 1, z: 7.4, c: 'pk.tm', ls: '-.02em' }),
         B(20, 123.4, 72, 8.2, { bg: 'pk.pl', sh: '0 0 0 .3cqw #111', cp: 'polygon(3% 0,100% 0,98.6% 100%,0 100%)' }),
         T('NM', 24, 123.4, 64.5, 8.2, { f: ARCC, w: 900, it: 1, z: 6.2, c: 'pk.nk', al: 'r', up: 1, ls: '.06em' }),
-        V(5, 104, 20, 28, CUP90, { when: 'rc' }), M(75.5, 10.5, 13.5, 7)],
-      bk: bk('gray', { st: '#e7b24f', ink: '#1d1d1d', hd: '#2b2b2b' }), sure: 'a', note: 'two-color halftone borders, the scheme by team (eight clubs as seen; the rest from the set\'s schemes); the All-Star Rookie cup on a rookie\'s card' });
+        V(5, 104, 20, 28, CUP90, { when: 'asr' }), M(75.5, 10.5, 13.5, 7)],
+      bk: bk('gray', { st: '#e7b24f', ink: '#1d1d1d', hd: '#2b2b2b' }), sure: 'a', note: 'two-color halftone borders, the scheme by team (eight clubs as seen; the rest from the set\'s schemes); the All-Star Rookie cup on a player of the Topps All-Star Rookie team' });
   // ── 1991: the fortieth year: white border, a team-colored frame with a red line inside, the team's mark on a
   // pennant at the photograph's lower right, the position and name in a dark band along the foot ──────────────────
   def('topps', 1991, { bg: WH, ph: P(8.5, 6.5, 83, 116, { b: '0 0 0 .5cqw #c8202e, 0 0 0 1.1cqw #f4f4f4, 0 0 0 2.1cqw t1, 0 0 0 2.4cqw #111' }),
@@ -233,7 +233,7 @@
       sv(5.4, 40, 5, 60, tx('{FT}', 0, 0, 3, { f: ARCB, w: 900, c: '#fff', ls: '.18em', tr: 'translate(3.6,59) rotate(-90)' }).replace('<text ', '<text data-fit="58" ')),
       sv(90, 42, 5, 58, tx('{NM}', 0, 0, 3, { f: ARCB, w: 900, c: '#fff', ls: '.18em', tr: 'translate(3.6,57) rotate(-90)' }).replace('<text ', '<text data-fit="54" ')),
       T('yr', 11.5, 122, 12, 4.5, { f: ARCB, w: 900, z: 2.6, c: '#8d8f93', ls: '.3em' }),
-      G(28, 116.5, 43, 18.5, { kind: 'word' }), V(12, 101, 15, 20, CUP05, { when: 'rc' }), M(71.5, 121.4, 16, 7)],
+      G(28, 116.5, 43, 18.5, { kind: 'word' }), V(12, 101, 15, 20, CUP05, { when: 'asr' }), M(71.5, 121.4, 16, 7)],
     bk: bk('white', {}), sure: 'a', note: 'a frame in both team colors (navy at the upper left and lower right, the second color at the other corners)' });
   // ── 2006: white borders, the photograph in a soft blue frame with rounded corners, the team's name in raised
   // capitals on a dark plate at the top, the team's mark at the foot with the name on a dark scroll across it ─────
@@ -366,7 +366,7 @@
       '<path d="M28 31.4H95L92 41.4H28Z" fill="url(#g16)"/><path d="M28 31.4H95L94.6 32.6H28Z" fill="#fff" opacity=".35"/>'),
     B(3, 110, 25, 26, { bg: '#fff', rd: 50, sh: '0 0 0 .6cqw t1, 0 .4cqw 1cqw rgba(0,0,0,.45)' }), G(5, 112, 21, 22, { kind: 'primary' }),
     T('FN', 34, 119.6, 30, 3.6, { f: ARCB, w: 900, z: 2.7, c: '#fff', up: 1, ls: '.03em' }), T('LN', 34, 123.2, 46, 5.8, { f: ARCB, w: 900, z: 4.6, c: '#fff', up: 1 }),
-    T('ps', 74, 120.2, 13, 8, { f: ARCB, w: 900, z: 3.4, c: '#fff', al: 'r' }), T('FT', 40, 131, 50, 4.2, { f: ARCB, w: 900, z: 2.6, c: '#7a7c80', it: 1, up: 1 }), V(80, 99.5, 15, 20, CUP05, { when: 'rc' })], M(6.5, 5.5, 13.5, 6.5)));
+    T('ps', 74, 120.2, 13, 8, { f: ARCB, w: 900, z: 3.4, c: '#fff', al: 'r' }), T('FT', 40, 131, 50, 4.2, { f: ARCB, w: 900, z: 2.6, c: '#7a7c80', it: 1, up: 1 }), V(80, 99.5, 15, 20, CUP05, { when: 'asr' })], M(6.5, 5.5, 13.5, 6.5)));
   // ── 2017: the photograph full to the edge, a white ribbon rising across the foot to the right edged in the team's
   // color, the team's mark in a disc at its left end, the name in white on its dark middle and the team in gray ───
   def('topps', 2017, FULL([sv(0, 90, 100, 50, '<defs><linearGradient id="g17" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".5" stop-color="#cfd2d7"/><stop offset="1" stop-color="#e7e9ec"/></linearGradient>' +

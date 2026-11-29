@@ -104,7 +104,7 @@ Topps (the flagship set of each year): checked against a real card, 2026-11-28. 
     SDN, NYA, SLN, MIN, CHA; the six from archive.org's scans of 1990 Topps error cards, item
     006-frank-thomas-1990-topps-nnof-psa-10, read with their missing black plate allowed for), the rest from the set's
     schemes; 1992's a map too (SEA, TEX as seen); 1994's wedge is field green on every card (seen on CHA and TEX);
-    1995's edge is the kit's tear; the All-Star Rookie cup on a rookie's card in 1990, 2005 and 2016 (gold on a red
+    1995's edge is the kit's tear; the All-Star Rookie cup in 1990, 2005 and 2016 on a card of the Topps All-Star Rookie team (when: 'asr', asrookie.js) (gold on a red
     plinth from 2005), 2006's ROOKIE CARD shield and the RC shield of 2017, 2018, 2021, 2022 and 2023 (when: 'rc');
     the 1996 second picture and 2003's badge portrait cut out (2003 on a sky, 2004's corner figure a white cut-out
     edged in gray); 2003's and 2023's head shots zoomed to the head. Still in fonts/topps90s.css (no kit feature):
