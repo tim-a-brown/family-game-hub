@@ -134,3 +134,35 @@ Internet Archive scan); the contact sheets are sheets/out/<brand>.jpg there.
   Logos (logos/makers.js) are drawn from the references above where the year was checked (the d tiles of 1981-1985,
   Donruss '86, DONRUSS 1987-1990, the 1993 D tile, the modern d tile, Score 1988-1990, Pinnacle, Score Select, Studio
   '91, Leaf 1990); the rest are each brand's mark from memory.
+
+Diamond Stars (National Chicle, 1934 to 1936; designs/diamondstars.js; Upper Deck's permission, 2026-11-29)
+  Checked side by side (sure a) against seven fronts and two backs from Cardboard Connection's 1934-36 Diamond Stars page
+  (cconnect.s3.amazonaws.com): Bill Dickey, Ernie Lombardi (and the "Earnie" error), Hank Greenberg, Lefty Grove, Pie
+  Traynor, the backs of Dickey (No. 11, green ink, (c)1934) and Schoolboy Rowe (No. 98, blue ink, (c)1935). The front
+  did not change in three years; the backs are green ink in 1934 and 1935, blue in 1936 (Cardboard Connection's notes).
+  The five backgrounds are drawn from those five cards and dealt by player. The sheet's references: 1934 Grove, 1935
+  Traynor, 1936 Greenberg.
+  - The real card is 2-3/8 by 2-7/8 inches (1 to 1.21); ours is 1 to 1.4. The painting fills our card to the same thin
+    cream edge (not set small in a mat), since the flat deco blocks take the taller card without looking stretched.
+  - Still differs: the real figure is painted and cut crisply over the blocks; ours is a photograph graded warm and
+    full, with the blocks closing in round it through a soft mask. Names on the real cards are nicknames in quotes
+    ("LEFTY" GROVE) where the player had one; ours set the first name. The name's place is one per background.
+  - No logo on the front, so none in logos/makers.js. Font added: Josefin Sans SemiBold ('Wax Deco') for the name.
+
+Leaf, modern (Leaf Trading Cards, 2011 on; designs/leaf-modern.js; Leaf Trading Cards' permission, 2026-11-29)
+  Each year's main set: Leaf Metal Draft 2011 to 2021, Leaf Metal 2022 on. Leaf Trading Cards made no baseball set
+  before 2011, so 2007 to 2010 have no Leaf design. No team names or marks (Leaf has no league license). Checked side by
+  side against Cardboard Connection's set pages (sure a unless said):
+  - 2011 Carlos Martinez (base auto). 2012 Byron Buxton. 2013 Colin Moran. 2015 Byron Buxton (Prismatic parallel; the
+    base is taken as the same layout in silver: sure a, layout). 2016 Tim Tebow. 2017 Rhys Hoskins. 2018 Vladimir
+    Guerrero Jr. (Purple parallel; drawn in silver). 2019 Bobby Witt Jr. 2020 Julio Rodriguez (a Clear Blue
+    pre-production proof: sure b, the base frame's silver not confirmed). 2021 Robert Pauson (black frame), with
+    Marcelo Mayer and Colton Cowser seen. 2022 Druw Jones. 2023 Shohei Ohtani (Gold Super Prismatic; drawn in silver;
+    the base has no signature).
+  - From memory (sure c): 2014 (as 2013: Cardboard Connection's 2014 page has no card pictures) and 2024 to 2026 (as
+    2023: no page found).
+  - Still differs: the real players are cut out on the chrome; ours keep the photograph's background, with the chrome
+    drawn over its edges through a soft mask. The chrome patterns (speckle, halftone, waves, mosaic) are close in kind,
+    not in the exact pattern. The LEAF X RC ROOKIE mark (2020 on) is left out, since it marks rookies only.
+  - Logo: the Leaf script in chrome silver (logos/makers.js, leaf:2011 to leaf:2026); the DRAFT plate and the METAL
+    badge are drawn in the design file.

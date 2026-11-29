@@ -10,7 +10,7 @@
 // the first visit. Total cache size ~3-5MB.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'v993-2026-11-29-wax-panini';
+const CACHE_VERSION = 'v994-2026-11-29-wax-diamondstars-leaf';
 // Preview channels (familygames-da3e5--name-xyz.web.app) and local testing: pages and code always from the network
 const PREVIEW = self.location.hostname.includes('--') || /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const CACHE_NAME = 'game-night-' + CACHE_VERSION;
@@ -436,6 +436,8 @@ const PRECACHE_URLS = [
   '/games/waxpack/designs/topps-1970-1989.js',
   '/games/waxpack/designs/topps-1990-2025.js',
   '/games/waxpack/designs/panini.js',
+  '/games/waxpack/designs/diamondstars.js',
+  '/games/waxpack/designs/leaf-modern.js',
   '/games/waxpack/logos/makers.js',
   '/games/waxpack/photos/photos.js',
   '/games/waxpack/cardface.js',

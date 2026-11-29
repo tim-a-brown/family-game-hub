@@ -162,6 +162,9 @@
   // ── Leaf: the word in script (black on 1990's white corner, gold foil after) ─────────────────────────────────
   L['leaf:1990'] = svg(100, 50, word('Leaf', 4, 40, 90, 44, '#1a1a1a', null, { f: SCRF }));
   for (var lf = 1991; lf <= 1998; lf++) L['leaf:' + lf] = svg(100, 50, '<defs>' + grad('lf' + lf, lf <= 1992 ? SILVER : GOLD, 1, 0) + '</defs>' + word('Leaf', 4, 40, 90, 44, 'url(#lf' + lf + ')', '#222', { f: SCRF, sw: .8 }));
+  // Leaf Trading Cards (2011 on, Leaf Metal Draft and Leaf Metal): the thin Leaf script in chrome silver with a dark edge,
+  // as it stands in the top corner of every card (designs/leaf-modern.js; the DRAFT and METAL plates are drawn there)
+  for (var lm = 2011; lm <= 2026; lm++) L['leaf:' + lm] = svg(100, 50, '<defs>' + grad('lm' + lm, SILVER, 1, 0) + '</defs>' + word('Leaf', 4, 40, 90, 44, 'url(#lm' + lm + ')', '#2a2c30', { f: SCRF, sw: 1.6 }));
 
   // ── Pacific: a crown over PACIFIC ─────────────────────────────────────────────────────────────────────────────
   for (var pc = 1993; pc <= 1998; pc++) L['pacific:' + pc] = svg(120, 60, '<defs>' + grad('pc' + pc, GOLD, 0, 1) + '</defs>' +

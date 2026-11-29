@@ -14,3 +14,6 @@ Archivo Black (fonts/waxpack-archivo-black.woff2): Copyright 2017 The Archivo Bl
 
 Archivo SemiBold (fonts/waxpack-archivo-600.woff2): Copyright 2020 The Archivo Project Authors
 (https://github.com/Omnibus-Type/Archivo). Licensed under the SIL Open Font License, Version 1.1. Subset to Latin.
+
+Josefin Sans SemiBold (fonts/waxpack-josefin-600.woff2): Copyright 2010 The Josefin Sans Project Authors
+(https://github.com/ThomasJockin/JosefinSansFont-master). Licensed under the SIL Open Font License, Version 1.1. Subset to Latin.

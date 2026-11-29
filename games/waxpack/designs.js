@@ -771,7 +771,8 @@
   }
 
   // ── The makers ──────────────────────────────────────────────────────────────────────────────────────────────
-  // name: what a player reads; mk: the lettering of the maker's name on a card; by: whose permission covers it;
+  // name: what a player reads; mk: the lettering of the maker's name on a card; by: whose permission covers it (a list
+  // when two owners' permissions cover different years);
   // scan: words on a card that say who made it (WaxScan's copyright line)
   var MAKERS = {
     topps: { name: 'Topps', mk: 'Topps', f: 'lil', by: 'topps', scan: /\btopps\b/i },
@@ -786,6 +787,7 @@
     skybox: { name: 'SkyBox', mk: 'SkyBox', f: 'russo', by: 'ud', scan: /sky\s*box/i },
     opc: { name: 'O-Pee-Chee', mk: 'O-Pee-Chee', f: 'lil', by: 'ud', scan: /o-?pee-?chee/i },
     goudey: { name: 'Goudey', mk: 'Goudey', f: 'blk', by: 'ud', scan: /goudey/i },
+    diamondstars: { name: 'Diamond Stars', mk: 'Diamond Stars', f: 'pag', by: 'ud', scan: /diamond\s*stars|national\s*chicle/i },
     // Panini America's brands (designs/panini.js); Diamond Kings is checked before Donruss when a card is scanned
     dk: { name: 'Diamond Kings', mk: 'Diamond Kings', f: 'pag', by: 'panini', scan: /diamond\s*kings?/i },
     donruss: { name: 'Donruss', mk: 'Donruss', f: 'blk', by: 'panini', scan: /donruss/i },
@@ -793,7 +795,9 @@
     pinnacle: { name: 'Pinnacle', mk: 'Pinnacle', f: 'cinz', by: 'panini', scan: /pinnacle/i },
     select: { name: 'Select', mk: 'Select', f: 'cond8', by: 'panini', scan: /\bselect\b/i },
     studio: { name: 'Studio', mk: 'Studio', f: 'scr', by: 'panini', scan: /\bstudio\b/i },
-    leaf: { name: 'Leaf', mk: 'Leaf', f: 'scr', by: 'panini', scan: /\bleaf\b/i },
+    // Leaf: Panini's permission for the historical sets (to 1998), Leaf Trading Cards' for 1948-49 and its modern releases
+    // (designs/leaf-modern.js, 2011 on)
+    leaf: { name: 'Leaf', mk: 'Leaf', f: 'scr', by: ['panini', 'leaf'], scan: /\bleaf\b/i },
     sportflics: { name: 'Sportflics', mk: 'Sportflics', f: 'cond8', by: 'panini', scan: /sportflics|amurol/i },
     pacific: { name: 'Pacific', mk: 'Pacific', f: 'cinz', by: 'panini', scan: /pacific\s*(trading|crown)/i },
     oldjudge: { name: 'Old Judge', mk: 'Old Judge', f: 'fell', by: 'pd', scan: /old\s*judge|goodwin/i },
@@ -805,7 +809,7 @@
     amcaramel: { name: 'American Caramel', mk: 'American Caramel', f: 'pag', by: 'pd', scan: /american\s*caramel/i }
   };
   // the order a person sees the makers of a year in (the one most likely first)
-  var ORDER = ['topps', 'bowman', 'upperdeck', 'fleer', 'opc', 'ultra', 'flair', 'sp', 'cc', 'skybox', 'dk', 'donruss', 'score', 'pinnacle', 'select', 'studio', 'leaf', 'sportflics', 'pacific', 'goudey', 'playball', 't206', 't205', 't207', 'crackerjack', 'm101', 'amcaramel', 'oldjudge'];
+  var ORDER = ['topps', 'bowman', 'upperdeck', 'fleer', 'opc', 'ultra', 'flair', 'sp', 'cc', 'skybox', 'dk', 'donruss', 'score', 'pinnacle', 'select', 'studio', 'leaf', 'sportflics', 'pacific', 'goudey', 'diamondstars', 'playball', 't206', 't205', 't207', 'crackerjack', 'm101', 'amcaramel', 'oldjudge'];
   function makersFor(y) { return ORDER.filter(function (b) { return D[b + ':' + y]; }); }
   // a card with no maker: Topps when Topps made a set that year, else the first that did, else none (our own designs)
   function makerOf(c) {
