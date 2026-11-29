@@ -647,7 +647,10 @@
     if (c.kind && c.kind !== 'player') { nm = ['', SPN[c.kind] || 'Card']; pos = ''; }
     var sm = h('div', 'wxt-sm'); sm.appendChild(h('span', 'wxc-ln', String(nm[1]))); d.appendChild(sm);
     if (pos) d.appendChild(h('b', 'wxt-pos', pos));
-    var mk = mark(c); if (mk) top.appendChild(mk);
+    // the kit's corner tag, only where the design draws no mark of its own for that kind of card (a design with an
+    // All-Star badge or a rookie trophy layer, or spec.mk false, prints it as the real card did)
+    var wh = {}; (spec.L || []).forEach(function (l) { var s = l[l.length - 1]; if (s && typeof s === 'object' && !Array.isArray(s) && s.when) String(s.when).replace('!', '').split(/[ ,|]+/).forEach(function (w) { wh[w] = 1; }); });
+    var mk = spec.mk === false || (c.rk && (wh.rc || wh.asr)) || (!c.rk && c.as && wh.as) || (!c.rk && !c.as && c.rb && wh.rb) ? null : mark(c); if (mk) top.appendChild(mk);
     top.appendChild(h('i', 'wxc-fx'));
     watch(d);
     return d;

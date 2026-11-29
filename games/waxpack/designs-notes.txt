@@ -45,8 +45,9 @@ Topps (the flagship set of each year): checked against a real card, 2026-11-28. 
     - All-Star cards (when: 'as'): 1975's white star (AL or NL ALL STAR and the position) in place of the ball, 1976's
       yellow star in place of the figure, 1977's A.L. or N.L. ALL-STARS banner across the photograph's foot (red or
       blue), 1979's A.L. ALL★STAR or N.L. ALL★STAR banner over the name.
-    - the Topps All-Star Rookie trophy (when: 'rc') where a real card showed it: 1977, 1978, 1987. The real trophy marks
-      only the All-Star Rookie team, which the data doesn't say, so every rookie gets one there.
+    - the Topps All-Star Rookie trophy (when: 'asr', asrookie.js) on 1970-1978 and 1987-1989, the years Topps printed it;
+      where it stands was seen in 1977, 1978 and 1987 (Canseco's matches), elsewhere it is placed where the design has
+      room (to check against real trophy cards).
     - 1973's circle and 1976's corner have a figure for each kind of position (pitcher, catcher, infielder, first
       baseman, outfielder, batter), drawn once as symbols and chosen by the layer's pm through {ps}; 1976 white
       outlined in black, with the position in small capitals under it.
