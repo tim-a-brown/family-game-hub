@@ -949,6 +949,20 @@
   def('skybox', range(1997, 2001), { bg: '#0f1d3a', ph: P(5, 5, 90, 118, { s: 'rd', b: '0 0 0 .6cqw #8fbce6' }), L: [T('NM', 6, 124, 70, 9, { f: 'cond8', z: 7, c: '#fff', up: 1 }), K(74, 125, 22, 7, { c: '#8fbce6' }), T('tm', 6, 132, 70, 6, { f: 'cond', z: 4.4, c: '#8fbce6', up: 1 })], bk: bk('white', {}), sure: 'c' });
 
   // The years drawn from a real card of the year (they take the places of the looks above)
+  // Collector's Choice 1994 (A-Rod, from a sideways Future Foundation card of the set): the photo to the edges, a black
+  // bar down the right with the last name in tall white capitals and the first name in italic beside it over a dotted
+  // rule ending at the position in a white oval, a black bar along the foot with the Collector's Choice mark and the team
+  // in italic on a white plate
+  var CC94 = { bg: '#111', ph: P(0, 0, 81, 128, { f: 'saturate(1.12) contrast(1.05)' }),
+    L: [B(81, 0, 19, 140, { bg: '#111' }), B(0, 128, 81, 12, { bg: '#111' }),
+      V(81, 2, 19, 104, svt(190, 1040, '<text data-fit="900" transform="translate(30 20) rotate(90)" style="font-family:\'Wax F Anton\',\'Wax Heavy\',sans-serif;font-size:128px" fill="#fff">{LN}</text>' +
+        '<text data-fit="300" transform="translate(150 20) rotate(90)" style="' + sTNR + ';font-style:italic;font-size:46px" fill="#fff">{fn}</text><path d="M134 340V900" stroke="#fff" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>' +
+        '<rect x="112" y="910" width="46" height="96" rx="23" fill="#fff"/><text transform="translate(124 958) rotate(90)" text-anchor="middle" style="' + sHV + ';font-weight:900;font-size:30px" fill="#111">{PS}</text>')),
+      K(2, 128.6, 30, 10.6), B(81, 128.6, 17.4, 10, { bg: '#fbfbf8' }),
+      V(81, 128.6, 17.4, 10, svt(174, 100, '<text data-fit="166" x="87" y="66" text-anchor="middle" style="' + sTNR + ';font-weight:700;font-style:italic;font-size:44px" fill="#111">{tm}</text>'))],
+    bk: bk('white', {}), sure: 'b', note: 'from a sideways subset card of the set' };
+  def('cc', 1994, CC94);
+  def('cc', range(1995, 1998), Object.assign({}, CC94, { sure: 'c' }));
   // Ultra 1991 (Bagwell): the photo to the edges, FLEER ULTRA at the top left, a gray marbled band along the foot with
   // the name in white serif capitals and the team over the position in white at its right
   var UL91 = { bg: '#8d8984', ph: P(0, 0, 100, 124, { f: 'saturate(.96) contrast(1.04) sepia(.06)' }),

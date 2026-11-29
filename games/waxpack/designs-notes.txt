@@ -64,12 +64,26 @@ Topps (the flagship set of each year): checked against a real card, 2026-11-28. 
     the curl standing on the fold; 1963 six bands and circles; 1964 six team-name and band pairs; 1965 eight frames
     with the yellow pennant; 1966 five corner bands; 1967 five team-name inks; 1968 six circles on burlap; 1969 five
     circles). Each era's photographs are graded (paintings 1952-1956, warm early color 1957-1962, 1960s color).
-    Sure a for 1952-1969, b for 1951. Still differing: the lettering is the game's own faces (Oswald, Russo One,
-    Pagella), close in weight and width but not the original type; 1955, 1956 and 1958 can't cut the player out of
-    his photograph; 1956's portrait is a rectangle beside the scene, not cut out over it; 1960's left panel holds the
-    second photograph whole; the rookie trophies, the 1961 and 1962 stars and the special cards (leaders, rookie stars,
-    checklists) are not drawn; text in two parts on one line (1953, 1954, 1955, 1956, 1957) sits in fixed places, so
-    a short position leaves a wider gap than the real card's.
+    Sure a for 1952-1969, b for 1951.
+    Round 3 (2026-11-29), the lettering: each set's type matched by a free face (games/waxpack/fonts/topps50s60s.css):
+    Franklin Gothic (Libre Franklin 800/900) for 1951, 1952, 1954-1956, 1958's band, 1960's small lines, 1961-1967 and
+    1969's circle; a Futura (Jost 800 and 800 italic) for 1957's names, 1960's name, 1968's names and 1969's team name;
+    a Century-like bold serif (Old Standard TT Bold) for 1958's names; Franklin Gothic Condensed (Archivo Narrow Bold
+    for 1959's lowercase names, Oswald for 1953's plate, 1954-1956's teams, 1965's pennant and 1968's circle). Words that
+    share a line in two inks are now one run of type (1953, 1954, 1955, 1956, 1957, 1958, 1962, 1963, 1967), so they sit
+    side by side as printed. Also: 1951 redrawn as the real face (the red line round a cream card, the diamond on blue,
+    the yellow upper right and lower left, the name in the yellow corner); 1952's name and signature beside the team's
+    square, not under it; 1956's bar under the tab in yellow, cyan or red as printed; 1957 the names larger in two
+    inks; 1958 the band's position always black, the team in white, yellow or red; 1959 the name in lowercase rising a
+    little, its ink by card color; 1960's name in evenly spaced letters alternating between two inks; 1961 the boxes in
+    a heavy black line; 1962 the corner peeled along a long diagonal with the curl standing off it and the name on the
+    wood; 1965 the pennant yellow or white with the team in black along it; 1964 and 1966 the position in lowercase;
+    1967 and 1969 the team's name outlined (1967 with its shadow).
+    Still differing: 1955, 1956, 1958 and 1954's action figure can't cut the player out of his photograph; 1956's
+    portrait is a rectangle beside the scene; 1960's left panel holds the second photograph whole; 1960's letters sit on
+    an even pitch, so a short name is narrower than the real card's spread and a name over 16 letters runs past its band;
+    1951 leaves out the corners' play, the batter drawing and "No. in a series of 52"; the rookie trophies, the 1961 and
+    1962 stars and the special cards (leaders, rookie stars, checklists) are not drawn.
   The Topps logo (logos/topps.js, Topps' permission, 2026-11-28), drawn as SVG from each year's real card, enlarged:
   - no Topps logo on the front: 1951 to 1978 and 1980 (the 1961-1969 and 1987/1990 trophies are rookie badges, not
     the logo); these years print none and draw none;
