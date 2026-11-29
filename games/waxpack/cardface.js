@@ -1133,9 +1133,11 @@
     tr.appendChild(c0);
     var heads = teams.map(function (tc) { return teamAs(tc, D.upto, 'nick').toUpperCase(); }).concat([bkWords(s.st1 || '{PY} TOTALS', c, D, {}, s), bkWords(s.st2 || 'CAREER TOTALS', c, D, {}, s)]);
     heads.forEach(function (x, i) {
-      var c1 = h('th', i >= teams.length ? 'tot' : ''), sp = h('span', '', x); c1.style.cssText = 'height:' + hh + 'em;position:relative;padding:0;min-width:' + (i >= teams.length ? 2.6 : 2.1) + 'em';
-      if (s.hdr === 'slant') sp.style.cssText = 'position:absolute;left:55%;bottom:.25em;transform-origin:0 100%;transform:rotate(-58deg);white-space:nowrap;font-size:.86em';
-      else sp.style.cssText = 'position:absolute;left:50%;bottom:.25em;transform-origin:0 100%;transform:translateX(.45em) rotate(-90deg);white-space:nowrap;font-size:.86em';
+      var tot = i >= teams.length, c1 = h('th', tot ? 'tot' : ''), sp = h('span', '');
+      c1.style.cssText = 'height:' + hh + 'em;position:relative;padding:0;min-width:' + (tot ? 2.6 : 2.1) + 'em';
+      if (tot) x.split(' ').forEach(function (w, k) { if (k) sp.appendChild(h('br')); sp.appendChild(document.createTextNode(w)); }); else sp.textContent = x;   // the totals' heads on two lines
+      if (s.hdr === 'slant') sp.style.cssText = 'position:absolute;left:' + (tot ? 30 : 55) + '%;bottom:.25em;transform-origin:0 100%;transform:rotate(-58deg);white-space:nowrap;font-size:.86em;line-height:1;text-align:left';
+      else sp.style.cssText = 'position:absolute;left:50%;bottom:.25em;transform-origin:0 100%;transform:translateX(' + (tot ? .9 : .45) + 'em) rotate(-90deg);white-space:nowrap;font-size:.86em;line-height:1;text-align:left';
       c1.appendChild(sp); tr.appendChild(c1);
     });
     th.appendChild(tr); t.appendChild(th);

@@ -527,7 +527,7 @@
       B(118, 2.5, 19, 7, { bg: '#fbf8ef', bd: '.3cqw solid #c8352b' }), T('{PS}', 118, 2.5, 19, 7, { f: 'frank', z: 4.6, c: '#c8352b', al: 'c' }),
       Bio(20, 10, 96, 7.5, [[['', 'HW'], ['BATS:', 'BATS'], ['THROWS:', 'THROWS'], ['DRFT:', 'DRAFT']], [['ACQ:', 'ACQ'], ['BORN:', 'BORN']]], { f: 'narrow', w: 600, z: 2.3, up: 1, bf: 'mdy', bp: 1, st: 'full', htf: 'sp', lb: 1, df: 'hash' }),
       B(2.5, 18.5, 112, 79, { bg: '#d6d2c6' }),
-      ['spl', 3, 19, 111, 78, { cols: BWCOLS, b: BWSB, p: BWSP, hdr: 'slant', hh: 5.2, corner: '{PY} TEAM BREAKDOWN', st1: '{PY} TOTALS', st2: 'CAREER TOTALS', cls: 'ruled', cb: '#fbf8ef', f: 'narrow', w: 700, z: 3 }],
+      ['spl', 3, 19, 111, 78, { cols: BWCOLS, b: BWSB, p: BWSP, hdr: 'slant', hh: 5.2, corner: '{PY} TEAM BREAKDOWN', st1: '{PY} TOTALS', st2: 'CAREER TOTALS', cls: 'ruled', cb: '#fbf8ef', f: 'narrow', w: 700, z: 4.6 }],
       Bl(14, 46, 78, 34, { f: 'frank', z: 3.4, n: 2, rot: -8, noSplit: 1 }),
       B(117, 18.5, 14, 79, { bg: '#bdb7aa' }), N(117, 30, 14, 40, { sh: 'plain', f: 'frank', z: 9, rot: -90 }),
       V('©1989 BOWMAN GUM, INC.', 135, 80, 30, 3.5, { f: 'narrow', z: 1.9, c: '#fbf8ef', legal: 1 })]) }));
@@ -538,14 +538,14 @@
       T('{CITY}', 98, 2.5, 22, 3.5, { f: 'narrow', w: 700, z: 2.6, up: 1, al: 'r' }), T('{TEAM}', 98, 6, 22, 3.5, { f: 'narrow', w: 700, z: 2.6, up: 1, al: 'r' })].concat(bwShield(122, 2.5, 14, 13, '#2a6aa8'), [
       Bio(18, 10, 102, 7, [[['HT:', 'HT'], ['WT:', 'WT'], ['BATS:', 'BATS'], ['THROWS:', 'THROWS'], ['DRFT:', 'DRAFT']], [['ACQ:', 'ACQ'], ['BORN:', 'BORN']]], { f: 'narrow', w: 600, z: 2.2, up: 1, bf: 'mdy', bp: 1, st: 'full', htf: 'sp', df: 'hash' }),
       V('{PY} TEAM BREAKDOWN', 6, 32, 24, 4, { f: 'narrow', w: 700, z: 2.4 }),
-      ['spl', 8, 17.5, 129, 80, { cols: BWCOLS, b: BWSB, p: BWSP, hdr: 'up', hh: 5.6, st1: '{PY} TOTALS', st2: 'CAREER TOTALS', cls: 'ruled', cb: '#fbf8ef', f: 'narrow', w: 700, z: 3 }],
+      ['spl', 8, 17.5, 129, 80, { cols: BWCOLS, b: BWSB, p: BWSP, hdr: 'up', hh: 5.6, st1: '{PY} TOTALS', st2: 'CAREER TOTALS', cls: 'ruled', cb: '#fbf8ef', f: 'narrow', w: 700, z: 4.6 }],
       Bl(22, 50, 84, 30, { f: 'times', w: 700, z: 3.6, n: 2, rot: -8, noSplit: 1 }),
       V('©1990 THE TOPPS COMPANY, INC.', 138.6, 72, 40, 2.2, { f: 'narrow', z: 1.6, legal: 1 })]) }));
   def('bowman', 1991, merge(BW9S, { st: '#c9c2ae',
     B: [B(0, 0, 140, 100, { bg: '#48c26a', mul: 1 }), B(2, 2, 136, 96, { bg: '#d4d0c4' }),
       B(2.5, 2.5, 9, 13, { bg: '#fbf8ef', bd: '.3cqw solid #1b1b1b', rd: '0 0 1.5cqw 0' }), N(2.5, 3, 9, 12, { sh: 'plain', f: 'frank', z: 3.8, rot: -90 }),
       V('{PY} TEAM BREAKDOWN', 4.5, 44, 40, 4, { f: 'narrow', w: 700, z: 2.6 }),
-      ['spl', 6.5, 2.5, 126, 70, { cols: BWCOLS, b: BWSB, p: BWSP, hdr: 'up', hh: 5, st1: '{PY} TOTALS', st2: 'CAREER TOTALS', cls: 'ruled', cb: '#fbf8ef', f: 'narrow', w: 700, z: 3 }],
+      ['spl', 6.5, 2.5, 126, 70, { cols: BWCOLS, b: BWSB, p: BWSP, hdr: 'up', hh: 5, st1: '{PY} TOTALS', st2: 'CAREER TOTALS', cls: 'ruled', cb: '#fbf8ef', f: 'narrow', w: 700, z: 4.6 }],
       Bl(24, 30, 82, 30, { f: 'frank', z: 3.4, n: 2, rot: -6, noSplit: 1 })].concat(bwShield(3.5, 76, 16, 15, '#2a7a3a'), [
       T('{POS}', 24, 75, 40, 5, { f: 'frank', it: 1, z: 3.4, up: 1, ps: 'full' }), T('{FULLTEAM}', 64, 75, 66, 5, { f: 'frank', it: 1, z: 3.4, up: 1, al: 'r' }),
       T('{NAME}', 24, 80, 106, 8, { f: 'frank', z: 6.4, up: 1, al: 'r' }),
