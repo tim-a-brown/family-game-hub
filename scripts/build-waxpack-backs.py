@@ -418,6 +418,29 @@ for f in sorted(glob.glob(W('cl/*.html'))):
         if mk + ':' + str(yr) in CL[pick[0]]: continue
         CL[pick[0]][mk + ':' + str(yr)] = no; hit += 1
     clstat[key] = (len(got), hit)
+agree = collections.Counter()   # where both sources number a card: do they agree
+# Baseball Almanac's checklists (ba/<maker>-<year>.html): each card links the player's own id, the same as Lahman's,
+# so these join exactly; they come first, cardboardconnection's (matched by name and club) fill in the rest
+for f in sorted(glob.glob(W('ba/*-*.html'))):
+    key = os.path.basename(f)[:-5]; mk, yr = key.rsplit('-', 1)
+    if not yr.isdigit(): continue
+    s = open(f, encoding='utf8', errors='ignore').read(); seen = collections.defaultdict(list); n0 = 0
+    for no, rest in re.findall(r"<td class='datacolBlueR middle'>([^<]*)</td>(.*?)</tr>", s, re.S):
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", rest, re.S)
+        if not cells: continue
+        ids = re.findall(r"player\.php\?p=([a-z0-9.']+)", cells[0]); n0 += 1
+        if len(ids) != 1 or ids[0] not in pidOf: continue
+        note = ' '.join(re.sub('<[^>]+>', '', x).strip() for x in cells[1:]).strip()
+        no = no.strip(); no = int(no) if no.isdigit() else no
+        seen[pidOf[ids[0]]].append((no, note))
+    hit = 0
+    for pid, L in seen.items():
+        # his own card: the one with no note (All-Star, Highlight, Record Breaker, Leaders are noted), or a rookie's
+        plain = [x for x in L if not x[1]] or [x for x in L if re.search(r'rookie|^rc$', x[1], re.I)] or L
+        k2 = mk + ':' + yr
+        if k2 in CL[pid]: agree[CL[pid][k2] == plain[-1][0]] += 1
+        CL[pid][k2] = plain[-1][0]; hit += 1
+    clstat['ba:' + key] = (n0, hit)
 for pid, d in CL.items(): ent[pid]['no'] = d
 
 # ── write ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -435,5 +458,6 @@ json.dump({'g': {'%d %s' % k: lgGames(*k) for k in sorted(games_lg) if k[1]}}, o
 json.dump({'sets': clstat}, open(os.path.join(WORK, 'checklists.json'), 'w'), indent=0)
 print('waxpack backs: %d players in %d files, %.1f MB in all, the largest %.0f KB' % (len(ent), len(buck), tot / 1e6,
       max(os.path.getsize(os.path.join(OUT, k + '.json')) for k in buck) / 1e3))
+print('card numbers in both checklists: %d agree, %d differ (Baseball Almanac kept)' % (agree[True], agree[False]))
 print('highlights for %d players, drafts %d, acquired %d, card numbers %d' % (sum('hl' in e for e in ent.values()),
       sum('dr' in e for e in ent.values()), sum('aq' in e for e in ent.values()), sum('no' in e for e in ent.values())))

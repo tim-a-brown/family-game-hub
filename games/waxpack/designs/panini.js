@@ -424,16 +424,17 @@
   // Donruss d in its black square at the middle, a red line round the painting arched in at its upper corners,
   // DIAMOND KINGS in blue engraved capitals on a white plate outlined in red, the portrait painted close up at the right,
   // the name in blue capitals on a red-edged ribbon at the foot over blue swags
-  var DK14 = { bg: '#ebeaee', tex: ['grain'], ph: P(26, 35, 69, 85, { f: PAINTDK, bg: '#e4e6ee' }),
-    L: [V(0, 0, 100, 140, sv(100, 140, '<path d="M4 4Q20 18 40 7M60 7Q80 18 96 4" fill="none" stroke="#d24a2e" stroke-width="2.6"/>' +
-        '<path d="M4 8Q20 20 40 11M60 11Q80 20 96 8" fill="none" stroke="#3a50a8" stroke-width="2.4"/>' +
+  var DK14 = { bg: '#ebeaee', tex: ['grain'], ph: P(24, 35, 70, 86, { f: 'saturate(1.12) contrast(1.04) blur(.25px)', bg: '#e4e6ee' }),
+    L: [V(0, 0, 100, 140, sv(100, 140, '<path d="M7 2V18M93 2V18" stroke="#3a50a8" stroke-width="4"/><path d="M5.4 2V16M94.6 2V16" stroke="#d24a2e" stroke-width="1.6"/>' +
+        '<path d="M6 4Q22 19 40 6M60 6Q78 19 94 4" fill="none" stroke="#d24a2e" stroke-width="4"/>' +
+        '<path d="M6 9.4Q22 22 40 11.4M60 11.4Q78 22 94 9.4" fill="none" stroke="#3a50a8" stroke-width="3.4"/>' +
         '<path d="M14 13Q6 13 6 22V112Q6 121 14 121H86Q94 121 94 112V22Q94 13 86 13" fill="none" stroke="#d24a2e" stroke-width=".9"/>' +
         '<path d="M8 128Q30 138 50 132Q70 138 92 128" fill="none" stroke="#3a50a8" stroke-width="2"/><path d="M8 131Q30 140 50 135Q70 140 92 131" fill="none" stroke="#d24a2e" stroke-width="1.2"/>' +
-        '<path d="M20 121Q24 121 24 124V133H76V124Q76 121 80 121" fill="none" stroke="#d24a2e" stroke-width=".9"/>' +
-        '<path d="M24 124H76V133Q50 136 24 133Z" fill="#f3f2f4" stroke="#d24a2e" stroke-width=".9"/>' +
+        '<path d="M12 121Q18 128 24 125V133Q18 135 14 131Z" fill="#f3f2f4" stroke="#d24a2e" stroke-width=".9"/><path d="M88 121Q82 128 76 125V133Q82 135 86 131Z" fill="#f3f2f4" stroke="#d24a2e" stroke-width=".9"/>' +
+        '<path d="M22 123Q50 129 78 123V132Q50 138 22 132Z" fill="#f3f2f4" stroke="#d24a2e" stroke-width=".9"/>' +
         '<rect x="15" y="23.4" width="70" height="11" rx="5.5" fill="#f6f6f8" stroke="#d24a2e" stroke-width=".9"/>' +
         tx(50, 32.2, 64, "font-family:'Wax Cinzel','Wax F Fraunces',Georgia,serif;font-weight:700;font-size:8.6px", '#3a4ea0', 'D<tspan style="font-size:6.6px">IAMOND</tspan> K<tspan style="font-size:6.6px">INGS</tspan>', { a: 'middle' }) +
-        tx(50, 131.4, 46, "font-family:'Wax Cinzel','Wax F Fraunces',Georgia,serif;font-weight:700;font-size:5px", '#3a4ea0', '{NM}', { a: 'middle' })), { zi: 3 }),
+        tx(50, 131.6, 44, "font-family:'Wax Cinzel','Wax F Fraunces',Georgia,serif;font-weight:700;font-size:4.4px;letter-spacing:.3px", '#3a4ea0', '{NM}', { a: 'middle' })), { zi: 3 }),
       MK(40.6, 4, 18.8, 17, { zi: 4 })],
     bk: bk('white', { st: '#f3f2f0', ink: '#1d2f6e', hd: '#3a4ea0', pn: 'fact' }), sure: 'a', note: 'checked against Yasiel Puig of 2014 Diamond Kings' };
   def('dk', 2014, DK14);
@@ -568,10 +569,11 @@
   var PBK = bk('white', { st: '#1a1a1a', ink: '#f2f2f2', hd: '#c9a24a', hi: '#111', bx: '#2a2a2a' });
   // 1993 (Derek Jeter): black, the team spaced in white capitals across the top, the photograph in a white line on a
   // dark blue mat, the name in white capitals with a rule of dots at the foot, the Pinnacle mark at the lower right
-  var PIN93 = { bg: '#111', tex: ['gloss'], ph: P(6.5, 10, 87, 111, { f: G90, b: '0 0 0 .4cqw #e8e8e8, 0 0 0 1.4cqw #1b2440' }),
-    L: [V(4, 2, 92, 7, sv(92, 7, tx(46, 5.4, 90, HVF + ';font-weight:700;font-size:4px;letter-spacing:1.6px', '#f2f2f2', '{FT}', { a: 'middle' }))),
-      V(5, 124, 90, 10, sv(90, 10, tx(1, 6.8, 46, HVF + ';font-weight:700;font-size:5px', '#f2f2f2', '{NM}') + '<path d="M2 8.6H62" stroke="#f2f2f2" stroke-width=".4" stroke-dasharray=".4 .8"/>')),
-      MK(68, 123, 26, 9)],
+  var PIN93 = { bg: '#121214', tex: ['gloss'], ph: P(5.6, 9.4, 88.8, 113.8, { f: G90, b: '0 0 0 .35cqw #dcdcdc, 0 0 0 .9cqw #1a1d2a' }),
+    L: [V(4, 2.4, 92, 6, sv(92, 6, tx(46, 4.8, 84, "font-family:'Wax F Bebas','Wax Cond',sans-serif;font-size:4.6px;letter-spacing:2.2px", '#d8d8d8', '{FT}<tspan style="font-size:3px" dy="-1.2">&#8482;</tspan>', { a: 'middle' }))),
+      V(5, 124.4, 90, 10, sv(90, 10, tx(1, 7.4, 36, HVF + ';font-weight:600;font-size:5.6px;letter-spacing:.15px', '#e2e2e2', '{NM}') +
+        '<path d="M38 7.2H56" stroke="#e2e2e2" stroke-width=".55" stroke-dasharray=".5 .7"/>')),
+      MK(62, 124.6, 33, 8.6)],
     bk: PBK, sure: 'a' };
   def('pinnacle', 1993, PIN93);
   def('pinnacle', 1992, Object.assign({}, PIN93, { sure: 'b', note: "as 1993, the year's look from memory" }));
@@ -586,10 +588,11 @@
   // ── Select ──────────────────────────────────────────────────────────────────────────────────────────────────
   // 1993 (Derek Jeter): the photograph on a blue ground to the edges, a dark green band at the foot printed with fine
   // rules, the Score Select mark at the lower left and the name in gold condensed capitals at the right
-  var SEL93 = { bg: '#0f3a2a', tex: ['gloss'], ph: P(0, 7, 100, 115, { f: G90 }),
-    L: [B(0, 0, 100, 7, { bg: 'repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 .3cqw,transparent .3cqw 1.2cqw),linear-gradient(180deg,#14523a,#0a2a1e)' }), B(0, 7, 100, .6, { bg: '#c9a24a' }),
-      B(0, 122, 100, 18, { bg: 'repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 .3cqw,transparent .3cqw 1.2cqw),linear-gradient(180deg,#14523a,#0a2a1e)' }),
-      B(0, 121.4, 100, .8, { bg: '#c9a24a' }), T('NM', 40, 128, 56, 8, { f: "'Wax Block'", z: 5, c: '#e8c86a', al: 'r', up: 1 }), MK(3, 108, 30, 14)],
+  var STR93 = 'repeating-linear-gradient(90deg,#0c3523 0 1.5cqw,#2f7d50 1.5cqw 2.3cqw,#0c3523 2.3cqw 3.4cqw)';
+  var SEL93 = { bg: '#0f3a2a', tex: ['gloss'], ph: P(0, 7.6, 100, 113, { f: G90 }),
+    L: [B(0, 0, 100, 7.6, { bg: STR93 }), B(0, 120.6, 100, 19.4, { bg: STR93 }), B(0, 120.2, 100, .5, { bg: '#c9a24a' }),
+      V(40, 125.4, 55, 8.6, sv(55, 8.6, tx(55, 6.6, 40, "font-family:'Wax Block','Wax Cond',sans-serif;font-weight:600;font-size:5.6px;font-variant:small-caps;letter-spacing:.5px", '#e6c36a', '{nm}', { a: 'end' }))),
+      MK(4, 101, 28, 15)],
     bk: bk('white', { st: '#0f3a2a', ink: '#f2f2f2', hd: '#c9a24a', hi: '#111', bx: '#14523a' }), sure: 'a' };
   def('select', 1993, SEL93);
   def('select', [1994, 1995, 1996, 1998], Object.assign({}, SEL93, { sure: 'c', note: "as 1993, the year's look from memory" }));
@@ -598,10 +601,9 @@
   // 1991 (Jeff Bagwell): a maroon border, a black-and-white portrait in a thin dark line, the gold Studio '91 script at
   // the top right, the name in white capitals and the position at the lower right, the team's mark in a seal at the
   // lower left
-  def('studio', 1991, { bg: '#7a1f2c', tex: ['grain'], ph: P(5, 4, 90, 128, { f: 'grayscale(1) contrast(1.12) brightness(1.02)', b: '0 0 0 .4cqw #2a0a10' }),
-    L: [
-      V(30, 126, 64, 7, sv(64, 7, tx(64, 5.2, 62, HVF + ';font-weight:700;font-size:4px', '#fff', '{NM}, {PS}', { a: 'end' }))),
-      B(6, 124, 10, 10, { bg: '#ddd', rd: 50, sh: '0 0 0 .4cqw #2a0a10' }), G(7, 125, 8, 8), MK(68, 4.6, 26, 9)],
+  def('studio', 1991, { bg: '#c23848', tex: ['grain'], ph: P(5, 4.4, 90, 121.4, { f: 'grayscale(1) sepia(.32) contrast(1.12) brightness(1.03)' }),
+    L: [V(30, 127.2, 64, 7, sv(64, 7, tx(64, 5.4, 62, HVF + ';font-weight:700;font-size:4.2px', '#fff', '{NM}, {PS}', { a: 'end' }))),
+      B(5.6, 118.6, 9.6, 9.6, { bg: 'radial-gradient(circle at 40% 35%,#f4f4f2,#a8a8a4)', rd: 50, sh: '0 0 0 .35cqw #6a6a66', zi: 3 }), G(6.8, 119.8, 7.2, 7.2, { zi: 4 }), MK(66, 5, 27, 9.4)],
     bk: bk('white', { st: '#f3eee4', ink: '#2a0a10', hd: '#7a1f2c', hi: '#fff', bx: '#fbf8f2' }), sure: 'a' });
   // 1992 (from memory): a black-and-white portrait on a light ground, a small color action picture at the lower right,
   // the Studio '92 script at the top, the name at the foot
@@ -633,9 +635,10 @@
   // ── Leaf (the historical sets) ───────────────────────────────────────────────────────────────────────────────
   // 1948 (Babe Ruth): the black-and-white portrait tinted by hand on a field of one bright color, the name in white
   // capitals on a black band at the foot
-  def('leaf', 1948, { bg: 'pk', tex: ['grain', 'fade'], pal: ['#e33a2a', '#f2c21a', '#2a8ad8', '#3aa64a', '#e8732a'],
-    ph: P(5, 5, 90, 110, { f: 'url(#wxlf-tint) contrast(1.12)', bg: 'pk' }),
-    L: [B(5, 117, 90, 17, { bg: '#1d1d1d' }), T('NM', 6, 117, 88, 17, { f: "'Wax F Bebas','Wax Block',sans-serif", z: 9.4, c: '#efe9d8', al: 'c', up: 1, ls: '.06em' })],
+  def('leaf', 1948, { bg: '#ecdfbf', tex: ['grain', 'fade'], pal: ['#f2c21a', '#e8402c', '#2a8ad8', '#3aa64a', '#e8732a'],
+    ph: P(4.4, 4.4, 91.2, 112, { f: 'url(#wxlf-tint) contrast(1.12)', bg: 'pk' }),
+    L: [B(4, 116.2, 92, 18.4, { bg: '#1e1d1c' }),
+      T('NM', 4.6, 116.4, 90.8, 18, { f: "'Wax F Bebas','Wax Block',sans-serif", z: 19.5, c: '#ecdfc4', al: 'c', up: 1, ls: '.09em', zi: 3 })],
     bk: bk('early', { st: '#c9bb98', ink: '#2a2a2a', hd: '#2a2a2a' }), sure: 'a' });
   // 1960 (from memory): a black-and-white portrait to a white border, the name and team in black under it
   def('leaf', 1960, { bg: '#f4f1e8', tex: ['grain'], ph: P(6, 6, 88, 112, { f: 'grayscale(1) contrast(1.08)' }),
@@ -646,9 +649,9 @@
   // the foot
   def('leaf', 1990, { bg: 'linear-gradient(180deg,#f7f7f5,#e8e8e6)', tex: ['gloss'], ph: P(5, 5, 90, 118, { f: G90, b: '0 0 0 .35cqw #9a9a9a' }),
     L: [V(0, 96, 34, 44, sv(34, 44, [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<path d="M0 ' + (6 + i * 5) + 'L' + (16 + i * 3) + ' ' + (44) + '" stroke="#b9bcc0" stroke-width="1.1"/>'; }).join('')), { zi: 0 }),
-      V(70, 5, 25, 14, sv(25, 14, '<path d="M0 0H25V14Z" fill="#f7f7f5"/>')), MK(76, 5, 18, 9),
-      G(6, 112, 16, 16),
-      V(24, 124, 70, 7, sv(70, 7, tx(35, 5.4, 68, HVF + ';font-weight:700;font-size:4.4px', '#1a1a1a', '{NM} {PS}', { a: 'middle' })))],
+      MK(75, 4, 20, 10),
+      G(3, 103, 20, 18, { kind: 'primary', zi: 3 }),
+      V(24, 123.6, 60, 7, sv(60, 7, tx(30, 5.4, 58, HVF + ';font-weight:700;font-size:4.2px', '#1a1a1a', '{NM}<tspan style="font-size:3.2px"> {PS}</tspan>', { a: 'middle' })))],
     bk: bk('white', { st: '#e9e9e7' }), sure: 'a' });
   // 1991 to 1998 (from memory): the photograph in a silver frame (1991, 1992) or to the edges (1993 on) with the name in
   // a band at the foot and the Leaf script
@@ -667,12 +670,12 @@
   // 1986 (Barry Bonds): a blue border, the picture with the lens's fine vertical ribs over it; 1989 (Gary Sheffield): a
   // green border, the name in red capitals on a gray band at the picture's foot, the team under it. The other years'
   // border colors from memory.
-  var SFC = { 1986: '#5ab8e0', 1987: '#d8232a', 1988: '#e8e8e8', 1989: '#2c8a3c', 1990: '#1c3f9a' };
+  var SFC = { 1986: '#5ab8e0', 1987: '#d8232a', 1988: '#e8e8e8', 1989: '#6f9a68', 1990: '#1c3f9a' };
   Object.keys(SFC).forEach(function (y) {
-    def('sportflics', +y, { bg: SFC[y], tex: ['gloss'], ph: P(6, 5, 88, 130, { f: 'saturate(.95) contrast(.95) brightness(1.02) blur(.15px)' }),
-      L: [B(6, 5, 88, 130, { bg: 'repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 .35cqw,rgba(0,0,0,.08) .35cqw .7cqw)', zi: 3 }),
+    def('sportflics', +y, { bg: SFC[y], tex: ['gloss'], ph: P(6, 5, 88, 130, { f: 'saturate(.95) contrast(.95) brightness(1.02) blur(.15px)', b: y === '1986' ? '0 0 0 .5cqw #f4f6f6' : '' }),
+      L: [B(0, 0, 100, 140, { bg: 'transparent', sh: y === '1986' ? 'inset 0 0 0 1.8cqw #f4f6f6' : 'none', zi: 1 }), B(6, 5, 88, 130, { bg: 'repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 .35cqw,rgba(0,0,0,.08) .35cqw .7cqw)', zi: 3 }),
         B(6, 118, 88, 17, { bg: 'rgba(120,120,120,.7)', zi: 3 }),
-        T('NM', 7, 118, 86, 9, { f: HV, w: 800, z: 5.4, c: '#d8232a', al: 'c', up: 1, zi: 4 }), T('FT', 7, 127, 86, 7, { f: HV, w: 700, z: 4, c: '#e8e8e8', al: 'c', up: 1, zi: 4 })],
+        T('NM', 7, 118, 86, 9.4, { f: "'Wax Block','Wax Cond',sans-serif", w: 700, z: 6.8, c: '#e02a2a', al: 'c', up: 1, zi: 4 }), T('FT', 7, 127.4, 86, 7, { f: HV, w: 800, z: 4.6, c: '#eeeeee', al: 'c', up: 1, zi: 4 })],
       bk: bk('white', {}), sure: (y === '1986' || y === '1989') ? 'b' : 'c', note: 'a lenticular card drawn as one still frame' });
   });
 

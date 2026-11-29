@@ -150,9 +150,9 @@ function cut(bmp, edge) {
     if (cov > .94) return { ok: false, why: 'full', inf: inf };
     if (soft / Math.max(1, some) > .42) return { ok: false, why: 'unsure', inf: inf };
     if (st.pieces > 1 && st.kept > st.big * 1.45) return { ok: false, why: 'many', inf: inf };
-    // a head floating in the picture with nothing under it: the model lost the body (a dark shirt on a dark ground)
+    // a figure that stops short of the picture's foot: the model lost the body under a head (a dark shirt on a dark ground)
     var top = S, bot = -1; for (i = 0; i < m.length; i++) if (m[i] > .5) { var ry = (i / S) | 0; if (ry < top) top = ry; if (ry > bot) bot = ry; }
-    if ((bot - top) / S < .45 && bot / S < .9 && top / S < .3) return { ok: false, why: 'part', inf: inf };
+    if (bot / S < .75) return { ok: false, why: 'part', inf: inf };
     // the mask at the picture's size (bilinear), then fitted to the picture's own edges (a guided filter on its light)
     var n = W * H, p = new Float32Array(n), I = new Float32Array(n), yy, xx;
     for (yy = 0; yy < H; yy++) {

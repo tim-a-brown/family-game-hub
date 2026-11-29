@@ -19,3 +19,5 @@
   background: radial-gradient(circle .69em at .7em 50%, var(--t1) 98%, transparent 100%) 0 0/2.8em 100% repeat-x,
     radial-gradient(circle .69em at 2.1em 50%, var(--t2) 98%, transparent 100%) 0 0/2.8em 100% repeat-x;
   clip-path: inset(0 .4em 0 0); margin-right: -.4em; text-shadow: none; }
+/* 2019: the team's cap mark printed in white */
+.wxt-topps[data-yr="2019"] .wxt-lg img { filter: brightness(0) invert(1) drop-shadow(0 0 .3cqw rgba(0,0,0,.35)); }

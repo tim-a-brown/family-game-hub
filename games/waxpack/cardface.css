@@ -297,3 +297,19 @@
 @container wxc (max-width: 110px) { .wxc-ph.stand::after { display: none; } }
 /* a studio headshot (MLB's, Baseball-Reference's: head and shoulders) cut from the foot, so the cap stays on the card */
 .real.head > img { object-position: 50% 12%; }
+
+/* ── Kit features a design opts into (designs.js's header lists them) ── */
+/* a card of another shape (spec.cw): the real card centered in the frame, the frame clear round it */
+.wxc.wxt-shape { box-shadow: none; border-radius: 0; overflow: visible; }
+.wxt-real { position: absolute; left: 0; top: 0; height: 140cqw; transform-origin: 0 0; overflow: hidden; isolation: isolate;
+  border-radius: 3.5cqw; box-shadow: 0 0 0 .3cqw rgba(0, 0, 0, .35), 0 .6cqw 1.8cqw -.6cqw rgba(0, 0, 0, .4); }
+.wxt-real > .wxc-ph { z-index: 1; }
+/* the player cut out (P/I cut): uncut and closed in by a soft vignette until the cut comes, or where none can be had */
+.wxt-cut.wait > img, .wxt-cut.nocut > img {
+  -webkit-mask-image: radial-gradient(ellipse 74% 80% at 50% 42%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 74% 80% at 50% 42%, #000 50%, transparent 100%); }
+.wxt-cut.cut > img { animation: wxt-cut-in .35s ease-out; }
+@keyframes wxt-cut-in { from { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .wxt-cut.cut > img { animation: none; } }
+/* inks letter by letter (T alt) */
+.wxt-al { display: inline; }

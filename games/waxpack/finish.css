@@ -50,7 +50,7 @@
 .wxf-hb { position: absolute; inset: 0; background:
   repeating-linear-gradient(45deg, rgba(255,255,255,.25) 0 .3cqw, rgba(0,0,0,.08) .3cqw .6cqw),
   linear-gradient(135deg, #e9edf2, #9aa3ae 30%, #f6f8fa 50%, #8b939e 72%, #dfe4ea); }
-.wxf-he { position: absolute; inset: 8%; display: block; opacity: .55; mix-blend-mode: multiply; filter: invert(1); }
+.wxf-he { position: absolute; inset: 8%; display: block; opacity: .7; mix-blend-mode: multiply; filter: invert(1); }
 .wxf-he svg { display: block; width: 100%; height: 100%; }
 .wxf-holo > .wxf-hr { mix-blend-mode: color-dodge; background: repeating-linear-gradient(115deg,
   rgba(255,60,60,0) 0%, rgba(255,80,80,.8) 4%, rgba(255,210,70,.8) 8%, rgba(110,255,120,.8) 12%, rgba(70,200,255,.8) 16%, rgba(150,90,255,.8) 20%, rgba(255,80,200,0) 24%); }
@@ -60,7 +60,7 @@
 .wxf-lens { z-index: 12; opacity: .9;
   background: repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 .35cqw, rgba(0,0,0,.07) .35cqw .7cqw),
     linear-gradient(170deg, rgba(255,255,255,.18), rgba(255,255,255,0) 40%, rgba(255,255,255,.08) 70%, rgba(255,255,255,0)); }
-.wxf-lf { position: absolute; inset: 0; overflow: hidden; opacity: .06; pointer-events: none; }
+.wxf-lf { position: absolute; inset: 0; overflow: hidden; opacity: .12; pointer-events: none; }
 .wxf-lf img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .wxf-live .wxf-lf { will-change: opacity; }
 

@@ -59,7 +59,7 @@
   var F = function (on, c, s) { return { k: 'foil', on: on, c: c || 'gold', s: s == null ? 1 : s }; };
   var ST = function (t) { return { k: 'stock', t: t }; };
   // the hologram on an Upper Deck back: the diamond of 1989 to 1992, then a smaller seal
-  var UDH = { k: 'holo', at: [66, 112, 24, 24], sh: 'diamond', em: 'ud' }, UDS = { k: 'holo', at: [70, 118, 20, 14], sh: 'rect', em: 'ud' };
+  var UDH = { k: 'holo', at: [64, 108, 28, 28], sh: 'diamond', em: 'ud' }, UDS = { k: 'holo', at: [70, 118, 20, 14], sh: 'rect', em: 'ud' };
 
   // Topps: matte board through 1991 (the front printed on the board's white side, uncoated), white stock from 1992;
   // the foil logo of 1995-1999, 2005, 2007-2025 and the foil names of 1996-2001, 2007 and 2010 as the design notes
@@ -115,8 +115,8 @@
   set('flair', range(1993, 1998), [G(1.4), ST('thick'), F('metal', 'gold')], 'a', 'thick stock, deep gloss, gold foil');
   bset('flair', range(1993, 1998), [ST('white')], 'a', '');
   // SP: Upper Deck's foil card, the face 1993 silver foil, raised (embossed) foil marks in the mid-1990s; the hologram
-  set('sp', 1993, [G(1), F('frame', 'silver', 0.8), F('metal', 'gold')], 'a', 'the face in silver foil');
-  set('sp', 1994, [G(1), F('metal', 'gold'), F('frame', 'copper', 0.5)], 'b', 'foil face');
+  set('sp', 1993, [G(1), F('metal', 'silver')], 'a', 'the face in silver foil (the design draws the foil; the highlight runs over it)');
+  set('sp', 1994, [G(1), F('metal', 'gold')], 'b', 'foil face');
   set('sp', range(1995, 1998), [G(1), F('metal', 'gold'), { k: 'emboss', on: 'metal' }], 'c', 'foil and embossed marks');
   set('sp', range(1999, 2010), [G(1), F('metal', 'gold')], 'c', 'foil');
   bset('sp', range(1993, 2010), [ST('white'), UDS], 'b', 'the Upper Deck hologram');
@@ -311,8 +311,9 @@
     var ph = card.querySelector('.wxt-ph'), n = el('i', 'wxf-frame');
     n.style.setProperty('--wxf-a', 'rgba(' + tone[1] + ',' + (0.6 * s).toFixed(2) + ')');
     if (ph && ph.style.left) {
+      if (parseFloat(ph.style.width) >= 99 && parseFloat(ph.style.height) >= 139) return;   // a picture to the edges: no frame
       var m = 'linear-gradient(#000,#000) ' + ph.style.left + ' ' + ph.style.top + ' / ' + ph.style.width + ' ' + ph.style.height + ' no-repeat, linear-gradient(#000,#000)';
-      n.style.webkitMaskImage = m; n.style.maskImage = m; n.style.webkitMaskComposite = 'xor'; n.style.maskComposite = 'exclude';
+      n.style.webkitMask = m; n.style.mask = m; n.style.webkitMaskComposite = 'xor'; n.style.maskComposite = 'exclude';
     }
     var b = el('b'); n.appendChild(b); card.appendChild(n); L.push({ t: 'move', n: b, ax: 70, ay: 40 });
   }
@@ -405,7 +406,7 @@
     var dx = x - 0.5, dy = y - 0.5, key = x.toFixed(3) + y.toFixed(3); if (rec.key === key) return; rec.key = key;
     rec.L.forEach(function (l) {
       if (l.t === 'move') {
-        l.n.style.transform = 'translate3d(' + (dx * l.ax).toFixed(2) + '%,' + (dy * l.ay).toFixed(2) + '%,0)';
+        l.n.style.transform = 'translate(' + (dx * l.ax).toFixed(2) + '%,' + (dy * l.ay).toFixed(2) + '%)';
         if (l.fade) l.n.style.opacity = (l.fade[0] + Math.min(1 - l.fade[0], Math.hypot(dx, dy) * 1.2)).toFixed(3);
       } else if (l.t === 'grad') l.g.setAttribute('gradientTransform', 'translate(' + (dx * l.s).toFixed(3) + ' ' + (dy * 0.5).toFixed(3) + ')');
       else if (l.t === 'bgpos') l.n.style.backgroundPosition = (50 - dx * 120).toFixed(1) + '% ' + (50 - dy * 80).toFixed(1) + '%';
@@ -418,7 +419,7 @@
         op[i] = 1; if (fr > 1 - edge && i + 1 < k) { var a = (fr - (1 - edge)) / edge; op[i + 1] = a; op[i] = 1 - a * 0.5; } else if (fr < edge && i > 0) { var b = (edge - fr) / edge; op[i - 1] = b * 0.5; }
         // frame order: head (frames[0]), the photo itself (no layer: shows when the others are clear), the second photo
         var map = k === 3 ? [0, -1, 1] : [0, -1];
-        for (var m = 0; m < map.length; m++) if (map[m] >= 0 && l.f[map[m]]) l.f[map[m]].style.opacity = Math.max(op[m], 0.06).toFixed(3);
+        for (var m = 0; m < map.length; m++) if (map[m] >= 0 && l.f[map[m]]) l.f[map[m]].style.opacity = Math.max(op[m], 0.12).toFixed(3);
       }
     });
   }

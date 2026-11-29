@@ -29,3 +29,7 @@
 .wxt-dk .wxt-ph.real:not(.head) > img { transform: scale(1.6); transform-origin: 50% 16%; }
 /* Panini's Diamond Kings (2014 on): the painting runs to the frame, the sky paling into the card only at its edges */
 .wxt-dk[data-yr^="201"] .wxt-field { background: linear-gradient(90deg, var(--fc), transparent 14%, transparent 94%, var(--fc)), linear-gradient(0deg, var(--fc), transparent 8%), linear-gradient(180deg, var(--fc), transparent 6%); }
+/* 1991 Studio: the team's mark is struck in silver on its seal */
+.wxt-studio[data-yr="1991"] .wxt-lg { filter: grayscale(1) brightness(1.15) contrast(.75); }
+/* 1948 Leaf: the head and shoulders fill the panel */
+.wxt-leaf[data-yr="1948"] .wxt-ph.real:not(.head) > img { transform: scale(1.45); transform-origin: 50% 14%; }

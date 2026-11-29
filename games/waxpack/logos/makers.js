@@ -216,11 +216,17 @@
   L['score:1993'] = svg(160, 44, scoreMark('#1b1b1b', null, '#1b1b1b'));
 
   // ── Pinnacle: a triangle peak over PINNACLE in spaced serif capitals ──────────────────────────────────────────
-  for (var pn = 1992; pn <= 1998; pn++) L['pinnacle:' + pn] = svg(150, 52, '<defs>' + grad('pn' + pn, pn >= 1994 ? GOLD : SILVER, 0, 1) + '</defs>' +
+  // 1992, 1993 (Derek Jeter): PINNACLE in gold heavy italic capitals, the A peaked into a triangle
+  for (var pq = 1992; pq <= 1993; pq++) L['pinnacle:' + pq] = svg(200, 40, '<defs>' + grad('pq' + pq, GOLD, 0, 1) + '</defs>' +
+    word('PINNACLE', 4, 34, 190, 30, 'url(#pq' + pq + ')', '#3a2a08', { f: HV + ';font-weight:900', it: 1, sw: .8 }) + '<path d="M118 2 124 9H112Z" fill="url(#pq' + pq + ')"/>');
+  for (var pn = 1994; pn <= 1998; pn++) L['pinnacle:' + pn] = svg(150, 52, '<defs>' + grad('pn' + pn, pn >= 1994 ? GOLD : SILVER, 0, 1) + '</defs>' +
     '<path d="M60 26 75 4 90 26Z" fill="url(#pn' + pn + ')" stroke="#333" stroke-width="1"/><path d="M70 12 75 4 80 12 75 10Z" fill="#fff"/>' + word('PINNACLE', 4, 46, 142, 18, 'url(#pn' + pn + ')', '#222', { f: SERIF + ';font-weight:700', sw: .8 }));
 
   // ── Select: Score small over SELECT in gold ──────────────────────────────────────────────────────────────────
-  for (var sl = 1993; sl <= 1998; sl++) L['select:' + sl] = svg(120, 56, '<defs>' + grad('sl' + sl, GOLD, 0, 1) + '</defs>' + word('SCORE', 30, 16, 46, 15, '#1f63c8', '#fff', { f: HV + ';font-weight:900', it: 1, sw: 1 }) +
+  // 1993 (Derek Jeter): SCORE small in white over SELECT in light gold serif capitals, the S standing tall
+  L['select:1993'] = svg(120, 64, '<defs>' + grad('sl93', ['#fbe6a8', '#e89a3a', '#f6cf72', '#c8701e'], 0, 1) + '</defs>' + word('SCORE', 26, 16, 40, 13, '#fff', '#c8202e', { f: HV + ';font-weight:900', it: 1, sw: 1.2 }) +
+    word('S', 2, 58, 26, 52, 'url(#sl93)', '#5a2a08', { f: SERIF + ';font-weight:700', sw: 1 }) + word('ELECT', 26, 54, 90, 36, 'url(#sl93)', '#5a2a08', { f: SERIF + ';font-weight:700', sw: 1 }));
+  for (var sl = 1994; sl <= 1998; sl++) L['select:' + sl] = svg(120, 56, '<defs>' + grad('sl' + sl, GOLD, 0, 1) + '</defs>' + word('SCORE', 30, 16, 46, 15, '#1f63c8', '#fff', { f: HV + ';font-weight:900', it: 1, sw: 1 }) +
     word('SELECT', 2, 52, 116, 36, 'url(#sl' + sl + ')', '#3a2a08', { f: HV + ';font-weight:900', it: 1, sw: 1.2 }));
 
   // ── Studio: the word in gold script with the year ────────────────────────────────────────────────────────────

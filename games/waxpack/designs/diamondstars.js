@@ -62,23 +62,25 @@
         '<rect y="39" width="95" height="78" fill="' + YEL + '"/><rect y="52" width="95" height="5" fill="#1c1c1c"/><rect y="68" width="95" height="5" fill="#1c1c1c"/>' +
         '<rect y="84" width="95" height="5" fill="#1c1c1c"/><rect y="117" width="95" height="18" fill="' + RED + '"/>', n: [6, 12, 'l'] },
     // Hank Greenberg: a yellow panel with cut corners on deep blue, pennants flying, a red ground with an orange edge;
-    // the name in cream at the lower right
+    // the name in the painting's ink at the foot, centered
     { svg: '<rect width="95" height="135" fill="' + PUR + '"/><path d="M20 4H75L87 16V96H8V16Z" fill="' + YEL + '"/>' +
         '<path d="M13 22V40M13 22l9 3-9 3M24 18V36M24 18l8 3-8 3M80 22V40M80 22l8 3-8 3" stroke="#2f7a3a" stroke-width="1.1" fill="#3b8f44"/>' +
-        '<rect y="96" width="95" height="5" fill="' + ORG + '"/><rect y="101" width="95" height="34" fill="' + RED + '"/>', n: [56, 112, 'r', '#f1ead2'] },
+        '<rect y="96" width="95" height="5" fill="' + ORG + '"/><rect y="101" width="95" height="34" fill="' + RED + '"/>', n: [29.5, 115, 'c'] },
     // Lefty Grove: yellow over red stands at the right, a green field with the base path, a small fielder far off; the
     // name at the upper left
     { svg: '<rect width="95" height="135" fill="' + YEL + '"/><path d="M66 44 95 36V66H66Z" fill="' + RED + '"/><path d="M66 44 95 36" stroke="#fff" stroke-width="1.2"/>' +
         '<rect x="66" y="52" width="29" height="1" fill="#fff" opacity=".7"/><rect y="78" width="95" height="5" fill="#d9b07a"/><rect y="83" width="95" height="52" fill="' + GRN + '"/>' +
         '<g fill="#1d1d1d"><circle cx="9" cy="88" r="1.4"/><path d="M7.6 89.6h2.8l.8 6-1.2 5h-1l.3-5-1 5h-1.1l.6-5z"/></g>', n: [7, 10, 'l', '#2a2a2a'] },
-    // Pie Traynor: the sky cut by a dark blue band, a red band and yellow at the foot, all on a slant; the name at the
-    // lower right
-    { svg: '<rect width="95" height="135" fill="' + SKY + '"/><path d="M0 14 95 42V56L0 36Z" fill="' + BLU + '"/><path d="M0 36 95 56V86L0 70Z" fill="' + RED + '"/>' +
-        '<path d="M0 70 95 86V135H0Z" fill="' + YEL + '"/>', n: [44, 116, 'r'] }
+    // Pie Traynor: the sky cut by a dark blue band, a red band and yellow at the foot, all on a slant; the name on one
+    // line along the foot at the right
+    { svg: '<rect width="95" height="135" fill="' + SKY + '"/><path d="M0 14 95 42V56L0 36Z" fill="' + PUR + '"/><path d="M0 36 95 56V86L0 70Z" fill="' + RED + '"/>' +
+        '<path d="M0 70 95 86V135H0Z" fill="' + YEL + '"/>', n: [30, 124, 'r', null, 1] }
   ];
   // the name: first name over last, plain capitals in the painting's ink, in the corner the background leaves free
   function names(n) {
     var x = n[0] + 2.5, y = n[1] + 2.5, al = n[2], c = n[3] || NAVY, w = 36;
+    // a name on one line along the foot (Pie Traynor's card)
+    if (n[4]) return [T('NM', x, y + 3, 97.5 - 4 - x, 7, { f: "'Wax Deco','Wax Grot',sans-serif", z: 5, c: c, up: 1, al: al, zi: 4 })];
     if (al === 'r') x = 97.5 - 4 - w;
     return [T('FN', x, y, w, 6.4, { f: "'Wax Deco','Wax Grot',sans-serif", z: 5, c: c, up: 1, al: al, zi: 4 }),
       T('LN', x, y + 6.2, w, 6.4, { f: "'Wax Deco','Wax Grot',sans-serif", z: 5, c: c, up: 1, al: al, zi: 4 })];
@@ -90,7 +92,12 @@
       bk: bk('early', { st: '#ece3c6', ink: ink, hd: '#ece3c6', hi: ink, bx: '#ece3c6', pn: 'fact' }), sure: sure, note: note };
   }
   var GREEN = '#2e6b3c', BLUE = '#28468c';
-  def('diamondstars', 1934, BGS.map(function (b) { return front(b, GREEN, 'a', 'one front for all three years; the back in green ink'); }));
-  def('diamondstars', 1935, BGS.map(function (b) { return front(b, GREEN, 'a', 'one front for all three years; the back in green ink'); }));
-  def('diamondstars', 1936, BGS.map(function (b) { return front(b, BLUE, 'a', 'one front for all three years; the back in blue ink'); }));
+  // The design kit picks a front by the player (a hash of his id, modulo the list's length). Fourteen fronts in a list
+  // give each of the five players whose real cards the backgrounds were drawn from his own card's background (Dickey 3,
+  // Lombardi 8, Greenberg 13, Grove 7, Traynor 10); every other player is dealt the five in turn.
+  var OWN = { 3: 0, 8: 1, 13: 2, 7: 3, 10: 4 }, DEAL = [];
+  for (var i = 0, k = 0; i < 14; i++) DEAL.push(OWN[i] != null ? BGS[OWN[i]] : BGS[k++ % 5]);
+  def('diamondstars', 1934, DEAL.map(function (b) { return front(b, GREEN, 'a', 'one front for all three years; the back in green ink'); }));
+  def('diamondstars', 1935, DEAL.map(function (b) { return front(b, GREEN, 'a', 'one front for all three years; the back in green ink'); }));
+  def('diamondstars', 1936, DEAL.map(function (b) { return front(b, BLUE, 'a', 'one front for all three years; the back in blue ink'); }));
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -147,5 +147,10 @@ let hand = 0;
   hand += check('1990 Mariners', { team: E.nick(y.t), AVG: f3(y.H / y.AB), HR: y.HR }, { team: 'Mariners', AVG: '.300', HR: 22 });
   hand += check('Name', { name: E.name(E.byId(pid)), suffix: A[pid].x }, { name: 'Ken Griffey Jr.', suffix: 'Jr.' });
 }
+{ // card numbers against the cards themselves
+  console.log(' Card numbers');
+  hand += check('Bird 1984 Topps, Koufax 1960 Topps, Schmidt 1977 Topps', { bird: (A['bird-doug-1973'].no || {})['topps:1984'], koufax: (A['koufax-sandy-1955'].no || {})['topps:1960'], schmidt: (A['schmidt-mike-1972'].no || {})['topps:1977'] },
+    { bird: 82, koufax: 343, schmidt: 140 });
+}
 console.log('\n' + (bad ? bad + ' faults in parts 1 and 2' : 'Parts 1 and 2: no faults') + '; ' + hand + ' numbers on the real backs differ (see above)');
 process.exit(bad ? 1 : 0);
