@@ -264,3 +264,27 @@ Leaf, modern (Leaf Trading Cards, 2011 on; designs/leaf-modern.js; Leaf Trading 
     not in the exact pattern. The LEAF X RC ROOKIE mark (2020 on) is left out, since it marks rookies only.
   - Logo: the Leaf script in chrome silver (logos/makers.js, leaf:2011 to leaf:2026); the DRAFT plate and the METAL
     badge are drawn in the design file.
+
+Team marks and colors (2026-11-29)
+  The team's mark on a card is now the kind the real card printed, as that season had it (logos/index.js, WaxLogos):
+  the cap mark, the primary logo (the mascot logos too) or the script wordmark, each split by the seasons it was used,
+  for 45 team codes (every franchise from 1901, the Negro league clubs aside), 209 entries over 172 files on Wikimedia
+  Commons and English Wikipedia. A design asks for a kind with G(x, y, w, h, { kind: 'primary' }) or 'word'; with no
+  kind it asks for the cap mark, as before. A kind the team had none of that season falls back cap, then primary,
+  then the team's wordmark; a season a year outside a mark's years takes it; anything further prints the team's name
+  as lettering on the card (the team's color with a white keyline and a drop of its second color; script for a
+  wordmark), no longer a colored disc.
+  Kinds set where sure: Topps 1952 to 1955, 1985, 1987 and 2000 on the primary logo; Fleer 1983 to 1990 primary;
+  Donruss 1985 to 1991 primary, 2003 the team's script (its box is still the small one inside the red oval).
+  The marks are Wikimedia's: where a team's mark of an era was not there, the card has lettering. Missing, notably:
+  the Orioles' bird of 1954 to 1965 and 1989 to 2011, the Blue Jays before 2012, the Astros 1965 to 1999 and
+  2000s primary, the Padres' friar (1969 to 1984), the Phillies before 1992, the Pirates before 2014, the Braves of
+  1966 to 1986, Chief Wahoo after 1950, the Twins' primary before 2023, the Rangers before 1994, the Brewers 1970 to
+  1977 and 1994 to 2019, the Florida Marlins, the Devil Rays, the Expos and Nationals between files, the Colt .45s.
+  Stand-ins of the same design: the Orioles' 1966 to 1988 cartoon bird is the 2012 redraw; the Brewers' 1978 to 1993
+  ball in glove is the 2020 redraw; the Astros' 1965 to 1993 star is today's cap mark. Several cap files are the cap's
+  patch (the mark on a square of the cap's color); no transparent version was found.
+  Colors: cardface.js ERA gives a team its colors of the card's season where they differ from today's (the 1970s and
+  1980s Astros orange, the Padres brown and gold and later navy and orange, the Kansas City A's blue then green and
+  gold, the Mariners' royal blue and gold, the Brewers' royal blue, the Phillies' maroon, the Expos, the White Sox's
+  red years, the Devil Rays, the purple and teal Diamondbacks and others); TEAM stays the fallback.
