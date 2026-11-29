@@ -86,8 +86,8 @@
     L.push(B(x, 117.5, w, 20.1, { bg: plate }),
       flow(x + 3, 118.3, w - 6, 9.6, [{ t: '{NM}', f: 'os', w: 700, z: 8.6, c: '#fff', ls: .1 }], r ? 'l' : 'r'),
       flow(x + 3, 128.3, w - 6, 7.4, [{ t: '{pf}', f: 'bc', w: 600, it: 1, z: 7.6, c: posc }, { t: '{FT}', f: 'os', w: 700, z: 7.2, c: '#f4cf3a', dx: 1.6 }], r ? 'l' : 'r'));
-    if (r) L.push(B(61.5, 106, 30, 30, { bg: '#f4cf3a', rd: 50, sh: '0 0 0 .45cqw #141414' }), G(64.5, 109, 24, 24));
-    else L.push(B(6, 109, 22, 22, { bg: '#e2552f', rot: 45, sh: '0 0 0 .5cqw #fff, 0 0 0 .9cqw #141414' }), G(8, 111, 18, 18));
+    if (r) L.push(B(61.5, 106, 30, 30, { bg: '#f4cf3a', rd: 50, sh: '0 0 0 .45cqw #141414' }), G(64.5, 109, 24, 24, { kind: 'primary' }));
+    else L.push(B(6, 109, 22, 22, { bg: '#e2552f', rot: 45, sh: '0 0 0 .5cqw #fff, 0 0 0 .9cqw #141414' }), G(8, 111, 18, 18, { kind: 'primary' }));
     return { bg: '#f8f5ec', ph: P(2.4, 2.4, 95.2, 135.2, { f: PAINT }), L: L, tex: 'grain', bk: R('early', { pn: 'quiz' }), sure: 'a', note: 'painted fronts' };
   }
   def('topps', 1953, [y53('#141414', '#e8402e', 'r'), y53('#d8352a', '#fff', 'r'), y53('#141414', '#e8402e', 'l'), y53('#d8352a', '#fff', 'l')]);
@@ -99,7 +99,7 @@
     var l = side === 'l', tx = l ? 34 : 4, lg = l ? 2.5 : 68;
     return { bg: field, ph: P(2, 26, 78, 112, { f: LITHO, bg: field }),
       L: [I(l ? 60 : 62, l ? 19 : 34, 37, l ? 62 : 62, { f: BWP, pos: '50% 30%', zm: 1.1 }),
-        frame('#f6f4ec', 2), G(lg, 2.5, 30, 28),
+        frame('#f6f4ec', 2), G(lg, 2.5, 30, 28, { kind: 'primary' }),
         flow(tx, 2.6, 63, 7.4, [{ t: '{NM}', f: 'fr', w: 900, z: 8.4, c: nmc, ls: .9 }], 'l', nmc === '#fff' ? {} : { st: '#fff', sw: .5 }),
         flow(tx, 10.2, 63, 6.2, [{ t: '{pf}', f: 'bc', w: 800, it: 1, z: 8.4, c: '#1b1b1b' }, { t: '{FT}', f: 'os', w: 700, z: 7.6, c: '#1b1b1b', dx: 1.8 }], 'l'),
         S(42, 116, 54, 16, { c: '#1d1d1d', z: 9.5 })],
@@ -115,7 +115,7 @@
     var l = side === 'l';
     return { hz: 1, bg: field, ph: P(l ? 2 : 66, 2, 72, 83, { f: LITHO, bg: field }),
       L: [I(l ? 72 : 30, 4, 34, 80, { f: LITHO, pos: '50% 25%', zm: 1.15 }), frameH('#f7f4ea', 2.2),
-        B(l ? 112 : 6, 4.5, 21, 21, { bg: '#d8402f', rot: 45, sh: '0 0 0 .55cqw #fff' }), G(l ? 114 : 8, 6.5, 17, 17),
+        B(l ? 112 : 6, 4.5, 21, 21, { bg: '#d8402f', rot: 45, sh: '0 0 0 .55cqw #fff' }), G(l ? 114 : 8, 6.5, 17, 17, { kind: 'primary' }),
         S(l ? 74 : 6, 52, 52, 20, { c: '#1d1d1d', z: 8.5, rot: -8 }),
         B(2.2, 85.4, 135.6, 9.2, { bg: band }),
         flow(6, 85.6, 128, 9, [{ t: '{NM}', f: 'fr', w: 800, z: 6.4, c: '#fff', ls: .9 }, { t: '{pf}', f: 'bc', w: 800, it: 1, z: 6.6, c: pc, dx: 3.4 },

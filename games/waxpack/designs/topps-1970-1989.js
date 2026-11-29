@@ -212,7 +212,7 @@
     ph: P(4.2, 3.8, 91.6, 123, { b: '0 0 0 .4cqw #141414', f: 'saturate(1.04) contrast(1.02) sepia(.03)' }),
     L: [V(3, 98, 76, 27, '<svg viewBox="0 0 76 27"><path d="M1 12L73 1L75 16L3 27Z" fill="{pk}" stroke="#141414" stroke-width=".45"/>' +
         '<text x="37" y="20" text-anchor="middle" transform="rotate(-8.6 37 15)" style="font-family:\'Wax Grot\';font-size:13px" fill="{pk2}" data-fit="64">{TM}</text></svg>'),
-      B(74, 99, 22, 22, { bg: '#fff', rd: 50, sh: '0 0 0 .5cqw pk, 0 0 0 .8cqw #141414' }), G(77, 102, 16, 16),
+      B(74, 99, 22, 22, { bg: '#fff', rd: 50, sh: '0 0 0 .5cqw pk, 0 0 0 .8cqw #141414' }), G(77, 102, 16, 16, { kind: 'primary' }),
       T('PS', 50, 125.6, 46, 5, { f: AN, w: 600, z: 4, c: '#141414', al: 'r', up: 1 }), T('NM', 26, 129.6, 70, 8, { f: AN, w: 600, z: 6.6, c: '#141414', up: 1, al: 'r' }),
       K.K(7.5, 5.5, 15, 6.5)],
     bk: bk('gray', { st: '#d6cbaa', hd: '#d8342d' }), sure: 'a' });
@@ -231,7 +231,7 @@
   // capitals on a box in a team color at the lower right, the Topps logo on the wood at the lower left
   def('topps', 1987, { bg: 'oak', tex: ['grain'],
     ph: P(6.5, 5.5, 87, 113, { b: '0 0 0 .35cqw #141414', f: 'saturate(1.02) contrast(1.01) sepia(.05)', cp: 'polygon(0 0,100% 0,100% 94%,96% 100%,0 100%)' }),
-    L: [B(2, 2, 24, 24, { bg: '#fbf8ef', rd: 50, sh: '0 0 0 .5cqw #141414' }), G(4.5, 4.5, 19, 19),
+    L: [B(2, 2, 24, 24, { bg: '#fbf8ef', rd: 50, sh: '0 0 0 .5cqw #141414' }), G(4.5, 4.5, 19, 19, { kind: 'primary' }),
       B(30, 117.5, 64, 15, { bg: 't1', sh: '0 0 0 .45cqw #141414' }), T('FN', 30, 117.5, 64, 7.5, { f: 'hvy', z: 5.4, c: 'i1', up: 1, al: 'c' }), T('LN', 30, 124.6, 64, 7.8, { f: 'hvy', z: 5.8, c: 'i1', up: 1, al: 'c' }),
       K.K(10, 127, 16, 7)],
     bk: bk('gray', { st: '#d6cbaa', hd: '#2f6b3a' }), sure: 'a', note: 'wood grain' });

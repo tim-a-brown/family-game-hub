@@ -849,21 +849,21 @@
   // brown line, the team's mark in a white disc at the lower left, the name in bold Helvetica and the position under it
   // at the lower right
   def('fleer', 1983, { bg: '#cbc1ae', tex: 'grain', ph: P(4.4, 8.6, 90.2, 114.4, { s: 'rd', b: '0 0 0 .55cqw #4f3d2b', f: 'saturate(1.04) contrast(1.02) sepia(.08)' }),
-    L: [K(9.6, 2.6, 17.6, 5.2), B(3, 107.6, 26, 26, { bg: '#f6f2e6', rd: 50, sh: '0 0 0 .4cqw #8a7a62' }), G(5.6, 110.2, 20.8, 20.8),
+    L: [K(9.6, 2.6, 17.6, 5.2), B(3, 107.6, 26, 26, { bg: '#f6f2e6', rd: 50, sh: '0 0 0 .4cqw #8a7a62' }), G(5.6, 110.2, 20.8, 20.8, { kind: 'primary' }),
       T('nm', 32, 122.6, 62.6, 8.4, { f: HV, w: 700, z: 6.4, c: '#2a2522', al: 'r' }), T('PF', 40, 130.4, 54.6, 5.4, { f: HV, w: 500, z: 3.8, c: '#2a2522', al: 'r' })],
     bk: FLBK, sure: 'a' });
   // 1986: a navy border, FLEER in white italic at the top right, the photo in a frame of the team's color, the team's
   // mark at the lower left and the name and position in a band of the team's color (from a two-player Prospects card
   // of the set: the border, the frame and FLEER; the plain card's band is not seen there)
   def('fleer', 1986, { bg: '#1b2a63', ph: P(6.4, 8, 87.2, 108, { b: '0 0 0 .9cqw t1, 0 0 0 1.4cqw #fff', f: 'saturate(1.08)' }),
-    L: [K(74, 2.4, 20, 4.6), B(6.4, 118.6, 87.2, 16.4, { bg: 't1', rd: 2.4, sh: '0 0 0 .6cqw #fff' }), G(8, 119.6, 16, 14.4),
+    L: [K(74, 2.4, 20, 4.6), B(6.4, 118.6, 87.2, 16.4, { bg: 't1', rd: 2.4, sh: '0 0 0 .6cqw #fff' }), G(8, 119.6, 16, 14.4, { kind: 'primary' }),
       T('NM', 26, 119.8, 66, 8.4, { f: HV, w: 700, it: 1, z: 6, c: 'i1' }), T('PF', 26, 127.6, 66, 6, { f: HV, w: 700, it: 1, z: 3.6, c: 'i1' })],
     bk: FLBK, sure: 'b' });
   // 1987 (Larkin, Bonds): a bright blue border, the name in white at the top left with the position under it, the photo
   // in a thin white line, the team's mark in a white disc at its lower right, FLEER on a red bar along its foot
   def('fleer', 1987, { bg: 'linear-gradient(180deg,#3aa6e2,#1f8bd0 60%,#1a7fc4)', ph: P(6, 15, 85.8, 117, { b: '0 0 0 .5cqw #fff', f: 'saturate(1.1) contrast(1.04)' }),
     L: [T('nm', 4.4, 2.6, 80, 7.6, { f: HV, w: 700, z: 6.2, c: '#fff' }), T('PF', 4.4, 9.6, 60, 4.4, { f: HV, w: 500, z: 3.6, c: '#e8f3fb' }),
-      B(6, 127.6, 85.8, 4.4, { bg: '#d9322b' }), K(7.4, 127.9, 12, 3.8), B(67, 112.4, 21.6, 16.8, { bg: '#fff', rd: 50, sh: '0 0 0 .4cqw #c8c8c8' }), G(69.6, 113.4, 16.4, 14.8)],
+      B(6, 127.6, 85.8, 4.4, { bg: '#d9322b' }), K(7.4, 127.9, 12, 3.8), B(67, 112.4, 21.6, 16.8, { bg: '#fff', rd: 50, sh: '0 0 0 .4cqw #c8c8c8' }), G(69.6, 113.4, 16.4, 14.8, { kind: 'primary' })],
     bk: FLBK, sure: 'a' });
   // 1989 (Griffey, Randy Johnson, Sheffield): a gray pinstriped border, the name in black capitals at the top left with
   // the position under it and the team's mark at the top right; the photo is cut on a slant at the top and foot by a
@@ -873,13 +873,13 @@
         '<path fill-rule="evenodd" fill="url(#fp89)" d="M0 0H100V140H0ZM4.4 30.4 96.2 20.7V131.7L4.4 134Z"/><path d="M4.4 30.4 96.2 20.7V22.3L4.4 32Z" fill="{t2}"/><path d="M4.4 32 96.2 22.3V24.3L4.4 34Z" fill="#fbfbf8"/>' +
         '<path d="M4.4 131.6 96.2 119V120.4L4.4 132.4Z" fill="#fbfbf8"/><path d="M4.4 132.4 96.2 120.4V122.2L4.4 134Z" fill="{t2}"/><path d="M4.4 134 96.2 122.2V131.7Z" fill="#fbfbf8"/></svg>'),
       T('NM', 6.6, 3.4, 64, 7.4, { f: HV, w: 800, z: 5.8, c: '#151515' }), T('PF', 6.6, 10.4, 50, 4, { f: HV, w: 600, z: 2.9, c: '#151515' }),
-      B(73, 3.2, 20, 20, { bg: '#fff', rd: 50, sh: '0 0 0 .3cqw #9a9a9a' }), G(74.6, 4.8, 16.8, 16.8), K(78.6, 126.4, 15.6, 4.6)],
+      B(73, 3.2, 20, 20, { bg: '#fff', rd: 50, sh: '0 0 0 .3cqw #9a9a9a' }), G(74.6, 4.8, 16.8, 16.8, { kind: 'primary' }), K(78.6, 126.4, 15.6, 4.6)],
     bk: FLBK2, sure: 'a' });
   // 1990 (Sosa): white, FLEER '90 at the top left, the team's mark in a white box at the top right, the photo in a frame
   // of the team's color, the name on a ribbon of that color at the foot with the position on its tail at the right
   def('fleer', 1990, { bg: '#fbfaf6', ph: P(8.4, 15, 84.4, 105.4, { f: 'saturate(1.08) contrast(1.03)' }),
     L: [V(4.6, 11.4, 91.2, 127, '<svg viewBox="0 0 912 1270" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" fill="{t1}" d="M8 8H700V0H904V1150L890 1215Q620 1210 590 1250L560 1250Q560 1180 520 1160Q300 1180 30 1230L10 1215ZM38 36V1088H882V36Z"/><path d="M532 1110Q580 1140 568 1240" fill="none" stroke="#fbfaf6" stroke-width="22"/></svg>'),
-      K(4.6, 2, 22, 5.6), B(73, 1.6, 22, 18.6, { bg: '#fff', sh: '0 0 0 .4cqw #d8d8d8' }), G(74.6, 2.6, 18.8, 16.6),
+      K(4.6, 2, 22, 5.6), B(73, 1.6, 22, 18.6, { bg: '#fff', sh: '0 0 0 .4cqw #d8d8d8' }), G(74.6, 2.6, 18.8, 16.6, { kind: 'primary' }),
       T('nm', 9, 120.8, 47, 10, { f: "'Wax Block',var(--blk)", z: 6.6, c: '#fff', rot: -4 }), T('PF', 62, 124.6, 30, 7, { f: "'Wax Block',var(--blk)", z: 4.4, c: '#fff', al: 'c', up: 1, rot: -2 })],
     bk: FLBK2, sure: 'a' });
   // 1997 (Ortiz): the photo to the edges on a matte card, FLEER '97 in gold at the top right, the first name small and
@@ -898,12 +898,12 @@
   def('fleer', 1984, { bg: '#f2efe8', tex: 'grain', ph: P(5, 9.6, 88.6, 113.4, { b: '0 0 0 .35cqw #3a3a3a', f: 'saturate(1.06) contrast(1.02) sepia(.06)' }),
     L: [B(0, 4.4, 95, 4, { bg: 't1' }), K(4.6, 4.7, 14, 3.4), B(0, 124.6, 92, 7.2, { bg: 't1' }), B(0, 123.8, 92, .8, { bg: 't2' }),
       T('nm', 3, 124.6, 66, 7.2, { f: HV, w: 700, z: 5.4, c: 'i1' }), T('PF', 3.4, 132.6, 60, 5, { f: HV, w: 500, z: 3.4, c: '#6a6a6a', up: 1 }),
-      B(72, 111, 22, 22, { bg: '#fff', rd: 2, sh: '0 0 0 .4cqw t1' }), G(73.4, 112.4, 19.2, 19.2)],
+      B(72, 111, 22, 22, { bg: '#fff', rd: 2, sh: '0 0 0 .4cqw t1' }), G(73.4, 112.4, 19.2, 19.2, { kind: 'primary' })],
     bk: FLBK, sure: 'a' });
   // 1985: as 1984 with the team's color on a gray card (not checked against a card of the year)
   def('fleer', 1985, { bg: '#d7d3ca', tex: 'grain', ph: P(5, 9.6, 88.6, 113.4, { b: '0 0 0 .6cqw t1', f: 'saturate(1.06) contrast(1.02) sepia(.04)' }),
     L: [K(4.6, 3.8, 15, 4.4), B(5, 124.6, 88.6, 10.4, { bg: 't1' }), T('nm', 7, 124.6, 60, 6.6, { f: HV, w: 700, z: 5, c: 'i1' }), T('PF', 7, 130.4, 60, 4.6, { f: HV, w: 500, z: 3.2, c: 'i1', up: 1 }),
-      B(72, 111, 22, 22, { bg: '#fff', rd: 50, sh: '0 0 0 .4cqw t1' }), G(74, 113, 18, 18)],
+      B(72, 111, 22, 22, { bg: '#fff', rd: 50, sh: '0 0 0 .4cqw t1' }), G(74, 113, 18, 18, { kind: 'primary' })],
     bk: FLBK, sure: 'c' });
   // 1988 (Biggio): a white card with red and blue stripes running in on a slant at its edges, the name in black bold at
   // the top left tilted up with the position under it, the team's mark at the top right, the photo cut on a slant at its
@@ -914,7 +914,7 @@
         '<path d="M30 140 100 124" stroke="#ef3d6c"/><path d="M48 140 100 128.4" stroke="#41b6e6"/></g></svg>', { zi: 0 }),
       B(7.4, 126, 85, 4, { bg: '#f6dc2a' }), V(70, 125.4, 24, 5.2, svt(240, 52, '<path d="M14 0H240V52H0Z" fill="#41b6e6"/><text x="128" y="42" text-anchor="middle" textLength="140" lengthAdjust="spacingAndGlyphs" style="' + sHV + ';font-weight:900;font-style:italic;font-size:42px" fill="#fff">FLEER</text>')),
       T('nm', 6, 3.6, 62, 8.4, { f: HV, w: 800, z: 6.2, c: '#1a1a1a', rot: -6 }), T('PF', 7, 12.4, 40, 4.4, { f: HV, w: 400, z: 3.2, c: '#4a4a4a', up: 1, rot: -6 }),
-      B(74, 3.4, 20, 20, { bg: '#fff', rd: 50, sh: '0 0 0 .4cqw #e8e8e8' }), G(75.4, 4.8, 17.2, 17.2)],
+      B(74, 3.4, 20, 20, { bg: '#fff', rd: 50, sh: '0 0 0 .4cqw #e8e8e8' }), G(75.4, 4.8, 17.2, 17.2, { kind: 'primary' })],
     bk: FLBK, sure: 'a' });
   // 1991 (Bagwell): a bright yellow card, the first name small and the last name large in spaced black roman capitals
   // between black rules over the photo, FLEER '91 on the photo at its lower right, the team and position spaced between

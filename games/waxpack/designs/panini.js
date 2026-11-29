@@ -75,7 +75,7 @@
     L: [V(0, 96, 100, 24, sv(100, 24, [0, 1, 2, 3, 4].map(function (i) { return '<rect x="0" y="' + (2 + i * 4.4) + '" width="4" height="2.6" fill="#d8232a"/><rect x="96" y="' + (2 + i * 4.4) + '" width="4" height="2.6" fill="#d8232a"/>'; }).join(''))),
       B(4, 120.6, 92, 12.4, { bg: 't1', sh: 'inset 0 0 0 .35cqw rgba(255,255,255,.25)' }),
       V(5, 121, 90, 12, sv(90, 12, tx(3, 9, 84, PAG + ';font-weight:700;font-size:7.6px', '#f3d23a', '{NM}<tspan style="' + HVF + ';font-size:5.2px;font-weight:700"> {PS}</tspan>'))),
-      G(72, 98, 20, 20), MK(5, 5, 17, 8)],
+      G(72, 98, 20, 20, { kind: 'primary' }), MK(5, 5, 17, 8)],
     bk: DBK, sure: 'a' });
   // 1986 (Jose Canseco): blue with black pinstripes, the photograph cut on a slant at its foot, a red band rising across
   // it with the name in white italic capitals, the team's mark at its lower left, Donruss '86 on a red tab at the top
@@ -83,7 +83,7 @@
   def('donruss', 1986, { bg: PIN86, tex: ['grain'], ph: P(6, 5, 88, 125, { f: G80, cp: 'polygon(0 4%,100% 0,100% 86%,0 95%)' }),
     L: [V(3, 102, 94, 30, sv(94, 30, '<path d="M2 20 92 7V16L2 29Z" fill="#7fc7e8"/><path d="M2 21.2 92 8.4V14.8L2 27.8Z" fill="#d8232a"/>' +
         tx(7, 25.2, 68, HVF + ';font-weight:800;font-style:italic;font-size:6.4px', '#fff', '{NM}<tspan style="font-size:4.6px;font-weight:500"> {PS}</tspan>', { tr: 'rotate(-8.1 7 24)' })), { zi: 3 }),
-      G(8, 85, 18, 16), V(4, 3.4, 30, 7, sv(30, 7, '<path d="M0 3 30 0V5L0 7Z" fill="#d8232a"/>')), MK(5, 3, 26, 6.6, { rot: -5.5 })],
+      G(8, 85, 18, 16, { kind: 'primary' }), V(4, 3.4, 30, 7, sv(30, 7, '<path d="M0 3 30 0V5L0 7Z" fill="#d8232a"/>')), MK(5, 3, 26, 6.6, { rot: -5.5 })],
     bk: DBK, sure: 'a' });
   // 1987 (Greg Maddux): black with a pattern of gold dots and rules, yellow tabs on both edges, the photograph in a
   // white frame with rounded corners, the name in yellow capitals on a red band in the frame's foot, the team's mark at
@@ -93,7 +93,7 @@
     L: [B(0, 24, 3.2, 38, { bg: '#f2d23a' }), B(96.8, 24, 3.2, 38, { bg: '#f2d23a' }),
       B(7.4, 116, 85.2, 11, { bg: '#d8232a', rd: '0 0 4.5cqw 4.5cqw', sh: '0 .9cqw 0 #f4f3ee, .9cqw .9cqw 0 #f4f3ee, -.9cqw .9cqw 0 #f4f3ee' }),
       T('NM', 10, 116.4, 70, 10, { f: HV, w: 800, z: 5.6, c: '#f6d84a', up: 1 }), T('PS', 74, 116.4, 16, 10, { f: HV, w: 700, z: 4, c: '#f6d84a' }),
-      G(72, 94, 18, 18), MK(8, 6.4, 22, 9.6)],
+      G(72, 94, 18, 18, { kind: 'primary' }), MK(8, 6.4, 22, 9.6)],
     bk: DBK, sure: 'a' });
   // 1988 (Tom Glavine): black, cut by blue and red bars along every edge, the photograph in a thin white line, the name
   // in white on a red band at its foot, the team's mark at the lower right, the red DONRUSS at the top left
@@ -105,7 +105,7 @@
         '<rect x="0" y="135.8" width="20" height="4.2" fill="url(#d88)"/><rect x="34" y="135.8" width="8" height="4.2" fill="#d8232a"/><rect x="52" y="135.8" width="48" height="4.2" fill="url(#d88)"/>'), { zi: 0 }),
       B(6, 117.5, 88, 11, { bg: '#d8232a', sh: '0 0 0 .45cqw #f4f4f4' }),
       V(8, 118, 84, 10, sv(84, 10, tx(1, 7.6, 80, "font-family:'Wax Cond',sans-serif;font-weight:600;font-size:8px", '#fff', '{nm}<tspan style="font-size:5.4px"> {PS}</tspan>'))),
-      B(70, 96, 21, 20, { bg: 't1', rd: 1, sh: '0 0 0 .35cqw #f4f4f4' }), G(71.5, 97, 18, 18), MK(7.4, 8, 22, 9)],
+      B(70, 96, 21, 20, { bg: 't1', rd: 1, sh: '0 0 0 .35cqw #f4f4f4' }), G(71.5, 97, 18, 18, { kind: 'primary' }), MK(7.4, 8, 22, 9)],
     bk: DBK, sure: 'a' });
   // 1989 (Ken Griffey Jr.): bands of color across the top and foot (one of the set's fades), black edges down both sides
   // shading into the color, the name in white at the top, the DONRUSS 89 mark at the photograph's lower left
@@ -115,7 +115,7 @@
     ph: P(4, 9.6, 92, 118.4, { f: G80 }),
     L: [B(0, 0, 100, 9.6, { bg: 'linear-gradient(90deg,pk,pk2)' }), B(0, 128, 100, 12, { bg: 'linear-gradient(90deg,pk,pk2)' }),
       V(4, 0, 92, 9.6, sv(92, 9.6, tx(1, 7.4, 88, "font-family:'Wax Cond',sans-serif;font-weight:600;font-size:7.6px", '#fff', '{nm}<tspan style="font-size:5.2px"> {PS}</tspan>'))),
-      G(74, 108, 20, 18), MK(6, 117, 19, 8.6)],
+      G(74, 108, 20, 18, { kind: 'primary' }), MK(6, 117, 19, 8.6)],
     bk: DBK, sure: 'a' });
   // 1990 (Sammy Sosa): red with black splatter, the photograph in a thin black line, the name in a white script across
   // the top with the position and team at the right over a black rule, DONRUSS 90 at the top left
@@ -124,7 +124,7 @@
     L: [B(5, 14.8, 90, .8, { bg: '#121212' }),
       V(4, 2, 70, 15, sv(70, 15, tx(3, 12.4, 64, SCR + ';font-size:13px', '#fff', '{nm}', { st: '#121212', sw: .6, tr: 'rotate(-5 3 12)' }))),
       T('PS', 70, 6.4, 25, 4.6, { f: HV, w: 700, z: 3.6, c: '#fff', al: 'r' }), T('TM', 60, 10.4, 35, 4.6, { f: HV, w: 700, z: 3.6, c: '#fff', al: 'r', up: 1 }),
-      G(7, 117, 15, 14), MK(3.6, 1.6, 21, 6.4)],
+      G(7, 117, 15, 14, { kind: 'primary' }), MK(3.6, 1.6, 21, 6.4)],
     bk: DBK, sure: 'a' });
   // 1991 (Frank Thomas): blue (series 1) or green (series 2), the photograph in a white line, confetti and stripes at
   // the edges, a red band rising across the foot with the name in white Souvenir and the position on a cyan band
@@ -134,7 +134,7 @@
     L: [V(0, 0, 100, 140, sv(100, 140, '<rect x="0" y="53" width="6.4" height="2.4" fill="#f2d23a"/><rect x="0" y="56" width="6.4" height="1.4" fill="#fff"/><rect x="0" y="58" width="6.4" height="2.4" fill="#d8232a"/>' +
         '<rect x="0" y="96" width="6.4" height="2.6" fill="#d8232a"/><rect x="0" y="99.2" width="6.4" height="1.5" fill="#fff"/><rect x="0" y="101.4" width="6.4" height="2.6" fill="#f2d23a"/>' +
         CONF(.4, 14, '#7fd6f0') + CONF(.4, 27, '#f2d23a') + CONF(97.2, 46, '#7fd6f0') + CONF(97.2, 90, '#e04a9a')), { zi: 0 }),
-      B(10.6, 95.5, 24, 25, { bg: '#fbfaf4', rd: 1.2, sh: '0 0 0 .3cqw rgba(0,0,0,.25)', zi: 3 }), G(12, 97, 21, 22, { zi: 3 }),
+      B(10.6, 95.5, 24, 25, { bg: '#fbfaf4', rd: 1.2, sh: '0 0 0 .3cqw rgba(0,0,0,.25)', zi: 3 }), G(12, 97, 21, 22, { kind: 'primary', zi: 3 }),
       V(0, 105, 100, 35, sv(100, 35, '<path d="M0 21.5 100 7.5V17L0 31.5Z" fill="#e3272d" stroke="#111" stroke-width=".35"/><path d="M47 25.4 100 18V25.2L48 32.5Z" fill="#46c3e8" stroke="#111" stroke-width=".3"/>' +
         tx(6, 29, 50, "font-family:'Wax F Fraunces','Wax Pagella',Georgia,serif;font-weight:800;font-size:7.6px", '#fff', '{nm}', { tr: 'rotate(-7.8 6 29)' }) +
         tx(52, 31.4, 44, HVF + ';font-weight:500;font-size:4.6px', '#1c2a5e', '{PF}', { tr: 'rotate(-7.8 52 31.4)' })), { zi: 4 }),
@@ -243,7 +243,7 @@
     L: [B(0, 123.4, 100, 9.8, { bg: 'linear-gradient(180deg,#2c4386,#1a2b66)', sh: '0 -.4cqw 0 #8fa8d8', zi: 3 }),
       T('NM', 5, 123.4, 52, 9.8, { f: "'Wax F Bebas','Wax Block',sans-serif", z: 6.4, c: '#fff', va: 'c', ls: '.04em', zi: 4 }),
       V(56, 115, 28, 20, sv(28, 20, '<ellipse cx="14" cy="10" rx="13" ry="8.6" fill="#c8202e" stroke="#fff" stroke-width=".9"/><ellipse cx="14" cy="10" rx="11" ry="7" fill="none" stroke="#7a1016" stroke-width=".4"/>'), { zi: 3 }),
-      G(61, 118, 18, 14, { zi: 5 }), T('PS', 84, 123.4, 13, 9.8, { f: "'Wax F Bebas','Wax Block',sans-serif", z: 6.4, c: '#fff', al: 'c', va: 'c', zi: 4 }),
+      G(61, 118, 18, 14, { kind: 'word', zi: 5 }), T('PS', 84, 123.4, 13, 9.8, { f: "'Wax F Bebas','Wax Block',sans-serif", z: 6.4, c: '#fff', al: 'c', va: 'c', zi: 4 }),
       MK(57, 2.6, 40, 9, { zi: 4 })],
     bk: DBK2, sure: 'a' });
   // 2004 (Ichiro): the photograph to the edges, a screen of small white squares down the upper right and across the

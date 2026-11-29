@@ -186,7 +186,13 @@
       if (!url) { if (miss) miss(); return; }
       var t = new Image(); t.decoding = 'async'; t.referrerPolicy = 'no-referrer';
       t.onerror = function () { if (miss) miss(); };
-      t.onload = function () { img.removeAttribute('srcset'); img.referrerPolicy = 'no-referrer'; img.src = url; if (!img.style.objectPosition || !img.dataset.pos) img.style.objectPosition = img.dataset.pos || '50% 22%'; if (img.parentNode) img.parentNode.classList.add('real'); };
+      t.onload = function () {
+        img.removeAttribute('srcset'); img.referrerPolicy = 'no-referrer'; img.src = url;
+        // a studio headshot (MLB's, Baseball-Reference's) is framed by .wxc-ph.head in cardface.css unless the design places it
+        var head = root.WaxPhotos && root.WaxPhotos.kind && root.WaxPhotos.kind(url) === 'head';
+        if (!img.style.objectPosition || !img.dataset.pos) img.style.objectPosition = img.dataset.pos || (head ? '' : '50% 22%');
+        if (img.parentNode) { img.parentNode.classList.add('real'); img.parentNode.classList.toggle('head', !!head); }
+      };
       t.src = url;
     });
   }
@@ -332,11 +338,27 @@
     if (p.s === 'curl') { var cu = h('i', 'wxt-curl'); place(cu, p.r[0] + p.r[2] - p.r[2] * .14, p.r[1] + p.r[3] * .84, p.r[2] * .14, p.r[3] * .16); el.appendChild(cu); }
     return box;
   }
-  function logoEl(c, s) {
-    // the team's name in lettering at once; the season's cap mark over it once it has loaded (WaxLogos keeps it on the
-    // device), never holding up the card
-    var L = Wl(), d = h('div', 'wxt-lg txt'), p = L && L.url ? L.url(c.tc, c.sy || (c.year ? c.year - 1 : 0)) : null;
-    d.appendChild(h('span', '', nickFor(c) || (c.tc || '')));
+  function logoEl(c, s, bw, bh) {
+    // The team's mark as the real card of that season printed it (WaxLogos keeps it on the device): s.kind asks for the
+    // cap mark ('cap', the default), the team's primary logo ('primary', the mascot logos too) or its script wordmark
+    // ('word'); a kind the team had none of that season falls back cap, then primary. Until the mark has loaded, and
+    // where there is none, the team's name stands there as lettering printed on the card, never holding the card up.
+    s = s || {};
+    var kind = s.kind === 'primary' || s.kind === 'word' ? s.kind : 'cap';
+    var L = Wl(), y = c.sy || (c.year ? c.year - 1 : 0), d = h('div', 'wxt-lg txt k-' + kind);
+    var nk = c.kid ? 'Sandlot' : nickFor(c) || (c.tc || ''), wd = nk.split(' '), sp = h('span', '');
+    var two = kind !== 'word' && wd.length === 2 && bw && bh && bw / bh < 2.2;
+    if (two) { sp.appendChild(document.createTextNode(wd[0])); sp.appendChild(h('br')); sp.appendChild(document.createTextNode(wd[1])); }
+    else sp.textContent = nk;
+    if (bw && bh) {
+      var z = kind === 'word' ? Math.min(bh * .66, bw * .36) : two ? Math.min(bh * .34, bw * .3) : Math.min(bh * .5, bw * .3);
+      sp.style.fontSize = 'max(9px,' + z.toFixed(2) + 'cqw)';
+    }
+    d.appendChild(sp);
+    if (s.zi != null) d.style.zIndex = s.zi;
+    if (s.o != null) d.style.opacity = s.o;
+    if (s.rot) d.style.transform = 'rotate(' + s.rot + 'deg)';
+    var p = !c.kid && L && L.url ? L.url(c.tc, y, kind) : null;
     if (p) p.then(function (u) {
       if (!u) return;
       var im = h('img'); im.alt = ''; im.decoding = 'async'; im.draggable = false;
@@ -377,7 +399,7 @@
         var ss = Object.assign({}, s); delete ss.sh; sty(n, ss);
         if (/^(ln|nm|NM|LN)$/.test(l[1])) n.classList.add('nm');
       } else if (t === 'box') { n = h('i', 'wxt-box'); place(n, l[1], l[2], l[3], l[4]); sty(n, l[5]); }
-      else if (t === 'lg') { n = logoEl(c, l[5]); place(n, l[1], l[2], l[3], l[4]); }
+      else if (t === 'lg') { n = logoEl(c, l[5], l[3], l[4]); place(n, l[1], l[2], l[3], l[4]); }
       else if (t === 'mk') {
         // the maker's own logo as that year printed it (logos/topps.js), else its name in lettering
         var TL = pk.mk === 'topps' ? root.WaxToppsLogo && root.WaxToppsLogo[c.year] : root.WaxMakerLogos && root.WaxMakerLogos[pk.mk + ':' + c.year];
