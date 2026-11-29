@@ -590,12 +590,19 @@
     bk: BWBK2, sure: 'b', note: 'the printed name at the foot is a guess' };
   def('bowman', 1999, BW99);
   def('bowman', [1998].concat(range(2000, 2004)), Object.assign({}, BW99, { sure: 'c' }));
-  // 2005 (Kemp): a black card, the photo in a white panel with its lower right corner rounded deep, the white B on a
-  // blue square at the top left, the name in white wide capitals on the black at the foot, Bowman in script beside it
-  var BW05 = { bg: '#111214', ph: P(5.4, 4.6, 89.2, 112, { br: '3cqw 3cqw 18cqw 3cqw', b: '0 0 0 1.4cqw #f6f6f4', f: 'saturate(1.08) contrast(1.06)' }),
-    L: [K(5, 4, 12, 12), S(8, 98, 60, 15, { c: '#151515', z: 9 }),
-      V(4, 120, 66, 16, svt(660, 160, '<text data-fit="640" x="330" y="66" text-anchor="middle" style="font-family:\'Wax F Michroma\',sans-serif;font-size:50px" fill="#fff">{FN}</text><text data-fit="640" x="330" y="134" text-anchor="middle" style="font-family:\'Wax F Michroma\',sans-serif;font-size:50px" fill="#fff">{LN}</text>')),
-      T('mk', 66, 122, 32, 12, { f: "'Wax F Kaushan Script','Wax Script',cursive", z: 6.4, c: '#fff', al: 'c', lit: 'Bowman' })],
+  // 2005 (Kemp): a black card with cyan bars down both side edges, the photo in a window rounded deep at its top right
+  // and lower left, a black quarter disc at the top left holding the cyan B and FIRST YEAR round its edge, the photo's
+  // foot washed pale and ribbed with the signature and the name in wide black capitals on it, Bowman in black edged in
+  // silver on a black sweep at the lower right
+  var BW05 = { bg: '#121314', ph: P(4.2, 3.2, 91.6, 130.6, { br: '1cqw 15cqw 1cqw 15cqw', f: 'saturate(1.08) contrast(1.06)' }),
+    L: [B(0, 44, 4.2, 64, { bg: 'repeating-linear-gradient(180deg,#2fb4ea 0 .9cqw,#121314 .9cqw 2cqw)' }), B(95.8, 44, 4.2, 64, { bg: 'repeating-linear-gradient(180deg,#2fb4ea 0 .9cqw,#121314 .9cqw 2cqw)' }),
+      B(4.2, 104, 91.6, 29.8, { bg: 'repeating-linear-gradient(0deg,rgba(60,50,30,.10) 0 .3cqw,transparent .3cqw .9cqw),linear-gradient(180deg,rgba(236,232,218,0),rgba(236,232,218,.78) 22%,rgba(236,232,218,.9))', rd: '0 0 1cqw 15cqw' }),
+      V(0, 0, 35, 35, svt(400, 400, '<defs><path id="bw05a" d="M60 316A322 322 0 0 0 316 60"/></defs><path d="M0 0H380A380 380 0 0 1 0 380Z" fill="#121314"/><text style="' + sHV + ';font-weight:700;font-size:40px;letter-spacing:7px" fill="#fff"><textPath href="#bw05a" startOffset="50%" text-anchor="middle">FIRST YEAR</textPath></text>')),
+      K(5, 2.4, 14, 12.6),
+      S(6, 93, 74, 17, { c: '#1a1a1a', z: 14 }),
+      V(52, 112, 48, 28, svt(480, 280, '<path d="M480 0V280H40C200 270 330 190 480 0Z" fill="#121314"/>')),
+      V(66, 112.5, 30, 8, svt(380, 100, '<text x="190" y="74" text-anchor="middle" textLength="350" lengthAdjust="spacingAndGlyphs" style="font-family:\'Wax F Kaushan Script\',\'Wax Script\',cursive;font-size:76px" fill="#151515" stroke="#b9b9b9" stroke-width="5" paint-order="stroke">Bowman</text>')),
+      V(14, 122, 50, 13, svt(500, 160, '<text data-fit="480" x="250" y="72" text-anchor="middle" style="font-family:\'Wax F Michroma\',sans-serif;font-size:74px" fill="#222" stroke="#222" stroke-width="5">{FN}</text><text data-fit="480" x="250" y="152" text-anchor="middle" style="font-family:\'Wax F Michroma\',sans-serif;font-size:74px" fill="#222" stroke="#222" stroke-width="5">{LN}</text>'))],
     bk: BWBK2, sure: 'a' };
   def('bowman', 2005, BW05);
   def('bowman', range(2006, 2025), Object.assign({}, BW05, { sure: 'c' }));

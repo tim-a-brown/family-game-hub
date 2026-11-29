@@ -47,23 +47,47 @@
     return V(x, y, w, h, '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' + sh + t + '</svg>', o.s);
   }
 
-  // ── 1951: the Red Backs and Blue Backs: a game card with rounded corners; a red line round the face, quartered by the
-  // photograph's diamond on blue, the corners outside it cream and yellow, the name over the write-up in the yellow
-  // lower left (the play printed in two corners is the game's own, left out)
-  var Q51 = '<svg viewBox="0 0 88 126" preserveAspectRatio="none"><defs><clipPath id="q51"><rect x="0" y="0" width="88" height="126" rx="7"/></clipPath></defs>' +
-    '<g clip-path="url(#q51)"><path d="M44 0 H88 V48 L44 9 Z" fill="#f4cf3e"/><path d="M0 48 L44 87 V126 H0 Z" fill="#f4cf3e"/>' +
-    '<path d="M44 0 V9 M44 87 V126" stroke="#1b1b1b" stroke-width=".55"/></g>' +
-    '<rect x=".4" y=".4" width="87.2" height="125.2" rx="7" fill="none" stroke="#d2382e" stroke-width=".75"/>' +
-    '<path d="M44 9 L88 48 L44 87 L0 48 Z" fill="none" stroke="#1b1b1b" stroke-width=".6"/></svg>';
-  function y51(hd) {
-    return { bg: '#f2ecda', ph: P(6, 16, 88, 78, { s: 'diamond', f: 'grayscale(1) contrast(1.12) brightness(1.04)', bg: '#3f9bd2' }),
-      L: [V(6, 7, 88, 126, Q51, { zi: 2 }),
-        V(6, 16, 88, 78, '<svg viewBox="0 0 88 78" preserveAspectRatio="none"><path d="M44 0 L88 39 L44 78 L0 39 Z" fill="none" stroke="#3f9bd2" stroke-width="2.6" stroke-linejoin="round"/><path d="M44 .8 L87 39 L44 77.2 L1 39 Z" fill="none" stroke="#1b1b1b" stroke-width=".5"/></svg>'),
-        T('FN', 10, 98, 34, 5.4, { f: FR, w: 800, z: 4.3, c: '#1b1b1b' }), T('LN', 10, 103.6, 37, 7, { f: FR, w: 800, z: 5.6, c: '#1b1b1b' }),
-        T('FT', 10, 111.5, 36, 4.6, { f: FR, w: 600, z: 3.4, c: '#1b1b1b' }), T('pf', 10, 116, 36, 4.6, { f: FR, w: 600, z: 3.4, c: '#1b1b1b' })],
-      tex: 'grain', bk: R('early', { st: hd, ink: '#fff', hd: '#fff', hi: hd, bx: hd === '#b3261e' ? '#d84a3a' : '#3d6cb8', pn: 'fact' }), sure: 'b', note: hd === '#b3261e' ? 'Red Backs' : 'Blue Backs' };
+  // ── 1951: the Red Backs and Blue Backs, game cards a little wider than the rest (drawn in a 109 by 140 box squeezed
+  // to the card): a red line with round corners inside a cream edge, quartered by the photograph's diamond on blue, the
+  // top right and bottom left quarters yellow, a black rule from the frame to the diamond's top and bottom points; the
+  // play's red baseball with its "1" and SINGLE at the top left and again upside down at the bottom right; a small batter
+  // drawn at the top right; the name over a line of words in the yellow lower left; "No. 38 IN A SERIES OF 52" along the
+  // diamond's lower right edge (each player keeps one number)
+  function ball51() {
+    return '<circle cx="13.6" cy="16.6" r="9.4" fill="#e0372d"/>' +
+      '<path d="M7.2 9.6 C 9.6 13.6 9.6 19.6 7.2 23.6 M20 9.6 C 17.6 13.6 17.6 19.6 20 23.6" fill="none" stroke="#fff" stroke-width=".55" stroke-dasharray="1 .9"/>' +
+      '<text x="13.8" y="21.8" text-anchor="middle" font-size="13.4" fill="#fff" style="font-family:' + SF.fr + ';font-weight:700">1</text>' +
+      '<text transform="translate(3.2 37.6) rotate(-14)" font-size="10.6" fill="#e0372d" style="font-family:' + SF.os + ';font-weight:700" letter-spacing="-.2" textLength="23.5" lengthAdjust="spacingAndGlyphs">SINGLE</text>';
   }
-  def('topps', 1951, [y51('#b3261e'), y51('#1f4e9a')]);
+  var BAT51 = '<g stroke="#1b1b1b" stroke-linejoin="round" stroke-linecap="round">' +
+    '<path d="M80.4 8.6 L78.6 21.6" stroke-width="1.5"/><path d="M80.4 8.6 L78.6 21.6" stroke="#e6c48c" stroke-width=".8"/>' +
+    '<path d="M87 32.4 L93.2 36.4 L97.6 41.4 M86 32.8 L84.6 39.8 L85.6 47.4" fill="none" stroke-width="2.6"/>' +
+    '<path d="M87 32.4 L93.2 36.4 L96.2 39.8 M86 32.8 L84.6 39.8 L85 44.6" fill="none" stroke="#fff" stroke-width="1.7"/>' +
+    '<path d="M95.6 39 L98 42 M85 44 L85.4 47.6" fill="none" stroke="#6e1d18" stroke-width="1.5"/>' +
+    '<path d="M97.6 41.6 L100 42.8 M85.4 48 L88 49.6" fill="none" stroke-width="1.6"/>' +
+    '<path d="M81 22.6 L84.6 22 L88.4 32.2 L84.8 34 Z" fill="#fff" stroke-width=".45"/>' +
+    '<path d="M82.2 23.4 L79 21.6" stroke-width="1.6"/><path d="M82.2 23.4 L79 21.6" stroke="#fff" stroke-width=".8"/>' +
+    '<circle cx="83.2" cy="19.6" r="2" fill="#f2d6b6" stroke-width=".4"/><path d="M81.2 19 C 81.4 16.8 84.6 16.6 85 18.6 L86.2 18.8 L81.2 19.4 Z" fill="#2a2a2a" stroke-width=".25"/></g>';
+  function q51(n) {
+    return '<svg viewBox="0 0 109.2 140" preserveAspectRatio="none"><defs><clipPath id="q51"><rect x="4.6" y="6" width="100" height="127.4" rx="8"/></clipPath></defs>' +
+      '<g clip-path="url(#q51)"><path d="M53.4 0 H109 V70 H99.6 L53.4 21 Z" fill="#f3d33f"/><path d="M0 70 H7 L53.4 119.2 V140 H0 Z" fill="#f3d33f"/></g>' +
+      '<path d="M53.4 6 V21 M53.4 119.2 V133.4" stroke="#1b1b1b" stroke-width=".55"/>' +
+      '<path d="M53.4 21 L99.6 70 L53.4 119.2 L7 70 Z" fill="none" stroke="#1b1b1b" stroke-width=".55"/>' +
+      '<rect x="4.6" y="6" width="100" height="127.4" rx="8" fill="none" stroke="#d6362c" stroke-width=".8"/>' +
+      ball51() + '<g transform="rotate(180 54.6 70)">' + ball51() + '</g>' + BAT51 +
+      '<text transform="translate(60.4 117.8) rotate(-46.5)" font-size="4.3" fill="#1b1b1b" style="font-family:' + SF.fu + ';font-weight:600" letter-spacing=".15" data-fit="53">No. ' + n + ' IN A SERIES OF 52</text>' +
+      '<text x="11" y="94.4" font-size="4.8" fill="#1b1b1b" style="font-family:' + SF.fr + ';font-weight:800" data-fit="38">{FN}</text>' +
+      '<text x="11" y="102.8" font-size="4.8" fill="#1b1b1b" style="font-family:' + SF.fr + ';font-weight:800" data-fit="40">{LN}</text>' +
+      '<text x="11" y="108.2" font-size="3.8" fill="#1b1b1b" style="font-family:' + SF.fu + ';font-weight:600" data-fit="34">{ft}</text>' +
+      '<text x="11" y="112.6" font-size="3.8" fill="#1b1b1b" style="font-family:' + SF.fu + ';font-weight:600" data-fit="34">{pf}.</text></svg>';
+  }
+  function y51(hd, n) {
+    return { bg: '#efe8d6', ph: P(6.4, 21, 84.7, 98.2, { s: 'diamond', f: 'grayscale(1) contrast(1.12) brightness(1.04)', bg: '#3a9ad6', pos: '50% 20%' }),
+      L: [V(0, 0, 100, 140, q51(n), { zi: 2 })],
+      tex: 'grain', bk: R('early', { st: hd, ink: '#fff', hd: '#fff', hi: hd, bx: hd === '#b3261e' ? '#d84a3a' : '#3d6cb8', pn: 'fact' }), sure: 'a', note: hd === '#b3261e' ? 'Red Backs' : 'Blue Backs' };
+  }
+  var V51 = []; for (var n51 = 1; n51 <= 52; n51++) V51.push(y51('#b3261e', n51), y51('#1f4e9a', n51));
+  def('topps', 1951, V51);
 
   // ── 1952: the painted portrait inside a thin black line on cream stock; the team's mark on its own square at the lower
   // left, overlapping a name plate framed in a marquee of bulbs, the name in Franklin Gothic capitals over the signature
@@ -77,53 +101,61 @@
   }
   def('topps', 1952, [y52('#f2cf3a'), y52('#e2552f'), y52('#f7f2e2'), y52('#7fb6d8')]);
 
-  // ── 1953: the painting to a thin white edge; a black or red plate at the foot with the name in white Franklin Gothic
-  // Condensed and, under it, the position in red or white italic beside the team in yellow capitals; the team's mark in
-  // a round badge at the lower right, or on a diamond at the lower left with the plate beside it
-  function y53(plate, posc, side) {
-    var L = [], r = side === 'r';
-    var x = r ? 2.4 : 24, w = r ? 62 : 73.6;
-    L.push(B(x, 117.5, w, 20.1, { bg: plate }),
-      flow(x + 3, 118.3, w - 6, 9.6, [{ t: '{NM}', f: 'os', w: 700, z: 8.6, c: '#fff', ls: .1 }], r ? 'l' : 'r'),
-      flow(x + 3, 128.3, w - 6, 7.4, [{ t: '{pf}', f: 'bc', w: 600, it: 1, z: 7.6, c: posc }, { t: '{FT}', f: 'os', w: 700, z: 7.2, c: '#f4cf3a', dx: 1.6 }], r ? 'l' : 'r'));
-    if (r) L.push(B(61.5, 106, 30, 30, { bg: '#f4cf3a', rd: 50, sh: '0 0 0 .45cqw #141414' }), G(64.5, 109, 24, 24, { kind: 'primary' }));
-    else L.push(B(6, 109, 22, 22, { bg: '#e2552f', rot: 45, sh: '0 0 0 .5cqw #fff, 0 0 0 .9cqw #141414' }), G(8, 111, 18, 18, { kind: 'primary' }));
-    return { bg: '#f8f5ec', ph: P(2.4, 2.4, 95.2, 135.2, { f: PAINT }), L: L, tex: 'grain', bk: R('early', { pn: 'quiz' }), sure: 'a', note: 'painted fronts' };
+  // ── 1953: the painting to a thin edge; a black (now and then red) plate from a fifth of the way across to the right
+  // edge, the first name in mixed case and the last in capitals, white condensed gothic set to the right, under it the
+  // position in red (or white) italic lowercase beside the team in yellow capitals; the team's own logo of the day at
+  // the lower left, standing over the plate's left end
+  function y53(plate, posc) {
+    return { bg: '#f8f5ec', ph: P(1.2, 1.2, 97.6, 137.6, { f: PAINT }),
+      L: [B(21.3, 115.3, 77.5, 21.5, { bg: plate }),
+        flow(24, 117.2, 72.6, 10, [{ t: '{fn}', f: 'os', w: 600, z: 8.6, c: '#f4efdc' }, { t: '{LN}', f: 'os', w: 600, z: 8.6, c: '#f4efdc', dx: 1.8 }], 'r', { by: .86 }),
+        flow(24, 128.6, 72.6, 7.2, [{ t: '{pf}', f: 'bc', w: 600, it: 1, z: 7.4, c: posc, lo: 1, ls: .4 }, { t: '{FT}', f: 'os', w: 600, z: 7.2, c: '#f4d43a', dx: 2.2, ls: .5 }], 'r', { by: .84 }),
+        G(4, 98.5, 32, 30, { kind: 'primary' })],
+      tex: 'grain', bk: R('early', { pn: 'quiz' }), sure: 'a', note: 'painted fronts' };
   }
-  def('topps', 1953, [y53('#141414', '#e8402e', 'r'), y53('#d8352a', '#fff', 'r'), y53('#141414', '#e8402e', 'l'), y53('#d8352a', '#fff', 'l')]);
+  def('topps', 1953, [y53('#141414', '#e23c2c'), y53('#141414', '#e23c2c'), y53('#141414', '#e23c2c'), y53('#c8302a', '#fff')]);
 
-  // ── 1954: a field of one bright color with the portrait large in color and the player again in action in black and
-  // white; the name spaced out across the top in red or white heavy Franklin Gothic, the position in italic and the team
-  // in condensed capitals under it, the team's mark at the top left or the top right
-  function y54(field, nmc, side) {
-    var l = side === 'l', tx = l ? 34 : 4, lg = l ? 2.5 : 68;
-    return { bg: field, ph: P(2, 26, 78, 112, { f: LITHO, bg: field }),
-      L: [I(l ? 60 : 62, l ? 19 : 34, 37, l ? 62 : 62, { f: BWP, pos: '50% 30%', zm: 1.1 }),
-        frame('#f6f4ec', 2), G(lg, 2.5, 30, 28, { kind: 'primary' }),
-        flow(tx, 2.6, 63, 7.4, [{ t: '{NM}', f: 'fr', w: 900, z: 8.4, c: nmc, ls: .9 }], 'l', nmc === '#fff' ? {} : { st: '#fff', sw: .5 }),
-        flow(tx, 10.2, 63, 6.2, [{ t: '{pf}', f: 'bc', w: 800, it: 1, z: 8.4, c: '#1b1b1b' }, { t: '{FT}', f: 'os', w: 700, z: 7.6, c: '#1b1b1b', dx: 1.8 }], 'l'),
-        S(42, 116, 54, 16, { c: '#1d1d1d', z: 9.5 })],
+  // ── 1954: a field of one bright color, the portrait large in color at the lower left and the player again in action at
+  // the upper right, both standing free on the field (no box); the name spaced out across the top in heavy Franklin
+  // Gothic, the position in lowercase italic and the team in condensed capitals under it, the team's mark of the day in
+  // the top corner
+  // soften a picture's edges into the field it stands on (until the kit cuts the player out)
+  function feather(x, y, w, h, field, id, a) {
+    return V(x, y, w, h, '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><radialGradient id="' + id + '" cx="50%" cy="50%" r="72%">' +
+      '<stop offset="' + (a || .5) + '" stop-color="' + field + '" stop-opacity="0"/><stop offset=".72" stop-color="' + field + '" stop-opacity=".88"/><stop offset=".86" stop-color="' + field + '"/></radialGradient></defs>' +
+      '<rect width="100" height="100" fill="url(#' + id + ')"/></svg>', { zi: 4 });
+  }
+  function y54(field, nmc, side, n) {
+    var l = side === 'l', tx = l ? 33.5 : 4, lg = l ? 2.5 : 68;
+    return { bg: field, ph: P(l ? 2 : 26, 34, 72, 104, { f: LITHO, bg: field, pos: '50% 15%' }),
+      L: [I(l ? 46 : 2, 22, 52, 86, { f: 'saturate(.75) sepia(.2) contrast(1.05) brightness(1.06)', pos: '50% 30%', zm: 1 }), feather(l ? 46 : 2, 22, 52, 86, field, 'f54' + n, .42),
+        frame('#f6f4ec', 1.6), G(lg, 2.2, 29.5, 30, { kind: 'primary' }),
+        flow(tx, 2.6, 62.5, 7.2, [{ t: '{NM}', f: 'fr', w: 900, z: 8.4, c: nmc, ls: .9 }], l ? 'r' : 'l', nmc === '#fff' ? {} : { st: '#fff', sw: .5 }),
+        flow(tx, 10.6, 62.5, 6.4, [{ t: '{pf}', f: 'bc', w: 700, it: 1, z: 8.4, c: '#1b1b1b', lo: 1 }, { t: '{FT}', f: 'os', w: 600, z: 7.8, c: '#1b1b1b', dx: 1.8, ls: .5 }], l ? 'r' : 'l'),
+        S(l ? 46 : 8, 98, 50, 36, { c: '#1d1d1d', z: 9.5, rot: -55 })],
       tex: 'grain', bk: R('gray', { hd: '#2f6b3a', pn: 'cartoon' }), sure: 'a' };
   }
-  def('topps', 1954, [y54('#e8692f', '#fff', 'l'), y54('#f2d434', '#d8352a', 'l'), y54('#ece8dc', '#d8352a', 'r'), y54('#3d8ed0', '#fff', 'r'),
-    y54('#2f9a57', '#fff', 'l'), y54('#f2d434', '#d8352a', 'r')]);
+  def('topps', 1954, [y54('#ec7a34', '#fff', 'l', 0), y54('#f2d434', '#d8352a', 'l', 1), y54('#ece8dc', '#d8352a', 'r', 2), y54('#3d8ed0', '#fff', 'r', 3),
+    y54('#2f9a57', '#fff', 'l', 4), y54('#f2d434', '#d8352a', 'r', 5)]);
 
-  // ── 1955 (printed sideways): a field of one color with a large portrait and the player in action, the team's mark on a
-  // diamond in the top corner, a black or red band along the foot with the name spaced out in white, the position in
-  // italic and the team in italic capitals, set as one line
-  function y55(field, band, pc, tc, side) {
+  // ── 1955 (printed sideways): a field of one pale color with a large portrait at one end and the player in action at the
+  // other, both standing free on the field; the team's mark of the day on a red diamond in the top corner over the action
+  // picture; a dark green band along the foot with the name in spaced white capitals, the position in yellow lowercase
+  // italic and the team in yellow condensed capitals, set as one line
+  function y55(field, band, pc, side, n) {
     var l = side === 'l';
-    return { hz: 1, bg: field, ph: P(l ? 2 : 66, 2, 72, 83, { f: LITHO, bg: field }),
-      L: [I(l ? 72 : 30, 4, 34, 80, { f: LITHO, pos: '50% 25%', zm: 1.15 }), frameH('#f7f4ea', 2.2),
-        B(l ? 112 : 6, 4.5, 21, 21, { bg: '#d8402f', rot: 45, sh: '0 0 0 .55cqw #fff' }), G(l ? 114 : 8, 6.5, 17, 17, { kind: 'primary' }),
-        S(l ? 74 : 6, 52, 52, 20, { c: '#1d1d1d', z: 8.5, rot: -8 }),
-        B(2.2, 85.4, 135.6, 9.2, { bg: band }),
-        flow(6, 85.6, 128, 9, [{ t: '{NM}', f: 'fr', w: 800, z: 6.4, c: '#fff', ls: .9 }, { t: '{pf}', f: 'bc', w: 800, it: 1, z: 6.6, c: pc, dx: 3.4 },
-          { t: '{FT}', f: 'bc', w: 800, it: 1, z: 6.6, c: tc, dx: 1.6 }], 'l', { by: .72 })],
+    return { hz: 1, bg: field, ph: P(l ? 1.5 : 68, 1.5, 70.5, 85.5, { f: LITHO, bg: field, pos: '50% 12%' }),
+      L: [I(l ? 76 : 18, 3, 48, 72, { f: LITHO, pos: '50% 30%', zm: 1 }), feather(l ? 76 : 18, 3, 48, 72, field, 'f55' + n, .45),
+        frameH('#f4f0e2', 1.5),
+        B(l ? 111.5 : 7.5, 7.3, 21.4, 21.4, { bg: '#d8402f', rot: 45, zi: 5 }), G(l ? 113 : 9, 8.8, 18.4, 18.4, { kind: 'primary', zi: 5 }),
+        S(l ? 60 : 4, 62, 74, 20, { c: '#1d1d1d', z: 8.5, rot: -4, zi: 5 }),
+        B(3.3, 87.4, 133.5, 8.9, { bg: band, zi: 5 }),
+        flow(5.5, 87.6, 129, 8.5, [{ t: '“{FN}” {LN}', f: 'fr', w: 800, z: 6.6, c: '#fff', ls: 1 }, { t: '{pf}', f: 'bc', w: 700, it: 1, z: 7.4, c: pc, dx: 3.2, lo: 1 },
+          { t: '{FT}', f: 'os', w: 600, z: 7, c: pc, dx: 2.4, ls: .6 }], 'l', { by: .74, s: { zi: 6 } })],
       tex: 'grain', bk: R('gray', { hd: '#3a6f9b', pn: 'cartoon' }), sure: 'a', note: 'printed sideways' };
   }
-  def('topps', 1955, [y55('#f4dc3a', '#141414', '#e0442f', '#e0442f', 'l'), y55('#f4dc3a', '#d8352a', '#141414', '#141414', 'r'),
-    y55('#ef7a6b', '#141414', '#e0442f', '#e0442f', 'r'), y55('#f2efe2', '#141414', '#e0442f', '#e0442f', 'l'), y55('#8cc8e4', '#d8352a', '#141414', '#141414', 'l')]);
+  def('topps', 1955, [y55('#f5e874', '#2c6b55', '#f2e05a', 'l', 0), y55('#f5e874', '#2c6b55', '#f2e05a', 'r', 1), y55('#9fd0e6', '#2c6b55', '#f2e05a', 'l', 2),
+    y55('#f1ede0', '#2c6b55', '#f2e05a', 'r', 3), y55('#f5e874', '#2c6b55', '#f2e05a', 'l', 4), y55('#ef8f7a', '#2c6b55', '#f2e05a', 'r', 5)]);
 
   // ── 1956 (printed sideways): the player in action across the card behind a large portrait; the name in spaced white
   // capitals on a tab in a top corner, the position in italic and the team in condensed capitals on a bar of a second

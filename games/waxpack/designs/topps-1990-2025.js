@@ -12,7 +12,7 @@
   // words in an SVG, in one of the card fonts
   var FF = { blk: "'Wax Block'", cond: "'Wax Cond'", pag: "'Wax Pagella'", scr: "'Wax Script'", bung: "'Wax Bungee'", russo: "'Wax Russo'", lil: "'Wax Lilita'", slab: "'Wax Slab'",
     anton: "'Wax F Anton'", mark: "'Wax F Permanent Marker'", wide: "'Wax F Archivo Expanded'" };
-  var ANTON = "'Wax F Anton'", MARK = "'Wax F Permanent Marker'", WIDE = "'Wax F Archivo Expanded'";
+  var ARCI = "'Wax F T9 Archivo'", ARCC = "'Wax F T9 Archivo Cond'", ANTON = "'Wax F Anton'", MARK = "'Wax F Permanent Marker'", WIDE = "'Wax F Archivo Expanded'";
   function tx(t, x, y, z, o) {
     o = o || {};
     var st = 'font-family:' + (FF[o.f || 'blk'] || o.f) + ';font-weight:' + (o.w || 700) + (o.it ? ';font-style:italic' : '') + (o.ls ? ';letter-spacing:' + o.ls : '');
@@ -27,21 +27,26 @@
   var GOLD = ['#f7e7a6', '#a87b23', '#e9c867'], SILV = ['#f2f4f7', '#7d838d', '#d9dde3'];
   var FULL = function (L, k, o) { return Object.assign({ bg: '#fff', ph: P(0, 0, 100, 140, { f: 'saturate(1.08) contrast(1.04)' }), L: L.concat([k]), bk: bk('white', {}), sure: 'b', tex: 'gloss' }, o || {}); };
 
-  // ── 1990: bright speckled two-color borders; a different pair of colors for each team ─────────────────────────
-  // the outer border one color, a halftone band of a second color down its left and across its top, a thin colored
-  // line round the photograph, the team's name in tall italic capitals over its top left, the name on a plate at the
-  // foot in a third color
-  var C90 = [['#2b6fd6', '#d6d6d6', '#f4d21f', '#e8531c', '#e8531c'], ['#e23b2e', '#f4d21f', '#2b6fd6', '#f4d21f', '#2b6fd6'],
-    ['#1aa34a', '#f2a7c9', '#f4d21f', '#d93a8a', '#f4d21f'], ['#f08a1c', '#7fc6ef', '#1d3f9a', '#1d3f9a', '#7fc6ef'],
-    ['#7a3fa8', '#f4d21f', '#e23b2e', '#f4d21f', '#e23b2e'], ['#f4d21f', '#2bb3c9', '#e23b2e', '#e23b2e', '#2bb3c9'],
-    ['#d93a8a', '#1aa34a', '#f4d21f', '#1aa34a', '#f4d21f']];
+  // ── 1990: two-color borders in halftone (a dark color solid at the upper left, breaking into dots of a light color
+  // along the top and down the left, the dark color's dots thickening down the right and across the foot), a beveled
+  // frame (the first color on top and at the left, yellow at the right and the foot), the team's name in wide italic
+  // capitals with a larger first letter over the photograph, the name on a slanted plate at the foot. Each card a fixed
+  // pair of colors, not the team's: [dark, light, frame, name and plate]
+  var C90 = [['#2a4fae', '#8ec6ee', '#2a4fae', '#ea6527'], ['#d8262e', '#f6d84a', '#d8262e', '#2a5fc8'], ['#2a4fae', '#8ec6ee', '#2a4fae', '#ea6527'],
+    ['#168a46', '#f3a3c6', '#168a46', '#d93a8a'], ['#f08a1c', '#83c9ef', '#1d3f9a', '#1d3f9a'], ['#6c3aa0', '#f4d84a', '#6c3aa0', '#e23b2e'],
+    ['#d23d8c', '#9fd97a', '#1a8a46', '#1a8a46']];
   def('topps', 1990, C90.map(function (c) {
-    return { bg: c[0], ph: P(8, 9, 84, 117, { b: '0 0 0 .55cqw #111, 0 0 0 1.4cqw ' + c[2], f: 'saturate(1.12) contrast(1.06)' }),
-      L: [B(0, 0, 100, 140, { bg: 'radial-gradient(circle,' + c[1] + ' 34%,transparent 38%) 0 0/1.6cqw 1.6cqw', cp: 'polygon(0 0,100% 0,100% 4.5%,6% 4.5%,6% 100%,0 100%)' }),
-        sv(7, 4, 66, 17, tx('{TM}', 1, 14, 15, { f: 'cond', w: 800, it: 1, c: c[3], sk: '#111', sw: .9, tr: 'scale(1,1.1)' })),
-        B(20, 121, 72, 10, { bg: c[4], sh: '0 0 0 .5cqw #111', cp: 'polygon(3% 0,100% 0,100% 100%,0 100%)' }),
-        T('NM', 24, 121, 66, 10, { f: 'cond', w: 800, it: 1, z: 6.4, c: '#111', al: 'r', up: 1 }), M(75, 11, 14, 6.5)],
-      bk: bk('gray', { st: '#e7b24f', ink: '#1d1d1d', hd: '#2b2b2b' }), sure: 'a', note: 'speckled two-color borders, the colors by team', tex: 'dots' };
+    return { bg: c[1], ph: P(8.6, 8.2, 82.6, 123.5, { b: '0 0 0 .35cqw #111', f: 'saturate(1.12) contrast(1.06)' }),
+      L: [B(0, 0, 100, 140, { bg: 'radial-gradient(circle,' + c[0] + ' 42%,transparent 47%) 0 0/1.25cqw 1.25cqw', cp: 'polygon(94.4% 0,100% 0,100% 100%,0 100%,0 96.4%,94.4% 96.4%)' }),
+        B(20, 0, 74.4, 4.2, { bg: 'radial-gradient(circle,#fff 38%,transparent 44%) 0 0/1.25cqw 1.25cqw', o: .75 }),
+        B(0, 12, 5.3, 123, { bg: 'radial-gradient(circle,#fff 38%,transparent 44%) 0 0/1.25cqw 1.25cqw', o: .75 }),
+        B(0, 0, 100, 140, { bg: c[0], cp: 'polygon(0 0,20% 0,20% 4.2%,5.3% 4.2%,5.3% 12%,0 12%)' }),
+        B(5.3, 5.9, 89.1, 129.1, { bg: c[2], sh: '0 0 0 .3cqw #111', zi: 0 }),
+        B(5.3, 5.9, 89.1, 129.1, { bg: '#f6d21c', zi: 0, cp: 'polygon(96.6% 0,100% 0,100% 100%,3.6% 100%,3.6% 98%,96.6% 98%)' }),
+        T('TM', 8, 6.6, 76, 9.4, { f: WIDE, w: 800, it: 1, z: 7.4, c: c[3], ls: '-.02em' }),
+        B(20, 123.4, 72, 8.2, { bg: c[3], sh: '0 0 0 .3cqw #111', cp: 'polygon(3% 0,100% 0,98.6% 100%,0 100%)' }),
+        T('NM', 24, 123.4, 64.5, 8.2, { f: ARCC, w: 900, it: 1, z: 7.3, c: '#111', al: 'r', up: 1 }), M(75.5, 10.5, 13.5, 7)],
+      bk: bk('gray', { st: '#e7b24f', ink: '#1d1d1d', hd: '#2b2b2b' }), sure: 'a', note: 'two-color halftone borders, a fixed pair of colors on each card' };
   }));
   // ── 1991: the fortieth year: white border, a team-colored frame with a red line inside, the team's mark on a
   // pennant at the photograph's lower right, the position and name in a dark band along the foot ──────────────────

@@ -154,6 +154,18 @@
         tx(45.8, 12.6, 84, "font-family:'Wax F Anton','Wax Block',Impact,sans-serif;font-size:12.6px;letter-spacing:.2px", 'url(#d92)', '{NM}', { a: 'middle', st: '#1d1d1d', sw: .55 })), { zi: 4 }),
       V(4.2, 129.6, 91.6, 6.4, sv(91.6, 6.4, tx(45.8, 4.8, 80, HVF + ';font-size:4px', '#25346a', '{TM} &#8226; {PF}', { a: 'middle' })), { zi: 4 })],
     bk: DBK2, sure: 'a' });
+  // 1993 (Mike Piazza): a cream border, the photograph nearly to it in a thin dark line, the team's mark on a beveled
+  // diamond in its second color at the lower left, the name in white wide small capitals on a beveled bar in the
+  // team's color running from the diamond, the position at its right end, DONRUSS on its navy plate with 93 under the D
+  def('donruss', 1993, { bg: '#f5f1dc', tex: ['grain'], ph: P(3.7, 3.4, 92.8, 132.3, { f: G90, b: '0 0 0 .3cqw #1d1d22' }),
+    L: [V(25.6, 118.2, 68.2, 8.4, sv(68.2, 8.4, '<defs><linearGradient id="d93b" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".18" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>' +
+        '<path d="M0 0H66L68.2 1.4V7L66 8.4H0Z" fill="color-mix(in srgb,{t1} 78%,#1a1f3a)"/><path d="M0 0H66L68.2 1.4V7L66 8.4H0Z" fill="url(#d93b)"/><path d="M0 .3H66" stroke="#fff" stroke-opacity=".45" stroke-width=".35"/>' +
+        tx(7.6, 6.3, 46, "font-family:'Wax F Archivo Expanded','Wax Block',sans-serif;font-weight:800;font-size:5.6px;font-variant:small-caps;letter-spacing:-.1px", '#fff', '{nm}') +
+        tx(64, 6, 6, "font-family:'Wax F Archivo Expanded','Wax Block',sans-serif;font-weight:800;font-size:3.6px", '#fff', '{PS}', { a: 'end' })), { zi: 3 }),
+      V(5.6, 111, 23.4, 23.4, sv(24, 24, '<path d="M12 .6 23.4 12 12 23.4 .6 12Z" fill="{t2}" stroke="rgba(0,0,0,.35)" stroke-width=".3"/>' +
+        '<path d="M12 .6 23.4 12 21.6 12 12 2.4 2.4 12 .6 12Z" fill="#fff" fill-opacity=".3"/><path d="M.6 12 12 23.4 23.4 12 21.6 12 12 21.6 2.4 12Z" fill="#000" fill-opacity=".28"/>', 1), { zi: 4 }),
+      G(10.4, 115.8, 13.8, 13.8, { kind: 'primary', zi: 5 }), MK(6.6, 6.6, 17.6, 10.6, { zi: 4 })],
+    bk: DBK2, sure: 'a' });
   // 1994 (Albert Belle): the photograph to the edges, the gold DONRUSS on a black tile over the team's mark on a red
   // framed panel with 19 and 94 in its corners, the name in gold capitals on a navy band at its right
   def('donruss', 1994, { bg: '#151515', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G90 }),

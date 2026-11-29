@@ -8,3 +8,13 @@
 @font-face{font-family:'Wax F Bitter';src:url('../../../fonts/waxpack-f-bitter800.woff2') format('woff2');font-weight:400 900;font-display:swap}
 @font-face{font-family:'Wax F Anton';src:url('../../../fonts/waxpack-f-anton.woff2') format('woff2');font-weight:400 900;font-display:swap}
 @font-face{font-family:'Wax F Archivo Expanded';src:url('../../../fonts/waxpack-f-archivoexpanded.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Wax F Archivo XB';src:url('../../../fonts/waxpack-f-archivo-xb.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Wax F Archivo XBI';src:url('../../../fonts/waxpack-f-archivo-xbi.woff2') format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
+/* The position as each year's set worded it ("OUTFIELD", "3rd Base", "OF"): a design's SVG holds one <text> a position,
+   classed wP wC w1B w2B w3B wSS wLF wCF wRF wOF wDH, and one classed wd with the position as the data has it; its root
+   carries class t7pw and data-ps="{PS}", and only the matching one shows (topps-1970-1989.js, posWords). */
+.t7pw .w{display:none}
+.t7pw[data-ps="P"] .wP,.t7pw[data-ps="C"] .wC,.t7pw[data-ps="1B"] .w1B,.t7pw[data-ps="2B"] .w2B,.t7pw[data-ps="3B"] .w3B,.t7pw[data-ps="SS"] .wSS,
+.t7pw[data-ps="LF"] .wLF,.t7pw[data-ps="CF"] .wCF,.t7pw[data-ps="RF"] .wRF,.t7pw[data-ps="OF"] .wOF,.t7pw[data-ps="DH"] .wDH{display:inline}
+.t7pw[data-ps="P"] .wd,.t7pw[data-ps="C"] .wd,.t7pw[data-ps="1B"] .wd,.t7pw[data-ps="2B"] .wd,.t7pw[data-ps="3B"] .wd,.t7pw[data-ps="SS"] .wd,
+.t7pw[data-ps="LF"] .wd,.t7pw[data-ps="CF"] .wd,.t7pw[data-ps="RF"] .wd,.t7pw[data-ps="OF"] .wd,.t7pw[data-ps="DH"] .wd{display:none}

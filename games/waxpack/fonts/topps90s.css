@@ -2,3 +2,8 @@
 @font-face{font-family:'Wax F Anton';src:url('../../../fonts/waxpack-f-anton.woff2') format('woff2');font-weight:400 900;font-display:swap}
 @font-face{font-family:'Wax F Permanent Marker';src:url('../../../fonts/waxpack-f-permanentmarker.woff2') format('woff2');font-weight:400 900;font-display:swap}
 @font-face{font-family:'Wax F Archivo Expanded';src:url('../../../fonts/waxpack-f-archivoexpanded.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Wax F T9 Archivo';src:url('../../../fonts/waxpack-f-t9-archivo900i.woff2') format('woff2');font-weight:900;font-style:italic;font-display:swap}
+@font-face{font-family:'Wax F T9 Archivo Cond';src:url('../../../fonts/waxpack-f-t9-archivocond900i.woff2') format('woff2');font-weight:900;font-style:italic;font-display:swap}
+/* 1990: the team's name has a larger first letter and a black keyline with a drop (printed lettering, not a font) */
+.wxt-topps[data-yr="1990"] .wxt-tx:not(.nm) > span { -webkit-text-stroke: .28cqw #111; text-shadow: .35cqw .35cqw 0 #111; paint-order: stroke fill; }
+.wxt-topps[data-yr="1990"] .wxt-tx:not(.nm) > span::first-letter { font-size: 1.5em; }

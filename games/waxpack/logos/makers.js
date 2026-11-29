@@ -102,7 +102,7 @@
   // 1995 to 2004: Bowman in a red brush script outlined in black (Guerrero, Jeter, Berkman, Hamilton)
   for (var bs = 1995; bs <= 2004; bs++) L['bowman:' + bs] = svg(200, 64, '<text x="100" y="48" text-anchor="middle" textLength="188" lengthAdjust="spacingAndGlyphs" style="font-family:\'Wax F Kaushan Script\',\'Wax Script\',cursive;font-size:50px" fill="#d8232a" stroke="#111" stroke-width="3" paint-order="stroke">Bowman</text>');
   // 2005 on (Kemp): the white B on a blue square
-  for (var bn = 2005; bn <= 2025; bn++) L['bowman:' + bn] = svg(60, 60, '<rect x="2" y="2" width="56" height="56" rx="4" fill="#1d5fb8" stroke="#fff" stroke-width="3"/><text x="30" y="47" text-anchor="middle" style="' + HVI + ';font-weight:900;font-size:44px" fill="#fff">B</text>');
+  for (var bn = 2005; bn <= 2025; bn++) L['bowman:' + bn] = svg(60, 60, '<text x="30" y="50" text-anchor="middle" style="' + HVI + ';font-weight:900;font-size:56px" fill="#2b9fd8" stroke="#0e1a2a" stroke-width="5" paint-order="stroke">B</text><text x="30" y="50" text-anchor="middle" style="' + HVI + ';font-weight:900;font-size:56px" fill="none" stroke="#bfe6f7" stroke-width="1.2">B</text>');
 
   // ── SkyBox: the name in its italic block letters with a swoosh ───────────────────────────────────────────────
   for (var k = 1997; k <= 2001; k++) L['skybox:' + k] = svg(170, 50, '<path d="M4 44Q80 30 166 40" fill="none" stroke="#8fbce6" stroke-width="4"/><text x="2" y="34" textLength="164" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:36px" fill="#fff" stroke="#0f1d3a" stroke-width="1.5" paint-order="stroke">SKYBOX</text>');
@@ -147,8 +147,11 @@
   // 1991 (Frank Thomas): DONRUSS in red capitals outlined in white, the D a ball and bat, '91 in black italic
   L['donruss:1991'] = svg(170, 40, '<g transform="scale(.8)">' + dcaps('#d8232a', '#fff') + '</g>' + word('91', 138, 18, 26, 17, '#111', '#fff', { f: HV + ';font-weight:900', it: 1, sw: 1.5 }));
   L['donruss:1992'] = svg(170, 40, word('DONRUSS 1992', 2, 30, 166, 24, '#141414', null, { f: HV + ';font-weight:800' }));
-  // 1993 (Mike Piazza): the red D tile with DONRUSS under it
-  L['donruss:1993'] = svg(40, 42, '<rect width="40" height="42" fill="#fff"/><path d="M6 4H20Q34 4 34 20Q34 36 20 36H6Z" fill="#d8232a"/><path d="M12 11H19Q27 11 27 20Q27 29 19 29H12Z" fill="#fff"/>' + word('DONRUSS', 3, 41, 34, 5, '#111', null, { f: HV + ';font-weight:800' }));
+  // 1993 (Mike Piazza): DONRUSS in red capitals, the D a ball, on a navy plate edged in white with a tab under the D
+  // holding 93 in red
+  L['donruss:1993'] = svg(176, 106, '<path d="M5 5H171V60H52V101H5Z" fill="#1c2766" stroke="#f4f1e4" stroke-width="5" stroke-linejoin="round"/>' +
+    word('DONRUSS', 12, 52, 152, 48, '#e2372a', null, { f: BLK }) + '<circle cx="25" cy="31" r="9" fill="#fbfaf2" stroke="#c8202e" stroke-width="1.4"/>' +
+    '<path d="M19 25Q23 31 19 37M31 25Q27 31 31 37" stroke="#c8202e" stroke-width="1" fill="none"/>' + word('93', 12, 96, 32, 34, '#e2372a', null, { f: BLK }));
   // 1994 (Albert Belle): DONRUSS in gold foil capitals; 1996 (Derek Jeter) the same in silver
   L['donruss:1994'] = svg(170, 40, '<defs>' + grad('dg94', GOLD, 0, 1) + '</defs>' + word('DONRUSS', 2, 34, 164, 34, 'url(#dg94)', '#3a2a08', { f: BLK, sw: 1.2 }));
   L['donruss:1996'] = svg(170, 40, '<defs>' + grad('dg96', SILVER, 0, 1) + '</defs>' + word('DONRUSS', 2, 34, 164, 34, 'url(#dg96)', '#222', { f: BLK, sw: 1.2 }));
