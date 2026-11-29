@@ -7,11 +7,15 @@ Source: the Lahman Baseball Database (seanlahman.com), via the pylahman package'
 credited in the game's rules.
 
   pip install pyarrow && pip download --no-deps pylahman && unzip pylahman-*.whl
-  python3 scripts/build-waxpack-mlb.py path/to/pylahman/data
+  python3 scripts/build-waxpack-mlb.py path/to/pylahman/data [path/to/chadwick/data]
+  (the Chadwick register's people-*.csv, raw.githubusercontent.com/chadwickbureau/register/master/data/, gives the
+  name suffixes, joined to Lahman by Baseball-Reference id; scripts/build-waxpack-backs.py builds what a card back
+  prints beside this file)
 
 Output (compact on purpose):
   { "upto": last season, "teams": {teamID: name}, "lg": {year: [AVG, HR/AB, SB/G, BB/PA, SO/PA, ERA, K/9, BB/9]},
-    "p": ["First|Last|born|BT|hitting|pitching|honors", ...] }
+    "p": ["First|Last|born|BT|hitting|pitching|honors|suffix", ...] }
+  suffix   = "Jr.", "Sr.", "II", "III" (only where he has one; the field is left off otherwise)
   BT       = bats and throws ("RR", "LL", "SR")
   hitting  = "year,team,G,AB,H,2B,3B,HR,RBI,SB,BB,SO,pos;..."   (pos = most games at a position that season)
   pitching = "year,team,G,GS,IPouts,H,ER,HR,BB,SO,W,L,SV;..."
@@ -34,6 +38,12 @@ def n(x):
 
 people, bat, pit, app, teams = T('People'), T('Batting'), T('Pitching'), T('Appearances'), T('Teams')
 asg, hof, aw = T('AllstarFull'), T('HallOfFame'), T('AwardsPlayers')
+import glob
+SFX = {}
+for f in sorted(glob.glob(os.path.join(sys.argv[2], 'people-*.csv'))) if len(sys.argv) > 2 else []:
+    import csv as _csv
+    for r in _csv.DictReader(open(f, encoding='utf8')):
+        if r.get('key_bbref') and r.get('name_suffix'): SFX[r['key_bbref']] = r['name_suffix']
 
 tname, wsw = {}, set()
 for r in rows(teams):
@@ -99,7 +109,9 @@ for r in rows(people):
     h = hon.get(pid, {})
     hs = ' '.join(k + '.'.join(str(y) for y in sorted(h[k])) for k in 'AHMCRGSW' if k in h and h[k])
     bt = (r.get('bats') or '?')[:1] + (r.get('throws') or '?')[:1]
-    out_p.append('|'.join([first, last, str(n(r.get('birthYear')) or ''), bt, ';'.join(hb), ';'.join(hp), hs]))
+    row = [first, last, str(n(r.get('birthYear')) or ''), bt, ';'.join(hb), ';'.join(hp), hs]
+    if SFX.get(r.get('bbrefID') or ''): row.append(SFX[r['bbrefID']])
+    out_p.append('|'.join(row))
 
 json.dump({'upto': upto, 'teams': tname, 'lg': lg, 'p': out_p}, open(out, 'w'), separators=(',', ':'), ensure_ascii=False)
 print('waxpack mlb.json: %d players, seasons through %d, %.1f MB' % (len(out_p), upto, os.path.getsize(out) / 1e6))

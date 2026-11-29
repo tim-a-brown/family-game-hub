@@ -1,0 +1,145 @@
+// Checks games/waxpack/backs/ (scripts/build-waxpack-backs.py) three ways, and prints what differs:
+//   1. against mlb.json, built separately from the same database: every season's stints added up are that season's
+//      line, every player of one is in the other
+//   2. the league leaders worked out again here from the rows (other code, the same rules), ties too
+//   3. by hand: the real backs Tim showed (2026-11-29), line by line and the totals (HAND below). A number a card
+//      printed that the record has since corrected is listed as such, not as a fault.
+//   node scripts/check-waxpack-backs.js [--quiet]
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'games/waxpack/backs');
+const E = require(path.join(ROOT, 'games/waxpack/engine.js'));
+E.load(JSON.parse(fs.readFileSync(path.join(ROOT, 'games/waxpack/mlb.json'), 'utf8')));
+const Q = process.argv.includes('--quiet');
+const BK = ['G', 'AB', 'R', 'H', '2B', '3B', 'HR', 'RBI', 'SB', 'CS', 'BB', 'SO', 'IBB', 'HBP', 'SH', 'SF', 'GIDP'];
+const PK = ['W', 'L', 'G', 'GS', 'CG', 'SHO', 'SV', 'IPO', 'H', 'R', 'ER', 'HR', 'BB', 'SO', 'HBP', 'WP', 'BK', 'GF', 'BFP'];
+const A = {};
+for (const f of fs.readdirSync(DIR)) if (f.endsWith('.json') && f[0] !== '_') Object.assign(A, JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')));
+let bad = 0; const say = (...a) => { bad++; if (!Q || bad < 40) console.log('  ' + a.join(' ')); };
+const obj = (r, K) => { const o = { y: r[0], t: r[1], lg: r[2] }; K.forEach((k, i) => o[k] = r[3 + i] || 0); return o; };
+
+// 1. against mlb.json
+console.log('1. The stints against mlb.json');
+let nP = 0, nS = 0, dup = 0;
+for (const pl of E.db().list) {
+  if (E.byId(pl.id) !== pl) { dup++; continue; }   // two players with one id: the game finds the later one only
+  const a = A[pl.id]; nP++;
+  if (!a) { say('not in backs:', pl.id); continue; }
+  for (const [role, K, pairs] of [['h', BK, [['g', 'G'], ['ab', 'AB'], ['h', 'H'], ['d', '2B'], ['tr', '3B'], ['hr', 'HR'], ['rbi', 'RBI'], ['sb', 'SB'], ['bb', 'BB'], ['so', 'SO']]],
+    ['p', PK, [['g', 'G'], ['gs', 'GS'], ['ipo', 'IPO'], ['h', 'H'], ['er', 'ER'], ['hr', 'HR'], ['bb', 'BB'], ['so', 'SO'], ['w', 'W'], ['l', 'L'], ['sv', 'SV']]]]) {
+    const R = (a[role === 'h' ? 'b' : 'p'] || []).map(r => obj(r, K));
+    for (const s of E.seasons(pl, role)) {
+      nS++;
+      const st = R.filter(r => r.y === s.y);
+      if (!st.length) { say(pl.id, s.y, role, 'no stints'); continue; }
+      for (const [k, K2] of pairs) { const v = st.reduce((t, r) => t + r[K2], 0); if (v !== s[k]) say(pl.id, s.y, role, K2, 'stints add to', v, 'season', s[k]); }
+      if (st[st.length - 1].t !== s.t) say(pl.id, s.y, role, 'last stint', st[st.length - 1].t, 'season team', s.t);
+    }
+  }
+}
+const extra = Object.keys(A).filter(k => !E.byId(k));
+console.log('  ' + nP + ' players, ' + nS + ' seasons (' + dup + ' players share an id with a later one, as in the game); in backs but not mlb.json: ' + extra.length + (extra.length ? ' (' + extra.slice(0, 5).join(' ') + ')' : ''));
+
+// 2. the leaders again
+console.log('2. League leaders worked out again');
+function lead(rowsKey, K, flagKey, rates) {
+  const by = {};
+  for (const pid in A) for (const r of A[pid][rowsKey] || []) {
+    const o = obj(r, K), key = o.y + ' ' + o.lg; if (!o.lg) continue;
+    const s = ((by[key] = by[key] || {})[pid] = by[key][pid] || {}); K.forEach(k => s[k] = (s[k] || 0) + o[k]);
+  }
+  let n = 0, diff = 0;
+  for (const key in by) {
+    const S = by[key], want = {};
+    const skip = new Set(['IBB', 'HBP', 'SH', 'SF', 'GF', 'BFP', 'WP', 'BK']);
+    const cols = K.filter(k => !skip.has(k)).map(k => [k === 'IPO' ? 'IP' : k, s => s[k], false, () => true]).concat(rates);
+    for (const [name, fn, low, ok, dp] of cols) {
+      let best = null, who = [];
+      for (const pid in S) {
+        const s = S[pid]; if (!ok(key, s)) continue; let v = fn(s); if (v == null) continue; if (dp != null) v = +v.toFixed(dp);
+        if (best === null || (low ? v < best : v > best)) { best = v; who = [pid]; } else if (v === best) who.push(pid);
+      }
+      if (best === null || (!low && best <= 0)) continue;
+      for (const p of who) (want[p] = want[p] || []).push(name + (who.length > 1 ? '*' : ''));
+    }
+    for (const pid in S) {
+      const got = ((A[pid][flagKey] || {})[key] || '').split(' ').filter(Boolean).sort().join(' '), w = (want[pid] || []).sort().join(' ');
+      n++; if (got !== w) { diff++; if (diff < 15) say(flagKey, pid, key, 'built "' + got + '" here "' + w + '"'); }
+    }
+  }
+  console.log('  ' + flagKey + ': ' + n + ' player-seasons, ' + diff + ' differ');
+}
+const TEAMG = JSON.parse(fs.readFileSync(path.join(DIR, '_lg.json'), 'utf8')).g;   // each league's season in team games
+function qB(key, s) {
+  const y = +key.slice(0, 4), g = TEAMG[key] || 162, pa = s.AB + s.BB + s.HBP + s.SF + s.SH;
+  return y >= 1957 ? pa >= 3.1 * g : y >= 1950 ? s.AB >= 2.6 * g : y >= 1920 ? s.G >= 100 : s.G >= .6 * g;
+}
+const qP = (key, s) => s.IPO >= 3 * (TEAMG[key] || 162);
+lead('b', BK, 'lb', [['AVG', s => s.AB ? s.H / s.AB : null, false, qB, 3], ['SLG', s => s.AB ? (s.H + s['2B'] + 2 * s['3B'] + 3 * s.HR) / s.AB : null, false, qB, 3],
+  ['OBP', s => { const d = s.AB + s.BB + s.HBP + s.SF; return d ? (s.H + s.BB + s.HBP) / d : null; }, false, qB, 3]]);
+lead('p', PK, 'lp', [['ERA', s => s.IPO ? s.ER * 27 / s.IPO : null, true, qP, 2], ['WHIP', s => s.IPO ? (s.H + s.BB) * 3 / s.IPO : null, true, qP, 2],
+  ['PCT', s => s.W + s.L ? s.W / (s.W + s.L) : null, false, (k, s) => s.W + s.L >= 15, 3]]);
+
+// 3. by hand, against the real backs
+console.log('3. The real backs');
+const ip = o => Math.floor(o / 3) + (o % 3 ? '.' + o % 3 : '');
+const f3 = x => x.toFixed(3).replace(/^0/, '');
+function sum(rows, K) { const t = {}; K.forEach(k => t[k] = 0); rows.forEach(r => K.forEach(k => t[k] += r[k])); return t; }
+function check(label, got, want) {
+  const d = [];
+  for (const k in want) if (String(got[k]) !== String(want[k])) d.push(k + ' ' + got[k] + ' (card ' + want[k] + ')');
+  console.log('  ' + label + (d.length ? ': differs: ' + d.join(', ') : ': matches'));
+  return d.length;
+}
+function rowsOf(pid, role, upto) { const a = A[pid]; if (!a) { say('missing', pid); return []; } return (a[role === 'p' ? 'p' : 'b'] || []).map(r => obj(r, role === 'p' ? PK : BK)).filter(r => r.y <= upto); }
+function nickOf(t, y) { return E.nick(t); }
+function pline(s) { return [s.y || 'Tot', s.t ? nickOf(s.t).toUpperCase() : '', s.G + ' G', ip(s.IPO) + ' IP', s.W + '-' + s.L, 'R' + s.R, 'ER' + s.ER, 'SO' + s.SO, 'BB' + s.BB, 'GS' + s.GS, 'CG' + s.CG, 'SHO' + s.SHO, 'SV' + s.SV, (s.ER * 27 / s.IPO).toFixed(2)].join(' '); }
+function bline(s) { return [s.y || 'Tot', s.t ? nickOf(s.t).toUpperCase() : '', s.G + ' G', s.AB + ' AB', s.R + ' R', s.H + ' H', s['2B'] + ' 2B', s['3B'] + ' 3B', s.HR + ' HR', s.RBI + ' RBI', s.SB + ' SB', s.BB + ' BB', s.SO + ' SO', f3(s.H / s.AB)].join(' '); }
+const T = { h: (pid, upto) => { const R = rowsOf(pid, 'h', upto); if (!Q) R.forEach(r => console.log('    ' + bline(r))); return sum(R, BK); },
+  p: (pid, upto) => { const R = rowsOf(pid, 'p', upto); if (!Q) R.forEach(r => console.log('    ' + pline(r))); return sum(R, PK); } };
+let hand = 0;
+{ // Doug Bird, through 1983 (a 1984 Topps)
+  console.log(' Doug Bird, 1984 Topps'); const t = T.p('bird-doug-1973', 1983), r73 = rowsOf('bird-doug-1973', 'p', 1973)[0];
+  hand += check('1973 Royals', { G: r73.G, IP: ip(r73.IPO), W: r73.W, L: r73.L, R: r73.R, ER: r73.ER, SO: r73.SO, BB: r73.BB, GS: r73.GS, CG: r73.CG, SHO: r73.SHO, SV: r73.SV, ERA: (r73.ER * 27 / r73.IPO).toFixed(2) },
+    { G: 54, IP: 102, W: 4, L: 4, R: 37, ER: 34, SO: 83, BB: 30, GS: 0, CG: 0, SHO: 0, SV: 20, ERA: '3.00' });
+  hand += check('Major league totals', { G: t.G, IP: ip(t.IPO), W: t.W, L: t.L, R: t.R, ER: t.ER, SO: t.SO, BB: t.BB, GS: t.GS, CG: t.CG, SHO: t.SHO, SV: t.SV, ERA: (t.ER * 27 / t.IPO).toFixed(2) },
+    { G: 432, IP: '1213.2', W: 73, L: 60, R: 590, ER: 538, SO: 680, BB: 296, GS: 100, CG: 8, SHO: 3, SV: 60, ERA: '3.99' });
+  const s81 = rowsOf('bird-doug-1973', 'p', 1981).filter(r => r.y === 1981);
+  hand += check('1981 in two rows', { rows: s81.map(r => r.t).join(' ') }, { rows: 'NYA CHN' });
+}
+{ // Willie Wilson, through 1988 (a 1989 Topps)
+  console.log(' Willie Wilson, 1989 Topps'); const pid = Object.keys(A).find(k => k.startsWith('wilson-willie-1976')), tt = T.h(pid, 1988);
+  hand += check('Major league totals', { G: tt.G, AB: tt.AB, R: tt.R, H: tt.H, '2B': tt['2B'], '3B': tt['3B'], HR: tt.HR, RBI: tt.RBI, SB: tt.SB, SLG: f3((tt.H + tt['2B'] + 2 * tt['3B'] + 3 * tt.HR) / tt.AB), BB: tt.BB, SO: tt.SO, AVG: f3(tt.H / tt.AB) },
+    { G: 1560, AB: 6109, R: 953, H: 1782, '2B': 211, '3B': 123, HR: 35, RBI: 424, SB: 564, SLG: '.384', BB: 303, SO: 855, AVG: '.292' });
+  hand += check('1980 leaders (italics)', { lead: (A[pid].lb || {})['1980 AL'] }, { lead: 'AB R H 3B* SB' });
+}
+{ // Mike Schmidt, through 1976 (a 1977 Topps)
+  console.log(' Mike Schmidt, 1977 Topps'); const tt = T.h('schmidt-mike-1972', 1976);
+  hand += check('Major league totals', { G: tt.G, AB: tt.AB, R: tt.R, H: tt.H, '2B': tt['2B'], '3B': tt['3B'], HR: tt.HR, RBI: tt.RBI, AVG: f3(tt.H / tt.AB) },
+    { G: 625, AB: 2115, R: 358, H: 532, '2B': 104, '3B': 14, HR: 131, RBI: 373, AVG: '.252' });
+}
+{ // Kevin Millwood, through 2003 (a 2004 Topps)
+  console.log(' Kevin Millwood, 2004 Topps'); const t = T.p('millwood-kevin-1997', 2003), r99 = rowsOf('millwood-kevin-1997', 'p', 1999).filter(r => r.y === 1999)[0];
+  hand += check('Major league totals', { G: t.G, IP: ip(t.IPO), W: t.W, L: t.L, ERA: (t.ER * 27 / t.IPO).toFixed(2), WHIP: ((t.H + t.BB) * 3 / t.IPO).toFixed(2) }, { G: 203, IP: '1226.1', W: 89, L: 58, ERA: '3.78', WHIP: '1.22' });
+  hand += check('1999 ERA', { ERA: (r99.ER * 27 / r99.IPO).toFixed(2) }, { ERA: '2.68' });
+}
+{ // Tim Flannery, through 1988 (a 1989 Score)
+  console.log(' Tim Flannery, 1989 Score'); const tt = T.h('flannery-tim-1979', 1988);
+  hand += check('Major league totals', { AVG: f3(tt.H / tt.AB), G: tt.G, AB: tt.AB, R: tt.R, H: tt.H, '2B': tt['2B'], '3B': tt['3B'], HR: tt.HR, RBI: tt.RBI, SB: tt.SB },
+    { AVG: '.257', G: 899, AB: 2343, R: 246, H: 601, '2B': 72, '3B': 25, HR: 9, RBI: 201, SB: 20 });
+}
+{ // Sandy Koufax, 1959 and life (a 1960 Topps)
+  console.log(' Sandy Koufax, 1960 Topps'); const R = rowsOf('koufax-sandy-1955', 'p', 1959), y = R.filter(r => r.y === 1959)[0], t = sum(R, PK);
+  if (!Q) { console.log('    ' + pline(y)); console.log('    ' + pline(Object.assign({}, t, { y: 'Life' }))); }
+  hand += check('1959', { G: y.G, IP: ip(y.IPO), W: y.W, L: y.L, PCT: f3(y.W / (y.W + y.L)), H: y.H, R: y.R, ER: y.ER, SO: y.SO, BB: y.BB, ERA: (y.ER * 27 / y.IPO).toFixed(2) },
+    { G: 35, IP: 153, W: 8, L: 6, PCT: '.571', H: 136, R: 74, ER: 69, SO: 173, BB: 92, ERA: '4.06' });
+  hand += check('Life', { G: t.G, IP: ip(t.IPO), W: t.W, L: t.L, ERA: (t.ER * 27 / t.IPO).toFixed(2) }, { G: 137, IP: 517, W: 36, L: 40, ERA: '4.16' });
+}
+{ // Ken Griffey Jr., through 1990 (a 1991 Fleer)
+  console.log(' Ken Griffey Jr., 1991 Fleer'); const pid = 'griffey-ken-1989', R = rowsOf(pid, 'h', 1990), y = R.filter(r => r.y === 1990)[0];
+  if (!Q) R.forEach(r => console.log('    ' + bline(r)));
+  hand += check('1990 Mariners', { team: E.nick(y.t), AVG: f3(y.H / y.AB), HR: y.HR }, { team: 'Mariners', AVG: '.300', HR: 22 });
+  hand += check('Name', { name: E.name(E.byId(pid)), suffix: A[pid].x }, { name: 'Ken Griffey Jr.', suffix: 'Jr.' });
+}
+console.log('\n' + (bad ? bad + ' faults in parts 1 and 2' : 'Parts 1 and 2: no faults') + '; ' + hand + ' numbers on the real backs differ (see above)');
+process.exit(bad ? 1 : 0);

@@ -9,3 +9,5 @@
 @font-face{font-family:'Wax F Century 58';src:url('../../../fonts/waxpack-f-oldstandard-700.woff2') format('woff2');font-weight:400 1000;font-display:swap}
 /* Archivo Narrow Bold: the 1959 names in lower case, small condensed captions (the file is shared with another group) */
 @font-face{font-family:'Wax F Narrow 59';src:url('../../../fonts/waxpack-f-archivonarrow700.woff2') format('woff2');font-weight:400 1000;font-display:swap}
+/* Archivo Expanded: the 1957 names and teams, a wide gothic (the file is shared with other groups) */
+@font-face{font-family:'Wax F Wide 57';src:url('../../../fonts/waxpack-f-archivoexpanded.woff2') format('woff2');font-weight:400 900;font-display:swap}

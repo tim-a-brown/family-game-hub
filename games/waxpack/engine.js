@@ -3,7 +3,7 @@
 // Pure (no DOM): the page and Node (scripts/waxpack-sim.js) both run it.
 //
 // The database (games/waxpack/mlb.json, built by scripts/build-waxpack-mlb.py from the Lahman database):
-//   p: "First|Last|born|BT|hitting|pitching|honors"; lg: {year: [AVG, HR/AB, SB/G, BB/PA, SO/PA, ERA, K/9, BB/9]}
+//   p: "First|Last|born|BT|hitting|pitching|honors|suffix" (suffix only where he has one: Jr., Sr., II, III); lg: {year: [AVG, HR/AB, SB/G, BB/PA, SO/PA, ERA, K/9, BB/9]}
 // A card shows the season before its year (a 1988 card prints 1987's line); a rookie card with no season before it
 // uses the season of its year. Every rate is divided by that season's league rate and multiplied by one timeless
 // league (NEUTRAL), so a .300 hitter of 1968 is worth more than a .300 hitter of 1999, and the cards of any decade can
@@ -31,7 +31,7 @@
     DB = { upto: j.upto, teams: j.teams || {}, lg: j.lg || {}, list: [], byId: {} };
     j.p.forEach(function (s, i) {
       var a = s.split('|');
-      var pl = { i: i, f: a[0], l: a[1], born: +a[2] || 0, bt: a[3] || '', hs: a[4] || '', ps: a[5] || '', hon: a[6] || '' };
+      var pl = { i: i, f: a[0], l: a[1], born: +a[2] || 0, bt: a[3] || '', hs: a[4] || '', ps: a[5] || '', hon: a[6] || '', x: a[7] || '' };
       pl.k = skey(a[0] + ' ' + a[1]); pl.lk = skey(a[1]); pl.fk = skey(a[0]);
       var a0 = pl.hs ? +pl.hs.slice(0, 4) : 9999, b0 = pl.ps ? +pl.ps.slice(0, 4) : 9999; pl.y0 = Math.min(a0, b0);
       pl.y1 = Math.max(lastYear(pl.hs), lastYear(pl.ps));
@@ -61,13 +61,16 @@
   function nick(code) { var n = teamName(code); if (/Red Sox|White Sox|Blue Jays/.test(n)) return n.replace(/^.* (\w+ \w+)$/, '$1'); return n.replace(/^.* /, ''); }
   function lgOf(y) { var L = DB && (DB.lg[y] || DB.lg[String(y)]); return L ? { avg: L[0], hr: L[1], sb: L[2] / 9, bb: L[3], so: L[4], era: L[5], k9: L[6], bb9: L[7] } : NEUTRAL; }
   function byId(id) { return DB && DB.byId[id]; }
-  function name(pl) { return pl.f + ' ' + pl.l; }
+  // his name as his cards print it: Ken Griffey Jr., Cal Ripken Jr. (a Sr. is printed only beside a Jr. in the game,
+  // so his name goes without it; the back's data keeps it); plain: the name without any suffix (older saved cards)
+  function name(pl, plain) { return pl.f + ' ' + pl.l + (!plain && pl.x && pl.x !== 'Sr.' ? ' ' + pl.x : ''); }
 
   // Find the player for what was typed: whole words at the start of the last name first, then the first name, then
   // famous (long) careers; a card year puts players who played around it first.
   function find(q, o) {
     o = o || {};
-    var k = skey(q); if (k.length < 2 || !DB) return [];
+    var k = skey(q), sx = /\s(jr|sr|ii|iii|iv)$/.exec(k); if (sx && k.split(' ').length > 1) k = k.slice(0, sx.index);
+    if (k.length < 2 || !DB) return [];
     var words = k.split(' '), yr = o.year || 0, out = [];
     DB.list.forEach(function (pl) {
       var sc = 0;
@@ -79,6 +82,7 @@
         else if (pl.lk === lw) sc = 1;
       } else if (pl.lk === k) sc = 4; else if (pl.lk.indexOf(k) === 0) sc = 3; else if (pl.fk === k) sc = 1.5; else if (pl.k.indexOf(' ' + k) > 0) sc = 1;
       if (!sc) return;
+      if (sx && pl.x && skey(pl.x) === sx[1]) sc += 1;
       if (yr) sc += pl.y0 <= yr && pl.y1 >= yr - 1 ? 1.5 : Math.abs(yr - pl.y1) < 4 ? .4 : 0;
       out.push({ pl: pl, sc: sc, n: pl.hs.length + pl.ps.length });
     });

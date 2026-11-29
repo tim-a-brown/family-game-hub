@@ -508,11 +508,78 @@
   }
   function cells(s, role) {
     var yr = s.total ? 'Totals' : s.y0 ? String(s.y0).slice(2) + '–' + String(s.y1).slice(2) : String(s.y), tm = s.total || s.y0 ? '' : clubOf(s);
+    var L = s.ld || {}, m = function (k, v) { return L[k] ? { v: v, ld: L[k] } : v; };   // a league leader's number in italics
     if (role === 'p') {
       var era = s.ipo ? (s.er * 27 / s.ipo).toFixed(2) : '0.00';
-      return [yr, tm, s.w, s.l, era, s.g, s.gs, ipStr(s.ipo), s.h, s.bb, s.so, s.sv];
+      return [yr, tm, m('W', s.w), m('L', s.l), m('ERA', era), m('G', s.g), m('GS', s.gs), m('IP', ipStr(s.ipo)), m('H', s.h), m('BB', s.bb), m('SO', s.so), m('SV', s.sv)];
     }
-    return [yr, tm, s.g, s.ab, s.h, s.d, s.tr, s.hr, s.rbi, s.sb, f3(s.h / Math.max(1, s.ab))];
+    return [yr, tm, m('G', s.g), m('AB', s.ab), m('H', s.h), m('2B', s.d), m('3B', s.tr), m('HR', s.hr), m('RBI', s.rbi), m('SB', s.sb), m('AVG', f3(s.h / Math.max(1, s.ab)))];
+  }
+  function td(v) {   // a cell; a leader's number in italics, with a diamond for a lead he shared
+    var c = h('td', ''); if (v && typeof v === 'object') { var i = h('i', '', String(v.v)); if (v.ld === 2) i.title = 'Tied for the league lead'; c.appendChild(v.ld === 2 ? document.createTextNode('◆') : document.createTextNode('')); c.appendChild(i); } else c.textContent = String(v); return c;
+  }
+
+  // ── What a real back prints (games/waxpack/backs/<xxx>.json, scripts/build-waxpack-backs.py) ─────────────────
+  // Read only when a back is shown, a small file at a time, kept for the visit (the browser caches the file).
+  var BACKS = {}, BACKP = {};
+  function bucket(pid) { return (String(pid || '').split('-')[0].replace(/[^a-z0-9]/g, '') + '__').slice(0, 3); }
+  function backOf(pid) {   // the entry now if its file has come, else undefined (and the file is asked for)
+    var k = bucket(pid); if (BACKS[k]) return BACKS[k][pid] || null;
+    return undefined;
+  }
+  function backLoad(pid) {
+    var k = bucket(pid); if (BACKS[k]) return Promise.resolve(BACKS[k][pid] || null);
+    if (typeof fetch === 'undefined') return Promise.resolve(null);
+    if (!BACKP[k]) { BACKP[k] = fetch(BASE + 'backs/' + k + '.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) { BACKS[k] = j; return j; }); BACKP[k].catch(function () { delete BACKP[k]; }); }
+    return BACKP[k].then(function (j) { return j[pid] || null; }, function () { return null; });
+  }
+  var BKC = ['g', 'ab', 'r', 'h', 'd', 'tr', 'hr', 'rbi', 'sb', 'cs', 'bb', 'so', 'ibb', 'hbp', 'sh', 'sf', 'gidp'];
+  var PKC = ['w', 'l', 'g', 'gs', 'cg', 'sho', 'sv', 'ipo', 'h', 'r', 'er', 'hr', 'bb', 'so', 'hbp', 'wp', 'bk', 'gf', 'bfp'];
+  var LDK = { G: 'G', AB: 'AB', R: 'R', H: 'H', '2B': '2B', '3B': '3B', HR: 'HR', RBI: 'RBI', SB: 'SB', CS: 'CS', BB: 'BB', SO: 'SO', GIDP: 'GIDP', AVG: 'AVG', SLG: 'SLG', OBP: 'OBP',
+    W: 'W', L: 'L', GS: 'GS', CG: 'CG', SHO: 'SHO', SV: 'SV', IP: 'IP', ER: 'ER', ERA: 'ERA', WHIP: 'WHIP', PCT: 'PCT' };
+  // the stints as rows (a row per club each season, a traded player's year in two), each with the columns he led
+  // his league in: ld {AB: 1, '3B': 2} (2: a tie)
+  function stintRows(a, role) {
+    var K = role === 'p' ? PKC : BKC, F = role === 'p' ? a.lp : a.lb;
+    return (a[role === 'p' ? 'p' : 'b'] || []).map(function (r) {
+      var o = { y: r[0], t: r[1], lg: r[2] }; K.forEach(function (k, i) { o[k] = r[3 + i] || 0; });
+      var ld = {}; String((F || {})[r[0] + ' ' + r[2]] || '').split(' ').forEach(function (x) { if (x) ld[LDK[x.replace('*', '')] || x] = /\*$/.test(x) ? 2 : 1; });
+      o.ld = ld; return o;
+    });
+  }
+  // everything a back can print for a card, from his entry: see build-waxpack-backs.py for each field
+  function backData(c, a) {
+    if (!a) return null;
+    var upto = c.sy || (c.year ? c.year - 1 : 0), role = c.role === 'p' ? 'p' : 'h';
+    var rows = stintRows(a, role).filter(function (s) { return !upto || s.y <= upto; });
+    var aq = null, keys = Object.keys(a.aq || {}).filter(function (k) { var y = +k.slice(0, 4); return (!upto || y <= upto) && (!c.tc || k.slice(5) === c.tc); }).sort();
+    if (keys.length) aq = a.aq[keys[keys.length - 1]];
+    var mk = c.mk || (Wd() ? Wd().makerOf(c) : '') || 'topps';
+    return { rows: rows, role: role, upto: upto, given: a.g || '', suffix: a.x || '', ht: a.ht || 0, wt: a.wt || 0, bt: a.bt || '', born: a.bd || '', place: a.bp || '', debut: a.db || '',
+      drafted: (a.dr || []).filter(function (d) { return !upto || d[0] <= upto; }), acquired: aq,
+      gwrbi: a.gw && upto ? a.gw[String(upto)] || 0 : 0, highlights: (a.hl || {})[String(upto)] || [], number: (a.no || {})[mk + ':' + c.year] || 0, numbers: a.no || {} };
+  }
+  function htStr(i) { return i ? Math.floor(i / 12) + "'" + (i % 12) + '"' : ''; }
+  function bornStr(d) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return m ? +m[2] + '-' + +m[3] + '-' + m[1].slice(2) : d ? d.slice(0, 4) : ''; }
+  function ordinal(n) { n = +n; return n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
+  var MON = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // the draft and how he came to the club, as whole sentences, from the record only
+  function careerLine(D) {
+    var out = [], E0 = E();
+    var dr = D.drafted[D.drafted.length - 1];
+    if (dr) out.push('He was drafted by the ' + (E0 ? E0.nick(dr[4]) : dr[5]) + ' in the ' + ordinal(dr[2]) + ' round, ' + MON[dr[1]] + ' ' + dr[0] + '.');
+    var q = D.acquired;
+    if (q && q[0] !== 'draft') {
+      var dt = q[1] ? MON[+q[1].slice(5, 7)] + ' ' + (+q[1].slice(8, 10)) + ', ' + q[1].slice(0, 4) : '';
+      var from = q[2] && E0 ? E0.nick(q[2]) : '';
+      out.push(q[0] === 'trade' ? 'He came in a trade' + (from ? ' with the ' + from : '') + (dt ? ' on ' + dt : '') + '.' :
+        q[0] === 'free agent' ? 'He signed as a free agent' + (dt ? ' on ' + dt : '') + '.' :
+        q[0] === 'waivers' ? 'He was claimed on waivers' + (from ? ' from the ' + from : '') + (dt ? ' on ' + dt : '') + '.' :
+        q[0] === 'rule 5' ? 'He was taken in the Rule 5 draft' + (dt ? ' on ' + dt : '') + '.' :
+        q[0] === 'purchase' ? 'His contract was bought' + (from ? ' from the ' + from : '') + (dt ? ' on ' + dt : '') + '.' :
+        'He signed' + (dt ? ' on ' + dt : '') + '.');
+    }
+    return out.join(' ');
   }
   var HFR = { p: ['Année', 'Club', 'G', 'P', 'MPM', 'J', 'PC', 'ML', 'CS', 'BB', 'RB', 'S'], h: ['Année', 'Club', 'J', 'AB', 'CS', '2B', '3B', 'CC', 'PP', 'BV', 'MOY'] };
   var HEAD = { p: ['Year', 'Club', 'W', 'L', 'ERA', 'G', 'GS', 'IP', 'H', 'BB', 'SO', 'SV'], h: ['Year', 'Club', 'G', 'AB', 'H', '2B', '3B', 'HR', 'RBI', 'SB', 'AVG'] };
@@ -556,7 +623,7 @@
       d.style.setProperty('--bst', bgOf(bs.st, c)); d.style.setProperty('--bink', col(bs.ink)); d.style.setProperty('--bhd', col(bs.hd)); d.style.setProperty('--bhi', col(bs.hi)); d.style.setProperty('--bbx', col(bs.bx));
     }
     var e = E(), pl = c.pid && e && e.byId ? e.byId(c.pid) : null, role = c.role === 'p' ? 'p' : 'h';
-    var num = h('b', 'wxb-no', String(1 + hash((c.pid || c.name || '') + c.year) % 792));
+    var num = h('b', 'wxb-no', String(1 + hash((c.pid || c.name || '') + c.year) % 792));   // the real number, below, where the checklist has it
     var hd = h('div', 'wxb-hd'), nm = h('div', 'wxb-nm');
     nm.appendChild(h('span', 'wxb-name', String(c.kid ? 'Sandlot kid' : c.name || SPN[c.kind] || 'Card').toUpperCase()));
     var pos = posOf(c, o), team = nickFor(c);
@@ -566,29 +633,44 @@
     hd.appendChild(num); hd.appendChild(nm); d.appendChild(hd);
     var facts = h('div', 'wxb-facts');
     function fact(k, v) { if (!v) return; var f = h('span', 'wxb-f'); f.appendChild(h('i', '', k)); f.appendChild(h('b', '', v)); facts.appendChild(f); }
-    if (pl) {
-      var b = pl.bt || '';
-      fact('Bats', HAND[b.charAt(0)]); fact('Throws', HAND[b.charAt(1)]); fact('Born', pl.born ? String(pl.born) : '');
-    } else if (c.scout) fact('Scouting', 'Report');
     d.appendChild(facts);
     var upto = c.sy || (c.year ? c.year - 1 : 0);
     var L = pl && e.seasons ? e.seasons(pl, role) : [];
-    var txt = pl ? bio(c, pl, upto || c.year) : '';
-    if (!txt && pl) txt = seasonLine(c, c.line || L.filter(function (s) { return s.y === upto; })[0], role);
-    if (!txt) txt = c.kid ? 'He plays every day after school and never misses a pickup game.' : c.scout ? 'The record book has no line for him, so a scout sized him up.' : c.kind && c.kind !== 'player' ? '' : '';
-    if (L.length) {
-      var R = rowsFor(L, role, upto || 0), t = h('table', 'wxb-st ' + role), tr = h('tr');
-      HEAD[role].forEach(function (x, i) { var th0 = h('th', '', x); if (FR && HFR[role][i]) { th0.appendChild(h('br')); th0.appendChild(h('small', '', HFR[role][i])); } tr.appendChild(th0); }); var th = h('thead'); th.appendChild(tr); t.appendChild(th);
-      var tb = h('tbody');
-      R.rows.concat(R.n > 1 ? [R.tot] : []).forEach(function (s) {
-        var r = h('tr', s.total ? 'tot' : s.y0 ? 'grp' : ''); cells(s, role).forEach(function (v) { r.appendChild(h('td', '', String(v))); }); tb.appendChild(r);
-      });
-      t.appendChild(tb);
-      var wrap = h('div', 'wxb-tw'); wrap.appendChild(t); d.appendChild(wrap);
-      d.style.setProperty('--rows', R.rows.length + (R.n > 1 ? 2 : 1));
-    } else d.appendChild(h('div', 'wxb-tw none'));
-    if (txt) d.appendChild(h('p', 'wxb-bio', txt));
-    if (bs && bs.pn && txt) d.querySelector('.wxb-bio').classList.add('pn', bs.pn);
+    var wrap = h('div', 'wxb-tw'), bio0 = h('p', 'wxb-bio');
+    d.appendChild(wrap);
+    function draw(D) {   // D: backData, or null to draw from mlb.json's season lines until (or unless) the back's file comes
+      facts.textContent = '';
+      if (pl) {
+        var b = (D && D.bt) || pl.bt || '';
+        if (D && D.ht) fact('Ht', htStr(D.ht)); if (D && D.wt) fact('Wt', String(D.wt));
+        fact('Bats', HAND[b.charAt(0)]); fact('Throws', HAND[b.charAt(1)]); fact('Born', D && D.born ? bornStr(D.born) : pl.born ? String(pl.born) : '');
+      } else if (c.scout) fact('Scouting', 'Report');
+      if (D && D.number && !o.number) num.textContent = String(D.number);
+      var txt = pl ? bio(c, pl, upto || c.year) : '';
+      if (!txt && D && D.highlights.length) txt = D.highlights[0] + '.';
+      if (!txt && pl) txt = seasonLine(c, c.line || L.filter(function (s) { return s.y === upto; })[0], role);
+      if (!txt) txt = c.kid ? 'He plays every day after school and never misses a pickup game.' : c.scout ? 'The record book has no line for him, so a scout sized him up.' : '';
+      if (D) { var cl0 = careerLine(D); if (cl0 && txt.split('. ').length < 3) txt = (txt ? txt + ' ' : '') + cl0; }
+      wrap.textContent = ''; wrap.className = 'wxb-tw';
+      var src = D && D.rows.length ? D.rows : L;
+      if (src.length) {
+        var R = rowsFor(src, role, upto || 0), t = h('table', 'wxb-st ' + role), tr = h('tr');
+        HEAD[role].forEach(function (x, i) { var th0 = h('th', '', x); if (FR && HFR[role][i]) { th0.appendChild(h('br')); th0.appendChild(h('small', '', HFR[role][i])); } tr.appendChild(th0); }); var th = h('thead'); th.appendChild(tr); t.appendChild(th);
+        var tb = h('tbody');
+        R.rows.concat(R.rows.length > 1 ? [R.tot] : []).forEach(function (s) {
+          var r = h('tr', s.total ? 'tot' : s.y0 ? 'grp' : ''); cells(s, role).forEach(function (v) { r.appendChild(td(v)); }); tb.appendChild(r);
+        });
+        t.appendChild(tb); wrap.appendChild(t);
+        d.style.setProperty('--rows', R.rows.length + (R.rows.length > 1 ? 2 : 1));
+      } else wrap.className = 'wxb-tw none';
+      bio0.textContent = txt;
+      if (txt && !bio0.parentNode) wrap.after(bio0);
+      if (!txt && bio0.parentNode) bio0.remove();
+      if (bs && bs.pn && txt) bio0.classList.add('pn', bs.pn);
+    }
+    var have = pl ? backOf(pl.id) : null;
+    draw(have ? backData(c, have) : null);
+    if (pl && have === undefined) backLoad(pl.id).then(function (a) { if (a) { draw(backData(c, a)); if (d.isConnected) fitOne(d); } });
     var M = pk ? Wd().MAKERS[pk.mk] : null;
     var ft = h('div', 'wxb-ft'); ft.appendChild(h('span', '', c.year ? String(c.year) : '')); ft.appendChild(h('span', '', M ? M.name + (FR ? ', imprimé au Canada' : '') : 'Printed for Wax Pack'));
     d.appendChild(ft);
@@ -616,5 +698,5 @@
   }
   function fit(rootEl) { (rootEl || document).querySelectorAll('.wxc,.wxb').forEach(fitOne); }
 
-  root.WaxCard = { face: face, back: back, makerOf: function (c) { return Wd() ? Wd().makerOf(c) : ''; }, fullTeam: fullTeam, artFor: artFor, styleFor: styleFor, colors: colors, fit: fit, STYLES: STYLES, TEAM: TEAM, artSrc: artSrc };
+  root.WaxCard = { face: face, back: back, backData: function (c) { var pl = c && c.pid && E() && E().byId ? E().byId(c.pid) : null; return pl ? backLoad(pl.id).then(function (a) { return backData(c, a); }) : Promise.resolve(null); }, makerOf: function (c) { return Wd() ? Wd().makerOf(c) : ''; }, fullTeam: fullTeam, artFor: artFor, styleFor: styleFor, colors: colors, fit: fit, STYLES: STYLES, TEAM: TEAM, artSrc: artSrc };
 })(this);

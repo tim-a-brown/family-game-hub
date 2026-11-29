@@ -18,3 +18,7 @@
 .t7pw[data-ps="LF"] .wLF,.t7pw[data-ps="CF"] .wCF,.t7pw[data-ps="RF"] .wRF,.t7pw[data-ps="OF"] .wOF,.t7pw[data-ps="DH"] .wDH{display:inline}
 .t7pw[data-ps="P"] .wd,.t7pw[data-ps="C"] .wd,.t7pw[data-ps="1B"] .wd,.t7pw[data-ps="2B"] .wd,.t7pw[data-ps="3B"] .wd,.t7pw[data-ps="SS"] .wd,
 .t7pw[data-ps="LF"] .wd,.t7pw[data-ps="CF"] .wd,.t7pw[data-ps="RF"] .wd,.t7pw[data-ps="OF"] .wd,.t7pw[data-ps="DH"] .wd{display:none}
+/* A set that printed a team's own short name (1980's "A'S"): the design's SVG holds both, its root carries class t7tm and
+   data-tm="{TM}". */
+.t7tm .ta{display:none}
+.t7tm[data-tm="ATHLETICS"] .ta{display:inline}.t7tm[data-tm="ATHLETICS"] .tn{display:none}

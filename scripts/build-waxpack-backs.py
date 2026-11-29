@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Builds games/waxpack/backs/<xx>.json: what a real card back prints for every Major League player, for Wax Pack's
+"""Builds games/waxpack/backs/<xxx>.json: what a real card back prints for every Major League player, for Wax Pack's
 card backs. mlb.json (build-waxpack-mlb.py) stays what the game needs to deal and play; this is read only when a back
-is shown, one small file at a time (`xx` is the first two letters of the player's id, so about 300 files).
+is shown, one small file at a time (`xxx` is the first three letters of
+the player's last name in his id, padded with _, so about 2,000 files of about 12 KB).
 
   python3 scripts/build-waxpack-backs.py <lahman parquet dir> <work dir>
 
@@ -294,9 +295,9 @@ if glob.glob(W('box/*')):
         for y, L in HL[pid].items():
             L.sort(key=lambda x: -x[0]); seen, keep = set(), []
             for _, t in L:
-                kind = t.split(' vs. ')[0]
-                if kind in seen: continue
-                seen.add(kind); keep.append(t)
+                kind, game = t.split(' vs. ')[0], t.split(' vs. ')[-1]
+                if kind in seen or game in seen: continue   # one line a game, one line of a kind
+                seen.add(kind); seen.add(game); keep.append(t)
                 if len(keep) == 3: break
             hl[str(y)] = keep
         e['hl'] = hl
@@ -419,14 +420,17 @@ for f in sorted(glob.glob(W('cl/*.html'))):
 for pid, d in CL.items(): ent[pid]['no'] = d
 
 # ── write ────────────────────────────────────────────────────────────────────────────────────────────────────
+def bucket(pid): return (re.sub('[^a-z0-9]', '', pid.split('-')[0]) + '__')[:3]   # cardface.js backs() reads the same
 os.makedirs(OUT, exist_ok=True)
 for f in glob.glob(os.path.join(OUT, '*.json')): os.remove(f)
 buck = collections.defaultdict(dict)
-for pid, e in ent.items(): buck[re.sub('[^a-z0-9]', '', pid)[:2] or '_'][pid] = e
+for pid, e in ent.items(): buck[bucket(pid)][pid] = e
 tot = 0
 for k, d in sorted(buck.items()):
     p = os.path.join(OUT, k + '.json')
     json.dump(d, open(p, 'w'), separators=(',', ':'), ensure_ascii=False); tot += os.path.getsize(p)
+# each league's longest season in team games, for the leaders' qualifying (check-waxpack-backs.js reads it)
+json.dump({'g': {'%d %s' % k: lgGames(*k) for k in sorted(games_lg) if k[1]}}, open(os.path.join(OUT, '_lg.json'), 'w'), separators=(',', ':'))
 json.dump({'sets': clstat}, open(os.path.join(WORK, 'checklists.json'), 'w'), indent=0)
 print('waxpack backs: %d players in %d files, %.1f MB in all, the largest %.0f KB' % (len(ent), len(buck), tot / 1e6,
       max(os.path.getsize(os.path.join(OUT, k + '.json')) for k in buck) / 1e3))

@@ -70,10 +70,19 @@
       '<text x="2" y="58" textLength="146" lengthAdjust="spacingAndGlyphs" style="font-family:Copperplate,\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:40px" fill="url(#' + id + ')" stroke="#2c2c2c" stroke-width="1" paint-order="stroke">ULTRA</text>';
   }
   for (var u = 1991; u <= 2007; u++) L['ultra:' + u] = svg(150, 62, ultra('ul' + u, u >= 1996 ? GOLD : SILVER, u >= 1996 ? { yr: String(u).slice(2) } : {}));
+  // 1991 (Bagwell): ULTRA in tall silver roman capitals, FLEER in blue italic on a white oval with a red swoosh over its top
+  for (var u1 = 1991; u1 <= 1995; u1++) L['ultra:' + u1] = svg(150, 80, '<defs>' + grad('ulr' + u1, SILVER, 0, 1) + '</defs>' +
+    '<text x="2" y="76" textLength="146" lengthAdjust="spacingAndGlyphs" style="font-family:\'Times New Roman\',Times,\'Wax F Tinos\',Georgia,serif;font-weight:700;font-size:66px" fill="url(#ulr' + u1 + ')" stroke="#3a3a3a" stroke-width="2" paint-order="stroke">ULTRA</text>' +
+    '<ellipse cx="88" cy="20" rx="44" ry="15" fill="#fbfbfb" stroke="#9a9a9a" stroke-width="1.5"/><path d="M50 30Q90 42 136 8" fill="none" stroke="#d42a1e" stroke-width="4"/>' +
+    '<text x="88" y="27" text-anchor="middle" textLength="62" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:20px" fill="#2a5fb8">FLEER</text>');
 
   // ── Flair: the word in a flowing script, gold foil ────────────────────────────────────────────────────────────
   for (var fl = 1993; fl <= 1998; fl++) L['flair:' + fl] = svg(150, 60, '<defs>' + grad('fl' + fl, GOLD, 1, 0) + '</defs><text x="2" y="48" textLength="140" lengthAdjust="spacingAndGlyphs" style="font-family:\'Wax Vibes\',\'Snell Roundhand\',cursive;font-size:56px" fill="url(#fl' + fl + ')" stroke="#3a2a08" stroke-width=".8" paint-order="stroke">Flair</text>' +
     '<text x="118" y="18" style="' + HVI + ';font-size:13px" fill="url(#fl' + fl + ')">’' + String(fl).slice(2) + '</text>');
+  // 1994 (A-Rod): a large script F in gold over LAIR. in small gold roman capitals, '94 small at its top
+  L['flair:1994'] = svg(150, 70, '<defs>' + grad('flr94', GOLD, 1, 0) + '</defs><text x="4" y="58" style="font-family:\'Wax F Pinyon Script\',\'Wax Vibes\',cursive;font-size:76px" fill="url(#flr94)" stroke="#3a2a08" stroke-width="1" paint-order="stroke">F</text>' +
+    '<text x="56" y="56" textLength="86" lengthAdjust="spacingAndGlyphs" style="font-family:\'Times New Roman\',Times,\'Wax F Tinos\',serif;font-weight:700;font-size:26px;letter-spacing:2px" fill="url(#flr94)" stroke="#3a2a08" stroke-width=".8" paint-order="stroke">LAIR.</text>' +
+    '<text x="58" y="26" style="font-family:\'Times New Roman\',Times,\'Wax F Tinos\',serif;font-weight:700;font-size:16px" fill="url(#flr94)">’94</text>');
 
   // ── SP: the two letters on a diamond, in foil ─────────────────────────────────────────────────────────────────
   for (var s = 1993; s <= 2010; s++) L['sp:' + s] = svg(100, 100, '<defs>' + grad('sp' + s, s === 1993 ? GOLD : COPPER) + '</defs><path d="M50 3 97 50 50 97 3 50Z" fill="url(#sp' + s + ')" stroke="#4a2a10" stroke-width="3"/>' +
@@ -101,6 +110,8 @@
   L['bowman:1993'] = svg(170, 56, '<text x="2" y="52" style="' + HV + ';font-weight:900;font-size:58px" fill="#d8232a" stroke="#fff" stroke-width="3" paint-order="stroke">B</text><text x="44" y="26" textLength="120" lengthAdjust="spacingAndGlyphs" style="' + HV + ';font-size:22px" fill="#d8232a">OWMAN</text>');
   // 1995 to 2004: Bowman in a red brush script outlined in black (Guerrero, Jeter, Berkman, Hamilton)
   for (var bs = 1995; bs <= 2004; bs++) L['bowman:' + bs] = svg(200, 64, '<text x="100" y="48" text-anchor="middle" textLength="188" lengthAdjust="spacingAndGlyphs" style="font-family:\'Wax F Kaushan Script\',\'Wax Script\',cursive;font-size:50px" fill="#d8232a" stroke="#111" stroke-width="3" paint-order="stroke">Bowman</text>');
+  // 1999 (Hamilton): Bowman in blue script outlined in navy with the card's kind under it in small blue type
+  L['bowman:1999'] = svg(200, 64, '<text x="100" y="40" text-anchor="middle" textLength="188" lengthAdjust="spacingAndGlyphs" style="font-family:\'Wax F Kaushan Script\',\'Wax Script\',cursive;font-size:44px" fill="#2a5fc8" stroke="#10245a" stroke-width="2.5" paint-order="stroke">Bowman</text><rect x="22" y="44" width="160" height="16" fill="#2a5fc8"/><text x="102" y="57" text-anchor="middle" textLength="150" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-size:13px" fill="#d6e2ff">ROOKIE CARD</text>');
   // 2005 on (Kemp): the white B on a blue square
   for (var bn = 2005; bn <= 2025; bn++) L['bowman:' + bn] = svg(60, 60, '<text x="30" y="50" text-anchor="middle" style="' + HVI + ';font-weight:900;font-size:56px" fill="#2b9fd8" stroke="#0e1a2a" stroke-width="5" paint-order="stroke">B</text><text x="30" y="50" text-anchor="middle" style="' + HVI + ';font-weight:900;font-size:56px" fill="none" stroke="#bfe6f7" stroke-width="1.2">B</text>');
 
@@ -185,8 +196,15 @@
   L['score:1988'] = svg(160, 44, scoreMark('#fff', '#111', '#fff'));
   L['score:1989'] = svg(160, 44, scoreMark('#d8232a', '#fff', '#d8232a'));
   L['score:1990'] = svg(160, 72, word('’90', 2, 30, 56, 30, '#fff', '#111', { f: HV + ';font-weight:900', it: 1 }) + '<g transform="translate(0 28)">' + scoreMark('#fff', '#111', '#fff') + '</g>');
-  L['score:1991'] = svg(160, 60, '<g>' + scoreMark('#d8232a', '#fff', '#d8232a') + '</g>' + word('’91', 112, 58, 40, 20, '#1f3c9a', null, { f: HV + ';font-weight:900', it: 1 }));
+  // 1991 (Ivan Rodriguez): SCORE in red on a pale slanted plate with the speed lines at its left, 91 in navy in a white
+  // box at its right
+  L['score:1991'] = svg(220, 64, '<path d="M26 6H178L166 58H4Z" fill="#fbe9dc" stroke="#d8232a" stroke-width="2.4"/>' +
+    [0, 1, 2, 3].map(function (i) { return '<path d="M' + (14 - i * 3) + ' ' + (22 + i * 9) + 'H48" stroke="#d8232a" stroke-width="3.2"/>'; }).join('') +
+    word('SCORE', 34, 50, 128, 42, '#e03a2a', '#fff', { f: HV + ';font-weight:900', it: 1, sw: 1.6 }) +
+    '<rect x="172" y="16" width="44" height="44" fill="#fff" stroke="#1f3c9a" stroke-width="2.4"/>' + word('91', 178, 54, 32, 38, '#1f3c9a', null, { f: HV + ';font-weight:900' }));
   for (var sc = 1992; sc <= 1998; sc++) L['score:' + sc] = svg(160, 44, scoreMark(sc === 1994 ? '#fff' : '#d8232a', sc === 1994 ? '#111' : '#fff', sc === 1994 ? '#2a7a5a' : '#d8232a'));
+  // 1993 (Derek Jeter): SCORE in black italic with the speed lines, plain on the cream
+  L['score:1993'] = svg(160, 44, scoreMark('#1b1b1b', null, '#1b1b1b'));
 
   // ── Pinnacle: a triangle peak over PINNACLE in spaced serif capitals ──────────────────────────────────────────
   for (var pn = 1992; pn <= 1998; pn++) L['pinnacle:' + pn] = svg(150, 52, '<defs>' + grad('pn' + pn, pn >= 1994 ? GOLD : SILVER, 0, 1) + '</defs>' +

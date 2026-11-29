@@ -453,26 +453,44 @@
   // across the top in white serif capitals with a tall first letter (fonts/panini.css draws the letter), the team
   // small under it and the position at the right, the photograph in a thin white line, Score '91 at its lower right
   var TIM = "'Times New Roman',Times,'Wax F Tinos',Georgia,serif";
-  def('score', 1991, { bg: 'pk', tex: ['grain'], pal: ['#8a1c3c', '#26357e', '#1d6b5e', '#141414', '#5a2a6a', '#2a5a2a'],
-    ph: P(5.4, 12.4, 89.2, 122.6, { f: G90, b: '0 0 0 .6cqw #f4f2ee' }),
-    L: [T('NM', 5, 1.6, 78, 8, { f: TIM, w: 700, z: 4.4, c: '#fff', up: 1, va: 'b' }),
-      T('FT', 30, 7.4, 64, 4.4, { f: TIM, w: 700, z: 2.6, c: '#fff', up: 1, al: 'r', ls: '.04em' }),
-      T('PS', 82, 1.6, 12, 6.4, { f: TIM, w: 700, z: 3.8, c: '#fff', al: 'r', va: 'b' }),
-      MK(77, 125, 15, 7.4)],
-    bk: SBK, sure: 'a', note: 'checked against an Ivan Rodriguez card of the set (its pack picture)' });
+  def('score', 1991, { bg: 'pk', tex: ['grain'], pal: ['#8a2232', '#26357e', '#1d6b5e', '#141414', '#5a2a6a', '#2a5a2a'],
+    ph: P(5, 19.4, 90, 116, { f: G90 }),
+    L: [V(0, 0, 100, 140, sv(100, 140, '<path d="M4 18.8H19.4Q18.8 22.4 15.4 22.4H4Z" fill="{pk}"/>' +
+        '<path d="M5 22.4H15.4Q18.8 22.4 19.4 19.4H95V135.4H5Z" fill="none" stroke="#24409a" stroke-width="1.5"/>' +
+        '<path d="M5 22.4H15.4Q18.8 22.4 19.4 19.4H95V135.4H5Z" fill="none" stroke="#f4f2ee" stroke-width=".7"/>' +
+        '<path d="M17 13.4H95.8V19.8H20.2Q19.8 15 17 13.4Z" fill="#24409a"/>'), { zi: 2 }),
+      T('NM', 10.6, 3.4, 68, 9, { f: TIM, w: 700, z: 7, c: '#f6ece4', up: 1, va: 'b' }),
+      T('TM', 50, 14, 44.6, 6, { f: HV, w: 800, z: 4, c: '#fff', up: 1, al: 'r' }),
+      T('PS', 84, 4.4, 11, 7.6, { f: TIM, w: 700, z: 4.8, c: '#f6ece4', al: 'r', va: 'b' }),
+      MK(70.4, 125.6, 23.4, 8, { zi: 3 })],
+    bk: SBK, sure: 'a', note: 'checked against Ivan Rodriguez of 1991 Score Rookie & Traded (the base set\'s front, Traded\'s maroon)' });
   // 1992 (from memory): white, the photograph in a thin line in the team's color, the name in black italic under it,
   // the team in the team's color, the Score mark at the top left
   def('score', 1992, { bg: '#f7f6f2', tex: ['grain'], ph: P(5, 5, 90, 112, { f: G90, b: '0 0 0 .6cqw t1' }),
     L: [T('NM', 6, 119, 70, 8, { f: HV, w: 800, z: 5.6, c: '#141414', it: 1, up: 1 }), T('ft', 6, 127, 70, 6, { f: HV, w: 700, z: 3.6, c: 't1', up: 1 }),
       T('PS', 76, 119, 18, 8, { f: HV, w: 800, z: 4.6, c: 't1', al: 'r' }), G(80, 126, 12, 11), MK(6, 6, 18, 7)],
     bk: SBK, sure: 'c', note: 'from memory' });
-  // 1993 (Derek Jeter, a Draft Pick card, and memory): white, the photograph with the name and team in the team's
-  // colors at its top left, ruled stripes in the team's colors at the foot, the Score mark at the top right
-  def('score', 1993, { bg: '#fbfbf8', tex: ['grain'], ph: P(5, 5, 90, 124, { f: G90 }),
-    L: [B(5, 5, 30, 18, { bg: 'rgba(255,255,255,.88)' }), T('fn', 6, 6, 28, 7, { f: HV, w: 800, z: 5, c: 't1' }), T('ln', 6, 12.4, 28, 8, { f: HV, w: 800, z: 5.4, c: 't1' }),
-      B(5, 131, 90, .8, { bg: 't1' }), B(5, 133, 90, .8, { bg: '#d8232a' }), B(5, 135, 90, .8, { bg: 't1' }),
-      G(7, 30, 16, 16), MK(78, 5.6, 16, 6)],
-    bk: SBK, sure: 'b' });
+  // 1993 (Derek Jeter, a Draft Pick card of the set): a cream card ruled red and blue at the top and foot with the Score
+  // mark at the top right, the first and last name in blue on two lines at the top left, a panel of blue stripes
+  // (darker at the left, paling to the right) with a dark band along its top and foot behind the player, the team's
+  // mark in a white square framed in dark gray on the stripes. The real player is cut out on the stripes; until the
+  // kit cuts a figure out, the photograph stands at the right with its edges faded into the cream and the stripes run
+  // up to it.
+  var S93W = [10, 15.4, 19.6, 24.6, 29, 34, 40, 47, 55, 64, 74, 85];
+  def('score', 1993, { bg: '#fcf7ee', tex: ['grain'], ph: P(30, 4.4, 66, 127, { f: G90 }),
+    L: [V(30, 4.4, 66, 127, sv(66, 127, '<defs><linearGradient id="s93l" x2="1"><stop offset="0" stop-color="#fcf7ee"/><stop offset=".32" stop-color="#fcf7ee" stop-opacity="0"/><stop offset=".9" stop-color="#fcf7ee" stop-opacity="0"/><stop offset="1" stop-color="#fcf7ee"/></linearGradient>' +
+        '<linearGradient id="s93v" x2="0" y2="1"><stop offset="0" stop-color="#fcf7ee"/><stop offset=".07" stop-color="#fcf7ee" stop-opacity="0"/><stop offset=".86" stop-color="#fcf7ee" stop-opacity="0"/><stop offset="1" stop-color="#fcf7ee"/></linearGradient></defs>' +
+        '<rect width="66" height="127" fill="url(#s93l)"/><rect width="66" height="127" fill="url(#s93v)"/>'), { zi: 2 }),
+      V(5, 31, 90, 49, sv(90, 49, '<defs><linearGradient id="s93g" x2="1"><stop offset="0" stop-color="#2f84d4"/><stop offset=".45" stop-color="#4d9de4"/><stop offset="1" stop-color="#b4d6f2"/></linearGradient>' +
+        '<linearGradient id="s93m" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="s93k"><rect width="90" height="49" fill="url(#s93m)"/></mask></defs>' +
+        '<g mask="url(#s93k)"><rect width="90" height="49" fill="url(#s93g)"/>' + S93W.map(function (x) { return '<rect x="' + (x - 5) + '" y="0" width=".7" height="49" fill="#fcf7ee"/>'; }).join('') +
+        '<rect x="0" y="0" width="19.6" height="2.4" fill="#16233c"/><rect x="0" y="46.8" width="90" height="2.2" fill="#3a4b66"/></g>'), { zi: 3 }),
+      B(9.6, 41, 22.4, 26.4, { bg: '#fff', sh: 'inset 0 0 0 .8cqw #3a3a3e', zi: 4 }), G(11.6, 43.4, 18.4, 21.6, { kind: 'primary', zi: 5 }),
+      V(5, 6.2, 71, 3, sv(71, 3, '<rect y=".3" width="71" height=".5" fill="#e0453c"/><rect y="2.1" width="71" height=".55" fill="#2f6fc0"/>'), { zi: 4 }),
+      V(5, 131.8, 90, 3, sv(90, 3, '<rect y=".3" width="90" height=".5" fill="#e0453c"/><rect y="2.1" width="90" height=".55" fill="#2f6fc0"/>'), { zi: 4 }),
+      T('fn', 5, 14.6, 40, 7.4, { f: HV, w: 800, z: 6.6, c: '#4a8fd6', zi: 4 }), T('ln', 5, 21.6, 40, 7.4, { f: HV, w: 800, z: 6.6, c: '#4a8fd6', zi: 4 }),
+      MK(77, 4.8, 18, 5.6, { zi: 4 })],
+    bk: SBK, sure: 'b', note: 'checked against a Derek Jeter Draft Pick card; the player is not yet cut out' });
   // 1994 (Barry Bonds): a teal border printed with rows of dots, the photograph in a thin line, the name in white
   // condensed capitals on a blue band at its foot with the position and the team's mark at its right, the Score mark
   // at the top left

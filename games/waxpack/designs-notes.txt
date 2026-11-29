@@ -84,6 +84,45 @@ Topps (the flagship set of each year): checked against a real card, 2026-11-28. 
     an even pitch, so a short name is narrower than the real card's spread and a name over 16 letters runs past its band;
     1951 leaves out the corners' play, the batter drawing and "No. in a series of 52"; the rookie trophies, the 1961 and
     1962 stars and the special cards (leaders, rookie stars, checklists) are not drawn.
+    Round 5 (topps5160 group, 2026-11-29), each year laid beside the real card for the same player, team and season with
+    the scratchpad's same.js (blend and 2x crops) and moved element by element:
+    - 1951 drawn in the real card's own 109 by 140 box squeezed to the card: the red frame with round corners, the
+      diamond's points where they print (x 7 and 99.6, y 21 and 119), the black rules to its top and bottom points, the
+      yellow top right and lower left; the play's red baseball with "1" and SINGLE at the top left and upside down at the
+      bottom right, the small batter at the top right, "No. N IN A SERIES OF 52" along the diamond's lower right edge
+      (104 variants, Red and Blue Backs numbered 1 to 52, so a player keeps one number); the name over the write-up's
+      place in the yellow corner (the team and position stand in for the write-up, which the game doesn't have).
+    - 1953 the plate always at the right from a fifth of the way across, the first name in mixed case and the last in
+      capitals, set right, the position in lowercase italic; the team's own logo at the lower left over the plate's end
+      (the round badge at the right is gone); black three times in four, red once.
+    - 1954 the action picture free on the field (no box), its edges fading into the field (feather), the portrait large
+      at the lower left; the name right-aligned beside the mark; the position in lowercase; the signature on a slant.
+    - 1955 pale yellow most often (light blue, cream and salmon too), a dark green band with “FIRST” LAST in white and
+      the position and team in yellow; the mark on its red diamond at the top corner over the action picture; both
+      pictures free on the field.
+    - 1956 a painted ballpark drawn plainly behind (a cream sky, a yellow wall with red lettering, a green strip, the
+      track), the portrait at the right fading into it, the action picture fading into the scene; the tab and bar where
+      they print, the bar's words in black.
+    - 1957 the names, team and position in a wide gothic (Archivo Expanded) at the printed sizes, no outline.
+    - 1958 the name at the printed size (10 units tall), the team's own logo free at the lower right (no box), the band
+      words in the wide gothic.
+    - 1959 the circle at its printed size (94 by 98), the name larger and rising 5 degrees, the logo at its place, the
+      team and position in the wide gothic.
+    - 1960 the panel holds the action picture fading into the panel's color; the band the whole width; the first and
+      last names in two inks (not letters alternating); the team and position in white under it; the mark on the band.
+    - 1961 the boxes' words in the wide gothic.  1962 the photograph's fold measured (from 49,132.4 to 96.3,93.4), the
+      paper's white lip along it with its hooked tip, the wood lighter, the words in condensed gothic at printed sizes.
+    - 1963 the circle orange (or its variant) with the action picture in black and white fading into it, no rim; the
+      names and team in the wide gothic.  1964 the team name in the heavy wide gothic across the top; the photo's
+      window measured.  1965 the pennant redrawn (wide hoist, its tip at the upper right, a black shadow, the team in red
+      condensed capitals, the mark at the hoist), the name and position in the wide gothic.  1966 the corner band wider
+      with the team larger in condensed capitals.  1967 a black line round the photograph, the name indented, the team
+      larger in the heavy wide gothic.
+    Still differing: no cut-out player yet (1954-1958, 1960, 1963 fade the picture's edges instead; the kit's
+    P(..., {cut: true}) had not landed); position words are the data's ("Left field" where cards say "outfield", "3B"
+    for 1957's "3rd B."); the 1953 and 1958 marks are whatever logo the loader has for that era (1958 Braves drew the
+    later screaming-brave mark); 1951 has no write-up or nickname; 1956's scene is a plain stand-in for each card's own
+    painted ballpark; the rookie trophies and stars are not drawn.
   The Topps logo (logos/topps.js, Topps' permission, 2026-11-28), drawn as SVG from each year's real card, enlarged:
   - no Topps logo on the front: 1951 to 1978 and 1980 (the 1961-1969 and 1987/1990 trophies are rookie badges, not
     the logo); these years print none and draw none;
@@ -150,6 +189,29 @@ SP: a 1993 (Jeter, a Premier Prospects card: the base card's look is the same), 
 Collector's Choice b 1994 (round 3, drawn from the sideways Future Foundation card of the set, A-Rod: the black bar down
   the right with the tall last name, the black foot with the mark and the team on a white plate), c 1995-1998 (as 1994);
   SkyBox c 1997-2001: no real card front of a base card was found; the look is a guess with the maker's logo.
+Round 5 (ud group, 2026-11-29), each laid beside the real card for the same player, team and season with the
+  scratchpad's same.js:
+  Bowman 2005 (Kemp) redrawn: the photo window rounded deep at its top right and lower left only (no white outline), cyan
+  bars down both side edges, the black quarter disc at the top left with the cyan B (logos/makers.js) and FIRST YEAR on
+  its edge, the photo's foot washed pale and ribbed with the signature and the name in wide black capitals on it,
+  Bowman in black edged in silver on a black sweep at the lower right. Bowman 1951 (Mays): the reference was stretched
+  2x wide (now squeezed back, ud/ref/bowman/1951-fix.jpg); the border is thinner and the plate larger and higher
+  (x 56-84, y 107-119) with taller letters. Bowman 1999 (Hamilton): the black wood-grain border, the window rounded
+  deep at its top right in a teal line, the team's mark in a black notch at the window's lower right, the signature up
+  the right side, Bowman in blue script with ROOKIE CARD under it, no printed name (it was a guess).
+  Upper Deck 1994 (Thomas): the position in large ghosted letters up the dark strip behind the name, the black-and-white
+  second photo from y 62. Ultra 1991 (Bagwell): the ULTRA mark in tall silver roman capitals with FLEER on a white oval
+  and red swoosh over it; the name in condensed roman capitals, the team and position in bold Helvetica. Flair 1994
+  (A-Rod): the last name's initial on the crowned shield takes the script's own initial's place (Alex [R]odriguez), the
+  shield an outline over a translucent fill, the '94 FLAIR. mark (a script F over LAIR.). SP 1994: the copper mark
+  lower and the bar higher. Fleer 1982 (Ripken): a thin rounded ring (dark line, band of the team's color, dark line)
+  in place of the thick frame, the plate overlapping its foot. Fleer 1990: the team's mark free, no white box.
+  Still differing: Bowman 1949's head-and-shoulders cut-out on flat color (needs the kit's cut-out); Fleer 1982's plate
+  and ring are a lighter gold-orange and its ink pale yellow on the real card (team colors here); Fleer 1990's frame is
+  red for the White Sox (the set's colors by team are not known for every team); the position words and name suffixes
+  (data). No reference could be found for Fleer 1986 (a base card) or 1994 (an upright base card), nor for Ultra,
+  Flair, SP, Collector's Choice, SkyBox and Upper Deck in the years marked c: Cardboard Connection has no base-set page
+  for them that could be reached.
 Goudey: a 1933 (Ruth, Foxx, Gehrig, Ott), 1934 (Gehrig, Greenberg: the small portrait of Gehrig on the band is left
   out); round 3: a 1936 (Greenberg: a black-and-white photo with the signature in white), 1941 (Hubbell: the head and
   shoulders cut out on a flat color, BIG LEAGUE Gum in its disc, the name and team at the foot); b 1935 (Ruth, McManus,

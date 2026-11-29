@@ -15,7 +15,7 @@
 @font-face { font-family: 'Wax F Kaushan Script'; src: url('../../../fonts/waxpack-f-kaushanscript.woff2') format('woff2'); font-display: swap; }
 /* Lettering a set printed with a first letter of its own (the words are the design's, in designs/panini.js): 1991
    Score's tall serif initial, 1994 Donruss's gold script initial */
-.wxt-score[data-yr="1991"] .wxt-tx.nm > span::first-letter { font-size: 1.95em; line-height: .8; }
+.wxt-score[data-yr="1991"] .wxt-tx.nm > span::first-letter { font-size: 2.25em; line-height: .8; color: #f2b632; }
 .wxt-donruss[data-yr="1994"] .wxt-tx.nm > span::first-letter { font-family: 'Wax F Kaushan Script', 'Wax Script', cursive; font-size: 1.7em; line-height: .8; color: #f0d27a; }
 @font-face { font-family: 'Wax F Tinos'; src: url('../../../fonts/waxpack-f-tinos-700.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
 /* The painted sets: the panel's color closes in round the player sooner than the kit's field does, as the painter left

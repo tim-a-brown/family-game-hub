@@ -61,7 +61,7 @@
     if (old) Object.keys(old).forEach(function (k) {
       var rec = old[k], cy = +String(k).split('|')[1] || 0; if (!rec || !rec.name) return;
       var pl = E.find(rec.name, { year: cy, max: 1 })[0];
-      if (!pl || E.name(pl).toLowerCase() !== String(rec.name).toLowerCase()) return;
+      if (!pl || (E.name(pl).toLowerCase() !== String(rec.name).toLowerCase() && E.name(pl, true).toLowerCase() !== String(rec.name).toLowerCase())) return;
       var lid = 'L' + (++Lg.n); Lg.cards[lid] = { pid: pl.id, n: E.name(pl), y: cy || 0, role: rec.role === 'p' ? 'p' : 'h', k: 'player', at: Date.now() };
     });
     saveLeague();
