@@ -702,8 +702,10 @@
     bk: bk('early', { st: '#efe6cc' }), sure: 'b', note: 'the four-in-one: the other three players of a real card are this player again and two plain fields' });
   // 1936 (Greenberg): a black-and-white photograph to a white edge with the signature in white across its foot
   // (1937, 1939, 1940: Goudey's few cards of those years, the same look)
-  def('goudey', [1936, 1937, 1939, 1940], { bg: '#f6f4ee', tex: ['grain', 'fade'], ph: P(3.4, 3.4, 93.2, 133.2, { f: 'grayscale(1) contrast(1.16) brightness(1.02)' }),
-    L: [S(26, 112, 68, 22, { c: '#fff', z: 11 })], bk: bk('early', { st: '#efe6cc' }), sure: 'a', note: '1936 checked; 1937, 1939, 1940 take its look' });
+  var GD36 = { bg: '#f6f4ee', tex: ['grain', 'fade'], ph: P(3.4, 3.4, 93.2, 133.2, { f: 'grayscale(1) contrast(1.16) brightness(1.02)' }),
+    L: [S(26, 112, 68, 22, { c: '#fff', z: 11 })], bk: bk('early', { st: '#efe6cc' }), sure: 'a' };
+  def('goudey', 1936, GD36);
+  def('goudey', [1937, 1939, 1940], Object.assign({}, GD36, { sure: 'c', note: "Goudey's few cards of the year, drawn as 1936" }));
   // 1938 Heads-Up (DiMaggio): a large photographed head on a small drawn body swinging a bat, on tan, with the name and
   // team on a yellow band at the foot (the cartoons and their notes round the figure are left out)
   def('goudey', 1938, { bg: 'linear-gradient(180deg,#e6c591,#dcb57a)', tex: ['grain', 'fade'], ph: P(39, 15, 46, 46, { s: 'circle', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)', bg: '#e6c591' }),
@@ -714,6 +716,7 @@
         '<path d="M210 330 250 330 250 370 210 370Z" fill="#e8402f"/><path d="M640 300 690 300 690 340 640 340Z" fill="#e8402f"/>' +
         '<path d="M470 700 400 900 470 920 560 740 640 920 720 900 660 700Z" fill="#fbfbf6"/><path d="M400 900 470 920 470 960 380 960Z M640 920 720 900 760 960 650 960Z" fill="#1a1410"/>' +
         '<path d="M440 840 480 860M660 860 700 840" stroke="#e8402f" stroke-width="16"/></g>')),
+      I(39, 15, 46, 46, { s: 'circle', zm: 1.45, pos: '50% 8%', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)' }),
       B(4, 122.6, 92, 10.6, { bg: '#f2c43a', sh: '0 0 0 .3cqw #7a5a1a' }),
       V(4, 122.6, 92, 10.6, svt(920, 106, '<text data-fit="900" x="460" y="72" text-anchor="middle" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-size:52px" fill="#2a2015">{NM}, <tspan style="font-style:italic;font-weight:500">{tm}</tspan></text>'))],
     bk: bk('early', { st: '#efe6cc' }), sure: 'b', note: 'Heads-Up: the drawn body is simpler than the real card\'s and its cartoons are left out' });
@@ -926,8 +929,8 @@
   // name in heavy red capitals running down the right side, the team's mark at the top right, FLEER '92 on the photo's
   // lower left, the position in black capitals at the lower right
   def('fleer', 1992, { bg: 'linear-gradient(180deg,#1e9a8c,#2fae9a 55%,#cfeae0 90%,#f6faf6)', ph: P(4.6, 4.2, 72.6, 126.6, { f: 'saturate(1.1) contrast(1.04)' }),
-    L: [G(80, 3, 15.4, 12.4), T('FN', 77.6, 17.4, 20, 5.6, { f: "'Wax Heavy',var(--blk)", z: 4.2, c: '#e2343a', al: 'c', up: 1 }),
-      V(77.6, 24, 20, 100, svt(200, 1000, '<text data-fit="960" transform="translate(48 20) rotate(90)" style="font-family:\'Wax Heavy\',\'Wax F Arimo\',sans-serif;font-size:150px;letter-spacing:8px" fill="#e2343a">{LN}</text>')),
+    L: [G(80.6, 2.6, 14.2, 11.4), T('FN', 77.6, 19.6, 20, 5.6, { f: "'Wax Heavy',var(--blk)", z: 4.2, c: '#e2343a', al: 'c', up: 1 }),
+      V(77.6, 26, 20, 98, svt(200, 1000, '<text data-fit="960" transform="translate(48 20) rotate(90)" style="font-family:\'Wax Heavy\',\'Wax F Arimo\',sans-serif;font-size:150px;letter-spacing:8px" fill="#e2343a">{LN}</text>')),
       K(6, 120.8, 20, 4.6), T('PF', 77.6, 126, 20, 5.6, { f: HVC, w: 700, z: 3.4, c: '#111', al: 'c', up: 1 })],
     bk: FLBK2, sure: 'a' });
   // 1994 (A-Rod, from a sideways Update card of the set): a white card, the photo in a thin dark line, the team's mark in
@@ -987,8 +990,8 @@
   var FL94 = { bg: '#3a2f2a', tex: 'gloss', ph: P(0, 0, 100, 140, { f: 'saturate(1.05) contrast(1.04)' }),
     L: [I(0, 0, 70, 96, { o: .42, f: 'saturate(.8) blur(.2px)', pos: '50% 20%', zm: 1.4 }), K(64, 2, 32, 12),
       B(0, 106, 100, 34, { bg: 'linear-gradient(180deg,rgba(255,240,220,0),rgba(255,240,220,.35) 60%,rgba(255,240,220,.15))' }),
-      V(39, 98, 22, 32, '<svg viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fl94" x2="1" y2="1"><stop offset="0" stop-color="#f3e2a4"/><stop offset=".5" stop-color="#9c7a34"/><stop offset="1" stop-color="#e6cc84"/></linearGradient></defs><path d="M20 40 60 0 80 34 110 0 140 34 160 0 200 40V230L110 318 20 230Z" fill="url(#fl94)" stroke="#4a3a1a" stroke-width="5"/><clipPath id="fl94c"><rect x="44" y="40" width="132" height="230"/></clipPath><text x="48" y="230" clip-path="url(#fl94c)" style="font-family:\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:180px" fill="#4a3a1a">{LN}</text></svg>'),
-      T('nm', 3, 117.6, 94, 10, { f: 'var(--scr)', z: 8.4, c: '#c9a560', al: 'c', sh: 1 }),
+      V(39, 98, 22, 32, '<svg viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fl94" x2="1" y2="1"><stop offset="0" stop-color="#f3e2a4"/><stop offset=".5" stop-color="#9c7a34"/><stop offset="1" stop-color="#e6cc84"/></linearGradient></defs><path d="M20 40 60 0 80 34 110 0 140 34 160 0 200 40V230L110 318 20 230Z" fill="url(#fl94)" stroke="#4a3a1a" stroke-width="5"/><clipPath id="fl94c"><rect x="44" y="40" width="132" height="230"/></clipPath><text x="48" y="230" clip-path="url(#fl94c)" style="font-family:\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:180px;letter-spacing:300px" fill="#4a3a1a">{LN}</text></svg>'),
+      T('nm', 3, 116.6, 94, 11, { f: "'Wax F Pinyon Script',var(--scr)", z: 9.6, c: '#c9a560', al: 'c', sh: 1 }),
       V(3, 129, 94, 6, '<svg viewBox="0 0 940 60" xmlns="http://www.w3.org/2000/svg"><path d="M0 8H940M0 52H940" stroke="#c9a560" stroke-width="2"/><text data-fit="930" x="470" y="42" text-anchor="middle" style="font-family:\'Times New Roman\',Times,\'Wax F Tinos\',serif;font-size:34px;letter-spacing:16px" fill="#e8dcc0">{FT}</text></svg>')],
     bk: bk('white', { st: '#f3eee0' }), sure: 'a' };
   def('flair', 1994, FL94);
@@ -1024,10 +1027,16 @@
   // (built when a card is drawn, from Topps' design of that year as it then stands, so a redrawn Topps year carries over;
   // opcK is where OPC's name stands: a design may set its own)
   range(1965, 1994).forEach(function (y) { if (D['topps:' + y]) def('opc', y, { opcOf: y }); });
+  // Where O-Pee-Chee's name stands on the front, from real cards: 1983 (Gwynn) a white tag inside the photo's top right,
+  // 1989 (Randy Johnson) printed on the photo's top right. In other years OPC's name takes the place of Topps' logo
+  // (or where Topps' design file sets opcK) where Topps' design has one, and stays off the front where Topps printed no logo (as on 1965-1978 and 1980 cards,
+  // whose fronts carry no maker's name: 1968's Rookie Stars checked)
+  var OPCK = { 1983: K(73.4, 4.6, 22, 5.4), 1989: K(62, 6.6, 28, 5.6) };
   function opcFrom(y) {
     var t = D['topps:' + y]; if (!t) return null;
-    var s = Array.isArray(t) ? t[0] : t, k = s.opcK || K(70, 0.6, 28, 4.4, { c: '#111', bg: 'rgba(255,255,255,.85)', z: 3.6 });
-    return Object.assign({}, s, { L: s.L.filter(function (l) { return l[0] !== 'mk'; }).concat([k]), bk: Object.assign({}, s.bk, { fr: 1 }), sure: s.sure === 'a' ? 'b' : 'c', note: "Topps' design with O-Pee-Chee's name" });
+    var s = Array.isArray(t) ? t[0] : t, tk = s.L.filter(function (l) { return l[0] === 'mk'; })[0];
+    var k = OPCK[y] || s.opcK || (tk ? K(tk[1] + tk[3] / 2 - tk[3] * .7, tk[2] + tk[4] / 2 - tk[3] * .14, tk[3] * 1.4, tk[3] * .28) : null);
+    return Object.assign({}, s, { L: s.L.filter(function (l) { return l[0] !== 'mk'; }).concat(k ? [k] : []), bk: Object.assign({}, s.bk, { fr: 1 }), sure: s.sure === 'a' ? 'b' : 'c', note: "Topps' design with O-Pee-Chee's name" });
   }
 
   // ── The makers ──────────────────────────────────────────────────────────────────────────────────────────────

@@ -9,3 +9,12 @@
 @font-face { font-family: 'Wax F Anton'; src: url('../../../fonts/waxpack-f-anton.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
 /* Jost SemiBold (shared): a geometric sans, the spaced capitals of 1997 Donruss */
 @font-face { font-family: 'Wax F Jost'; src: url('../../../fonts/waxpack-f-jost600.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Wax F Archivo Expanded'; src: url('../../../fonts/waxpack-f-archivoexpanded.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Wax F Arimo'; src: url('../../../fonts/waxpack-f-arimo-700.woff2') format('woff2'); font-weight: 500 900; font-display: swap; }
+@font-face { font-family: 'Wax F Arimo'; src: url('../../../fonts/waxpack-f-arimo-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Wax F Kaushan Script'; src: url('../../../fonts/waxpack-f-kaushanscript.woff2') format('woff2'); font-display: swap; }
+/* Lettering a set printed with a first letter of its own (the words are the design's, in designs/panini.js): 1991
+   Score's tall serif initial, 1994 Donruss's gold script initial */
+.wxt-score[data-yr="1991"] .wxt-tx.nm > span::first-letter { font-size: 1.95em; line-height: .8; }
+.wxt-donruss[data-yr="1994"] .wxt-tx.nm > span::first-letter { font-family: 'Wax F Kaushan Script', 'Wax Script', cursive; font-size: 1.7em; line-height: .8; color: #f0d27a; }
+@font-face { font-family: 'Wax F Tinos'; src: url('../../../fonts/waxpack-f-tinos-700.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }

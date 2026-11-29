@@ -101,13 +101,25 @@ Topps (the flagship set of each year): checked against a real card, 2026-11-28. 
   - still differing: the wordmark is one hand-drawn shape for every year (Topps' own letters vary a little), foil is
     a flat gradient, the 1991 and 2001 marks are simplified, the registered mark is drawn only on 1983-1987 and
     1989-1990; 2024 and 2025 have no reference and take 2023's silver mark.
-Bowman (Topps): a 1948, 1953, 1955 (the television set); b 1949-1952, 1954; c 1989-2025 (one look)
-Play Ball (Topps): b 1939-1941
+Bowman (Topps), round 3, 2026-11-29: each year marked a was laid beside a real card front (Cardboard Connection,
+  kept in the scratchpad's ud/ref/bowman/) and redrawn: a 1948 (Musial), 1949 (Jackie Robinson: a tinted photo on a flat
+  color, no name), 1950 (Robinson), 1951 (Mays: the black name plate), 1952 (Reese: the signature), 1953, 1954 (Ted
+  Williams: the signature on a pale team-color panel), 1955 (Banks: the television, now drawn sideways as printed),
+  1989 (Griffey), 1990 (Sosa), 1991 (Bagwell), 1992 (Piazza), 1993 (Jeter), 1995 (Guerrero), 1996 (Jeter), 1997
+  (Berkman), 2005 (Kemp); b 1999 (Hamilton: the printed name at the foot is a guess); c 1998 and 2000-2004 (as 1999),
+  2006-2025 (as 2005). The Bowman marks of 1989-2025 are drawn in logos/makers.js. Still differing: 1955's dial plate
+  has the position where the real card has a knob and brand plate; 1997's mark is red script where the real card has a
+  silver Bowman 97 box; the 1991 MVP-style crest at the top left is left out; a 1949 card's tint falls on the whole
+  photograph, not a painted field behind a cut-out head.
+Play Ball (Topps), round 3: a 1939 (DiMaggio: a black-and-white photo, no words), 1940 (DiMaggio: the drawn frame with
+  its glove and mask, the name on its plate), 1941 (DiMaggio: the same frame in blue, tinted); the 1940 pennant badge is
+  left out.
 Upper Deck's brands, 2026-11-28: each year below marked a was laid beside a real card front of that year from
   Cardboard Connection (set pages and player pages; the one compared is kept in the session scratchpad's
   ud/ref/<maker>/<year>.jpg) and redrawn to match: border, picture window, bands and strips, where the name, team and
   position sit and in what lettering, the team's mark, and the maker's own logo of that year (logos/makers.js). Type is
-  Helvetica, Copperplate and Times as printed (the phone's own fonts; Arial, Cinzel and Georgia stand in elsewhere).
+  Helvetica, Copperplate and Times as printed (the phone's own fonts; since round 3 Arimo and Tinos, web fonts with the
+  same widths, stand in where a device has none, and Roboto Condensed draws 1989's light condensed name).
   Years marked c had no real card to compare and carry the nearest checked year's look.
 Upper Deck: a 1989 (Griffey, Sheffield, Randy Johnson), 1990 (Sosa), 1991 (Chipper Jones, Bo Jackson, Bagwell), 1992
   (Ripken), 1993 (Ozzie Smith), 1994 (Frank Thomas, A-Rod), 1995 (Chipper Jones, Nomo), 2001 (Pujols);
@@ -116,26 +128,44 @@ Upper Deck: a 1989 (Griffey, Sheffield, Randy Johnson), 1990 (Sosa), 1991 (Chipp
   dark field has ghosted lettering on the real card.
 Fleer: a 1963 (Mays; the drawn batter in the yellow diamond is a simpler figure), 1982 (Ripken), 1983 (Gwynn, Sandberg,
   Boggs), 1987 (Larkin), 1989 (Griffey, Randy Johnson, Sheffield: the slanted stripe is a team color), 1990 (Sosa),
-  1997 (Ortiz); b 1986 (only a two-player Prospects card of the set was found: the navy border, the white frame and
-  FLEER; the plain card's band and mark are from memory); b from memory, not compared: 1981, 1984, 1985, 1988,
-  1991, 1992; c 1993, 1994 (the table's looks),
-  1995, 1996, 1998-2007 (as 1997).
+  1997 (Ortiz); round 3 (from each year's Update cards, which share the base design): a 1984 (Puckett: FLEER on the
+  team band at the top, the name band to the left edge, the mark breaking its end), 1988 (Biggio: the slanted red and
+  blue stripes, the tilted name, the yellow bar and blue FLEER tab), 1991 (Bagwell: the yellow card, the roman name and
+  team between rules, FLEER '91 on the photo), 1992 (Piazza: the teal card, the last name down the right side, FLEER '92);
+  b 1986 (only a two-player Prospects card of the set was found); b 1994 (A-Rod, from a sideways Update card); c from
+  memory: 1981, 1985, 1993; c 1995, 1996, 1998-2007 (as 1997). Still differing: 1988's stripes are one red and one blue
+  on every card; the 1992 gradient is one teal for every team.
 O-Pee-Chee: Topps' design of the same year with O-Pee-Chee's name and French and English headings on the back,
   1965-1994 (one grade below Topps' own for that year). Checked: 1983 (Gwynn: O-PEE-CHEE in black italic capitals on a
   white tag inside the photo's top right, about x 74-94, y 3-8) and 1989 (Randy Johnson: O-Pee-Chee in thin capitals
-  and small letters on the photo's top right, about x 66-92, y 4-10); the logo is drawn in logos/makers.js, its place is
-  Topps' design's opcK.
+  and small letters on the photo's top right, about x 66-92, y 4-10); the logo is drawn in logos/makers.js. Round 3: its
+  place is OPCK in designs.js for the two checked years, else Topps' design's opcK, else where Topps' own logo stands;
+  where Topps printed no logo (1965-1978, 1980) the front carries no maker's name, as 1968's Rookie Stars shows. Still
+  differing: OPC's French position words on the front (1983's OUTFIELD/VOLTIGEUR) are not drawn.
 Ultra: a 1991 (Bagwell), 1997 (Ortiz); c 1992-1995 (as 1991), 1996, 1998-2007 (as 1997)
 Flair: a 1994 (A-Rod: the second, faded photo is the player's second photo where there is one, else the same one);
   c 1993, 1995-1998 (as 1994)
 SP: a 1993 (Jeter, a Premier Prospects card: the base card's look is the same), 1994 (A-Rod), 1995 (Thomas, from a
   small picture only); c 1996-2010 (as 1995)
-Collector's Choice c 1994-1998, SkyBox c 1997-2001: no real card front of a base card was found (only a 1994 Future
-  Foundation card, a sideways subset); the looks are guesses with each maker's logo.
+Collector's Choice b 1994 (round 3, drawn from the sideways Future Foundation card of the set, A-Rod: the black bar down
+  the right with the tall last name, the black foot with the mark and the team on a white plate), c 1995-1998 (as 1994);
+  SkyBox c 1997-2001: no real card front of a base card was found; the look is a guess with the maker's logo.
 Goudey: a 1933 (Ruth, Foxx, Gehrig, Ott), 1934 (Gehrig, Greenberg: the small portrait of Gehrig on the band is left
-  out); c 1938 (DiMaggio was found but the Heads-Up drawn body and its cartoons are not drawn); c 1935-1937, 1939-1941
-Public domain: Old Judge a 1887-1890, T206 a 1909-1911, T205 b 1911, T207 b 1912, Cracker Jack b 1914-1915,
-  The Sporting News M101 b 1916-1917, American Caramel c 1909-1922 (one look for its several sets)
+  out); round 3: a 1936 (Greenberg: a black-and-white photo with the signature in white), 1941 (Hubbell: the head and
+  shoulders cut out on a flat color, BIG LEAGUE Gum in its disc, the name and team at the foot); b 1935 (Ruth, McManus,
+  Brandt, Maranville: the red four-in-one frame; a card here has one player, so two quarters hold his two photos and two
+  are plain fields with his name), b 1938 (DiMaggio: the photographed head on a drawn body and the yellow name band; the
+  body is simpler and the cartoons are left out); c 1937, 1939, 1940 (as 1936). The 1933 and 1934 names now set in
+  Helvetica as intended (the font name had been read before it was set).
+Public domain, round 3 (each laid beside a real card from the Library of Congress's Benjamin K. Edwards collection or
+  Cardboard Connection): Old Judge a 1887-1890 (Keefe: the mounted sepia photo, OLD JUDGE CIGARETTES in tall capitals,
+  Goodwin & Co.), T206 a 1909-1911 (Wagner: the color field in a white border, the name and city in small capitals),
+  T205 a 1911 (McGraw: the gold border, the team's mark, the nickname, the signature, OF THE and the team), T207 a 1912
+  (Daubert: the brown ground, the framed name band), Cracker Jack a 1914-1915 (Wagner: the red field, the title and
+  BALL PLAYERS), The Sporting News M101 a 1916-1917 (Ruth: the ruled photo, the name in Clarendon), American Caramel a
+  1909-1915 (E90-1, Wagner) and a 1916-1922 (E121, Ruth: the oval in scrollwork). Still differing: these cards were
+  narrower than the game's card (T206 about 1.45 by 2.6 inches), so they are drawn on the game's shape; the cards' own
+  numbers and the M101 number are left out; Old Judge and E90-1 colors vary card to card and are drawn from a few.
 
 Backs: the cardboard color and inks are a guess for most years (c), except the gray stock of the 1950s to 1980s
 Topps and the white stock of the 1990s on. Topps' cartoon panels are not drawn; a framed panel holds a line from

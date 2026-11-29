@@ -144,10 +144,30 @@
   L['donruss:1988'] = svg(170, 52, dcaps('#d8232a', '#fff', '88', '#fff'));
   L['donruss:1989'] = svg(170, 52, dcaps('#d8232a', '#fff', '89', '#111'));
   L['donruss:1990'] = svg(170, 40, '<g transform="scale(.8)">' + dcaps('#fff', '#111') + '</g>' + word('90', 140, 16, 24, 16, '#fff', null, { f: HV + ';font-weight:800', it: 1 }));
-  for (var dn = 1991; dn <= 1993; dn++) L['donruss:' + dn] = dn === 1993
-    ? svg(40, 42, '<rect width="40" height="42" fill="#fff"/><path d="M6 4H20Q34 4 34 20Q34 36 20 36H6Z" fill="#d8232a"/><path d="M12 11H19Q27 11 27 20Q27 29 19 29H12Z" fill="#fff"/>' + word('DONRUSS', 3, 41, 34, 5, '#111', null, { f: HV + ';font-weight:800' }))
-    : svg(170, 40, '<g transform="scale(.76)">' + dcaps('#fff', '#d8232a') + '</g>' + word('’' + String(dn).slice(2), 134, 30, 32, 24, '#f2d23a', '#111', { f: BLK, sw: 1.5 }));
-  for (var dg = 1994; dg <= 2005; dg++) L['donruss:' + dg] = svg(170, 40, '<defs>' + grad('dg' + dg, GOLD, 0, 1) + '</defs>' + word('DONRUSS', 2, 34, 164, 34, 'url(#dg' + dg + ')', '#3a2a08', { f: BLK, sw: 1.2 }));
+  // 1991 (Frank Thomas): DONRUSS in red capitals outlined in white, the D a ball and bat, '91 in black italic
+  L['donruss:1991'] = svg(170, 40, '<g transform="scale(.8)">' + dcaps('#d8232a', '#fff') + '</g>' + word('91', 138, 18, 26, 17, '#111', '#fff', { f: HV + ';font-weight:900', it: 1, sw: 1.5 }));
+  L['donruss:1992'] = svg(170, 40, word('DONRUSS 1992', 2, 30, 166, 24, '#141414', null, { f: HV + ';font-weight:800' }));
+  // 1993 (Mike Piazza): the red D tile with DONRUSS under it
+  L['donruss:1993'] = svg(40, 42, '<rect width="40" height="42" fill="#fff"/><path d="M6 4H20Q34 4 34 20Q34 36 20 36H6Z" fill="#d8232a"/><path d="M12 11H19Q27 11 27 20Q27 29 19 29H12Z" fill="#fff"/>' + word('DONRUSS', 3, 41, 34, 5, '#111', null, { f: HV + ';font-weight:800' }));
+  // 1994 (Albert Belle): DONRUSS in gold foil capitals; 1996 (Derek Jeter) the same in silver
+  L['donruss:1994'] = svg(170, 40, '<defs>' + grad('dg94', GOLD, 0, 1) + '</defs>' + word('DONRUSS', 2, 34, 164, 34, 'url(#dg94)', '#3a2a08', { f: BLK, sw: 1.2 }));
+  L['donruss:1996'] = svg(170, 40, '<defs>' + grad('dg96', SILVER, 0, 1) + '</defs>' + word('DONRUSS', 2, 34, 164, 34, 'url(#dg96)', '#222', { f: BLK, sw: 1.2 }));
+  // 1995 (Jim Thome): Donruss in a gold script with a swash under it
+  L['donruss:1995'] = svg(160, 56, '<defs>' + grad('dg95', GOLD, 0, 1) + '</defs><path d="M10 48Q80 38 150 46" stroke="url(#dg95)" stroke-width="2.4" fill="none"/>' +
+    word('Donruss', 4, 40, 150, 42, 'url(#dg95)', '#2a1d08', { f: "font-family:'Wax F Kaushan Script','Wax Script',cursive", sw: 1.4 }));
+  // 1997 on (Alex Rodriguez, Pedro Martinez, 2001-2005): the oval swoosh and DONRUSS in wide capitals, the year spaced
+  // under it from 2001
+  function dOval(id, fill, st, yr) {
+    var g = fill === 'silver' ? SILVER : ['#3a3d42', '#0c0c0e', '#2a2c30', '#0c0c0e'];
+    return '<defs>' + grad(id, g, 0, 1) + '</defs>' +
+      '<ellipse cx="18" cy="20" rx="14" ry="8.4" fill="none" stroke="' + st + '" stroke-width="7"/><ellipse cx="18" cy="20" rx="14" ry="8.4" fill="none" stroke="url(#' + id + ')" stroke-width="4.6"/>' +
+      '<path d="M6 25Q16 13 31 14" stroke="' + st + '" stroke-width="2.4" fill="none"/>' +
+      word('DONRUSS', 38, 30, 148, 26, 'url(#' + id + ')', st, { f: "font-family:'Wax F Archivo Expanded','Wax Block',sans-serif;font-weight:900", sw: 2.4 }) +
+      (yr ? word(yr.split('').join(' '), 82, 47, 66, 16, 'url(#' + id + ')', st, { f: "font-family:'Wax F Archivo Expanded','Wax Block',sans-serif;font-weight:800", sw: 1.6 }) : '');
+  }
+  L['donruss:1997'] = svg(190, 40, dOval('do97', 'silver', '#1a1c20'));
+  L['donruss:1998'] = svg(190, 40, dOval('do98', 'dark', '#e6e9ec'));
+  for (var dy = 2001; dy <= 2005; dy++) L['donruss:' + dy] = svg(190, 50, dOval('do' + dy, 'dark', '#e6e9ec', String(dy)));
   // 2014 on: the d tile with DONRUSS small under the letter
   for (var dm = 2014; dm <= 2025; dm++) L['donruss:' + dm] = svg(40, 40, '<rect width="40" height="40" rx="2" fill="#111"/>' + dTile(7, 3, 26) + word('DONRUSS', 5, 36, 30, 6.4, '#fff', null, { f: HV + ';font-weight:800' }));
   L['donruss:2019'] = svg(100, 50, '<g transform="scale(.56)">' + dcaps('#fff', '#111') + '</g>' + word('2019', 54, 46, 40, 17, '#fff', null, { f: HV + ';font-weight:800', it: 1 }));
