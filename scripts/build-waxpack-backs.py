@@ -384,9 +384,9 @@ for f in sorted(glob.glob(W('cl/*.html'))):
     key = os.path.basename(f)[:-5]; mk, yr = key.rsplit('-', 1); yr = int(yr)
     s = open(f, encoding='utf8', errors='ignore').read()
     L = [x.strip() for x in html.unescape(re.sub(r'<[^>]+>', '\n', s)).split('\n') if x.strip()]
-    # the base set: the longest run of "N Name - Club" lines counting up from 1 (a series 2 page after series 1 goes
+    # the base set: the longest run of "N Name - Club" lines counting up from 1 (the club may be missing) (a series 2 page after series 1 goes
     # on counting)
-    lines = [(int(m.group(1)), m.group(2)) for x in L for m in [re.match(r'^(\d{1,4})\.? (.+ - .+)$', x)] if m]
+    lines = [(int(m.group(1)), m.group(2)) for x in L for m in [re.match(r'^(\d{1,4})\.? ([A-Z].+)$', x)] if m]
     got = []
     for i, (k, _) in enumerate(lines):
         if k != 1: continue

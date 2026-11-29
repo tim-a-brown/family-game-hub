@@ -167,11 +167,21 @@ Topps (the flagship set of each year): checked against a real card, 2026-11-28. 
       condensed capitals, the mark at the hoist), the name and position in the wide gothic.  1966 the corner band wider
       with the team larger in condensed capitals.  1967 a black line round the photograph, the name indented, the team
       larger in the heavy wide gothic.
-    Still differing: no cut-out player yet (1954-1958, 1960, 1963 fade the picture's edges instead; the kit's
-    P(..., {cut: true}) had not landed); position words are the data's ("Left field" where cards say "outfield", "3B"
-    for 1957's "3rd B."); the 1953 and 1958 marks are whatever logo the loader has for that era (1958 Braves drew the
-    later screaming-brave mark); 1951 has no write-up or nickname; 1956's scene is a plain stand-in for each card's own
-    painted ballpark; the rookie trophies and stars are not drawn.
+    Then with the kit's new parts: the player cut out (P/I cut) onto the field in 1954, 1955, 1956 (a light outline,
+    onto the drawn ballpark), 1958, and the insets of 1960 (onto the panel) and 1963 (onto the disc); the kit's feather on
+    the 1954-1956 action insets (my own overlay is gone); 1951 on its real width (spec.cw 109.2) instead of a squeezed
+    box; each set's position words through spec.pos (1953-1956 the words in full, lowercased: "outfield", "second base";
+    1957 'abbr' with OF, P, C: "3rd B."; 1958-1960, 1962, 1963, 1967 'of': OUTFIELD, OF; 1961 "Third Base"; 1964-1966
+    and 1969 'ord': "2nd base", "pitcher", "1ST BASE"; 1968 "2nd BASE"); the All-Star Rookie trophy (TOPPS ALL-STAR
+    ROOKIE on a gold cup) at each year's place on a rookie's card (when: 'rc': 1961, 1963-1969) and 1962's yellow star
+    with the year over ROOKIE. The 1964 and 1967 team names are set to the box's width with their letters stretched
+    (an SVG textLength over spacing and glyphs), since the real lettering is wider than any free face: jw spaced the
+    narrower letters apart instead.
+    Still differing: a picture the cut can't take (a team photo) shows uncut; position words for the second and later
+    seasons of a player whose data names a single outfield spot read "outfield" (right for these sets); the trophy is
+    drawn on every rookie's card where the real one marks the All-Star Rookie team only (and says the year before);
+    the 1953 and 1958 marks are whatever logo the loader has for that era; 1951 has no write-up or nickname; 1956's
+    scene is a plain stand-in for each card's own painted ballpark.
   The Topps logo (logos/topps.js, Topps' permission, 2026-11-28), drawn as SVG from each year's real card, enlarged:
   - no Topps logo on the front: 1951 to 1978 and 1980 (the 1961-1969 and 1987/1990 trophies are rookie badges, not
     the logo); these years print none and draw none;
@@ -512,3 +522,8 @@ Kit features for the designs (cardface.js, 2026-11-29; the keys are listed in de
   layer's pm), All-Star and rookie flags (as, rc fields, .is-as, .is-rc, .is-rb, a layer's when) and palettes by team as
   maps with named inks (spec.pal {code: value | {fr, ex}}, pk.fr): see the header.
   Suffixes: mlb.json has none yet; the kit reads c.sfx, then the player's sfx or sx field, then a name that ends in one.
+  Zoom and place the main photo (round 5): P(..., {pos, zm, zo}) as on an inset. Topps 1954-1960 already passed pos on
+  their main photo, which the kit had ignored; those years now place the photo where they asked. A card of another
+  shape (spec.cw over 100: Goudey and Diamond Stars 115.6, Bowman 1948-50 115.5, Play Ball 112, Cracker Jack 105) is
+  drawn whole, scaled to the frame's width and centered in it with the frame clear above and below (a first version
+  cut it to a strip: its clip was in cqw, which on the card itself is read against the page).

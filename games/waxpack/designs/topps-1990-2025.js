@@ -106,7 +106,7 @@
       '<linearGradient id="b94" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfd6e6"/><stop offset=".5" stop-color="#3b4a78"/><stop offset="1" stop-color="#aab4cc"/></linearGradient></defs>' +
       '<path d="M4.5 8L67 31L95.5 19.4V26.6H4.5Z" fill="#1e8a4c"/><path d="M4.5 26.6H95.5V33.6H4.5Z" fill="url(#s94)"/><path d="M4.5 26.6H95.5" stroke="#111" stroke-width=".45"/><path d="M4.5 33.6H95.5" stroke="#111" stroke-width=".3"/>' +
       '<path d="M4.5 6.2L67 29.2L95.5 17.6V19.4L67 31.2L4.5 8Z" fill="url(#b94)" stroke="#111" stroke-width=".25"/>'),
-      T('nm', 6, 111.5, 70, 13, { f: 'scr', z: 10, c: '#fff', sh: 1, w: 700 }),
+      sv(5, 111, 72, 14, tx('{nm}', 1.5, 10, 9.4, { f: 'scr', w: 700, c: '#fff', sk: '#111', sw: 1, tr: 'rotate(-1 1.5 10)' }).replace('<text ', '<text data-fit="68" ')),
       T('TM', 7, 126.6, 60, 7, { f: ARCB, w: 900, z: 4.1, c: '#1d1d1d' }), T('ps', 70, 126.6, 23, 7, { f: ARCB, w: 900, z: 4.1, c: '#1d1d1d', al: 'r' }), M(7.5, 5.5, 13, 6)],
     bk: bk('white', {}), sure: 'a', note: 'the field-green wedge on every card (seen on the White Sox and the Rangers)' });
   // ── 1995: a pale border torn ragged round the photograph, the name in a rough brush script, the position and

@@ -478,6 +478,10 @@
     if (p.b) box.style.boxShadow = col(p.b);
     var im = box.querySelector('img');
     if (im && p.f && !box.classList.contains('own')) im.style.filter = PFILT[p.f] || p.f;
+    // pos: where the photo sits in its window (object-position, kept when the real photo arrives); zm: how close it is
+    // (a scale about 50% 20%, or about zo), as on an inset
+    if (im && p.pos) { im.style.objectPosition = p.pos; im.dataset.pos = p.pos; }
+    if (im && p.zm) { im.style.transform = 'scale(' + p.zm + ')'; im.style.transformOrigin = p.zo || '50% 20%'; }
     // a set printed on a plain field of color (T206, the 1958 Topps, Goudey): the color closes in round the player
     if (p.bg && im && !box.classList.contains('own') && !p.cut) { var fl = h('i', 'wxt-field'); fl.style.setProperty('--fc', bgOf(p.bg, c)); box.appendChild(fl); }
     if (p.torn) box.style.clipPath = tornClip(p.torn, c.year || 0);

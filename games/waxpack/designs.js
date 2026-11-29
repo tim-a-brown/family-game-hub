@@ -41,6 +41,8 @@
 //     comes, and for a picture it can't cut (a team photo, a crowd, a faded print), the photo shows uncut in a soft
 //     vignette of the window's color. The figure stays where the uncut photo had it (same object-position), so place
 //     the window as for the photo.
+//   Zoom and place the main photo: P(..., {pos: '50% 20%', zm: 1.6, zo}) as on an inset: pos the photo's place in its
+//     window (object-position; kept when the real photo arrives), zm a scale about 50% 20% (or about zo).
 //   Soft edges: feather: cqw of fade at every edge, or {l, r, t, b} (a circle or oval window fades round its rim), on
 //     P(...) or I(...): a second picture painted into the scene rather than boxed (Topps 1954-56, 1960).
 //   Torn edges: P(..., {torn: 'b'}): the sides torn like paper ('b', 'tb', 'lrtb'), or {s, d: depth cqw (2.5), n: teeth
