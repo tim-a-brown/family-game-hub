@@ -1557,8 +1557,10 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 :root.look:not(.ng-x) .sbox.snap.ct .art .kbadge .gicon.mini-ct{position:static;inset:auto;width:19px;height:25px;margin:0;transform:rotate(-8deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));}
 :root.look:not(.ng-x) .sbox.snap.ct .art .kbadge .gicon.mini-ct.ct-genesis{width:25px;height:20px;}
 :root.look:not(.ng-x) .sbox.snap.ct .art .kbadge .gicon.mini-ct.ct-snes{width:24px;height:22px;}
+:root.look:not(.ng-x) .sbox.snap .kbadge.ct.lg{width:58px;height:33px;background-color:#000;background-size:112% auto;background-position:50% 50%;background-repeat:no-repeat;}
 :root.look:not(.ng-x) .sbox.snap .ago,:root.look:not(.ng-x) .sbox.snap.ct .ago{left:auto;right:9px;top:8px;}
 :root.hdk.look:not(.ng-x) .sbox.snap .kbadge{width:calc(30px * var(--dk-kf,1));height:calc(30px * var(--dk-kf,1));border-radius:calc(9px * var(--dk-kf,1));}
+:root.hdk.look:not(.ng-x) .sbox.snap .kbadge.ct.lg{width:calc(58px * var(--dk-kf,1));height:calc(33px * var(--dk-kf,1));}
 
 /* ── The game's own art stamped faintly into a tile's empty color (Tim, 2026-11-16, chosen from three textures:
    "definitely do art stamped in but more subtle"): the icon very large and turned the other way at the lower left, its
@@ -2621,7 +2623,10 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
       // is one, the game's art; the glass foot is two lines, the name and where you are)
       el('span', { class: 'art' }, sn ? [
         el('img', { class: 'shot', src: sn.d, alt: '', decoding: 'async', draggable: 'false', style: { 'object-position': (sn.cx * 100).toFixed(1) + '% ' + (sn.cy * 100).toFixed(1) + '%' } }),
-        ct ? el('span', { class: 'kbadge ct' }, [el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)])]) : el('span', { class: 'kbadge', html: GameIcon(g.id) }),
+        // a console game's badge is its own label art, the title logo across the middle of it (Tim, 2026-11-29: "the keep
+        // playing badges on console games need to focus more on the game logos"); a cartridge with no art keeps the cartridge
+        ct ? (ct.art ? el('span', { class: 'kbadge ct lg', style: { 'background-image': 'url("' + ct.art + '")' } })
+          : el('span', { class: 'kbadge ct' }, [el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)])])) : el('span', { class: 'kbadge', html: GameIcon(g.id) }),
         el('span', { class: 'ago', text: ago(x.r.ts, true) })
       ] : [ct ? el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)]) : el('span', { html: GameIcon(g.id, { bare: !glassOn() }), style: { display: 'contents' } }), el('span', { class: 'ago', text: ago(x.r.ts, true) })]),
       el('span', { class: 'nm' }, [el('span', { class: 'bn' }, wholeWords(g.name)), el('span', { class: 'st ft', 'data-t': place, text: place })])
