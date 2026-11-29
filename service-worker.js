@@ -454,6 +454,7 @@ const PRECACHE_URLS = [
   '/fonts/waxpack-f-anton.woff2',
   '/fonts/waxpack-f-permanentmarker.woff2',
   '/fonts/waxpack-f-archivoexpanded.woff2',
+  '/fonts/waxpack-f-t9-archivo900i.woff2', '/fonts/waxpack-f-t9-archivocond900i.woff2', '/fonts/waxpack-f-t9-archivo900.woff2', '/fonts/waxpack-f-t9-caveatbrush.woff2', '/fonts/waxpack-f-t9-courierprime700.woff2',
   '/fonts/waxpack-f-archivo-xb.woff2', '/fonts/waxpack-f-archivo-xbi.woff2',
   '/games/waxpack/sigs/comiskey-charlie-1882.webp',
   '/games/waxpack/sigs/dimaggio-joe-1936.webp',

@@ -448,7 +448,7 @@
   // q: {bg, edge, stroke: color | {c, w}, cf: a CSS filter for the cut figure (a drop shadow)}
   function cutOut(box, im, q, pend) {
     box.classList.add('wxt-cut', 'wait');
-    var base = im.style.filter || '', st = q.stroke, sw = st && st.w != null ? st.w : .6, sc = st && (st.c || (typeof st === 'string' ? st : '')) || '#fff';
+    var base = im.style.filter || '', st = q.stroke, sw = st && st.w != null ? st.w : 1, sc = st && (st.c || (typeof st === 'string' ? st : '')) || '#fff';
     var extra = (st ? ['drop-shadow(' + sw + 'cqw 0 0 ' + col(sc) + ')', 'drop-shadow(-' + sw + 'cqw 0 0 ' + col(sc) + ')', 'drop-shadow(0 ' + sw + 'cqw 0 ' + col(sc) + ')', 'drop-shadow(0 -' + sw + 'cqw 0 ' + col(sc) + ')'].join(' ') : '') + (q.cf ? ' ' + q.cf : '');
     function go() {
       var src = im.currentSrc || im.src; if (!src || src === im.dataset.cutSrc) return;
@@ -559,6 +559,9 @@
       host = h('div', 'wxt-real'); host.style.width = cw + 'cqw'; host.style.background = bgOf(spec.bg || '#fbfaf6', c);
       host.style.transform = 'translate(' + ((100 - cw * k0) / 2).toFixed(3) + 'cqw,' + ((140 - 140 * k0) / 2).toFixed(3) + 'cqw) scale(' + k0.toFixed(4) + ')';
       d.appendChild(host); d.classList.add('wxt-shape'); d.style.background = 'transparent';
+      // everything laid over the card later (finish.js's gloss and foil, the gloss here) stops at the real card's edge
+      // (in percents: a length in cqw on the card itself would be read against the page)
+      d.style.clipPath = 'inset(' + ((1 - k0) * 50).toFixed(3) + '% ' + ((100 - cw * k0) / 2).toFixed(3) + '% round ' + (3.5 * k0).toFixed(3) + '% / ' + (2.5 * k0).toFixed(3) + '%)';
     }
     designPic(c, o, spec.ph || { r: [5, 5, 90, 110] }, host);
     (spec.L || []).forEach(function (l) {

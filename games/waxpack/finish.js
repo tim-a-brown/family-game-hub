@@ -29,7 +29,8 @@
 //   {k: 'chrome', s}                      Topps Chrome's metal stock over the whole card: bright streaks that move
 //   {k: 'refractor', s}                   chrome with the rainbow a refractor throws as it turns
 //   {k: 'holo', at: [x, y, w, h], sh: 'diamond' | 'rect' | 'oval' | 'shield', em: 'ud' | 'diamond' | 'logo' | 'star'}
-//                                         a hologram patch: silver foil with an emblem and a rainbow that slides across it
+//                                         a hologram patch: silver foil with an emblem and a rainbow that slides across it;
+//                                         clear: 1 lays only the rainbow over the card (a hologram parallel)
 //   {k: 'dufex', s}                       Pinnacle's Dufex: etched foil over the whole card, a pattern that flares in color
 //   {k: 'lenti', frames, dir}             Sportflics' Magic Motion: the picture changes with the angle (frames 2 or 3:
 //                                         the man's head, his photo, his second photo), dir 'y' (tilt forward and back)
@@ -65,7 +66,7 @@
   // the foil logo of 1995-1999, 2005, 2007-2025 and the foil names of 1996-2001, 2007 and 2010 as the design notes
   // record them (designs-notes.txt, checked against Cardboard Connection's year-by-year pictures)
   set('topps', range(1951, 1991), [], 'a', 'printed on uncoated board: no coat, no foil');
-  set('topps', [1992, 1993], [G(0.35)], 'c', 'white stock with a light coat');
+  set('topps', [1992, 1993], [G(0.35)], 'c', 'white stock (a: the first flagship on white) with a light coat (c)');
   set('topps', 1994, [G(0.45)], 'c', 'a light coat');
   set('topps', 1995, [G(0.5), F('logo', 'silver')], 'a', 'the logo in dark foil');
   set('topps', range(1996, 1999), [G(0.5), F('metal', 'gold'), F('logo', 'gold')], 'a', 'foil name and foil logo');
@@ -99,21 +100,28 @@
   set('upperdeck', range(1989, 1993), [G(1)], 'a', 'UV-coated white stock');
   set('upperdeck', 1993, [F(['#e2b84a', '#e8c86a', '#d9b45a', '#c9a24a'], 'gold')], 'b', 'the gold script name');
   set('upperdeck', range(1994, 2010), [G(1), F(['#d39a68', '#d79a62', '#c98a56', '#b8794a', '#e0a878', '#c58a5c'], 'copper'), F('logo', 'copper')], 'b', 'copper foil name and mark');
-  bset('upperdeck', range(1989, 1992), [ST('white'), UDH], 'b', 'the diamond hologram at the foot of the back (its exact place on our back is ours)');
-  bset('upperdeck', range(1993, 2010), [ST('white'), UDS], 'c', 'a smaller hologram seal');
+  // the hologram's picture changed by year (collectors' descriptions): 1989 and 1992 the diamond, 1990 the words Upper
+  // Deck in front of a baseball, 1991 a 91 in its own lettering, 1993 the words with the diamond logo
+  bset('upperdeck', 1989, [ST('white'), UDH], 'b', 'the diamond hologram at the foot of the back (its exact place on our back is ours)');
+  bset('upperdeck', 1990, [ST('white'), { k: 'holo', at: [66, 112, 24, 20], sh: 'rect', em: 'ball' }], 'b', 'the hologram: Upper Deck over a baseball (shape and place ours)');
+  bset('upperdeck', 1991, [ST('white'), { k: 'holo', at: [66, 112, 24, 20], sh: 'rect', em: 'y91' }], 'b', 'the hologram: a 91 in its own lettering (shape and place ours)');
+  bset('upperdeck', 1992, [ST('white'), UDH], 'b', 'the diamond-style hologram (place ours)');
+  bset('upperdeck', 1993, [ST('white'), UDS], 'b', 'the words Upper Deck with the diamond logo (shape and place ours)');
+  bset('upperdeck', range(1994, 2010), [ST('white'), UDS], 'c', 'a smaller hologram seal');
   // Fleer: gray board in the early 1980s, white later; a coat from 1993
   set('fleer', [1963].concat(range(1981, 1992)), [], 'b', 'uncoated');
-  set('fleer', range(1993, 1994), [G(0.7)], 'c', 'a gloss coat');
+  set('fleer', range(1993, 1994), [G(0.7)], 'c', 'a gloss coat (1993 Fleer is said to be its first flagship with UV, on the inserts at least)');
   set('fleer', range(1995, 2007), [G(0.8), F('metal', 'gold')], 'b', 'glossy with gold foil');
   bset('fleer', [1963].concat(range(1981, 1985)), [ST('gray')], 'c', 'gray board');
   bset('fleer', range(1986, 2007), [ST('white')], 'c', '');
   // Ultra: Fleer's UV-coated brand from its first year, the gold foil it carried in the 1990s
-  set('ultra', range(1991, 1992), [G(1.2)], 'a', 'full UV coat');
+  set('ultra', 1991, [G(1.2)], 'b', 'a full gloss (Stadium Club started UV coats in 1991)');
+  set('ultra', 1992, [G(1.2)], 'a', 'UV coating on every card');
   set('ultra', range(1993, 2007), [G(1.2), F('metal', 'gold')], 'b', 'full UV coat and gold foil');
   bset('ultra', range(1991, 2007), [ST('white')], 'a', '');
   // Flair: heavy 24-point stock, a deep coat and gold foil
-  set('flair', range(1993, 1998), [G(1.4), ST('thick'), F('metal', 'gold')], 'a', 'thick stock, deep gloss, gold foil');
-  bset('flair', range(1993, 1998), [ST('white')], 'a', '');
+  set('flair', range(1993, 1998), [G(1.4), ST('thick'), F('metal', 'gold')], 'a', '24-point stock, UV coated both sides, gold foil');
+  bset('flair', range(1993, 1998), [ST('white'), G(0.8)], 'a', 'UV coated on the back too');
   // SP: Upper Deck's foil card, the face 1993 silver foil, raised (embossed) foil marks in the mid-1990s; the hologram
   set('sp', 1993, [G(1), F('metal', 'silver')], 'a', 'the face in silver foil (the design draws the foil; the highlight runs over it)');
   set('sp', 1994, [G(1), F('metal', 'gold')], 'b', 'foil face');
@@ -194,7 +202,7 @@
     gold: [F('name', 'gold'), F('logo', 'gold'), F('metal', 'gold')],   // the 1992-1995 Topps Gold: the name in gold foil
     tiffany: [G(1.6), ST('white')],                                       // Topps Tiffany: the base card on white, high-gloss stock
     dufex: [{ k: 'dufex', s: 1 }],
-    holo: [{ k: 'holo', at: [6, 6, 88, 128], sh: 'rect', em: 'star' }]
+    holo: [{ k: 'holo', at: [0, 0, 100, 140], sh: 'rect', em: 'star', clear: 1 }]   // a hologram over the whole face: only the rainbow and the glint, the card under it
   };
   // the cardboard of a back with no entry: by era
   function stockFor(y) { return !y ? 'white' : y < 1923 ? 'tobacco' : y < 1950 ? 'cream' : y < 1992 ? 'gray' : 'white'; }
@@ -319,7 +327,7 @@
   }
 
   function glossLayer(card, f, L) {
-    var n = el('i', 'wxf-gloss'); n.style.opacity = Math.min(1, 0.72 * (f.s == null ? 1 : f.s)).toFixed(2);
+    var n = el('i', 'wxf-gloss'); n.style.opacity = Math.min(0.75, 0.6 * (f.s == null ? 1 : f.s)).toFixed(2);
     var b = el('b'); n.appendChild(b); card.appendChild(n); L.push({ t: 'move', n: b, ax: 70, ay: 60 });
   }
   function chromeLayer(card, f, L, rainbow) {
@@ -344,17 +352,20 @@
       '<circle cx="50" cy="50" r="3.2" fill="#fff" stroke="none"/>' +
       '<text x="50" y="47" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="7.5" fill="#fff" stroke="none" letter-spacing=".5">UPPER</text>' +
       '<text x="50" y="58" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="7.5" fill="#fff" stroke="none" letter-spacing=".5">DECK</text></svg>',
+    ball: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="2"><circle cx="50" cy="50" r="30"/><path d="M30 28c8 12 8 32 0 44M70 28c-8 12-8 32 0 44" stroke-dasharray="3 3"/>' +
+      '<text x="50" y="47" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="10" fill="#fff" stroke="none">UPPER</text><text x="50" y="60" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="10" fill="#fff" stroke="none">DECK</text></svg>',
+    y91: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><text x="50" y="66" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="48" fill="#fff">91</text><path d="M18 76H82" stroke="#fff" stroke-width="2"/></svg>',
     diamond: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="2"><path d="M50 20 80 50 50 80 20 50Z"/></svg>',
     star: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width=".8" opacity=".55"><path d="M50 8 61 38 94 38 67 57 77 90 50 70 23 90 33 57 6 38 39 38Z"/><circle cx="50" cy="52" r="30"/><circle cx="50" cy="52" r="40"/></svg>',
     logo: ''
   };
   var SHAPE = { diamond: 'polygon(50% 0,100% 50%,50% 100%,0 50%)', rect: 'inset(0 round 6%)', oval: 'ellipse(50% 50%)', shield: 'polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)' };
   function holoLayer(card, f, L) {
-    var n = el('i', 'wxf-holo ' + (f.sh || 'rect')); box(n, f.at || [70, 118, 20, 14]);
+    var n = el('i', 'wxf-holo ' + (f.sh || 'rect') + (f.clear ? ' clear' : '')); box(n, f.at || [70, 118, 20, 14]);
     if (SHAPE[f.sh]) n.style.clipPath = SHAPE[f.sh];
-    var base = el('i', 'wxf-hb'); n.appendChild(base);
+    if (!f.clear) { var base = el('i', 'wxf-hb'); n.appendChild(base); }
     var em = el('i', 'wxf-he'); em.innerHTML = EMB[f.em] || ''; n.appendChild(em);
-    var rb = el('b', 'wxf-hr'); n.appendChild(rb); L.push({ t: 'move', n: rb, ax: -70, ay: -45, fade: [0.55, 1] });
+    var rb = el('b', 'wxf-hr'); n.appendChild(rb); L.push({ t: 'move', n: rb, ax: -70, ay: -45, fade: f.clear ? [0.22, 0.5] : [0.55, 1] });
     var gl = el('b', 'wxf-hg'); n.appendChild(gl); L.push({ t: 'move', n: gl, ax: 60, ay: 60 });
     card.appendChild(n);
   }
@@ -378,6 +389,7 @@
     function frame(cls, pos, sc) {
       var w = el('i', 'wxf-lf ' + cls), im = el('img'); im.alt = ''; im.decoding = 'async'; im.draggable = false;
       if (pos) im.style.objectPosition = pos; if (sc) im.style.transform = 'scale(' + sc + ')';
+      im.onerror = function () { w.style.display = 'none'; };
       w.appendChild(im); ph.appendChild(w); frames.push(w); return im;
     }
     // the first picture: his head and shoulders, close; the second: the card's photo (the picture itself, frame 0);

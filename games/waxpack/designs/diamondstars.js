@@ -8,15 +8,16 @@
 // flags, a field) that differs from card to card, and the player's name small in plain capitals, first name over last,
 // lettered in a corner of the painting. No maker's mark and no team on the front.
 //
-// The real card is nearly square (2-3/8 by 2-7/8 inches, 1 to 1.21); ours is 1 to 1.4. The painting fills the card
-// to the same thin cream edge rather than standing small in a mat: the deco blocks are flat shapes that take the
-// taller card without looking stretched, and the player stays as large as on the real card. The photograph is graded
-// toward the painted look, and the blocks close in round the player (a mask with the player's place left open), as the
-// painter set the figure over the blocks.
+// The real card is nearly square (2-3/8 by 2-7/8 inches, 1 to 1.21), and ours has its shape (spec.cw). The player is
+// cut out of his photograph (the kit's cut) and set over the deco blocks, as the painter set the figure; the
+// photograph is graded toward the painted look. A photograph that can't be cut shows in a soft vignette over the blocks.
 (function (root) {
   var W = root.WaxDesigns, K = W && W.kit; if (!K) return;
   var def = K.def, P = K.P, T = K.T, V = K.V, bk = K.bk;
   var CREAM = '#efe4c4', NAVY = '#22305e';
+  // the card's real shape (the kit's spec.cw): 2-3/8 by 2-7/8 inches, 115.6 wide when 140 tall; the backgrounds were
+  // drawn 95 wide and are stretched across (SX), the player cut out of his photograph and set over them
+  var CW = 115.6, SX = (CW - 5) / 95;
   // a painted, lithographed look for a photograph: an SVG filter (put in the page once) that wobbles the edges a
   // little, as a brush would, softens the detail and prints the color in a few flat steps, as the stone did
   function filters() {
@@ -43,12 +44,9 @@
   filters();
   // the painted look: lithographed inks, warm and full, a little flat
   var PAINT = 'url(#wxds-tint) saturate(1.1) contrast(1.04)';
-  // the blocks round the player, drawn in the painting's own space (95 by 135) with the player's place left open
+  // the blocks behind the player, drawn in the painting's own space (95 by 135) and stretched to the card
   function deco(body) {
-    return '<svg viewBox="0 0 95 135" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs>' +
-      '<radialGradient id="dsg"><stop offset=".72" stop-color="#000"/><stop offset=".97" stop-color="#fff"/></radialGradient>' +
-      '<mask id="dsm" maskUnits="userSpaceOnUse" x="0" y="0" width="95" height="135"><rect width="95" height="135" fill="#fff"/>' +
-      '<ellipse cx="47.5" cy="82" rx="38" ry="74" fill="url(#dsg)"/></mask></defs><g mask="url(#dsm)">' + body + '</g></svg>';
+    return '<svg viewBox="0 0 95 135" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
   }
   var SKY = '#86b7cf', YEL = '#f0c93c', RED = '#d6402b', BLU = '#2a4d8f', GRN = '#4f9a4a', PUR = '#2c2b6c', ORG = '#ec8a36';
   // the five kinds of background seen on the real cards, each with where its name stands (x, y of the first name)
@@ -78,16 +76,16 @@
   ];
   // the name: first name over last, plain capitals in the painting's ink, in the corner the background leaves free
   function names(n) {
-    var x = n[0] + 2.5, y = n[1] + 2.5, al = n[2], c = n[3] || NAVY, w = 36;
+    var x = n[0] * SX + 2.5, y = n[1] + 2.5, al = n[2], c = n[3] || NAVY, w = 36;
     // a name on one line along the foot (Pie Traynor's card)
-    if (n[4]) return [T('NM', x, y + 3, 97.5 - 4 - x, 7, { f: "'Wax Deco','Wax Grot',sans-serif", z: 5, c: c, up: 1, al: al, zi: 4 })];
-    if (al === 'r') x = 97.5 - 4 - w;
+    if (n[4]) return [T('NM', x, y + 3, CW - 2.5 - 4 - x, 7, { f: "'Wax Deco','Wax Grot',sans-serif", z: 5, c: c, up: 1, al: al, zi: 4 })];
+    if (al === 'r') x = CW - 2.5 - 4 - w;
     return [T('FN', x, y, w, 6.4, { f: "'Wax Deco','Wax Grot',sans-serif", z: 5, c: c, up: 1, al: al, zi: 4 }),
       T('LN', x, y + 6.2, w, 6.4, { f: "'Wax Deco','Wax Grot',sans-serif", z: 5, c: c, up: 1, al: al, zi: 4 })];
   }
   function front(b, ink, sure, note) {
-    return { bg: CREAM, tex: ['grain', 'fade'], ph: P(2.5, 2.5, 95, 135, { f: PAINT }),
-      L: [V(2.5, 2.5, 95, 135, deco(b.svg), { zi: 2 })].concat(names(b.n)),
+    return { cw: CW, bg: CREAM, tex: ['grain', 'fade'], ph: P(2.5, 2.5, CW - 5, 135, { f: PAINT, cut: { bg: 'rgba(239,228,196,0)', edge: 1 } }),
+      L: [V(2.5, 2.5, CW - 5, 135, deco(b.svg), { zi: 0 })].concat(names(b.n)),
       // the back: cream stock, DIAMOND STARS, No. and a playing tip by Austen Lake in one ink, the player's line under it
       bk: bk('early', { st: '#ece3c6', ink: ink, hd: '#ece3c6', hi: ink, bx: '#ece3c6', pn: 'fact' }), sure: sure, note: note };
   }

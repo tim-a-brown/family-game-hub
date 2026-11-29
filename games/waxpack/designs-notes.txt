@@ -237,6 +237,37 @@ Round 5 (ud group, 2026-11-29), each laid beside the real card for the same play
   (data). No reference could be found for Fleer 1986 (a base card) or 1994 (an upright base card), nor for Ultra,
   Flair, SP, Collector's Choice, SkyBox and Upper Deck in the years marked c: Cardboard Connection has no base-set page
   for them that could be reached.
+  Round 5, second pass (the ud group's other years, each against the same-player comparison):
+  Bowman 1955: the TV cabinet is red wood grain to the card's edge round a flat orange panel, the screen's edge a
+  thin light-blue line, BANKS where the real card has it (lower right of the screen), the brass plate at the foot says
+  Color TV between two knobs (it had the position). 1989: the thin red line round the photo on white, the diamond
+  larger on the photo's top left. 1990: the diamond larger. 1991: a blue line round the photo, the bar blue to violet
+  to pink. 1993: thin border, the name smaller at the lower right. 1995: a white border, Bowman smaller at the top
+  right, the team's round mark free at the lower left. 1996: plain kraft, the photo's corners cut at the top right and
+  lower left, the team's mark free. 1997: the light blue rounded frame with the names printed on it in heavy black
+  slab capitals, the team's mark free on it.
+  Upper Deck 1990: the diamond larger, the name smaller. 1993: the thin white border. 2001: the plaque dark bronze
+  with the team's mark struck faint in it, the team's color glow at the foot fainter.
+  Fleer 1982: a palette by team (spec.pal: the Orioles' gold-orange ring and plate with pale yellow ink, the other
+  clubs their own color). 1984: the photo the card's width, the name band from the left edge, the team's mark free
+  over the photo's corner, a team-colored rule at the foot. 1987 and 1988: the team's mark free (no white disc). 1990:
+  a palette by team (the White Sox red). 1992: the team's script wordmark, the photo and last name taller. 1997: the
+  last name larger. 1963: a more drawn batter in the diamond. Positions as the sets wrote them (spec.pos 'of': Fleer
+  1963, 1982-1984, 1987-1990, Upper Deck 1989-1990). Flair 1994's last name drops its initial by {ln1}.
+  Goudey 1933: the name in dark blue geometric capitals. 1934: larger drawn ballplayers and pale field lines, the
+  band's small portrait is this card's player in blue. 1935: the other three heads of the four-in-one are this
+  player's photos closer, labeled in navy. T206: the caption in bold small capitals. M101: the photo larger, the
+  team line in mixed case. American Caramel E90: the photo to a thin border, the caption bold; E121: the captions in
+  small bold sans capitals. O-Pee-Chee 1983 and 1989: the name placed as on the real cards.
+  The real shapes (spec.cw, wide() in designs.js): Bowman 1948-1950 115.5, 1951 92.4, 1952 92, 1989 93.3; Goudey
+  1933-1941 115.6; Play Ball 112; T206 76.7; T205 and T207 80; Cracker Jack 105; M101 75.8; American Caramel E90 76.4,
+  E121 86; Old Judge 80.5. The player cut out onto flat color (the kit's cut): Bowman 1949, T206, T205, Cracker Jack,
+  American Caramel E90, Goudey 1933, 1934 and 1941; the headless shots of same.js show the soft vignette that stands
+  until the cut has run.
+  Still differing: the photos (several cards draw a photo that is itself a card, a team picture or another season);
+  the 1940 Play Ball pennant badge; Goudey 1938's drawn body; Collector's Choice 1994 drawn upright from a sideways
+  subset card; no reference found for Fleer 1986 and 1994 base cards nor the years marked c (archive.org's price
+  guides are lending-library books that can't be downloaded).
 Goudey: a 1933 (Ruth, Foxx, Gehrig, Ott), 1934 (Gehrig, Greenberg: the small portrait of Gehrig on the band is left
   out); round 3: a 1936 (Greenberg: a black-and-white photo with the signature in white), 1941 (Hubbell: the head and
   shoulders cut out on a flat color, BIG LEAGUE Gum in its disc, the name and team at the foot); b 1935 (Ruth, McManus,
@@ -375,3 +406,26 @@ Team marks and colors (2026-11-29)
   1980s Astros orange, the Padres brown and gold and later navy and orange, the Kansas City A's blue then green and
   gold, the Mariners' royal blue and gold, the Brewers' royal blue, the Phillies' maroon, the Expos, the White Sox's
   red years, the Devil Rays, the purple and teal Diamondbacks and others); TEAM stays the fallback.
+
+Kit features for the designs (cardface.js, 2026-11-29; the keys are listed in designs.js's header). Each is used only by
+  a design that asks for it: with none of them a card is drawn exactly as before (the gallery of every maker and year
+  was compared pixel for pixel before and after, and is identical).
+  The player cut out of his photo: P(..., {cut: true, bg}) or I(..., {cut: true, bg}), with edge (px pulled in against a
+    halo, 1 by default), stroke (an outline: a color or {c, w}) and cf (a CSS filter on the figure). The cut is made on
+    the device (cutout/cut-worker.js: U^2-Net's small model, u2netp, 4.6 MB, through ONNX Runtime Web's WebAssembly
+    build, 11 MB, both loaded only when a design first asks for a cut), in a worker in the browser's idle time, and kept
+    in the Cache API ('waxpack-cut-1') by the picture's address, so it runs once a picture. Until it comes the uncut
+    photo shows in a soft vignette of the window's color, which is also what a picture that can't be cut keeps: a team
+    or group photo ('many'), a figure the model can't find ('empty', 'unsure'), a figure that stops short of the
+    picture's foot (a head with the body lost, 'part'), a picture whose server sends no CORS header ('load'). All four
+    photo servers send access-control-allow-origin: * (upload.wikimedia.org, img.mlbstatic.com, baseball-reference.com,
+    tile.loc.gov), checked 2026-11-29. Measured on 39 real photos (Wikimedia action and portrait shots, color and black
+    and white, MLB headshots and action photos, a Baseball-Reference photo, a team photo): 36 cut cleanly with the bat
+    and glove kept, the team photo and a batter with the umpire and catcher in frame were refused (shown uncut), and a
+    portrait in a dark jersey on a dark ground lost the jersey. About 1.7 s a picture on one laptop core (the model 1.5
+    s, the edge work 0.2 s), 1 ms from the cache.
+  Soft edges (feather), torn edges (torn), a card's real shape (spec.cw), letters in turn (alt), spread to width (jw),
+  the name's parts and suffix (fL, Fl, lo, sx, ln1, ln0, spec.sfx), the position as the set worded it (spec.pos, a
+  layer's pm), All-Star and rookie flags (as, rc fields, .is-as, .is-rc, .is-rb, a layer's when) and palettes by team as
+  maps with named inks (spec.pal {code: value | {fr, ex}}, pk.fr): see the header.
+  Suffixes: mlb.json has none yet; the kit reads c.sfx, then the player's sfx or sx field, then a name that ends in one.

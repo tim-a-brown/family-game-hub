@@ -141,7 +141,9 @@ const commons = () => { const p = JSON.parse(fs.readFileSync(IDX)).p; const o = 
       const c = C[pid] || '', I = ids[pid] || {}, m = I.m, add = [];
       if (m && H[m]) add.push('m:' + m);
       for (const e of (LC[pid] || []).slice(0, 2)) add.push('l:' + e.split('|')[0]);
-      for (const e of (B[pid] || []).slice(0, 2)) add.push('b:' + e);
+      // a manager's photo is the man years after his playing days; Seamheads' are cut from team photos, so last
+      const bl = (B[pid] || []).filter(e => !/_manager$/.test(e)).sort((x, y) => /_seamheads$/.test(x) - /_seamheads$/.test(y));
+      for (const e of bl.slice(0, 2)) add.push('b:' + e);
       if (add.length) out[pid] = c ? c + ';' + add.join(';') : (yrs[pid] ? yrs[pid] + '~' : '') + add.join(';');
       const ok = commonsOk(c); if (ok) anyBefore++;
       // the kind a card with no season would show first
