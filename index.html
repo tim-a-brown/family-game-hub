@@ -1557,10 +1557,12 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 :root.look:not(.ng-x) .sbox.snap.ct .art .kbadge .gicon.mini-ct{position:static;inset:auto;width:19px;height:25px;margin:0;transform:rotate(-8deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));}
 :root.look:not(.ng-x) .sbox.snap.ct .art .kbadge .gicon.mini-ct.ct-genesis{width:25px;height:20px;}
 :root.look:not(.ng-x) .sbox.snap.ct .art .kbadge .gicon.mini-ct.ct-snes{width:24px;height:22px;}
-:root.look:not(.ng-x) .sbox.snap .kbadge.ct.lg{width:58px;height:33px;background-color:#000;background-size:112% auto;background-position:50% 50%;background-repeat:no-repeat;}
+:root.look:not(.ng-x) .sbox .kbadge.ct.lg{background-color:#000;background-size:116% auto;background-position:50% 50%;background-repeat:no-repeat;}
+:root.look:not(.ng-x) .sbox:not(.snap) .kbadge{position:absolute;z-index:2;left:7px;top:7px;width:30px;height:30px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.88),0 3px 8px rgba(0,0,0,.5);}
+:root.look:not(.ng-x) .sbox:not(.snap) .art:has(.kbadge) .ago{left:auto;right:10px;}
 :root.look:not(.ng-x) .sbox.snap .ago,:root.look:not(.ng-x) .sbox.snap.ct .ago{left:auto;right:9px;top:8px;}
 :root.hdk.look:not(.ng-x) .sbox.snap .kbadge{width:calc(30px * var(--dk-kf,1));height:calc(30px * var(--dk-kf,1));border-radius:calc(9px * var(--dk-kf,1));}
-:root.hdk.look:not(.ng-x) .sbox.snap .kbadge.ct.lg{width:calc(58px * var(--dk-kf,1));height:calc(33px * var(--dk-kf,1));}
+:root.hdk.look:not(.ng-x) .sbox:not(.snap) .kbadge{width:calc(30px * var(--dk-kf,1));height:calc(30px * var(--dk-kf,1));border-radius:calc(9px * var(--dk-kf,1));}
 
 /* ── The game's own art stamped faintly into a tile's empty color (Tim, 2026-11-16, chosen from three textures:
    "definitely do art stamped in but more subtle"): the icon very large and turned the other way at the lower left, its
@@ -2628,7 +2630,7 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
         ct ? (ct.art ? el('span', { class: 'kbadge ct lg', style: { 'background-image': 'url("' + ct.art + '")' } })
           : el('span', { class: 'kbadge ct' }, [el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)])])) : el('span', { class: 'kbadge', html: GameIcon(g.id) }),
         el('span', { class: 'ago', text: ago(x.r.ts, true) })
-      ] : [ct ? el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)]) : el('span', { html: GameIcon(g.id, { bare: !glassOn() }), style: { display: 'contents' } }), el('span', { class: 'ago', text: ago(x.r.ts, true) })]),
+      ] : [ct ? el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)]) : el('span', { html: GameIcon(g.id, { bare: !glassOn() }), style: { display: 'contents' } })].concat(ct && ct.art ? [el('span', { class: 'kbadge ct lg', style: { 'background-image': 'url("' + ct.art + '")' } })] : [], [el('span', { class: 'ago', text: ago(x.r.ts, true) })])),
       el('span', { class: 'nm' }, [el('span', { class: 'bn' }, wholeWords(g.name)), el('span', { class: 'st ft', 'data-t': place, text: place })])
     ] : [
       el('span', { class: 'art' }, [ct ? el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)]) : el('span', { html: GameIcon(g.id, { bare: !glassOn() }), style: { display: 'contents' } })].concat([stLines(label)], [el('span', { class: 'ago', text: ago(x.r.ts, true) })])),
