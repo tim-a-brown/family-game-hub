@@ -18,7 +18,8 @@
 //                    headshot is his latest), else a guess (the one he played for longest, and his last as well when he
 //                    played past 2008: MLB keeps a curated photo for older players)
 //   b:1/120cf380_sabr     a photo on his Baseball-Reference page (SABR's, Davis's...: 120 by 180, the only size kept)
-//   l:ggbain/26800/26800v|year   a Bain News Service photo (about 1910 to 1925) at the Library of Congress
+//   l:ggbain/26800/26800v|year|teams|face   a Library of Congress photo (most of them the Bain News Service's, about
+//                    1910 to 1925), with the year and the team its title names and where the face is, as for Commons
 // fd: where the face is on MLB's and Baseball-Reference's headshots when the photo has none of its own (x,y,h)
 // The order for a card: the right man in the right uniform at the right age first. Each photo is weighed by its team
 // against the card's (the team its words name, else his team in the year it was taken, else MLB's likely team), by how
@@ -64,7 +65,7 @@
     var L = v.split(';').map(function (e, i) {
       var k = kindOf(e), p = e.split('|');
       return { e: e, i: i, k: k, w: k === 'c' ? +p[1] || 0 : 0, y: k === 'c' || k === 'l' ? +p[k === 'c' ? 2 : 1] || 0 : 0,
-        t: k === 'c' ? p[3] || '' : k === 'm' ? p[1] || '' : '', f: k === 'c' ? p[4] || '' : '' };
+        t: k === 'c' ? p[3] || '' : k === 'm' ? p[1] || '' : k === 'l' ? p[2] || '' : '', f: k === 'c' ? p[4] || '' : '' };
     });
     L = L.filter(function (o) {
       // the licensed-content switch (licensed.js): a build for sale uses Commons and Library of Congress photos only
@@ -90,7 +91,7 @@
       if (o.k === 'c' && !o.y && !o.t && y1 >= 1950 && y1 < 2005) kind += 1.5;
       // how large his face is, where it was measured: a far-off figure in an action photo, or no face at all, reads
       // poorly on a card's portrait
-      var fs = o.k === 'c' ? o.e.split('|')[5] || '' : '', fh = +(fs.split(',')[2] || 0);
+      var fs = o.k === 'c' ? o.e.split('|')[5] || '' : o.k === 'l' ? o.e.split('|')[3] || '' : '', fh = +(fs.split(',')[2] || 0);
       if (fs === '-') kind += 1; else if (fh && fh < 8) kind += 1.5; else if (fh && fh < 15) kind += 0.6;
       var bad = (/g/.test(o.f) ? 8 : 0) + (/k/.test(o.f) ? 6 : 0) + (/x/.test(o.f) ? 5 : 0) + (/n/.test(o.f) ? 2 : 0);
       o.r = team + age + kind + bad;
@@ -107,7 +108,7 @@
   // where the face is in a picture the page was given (x, y: its middle; h: its height; fractions of the picture)
   var FACE = {};
   function faceOf(o) {
-    var p = o.e.split('|'), s = o.k === 'c' ? p[5] : o.k === 'm' ? p[2] : '';
+    var p = o.e.split('|'), s = o.k === 'c' ? p[5] : o.k === 'm' ? p[2] : o.k === 'l' ? p[3] : '';
     if (!s && (o.k === 'm' || o.k === 'b')) s = FD[o.k];
     var a = (s || '').split(',').map(Number);
     return a.length === 3 && a[2] ? { x: a[0] / 100, y: a[1] / 100, h: a[2] / 100 } : null;

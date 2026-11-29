@@ -785,7 +785,7 @@
         '<path d="M210 330 250 330 250 370 210 370Z" fill="#e8402f"/><path d="M640 300 690 300 690 340 640 340Z" fill="#e8402f"/>' +
         '<path d="M470 700 400 900 470 920 560 740 640 920 720 900 660 700Z" fill="#fbfbf6"/><path d="M400 900 470 920 470 960 380 960Z M640 920 720 900 760 960 650 960Z" fill="#1a1410"/>' +
         '<path d="M440 840 480 860M660 860 700 840" stroke="#e8402f" stroke-width="16"/></g>')),
-      I(39, 15, 46, 46, { s: 'circle', zm: 1.45, pos: '50% 8%', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)' }),
+      I(39, 15, 46, 46, { s: 'circle', zm: 1.45, pos: '50% 8%', face: '0.5,0.5,0.56', hd: '50% 30%|1', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)' }),
       B(4, 122.6, 92, 10.6, { bg: '#f2c43a', sh: '0 0 0 .3cqw #7a5a1a' }),
       V(4, 122.6, 92, 10.6, svt(920, 106, '<text data-fit="900" x="460" y="72" text-anchor="middle" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-size:52px" fill="#2a2015">{NM}, <tspan style="font-style:italic;font-weight:500">{tm}</tspan></text>'))],
     bk: bk('early', { st: '#efe6cc' }), sure: 'b', note: 'Heads-Up: the drawn body is simpler than the real card\'s and its cartoons are left out' });

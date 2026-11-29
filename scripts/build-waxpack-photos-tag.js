@@ -285,6 +285,17 @@ if (MAIN) (async () => {
     const M = rd('meta.json', {}), FC = rd('faces.json', {}), LC = rd('loc.json', {}), CT = rd('cats.json', {}), pool = rd('pool.json', []), yrs = {};
     // the photos the stars' categories gave, after the ones the player has (a second tag adds none twice)
     for (const pid in CT) { const v = J.p[pid]; if (!v) continue; const L = CT[pid].filter(p => !v.includes(p + '|') && !v.endsWith(p)); if (L.length) J.p[pid] = v + ';' + L.map(p => p + '|' + ((M[p] && M[p].w) || 0) + '|0').join(';'); }
+    // the Library of Congress's photos (loc.json: "id|year|shape|team", the team its title names), two a team at most
+    for (const pid in LC) {
+      const v = J.p[pid]; if (!v || !LC[pid].length) continue;
+      const per = {}, add = [];
+      for (const x of LC[pid]) {
+        const [id, , , tm] = x.split('|'); if (v.includes('l:' + id)) { (tm || '?').split(',').forEach(t => per[t] = (per[t] || 0) + 1); continue; }
+        const ts = (tm || '?').split(','); if (ts.every(t => (per[t] || 0) >= 2) || add.length >= 4) continue;
+        ts.forEach(t => per[t] = (per[t] || 0) + 1); add.push('l:' + id);
+      }
+      if (add.length) J.p[pid] = v + ';' + add.join(';');
+    }
     pool.forEach(p => yrs[p[0]] = [p[4], p[5]]);
     const st = { photos: 0, year: 0, team: 0, g: 0, k: 0, x: 0, n: 0, face: 0, mface: 0 }, mf = [];
     for (const pid in J.p) {
@@ -299,7 +310,10 @@ if (MAIN) (async () => {
         }
         const id = parts[0].slice(2);
         if (k[1] === 'm') { const fc = FC[id + '.jpg'], s = faceStr(fc).replace('-', ''); if (s) { st.mface++; mf.push(s.split(',').map(Number)); } return ['m:' + id, mlbTeams(pid, id), s].join('|').replace(/\|+$/, ''); }
-        if (k[1] === 'l') { const hit = (LC[pid] || []).find(x => x.split('|')[0] === id), yy = hit ? +hit.split('|')[1] || 0 : 0; return yy ? 'l:' + id + '|' + yy : 'l:' + id; }
+        if (k[1] === 'l') {
+          const hit = (LC[pid] || []).find(x => x.split('|')[0] === id), q = hit ? hit.split('|') : [], fc = FC[id.replace(/\//g, '_').replace(/v$/, '') + '.jpg'];
+          return ['l:' + id, +q[1] || +parts[1] || '', q[3] || '', faceStr(fc)].join('|').replace(/\|+$/, '');
+        }
         return parts[0];
       }).join(';');
     }

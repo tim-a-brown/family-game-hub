@@ -180,6 +180,31 @@
   // the player's own photograph where Wikimedia Commons has a free one (photos/index.js, WaxPhotos), loaded by the
   // device from Wikimedia; the game's painting stands in until it arrives and if it can't
   function realPhoto(c, wpx, alt) { var P = root.WaxPhotos; return c && c.pid && !(c.kind && c.kind !== 'player') && P ? P.get(c.pid, wpx, alt, c.sy || (c.year ? c.year - 1 : 0)) : null; }
+  // a photo whose face is known (WaxPhotos.face) is framed on the face: slid so the face's middle sits at (fx, fy) of its
+  // frame and, where the face is smaller than fh of the frame's height, brought closer about the face (a far-off figure
+  // in an action photo). The frame says what it wants in data-face 'fx,fy,fh' (an inset, a round head); a card's main
+  // picture shows the man from the waist up. Measured once the frame has its size.
+  function faceFrame(img, url, nw, nh) {
+    var P = root.WaxPhotos; if (!P || !P.face || !P.face(url) || !nw || !nh) return;
+    var box = img.parentNode; if (!box) return;
+    function go() {
+      var fw = box.clientWidth, fh0 = box.clientHeight; if (!fw || !fh0) return false;
+      var q = (img.dataset.face || '0.5,0.3,0.11').split(',').map(Number), fa = fw / fh0, f = P.face(url);
+      var pos = P.pos(url, nw, nh, fa, q[0], q[1]); if (!pos) return true;
+      img.style.objectPosition = pos;
+      var z = Math.min(P.zoom(url, nw, nh, fa, q[2]), img.dataset.face ? 3 : 2.2);
+      if (z > 1.02) {
+        // where the face lies in the frame once slid, for the point to come closer about
+        var s = Math.max(fw / nw, fh0 / nh), rw = nw * s, rh = nh * s, pp = pos.split(' ').map(parseFloat);
+        var ox = (fw - rw) * pp[0] / 100 + f.x * rw, oy = (fh0 - rh) * pp[1] / 100 + f.y * rh;
+        img.style.transformOrigin = (ox / fw * 100).toFixed(1) + '% ' + (oy / fh0 * 100).toFixed(1) + '%';
+        img.style.transform = 'scale(' + z.toFixed(3) + ')';
+      } else if (img.dataset.face) img.style.transform = '';   // a head's frame: the design's closeness was a guess
+      return true;
+    }
+    if (go()) return;
+    if (root.ResizeObserver) { var ro = new root.ResizeObserver(function () { if (go()) ro.disconnect(); }); ro.observe(box); }
+  }
   // miss(): no photo of the player could be had, so the game's painting of a ballplayer stands in for him
   // (a promise, settled once the photo is in or known to be missing: a cut waits for it rather than cutting the painting)
   function swapIn(img, pr, miss) {
@@ -194,6 +219,10 @@
         var head = root.WaxPhotos && root.WaxPhotos.kind && root.WaxPhotos.kind(url) === 'head';
         if (!img.style.objectPosition || !img.dataset.pos) img.style.objectPosition = img.dataset.pos || (head ? '' : '50% 22%');
         if (img.parentNode) { img.parentNode.classList.add('real'); img.parentNode.classList.toggle('head', !!head); }
+        // a tight studio headshot in a frame made for a head (Goudey's 1938 circle): the design's own closeness is for a
+        // photo of more of the man, so the headshot sits whole (data-hd: its own object-position and scale)
+        if (head && img.dataset.hd) { var hd = img.dataset.hd.split('|'); img.style.objectPosition = hd[0]; img.style.transform = +hd[1] > 1 ? 'scale(' + hd[1] + ')' : ''; }
+        faceFrame(img, url, t.naturalWidth, t.naturalHeight);
         done();
       };
       t.src = url;
@@ -642,7 +671,7 @@
         var ru2 = !o.art && realPhoto(c, 480, true);
         var pend2 = null;
         if (ru2) { var nn = n, nd2 = (l[5] || {}).need2; pend2 = swapIn(im2, ru2.then(function (u) { if (u) return u; if (nd2) { nn.style.display = 'none'; return null; } return realPhoto(c, 480); })); }
-        var s3 = l[5] || {}; if (s3.zi != null) n.style.zIndex = s3.zi; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) { im2.style.objectPosition = s3.pos; im2.dataset.pos = s3.pos; } if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; var s4 = Object.assign({}, s3); delete s4.f; delete s4.s; delete s4.need2; delete s4.pos; delete s4.zm; delete s4.feather; delete s4.cut; delete s4.edge; delete s4.stroke; delete s4.cf; delete s4.when; sty(n, s4);
+        var s3 = l[5] || {}; if (s3.zi != null) n.style.zIndex = s3.zi; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) { im2.style.objectPosition = s3.pos; im2.dataset.pos = s3.pos; } if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; im2.dataset.face = s3.face || (s3.s === 'circle' ? '0.5,0.48,0.42' : '0.5,0.42,0.3'); if (s3.hd) im2.dataset.hd = s3.hd; var s4 = Object.assign({}, s3); delete s4.face; delete s4.hd; delete s4.f; delete s4.s; delete s4.need2; delete s4.pos; delete s4.zm; delete s4.feather; delete s4.cut; delete s4.edge; delete s4.stroke; delete s4.cf; delete s4.when; sty(n, s4);
         if (s3.feather) featherMask(n, s3.feather, s3.s === 'circle');
         if (s3.cut) cutOut(n, im2, Object.assign({ edge: s3.edge, stroke: s3.stroke, cf: s3.cf }, typeof s3.cut === 'object' ? s3.cut : {}), pend2);
       }
@@ -955,7 +984,7 @@
     if (s.ab < 50) return 'In ' + s.y + ' ' + first + ' played in ' + s.g + ' games.';
     return 'In ' + s.y + ' ' + first + ' batted ' + f3(s.h / Math.max(1, s.ab)) + (s.hr ? ' with ' + s.hr + ' home run' + (s.hr === 1 ? '' : 's') : '') + (s.rbi ? (s.hr ? ' and ' : ' with ') + s.rbi + ' RBI' : '') + '.';
   }
-  function hlWords(t) { return vsThe(t.charAt(0).toLowerCase() + t.slice(1)).replace(/^(pitched|hit) (no-hitter|shutout|\d-hit shutout|first major league homer|grand slam)/, '$1 a $2').replace(/^(won|earned) first/, '$1 his first').replace(/^hit a first/, 'hit his first'); }
+  function hlWords(t) { return vsThe(t.charAt(0).toLowerCase() + t.slice(1)).replace(/^(pitched|hit) (no-hitter|shutout|\d-hit shutout|first major league homer|grand slam)/, '$1 a $2').replace(/^(won|earned|got) first/, '$1 his first').replace(/^hit a first/, 'hit his first').replace(/^made major league debut/, 'made his major league debut').replace(/^earned (save|win)\b/, 'earned a $1'); }
   function storyFacts(c, D, role) {
     var first = (nameOf(c).f || '').split(' ')[0] || 'He', out = [], last = D.rows.filter(function (s) { return s.y === D.upto; }), tot = last.length ? sumRows(last, role) : null;
     function who() { return out.length ? 'He' : first; }
@@ -1010,6 +1039,7 @@
     if (q[0] === 'rule 5') return 'Rule 5 Draft' + (dt ? ', ' + dt : '');
     if (q[0] === 'purchase') return 'Purchase' + (dt ? ', ' + dt : '');
     if (q[0] === 'expansion') return 'Expansion Draft';
+    if (q[0] === 'signed') return 'Signed as Free Agent' + (dt ? ', ' + dt : '');   // an amateur (or one let go) signed by the club
     return '';
   }
   var HANDW = { R: 'Right', L: 'Left', B: 'Both', S: 'Both' };
