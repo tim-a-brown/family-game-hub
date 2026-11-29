@@ -387,9 +387,17 @@
     G(71.5, 113.5, 17, 14.5, { kind: 'cap' })], M(75, 3.5, 13.5, 6)));
   // ── 2020: the photograph full to the edge, a white column standing up the right side with the name running up it
   // in a team-colored band and the team's mark at its foot ─────────────────────────────────────────────────────
-  def('topps', 2020, FULL([sv(70, 0, 30, 140, '<path d="M18 0H30V140H6V60Q6 40 18 30Z" fill="#fff" opacity=".96"/><path d="M14 64H24V112H14Z" fill="{t1}"/><path d="M18 0V30Q6 40 6 60" fill="none" stroke="#d0d0d0" stroke-width=".8"/>'),
-    T('NM', 61, 85, 48, 8, { f: 'blk', z: 5, c: '#fff', rot: -90, al: 'c', up: 1 }), T('FT', 67, 85, 48, 5, { f: 'blk', z: 2.8, c: '#777', rot: -90, al: 'c', up: 1 }),
-    G(76, 114, 22, 22, { kind: 'primary' })], M(5.5, 4, 14, 6.5)));
+  def('topps', 2020, FULL([sv(68, 0, 32, 140, '<defs><linearGradient id="s20" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#e3e6ea" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient></defs>' +
+      '<path d="M20.4 0H32V42.6L20.4 31.4Z" fill="url(#s20)"/><path d="M20.4 0V31.4L32 42.6" fill="none" stroke="#fff" stroke-width=".5"/>' +
+      '<path d="M23.4 47.4L32 39.4V140H23.4Z" fill="url(#s20)" opacity=".6"/>' +
+      '<path d="M14.4 44.4L19 40H23V118H14.4Z" fill="#fff"/>' +
+      '<path d="M14.6 50L21.6 43.4V46.4L14.6 53Z" fill="{t2}"/><path d="M14.6 55L23 47.2V50.2L14.6 58Z" fill="#c9ccd2"/><path d="M16.6 60L23 54V57L16.6 63Z" fill="{t2}"/>' +
+      '<path d="M10 74L14.4 70.6V103.4L10 106.4Z" fill="{t1}"/><path d="M23 66.4L27.6 62.4V114.6L23 118Z" fill="{t1}"/>' +
+      '<path d="M1.6 140V129.4L14.4 118H23L32 109V140Z" fill="url(#s20)"/><path d="M1.6 129.4L14.4 118H23L32 109" fill="none" stroke="#fff" stroke-width=".5"/>' +
+      tx('{LN}', 0, 0, 5.8, { f: ARCB, w: 900, c: '{t1}', tr: 'translate(20.9,102) rotate(-90)' }).replace('<text ', '<text data-fit="30" ') +
+      tx('{FN}', 0, 0, 2.8, { f: ARCB, w: 900, c: '#fff', tr: 'translate(13.4,103) rotate(-90)' }).replace('<text ', '<text data-fit="30" ') +
+      tx('{PS} | {TM}', 0, 0, 2.4, { f: ARCB, w: 900, c: '#fff', tr: 'translate(26.4,116) rotate(-90)' }).replace('<text ', '<text data-fit="48" ')),
+    G(79.5, 115.5, 14, 18.5, { kind: 'primary' })], M(5.5, 4, 14, 6.5)));
   // ── 2021: white borders, the photograph with rounded corners in a fine line, angled stripes in the team's colors
   // across both lower corners, the name along the right-hand stripe, the team's mark at the lower right ──────────
   def('topps', 2021, { bg: WH, ph: P(5, 5, 90, 128, { s: 'rd', b: '0 0 0 .35cqw #aaa' }),

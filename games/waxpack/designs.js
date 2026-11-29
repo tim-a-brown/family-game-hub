@@ -856,7 +856,7 @@
     L: [B(5, 4.2, 90, 128.4, { rd: '4.8cqw', sh: 'inset 0 0 0 .35cqw #6a4018, inset 0 0 0 1.3cqw pk.fr, inset 0 0 0 1.8cqw #6a4018' }),
       B(16.4, 118.6, 67.2, 14.6, { bg: 'pk.fr', rd: '7.3cqw', sh: '0 0 0 .55cqw #f8f4e6, 0 0 0 .95cqw #6a4018' }),
       T('nm', 18, 119.4, 64, 7.8, { f: HV, w: 900, z: 6, c: 'pk.in', al: 'c' }),
-      V(19, 127.4, 62, 4.6, '<svg viewBox="0 0 620 46" xmlns="http://www.w3.org/2000/svg"><text data-fit="610" x="310" y="38" text-anchor="middle" style="font-family:\'Helvetica Neue\',Helvetica,\'Wax F Arimo\',Arial,sans-serif;font-weight:900;font-size:36px" style="fill:{pk.in}" fill-opacity=".85">{TM} • {PF}</text></svg>', { up: 1 })],
+      V(19, 127.4, 62, 4.6, '<svg viewBox="0 0 620 46" xmlns="http://www.w3.org/2000/svg"><text data-fit="610" x="310" y="38" text-anchor="middle" style="font-family:\'Helvetica Neue\',Helvetica,\'Wax F Arimo\',Arial,sans-serif;font-weight:900;font-size:36px;fill:{pk.in}" fill-opacity=".85">{TM} • {PF}</text></svg>', { up: 1 })],
     bk: FLBK, sure: 'a' });
   // 1983 (Gwynn, Sandberg, Boggs): a tan border, FLEER in red at the top left, the photo with rounded corners in a
   // brown line, the team's mark in a white disc at the lower left, the name in bold Helvetica and the position under it
