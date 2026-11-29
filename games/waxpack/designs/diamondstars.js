@@ -18,7 +18,7 @@
   // the card's real shape is 2-3/8 by 2-7/8 inches, 115.6 wide when 140 tall (the kit's spec.cw); a card wider than
   // 100 draws wrongly in the kit as it stands (round 5: Goudey's too), so it stays 100 until that is mended: set CW to
   // 115.6 then. The backgrounds were drawn 95 wide and are stretched across (SX)
-  var CW = 100, SX = (CW - 5) / 95;
+  var CW = 115.6, SX = (CW - 5) / 95;
   // a painted, lithographed look for a photograph: an SVG filter (put in the page once) that wobbles the edges a
   // little, as a brush would, softens the detail and prints the color in a few flat steps, as the stone did
   function filters() {

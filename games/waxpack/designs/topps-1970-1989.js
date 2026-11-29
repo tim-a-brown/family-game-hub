@@ -54,9 +54,10 @@
   }).join('') + '</defs>';
   var FIGPM = { P: 'p', C: 'c', '1B': 'f', '2B': 'i', '3B': 'i', SS: 'i', IF: 'i', OF: 'o', DH: 'b', UT: 'i' };
 
-  // ── The Topps All-Star Rookie trophy: a gold cup on a base lettered TOPPS ALL-STAR ROOKIE. Drawn on a rookie's card
-  // (when: 'rc') only where a real card showed where it stands (1977 Fidrych, 1978 Murray, 1987 Canseco). The real
-  // trophy marks only the Topps All-Star Rookie team, which the card's data doesn't say, so a rookie not on it gets one. ──
+  // ── The Topps All-Star Rookie trophy: a gold cup on a base lettered TOPPS ALL-STAR ROOKIE. On the card after a season
+  // on the Topps All-Star Rookie team (when: 'asr', asrookie.js), in the years Topps printed it (to 1978, and from 1987).
+  // Where it stands was seen on real cards in 1977 (Fidrych), 1978 (Murray) and 1987 (Canseco); elsewhere it is placed
+  // where the design has room. ──
   var TROPHY = '<svg viewBox="0 0 16 22"><path d="M1.5 1.5H14.5Q14.5 9 9.4 10.6V12.6H11.6V14H4.4V12.6H6.6V10.6Q1.5 9 1.5 1.5Z" fill="#f1cf2a" stroke="#3a2a10" stroke-width=".45"/>' +
     '<ellipse cx="8" cy="1.6" rx="6.5" ry="1.1" fill="#f7e27a" stroke="#3a2a10" stroke-width=".35"/><path d="M3.6 3.4Q4.4 8 7.6 9.4" fill="none" stroke="#fff6b0" stroke-width=".6"/>' +
     '<rect x="2" y="14" width="12" height="7.4" fill="#f1cf2a" stroke="#3a2a10" stroke-width=".45"/>' +
@@ -73,7 +74,7 @@
     L: [V(26, 5, 66.5, 14, '<svg viewBox="0 0 66.5 14"><g style="font-family:\'Wax F Archivo Narrow\';font-weight:700;font-size:14.4px;fill:{pk.tm}" text-anchor="end">' +
         '<text x="66.5" y="12.6" style="display:{pk.tn}" data-fit="66">{TM}</text><text x="66.5" y="12.6" style="display:{pk.ta}">A’s</text></g></svg>'),
       T('nm', 5, 130.2, 62, 9, { f: 'scr', z: 8.4, c: '#151515' }), B(67.5, 131.6, .9, 6, { bg: '#f4f2ec' }),
-      T('PF', 68, 130.4, 28, 9, { f: AN, w: 700, z: 5.6, c: '#b4441f', al: 'r' })],
+      T('PF', 68, 130.4, 28, 9, { f: AN, w: 700, z: 5.6, c: '#b4441f', al: 'r' }), V(78, 104, 13, 18, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#cfd8e3', hd: '#1f3f78' }), sure: 'a', note: 'gray borders' });
 
   // 1971: black borders, the team's name in wide colored capitals across the top, the name and position in lower case
@@ -93,7 +94,7 @@
       V(4.5, 11.6, 91, 8.4, '<svg viewBox="0 0 91 8.4"><g style="font-family:\'Wax F Archivo Narrow\';font-weight:700;font-size:8px">' +
         '<text x="0" y="6.6" style="fill:{pk.n};text-transform:lowercase" data-fit="56">{nm}</text>' +
         '<text x="91" y="6.6" text-anchor="end" data-fit="34"><tspan style="fill:{pk.d}">●</tspan> <tspan style="fill:{pk.p}">{pf}</tspan></text></g></svg>'),
-      S(8, 110, 84, 22, { c: '#1a1a1a', z: 12 })],
+      S(8, 110, 84, 22, { c: '#1a1a1a', z: 12 }), V(80, 104, 12, 17, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#cdbf98', hd: '#111' }), sure: 'a', note: 'black borders' });
 
   // 1972: a white card with a bright frame in two of the set's inks, the photograph under a tombstone arch ringed in
@@ -135,7 +136,7 @@
         '</g></svg>', { zi: 3 }),
       V(18, 127.5, 64, 9.5, '<svg viewBox="0 0 64 9.5"><rect x=".5" y=".5" width="63" height="8.5" rx="4.25" style="fill:{pk.rl}" stroke="#1d1d1d" stroke-width=".4"/>' +
         '<rect x="2" y="1.8" width="60" height="5.9" rx="2.95" fill="#fbf8ec" stroke="#1d1d1d" stroke-width=".35"/>' +
-        '<text x="32" y="6.4" text-anchor="middle" style="font-family:\'Wax Pagella\',Georgia,serif;font-weight:700;font-size:4.6px" fill="#151515" data-fit="54">{NM}</text></svg>', {})],
+        '<text x="32" y="6.4" text-anchor="middle" style="font-family:\'Wax Pagella\',Georgia,serif;font-weight:700;font-size:4.6px" fill="#151515" data-fit="54">{NM}</text></svg>', {}), V(73, 100, 14, 19, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#dcd0a8', hd: '#2a63a5' }), sure: 'a', note: 'the arched frame and the team name in bright letters' });
 
   // 1973: a cream card, the photograph in a heavy black frame with rounded corners whose lower right corner gives way to
@@ -167,7 +168,7 @@
       V(5, 119, 64, 12.8, '<svg viewBox="0 0 64 12.8"><g style="font-family:\'Wax F Poppins\';font-weight:500;text-transform:uppercase;fill:{pk.n}">' +
         '<text x=".3" y="4.6" font-size="5.2" data-fit="60">{fn}</text><text x="0" y="12" font-size="8.2" letter-spacing="-.1" data-fit="62">{ln}</text></g></svg>'),
       T('FT', 5.2, 131.4, 62, 6, { f: AX, w: 800, z: 3.6, c: 'pk.t', up: 1 }),
-      T('pf', 66, 131.4, 29.5, 6, { f: AX, w: 800, z: 3.6, c: '#1c1a18', al: 'r' })],
+      T('pf', 66, 131.4, 29.5, 6, { f: AX, w: 800, z: 3.6, c: '#1c1a18', al: 'r' }), V(7, 92, 12, 16.5, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#d0c3a0', hd: '#8a3b1d', pn: 'cartoon' }), sure: 'a' });
 
   // 1974: a white card with a frame in one of the set's inks: the city on a tab at the top left with the position
@@ -187,7 +188,7 @@
       T('CT', 8, 3.2, 43, 9.2, { f: OS, z: 7, c: 'pk.tx', up: 1 }),
       T('PF', 55, 3.4, 39, 8.8, { f: AX, w: 800, z: 4.6, c: '#2a2118', al: 'c' }),
       T('FN', 5, 122, 46, 5.4, { f: AX, w: 800, z: 3.6, c: '#2a2118', al: 'c', up: 1 }), T('LN', 5, 126.4, 46, 8.6, { f: AX, w: 800, z: 5.2, c: '#2a2118', al: 'c', up: 1 }),
-      T('TM', 55, 123.8, 39, 12, { f: AX, w: 800, z: 6, c: 'pk.tx', al: 'c', up: 1 })],
+      T('TM', 55, 123.8, 39, 12, { f: AX, w: 800, z: 6, c: 'pk.tx', al: 'c', up: 1 }), V(77, 100, 13, 18, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#cde0c4', hd: '#7b2b2b', pn: 'cartoon' }), sure: 'a' });
 
   // 1975: borders in two of the set's bright inks, one above and one below; the team's name in heavy extended capitals
@@ -210,7 +211,7 @@
         '<polygon points="15,1 18.6,10.4 28.6,10.6 20.6,16.8 23.4,26.6 15,20.8 6.6,26.6 9.4,16.8 1.4,10.6 11.4,10.4" fill="#fbfaf2" stroke="#141414" stroke-width=".4"/>' +
         '<g style="font-family:\'Wax F Archivo Narrow\';font-weight:700" fill="#2a5fb0" text-anchor="middle"><text x="15" y="11.8" font-size="4">{pk.lg}</text><text x="15" y="15.8" font-size="4">ALL STAR</text>' +
         '<text x="15" y="19.8" font-size="4" data-fit="12">{pf}</text></g></svg>', { when: 'as' }),
-      S(12, 100, 60, 18, { c: '#141414', z: 9 }), T('NM', 6, 126.8, 68, 10, { f: AX, w: 800, z: 5.6, c: 'pk.nm', al: 'c', up: 1, ls: '.08em' })],
+      S(12, 100, 60, 18, { c: '#141414', z: 9 }), T('NM', 6, 126.8, 68, 10, { f: AX, w: 800, z: 5.6, c: 'pk.nm', al: 'c', up: 1, ls: '.08em' }), V(9, 102, 13, 18, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#e6c1c9', hd: '#2b5d8f' }), sure: 'a', note: 'two-color borders' });
 
   // 1976: a white card, the photograph in a thin frame, two bands along the foot (the name on the first, the team's
@@ -230,7 +231,7 @@
       T('PF', 4, 131.4, 24, 4.4, { f: AN, w: 700, z: 3, c: '#141414', zi: 5, when: '!as' }),
       V(2, 104, 26, 29, '<svg viewBox="0 0 30 29"><polygon points="15,1 18.6,10.4 28.6,10.6 20.6,16.8 23.4,26.6 15,20.8 6.6,26.6 9.4,16.8 1.4,10.6 11.4,10.4" fill="#f3e23a" stroke="#141414" stroke-width=".6"/>' +
         '<g style="font-family:\'Wax F Archivo Narrow\';font-weight:700" fill="#141414" text-anchor="middle"><text x="15" y="11.6" font-size="3.6">{pk.lg}</text><text x="15" y="15.4" font-size="3.6">ALL STAR</text>' +
-        '<text x="15" y="19.4" font-size="3.6" data-fit="11">{pf}</text></g></svg>', { when: 'as', zi: 5, pm: 'ord' })],
+        '<text x="15" y="19.4" font-size="3.6" data-fit="11">{pf}</text></g></svg>', { when: 'as', zi: 5, pm: 'ord' }), V(78, 92, 14, 19, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#d6cbaa', hd: '#2f6b3a' }), sure: 'a' });
 
   // 1977: a white card, the team's name in black extended italic capitals outlined in black at the top left, in one of
@@ -252,7 +253,7 @@
       V(5.6, 121.5, 88.8, 10.5, '<svg viewBox="0 0 88.8 10.5"><rect x=".4" y=".4" width="88" height="9.7" style="fill:{pk.ab}" stroke="#141414" stroke-width=".5"/><rect x="1.5" y="1.5" width="85.8" height="7.5" fill="none" stroke="#fbfaf2" stroke-width=".5"/>' +
         '<g style="fill:{pk.as}">' + STARS77(7, 5.3) + STARS77(81.8, 5.3) + '</g>' +
         '<text x="44.4" y="8.2" text-anchor="middle" style="font-family:\'Wax F Archivo XB\';font-size:6.6px;fill:{pk.at}" data-fit="64">{pk.lg} ALL-STARS</text></svg>', { when: 'as', zi: 4 }),
-      V(77, 100, 14, 19, TROPHY, { when: 'rc', zi: 4 })],
+      V(77, 100, 14, 19, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#d5c39e', hd: '#7b2b2b', pn: 'cartoon' }), sure: 'a' });
   function STARS77(x, y) { var p = []; for (var i = 0; i < 10; i++) { var a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? 1.25 : 2.9; p.push((x + q * Math.cos(a)).toFixed(2) + ',' + (y + q * Math.sin(a)).toFixed(2)); } return '<polygon points="' + p.join(' ') + '"/>'; }
 
@@ -267,7 +268,7 @@
         '<text x="6.5" y="8.2" text-anchor="middle" style="font-family:\'Wax Heavy\';font-size:4px" fill="#141414" data-fit="9">{PS}</text></svg>'),
       V(1.5, 117, 56, 18, '<svg viewBox="0 0 56 18"><text x="1" y="14" style="font-family:\'Wax F Damion\';font-size:16px;fill:{pk.sc}" stroke="#fff" stroke-width="1.1" paint-order="stroke" transform="skewX(-6)" data-fit="54">{tm}</text></svg>'),
       T('NM', 46, 127.4, 50, 9, { f: AN, w: 600, z: 6, c: '#141414', al: 'r', up: 1 }),
-      V(70, 97, 16, 22, TROPHY, { when: 'rc', zi: 4 })],
+      V(70, 97, 16, 22, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#d5c39e', hd: '#1f3f78' }), sure: 'a' });
 
   // 1979: a white card, the photograph in a thin black line, the name and position in wide capitals in one of the set's
@@ -412,7 +413,7 @@
     ph: P(6.5, 5.5, 87, 116.5, { b: '0 0 0 .35cqw #141414', f: 'saturate(1.02) contrast(1.01) sepia(.05)' }),
     L: [B(2.5, 2.5, 23, 23, { bg: '#fbf8ef', rd: 50, sh: '0 0 0 .4cqw #141414' }), G(4.5, 4.5, 19, 19, { kind: 'primary' }),
       B(30, 118.6, 50.5, 14.4, { bg: 'pk.bx', sh: '0 0 0 .4cqw #141414' }), T('FN', 30, 118.8, 50.5, 7, { f: XB, z: 4.9, c: 'pk.tx', up: 1, al: 'c' }), T('LN', 30, 125.6, 50.5, 7.2, { f: XB, z: 5.2, c: 'pk.tx', up: 1, al: 'c' }),
-      Kk(10, 127, 16, 7), V(80.5, 112.5, 15, 20.5, TROPHY, { when: 'rc', zi: 4 })],
+      Kk(10, 127, 16, 7), V(80.5, 112.5, 15, 20.5, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#d6cbaa', hd: '#2f6b3a' }), sure: 'a', note: 'wood grain' });
 
   // 1988: a white card, the photograph in a frame of one of the set's inks between black lines, the team's name in wide,
@@ -433,7 +434,7 @@
       V(46, 93, 49, 39, '<svg viewBox="0 0 49 39"><path d="M49 0V12.6L16.6 39H0Z" style="fill:{pk.rb}" stroke="#141414" stroke-width=".4"/>' +
         '<g transform="rotate(-50.6 26 22)" style="font-family:\'Wax F Bitter\',Georgia,serif;font-weight:800;text-transform:uppercase;fill:{pk.rt}" stroke="#1d2a4a" stroke-width=".35" paint-order="stroke">' +
         '<text x="26" y="20.6" text-anchor="middle" font-size="5.4" data-fit="30">{fn}</text><text x="26" y="26.4" text-anchor="middle" font-size="5.4" data-fit="36">{ln}</text></g></svg>', { zi: 3 }),
-      Kk(11, 121, 14, 6.5)],
+      Kk(11, 121, 14, 6.5), V(9, 99, 14, 19, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#d6cbaa', hd: '#d8342d' }), sure: 'a' });
 
   // 1989: a white card, the photograph in a colored frame with a rounded top left corner, the team's name in its own
@@ -447,6 +448,6 @@
     L: [V(12, 104, 86, 34, '<svg viewBox="0 0 86 34"><path d="M1 25Q42 13.4 84 30.6L82.2 34.6Q42 21.6 3.2 33.4Z" style="fill:{pk.u}" stroke="#141414" stroke-width=".35"/><path d="M1 20.6Q42 9 84 26.6L83 31.8Q42 17.4 3.4 30.4Z" style="fill:{pk.o}" stroke="#141414" stroke-width=".35"/>' +
         '<defs><path id="b89" d="M5 28Q42 16.6 82 30"/></defs><text style="font-family:\'Wax F Archivo XB\';font-size:6.6px;letter-spacing:.06em;fill:{pk.n}"><textPath href="#b89" startOffset="50%" text-anchor="middle" data-fit="72">{NM}</textPath></text>' +
         '<text x="83" y="14.6" text-anchor="end" style="font-family:\'Wax F Kaushan Script\';font-size:17px;fill:{pk.s}" stroke="#141414" stroke-width=".5" transform="rotate(-6 83 14.6)" data-fit="56">{tm}</text></svg>', { zi: 3 }),
-      Kk(14.5, 13, 14, 6.5)],
+      Kk(14.5, 13, 14, 6.5), V(14, 84, 13, 18, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#d6cbaa', hd: '#3a4fa8' }), sure: 'a' });
 })(typeof window !== 'undefined' ? window : globalThis);
