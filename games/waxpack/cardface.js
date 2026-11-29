@@ -637,7 +637,7 @@
     if (c.kind && c.kind !== 'player') { nm = ['', SPN[c.kind] || 'Card']; pos = ''; }
     var sm = h('div', 'wxt-sm'); sm.appendChild(h('span', 'wxc-ln', String(nm[1]))); d.appendChild(sm);
     if (pos) d.appendChild(h('b', 'wxt-pos', pos));
-    var mk = mark(c); if (mk) d.appendChild(mk);
+    var mk = mark(c); if (mk) top.appendChild(mk);
     top.appendChild(h('i', 'wxc-fx'));
     watch(d);
     return d;

@@ -362,7 +362,7 @@
   var SHAPE = { diamond: 'polygon(50% 0,100% 50%,50% 100%,0 50%)', rect: 'inset(0 round 6%)', oval: 'ellipse(50% 50%)', shield: 'polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)' };
   function holoLayer(card, f, L) {
     var n = el('i', 'wxf-holo ' + (f.sh || 'rect') + (f.clear ? ' clear' : '')); box(n, f.at || [70, 118, 20, 14]);
-    if (SHAPE[f.sh]) n.style.clipPath = SHAPE[f.sh];
+    if (SHAPE[f.sh] && !f.clear) n.style.clipPath = SHAPE[f.sh];   // (a clip isolates the blend: a clear hologram blends with the card)
     if (!f.clear) { var base = el('i', 'wxf-hb'); n.appendChild(base); }
     var em = el('i', 'wxf-he'); em.innerHTML = EMB[f.em] || ''; n.appendChild(em);
     var rb = el('b', 'wxf-hr'); n.appendChild(rb); L.push({ t: 'move', n: rb, ax: -70, ay: -45, fade: f.clear ? [0.22, 0.5] : [0.55, 1] });

@@ -76,8 +76,32 @@ Topps (the flagship set of each year): checked against a real card, 2026-11-28. 
     a team-colored outline and the first name lighter. Still differing: 1995's real name is mixed-case brush, not
     capitals; 2008's discs are fixed at six, so a longer team name runs over them; 2022's first name is lighter in
     color, not in weight;
+  - round 5 (2026-11-29), Topps 1990-2023 measured against the same-player comparison (same.js) and redrawn element
+    by element: 1990 a two-color halftone border (dark solid at the upper left, light dots along the top and left,
+    dark dots down the right and foot), a beveled frame (the first color top and left, yellow right and foot), the
+    team's name in wide italic capitals with a larger first letter (fonts/topps90s.css) and the name on a slanted
+    plate in condensed italic; 1991 the script wordmark on a notched yellow tab; 1992 the orange frame over the
+    photograph with offset white rules; 1993 the gray end pieces with red stripes and the team in wide black
+    capitals; 1994 the V-cut foot, the wedge from a fixed palette by team, the silver bar; 1995 a deckled torn edge,
+    the name in mixed-case brush (Caveat Brush), the position and team in the team's color, an em dash between;
+    1996 the blue band fading from the second picture; 1997 every border green, soft into the photograph, the name
+    with no space (first name silver, last name dark foil); 1998 the beige frame with the black L, the band of team
+    rings; 1999 the gold line with a rounded corner, the name up the left; 2000 the gray border and the red and
+    dark plates; 2001 the teal-green border, the gold line, the logo's tab; 2002 the red and blue ribbons; 2003 a
+    rectangle with a rounded upper right corner and the second picture in a baseball-diamond badge; 2004 the stepped
+    frame in the team's second color with the corner panel; 2005 the frame in both team colors, the side bars, the
+    black foot with the wordmark; 2006 the black team plate and the arched name ribbon; 2007 square corner dots;
+    2008 a disc for every letter of the team name (a monospaced slab face, Courier Prime, with the discs as its
+    background); 2009-2023 each year's bands, swooshes, discs, waves and badges at their measured places, the team
+    mark by kind (primary, cap or word) and free where the real card prints it free.
+    Still differing: 1990's pairs are a fixed list taken by the player, not the set's own pairing; 1994's wedge
+    palette and 2004-2005's second team color stand in for the set's own choice of color; 2004's corner holds a
+    drawn outline and no uniform number; 2008's letters are monospaced (the real face is a proportional slab);
+    2011's disc and band are a mixed royal blue; 2015's paint texture is a dot grain; 2018's wave is a smooth
+    ribbon; 2021's stripes are a little smaller; signatures and rookie badges as before;
   - 2024 and 2025, which the references stop short of (Cardboard Connection's 2024 page had no pictures of the
-    cards and it has no 2025 page), are drawn from memory as their own full-bleed designs (sure c);
+    cards and it has no 2025 page; round 5 looked again there, on Wikimedia Commons and archive.org, and found none),
+    are drawn from memory as their own full-bleed designs (sure c);
   - the backs were not in the references and are unchanged (a fair guess at each year's cardboard and inks).
   - 1951 to 1969 were redrawn again on 2026-11-28 in designs/topps-1951-1969.js, measured on a 10-unit grid against
     four to six real cards of each set (Cardboard Connection's set pages): each year's border, frame and bands at their

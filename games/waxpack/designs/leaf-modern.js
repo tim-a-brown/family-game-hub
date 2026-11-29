@@ -10,9 +10,9 @@
 // Leaf design.) Every base card of Metal Draft is signed on the card, so the signature is part of the design. Leaf holds
 // no license from the leagues: the cards print no team name or team mark, and neither do ours.
 //
-// The players on the real cards are cut out and set on the chrome. Our photograph keeps its own background, so the
-// chrome is drawn over the photograph's edges with the player's place left open (a mask), and the photograph's own
-// background closes in to the chrome's color round him.
+// The players on the real cards are cut out and set on the chrome, and ours are too (the kit's cut, round 5): the
+// chrome lies behind the photograph, and a photograph that can't be cut (a crowd, a portrait cropped at the chest)
+// shows in a soft vignette over it.
 (function (root) {
   var W = root.WaxDesigns, K = W && W.kit; if (!K) return;
   var def = K.def, P = K.P, B = K.B, T = K.T, S = K.S, V = K.V, MK = K.K, bk = K.bk, range = K.range;
@@ -24,11 +24,10 @@
     return '<text x="' + x + '" y="' + y + '"' + (o.a ? ' text-anchor="' + o.a + '"' : '') + ' style="' + style + '" fill="' + fill + '"' +
       (o.st ? ' stroke="' + o.st + '" stroke-width="' + (o.sw || .4) + '" paint-order="stroke"' : '') + ' data-fit="' + fit + '">' + body + '</text>';
   }
-  // chrome drawn over the whole card (100 by 140) with the player's place left open: an ellipse that fades out
-  function cut(id, body, cx, cy, rx, ry) {
-    return sv(100, 140, '<defs><radialGradient id="lg' + id + '"><stop offset=".7" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>' +
-      '<mask id="lk' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="140"><rect width="100" height="140" fill="#fff"/>' +
-      '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="url(#lg' + id + ')"/></mask></defs><g mask="url(#lk' + id + ')">' + body + '</g>');
+  // the card's pattern drawn over the whole card (100 by 140) behind the player, who is cut out of his photograph (the
+  // kit's cut) and stands over it
+  function cut(id, body) {
+    return sv(100, 140, body);
   }
   // chrome: a silver sheen, and the same with a faint rainbow over it (a prismatic stock)
   function chrome(id, a, b) {
@@ -61,9 +60,9 @@
   // 2011 (Carlos Martinez): a speckled silver-blue chrome, two black lines running down from the top corners toward the
   // player, a black rule bowed across under him, AUTHENTIC SIGNATURE over the signature, a row of small stars, the name
   // in condensed black capitals at the foot; the Leaf script with DRAFT in white italic capitals at the top left
-  def('leaf', 2011, { bg: '#c7d3de', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G, bg: '#bfcdd9' }),
+  def('leaf', 2011, { bg: '#c7d3de', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G, cut: { bg: 'rgba(0,0,0,0)', edge: 1 } }),
     L: [V(0, 0, 100, 140, cut('11', '<defs>' + chrome('11', '#e8eef3', '#a7b8c7') + '<pattern id="lp11" width="7" height="6" patternUnits="userSpaceOnUse"><path d="M1 1l1.2.8M4 3.4l1 .6M2.4 4.6l.8-.6M5.6 1.2l.6.8" stroke="#7d8e9c" stroke-width=".5"/></pattern></defs>' +
-        '<rect width="100" height="140" fill="url(#lc11)"/><rect width="100" height="140" fill="url(#lp11)" opacity=".8"/>', 50, 50, 40, 52), { zi: 2 }),
+        '<rect width="100" height="140" fill="url(#lc11)"/><rect width="100" height="140" fill="url(#lp11)" opacity=".8"/>', 50, 50, 40, 52), { zi: 0 }),
       V(0, 0, 100, 140, sv(100, 140, '<path d="M9 0 16 93M91 0 84 93" stroke="#141414" stroke-width="1.3"/>' +
         '<path d="M0 98Q50 90 100 98V140H0Z" fill="#cfdae3"/><path d="M0 98Q50 90 100 98V140H0Z" fill="url(#lp11b)" opacity=".7"/>' +
         '<defs><pattern id="lp11b" width="7" height="6" patternUnits="userSpaceOnUse"><path d="M1 1l1.2.8M4 3.4l1 .6M2.4 4.6l.8-.6M5.6 1.2l.6.8" stroke="#7d8e9c" stroke-width=".5"/></pattern></defs>' +
@@ -92,9 +91,9 @@
   // at its sides, the DRAFT plate at its head, the signature, AUTHENTIC SIGNATURE on a curve, and the name in serif
   // capitals on a silver band at the foot; the Leaf script at the top left
   var DOTS = '<pattern id="ld13" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".9" fill="#a3a9b1"/></pattern>';
-  var LF13 = { bg: '#dde1e5', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G, bg: '#d6dade' }),
+  var LF13 = { bg: '#dde1e5', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G, cut: { bg: 'rgba(0,0,0,0)', edge: 1 } }),
     L: [V(0, 0, 100, 140, cut('13', '<defs>' + chrome('13', '#f3f5f7', '#b6bcc3') + DOTS + '</defs><rect width="100" height="140" fill="url(#lc13)"/>' +
-        '<path d="M0 6Q30 40 12 96H0Z M100 6Q70 40 88 96H100Z" fill="url(#ld13)"/><path d="M0 0Q38 30 22 100H36Q46 40 14 0Z M100 0Q62 30 78 100H64Q54 40 86 0Z" fill="#fbfcfd" opacity=".85"/>', 50, 52, 36, 54), { zi: 2 }),
+        '<path d="M0 6Q30 40 12 96H0Z M100 6Q70 40 88 96H100Z" fill="url(#ld13)"/><path d="M0 0Q38 30 22 100H36Q46 40 14 0Z M100 0Q62 30 78 100H64Q54 40 86 0Z" fill="#fbfcfd" opacity=".85"/>', 50, 52, 36, 54), { zi: 0 }),
       V(0, 0, 100, 140, sv(100, 140, '<defs><linearGradient id="ls13" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f2"/><stop offset="1" stop-color="#a9afb6"/></linearGradient>' +
         '<path id="la13" d="M24 117Q50 125 76 117"/></defs><path d="M0 84Q50 104 100 84V140H0Z" fill="#fff"/><path d="M0 84Q50 104 100 84" stroke="#b6bcc3" stroke-width=".8" fill="none"/>' +
         '<path d="M0 132Q50 120 100 132V140H0Z" fill="url(#ls13)"/>' +
@@ -108,8 +107,8 @@
   // 2015 (Byron Buxton, a Prismatic): pale chrome to the edges, a thin line bowed across under the player with the
   // DRAFT plate on it, the signature, the name in spaced capitals with AUTHENTIC SIGNATURE under it; the Leaf script at
   // the top left
-  def('leaf', 2015, { bg: '#d6e2ec', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G + ' brightness(1.04)', bg: '#d3dfe9' }),
-    L: [V(0, 0, 100, 140, cut('15', '<defs>' + chrome('15', '#e6eef4', '#c0d0dd') + '</defs><rect width="100" height="140" fill="url(#lc15)"/>', 50, 52, 38, 56), { zi: 2 }),
+  def('leaf', 2015, { bg: '#d6e2ec', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G + ' brightness(1.04)', cut: { bg: 'rgba(0,0,0,0)', edge: 1 } }),
+    L: [V(0, 0, 100, 140, cut('15', '<defs>' + chrome('15', '#e6eef4', '#c0d0dd') + '</defs><rect width="100" height="140" fill="url(#lc15)"/>', 50, 52, 38, 56), { zi: 0 }),
       V(0, 0, 100, 140, sv(100, 140, '<path d="M0 98Q50 88 100 98V140H0Z" fill="#dae5ee"/><path d="M0 98Q50 88 100 98" stroke="#8aa0b2" stroke-width=".6" fill="none"/>'), { zi: 3 }),
       V(39, 88, 22, 8, draft('#9aa6b0'), { zi: 4 }), sig(12, 99, 76, 16, 10), name(12, 117, 76, 5.2, '#2a2f36', { ls: '.2em' }), line(30, 122.6, 40, 2.8, '#2a2f36', 'AUTHENTIC SIGNATURE'),
       MK(3, 2, 20, 10)],
@@ -127,8 +126,8 @@
   // 2017 (Rhys Hoskins): white chrome rippled in waves, the name on a white plate with dark red brackets under the
   // player, the signature, and AUTHENTIC, the DRAFT plate edged in dark red, SIGNATURE along the foot
   var WAVE = '<pattern id="lw17" width="8" height="4" patternUnits="userSpaceOnUse"><path d="M0 3Q2 .4 4 3T8 3" stroke="#b9bcc3" stroke-width=".8" fill="none"/></pattern>';
-  def('leaf', 2017, { bg: '#eceef1', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G, bg: '#e7e9ec' }),
-    L: [V(0, 0, 100, 140, cut('17', '<defs>' + WAVE + '</defs><rect width="100" height="140" fill="#f2f3f5"/><rect width="100" height="140" fill="url(#lw17)"/>', 50, 48, 38, 50), { zi: 2 }),
+  def('leaf', 2017, { bg: '#eceef1', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G, cut: { bg: 'rgba(0,0,0,0)', edge: 1 } }),
+    L: [V(0, 0, 100, 140, cut('17', '<defs>' + WAVE + '</defs><rect width="100" height="140" fill="#f2f3f5"/><rect width="100" height="140" fill="url(#lw17)"/>', 50, 48, 38, 50), { zi: 0 }),
       V(0, 0, 100, 140, sv(100, 140, '<defs><pattern id="lw17b" width="8" height="4" patternUnits="userSpaceOnUse"><path d="M0 3Q2 .4 4 3T8 3" stroke="#b9bcc3" stroke-width=".8" fill="none"/></pattern></defs>' +
         '<path d="M0 92H100V140H0Z" fill="#f2f3f5"/><path d="M0 92H100V140H0Z" fill="url(#lw17b)"/>' +
         '<path d="M22 91H78L80 93V99L78 101H22L20 99V93Z" fill="#fff" stroke="#5e1a20" stroke-width=".9"/><path d="M20 93V89H25M80 93V89H75" stroke="#5e1a20" stroke-width=".9" fill="none"/>' +
@@ -153,8 +152,8 @@
   // slanted ends at the foot; the Leaf script at the top right
   var WAVE19 = '<pattern id="lw19" width="5" height="3.4" patternUnits="userSpaceOnUse"><path d="M0 2.4Q1.25 .4 2.5 2.4T5 2.4" stroke="#8b929b" stroke-width=".7" fill="none"/></pattern>' +
     '<linearGradient id="lr19" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".3" stop-color="#ffe3f2"/><stop offset=".6" stop-color="#e7ffe6"/><stop offset="1" stop-color="#d8dcff"/></linearGradient>';
-  def('leaf', 2019, { bg: '#d7dbe0', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G, bg: '#d2d6dc' }),
-    L: [V(0, 0, 100, 140, cut('19', '<defs>' + WAVE19 + '</defs><rect width="100" height="140" fill="url(#lr19)"/><rect width="100" height="140" fill="url(#lw19)"/>', 50, 50, 38, 54), { zi: 2 }),
+  def('leaf', 2019, { bg: '#d7dbe0', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G, cut: { bg: 'rgba(0,0,0,0)', edge: 1 } }),
+    L: [V(0, 0, 100, 140, cut('19', '<defs>' + WAVE19 + '</defs><rect width="100" height="140" fill="url(#lr19)"/><rect width="100" height="140" fill="url(#lw19)"/>', 50, 50, 38, 54), { zi: 0 }),
       V(0, 0, 100, 140, sv(100, 140, '<defs>' + WAVE19.replace(/lw19/g, 'lw19b').replace(/lr19/g, 'lr19b') + '</defs>' +
         '<path d="M0 94H100V140H0Z" fill="url(#lr19b)"/><path d="M0 94H100V140H0Z" fill="url(#lw19b)"/>' +
         '<path d="M0 0H24L0 16Z M100 0H76L100 16Z" fill="#141518"/><path d="M0 92 7 98V118L0 124Z M100 92 93 98V118L100 124Z" fill="#141518"/>' +
@@ -185,8 +184,8 @@
   var MOS = '<pattern id="lm22" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#dcd4c2"/><rect width="2" height="2" fill="#f1ece0"/><rect x="2" y="2" width="2" height="2" fill="#c3b9a3"/></pattern>';
   var CHEV = '<path d="M0 34 34 0M0 56 56 0M66 0 100 34M44 0 100 56M0 70 22 92 0 114M100 70 78 92 100 114M0 92 12 104" stroke="#141518" stroke-width="1.6" fill="none"/>' +
     '<path d="M0 38 38 0M62 0 100 38" stroke="#f6f2e8" stroke-width=".7" fill="none"/>';
-  def('leaf', 2022, { bg: '#d8d0bd', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G, bg: '#d8d0bd' }),
-    L: [V(0, 0, 100, 140, cut('22', '<defs>' + MOS + '</defs><rect width="100" height="140" fill="url(#lm22)"/>' + CHEV, 50, 50, 36, 52), { zi: 2 }),
+  def('leaf', 2022, { bg: '#d8d0bd', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G, cut: { bg: 'rgba(0,0,0,0)', edge: 1 } }),
+    L: [V(0, 0, 100, 140, cut('22', '<defs>' + MOS + '</defs><rect width="100" height="140" fill="url(#lm22)"/>' + CHEV, 50, 50, 36, 52), { zi: 0 }),
       V(0, 0, 100, 140, sv(100, 140, '<defs>' + MOS.replace('lm22', 'lm22b') + '</defs><rect y="100" width="100" height="40" fill="url(#lm22b)"/>' +
         '<path d="M0 104 14 118 0 132M100 104 86 118 100 132" stroke="#141518" stroke-width="1.6" fill="none"/>' +
         '<rect x="9" y="104" width="82" height="22" fill="#fbfbfc" stroke="#141518" stroke-width="1"/><path d="M28 126H72L69 132H31Z" fill="#fbfbfc" stroke="#141518" stroke-width=".9"/>'), { zi: 3 }),
@@ -196,10 +195,10 @@
   // 2023 (Shohei Ohtani): chrome with dark blue angular frames pointing in from both sides and across the top, a dark
   // band at the foot, the METAL badge with the Leaf script over it, the name in spaced black capitals on a white band
   // (no signature on the base cards); 2024 on drawn the same until a card can be checked
-  var LF23 = { bg: '#d3d6db', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G, bg: '#cfd3d8' }),
+  var LF23 = { bg: '#d3d6db', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G, cut: { bg: 'rgba(0,0,0,0)', edge: 1 } }),
     L: [V(0, 0, 100, 140, cut('23', '<defs>' + chrome('23', '#f2f4f6', '#9ea4ac') + '</defs><rect width="100" height="140" fill="url(#lc23)"/>' +
         '<path d="M50 0 62 10H38Z" fill="#fff" opacity=".6"/><path d="M0 10H30L22 18H0ZM100 10H70L78 18H100Z" fill="#1a1f36"/>' +
-        '<path d="M0 28 14 40V96L0 108Z M100 28 86 40V96L100 108Z" fill="#1a1f36"/><path d="M16 42V94M84 42V94" stroke="#1a1f36" stroke-width="1"/>', 50, 56, 34, 56), { zi: 2 }),
+        '<path d="M0 28 14 40V96L0 108Z M100 28 86 40V96L100 108Z" fill="#1a1f36"/><path d="M16 42V94M84 42V94" stroke="#1a1f36" stroke-width="1"/>', 50, 56, 34, 56), { zi: 0 }),
       V(0, 0, 100, 140, sv(100, 140, '<path d="M0 0H100V6H0Z" fill="#1a1f36"/><path d="M0 116H100V140H0Z" fill="#e6e9ec"/><path d="M0 128 20 122H80L100 128V140H0Z" fill="#1a1f36"/>' +
         '<rect x="12" y="117" width="76" height="8" fill="#fbfbfc"/><path d="M0 116H100" stroke="#1a1f36" stroke-width=".8"/>'), { zi: 3 }),
       V(38, 100, 24, 17.6, metal(0, 1), { zi: 4 }), name(14, 117.6, 72, 7, '#1c1d20', { z: 3.8, ls: '.2em' })],
