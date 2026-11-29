@@ -85,6 +85,20 @@
     });
   }
 
+  // ── The card's number and its maker, read off the back ──────────────────────────────
+  // "NO. 250", "No 250", "#250", or a line that is a number alone (most backs print it in a corner); never a year
+  function cardNo(ocr) {
+    var text = ocr.text || '', m = /(?:\bno\.?|\bnumber|#)\s*(\d{1,4})\b/i.exec(text);
+    if (m && +m[1] > 0 && !/^(19|20)\d\d$/.test(m[1])) return m[1];
+    var L = (ocr.lines || []).map(function (l) { return l.t; }).concat(text.split('\n'));
+    for (var i = 0; i < L.length; i++) { var t = (L[i] || '').trim(); if (/^\d{1,3}$/.test(t) && +t > 0) return t; }
+    return '';
+  }
+  var MKR = [['upperdeck', /upper\s*deck/i], ['opc', /o-?pee-?chee/i], ['bowman', /\bbowman\b/i], ['fleer', /\bfleer\b/i], ['donruss', /\bdonruss\b/i],
+    ['score', /\bscore\b.{0,20}(19|20)\d\d|(19|20)\d\d.{0,20}\bscore\b/i], ['leaf', /\bleaf\b/i], ['pinnacle', /\bpinnacle\b/i], ['pacific', /\bpacific\b/i],
+    ['skybox', /\bskybox\b/i], ['goudey', /\bgoudey\b/i], ['topps', /\btopps\b/i]];
+  function makerOf(text) { for (var i = 0; i < MKR.length; i++) if (MKR[i][1].test(text || '')) return MKR[i][0]; return ''; }
+
   // ── Matching what was read to a player ──────────────────────────────────────
   var NICK = [['bob', 'bobby', 'robert', 'rob', 'robby', 'robbie'], ['bill', 'billy', 'william', 'will', 'willie'], ['jim', 'jimmy', 'james', 'jamie'],
     ['mike', 'michael', 'mickey'], ['tom', 'tommy', 'thomas'], ['dave', 'david', 'davey'], ['dan', 'danny', 'daniel'], ['joe', 'joseph', 'joey'],
@@ -218,10 +232,31 @@
       }
     }
     list.forEach(function (c) { c.role = E.roleOf(c.pl, year || 0); c.year = year || 0; });
-    var mk = root.WaxDesigns && root.WaxDesigns.fromScan ? root.WaxDesigns.fromScan(text) : '';   // the maker named on the card (Upper Deck, Fleer, ...)
-    return { cands: list.slice(0, 6), year: year, statYear: statYear, line: line, teams: Object.keys(teamSeen), mk: mk };
+    // the maker named on the card (Upper Deck, Fleer, ...): the designs' own reader where they are loaded, else the
+    // makers' names alone (a fact printed on the card, so an open build reads it too)
+    var mk = root.WaxDesigns && root.WaxDesigns.fromScan ? root.WaxDesigns.fromScan(text) : makerOf(text);
+    return { cands: list.slice(0, 6), year: year, statYear: statYear, line: line, teams: Object.keys(teamSeen), mk: mk, no: cardNo(ocr) };
   }
 
-  var S = { read: read, match: match, prep: prep, simd: simd, warm: function () { return getWorker(); }, ready: function () { return !!worker; } };
+  // Both sides of one card: the back first (the copyright line, the card's number and the stat table are there),
+  // then the front (its name is printed largest). The surer player wins; the year, line, number and maker come from
+  // the back where it gave them.
+  function readCard(front, back, o) {
+    o = o || {};
+    if (!back) return read(front, o);
+    return read(back, o).then(function (b) {
+      return read(front, o).then(function (f) {
+        var bm = b.m || { cands: [] }, fm = f.m || { cands: [] }, bs = bm.cands[0] ? bm.cands[0].score : 0, fs = fm.cands[0] ? fm.cands[0].score : 0;
+        var win = fs > bs ? f : b, wm = win.m || { cands: [] }, seen = {}, cands = [];
+        // one list, the surer reading's players first, each player once, a player found on both sides a little surer
+        wm.cands.concat((win === f ? bm : fm).cands).forEach(function (c) { var k = c.pl && c.pl.id; if (!k) return; if (seen[k]) { seen[k].score = Math.min(1, seen[k].score + .08); return; } seen[k] = c; cands.push(c); });
+        cands.sort(function (x, y) { return y.score - x.score; });
+        var m = { cands: cands, year: bm.year || fm.year, statYear: bm.statYear || fm.statYear, line: bm.line || fm.line, teams: (bm.teams || []).concat(fm.teams || []), mk: bm.mk || fm.mk, no: bm.no || '' };
+        return { text: b.text + '\n' + f.text, lines: (b.lines || []).concat(f.lines || []), m: m, ms: (b.ms || 0) + (f.ms || 0), sides: 2 };
+      });
+    });
+  }
+
+  var S = { read: read, readCard: readCard, match: match, prep: prep, simd: simd, warm: function () { return getWorker(); }, ready: function () { return !!worker; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = S; else root.WaxScan = S;
 })(this);

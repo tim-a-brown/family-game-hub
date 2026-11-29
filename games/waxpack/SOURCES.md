@@ -31,6 +31,7 @@ leave the Family files out of the package (the last column), not just switch the
 | Finishes | `finish.js`, `finish.css` | The game's own; applied by maker and year | The game's own | Open code. The maker-year table goes with the designs | |
 | Card fonts | `fonts/waxpack-*.woff2`, `fonts/waxpack-f-*.woff2` | Google Fonts | SIL OFL (license files beside them) | Open | |
 | Photo cutout | `cutout/` | ONNX Runtime Web; u2netp | MIT; Apache 2.0 | Open | |
+| A player's own scans of their cards | `waxpack_photos` on the device (`pc` keys, back at `:b`) | The player's camera | The player's own photos | Open, as the player's own pictures; a lawyer's read below | |
 | Scanning | `ocr/` | Tesseract.js | Apache 2.0 | Open | |
 | Game rules, engine, UI | `engine.js`, `ui.js`, `cards.js`, `scan.js`, `photo.js` | The game's own | The game's own | Open | |
 | Player names and stats as facts | everywhere | Public record | C.B.C. v. MLBAM (8th Cir. 2007) says names and stats in a fantasy game are not a right of publicity claim | Open, with a lawyer's read before sale | |

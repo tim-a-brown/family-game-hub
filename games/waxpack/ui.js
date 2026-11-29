@@ -70,6 +70,7 @@
   // ── Making a card from the database ──────────────────────────────────────
   function makeCard(o) {   // o: {pid | name, year, kind, role, rk, as, rb, err, ph, lid, scout role, team code}
     var c = { id: 'c' + (++S.cn), lid: o.lid || null, kind: o.kind || 'player', year: o.year || 0, ph: o.ph || '', rk: !!o.rk, as: !!o.as, rb: !!o.rb, err: !!o.err };
+    if (o.no) c.no = String(o.no);   // the card's number, read off its back
     if (o.mk) c.mk = o.mk;   // who made the card (designs.js); none: Topps when Topps made a set that year
     if (S.vals === 'shoe') c.vm = 'shoe';   // Shoebox rules: the values are read off the card back (E.SHOE)
     if (c.kind !== 'player') { c.name = C.SPECIAL[c.kind].name; c.tc = o.tc || ''; c.team = o.tc ? E.nick(o.tc) : ''; return c; }
@@ -109,11 +110,42 @@
     (root || app).querySelectorAll('.wc-ln,.wc-fn,.wc-tm').forEach(function (n) { n.style.transform = ''; n.style.width = ''; n.style.maxWidth = ''; var w = n.parentNode.clientWidth - (n.nextElementSibling && n.nextElementSibling.classList.contains('wc-pos') ? 0 : 0), sw = n.scrollWidth, cw = n.clientWidth; if (sw > cw + 1 && cw > 0) { n.style.transform = 'scaleX(' + (cw / sw).toFixed(3) + ')'; n.style.transformOrigin = 'left center'; n.style.width = sw + 'px'; n.style.maxWidth = 'none'; } });
   }
   // the drawn card (cardface.js): one of six period designs by year, the player's own photo when he has one
+  // The scan is the card: a card photographed whole (a 'pc' key, found and straightened by photo.js) is drawn as that
+  // photo, edge to edge with its own corners, in place of any design; an older photo ('ph') goes in the picture frame
+  function scanWhole(c) { return !!(c && c.ph && /^pc/.test(c.ph)); }
+  function scanMeta(key) { try { return JSON.parse(C.photoNow(key) || 'null'); } catch (e) { return null; } }
+  function scanDress(d, key) {   // a card with rounded corners keeps them (photo.js measured them)
+    var m = scanMeta(key + ':m'); d.classList.add('wc-scan');
+    if (m && m.corners === 'round' && m.radius) d.style.borderRadius = (m.radius * 100).toFixed(2) + '% / ' + (m.radius * 100 * (m.w || 750) / (m.h || 1050)).toFixed(2) + '%';
+  }
   function cardFace(c, o) { o = o || {};
-    var cc = Object.assign({}, c, { name: c.kid ? 'Sandlot kid' : c.name, pos: c.role === 'p' ? ['P'] : (o.at ? [o.at] : c.pos) });
-    var d = WaxCard.face(cc, { photo: C.photoNow(c.ph) || undefined, pos: c.role === 'p' ? 'P' : (o.at || (c.pos && c.pos[0]) || '') }); d.classList.add('wc');
-    if (c.ph && !C.photoNow(c.ph)) C.photoGet(c.ph).then(function (u) { if (u && d.isConnected) { var m = WaxCard.face(cc, { photo: u, pos: c.role === 'p' ? 'P' : (o.at || '') }); m.className = d.className; m.dataset.id = c.id; d.replaceWith(m); } });
+    var cc = Object.assign({}, c, { name: c.kid ? 'Sandlot kid' : c.name, pos: c.role === 'p' ? ['P'] : (o.at ? [o.at] : c.pos) }), whole = scanWhole(c);
+    var d = WaxCard.face(cc, { photo: C.photoNow(c.ph) || undefined, photoWhole: whole, pos: c.role === 'p' ? 'P' : (o.at || (c.pos && c.pos[0]) || '') }); d.classList.add('wc');
+    if (whole && C.photoNow(c.ph)) scanDress(d, c.ph);
+    if (c.ph && !C.photoNow(c.ph)) Promise.all([C.photoGet(c.ph), whole ? C.photoGet(c.ph + ':m') : null]).then(function (a) { var u = a[0]; if (u && d.isConnected) { var m = WaxCard.face(cc, { photo: u, photoWhole: whole, pos: c.role === 'p' ? 'P' : (o.at || '') }); m.className = d.className; m.dataset.id = c.id; if (whole) scanDress(m, c.ph); d.replaceWith(m); } });
     d.dataset.id = c.id; return d; }
+  // the back of a scanned card, when its back was photographed too (null otherwise)
+  function cardBack(c) {
+    if (!scanWhole(c)) return Promise.resolve(null);
+    return Promise.all([C.photoGet(c.ph + ':b'), C.photoGet(c.ph + ':bm')]).then(function (a) {
+      if (!a[0]) return null;
+      var d = WaxCard.face({ kind: 'player', name: (c.name || '') + ', back' }, { photo: a[0], photoWhole: true }); d.classList.add('wc', 'wc-scan');
+      var m = null; try { m = JSON.parse(a[1] || 'null'); } catch (e) {}
+      if (m && m.corners === 'round' && m.radius) d.style.borderRadius = (m.radius * 100).toFixed(2) + '% / ' + (m.radius * 100 * (m.w || 750) / (m.h || 1050)).toFixed(2) + '%';
+      return d;
+    });
+  }
+  // a scanned card that has its back turns over when tapped, in its place on the sheet
+  function turnable(holder, c) {
+    cardBack(c).then(function (b) {
+      if (!b || !holder.isConnected) return;
+      var f = holder.firstElementChild; if (!f) return;
+      var box = el('button', { type: 'button', class: 'wp-turn', 'aria-label': 'Turn the card over' }), inner = el('div', { class: 'wp-turn-in' });
+      f.classList.add('wp-tf'); b.classList.add('wp-tb'); holder.replaceChild(box, f); inner.appendChild(f); inner.appendChild(b); box.appendChild(inner);
+      box.appendChild(el('span', { class: 'wp-turn-ic', html: Kit.icon("swap") }));
+      box.onclick = function () { box.classList.toggle('over'); Kit.sfx('flip'); Kit.haptic('light'); };
+    });
+  }
 
   // ── Saving ───────────────────────────────────────────────────────────────
   function save() {
@@ -542,7 +574,7 @@
     var Lg = league(), lid = null;
     Object.keys(Lg.cards).some(function (k) { var x = Lg.cards[k]; if ((x.pid && x.pid === c.pid || !x.pid && x.n === c.name) && x.y === c.year && x.k === c.kind && (x.mk || '') === (c.mk || '')) { lid = k; return true; } });
     if (!lid) { lid = 'L' + (++Lg.n); Lg.cards[lid] = { pid: c.pid || null, n: c.name, y: c.year, role: c.role, k: c.kind, at: Date.now() }; }
-    var rec = Lg.cards[lid]; ['rk', 'as', 'rb', 'err'].forEach(function (f) { if (c[f]) rec[f] = 1; }); if (c.mk) rec.mk = c.mk; if (c.ph) rec.ph = c.ph; if (c.tc && c.kind !== 'player') rec.tc = c.tc;
+    var rec = Lg.cards[lid]; ['rk', 'as', 'rb', 'err'].forEach(function (f) { if (c[f]) rec[f] = 1; }); if (c.mk) rec.mk = c.mk; if (c.no) rec.no = c.no; if (c.ph) rec.ph = c.ph; if (c.tc && c.kind !== 'player') rec.tc = c.tc;
     if (c.scout) rec.sr = c.role;
     c.lid = lid; saveLeague(); save();
     if (!quiet) { Kit.sfx('deal'); Kit.haptic('light'); }
@@ -770,10 +802,10 @@
     var cur = guess;
     // the makers that printed cards in the card's year (designs.js), the one chosen lit; Topps first where it made a set
     function mkNow() { var L = window.WaxDesigns ? WaxDesigns.makersFor(cur) : []; return L.indexOf(mk) >= 0 ? mk : L[0] || ''; }
-    function card() { return makeCardPeek({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow() }); }
+    function card() { return makeCardPeek({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow(), no: pre.no }); }
     function paint() {
       var c = card();
-      prev.innerHTML = ''; prev.appendChild(cardFace(c));
+      prev.innerHTML = ''; prev.appendChild(cardFace(c)); turnable(prev, c);
       facts.innerHTML = ''; facts.appendChild(valuesEl(c)); facts.appendChild(ratingsEl(c, true));
       var s = c.line, ln = s ? (c.role === 'p' ? s.w + ' and ' + s.l + ', ' + (s.ipo ? (s.er * 27 / s.ipo).toFixed(2) : '0.00') + ' ERA, ' + s.so + ' strikeouts' : avg3(s.h / Math.max(1, s.ab)) + ', ' + s.hr + ' home runs, ' + s.rbi + ' runs batted in') : '';
       facts.appendChild(el('p', { class: 'wp-sln', text: s ? 'His ' + s.y + ' season for the ' + c.team + ': ' + ln + '.' : '' }));
@@ -796,7 +828,7 @@
     }
     paint();
     var sh = Kit.sheet({ title: E.name(pl), node: body, actions: [
-      { label: 'Add to the stack', primary: true, onClick: function () { lastYear = cur; var c = makeCard({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow() }); addToStack(c); Kit.toast(c.name + ' is in the stack'); } },
+      { label: 'Add to the stack', primary: true, onClick: function () { lastYear = cur; var c = makeCard({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow(), no: pre.no }); addToStack(c); Kit.toast(c.name + ' is in the stack'); } },
       { label: ph ? 'Retake the photo' : 'Add a photo of the card', onClick: function () { setTimeout(function () { takePhoto(function (key) { ph = key; pre.ph = key; yearSheet(pl, Object.assign({}, pre, { year: cur, ph: key, mk: mkNow() })); }); }, 250); } },
       { label: 'Back to the search', onClick: function () { setTimeout(function () { entrySheet({ q: pl.l, year: cur }); }, 250); } }
     ] });
@@ -849,10 +881,14 @@
     if (!window.WaxPhoto) return pickImage(function (f) { cb({ file: f }); });
     WaxPhoto.capture({ sides: ['front', 'back'], optional: ['back'], clean: true }).then(function (r) {
       if (!r || !r.front) return;
-      var key = 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      WaxPhoto.record(r.front).then(function (rec) {
+      // 'pc': a whole card found, straightened and cleaned (photo.js), so the photo is the card itself (cardFace);
+      // its back, when one was taken, is kept beside it under key + ':b' and is the card's back (cardBack)
+      var key = 'pc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      Promise.all([WaxPhoto.record(r.front), r.back ? WaxPhoto.record(r.back) : null]).then(function (a) {
+        var rec = a[0], bk = a[1];
         C.photoPut(key, rec.url); C.photoPut(key + ':m', JSON.stringify(rec));
-        cb({ key: key, url: rec.url, file: r.front.blob || r.front.raw, back: r.back && (r.back.blob || r.back.raw) });
+        if (bk) { C.photoPut(key + ':b', bk.url); C.photoPut(key + ':bm', JSON.stringify(bk)); }
+        cb({ key: key, url: rec.url, file: r.front.blob || r.front.raw, back: r.back && (r.back.blob || r.back.raw), backUrl: bk && bk.url });
       });
     }).catch(function () { pickImage(function (f) { cb({ file: f }); }); });
   }
@@ -872,7 +908,7 @@
       else shrink(file, 640).then(function (u) { if (!u) return; pic.style.backgroundImage = 'url("' + u + '")'; key = 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); C.photoPut(key, u); });
       var t0 = Date.now();
       db().then(function () {
-        return WaxScan.read(file, { E: E, onStep: function (st, p) {
+        return WaxScan.readCard(file, cap.back, { E: E, onStep: function (st, p) {
           var say = /load|init/.test(st) ? 'Getting the reader ready (the first time takes a moment)…' : /turning/.test(st) ? 'Turning the card to read it sideways…' : /closer/.test(st) ? 'Looking closer at the name…' : 'Reading the card…';
           msg.textContent = say; if (p != null) bar.firstChild.style.width = Math.round(p * 100) + '%';
         } });
@@ -883,7 +919,7 @@
         body.appendChild(el('p', { class: 'wp-lbl', text: cands.length ? 'Is it one of these?' : 'The app couldn’t read a name it knows. Type it instead.' }));
         cands.forEach(function (c, i) {
           var pl = c.pl, s = E.cardSeason(pl, c.role, m.year || 0);
-          body.appendChild(el('button', { type: 'button', class: 'wp-hit' + (i === 0 && c.score > .8 ? ' best' : ''), onclick: function () { sh.close(); yearSheet(pl, { year: m.year || 0, ph: key, line: m.line, mk: m.mk || '' }); } }, [
+          body.appendChild(el('button', { type: 'button', class: 'wp-hit' + (i === 0 && c.score > .8 ? ' best' : ''), onclick: function () { sh.close(); yearSheet(pl, { year: m.year || 0, ph: key, line: m.line, mk: m.mk || '', no: m.no || '' }); } }, [
             el('b', { text: E.name(pl) }), el('span', { text: (c.role === 'p' ? 'Pitcher' : 'Hitter') + (s ? ' for the ' + E.nick(s.t) : '') }), el('i', { text: pl.y0 + ' to ' + pl.y1 })]));
         });
         if (m.year) body.appendChild(el('p', { class: 'wp-note', text: 'The card looks like it’s from ' + m.year + '.' }));
@@ -915,8 +951,10 @@
   }
   function cardSheet(c, removable) {
     var body = el('div', { class: 'wp-unkb' });
-    body.appendChild(el('div', { class: 'wp-yrtop' }, [el('div', { class: 'wp-yrprev' }, [cardFace(c)]), el('div', { class: 'wp-yrfacts' }, [c.kind === 'player' ? valuesEl(c) : null, c.kind === 'player' ? ratingsEl(c, true) : el('p', { class: 'wp-play', html: '<b>' + esc(C.SPECIAL[c.kind].play) + '</b><br>' + esc(C.SPECIAL[c.kind].say) })])]));
+    var cprev = el('div', { class: 'wp-yrprev' }, [cardFace(c)]); turnable(cprev, c);
+    body.appendChild(el('div', { class: 'wp-yrtop' }, [cprev, el('div', { class: 'wp-yrfacts' }, [c.kind === 'player' ? valuesEl(c) : null, c.kind === 'player' ? ratingsEl(c, true) : el('p', { class: 'wp-play', html: '<b>' + esc(C.SPECIAL[c.kind].play) + '</b><br>' + esc(C.SPECIAL[c.kind].say) })])]));
     if (c.kind === 'player' && c.pid) body.appendChild(el('p', { class: 'wp-sln', text: bio(c) }));
+    if (c.no) body.appendChild(el('p', { class: 'wp-note', text: 'This is card number ' + c.no + (c.mk && window.WaxDesigns && WaxDesigns.MAKERS[c.mk] ? ' in the ' + c.year + ' ' + WaxDesigns.MAKERS[c.mk].name + ' set.' : '.') }));
     var acts = removable ? [c.dealt && c.kind === 'player' ? { label: 'Keep this card in your league', onClick: function () { keepCard(c); } } : null, { label: 'Take it out of the stack', danger: true, onClick: function () { snap(); S.stack = S.stack.filter(function (x) { return x !== c.id; }); delete S.C[c.id]; save(); renderStack(); } }, { label: 'Done' }].filter(Boolean) : [{ label: 'Done' }];
     if (c.dealt || c.box) body.appendChild(el('p', { class: 'wp-note', text: c.lid ? 'This card came from a box the app dealt, and you kept it in your league.' : 'This card came from a box the app dealt. It plays in this game, and it stays out of your league unless you keep it.' }));
     Kit.sheet({ title: c.kind === 'player' ? c.name : C.SPECIAL[c.kind].name, node: body, actions: acts });
@@ -2530,7 +2568,7 @@
     busy: function () { return !!(S && S.g && S.g.ab && S.g.ab.busy); },
     // tests: a fresh at-bat from the state as it stands (set() first to put runners on or give a card a power)
     newAB: function () { clearTimers(); if (S && S.g) { S.g.ab = null; newAB(); } },
-    printSheet: printSheet, box: openBox, boxing: function () { return !!BOXING; }
+    printSheet: printSheet, cardSheet: cardSheet, makeCard: makeCard, addToStack: addToStack, box: openBox, boxing: function () { return !!BOXING; }
   };
   function cpuPickNow() { var t = S.draft.turn, left = draftLeftFor(t); var T = S.T[t]; var pitchers = armsOf(t);
     var best = null; left.forEach(function (id) { var c = S.C[id], r = rr(c), w = c.kind !== 'player' ? 4.6 : c.role === 'p' ? 5.5 + r.arm + (pitchers ? 0 : 1) : 5 + r.bat * 1.15 + (CW[r.card] || 0) * .5; w += R() * .5; if (!best || w > best.w) best = { id: id, w: w }; });

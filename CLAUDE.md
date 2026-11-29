@@ -2316,6 +2316,18 @@ Underlying principles for everything:
   new that needs permission goes behind the switch and gets a line in the ledger**: read it through its global
   (`root.WaxDesigns`, never a copy taken at load) and fall back when it's missing; an open fact or asset gets its
   license and credit there too. The gallery with `?lic=0` shows the open build.
+- **The scan is the card** (Tim, 2026-11-29: "make the scan the card next"). A card photographed whole through the
+  camera (`captureCard`: photo.js finds, straightens and cleans it; key `pc...`, its record at `:m`, its back, when taken,
+  at `:b` and `:bm`) is drawn as that photo everywhere a card is drawn, edge to edge with its own measured corners, in
+  place of any design (`scanWhole`, `scanDress`, `cardFace` passes `photoWhole`); an older photo (`ph...`) still goes in
+  the picture frame. A scanned card with its back turns over when tapped on its sheet and in the year sheet
+  (`turnable`, `cardBack`, `.wp-turn`). The reader reads both sides (`WaxScan.readCard`: the back first for the
+  copyright line, the card's number `cardNo`, the maker and the stat table; the front for the name; the surer player
+  wins, a player found on both sides a little surer), and the maker is read from its printed name even with the
+  switch off (`makerOf` in scan.js). The number is kept on the card and in the league (`c.no`, `rec.no`) and said on the
+  card's sheet. The stats still come from the open record (mlb.json), so a build for sale shows a player's own card with
+  open stats. Test hooks `__wax.cardSheet`, `__wax.makeCard`, `__wax.addToStack`; the scratchpad's `scan/t.js`, `t2.js`
+  (the sheet, the turn, the stack, switch on and off) and `ocr.js` (a drawn front and back read).
 - Scanning is `scan.js` (`WaxScan`), Tesseract.js vendored in `games/waxpack/ocr/` and loaded only on the first scan,
   nothing sent anywhere: the photo read upright and turned a quarter each way, names matched fuzzily with nicknames,
   the year from the copyright line or the stat table; the person always picks from the top three or types the name.

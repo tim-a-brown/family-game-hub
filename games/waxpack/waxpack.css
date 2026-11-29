@@ -888,3 +888,14 @@ html.wp-dk[data-o=land] .wp-drf.dk .wp-dtn b{font-size:calc(1rem * var(--dkc,1))
 html.wp-dk[data-o=land] .wp-drf.dk .wp-dpile{flex:1 1 auto;min-height:0;flex-wrap:wrap;align-content:flex-start;gap:6px;margin-top:10px;padding-left:0;}
 html.wp-dk[data-o=land] .wp-drf.dk .wp-dpile .wc.mini{--w:var(--pw,30px);margin-right:0;}
 .wp-smk.three .smk-c{justify-self:start;}
+
+/* The scan is the card: a card photographed whole is that photo, with its own corners, and turns over to its back */
+.wc.wc-scan { overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+.wp-turn { position: relative; display: block; width: min(118px,30vw); padding: 0; border: 0; background: none; cursor: pointer; perspective: 900px; -webkit-tap-highlight-color: transparent; }
+.wp-turn-in { display: grid; transition: transform .55s cubic-bezier(.3,.7,.2,1); transform-style: preserve-3d; }
+.wp-turn-in > .wc { --w: 100% !important;  grid-area: 1 / 1; width: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.wp-turn-in > .wp-tb { transform: rotateY(180deg); }
+.wp-turn.over .wp-turn-in { transform: rotateY(180deg); }
+.wp-turn-ic { position: absolute; right: -12px; bottom: -10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--gl-3, rgba(20,24,40,.85)); border: 1px solid var(--gl-line, rgba(255,255,255,.2)); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.wp-turn-ic svg { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) { .wp-turn-in { transition: none; } }
