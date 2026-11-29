@@ -52,9 +52,45 @@
     Rockies: 'COL', Royals: 'KCA', Tigers: 'DET', Twins: 'MIN', 'White Sox': 'CHA', Yankees: 'NYA', Diamondbacks: 'ARI',
     Rays: 'TBA', 'Devil Rays': 'TBA', Nationals: 'WAS', Senators: 'WS2', Browns: 'SLA', Pilots: 'SE1' };
   function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  // the colors a team wore in a season, where they differ from TEAM's (today's): [first season, last season, main,
+  // second], read by the card's season (c.sy, else the season before its year). Tim, 2026-11-29: a card shows the team
+  // as the real card of that year did (the 1970s Astros orange, the 1970s Padres brown and gold).
+  var ERA = {
+    HOU: [[1962, 1964, '#002d62', '#eb6e1f'], [1965, 1993, '#eb6e1f', '#002d62'], [1994, 1999, '#002d62', '#b5985a'], [2000, 2012, '#9a3324', '#d6c49a']],
+    SDN: [[1969, 1984, '#5c4025', '#ffc425'], [1985, 1990, '#5c4025', '#f37022'], [1991, 2003, '#0a2342', '#f37022'], [2004, 2019, '#002d62', '#a2aaad']],
+    KC1: [[1955, 1962, '#1f3f8f', '#c8102e'], [1963, 1967, '#006241', '#efb21e']],
+    PHA: [[1901, 1954, '#14327a', '#c4ced4']],
+    SEA: [[1977, 1992, '#0a52a6', '#ffc72c']],
+    TOR: [[2004, 2011, '#1d2d5c', '#8b8d8f']],
+    ML4: [[1970, 1993, '#1f4e9c', '#f7c11e'], [1994, 1997, '#0a2351', '#b6922e']],
+    MIL: [[1998, 2019, '#0a2351', '#b6922e']],
+    CHA: [[1901, 1970, '#0c2340', '#c8102e'], [1971, 1975, '#c8102e', '#0c2340'], [1976, 1990, '#0c2340', '#c8102e']],
+    PHI: [[1970, 1991, '#7a1f3d', '#6fa0d8']],
+    ATL: [[1966, 1971, '#13274f', '#ce1141'], [1972, 1986, '#1f4f9b', '#ce1141']],
+    TEX: [[1972, 1982, '#003da5', '#c8102e']],
+    ANA: [[1997, 2001, '#1e3f8f', '#8fa6d1']],
+    CAL: [[1961, 1964, '#0c2340', '#c8102e']],
+    FLO: [[1993, 2011, '#00a1a5', '#111111']],
+    MIA: [[2012, 2018, '#111111', '#f36f21']],
+    TBA: [[1998, 2000, '#3e2b7a', '#2e9a6b'], [2001, 2007, '#174a3a', '#111111']],
+    ARI: [[1998, 2006, '#5f259f', '#00a3ad']],
+    PIT: [[1901, 1947, '#14225a', '#c8102e']],
+    SLA: [[1902, 1953, '#5a3a22', '#e86a1f']],
+    MON: [[1969, 2004, '#0a3a8c', '#e4002b']],
+    NYN: [[1962, 1997, '#002d72', '#ff5910']],
+    KCA: [[1969, 2001, '#004687', '#c4ced4']],
+    CLE: [[1901, 1972, '#0c2340', '#c8102e'], [1973, 1985, '#c8102e', '#0c2340']],
+    MIN: [[1961, 1986, '#0c2340', '#c8102e']]
+  };
+  function eraOf(code, y) {
+    var L = y && ERA[code]; if (!L) return null;
+    for (var i = 0; i < L.length; i++) if (y >= L[i][0] && y <= L[i][1]) return [L[i][2], L[i][3]];
+    return null;
+  }
   function colors(c) {
     c = c || {};
     var code = c.tc && TEAM[c.tc] ? c.tc : NICK[c.team];
+    var era = code && eraOf(code, c.sy || (c.year ? c.year - 1 : 0)); if (era) return era;
     if (code && TEAM[code]) return TEAM[code];
     var h = hash(c.team || c.tc || c.name || 'x') % 360;
     return ['hsl(' + h + ' 52% 30%)', 'hsl(' + ((h + 40) % 360) + ' 68% 52%)'];
