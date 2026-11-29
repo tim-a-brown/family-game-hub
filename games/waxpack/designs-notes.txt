@@ -108,3 +108,29 @@ the player's own record instead.
 
 Years with no design here use the game's own six designs (cardface.js): 1918-1932, 1942-1947, and any year a card's
 maker made no set.
+
+Panini America's brands (designs/panini.js, 2026-11-29; Panini's permission). The real cards checked side by side are
+kept in the session scratchpad's ud/ref/<brand>/<year>.jpg (Cardboard Connection's set and player pages, and one
+Internet Archive scan); the contact sheets are sheets/out/<brand>.jpg there.
+  Checked side by side with a real card of the year:
+  - Donruss 1981 (Rickey Henderson), 1982 (Cal Ripken), 1983 (Tony Gwynn), 1984 (Don Mattingly), 1985 (Kirby
+    Puckett), 1986 (Jose Canseco), 1987 (Greg Maddux), 1988 (Tom Glavine), 1989 (Ken Griffey Jr.), 1990 (Sammy Sosa),
+    1993 (Mike Piazza), 2014 (Bryce Harper), 2015 (Madison Bumgarner), 2016 (Michael Conforto), 2017 (Kris Bryant),
+    2018 (Ken Griffey Jr.), 2019 (Ronald Acuna Jr.), 2020 (Bo Bichette); 2021 (Cristian Pache) and 2022 (Oneil Cruz)
+    from Holo Blue parallels, whose layout is the base card's.
+  - Diamond Kings 1987 (Roger Clemens).
+  - Score 1988 (Nolan Ryan), 1989 (Randy Johnson, a 1989 Rookie card), 1990 (Frank Thomas), 1994 (Barry Bonds); 1991
+    (Chipper Jones) and 1993 (Derek Jeter) from Draft Pick cards of the set, so the base layout is partly from memory.
+  - Pinnacle 1993 (Derek Jeter). Select 1993 (Derek Jeter). Studio 1991 (Jeff Bagwell). Leaf 1948 (Babe Ruth), 1990
+    (Frank Thomas). Sportflics 1986 (Barry Bonds) and 1989 (Gary Sheffield): the border and name band; the lens is drawn
+    as one still frame with fine ribs over it.
+  From memory (sure c; no real base card of the year could be reached: Cardboard Connection has no page for these sets,
+  and Wikimedia Commons and the Internet Archive have no scans of them):
+  - Donruss 1991, 1992, 1994 to 1998, 2001 to 2005, 2023 to 2025 (as 2022).
+  - Diamond Kings 1982 to 1986 and 1988 to 1998: the 1987 frame in each year's colors; the real frames differ by year.
+  - Score 1992, 1995 to 1998. Pinnacle 1992 (as 1993), 1994 to 1998. Select 1994, 1995, 1996, 1998 (as 1993; 1995 was
+    likely printed sideways). Studio 1992 to 1998 (1995 sideways, as a credit card). Leaf 1960, 1991 to 1998.
+    Sportflics 1987, 1988, 1990. Pacific Crown Collection 1993 to 1998 (no real card found for any year).
+  Logos (logos/makers.js) are drawn from the references above where the year was checked (the d tiles of 1981-1985,
+  Donruss '86, DONRUSS 1987-1990, the 1993 D tile, the modern d tile, Score 1988-1990, Pinnacle, Score Select, Studio
+  '91, Leaf 1990); the rest are each brand's mark from memory.

@@ -786,6 +786,16 @@
     skybox: { name: 'SkyBox', mk: 'SkyBox', f: 'russo', by: 'ud', scan: /sky\s*box/i },
     opc: { name: 'O-Pee-Chee', mk: 'O-Pee-Chee', f: 'lil', by: 'ud', scan: /o-?pee-?chee/i },
     goudey: { name: 'Goudey', mk: 'Goudey', f: 'blk', by: 'ud', scan: /goudey/i },
+    // Panini America's brands (designs/panini.js); Diamond Kings is checked before Donruss when a card is scanned
+    dk: { name: 'Diamond Kings', mk: 'Diamond Kings', f: 'pag', by: 'panini', scan: /diamond\s*kings?/i },
+    donruss: { name: 'Donruss', mk: 'Donruss', f: 'blk', by: 'panini', scan: /donruss/i },
+    score: { name: 'Score', mk: 'Score', f: 'cond8', by: 'panini', scan: /\bscore\b|major\s*league\s*marketing/i },
+    pinnacle: { name: 'Pinnacle', mk: 'Pinnacle', f: 'cinz', by: 'panini', scan: /pinnacle/i },
+    select: { name: 'Select', mk: 'Select', f: 'cond8', by: 'panini', scan: /\bselect\b/i },
+    studio: { name: 'Studio', mk: 'Studio', f: 'scr', by: 'panini', scan: /\bstudio\b/i },
+    leaf: { name: 'Leaf', mk: 'Leaf', f: 'scr', by: 'panini', scan: /\bleaf\b/i },
+    sportflics: { name: 'Sportflics', mk: 'Sportflics', f: 'cond8', by: 'panini', scan: /sportflics|amurol/i },
+    pacific: { name: 'Pacific', mk: 'Pacific', f: 'cinz', by: 'panini', scan: /pacific\s*(trading|crown)/i },
     oldjudge: { name: 'Old Judge', mk: 'Old Judge', f: 'fell', by: 'pd', scan: /old\s*judge|goodwin/i },
     t206: { name: 'T206', mk: 'T206', f: 'pag', by: 'pd', scan: /piedmont|sweet\s*caporal|polar\s*bear|t206/i },
     t205: { name: 'T205 Gold Border', mk: 'T205', f: 'pag', by: 'pd', scan: /t205/i },
@@ -795,7 +805,7 @@
     amcaramel: { name: 'American Caramel', mk: 'American Caramel', f: 'pag', by: 'pd', scan: /american\s*caramel/i }
   };
   // the order a person sees the makers of a year in (the one most likely first)
-  var ORDER = ['topps', 'bowman', 'upperdeck', 'fleer', 'opc', 'ultra', 'flair', 'sp', 'cc', 'skybox', 'goudey', 'playball', 't206', 't205', 't207', 'crackerjack', 'm101', 'amcaramel', 'oldjudge'];
+  var ORDER = ['topps', 'bowman', 'upperdeck', 'fleer', 'opc', 'ultra', 'flair', 'sp', 'cc', 'skybox', 'dk', 'donruss', 'score', 'pinnacle', 'select', 'studio', 'leaf', 'sportflics', 'pacific', 'goudey', 'playball', 't206', 't205', 't207', 'crackerjack', 'm101', 'amcaramel', 'oldjudge'];
   function makersFor(y) { return ORDER.filter(function (b) { return D[b + ':' + y]; }); }
   // a card with no maker: Topps when Topps made a set that year, else the first that did, else none (our own designs)
   function makerOf(c) {

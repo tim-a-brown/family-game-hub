@@ -95,4 +95,75 @@
   for (var o = 1965; o <= 1994; o++) L['opc:' + o] = o <= 1984
     ? svg(200, 40, '<path d="M4 4H186L198 20 186 36H4Z" fill="#fff" stroke="#222" stroke-width="2"/><text x="96" y="30" text-anchor="middle" textLength="170" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-size:26px" fill="#111">O-PEE-CHEE</text>')
     : svg(200, 40, '<text x="100" y="30" text-anchor="middle" textLength="194" lengthAdjust="spacingAndGlyphs" style="font-family:\'Times New Roman\',Times,serif;font-size:30px" fill="#1a1a1a">O-Pee-Chee</text>');
+
+  // ── Panini America's brands (Panini's permission, 2026-11-29) ─────────────────────────────────────────────────
+  // Donruss's d: a lower-case d in white on a black tile, its stem a slanted bar
+  function dTile(x, y, s, bg, fg) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s / 40 + ')"><rect width="40" height="40" rx="3" fill="' + (bg || '#111') + '"/>' +
+      '<path d="M8 30Q6 20 15 17Q21 15 25 19L27 6H34L28 34H22L23 31Q19 35 13 34Q8 33 8 30ZM15 29Q19 30 22 26L23 22Q20 20 17 21Q13 23 14 27Z" fill="' + (fg || '#fff') + '"/></g>';
+  }
+  function word(t, x, y, w, size, fill, st, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '"' + (o.a ? ' text-anchor="' + o.a + '"' : '') + ' textLength="' + w + '" lengthAdjust="spacingAndGlyphs" style="' + (o.f || HV) + ';font-size:' + size + 'px' + (o.it ? ';font-style:italic' : '') + '" fill="' + fill + '"' +
+      (st ? ' stroke="' + st + '" stroke-width="' + (o.sw || 1.5) + '" paint-order="stroke"' : '') + (o.tr ? ' transform="' + o.tr + '"' : '') + '>' + t + '</text>';
+  }
+  var BLK = "font-family:'Wax Block','Wax Cond',Impact,sans-serif", SCRF = "font-family:'Wax Script',cursive", SERIF = "font-family:'Wax Pagella',Georgia,serif";
+  // 1981, 1983: the d tile with the year in yellow beside it; 1982: the d over the year, each on a tile of its own
+  L['donruss:1981'] = svg(100, 46, dTile(2, 3, 40) + word('’81', 46, 38, 50, 38, '#f2d23a', '#111', { f: BLK, sw: 3 }));
+  L['donruss:1982'] = svg(40, 74, dTile(1, 1, 38) + '<rect x="1" y="41" width="38" height="32" fill="#f2e14a"/>' + word('’82', 3, 68, 34, 30, '#111', null, { f: BLK, it: 1 }));
+  L['donruss:1983'] = svg(100, 46, dTile(2, 3, 40) + '<rect x="46" y="3" width="50" height="40" fill="#f2e14a"/>' + word('’83', 50, 37, 42, 34, '#111', null, { f: BLK, it: 1 }));
+  // 1984, 1985: the d tile with the year in large outlined figures leaning over its corner
+  L['donruss:1984'] = svg(100, 66, dTile(2, 2, 44) + word('84', 40, 62, 56, 50, '#c9ced6', '#111', { f: BLK, it: 1, sw: 2.5 }));
+  L['donruss:1985'] = svg(100, 50, dTile(2, 2, 40) + word('’85', 44, 46, 52, 44, '#d0d3d8', '#333', { f: BLK, it: 1, sw: 2 }));
+  // 1986: Donruss '86 in white italic (its red tab is the card's)
+  L['donruss:1986'] = svg(200, 40, word('Donruss ’86', 6, 31, 186, 30, '#fff', null, { f: HV + ';font-weight:800', it: 1 }));
+  // 1987 to 1990: DONRUSS in capitals, the D drawn as a ball and bat, the year small under its end
+  function dcaps(fill, st, yr, yfill) {
+    return word('DONRUSS', 2, 31, 164, 32, fill, st, { f: BLK, sw: 2 }) + '<circle cx="15" cy="19" r="4.2" fill="#fbfaf2" stroke="#c8202e" stroke-width="1"/>' +
+      (yr ? word(yr, 4, 48, 22, 15, yfill || fill, null, { f: HV + ';font-weight:800', it: 1 }) : '');
+  }
+  L['donruss:1987'] = svg(170, 52, dcaps('#fff', '#111', '87', '#d8232a'));
+  L['donruss:1988'] = svg(170, 52, dcaps('#d8232a', '#fff', '88', '#fff'));
+  L['donruss:1989'] = svg(170, 52, dcaps('#d8232a', '#fff', '89', '#111'));
+  L['donruss:1990'] = svg(170, 40, '<g transform="scale(.8)">' + dcaps('#fff', '#111') + '</g>' + word('90', 140, 16, 24, 16, '#fff', null, { f: HV + ';font-weight:800', it: 1 }));
+  for (var dn = 1991; dn <= 1993; dn++) L['donruss:' + dn] = dn === 1993
+    ? svg(40, 42, '<rect width="40" height="42" fill="#fff"/><path d="M6 4H20Q34 4 34 20Q34 36 20 36H6Z" fill="#d8232a"/><path d="M12 11H19Q27 11 27 20Q27 29 19 29H12Z" fill="#fff"/>' + word('DONRUSS', 3, 41, 34, 5, '#111', null, { f: HV + ';font-weight:800' }))
+    : svg(170, 40, '<g transform="scale(.76)">' + dcaps('#fff', '#d8232a') + '</g>' + word('’' + String(dn).slice(2), 134, 30, 32, 24, '#f2d23a', '#111', { f: BLK, sw: 1.5 }));
+  for (var dg = 1994; dg <= 2005; dg++) L['donruss:' + dg] = svg(170, 40, '<defs>' + grad('dg' + dg, GOLD, 0, 1) + '</defs>' + word('DONRUSS', 2, 34, 164, 34, 'url(#dg' + dg + ')', '#3a2a08', { f: BLK, sw: 1.2 }));
+  // 2014 on: the d tile with DONRUSS small under the letter
+  for (var dm = 2014; dm <= 2025; dm++) L['donruss:' + dm] = svg(40, 40, '<rect width="40" height="40" rx="2" fill="#111"/>' + dTile(7, 3, 26) + word('DONRUSS', 5, 36, 30, 6.4, '#fff', null, { f: HV + ';font-weight:800' }));
+  L['donruss:2019'] = svg(100, 50, '<g transform="scale(.56)">' + dcaps('#fff', '#111') + '</g>' + word('2019', 54, 46, 40, 17, '#fff', null, { f: HV + ';font-weight:800', it: 1 }));
+  // Diamond Kings: DONRUSS on the green tab over the banner
+  for (var k2 = 1982; k2 <= 1998; k2++) L['dk:' + k2] = svg(180, 26, word('DONRUSS', 90, 21, 150, 22, '#f2d23a', null, { f: SERIF + ';font-weight:700', a: 'middle' }));
+
+  // ── Score: SCORE in heavy italic capitals with speed lines trailing from the S ──────────────────────────────
+  function scoreMark(fill, st, lines) {
+    return [0, 1, 2].map(function (i) { return '<path d="M0 ' + (12 + i * 8) + 'H22" stroke="' + lines + '" stroke-width="3"/>'; }).join('') +
+      word('SCORE', 18, 38, 140, 40, fill, st, { f: HV + ';font-weight:900', it: 1, sw: 2 });
+  }
+  L['score:1988'] = svg(160, 44, scoreMark('#fff', '#111', '#fff'));
+  L['score:1989'] = svg(160, 44, scoreMark('#d8232a', '#fff', '#d8232a'));
+  L['score:1990'] = svg(160, 72, word('’90', 2, 30, 56, 30, '#fff', '#111', { f: HV + ';font-weight:900', it: 1 }) + '<g transform="translate(0 28)">' + scoreMark('#fff', '#111', '#fff') + '</g>');
+  L['score:1991'] = svg(160, 60, '<g>' + scoreMark('#d8232a', '#fff', '#d8232a') + '</g>' + word('’91', 112, 58, 40, 20, '#1f3c9a', null, { f: HV + ';font-weight:900', it: 1 }));
+  for (var sc = 1992; sc <= 1998; sc++) L['score:' + sc] = svg(160, 44, scoreMark(sc === 1994 ? '#fff' : '#d8232a', sc === 1994 ? '#111' : '#fff', sc === 1994 ? '#2a7a5a' : '#d8232a'));
+
+  // ── Pinnacle: a triangle peak over PINNACLE in spaced serif capitals ──────────────────────────────────────────
+  for (var pn = 1992; pn <= 1998; pn++) L['pinnacle:' + pn] = svg(150, 52, '<defs>' + grad('pn' + pn, pn >= 1994 ? GOLD : SILVER, 0, 1) + '</defs>' +
+    '<path d="M60 26 75 4 90 26Z" fill="url(#pn' + pn + ')" stroke="#333" stroke-width="1"/><path d="M70 12 75 4 80 12 75 10Z" fill="#fff"/>' + word('PINNACLE', 4, 46, 142, 18, 'url(#pn' + pn + ')', '#222', { f: SERIF + ';font-weight:700', sw: .8 }));
+
+  // ── Select: Score small over SELECT in gold ──────────────────────────────────────────────────────────────────
+  for (var sl = 1993; sl <= 1998; sl++) L['select:' + sl] = svg(120, 56, '<defs>' + grad('sl' + sl, GOLD, 0, 1) + '</defs>' + word('SCORE', 30, 16, 46, 15, '#1f63c8', '#fff', { f: HV + ';font-weight:900', it: 1, sw: 1 }) +
+    word('SELECT', 2, 52, 116, 36, 'url(#sl' + sl + ')', '#3a2a08', { f: HV + ';font-weight:900', it: 1, sw: 1.2 }));
+
+  // ── Studio: the word in gold script with the year ────────────────────────────────────────────────────────────
+  for (var st2 = 1991; st2 <= 1998; st2++) L['studio:' + st2] = svg(130, 44, '<defs>' + grad('st' + st2, GOLD, 1, 0) + '</defs>' + word('Studio', 2, 36, 92, 38, 'url(#st' + st2 + ')', '#3a2a08', { f: SCRF, sw: .8 }) +
+    word('’' + String(st2).slice(2), 98, 30, 30, 26, 'url(#st' + st2 + ')', '#3a2a08', { f: SCRF, sw: .8 }));
+
+  // ── Leaf: the word in script (black on 1990's white corner, gold foil after) ─────────────────────────────────
+  L['leaf:1990'] = svg(100, 50, word('Leaf', 4, 40, 90, 44, '#1a1a1a', null, { f: SCRF }));
+  for (var lf = 1991; lf <= 1998; lf++) L['leaf:' + lf] = svg(100, 50, '<defs>' + grad('lf' + lf, lf <= 1992 ? SILVER : GOLD, 1, 0) + '</defs>' + word('Leaf', 4, 40, 90, 44, 'url(#lf' + lf + ')', '#222', { f: SCRF, sw: .8 }));
+
+  // ── Pacific: a crown over PACIFIC ─────────────────────────────────────────────────────────────────────────────
+  for (var pc = 1993; pc <= 1998; pc++) L['pacific:' + pc] = svg(120, 60, '<defs>' + grad('pc' + pc, GOLD, 0, 1) + '</defs>' +
+    '<path d="M38 30 34 8 48 20 60 4 72 20 86 8 82 30Z" fill="url(#pc' + pc + ')" stroke="#3a2a08" stroke-width="1.2"/>' + word('PACIFIC', 6, 54, 108, 22, 'url(#pc' + pc + ')', '#3a2a08', { f: SERIF + ';font-weight:700', sw: .8 }));
 })(typeof window !== 'undefined' ? window : globalThis);
