@@ -1557,7 +1557,8 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 :root.look:not(.ng-x) .sbox.snap.ct .art .kbadge .gicon.mini-ct{position:static;inset:auto;width:19px;height:25px;margin:0;transform:rotate(-8deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));}
 :root.look:not(.ng-x) .sbox.snap.ct .art .kbadge .gicon.mini-ct.ct-genesis{width:25px;height:20px;}
 :root.look:not(.ng-x) .sbox.snap.ct .art .kbadge .gicon.mini-ct.ct-snes{width:24px;height:22px;}
-:root.look:not(.ng-x) .sbox .kbadge.ct.lg{background-color:#000;background-size:116% auto;background-position:50% 50%;background-repeat:no-repeat;}
+:root.look:not(.ng-x) .sbox .kbadge.ct.lg{background:#000;}
+:root.look:not(.ng-x) .sbox .kbadge.ct.lg > i{position:absolute;inset:-12%;background-size:80% auto;background-position:50% 50%;background-repeat:no-repeat;transform:rotate(-10deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));}
 :root.look:not(.ng-x) .sbox:not(.snap) .kbadge{position:absolute;z-index:2;left:7px;top:7px;width:30px;height:30px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.88),0 3px 8px rgba(0,0,0,.5);}
 :root.look:not(.ng-x) .sbox:not(.snap) .art:has(.kbadge) .ago{left:auto;right:10px;}
 :root.look:not(.ng-x) .sbox.snap .ago,:root.look:not(.ng-x) .sbox.snap.ct .ago{left:auto;right:9px;top:8px;}
@@ -2627,10 +2628,10 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
         el('img', { class: 'shot', src: sn.d, alt: '', decoding: 'async', draggable: 'false', style: { 'object-position': (sn.cx * 100).toFixed(1) + '% ' + (sn.cy * 100).toFixed(1) + '%' } }),
         // a console game's badge is its own label art, the title logo across the middle of it (Tim, 2026-11-29: "the keep
         // playing badges on console games need to focus more on the game logos"); a cartridge with no art keeps the cartridge
-        ct ? (ct.art ? el('span', { class: 'kbadge ct lg', style: { 'background-image': 'url("' + ct.art + '")' } })
+        ct ? (ct.art ? el('span', { class: 'kbadge ct lg' }, [el('i', { style: { 'background-image': 'url("' + ct.art + '")' } })])
           : el('span', { class: 'kbadge ct' }, [el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)])])) : el('span', { class: 'kbadge', html: GameIcon(g.id) }),
         el('span', { class: 'ago', text: ago(x.r.ts, true) })
-      ] : [ct ? el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)]) : el('span', { html: GameIcon(g.id, { bare: !glassOn() }), style: { display: 'contents' } })].concat(ct && ct.art ? [el('span', { class: 'kbadge ct lg', style: { 'background-image': 'url("' + ct.art + '")' } })] : [], [el('span', { class: 'ago', text: ago(x.r.ts, true) })])),
+      ] : [ct ? el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)]) : el('span', { html: GameIcon(g.id, { bare: !glassOn() }), style: { display: 'contents' } })].concat(ct && ct.art ? [el('span', { class: 'kbadge ct lg' }, [el('i', { style: { 'background-image': 'url("' + ct.art + '")' } })])] : [], [el('span', { class: 'ago', text: ago(x.r.ts, true) })])),
       el('span', { class: 'nm' }, [el('span', { class: 'bn' }, wholeWords(g.name)), el('span', { class: 'st ft', 'data-t': place, text: place })])
     ] : [
       el('span', { class: 'art' }, [ct ? el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)]) : el('span', { html: GameIcon(g.id, { bare: !glassOn() }), style: { display: 'contents' } })].concat([stLines(label)], [el('span', { class: 'ago', text: ago(x.r.ts, true) })])),
