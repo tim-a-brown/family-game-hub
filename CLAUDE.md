@@ -2306,6 +2306,16 @@ Underlying principles for everything:
   `guess.js`, `verify.js`, `dl.js`). Every other player signs in a hand of his own (`sigHand`): one of seven signature
   faces (`fonts/waxpack-sig-*.woff2`, OFL), with a size, slant and pen weight from his id, the same on every card of his.
   Still to do: cutting the signature out of a card Tim photographs, so each card logged adds a real one.
+- **Licensed and open content stay separable** (Tim, 2026-11-29: Wax Pack may be sold one day, built on open data, the
+  game's own mechanics and players' scans of their own cards). `games/waxpack/licensed.js` (`WaxLic`) is the switch:
+  on in the family app; off with `?lic=0`, `localStorage.waxpack_lic = '0'` or `window.WAX_OPEN_BUILD`, which unhooks
+  the real designs, backs, team and maker marks, real signatures and the All-Star Rookie list (`WaxLic.end()` after
+  sigs.js) and keeps MLB and Baseball-Reference photos out (`WaxLic.ok(kind)` in photos.js), so the game draws its own
+  six designs, its own back and the painted players. `games/waxpack/SOURCES.md` is the ledger: every data set and
+  asset with its source, license and whether it's Family or Open, and what a build for sale still needs. **Anything
+  new that needs permission goes behind the switch and gets a line in the ledger**: read it through its global
+  (`root.WaxDesigns`, never a copy taken at load) and fall back when it's missing; an open fact or asset gets its
+  license and credit there too. The gallery with `?lic=0` shows the open build.
 - Scanning is `scan.js` (`WaxScan`), Tesseract.js vendored in `games/waxpack/ocr/` and loaded only on the first scan,
   nothing sent anywhere: the photo read upright and turned a quarter each way, names matched fuzzily with nicknames,
   the year from the copyright line or the stat table; the person always picks from the top three or types the name.

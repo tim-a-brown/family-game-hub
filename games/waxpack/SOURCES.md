@@ -1,0 +1,45 @@
+# Wax Pack: where everything comes from
+
+Every data set and asset Wax Pack uses, where it came from, its license, and whether a version of the game for sale
+could ship it. **Family** means it's here by permission for the family app only. **Open** means a public license or
+the game's own work, usable in a build for sale with the credit or notice listed.
+
+The switch is `licensed.js` (`WaxLic`). In the family app it's on. Off (`?lic=0`, `localStorage.waxpack_lic = '0'`,
+or `window.WAX_OPEN_BUILD = true` in a build) the page drops every Family part below: the real card designs, real
+backs, team marks, maker logos, real signatures and the MLB and Baseball-Reference photos. The game falls back to its
+own six designs, its own back, a team's name in lettering and the painted players. A build for sale should also
+leave the Family files out of the package (the last column), not just switch them off.
+
+| What | Files | Source | License | Status | Leave out of a build for sale |
+|---|---|---|---|---|---|
+| Seasons, honors, ratings | `mlb.json` | Lahman Baseball Database, via `scripts/build-waxpack-mlb.py` | CC BY-SA 3.0 | Open. Needs credit and share-alike on the derived data | |
+| Back stats, leaders, bios | `backs/*.json` | Lahman; Chadwick register; Retrosheet box scores and transactions | Lahman CC BY-SA; Chadwick ODC-By; Retrosheet's notice | Open, except the draft and some trade lines | Rebuild without statsapi first (below) |
+| Drafts, trades after about 2005 | inside `backs/*.json` (`dr`, part of `aq`) | statsapi.mlb.com | MLB's terms: non-commercial | Family | Rebuild `backs/` with Retrosheet only |
+| All-Star Rookie list | `asrookie.js` | Topps All-Star Rookie team, public lists | Topps' program | Family | Yes |
+| Real card fronts | `designs.js`, `designs/*.js`, `designs-notes.txt` | Drawn after real cards | Topps, Upper Deck, Panini, Leaf permissions (CLAUDE.md, Wax Pack) | Family | Yes |
+| Real card backs | `backdesigns.js` | Drawn after real cards | Same permissions | Family | Yes |
+| Maker logos | `logos/topps.js`, `logos/makers.js` | Drawn after the makers' marks | Same permissions | Family | Yes |
+| Team marks | `logos/index.js`, Storage `waxpack/logos/` | SportsLogos.Net and Wikimedia | MLB and clubs' trademarks (Tim's OK for the family app) | Family | Yes |
+| Real signatures | `sigs/sigs.js`, `sigs/*.webp` | Wikimedia Commons | Public domain or per file | Mostly open, but a likeness question | Yes, to be safe |
+| Signature hands | `fonts/waxpack-sig-*.woff2` | Google Fonts | SIL OFL | Open | |
+| Photos: Commons | `photos/index.json` kind `c` | Wikimedia Commons | Per photo (CC BY, CC BY-SA, public domain) | Open. Each photo needs its credit shown | |
+| Photos: Library of Congress | kind `l` | loc.gov | Mostly no known restrictions | Open | |
+| Photos: MLB headshots | kind `m` | img.mlbstatic.com | MLB's | Family | Switched off; drop from the index |
+| Photos: Baseball-Reference | kind `b` | baseball-reference.com | Sports Reference's | Family | Switched off; drop from the index |
+| Painted players | `art/*.webp` | Made for the game (`scripts/waxpack-art/`) | The game's own | Open | |
+| The six original designs, own back | `cardface.js`, `cardface.css` | The game's own | The game's own | Open | |
+| Finishes | `finish.js`, `finish.css` | The game's own; applied by maker and year | The game's own | Open code. The maker-year table goes with the designs | |
+| Card fonts | `fonts/waxpack-*.woff2`, `fonts/waxpack-f-*.woff2` | Google Fonts | SIL OFL (license files beside them) | Open | |
+| Photo cutout | `cutout/` | ONNX Runtime Web; u2netp | MIT; Apache 2.0 | Open | |
+| Scanning | `ocr/` | Tesseract.js | Apache 2.0 | Open | |
+| Game rules, engine, UI | `engine.js`, `ui.js`, `cards.js`, `scan.js`, `photo.js` | The game's own | The game's own | Open | |
+| Player names and stats as facts | everywhere | Public record | C.B.C. v. MLBAM (8th Cir. 2007) says names and stats in a fantasy game are not a right of publicity claim | Open, with a lawyer's read before sale | |
+
+## What a build for sale still needs
+
+- `backs/` rebuilt with Retrosheet's transactions only, no statsapi (`build-waxpack-backs.py` with the `api/` inputs left out).
+- `photos/index.json` rebuilt with kinds `c` and `l` only, and a credit line shown for every Commons photo.
+- A credits page: Lahman (CC BY-SA), Chadwick, Retrosheet's notice ("The information used here was obtained free of
+  charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at www.retrosheet.org."),
+  each Commons photo's author and license, the OFL fonts.
+- A lawyer's read on names and likenesses, and on whether a player's own scan of a real card can be shown in the app.

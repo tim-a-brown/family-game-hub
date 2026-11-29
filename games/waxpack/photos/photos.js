@@ -67,6 +67,8 @@
         t: k === 'c' ? p[3] || '' : k === 'm' ? p[1] || '' : '', f: k === 'c' ? p[4] || '' : '' };
     });
     L = L.filter(function (o) {
+      // the licensed-content switch (licensed.js): a build for sale uses Commons and Library of Congress photos only
+      if ((o.k === 'm' || o.k === 'b') && root.WaxLic && !root.WaxLic.ok(o.k === 'm' ? 'mlb' : 'bbref')) return false;
       if (o.k !== 'c') return true;
       if (NOTMAN.test(decodeURIComponent(o.e.split('|')[0].split('/').pop()))) return false;
       // a photo dated far outside his playing years is the man retired (a ceremony, a manager): never used

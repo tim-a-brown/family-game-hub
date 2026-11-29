@@ -26,6 +26,7 @@
 </style>
 </head>
 <body>
+<script src="licensed.js"></script>
 <script src="engine.js"></script>
 <script src="art/index.js"></script>
 <script src="designs.js"></script>
@@ -42,6 +43,7 @@
 <script src="logos/makers.js"></script>
 <script src="photos/photos.js"></script>
 <script src="sigs/sigs.js"></script>
+<script>WaxLic.end();</script>
 <script src="cardface.js"></script>
 <script src="finish.js"></script>
 <script>
@@ -67,6 +69,20 @@
     function cardOf(o, mk) {
       var pl = E.byId(o.pid), s = E.cardSeason(pl, o.role, o.year);
       return { kind: 'player', pid: pl.id, name: E.name(pl), year: o.year, sy: s ? s.y : o.year, tc: s ? s.t : '', team: s ? E.nick(s.t) : '', role: o.role, pos: o.role === 'p' ? ['P'] : [s && s.pos || 'OF'], mk: mk, line: s, par: q.get('par') || undefined };
+    }
+    if (!D) {
+      // the licensed-content switch is off (licensed.js): only the game's own designs, one card for each run of years
+      document.body.appendChild(Object.assign(document.createElement('h2'), { textContent: 'The game\u2019s own designs (licensed designs left out)' }));
+      var orow = document.createElement('div'); orow.className = 'row'; document.body.appendChild(orow);
+      [1955, 1975, 1984, 1988, 1991, 1994, 2005, 2018].filter(function (y) { return y >= from && y <= to; }).forEach(function (y, i) {
+        var o = playerFor(y, i); if (!o) return;
+        var c = cardOf(o, undefined), box = document.createElement('div'); box.className = 'yr';
+        var t = document.createElement('b'); t.textContent = String(y); box.appendChild(t);
+        var pair = document.createElement('div'); pair.className = 'pair';
+        pair.appendChild(WaxCard.face(c, { size: W })); if (back) pair.appendChild(WaxCard.back(c, { size: Math.max(280, W) }));
+        box.appendChild(pair); orow.appendChild(box);
+      });
+      document.body.dataset.ready = '1'; return;
     }
     D.ORDER.forEach(function (mk) {
       if (only && only.split(',').indexOf(mk) < 0) return;
