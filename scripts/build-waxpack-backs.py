@@ -17,7 +17,11 @@ The work dir holds what was downloaded, each step optional (a missing one leaves
   rs/tran.txt         Retrosheet's transactions (www.retrosheet.org/transactions/tranDB.zip, its readme.txt the format):
                       every amateur draft phase with the pick he signed, and every trade, purchase, waiver claim, free
                       agent signing, Rule 5 and expansion pick back to the 1870s
-  cl/<maker>-<y>.html cardboardconnection.com's checklist of the set (the card numbers)
+  rs/biofile0.csv     Retrosheet's biographical file (raw.githubusercontent.com/chadwickbureau/retrosheet, reference/):
+                      height, weight, bats, throws, birth date and place where Lahman has none
+  cl/<maker>-<y>.html cardboardconnection.com's checklist of the set (the card numbers); cls/<maker>-<y>-s1.html, -s2
+                      the same a series at a time (series 2 numbered on from series 1)
+  ba/<maker>-<y>.html Baseball Almanac's checklist (ba/<maker>-<y>-s1.html for one series), joined by player id
 
 A player's entry (every field optional except b or p):
   g    given name ("George Kenneth"), x the suffix ("Jr."), m his MLBAM id
@@ -33,7 +37,9 @@ A player's entry (every field optional except b or p):
   gw   game-winning RBI by year {"1983": 12} (an official stat 1980 to 1988)
   hl   his best games by year, real and dated, most notable first, three and up to five where the others are notable:
        {"1983": ["Pitched 6 innings for Win vs. Twins, 5-19-83", ...]}; runs of games too ("Hit safely in his 30th
-       straight game vs. ...", "Struck out 41 in 3 straight games, ending vs. ...") in seasons Retrosheet has whole
+       straight game vs. ...", "Struck out 41 in 3 straight games, ending vs. ...") in seasons Retrosheet has whole;
+       a season with no notable game has his one best lesser game ("Homered vs. ...", "Earned save vs. ...", "Got first
+       major league hit vs. ...", "Made major league debut vs. ...")
   sp   the season split by opponent, 1988-1990 (Bowman's TEAM BREAKDOWN, 1989-1991): {"1989": {"b": {"BAL": [G, AB,
        H, R, RBI, BB, SO, 2B, HR, SB, 3B], ...}, "p": {"BAL": [G, IPouts, H, ER, BB, SO, GS, W, L, CG, SV, SHO]}}},
        zeros at the end left off; batting for a man with 20 at-bats or more or who didn't pitch
@@ -176,6 +182,32 @@ for f in sorted(glob.glob(W('chad/people-*.csv'))):
         a = csv(line)
         if a[ix['key_bbref']]: chad[a[ix['key_bbref']]] = (a[ix['name_suffix']], a[ix['key_mlbam']])
 
+# Retrosheet's biographical file (rs/biofile0.csv, raw.githubusercontent.com/chadwickbureau/retrosheet, reference/):
+# height, weight, bats, throws and the birth date and place where Lahman has none, joined by Retrosheet id
+RBIO = {}
+if os.path.exists(W('rs/biofile0.csv')):
+    import csv as _csv0
+    for r in _csv0.DictReader(open(W('rs/biofile0.csv'), encoding='utf8', errors='ignore')): RBIO[r['id']] = r
+USST = dict(zip('Alabama Alaska Arizona Arkansas California Colorado Connecticut Delaware Florida Georgia Hawaii Idaho Illinois Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota Mississippi Missouri Montana Nebraska Nevada New_Hampshire New_Jersey New_Mexico New_York North_Carolina North_Dakota Ohio Oklahoma Oregon Pennsylvania Rhode_Island South_Carolina South_Dakota Tennessee Texas Utah Vermont Virginia Washington West_Virginia Wisconsin Wyoming District_of_Columbia'.replace('_', '~').split(),
+    'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC'.split()))
+USST = {k.replace('~', ' '): v for k, v in USST.items()}
+bioFill = collections.Counter()
+def rbio(e, rid):
+    r = RBIO.get(rid or '')
+    if not r: return
+    if not e.get('ht') and (r.get('height') or '').isdigit(): e['ht'] = int(r['height']); bioFill['ht'] += 1
+    if not e.get('wt') and (r.get('weight') or '').isdigit(): e['wt'] = int(r['weight']); bioFill['wt'] += 1
+    bt = list(e.get('bt', '??'))
+    for i, k in ((0, 'bats'), (1, 'throws')):
+        v = (r.get(k) or '').strip()[:1]
+        if bt[i] == '?' and v in ('R', 'L', 'B'): bt[i] = v; bioFill[k] += 1
+    e['bt'] = ''.join(bt)
+    b = r.get('birthdate') or ''
+    if re.match(r'^\d{8}$', b) and b[4:6] != '00' and b[6:] != '00' and len(e.get('bd', '')) < 10 and (not e.get('bd') or e['bd'][:4] == b[:4]):
+        e['bd'] = b[:4] + '-' + b[4:6] + '-' + b[6:]; bioFill['bd'] += 1
+    if not e.get('bp') and r.get('birthcity') and r.get('birthcountry') == 'USA' and USST.get(r.get('birthstate')):
+        e['bp'] = r['birthcity'] + ', ' + USST[r['birthstate']]; bioFill['bp'] += 1
+
 # ── who goes in: the same players mlb.json has, with the same ids ────────────────────────────────────────────
 ent, pidOf, retroOf, mlbamOf = {}, {}, {}, {}
 for r in rows(people):
@@ -199,6 +231,7 @@ for r in rows(people):
     city, st, co = (r.get('birthCity') or '').strip(), (r.get('birthState') or '').strip(), (r.get('birthCountry') or '').strip()
     if city or st or co: e['bp'] = ', '.join(x for x in [city, st if co in ('USA', 'CAN', '') else '', '' if co in ('USA', 'CAN') else co] if x)
     if r.get('debut'): e['db'] = str(r['debut'])[:10]
+    rbio(e, r.get('retroID'))
     if lid in B: e['b'] = B[lid]
     if lid in P: e['p'] = P[lid]
     if lid in LB: e['lb'] = {k: ' '.join(v) for k, v in sorted(LB[lid].items())}
@@ -212,7 +245,7 @@ def dstr(d): return '%d-%d-%s' % (int(d[4:6]), int(d[6:8]), d[2:4])
 def dayOf(g): return ' (%s game)' % ('1st' if g['num'] == '1' else '2nd') if g['num'] in ('1', '2') else ''
 HL = collections.defaultdict(lambda: collections.defaultdict(list))    # pid -> y -> [(rank, text)]
 GW = collections.defaultdict(collections.Counter)
-firstHR, firstW, firstSV = set(), set(), set()
+firstHR, firstW, firstSV, firstH, debuted = set(), set(), set(), set(), set()
 def boxes():   # every game Retrosheet has, a year at a time, in the order they were played
     for y in sorted(set(int(os.path.basename(f)[:4]) for f in glob.glob(W('box/*.EB[ANF]')))):
         G = []
@@ -242,6 +275,7 @@ debut = {}
 for pid, e in ent.items():
     ys = [r[0] for r in e.get('b', []) + e.get('p', [])]
     if ys: debut[pid] = min(ys)
+debutOn = {pid: e['db'].replace('-', '') for pid, e in ent.items() if len(e.get('db', '')) == 10}   # his debut's date, as the box scores write it
 def allWhole(pid, y): return pid in debut and all(x in whole for x in range(debut[pid], y + 1))
 def iv(x):
     try: v = int(x)
@@ -290,6 +324,19 @@ if glob.glob(W('box/*')):
             if sb >= 4: add(pid, y, 60 + sb, 'Stole %d bases' % sb + tail(side))
             elif sb == 3: add(pid, y, 35, 'Stole 3 bases' + tail(side))
             if h == 3 and rbi >= 3: add(pid, y, 20 + rbi, 'Had 3 hits, %d RBI' % rbi + tail(side))
+            # lesser games, kept only for a season with nothing above (a back prints a line for every man)
+            if h and pid not in firstH:
+                firstH.add(pid)
+                if allWhole(pid, y): add(pid, y, 9, 'Got first major league hit' + tail(side), 'fb:first')
+            if hr == 1: add(pid, y, 7 + rbi / 10, 'Homered' + tail(side), 'fb:hr')
+            if 3 <= rbi <= 4: add(pid, y, 6 + rbi / 10, 'Drove in %d runs' % rbi + tail(side), 'fb:rbi')
+            if h == 3 and rbi < 3: add(pid, y, 5 + rbi / 10, 'Had 3 hits' + tail(side), 'fb:h3')
+            if h == 2: add(pid, y, 3 + rbi / 10 + d2 / 20 + d3 / 10, 'Had 2 hits' + (', %d RBI' % rbi if rbi >= 2 else '') + tail(side), 'fb:h2')
+            if sb == 2: add(pid, y, 3, 'Stole 2 bases' + tail(side), 'fb:sb')
+            if d3: add(pid, y, 2.5, ('Tripled' if d3 == 1 else 'Hit %d triples' % d3) + tail(side), 'fb:3b')
+            if d2 and h == d2: add(pid, y, 1.5, 'Doubled' + tail(side), 'fb:2b')
+            if h == 1: add(pid, y, 1 + rbi / 10, 'Had a hit' + (', %d RBI' % rbi if rbi >= 2 else ' and drove in a run' if rbi == 1 else '') + tail(side), 'fb:h1')
+            if debutOn.get(pid) == d and pid not in debuted: debuted.add(pid); add(pid, y, 0.5, 'Made major league debut' + tail(side), 'fb:debut')
             GL[(pid, y)].append(('b', h, hr, ab + bb + hbp + sh + sf, ab, sf, tail(side)))
             if y in SPLIT_YEARS:
                 a = SPB[(pid, y)][oppT(side)]
@@ -320,6 +367,12 @@ if glob.glob(W('box/*')):
                 elif so and so >= 11: add(pid, y, 50 + so, 'Struck out %d' % so + tail(side))
                 if win and outs >= 15: add(pid, y, 10 + outs / 3 - z(er), 'Pitched %s innings for Win' % ip(outs) + tail(side))
                 if sv and outs >= 6 and r == 0: add(pid, y, 12 + outs / 3 + (0.5 if outs > 9 else 0), 'Pitched %s scoreless innings for Save' % ip(outs) + tail(side))
+                if sv and not (outs >= 6 and r == 0): add(pid, y, 8 + outs / 30, 'Earned save' + tail(side), 'fb:sv')
+                if win and outs < 15: add(pid, y, 7.5 + outs / 30, ('Earned win in relief' if not p[2] == '1' else 'Earned win') + tail(side), 'fb:w')
+                if not win and not sv and r == 0 and outs >= 6: add(pid, y, 6 + outs / 30, 'Pitched %s scoreless innings' % ip(outs) + tail(side), 'fb:zero')
+                if so and 5 <= so <= 10: add(pid, y, 4 + so / 10, 'Struck out %d' % so + tail(side), 'fb:so')
+                if not win and not sv and r == 0 and 3 <= outs < 6: add(pid, y, 2 + outs / 30, ('Pitched a scoreless inning' if outs == 3 else 'Pitched %s scoreless innings' % ip(outs)) + tail(side), 'fb:zero')
+                if debutOn.get(pid) == d and pid not in debuted: debuted.add(pid); add(pid, y, 0.5, 'Made major league debut' + tail(side), 'fb:debut')
                 GL[(pid, y)].append(('p', so or 0, tail(side)))
                 if y in SPLIT_YEARS:
                     a = SPP[(pid, y)][oppT(side)]
@@ -356,6 +409,8 @@ if glob.glob(W('box/*')):
         hl = {}
         for y, L in HL[pid].items():
             L.sort(key=lambda x: -x[0]); seen, keep = set(), []
+            if any(not k.startswith('fb:') for _, _, k, _ in L): L = [x for x in L if not x[2].startswith('fb:')]
+            else: L = L[:1]   # a season with no notable game: his best lesser one, alone
             for rank, t, kind, game in L:
                 if kind in seen or game in seen: continue   # one line a game, one line of a kind
                 if len(keep) >= 3 and rank < 50: break        # past three, only the notable ones, up to five (1960 Topps printed five)
@@ -541,6 +596,7 @@ for pid, e in ent.items():
         prev[tid] = v
     if small: e['aq'] = small
 print('acquired, by source:', dict(cover))
+print('bio facts filled from Retrosheet:', dict(bioFill))
 
 # ── card numbers from the sets' checklists ───────────────────────────────────────────────────────────────────
 KEEP = set()   # tags that are part of a name, none so far
@@ -552,8 +608,11 @@ for r in rows(people):
     if pid: names[skey((r['nameFirst'] or '') + ' ' + (r['nameLast'] or ''))].append(pid)
 def teamsIn(pid, y):
     e = ent[pid]; return set(tyear.get((r[1], r[0]), '') for r in e.get('b', []) + e.get('p', []) if r[0] in (y - 1, y))
-for f in sorted(glob.glob(W('cl/*.html'))):
-    key = os.path.basename(f)[:-5]; mk, yr = key.rsplit('-', 1); yr = int(yr)
+# a set's page (cl/<maker>-<year>.html), or one page a series (cls/<maker>-<year>-s1.html, -s2: numbered on from series 1)
+CLF = [(os.path.basename(f)[:-5], f, False) for f in sorted(glob.glob(W('cl/*.html')))]
+CLF += [(re.sub(r'-s\d$', '', os.path.basename(f)[:-5]), f, True) for f in sorted(glob.glob(W('cls/*-s[0-9].html')))]
+for key, f, series in CLF:
+    mk, yr = key.rsplit('-', 1); yr = int(yr)
     s = open(f, encoding='utf8', errors='ignore').read()
     L = [x.strip() for x in html.unescape(re.sub(r'<[^>]+>', '\n', s)).split('\n') if x.strip()]
     # the base set: the longest run of "N Name - Club" lines counting up from 1 (the club may be missing) (a series 2 page after series 1 goes
@@ -561,13 +620,13 @@ for f in sorted(glob.glob(W('cl/*.html'))):
     lines = [(int(m.group(1)), m.group(2)) for x in L for m in [re.match(r'^(\d{1,4})\.? ([A-Z].+)$', x)] if m]
     got = []
     for i, (k, _) in enumerate(lines):
-        if k != 1: continue
-        run, want = [], 1
+        if k != 1 and not (series and k > 1 and k < 1000 and (i == 0 or lines[i - 1][0] != k - 1)): continue
+        run, want = [], k
         for k2, r2 in lines[i:]:
             if k2 == want or (want > 1 and want < k2 <= want + 3): run.append((k2, r2)); want = k2 + 1
             elif k2 == 1 and len(run) > 50: break
         if len(run) > len(got): got = run
-    if not got: clstat[key] = (0, 0); continue
+    if not got or (series and len(got) < 50): clstat[key + ('-' + f[-7:-5] if series else '')] = (0, 0); continue
     hit = 0
     for no, rest in got:
         nm, _, tm = rest.partition(' - ')
@@ -590,14 +649,15 @@ for f in sorted(glob.glob(W('cl/*.html'))):
         if len(pick) != 1: continue
         if mk + ':' + str(yr) in CL[pick[0]]: continue
         CL[pick[0]][mk + ':' + str(yr)] = no; hit += 1
-    clstat[key] = (len(got), hit)
+    clstat[key + ('-' + f[-7:-5] if series else '')] = (len(got), hit)
 diffs = []
 agree = collections.Counter()   # where both sources number a card: do they agree
 # Baseball Almanac's checklists (ba/<maker>-<year>.html): each card links the player's own id, the same as Lahman's,
 # so these join exactly; they come first, cardboardconnection's (matched by name and club) fill in the rest
 for f in sorted(glob.glob(W('ba/*-*.html'))):
-    key = os.path.basename(f)[:-5]; mk, yr = key.rsplit('-', 1)
-    if not yr.isdigit(): continue
+    key = os.path.basename(f)[:-5]; m_ = re.match(r'^(.+)-(\d{4})(-s\d)?$', key)   # -s1, -s2: one series of the set
+    if not m_: continue
+    mk, yr = m_.group(1), m_.group(2)
     s = open(f, encoding='utf8', errors='ignore').read(); seen = collections.defaultdict(list); n0 = 0
     for no, rest in re.findall(r"<td class='datacolBlueR middle'>([^<]*)</td>(.*?)</tr>", s, re.S):
         cells = re.findall(r"<td[^>]*>(.*?)</td>", rest, re.S)

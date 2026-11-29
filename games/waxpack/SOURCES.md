@@ -13,8 +13,9 @@ leave the Family files out of the package (the last column), not just switch the
 | What | Files | Source | License | Status | Leave out of a build for sale |
 |---|---|---|---|---|---|
 | Seasons, honors, ratings | `mlb.json` | Lahman Baseball Database, via `scripts/build-waxpack-mlb.py` | CC BY-SA 3.0 | Open. Needs credit and share-alike on the derived data | |
-| Back stats, leaders, bios | `backs/*.json` | Lahman; Chadwick register; Retrosheet box scores and transactions | Lahman CC BY-SA; Chadwick ODC-By; Retrosheet's notice | Open, except the draft and some trade lines | Rebuild without statsapi first (below) |
+| Back stats, leaders, bios, highlights | `backs/*.json` | Lahman; Chadwick register; Retrosheet box scores, transactions and biographical file (`reference/biofile0.csv`: height, weight, bats, throws, birth where Lahman has none) | Lahman CC BY-SA; Chadwick ODC-By; Retrosheet's notice | Open, except the draft and some trade lines | Rebuild without statsapi first (below) |
 | Drafts, trades after about 2005 | inside `backs/*.json` (`dr`, part of `aq`) | statsapi.mlb.com | MLB's terms: non-commercial | Family | Rebuild `backs/` with Retrosheet only |
+| Card numbers | inside `backs/*.json` (`no`) | The sets' checklists on baseball-almanac.com and cardboardconnection.com (147 of the 265 maker-years whose backs print a number) | Facts read from the sites' pages; the sites' own terms | Family | Rebuild `backs/` without `ba/`, `cl/`, `cls/` |
 | All-Star Rookie list | `asrookie.js` | Topps All-Star Rookie team, public lists | Topps' program | Family | Yes |
 | Real card fronts | `designs.js`, `designs/*.js`, `designs-notes.txt` | Drawn after real cards | Topps, Upper Deck, Panini, Leaf permissions (CLAUDE.md, Wax Pack) | Family | Yes |
 | Real card backs | `backdesigns.js` | Drawn after real cards | Same permissions | Family | Yes |

@@ -5,6 +5,9 @@
 //   3. by hand: the real backs Tim showed (2026-11-29), line by line and the totals (HAND below). A number a card
 //      printed that the record has since corrected is listed as such, not as a fault.
 //   4. the team splits (sp) added up over every opponent against the season's lines (Retrosheet against Lahman)
+//   5. coverage: of every card the game deals (each season in mlb.json, the card the next year), the share whose back
+//      has each field a set of that year prints (backdesigns.js says which), all seasons and regulars from 1950 (300
+//      at-bats, 100 innings or 15 saves: what a box deals)
 //   node scripts/check-waxpack-backs.js [--quiet]
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -178,6 +181,52 @@ console.log('4. Team splits against the season');
     if (d) diff++;
   }
   console.log('  ' + n + ' player-seasons split, ' + diff + ' with a number the box scores and the record count differently (' + cdiff + ' of ' + cells + ' numbers)');
+}
+// 5. coverage of what the backs print
+console.log('5. Coverage over the cards the game deals');
+{
+  const vm = require('vm'), WP = path.join(ROOT, 'games/waxpack');
+  globalThis.window = globalThis;
+  for (const f of ['licensed.js', 'designs.js', 'designs/topps-1951-1969.js', 'designs/topps-1970-1989.js', 'designs/topps-1990-2025.js', 'backdesigns.js'])
+    vm.runInThisContext(fs.readFileSync(path.join(WP, f), 'utf8'), { filename: f });
+  const WD = globalThis.WaxDesigns, WB = globalThis.WaxBacks, PR = {};   // maker:year -> the fields its back prints
+  for (const k of Object.keys(WD.D)) {
+    const [mk, y] = k.split(':'), sp = WB.spec({ mk, year: +y }); if (!sp) continue;
+    const f = new Set(), walk = b => (b || []).forEach(x => { if (!Array.isArray(x)) return; const st = x[5] || {};
+      if (x[0] === 'bio') (st.L || []).forEach(l => l.forEach(q => f.add(q[1])));
+      else if (x[0] === 'hl') f.add('hl'); else if (x[0] === 'spl') f.add('sp'); else if (x[0] === 'num') f.add('no');
+      else if (x[0] === 'tx' && /\{NO\}/.test(st.t || '')) f.add('no'); });
+    walk(sp.s.B); walk(sp.s.head); walk(sp.s.foot); PR[k] = f;
+  }
+  const yrs = fl => new Set(Object.keys(PR).filter(k => PR[k].has(fl)).map(k => +k.split(':')[1]));
+  const Y = { ACQ: yrs('ACQ'), DRAFT: yrs('DRAFT'), hl: yrs('hl'), sp: yrs('sp'), HT: yrs('HT'), BORN: new Set([...yrs('BORN'), ...yrs('BDATE')]) };
+  const aqAt = (a, y, t) => { const q = a.aq || {}, ks = Object.keys(q).filter(k => +k.slice(0, 4) <= y && k.slice(5) === t).sort(), v = ks.length ? q[ks[ks.length - 1]] : null; return v && v.length ? v : null; };
+  const signed = (a, y) => { const L = (a.dr || []).filter(d => d[0] <= y), sg = L.filter(x => x[7] === 1 && x[4]); if (sg.length) return 1; const d = L.filter(x => x[7] !== 0).pop(), f = (a.b || a.p || [])[0]; return d && d[4] && (d[0] >= 1987 || (f && f[1] === d[4])) ? 1 : 0; };
+  const abroad = a => a.bp && !/, [A-Z]{2}$/.test(a.bp) && !/P\.R\.|CAN/.test(a.bp);
+  const C = {}, hit = (k, ok) => { const c = C[k] = C[k] || [0, 0]; c[1]++; if (ok) c[0]++; };
+  for (const pl of E.db().list) {
+    if (E.byId(pl.id) !== pl) continue; const a = A[pl.id]; if (!a) continue; const seen = new Set();
+    for (const role of ['h', 'p']) for (const s of E.seasons(pl, role)) {
+      if (seen.has(s.y)) continue; seen.add(s.y);
+      const reg = s.y >= 1950 && (role === 'p' ? s.ipo >= 300 || s.sv >= 15 : s.ab >= 300), Yc = s.y + 1;
+      for (const p of reg ? ['all', 'reg'] : ['all']) {
+        const H = (k, ok) => hit(k + ' ' + p, ok);
+        if (Y.HT.has(Yc)) { H('height', a.ht > 0); H('weight', a.wt > 0); H('bats', a.bt && a.bt[0] !== '?'); H('throws', a.bt && a.bt[1] !== '?'); }
+        if (Y.BORN.has(Yc)) { H('born (date)', /^\d{4}-\d\d-\d\d$/.test(a.bd || '')); H('born (place)', !!a.bp); }
+        if (Y.ACQ.has(Yc)) H('acquired', !!aqAt(a, s.y, s.t));
+        if (Y.DRAFT.has(Yc)) { const dr = signed(a, s.y); H('drafted (the line prints)', dr);
+          H('drafted, or how he signed', dr || Object.values(a.aq || {}).some(v => v[0] === 'signed') || abroad(a) || +(a.db || '9').slice(0, 4) < 1965); }
+        if (Y.hl.has(Yc)) H('highlights', ((a.hl || {})[s.y] || []).length > 0);
+        if (Y.sp.has(Yc)) H('team splits', !!(a.sp || {})[s.y]);
+        const mks = WD.makersFor(Yc).filter(m => PR[m + ':' + Yc] && PR[m + ':' + Yc].has('no'));
+        if (mks.length) { H('card number (a set of the year)', mks.some(m => (a.no || {})[m + ':' + Yc])); }
+      }
+    }
+  }
+  for (const k of Object.keys(C).sort()) console.log('  ' + k.padEnd(40) + (100 * C[k][0] / C[k][1]).toFixed(1).padStart(6) + '%  of ' + C[k][1]);
+  const withNo = {}; for (const pid in A) for (const k in A[pid].no || {}) withNo[k] = 1;
+  const nos = Object.keys(PR).filter(k => PR[k].has('no'));
+  console.log('  maker-years whose back prints a number: ' + nos.length + ', with a checklist read: ' + nos.filter(k => withNo[k]).length);
 }
 console.log('\n' + (bad ? bad + ' faults in parts 1 and 2' : 'Parts 1 and 2: no faults') + '; ' + hand + ' numbers on the real backs differ (see above)');
 process.exit(bad ? 1 : 0);
