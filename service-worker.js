@@ -432,6 +432,7 @@ const PRECACHE_URLS = [
   '/games/waxpack/designs.js',
   '/games/waxpack/logos/index.js',
   '/games/waxpack/logos/topps.js',
+  '/games/waxpack/asrookie.js',
   '/games/waxpack/designs/topps-1951-1969.js',
   '/games/waxpack/designs/topps-1970-1989.js',
   '/games/waxpack/designs/topps-1990-2025.js',

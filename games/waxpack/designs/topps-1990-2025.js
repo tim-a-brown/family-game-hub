@@ -48,11 +48,14 @@
   // capitals with a larger first letter over the photograph, the name on a slanted plate at the foot. Each card a fixed
   // pair of colors, not the team's: [dark, light, frame, name and plate]
   // the 1990 schemes as named inks: dk the border's solid color, lt its dots, fr the frame's top and left, br its right
-  // and foot, tm the team's name, pl the name plate, nk the name's ink. Seen on real cards: SEA (Griffey) and ATL
-  // (Justice); the other clubs take one of the set's other schemes by team
+  // and foot, tm the team's name, pl the name plate, nk the name's ink. Seen on real cards: SEA (Griffey), ATL (Justice),
+  // TOR, SDN, NYA, SLN, MIN and CHA (archive.org's 1990 Topps scans, item 006-frank-thomas-1990-topps-nnof-psa-10); the other clubs take one of the set's other schemes by team
   var S90 = function (dk, lt, fr, br, tm, pl, nk) { return { dk: dk, lt: lt, fr: fr, br: br, tm: tm, pl: pl, nk: nk }; };
   var C90 = { SEA: S90('#2a4fae', '#8ec6ee', '#2a4fae', '#f6d21c', '#ea6527', '#ea6527', '#111'),
     ATL: S90('#e0342a', '#f6d84a', '#e0342a', '#f6d21c', '#2a5fc8', '#5ec3ee', '#1d3f9a'),
+    TOR: S90('#ea7a2a', '#f4e2c0', '#3a5fc0', '#3a5fc0', '#ea7a2a', '#ea7a2a', '#fff'), SDN: S90('#e0582a', '#f4e2c0', '#e0582a', '#d8342a', '#2a6fd0', '#5ec3ee', '#1d3f9a'),
+    NYA: S90('#ea7a2a', '#f6e14a', '#2a4fae', '#2a4fae', '#f6e14a', '#f6e14a', '#111'), SLN: S90('#e0582a', '#f4e2c0', '#d8342a', '#5aa83a', '#fff', '#fff', '#111'),
+    MIN: S90('#ea7a2a', '#f4e2c0', '#d8342a', '#d8342a', '#fff', '#fff', '#111'), CHA: S90('#ea7a2a', '#e8442a', '#ea7a2a', '#f6d21c', '#3ab0e8', '#3ab0e8', '#111'),
     _: [S90('#168a46', '#f3a3c6', '#168a46', '#f6d21c', '#d93a8a', '#d93a8a', '#111'), S90('#f08a1c', '#83c9ef', '#1d3f9a', '#f6d21c', '#1d3f9a', '#83c9ef', '#1d3f9a'),
       S90('#6c3aa0', '#f4d84a', '#6c3aa0', '#f6d21c', '#e23b2e', '#e23b2e', '#fff'), S90('#d23d8c', '#9fd97a', '#1a8a46', '#f6d21c', '#1a8a46', '#9fd97a', '#111'),
       S90('#2a4fae', '#8ec6ee', '#2a4fae', '#f6d21c', '#ea6527', '#ea6527', '#111'), S90('#e0342a', '#f6d84a', '#e0342a', '#f6d21c', '#2a5fc8', '#5ec3ee', '#1d3f9a'),
@@ -68,7 +71,7 @@
         B(20, 123.4, 72, 8.2, { bg: 'pk.pl', sh: '0 0 0 .3cqw #111', cp: 'polygon(3% 0,100% 0,98.6% 100%,0 100%)' }),
         T('NM', 24, 123.4, 64.5, 8.2, { f: ARCC, w: 900, it: 1, z: 6.2, c: 'pk.nk', al: 'r', up: 1, ls: '.06em' }),
         V(5, 104, 20, 28, CUP90, { when: 'rc' }), M(75.5, 10.5, 13.5, 7)],
-      bk: bk('gray', { st: '#e7b24f', ink: '#1d1d1d', hd: '#2b2b2b' }), sure: 'a', note: 'two-color halftone borders, the scheme by team (SEA and ATL as seen; the rest from the set\'s schemes); the All-Star Rookie cup on a rookie\'s card' });
+      bk: bk('gray', { st: '#e7b24f', ink: '#1d1d1d', hd: '#2b2b2b' }), sure: 'a', note: 'two-color halftone borders, the scheme by team (eight clubs as seen; the rest from the set\'s schemes); the All-Star Rookie cup on a rookie\'s card' });
   // ── 1991: the fortieth year: white border, a team-colored frame with a red line inside, the team's mark on a
   // pennant at the photograph's lower right, the position and name in a dark band along the foot ──────────────────
   def('topps', 1991, { bg: WH, ph: P(8.5, 6.5, 83, 116, { b: '0 0 0 .5cqw #c8202e, 0 0 0 1.1cqw #f4f4f4, 0 0 0 2.1cqw t1, 0 0 0 2.4cqw #111' }),

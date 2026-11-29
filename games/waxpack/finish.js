@@ -174,8 +174,8 @@
   set('leaf', [2011, 2012, 2013, 2014, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025, 2026], [{ k: 'chrome', s: 1 }], 'a', 'Leaf Metal Draft: chrome stock');
   set('leaf', [2015, 2019], [{ k: 'refractor', s: 0.8 }], 'a', 'a prismatic chrome');
   bset('leaf', range(2011, 2026), [ST('white')], 'a', '');
-  set('sportflics', range(1986, 1989), [{ k: 'lenti', frames: 3, dir: 'y' }], 'a', 'Magic Motion: three pictures under a ridged plastic lens');
-  set('sportflics', 1990, [{ k: 'lenti', frames: 2, dir: 'y' }], 'c', 'Magic Motion');
+  set('sportflics', range(1986, 1989), [{ k: 'lenti', frames: 3, dir: 'x' }], 'a', 'Magic Motion: three pictures under a ribbed plastic lens (the design draws the ribs upright, so the pictures change side to side)');
+  set('sportflics', 1990, [{ k: 'lenti', frames: 2, dir: 'x' }], 'c', 'Magic Motion');
   bset('sportflics', range(1986, 1990), [ST('white')], 'b', '');
   set('pacific', range(1993, 1998), [G(1), F('metal', 'gold')], 'b', 'glossy with heavy gold foil');
   bset('pacific', range(1993, 1998), [ST('white')], 'b', '');

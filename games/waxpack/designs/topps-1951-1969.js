@@ -51,16 +51,16 @@
   var POSFULL = { base: 'full', OF: 'Outfield' };
   var POS61 = { P: 'Pitcher', C: 'Catcher', '1B': 'First Base', '2B': 'Second Base', '3B': 'Third Base', SS: 'Shortstop', OF: 'Outfield', DH: 'Des. Hitter' };
   var POS68 = { P: 'PITCHER', C: 'CATCHER', '1B': '1st BASE', '2B': '2nd BASE', '3B': '3rd BASE', SS: 'SHORTSTOP', OF: 'OUTFIELD' };
-  // the Topps All-Star Rookie trophy (1960s), on a rookie's card: a gold cup on a plinth with a batter on top and the
-  // words on its base
+  // the Topps All-Star Rookie trophy (1961-1972), on the card after a player's season on the Topps All-Star Rookie team
+  // (asrookie.js): a batter on a gold cup and plinth, TOPPS and the team's year, ALL-STAR, ROOKIE on its base
   function trophy(x, y, w, h) {
     return V(x, y, w, h, '<svg viewBox="0 0 22 50" preserveAspectRatio="none"><g stroke="#1b1407" stroke-width=".45" stroke-linejoin="round">' +
       '<path d="M9.6 3.2 C 10 1.6 12.4 1.6 12.6 3.2 L12.2 5.4 L13.8 7 L16 3.6 L16.6 4 L14.6 8.8 L13.4 10 L13.8 15 L15.4 18.4 L13.2 18.6 L11.6 14.4 L10.4 18.6 L8 18.4 L9.6 14.6 L9 9.6 L7.4 8.4 Z" fill="#e3b63a"/>' +
       '<path d="M5 18.8 H17 L16 21 H6 Z" fill="#e8c24a"/><path d="M8.4 21 H13.6 L12.8 24 H9.2 Z" fill="#c9962a"/>' +
       '<path d="M3.4 24 H18.6 C 18.6 28, 15.6 29.6, 14 30 H8 C 6.4 29.6, 3.4 28, 3.4 24 Z" fill="#f0cc4c"/><path d="M8 30 H14 L14.6 32 H7.4 Z" fill="#c9962a"/>' +
       '<rect x="2.2" y="32" width="17.6" height="16.4" fill="#f4d64a"/></g>' +
-      '<g fill="#1b1407" text-anchor="middle" style="font-family:\'Wax Block\';font-weight:700"><text x="11" y="37.4" font-size="4.4" data-fit="16">TOPPS</text>' +
-      '<text x="11" y="42.2" font-size="4.4" data-fit="16">ALL-STAR</text><text x="11" y="47" font-size="4.4" data-fit="16">ROOKIE</text></g></svg>', { when: 'rc', zi: 5 });
+      '<g fill="#1b1407" text-anchor="middle" style="font-family:\'Wax Block\';font-weight:700"><text x="11" y="37.4" font-size="4.2" data-fit="16">TOPPS {asr}</text>' +
+      '<text x="11" y="42.2" font-size="4.4" data-fit="16">ALL-STAR</text><text x="11" y="47" font-size="4.4" data-fit="16">ROOKIE</text></g></svg>', { when: 'asr', zi: 5 });
   }
   // the 1962 rookie star: a yellow star at the top left with the year over ROOKIE
   var STAR62 = V(5, 5, 22, 21, '<svg viewBox="0 0 22 21" preserveAspectRatio="none"><path d="M11 .6 L13.6 7.6 L21.2 7.8 L15.2 12.6 L17.4 20.2 L11 15.8 L4.6 20.2 L6.8 12.6 L.8 7.8 L8.4 7.6 Z" fill="#f6e24a" stroke="#1b1b1b" stroke-width=".55" stroke-linejoin="round"/>' +
@@ -273,7 +273,7 @@
     '<path d="M3 42.4 L50.3 3.4 C 50.6 6.5, 50.4 8.5, 49.6 9.6 C 34 22, 18 34, 5.2 42.4 Z" fill="url(#c62)"/>' +
     '<path d="M44.6 8.8 C 47.4 5.4, 50.6 3.6, 51.6 6.2" fill="none" stroke="#1d150e" stroke-width="1.1" stroke-linecap="round"/></svg>';
   def('topps', 1962, { pos: 'of', bg: WOOD, ph: P(2, 2, 94.3, 130.4, { f: EARLY, b: '0 0 0 .3cqw #2a1a0c', cp: 'polygon(0 0,100% 0,100% 70%,50% 100%,0 100%)' }),
-    L: [V(46, 90, 52, 44, CURL, { zi: 3 }), STAR62,
+    L: [V(46, 90, 52, 44, CURL, { zi: 3 }), STAR62, trophy(5, 84, 17, 44),
       flow(70, 117.4, 26.8, 6.6, [{ t: '{FN}', f: 'os', w: 500, z: 8.4, c: '#2a1d14', ls: .3 }], 'r', { s: { zi: 4 } }),
       flow(50, 122.8, 46.8, 8.4, [{ t: '{LN}', f: 'os', w: 500, z: 8.8, c: '#efe4cf', ls: 3.2 }], 'r', { s: { zi: 4 } }),
       flow(40, 131.4, 56.8, 5.2, [{ t: '{FT}', f: 'os', w: 600, z: 8.6, c: '#22170f' }, { t: '{ps}', f: 'os', w: 600, z: 8.6, c: '#22170f', dx: 6 }], 'r', { s: { zi: 4 } })],

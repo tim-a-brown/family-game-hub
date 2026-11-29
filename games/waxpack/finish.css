@@ -60,10 +60,9 @@
   rgba(255,60,60,0) 0%, rgba(255,80,80,.8) 4%, rgba(255,210,70,.8) 8%, rgba(110,255,120,.8) 12%, rgba(70,200,255,.8) 16%, rgba(150,90,255,.8) 20%, rgba(255,80,200,0) 24%); }
 .wxf-holo > .wxf-hg { mix-blend-mode: screen; background: radial-gradient(closest-side at 50% 50%, rgba(255,255,255,.75), rgba(255,255,255,0) 60%); }
 
-/* Sportflics' lens: fine ridges across the card, the pictures under it changing with the angle */
+/* Sportflics' lens: the plastic's sheen (the design draws its ribs), the pictures under it changing with the angle */
 .wxf-lens { z-index: 12; opacity: .9;
-  background: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 .35cqw, rgba(0,0,0,.03) .35cqw .7cqw),
-    linear-gradient(170deg, rgba(255,255,255,.18), rgba(255,255,255,0) 40%, rgba(255,255,255,.08) 70%, rgba(255,255,255,0)); }
+  background: linear-gradient(170deg, rgba(255,255,255,.18), rgba(255,255,255,0) 40%, rgba(255,255,255,.08) 70%, rgba(255,255,255,0)); }
 .wxf-lf { position: absolute; inset: 0; overflow: hidden; opacity: .12; pointer-events: none; }
 .wxf-lf img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .wxf-live .wxf-lf { will-change: opacity; }
