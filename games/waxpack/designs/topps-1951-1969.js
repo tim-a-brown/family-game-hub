@@ -47,6 +47,25 @@
     return V(x, y, w, h, '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' + sh + t + '</svg>', o.s);
   }
 
+  // each set's words for the positions (spec.pos): 1953-1956 the words in full, lowercased on the card
+  var POSFULL = { base: 'full', OF: 'Outfield' };
+  var POS61 = { P: 'Pitcher', C: 'Catcher', '1B': 'First Base', '2B': 'Second Base', '3B': 'Third Base', SS: 'Shortstop', OF: 'Outfield', DH: 'Des. Hitter' };
+  var POS68 = { P: 'PITCHER', C: 'CATCHER', '1B': '1st BASE', '2B': '2nd BASE', '3B': '3rd BASE', SS: 'SHORTSTOP', OF: 'OUTFIELD' };
+  // the Topps All-Star Rookie trophy (1960s), on a rookie's card: a gold cup on a plinth with a batter on top and the
+  // words on its base
+  function trophy(x, y, w, h) {
+    return V(x, y, w, h, '<svg viewBox="0 0 22 50" preserveAspectRatio="none"><g stroke="#1b1407" stroke-width=".45" stroke-linejoin="round">' +
+      '<path d="M9.6 3.2 C 10 1.6 12.4 1.6 12.6 3.2 L12.2 5.4 L13.8 7 L16 3.6 L16.6 4 L14.6 8.8 L13.4 10 L13.8 15 L15.4 18.4 L13.2 18.6 L11.6 14.4 L10.4 18.6 L8 18.4 L9.6 14.6 L9 9.6 L7.4 8.4 Z" fill="#e3b63a"/>' +
+      '<path d="M5 18.8 H17 L16 21 H6 Z" fill="#e8c24a"/><path d="M8.4 21 H13.6 L12.8 24 H9.2 Z" fill="#c9962a"/>' +
+      '<path d="M3.4 24 H18.6 C 18.6 28, 15.6 29.6, 14 30 H8 C 6.4 29.6, 3.4 28, 3.4 24 Z" fill="#f0cc4c"/><path d="M8 30 H14 L14.6 32 H7.4 Z" fill="#c9962a"/>' +
+      '<rect x="2.2" y="32" width="17.6" height="16.4" fill="#f4d64a"/></g>' +
+      '<g fill="#1b1407" text-anchor="middle" style="font-family:\'Wax Block\';font-weight:700"><text x="11" y="37.4" font-size="4.4" data-fit="16">TOPPS</text>' +
+      '<text x="11" y="42.2" font-size="4.4" data-fit="16">ALL-STAR</text><text x="11" y="47" font-size="4.4" data-fit="16">ROOKIE</text></g></svg>', { when: 'rc', zi: 5 });
+  }
+  // the 1962 rookie star: a yellow star at the top left with the year over ROOKIE
+  var STAR62 = V(5, 5, 22, 21, '<svg viewBox="0 0 22 21" preserveAspectRatio="none"><path d="M11 .6 L13.6 7.6 L21.2 7.8 L15.2 12.6 L17.4 20.2 L11 15.8 L4.6 20.2 L6.8 12.6 L.8 7.8 L8.4 7.6 Z" fill="#f6e24a" stroke="#1b1b1b" stroke-width=".55" stroke-linejoin="round"/>' +
+    '<text x="11" y="11.6" text-anchor="middle" font-size="4.4" fill="#1b1b1b" style="font-family:\'Wax Block\';font-weight:700">{YR}</text><text x="11" y="15.2" text-anchor="middle" font-size="2.8" fill="#d8352a" style="font-family:\'Wax Block\';font-weight:700">ROOKIE</text></svg>', { when: 'rc', zi: 5 });
+
   // ── 1951: the Red Backs and Blue Backs, game cards a little wider than the rest (drawn in a 109 by 140 box squeezed
   // to the card): a red line with round corners inside a cream edge, quartered by the photograph's diamond on blue, the
   // top right and bottom left quarters yellow, a black rule from the frame to the diamond's top and bottom points; the
@@ -69,7 +88,7 @@
     '<path d="M82.2 23.4 L79 21.6" stroke-width="1.6"/><path d="M82.2 23.4 L79 21.6" stroke="#fff" stroke-width=".8"/>' +
     '<circle cx="83.2" cy="19.6" r="2" fill="#f2d6b6" stroke-width=".4"/><path d="M81.2 19 C 81.4 16.8 84.6 16.6 85 18.6 L86.2 18.8 L81.2 19.4 Z" fill="#2a2a2a" stroke-width=".25"/></g>';
   function q51(n) {
-    return '<svg viewBox="0 0 109.2 140" preserveAspectRatio="none"><defs><clipPath id="q51"><rect x="4.6" y="6" width="100" height="127.4" rx="8"/></clipPath></defs>' +
+    return '<svg viewBox="0 0 109.2 140"><defs><clipPath id="q51"><rect x="4.6" y="6" width="100" height="127.4" rx="8"/></clipPath></defs>' +
       '<g clip-path="url(#q51)"><path d="M53.4 0 H109 V70 H99.6 L53.4 21 Z" fill="#f3d33f"/><path d="M0 70 H7 L53.4 119.2 V140 H0 Z" fill="#f3d33f"/></g>' +
       '<path d="M53.4 6 V21 M53.4 119.2 V133.4" stroke="#1b1b1b" stroke-width=".55"/>' +
       '<path d="M53.4 21 L99.6 70 L53.4 119.2 L7 70 Z" fill="none" stroke="#1b1b1b" stroke-width=".55"/>' +
@@ -82,8 +101,8 @@
       '<text x="11" y="112.6" font-size="3.8" fill="#1b1b1b" style="font-family:' + SF.fu + ';font-weight:600" data-fit="34">{pf}.</text></svg>';
   }
   function y51(hd, n) {
-    return { bg: '#efe8d6', ph: P(6.4, 21, 84.7, 98.2, { s: 'diamond', f: 'grayscale(1) contrast(1.12) brightness(1.04)', bg: '#3a9ad6', pos: '50% 20%' }),
-      L: [V(0, 0, 100, 140, q51(n), { zi: 2 })],
+    return { cw: 109.2, bg: '#efe8d6', ph: P(7, 21, 92.6, 98.2, { s: 'diamond', f: 'grayscale(1) contrast(1.12) brightness(1.04)', bg: '#3a9ad6', pos: '50% 20%' }),
+      L: [V(0, 0, 109.2, 140, q51(n), { zi: 2 })],
       tex: 'grain', bk: R('early', { st: hd, ink: '#fff', hd: '#fff', hi: hd, bx: hd === '#b3261e' ? '#d84a3a' : '#3d6cb8', pn: 'fact' }), sure: 'a', note: hd === '#b3261e' ? 'Red Backs' : 'Blue Backs' };
   }
   var V51 = []; for (var n51 = 1; n51 <= 52; n51++) V51.push(y51('#b3261e', n51), y51('#1f4e9a', n51));
@@ -106,7 +125,7 @@
   // position in red (or white) italic lowercase beside the team in yellow capitals; the team's own logo of the day at
   // the lower left, standing over the plate's left end
   function y53(plate, posc) {
-    return { bg: '#f8f5ec', ph: P(1.2, 1.2, 97.6, 137.6, { f: PAINT }),
+    return { pos: POSFULL, bg: '#f8f5ec', ph: P(1.2, 1.2, 97.6, 137.6, { f: PAINT }),
       L: [B(21.3, 115.3, 77.5, 21.5, { bg: plate }),
         flow(24, 117.2, 72.6, 10, [{ t: '{fn}', f: 'os', w: 600, z: 8.6, c: '#f4efdc' }, { t: '{LN}', f: 'os', w: 600, z: 8.6, c: '#f4efdc', dx: 1.8 }], 'r', { by: .86 }),
         flow(24, 128.6, 72.6, 7.2, [{ t: '{pf}', f: 'bc', w: 600, it: 1, z: 7.4, c: posc, lo: 1, ls: .4 }, { t: '{FT}', f: 'os', w: 600, z: 7.2, c: '#f4d43a', dx: 2.2, ls: .5 }], 'r', { by: .84 }),
@@ -119,16 +138,10 @@
   // the upper right, both standing free on the field (no box); the name spaced out across the top in heavy Franklin
   // Gothic, the position in lowercase italic and the team in condensed capitals under it, the team's mark of the day in
   // the top corner
-  // soften a picture's edges into the field it stands on (until the kit cuts the player out)
-  function feather(x, y, w, h, field, id, a, circ) {
-    return V(x, y, w, h, '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><radialGradient id="' + id + '" cx="50%" cy="50%" r="72%">' +
-      '<stop offset="' + (a || .5) + '" stop-color="' + field + '" stop-opacity="0"/><stop offset=".72" stop-color="' + field + '" stop-opacity=".88"/><stop offset=".86" stop-color="' + field + '"/></radialGradient></defs>' +
-      (circ ? '<circle cx="50" cy="50" r="50" fill="url(#' + id + ')"/>' : '<rect width="100" height="100" fill="url(#' + id + ')"/>') + '</svg>', { zi: 4 });
-  }
   function y54(field, nmc, side, n) {
     var l = side === 'l', tx = l ? 33.5 : 4, lg = l ? 2.5 : 68;
-    return { bg: field, ph: P(l ? 2 : 26, 34, 72, 104, { f: LITHO, bg: field, pos: '50% 15%' }),
-      L: [I(l ? 46 : 2, 22, 52, 86, { f: 'saturate(.75) sepia(.2) contrast(1.05) brightness(1.06)', pos: '50% 30%', zm: 1 }), feather(l ? 46 : 2, 22, 52, 86, field, 'f54' + n, .42),
+    return { pos: POSFULL, bg: field, ph: P(l ? 2 : 26, 34, 72, 104, { f: LITHO, bg: field, pos: '50% 15%', cut: true, edge: 1 }),
+      L: [I(l ? 46 : 2, 22, 52, 86, { f: 'saturate(.75) sepia(.2) contrast(1.05) brightness(1.06)', pos: '50% 30%', zm: 1, cut: true, bg: 'transparent', feather: 3 }),
         frame('#f6f4ec', 1.6), G(lg, 2.2, 29.5, 30, { kind: 'primary' }),
         flow(tx, 2.6, 62.5, 7.2, [{ t: '{NM}', f: 'fr', w: 900, z: 8.4, c: nmc, ls: .9 }], l ? 'r' : 'l', nmc === '#fff' ? {} : { st: '#fff', sw: .5 }),
         flow(tx, 10.6, 62.5, 6.4, [{ t: '{pf}', f: 'bc', w: 700, it: 1, z: 8.4, c: '#1b1b1b', lo: 1 }, { t: '{FT}', f: 'os', w: 600, z: 7.8, c: '#1b1b1b', dx: 1.8, ls: .5 }], l ? 'r' : 'l'),
@@ -144,8 +157,8 @@
   // italic and the team in yellow condensed capitals, set as one line
   function y55(field, band, pc, side, n) {
     var l = side === 'l';
-    return { hz: 1, bg: field, ph: P(l ? 1.5 : 68, 1.5, 70.5, 85.5, { f: LITHO, bg: field, pos: '50% 12%' }),
-      L: [I(l ? 76 : 18, 3, 48, 72, { f: LITHO, pos: '50% 30%', zm: 1 }), feather(l ? 76 : 18, 3, 48, 72, field, 'f55' + n, .45),
+    return { pos: POSFULL, hz: 1, bg: field, ph: P(l ? 1.5 : 68, 1.5, 70.5, 85.5, { f: LITHO, bg: field, pos: '50% 12%', cut: true }),
+      L: [I(l ? 76 : 18, 3, 48, 72, { f: LITHO, pos: '50% 30%', zm: 1, cut: true, bg: 'transparent', feather: 3 }),
         frameH('#f4f0e2', 1.5),
         B(l ? 111.5 : 7.5, 7.3, 21.4, 21.4, { bg: '#d8402f', rot: 45, zi: 5 }), G(l ? 113 : 9, 8.8, 18.4, 18.4, { kind: 'primary', zi: 5 }),
         S(l ? 60 : 4, 62, 74, 20, { c: '#1d1d1d', z: 8.5, rot: -4, zi: 5 }),
@@ -162,22 +175,14 @@
   // free in the scene; the name in spaced white capitals on a blue (or red) tab at the top left and the position in
   // lowercase italic with the team in condensed capitals on a red (or yellow) bar under it
   var STOPS56 = [['#efe7cc', 0, 17], ['#ecd05a', 17, 58], ['#2f8a4c', 58, 63], ['#e3d6ae', 63, 100]];
-  function scene56(x, y, w, h, id, rad, rev) {
-    var g = '<linearGradient id="g' + id + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">' + STOPS56.map(function (q) {
-      return '<stop offset="' + q[1] / 100 + '" stop-color="' + q[0] + '"/><stop offset="' + q[2] / 100 + '" stop-color="' + q[0] + '"/>'; }).join('') + '</linearGradient>';
-    var m = rad ? '<radialGradient id="m' + id + '" cx="50%" cy="50%" r="60%"><stop offset=".55" stop-color="#000"/><stop offset=".85" stop-color="#fff"/></radialGradient>'
-      : '<linearGradient id="m' + id + '" x1="' + (rev ? 1 : 0) + '" x2="' + (rev ? 0 : 1) + '" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>';
-    return V(x, y, w, h, '<svg viewBox="' + [x, y, w, h].join(' ') + '" preserveAspectRatio="none"><defs>' + g + m + '<mask id="k' + id + '" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#m' + id + ')"/></mask></defs>' +
-      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="url(#g' + id + ')" mask="url(#k' + id + ')"/></svg>', { zi: 4 });
-  }
   var BG56 = 'linear-gradient(180deg,' + STOPS56.map(function (q) { return q[0] + ' ' + q[1] + '% ' + q[2] + '%'; }).join(',') + ')';
   function wall56(x0) {
     return '<svg viewBox="0 0 140 100" preserveAspectRatio="none"><text x="' + (x0 + 2) + '" y="56" font-size="34" fill="#d63a2c" textLength="54" lengthAdjust="spacingAndGlyphs" style="font-family:\'Wax Block\';font-weight:700">SCORE</text></svg>';
   }
   function y56(tab, bar, bi, side, n) {
     var l = side === 'l', x = l ? 2.7 : 73;
-    return { hz: 1, bg: BG56, ph: P(l ? 62 : 1.5, 1.5, 76.5, 97, { f: LITHO, pos: '50% 15%' }),
-      L: [V(0, 0, 140, 100, wall56(l ? 4 : 78), { zi: 1, o: .9 }), scene56(l ? 62 : 56.5, 1.5, 22, 97, 'a' + n, 0, !l), I(l ? 10 : 80, 22, 48, 74, { f: LITHO, pos: '50% 35%', zm: 1 }), scene56(l ? 10 : 80, 22, 48, 74, 'b' + n, 1),
+    return { pos: POSFULL, hz: 1, bg: BG56, ph: P(l ? 62 : 1.5, 1.5, 76.5, 97, { f: LITHO, pos: '50% 15%', cut: true, bg: BG56, stroke: { c: '#f4efe0', w: .5 } }),
+      L: [V(0, 0, 140, 100, wall56(l ? 4 : 78), { zi: 1, o: .9 }), I(l ? 10 : 80, 22, 48, 74, { f: LITHO, pos: '50% 35%', zm: 1, cut: true, bg: 'transparent', feather: 4 }),
         frameH('#efe9d6', 1.5),
         B(x, 2.8, 62, 8.5, { bg: tab, sh: '0 0 0 .35cqw #fff', zi: 5 }), flow(x + 2, 3.1, 58, 8, [{ t: '{NM}', f: 'fr', w: 800, z: 8.2, c: '#fff', ls: 1.2 }], 'c', { s: { zi: 6 } }),
         B(x + 1, 13.2, 60, 7.9, { bg: bar, sh: '0 0 0 .35cqw #fff', zi: 5 }),
@@ -192,7 +197,7 @@
   // spaced capitals and the last name in heavy Futura, the team in capitals and the position beside it, in two inks
   function y57(a, b, dk) {
     var o = dk ? { st: 'rgba(45,28,12,.45)', sw: .35 } : {};
-    return { bg: WH, ph: P(2.2, 2.2, 95.6, 135.6, { f: 'saturate(1.35) contrast(1.04) sepia(.22) brightness(1.03)' }),
+    return { pos: { base: 'abbr', OF: 'OF', P: 'P', C: 'C' }, bg: WH, ph: P(2.2, 2.2, 95.6, 135.6, { f: 'saturate(1.35) contrast(1.04) sepia(.22) brightness(1.03)' }),
       L: [flow(11, 112, 82, 12.8, [{ t: '{FN}', f: 'wd', w: 800, z: 5.4, c: a, ls: .3 }, { t: '{ln}', f: 'wd', w: 800, z: 5.4, c: b, ls: .3, dx: 3.4 }], 'l', o),
         flow(11, 125, 82, 9.5, [{ t: '{FT}', f: 'wd', w: 800, z: 6.2, c: b, ls: .2 }, { t: '{ps}', f: 'wd', w: 800, z: 6.2, c: a, dx: 6 }], 'l', o)],
       tex: 'grain', bk: R('gray', { hd: '#24467a' }), sure: 'a' };
@@ -203,7 +208,7 @@
   // in a white box at the lower right, and a band at the foot with the position in black and the team in white,
   // yellow or red Franklin Gothic capitals
   function y58(field, nmc, band, tc) {
-    return { bg: field, ph: P(2.6, 2.6, 94.8, 134.8, { f: EARLY, bg: field, pos: '50% 12%' }),
+    return { pos: 'of', bg: field, ph: P(2.6, 2.6, 94.8, 134.8, { f: EARLY, bg: field, pos: '50% 12%', cut: true }),
       L: [frame('#efe8d4', 2.6), flow(5, 2, 90, 16.4, [{ t: '{nm}', f: "'Wax F Century 58'", w: 700, z: 8.6, c: nmc, ls: .25 }], 'c', { by: .8 }),
         G(69.5, 101.5, 27, 25, { kind: 'primary' }),
         B(2.6, 125.6, 94.8, 11, { bg: band }),
@@ -217,7 +222,7 @@
   // Franklin Gothic Condensed rising a little to the right, the signature in the circle, the team's mark at the lower
   // left, the team and the position in capitals at the right
   function y59(field, nmc, tc) {
-    return { bg: field, ph: P(3.4, 24, 94, 98, { s: 'circle', f: EARLY, pos: '50% 20%' }),
+    return { pos: 'of', bg: field, ph: P(3.4, 24, 94, 98, { s: 'circle', f: EARLY, pos: '50% 20%' }),
       L: [frame('#f6efe2', 2.6), flow(14, 2.4, 74, 22, [{ t: '{nm}', f: 'nr', w: 700, z: 8.6, c: nmc, lo: 1 }], 'c', { by: .8, s: { rot: -5 } }), S(17, 93, 76, 19, { c: '#1b1b1b', z: 12, rot: -3 }),
         G(10, 113, 25, 21, { kind: 'primary' }), flow(36, 123.2, 58.5, 6, [{ t: '{FT}', f: 'wd', w: 800, z: 7.6, c: tc, ls: .5 }], 'r'),
         flow(36, 128.4, 58.5, 6, [{ t: '{PF}', f: 'wd', w: 800, z: 7.6, c: tc, ls: .3 }], 'r')],
@@ -231,8 +236,8 @@
   // Futura capitals, the first name in one ink and the last in another, the team and the position small in white under
   // it, the team's mark of the day at the band's left end over the panel's corner
   function y60(panel, band, a, b, n) {
-    return { hz: 1, bg: '#f7f5ee', ph: P(40, 1.5, 98.5, 78, { f: EARLY, pos: '50% 25%' }),
-      L: [B(1.5, 1.5, 38.5, 78, { bg: panel }), I(1.5, 1.5, 38.5, 78, { f: BWP, pos: '50% 30%', zm: 1 }), feather(1.5, 1.5, 38.5, 78, panel, 'f60' + n, .5),
+    return { pos: 'of', hz: 1, bg: '#f7f5ee', ph: P(40, 1.5, 98.5, 78, { f: EARLY, pos: '50% 25%' }),
+      L: [B(1.5, 1.5, 38.5, 78, { bg: panel }), I(1.5, 1.5, 38.5, 78, { f: BWP, pos: '50% 30%', zm: 1, cut: true, bg: panel }),
         frameH('#f7f5ee', 1.5),
         B(1.5, 79.5, 137, 19, { bg: band, zi: 5 }), G(9, 76.5, 26, 19, { kind: 'primary', zi: 6 }),
         flow(40, 80, 96, 11, [{ t: '{FN}', f: 'fu', w: 800, z: 8, c: a, ls: 1.6 }, { t: '{LN}', f: 'fu', w: 800, z: 8, c: b, ls: 1.6, dx: 4 }], 'l', { by: .86, s: { zi: 6 } }),
@@ -246,8 +251,8 @@
   // ── 1961: the photograph in a black line on white stock; at the foot a box with the name in heavy Franklin Gothic
   // capitals and the position under it, and beside it a box with the team's city and nickname, both in a black line
   function y61(a, ai, pc, b, bi) {
-    return { bg: WH, ph: P(3.5, 3.5, 93, 115, { f: EARLY, b: '0 0 0 .5cqw #1d1d1d' }),
-      L: [B(4, 119.5, 58, 15, { bg: a, sh: '0 0 0 .4cqw #1d1d1d' }), flow(6, 120.6, 54, 8.2, [{ t: '{NM}', f: 'wd', w: 800, z: 7.6, c: ai, ls: .5 }], 'c'),
+    return { pos: POS61, bg: WH, ph: P(3.5, 3.5, 93, 115, { f: EARLY, b: '0 0 0 .5cqw #1d1d1d' }),
+      L: [trophy(6, 70, 18, 48), B(4, 119.5, 58, 15, { bg: a, sh: '0 0 0 .4cqw #1d1d1d' }), flow(6, 120.6, 54, 8.2, [{ t: '{NM}', f: 'wd', w: 800, z: 7.6, c: ai, ls: .5 }], 'c'),
         flow(6, 128.4, 54, 5.2, [{ t: '{pf}', f: 'wd', w: 700, z: 8.4, c: pc, ls: .3 }], 'c'),
         B(62.4, 119.5, 33.6, 15, { bg: b, sh: '0 0 0 .4cqw #1d1d1d' }), flow(63.5, 121.4, 31.4, 5.6, [{ t: '{ct}', f: 'wd', w: 700, z: 8.4, c: bi }], 'c'),
         flow(63.5, 126.6, 31.4, 5.6, [{ t: '{tm}', f: 'wd', w: 700, z: 8.4, c: bi }], 'c')],
@@ -267,8 +272,8 @@
     '<path d="M3 42.4 L50.3 3.4 C 50.6 6.5, 50.4 8.5, 49.6 9.6 C 34 22, 18 34, 5.2 42.4 Z" fill="rgba(40,22,8,.35)" transform="translate(.8 1)"/>' +
     '<path d="M3 42.4 L50.3 3.4 C 50.6 6.5, 50.4 8.5, 49.6 9.6 C 34 22, 18 34, 5.2 42.4 Z" fill="url(#c62)"/>' +
     '<path d="M44.6 8.8 C 47.4 5.4, 50.6 3.6, 51.6 6.2" fill="none" stroke="#1d150e" stroke-width="1.1" stroke-linecap="round"/></svg>';
-  def('topps', 1962, { bg: WOOD, ph: P(2, 2, 94.3, 130.4, { f: EARLY, b: '0 0 0 .3cqw #2a1a0c', cp: 'polygon(0 0,100% 0,100% 70%,50% 100%,0 100%)' }),
-    L: [V(46, 90, 52, 44, CURL, { zi: 3 }),
+  def('topps', 1962, { pos: 'of', bg: WOOD, ph: P(2, 2, 94.3, 130.4, { f: EARLY, b: '0 0 0 .3cqw #2a1a0c', cp: 'polygon(0 0,100% 0,100% 70%,50% 100%,0 100%)' }),
+    L: [V(46, 90, 52, 44, CURL, { zi: 3 }), STAR62,
       flow(70, 117.4, 26.8, 6.6, [{ t: '{FN}', f: 'os', w: 500, z: 8.4, c: '#2a1d14', ls: .3 }], 'r', { s: { zi: 4 } }),
       flow(50, 122.8, 46.8, 8.4, [{ t: '{LN}', f: 'os', w: 500, z: 8.8, c: '#efe4cf', ls: 3.2 }], 'r', { s: { zi: 4 } }),
       flow(40, 131.4, 56.8, 5.2, [{ t: '{FT}', f: 'os', w: 600, z: 8.6, c: '#22170f' }, { t: '{ps}', f: 'os', w: 600, z: 8.6, c: '#22170f', dx: 6 }], 'r', { s: { zi: 4 } })],
@@ -278,8 +283,8 @@
   // Franklin Gothic, the team and position small; a second picture of the player in a colored circle breaking up out of
   // the band
   function y63(band, disc, tc, nc, n) {
-    return { bg: WH, ph: P(2.4, 2.4, 95.2, 109.6, { f: SIXT }),
-      L: [B(2.4, 112, 95.2, 25.6, { bg: band }), B(53.5, 92, 44, 44, { bg: disc, rd: 50, zi: 3 }), I(53.5, 92, 44, 44, { s: 'circle', f: BWP, pos: '50% 30%', zm: 1.05 }), feather(53.5, 92, 44, 44, disc, 'f63' + n, .5, 1),
+    return { pos: 'of', bg: WH, ph: P(2.4, 2.4, 95.2, 109.6, { f: SIXT }),
+      L: [trophy(5, 62, 18, 48), B(2.4, 112, 95.2, 25.6, { bg: band }), B(53.5, 92, 44, 44, { bg: disc, rd: 50, zi: 3 }), I(53.5, 92, 44, 44, { s: 'circle', f: BWP, pos: '50% 30%', zm: 1.05, cut: true, bg: disc }),
         frame(WH, 2.4),
         flow(5, 116.4, 45, 5.6, [{ t: '{FN}', f: 'wd', w: 800, z: 9, c: nc || '#fff', ls: .3 }], 'l'),
         flow(5, 121.4, 48, 10.4, [{ t: '{LN}', f: 'wd', w: 800, z: 9.6, c: nc || '#fff', ls: .3 }], 'l', { by: .86 }),
@@ -292,8 +297,8 @@
   // ── 1964: the team's name in large Franklin Gothic capitals across the top, the photograph, the name in yellow and the
   // position in lowercase in a band at the foot
   function y64(tmc, band, nmc, pc) {
-    return { bg: WH, ph: P(3.6, 22.5, 92.8, 99, { f: SIXT }),
-      L: [flow(3, 2, 94, 17.5, [{ t: '{TM}', f: 'wd', w: 900, z: 11.2, c: tmc, ls: 1.6 }], 'c', { by: .88, st: tmc, sw: .35 }), B(3.6, 122, 92.8, 14.6, { bg: band }),
+    return { pos: 'ord', bg: WH, ph: P(3.6, 22.5, 92.8, 99, { f: SIXT }),
+      L: [V(3.6, 3, 92.8, 16, '<svg viewBox="0 0 92.8 16" preserveAspectRatio="none"><text x=".3" y="14.6" textLength="92.2" lengthAdjust="spacingAndGlyphs" font-size="15.6" fill="' + tmc + '" stroke="' + tmc + '" stroke-width=".5" style="font-family:' + SF.wd + ';font-weight:800">{TM}</text></svg>'), trophy(73, 70, 22, 50), B(3.6, 122, 92.8, 14.6, { bg: band }),
         flow(7, 124.6, 52, 9.4, [{ t: '{NM}', f: 'fr', w: 700, z: 8, c: nmc, ls: .3 }], 'l'), flow(60, 124.6, 33, 9.4, [{ t: '{pf}', f: 'fr', w: 700, z: 8, c: pc, lo: 1 }], 'r')],
       tex: 'grain', bk: R('gray', { st: '#d6c79a', hd: '#c04a2a', pn: 'quiz' }), sure: 'a' };
   }
@@ -309,8 +314,8 @@
       '<text transform="translate(15.5 24.2) rotate(-13)" font-size="15" fill="#d8352a" stroke="#141414" stroke-width=".35" paint-order="stroke" style="font-family:\'Wax Block\';font-weight:700" letter-spacing=".2" data-fit="36">{TM}</text></svg>';
   }
   function y65(fr, pc) {
-    return { bg: fr, ph: P(5.6, 5.4, 88.8, 109, { f: SIXT, s: 'rd', b: '0 0 0 .55cqw #fff' }),
-      L: [B(2.2, 3.2, 95.6, 134, { rd: '5.5cqw', sh: '0 0 0 6cqw #f2eee4' }), V(5.5, 98, 60, 32, pen65(pc || '#f6d33c')), G(6.6, 105.4, 11, 11, { kind: 'primary' }),
+    return { pos: 'ord', bg: fr, ph: P(5.6, 5.4, 88.8, 109, { f: SIXT, s: 'rd', b: '0 0 0 .55cqw #fff' }),
+      L: [B(2.2, 3.2, 95.6, 134, { rd: '5.5cqw', sh: '0 0 0 6cqw #f2eee4' }), trophy(76, 52, 17, 44), V(5.5, 98, 60, 32, pen65(pc || '#f6d33c')), G(6.6, 105.4, 11, 11, { kind: 'primary' }),
         flow(50, 119.8, 44, 6.6, [{ t: '{PF}', f: 'wd', w: 800, z: 7.6, c: '#fff', ls: .5 }], 'r'),
         flow(22, 126.4, 72, 9.6, [{ t: '{NM}', f: 'wd', w: 800, z: 7.6, c: '#fff', ls: .5 }], 'r')],
       tex: 'grain', bk: R('gray', { hd: '#1e5f8b' }), sure: 'a' };
@@ -322,8 +327,8 @@
   function y66(c, nmc, pc) {
     var band = '<svg viewBox="0 0 36 36" preserveAspectRatio="none"><path d="M0 18.6 L18.6 0 L35 0 L0 35 Z" fill="' + c + '"/>' +
       '<text transform="translate(13.2 13.2) rotate(-45)" text-anchor="middle" y="3" font-size="8.6" fill="' + nmc + '" style="font-family:' + SF.os + ';font-weight:700" letter-spacing=".2" data-fit="25">{TM}</text></svg>';
-    return { bg: WH, ph: P(2.6, 2.6, 94.8, 120.8, { f: SIXT }),
-      L: [V(2.6, 2.6, 36, 36, band),
+    return { pos: 'ord', bg: WH, ph: P(2.6, 2.6, 94.8, 120.8, { f: SIXT }),
+      L: [V(2.6, 2.6, 36, 36, band), trophy(76, 70, 18, 48),
         B(2.6, 123.4, 94.8, 14, { bg: c }), flow(6, 125.6, 56, 9.4, [{ t: '{NM}', f: 'fr', w: 900, z: 7.6, c: nmc, ls: .2 }], 'l'),
         flow(64, 125.6, 30, 9.4, [{ t: '{pf}', f: 'fr', w: 700, z: 7.4, c: pc, lo: 1 }], 'r')],
       tex: 'grain', bk: R('gray', { hd: '#2b2b2b' }), sure: 'a' };
@@ -334,10 +339,12 @@
   // signature on the picture, the team's name in large heavy Franklin Gothic capitals at the foot with a black outline
   // and shadow
   function y67(tc) {
-    return { bg: '#f1eee4', ph: P(3, 3, 94, 134, { f: SIXT, b: '0 0 0 .45cqw #141414' }),
+    var T67 = function (dx, dy, c, st) { return '<text x="' + (.8 + dx) + '" y="' + (16.4 + dy) + '" textLength="85" lengthAdjust="spacingAndGlyphs" font-size="15" fill="' + c + '"' + (st ? ' stroke="#141414" stroke-width="1.3" paint-order="stroke" stroke-linejoin="round"' : '') + ' style="font-family:' + SF.wd + ';font-weight:800">{TM}</text>'; };
+    var R67 = V(6, 115.5, 88, 19, '<svg viewBox="0 0 88 19" preserveAspectRatio="none">' + T67(1.1, 1.1, '#141414') + T67(0, 0, tc, 1) + '</svg>');
+    return { pos: 'of', bg: '#f1eee4', ph: P(3, 3, 94, 134, { f: SIXT, b: '0 0 0 .45cqw #141414' }),
       L: [flow(14, 4.6, 82, 6.6, [{ t: '{NM}', f: 'fr', w: 900, z: 8.4, c: '#fff', ls: .4 }, { t: '•', f: 'fr', w: 900, z: 8.4, c: '#f6d33c', dx: 2 }, { t: '{PS}', f: 'fr', w: 900, z: 8.4, c: '#f6d33c', dx: 2 }], 'l', { st: 'rgba(0,0,0,.35)', sw: .5 }),
-        S(6, 84, 66, 20, { c: '#1d1d1d', z: 10 }),
-        flow(6, 115.5, 88, 19, [{ t: '{TM}', f: 'wd', w: 900, z: 8.8, c: tc, ls: 1.4 }], 'c', { st: '#141414', sw: .7, shd: .9, by: .88 })],
+        S(6, 84, 66, 20, { c: '#1d1d1d', z: 10 }), trophy(5, 66, 18, 46),
+        R67],
       tex: 'grain', bk: R('gray', { st: '#d1c3a2', hd: '#2a6b37' }), sure: 'a' };
   }
   def('topps', 1967, [y67('#c6d63a'), y67('#e0352a'), y67('#2bb1d6'), y67('#f6d33c'), y67('#ef7f2e')]);
@@ -347,9 +354,9 @@
   var BURLAP = 'radial-gradient(circle at 50% 50%,rgba(105,70,28,.42) 0 20%,transparent 30%) 0 0/1.25cqw 1.25cqw,' +
     'repeating-linear-gradient(0deg,rgba(255,240,205,.35) 0 .3cqw,transparent .3cqw 1.25cqw),repeating-linear-gradient(90deg,rgba(120,85,40,.25) 0 .3cqw,transparent .3cqw 1.25cqw),#d6bd8c';
   function y68(c, pc, tc) {
-    return { bg: BURLAP, ph: P(5, 4.5, 91, 114, { f: SIXT, s: 'rd', b: '0 0 0 .7cqw #1b1b1b' }),
-      L: [B(5, 4.5, 91, 114, { rd: '5cqw', sh: '0 0 0 .9cqw #1b1b1b' }), B(63.5, 104.5, 33.5, 33.5, { bg: c, rd: 50, sh: '0 0 0 .9cqw #fff' }),
-        flow(65, 111.6, 30.5, 5, [{ t: '{PF}', f: 'fr', w: 800, z: 8, c: pc, ls: .2 }], 'c'),
+    return { pos: POS68, bg: BURLAP, ph: P(5, 4.5, 91, 114, { f: SIXT, s: 'rd', b: '0 0 0 .7cqw #1b1b1b' }),
+      L: [B(5, 4.5, 91, 114, { rd: '5cqw', sh: '0 0 0 .9cqw #1b1b1b' }), trophy(6, 76, 17, 42), B(63.5, 104.5, 33.5, 33.5, { bg: c, rd: 50, sh: '0 0 0 .9cqw #fff' }),
+        flow(65, 111.6, 30.5, 5, [{ t: '{pf}', f: 'fr', w: 800, z: 8, c: pc, ls: .2 }], 'c'),
         flow(65, 116.8, 30.5, 10.2, [{ t: '{TM}', f: 'os', w: 700, z: 9, c: tc || '#fff' }], 'c'),
         flow(6, 120.4, 56, 6.6, [{ t: '{FN}', f: 'fu', w: 800, it: 1, z: 8.4, c: '#1b1b1b', ls: .3 }], 'c'),
         flow(5, 126.6, 58, 11, [{ t: '{LN}', f: 'fu', w: 800, it: 1, z: 9, c: '#e5502a', ls: .5 }], 'c', { st: 'rgba(80,30,10,.5)', sw: .25 })],
@@ -361,8 +368,8 @@
   // with the name and the position, the team's name in large spaced Futura capitals with a black outline across the
   // foot of the picture
   function y69(c, nmc, ac, tc) {
-    return { bg: WH, ph: P(3.2, 3.2, 93.6, 133.6, { f: SIXT, s: 'rd', b: '0 0 0 .55cqw #1b1b1b' }),
-      L: [B(3.2, 3.2, 93.6, 133.6, { rd: '6cqw', sh: '0 0 0 .55cqw #1b1b1b' }), B(59.5, 6, 33, 33, { bg: c, rd: 50, sh: '0 0 0 .5cqw #1b1b1b' }),
+    return { pos: 'ord', bg: WH, ph: P(3.2, 3.2, 93.6, 133.6, { f: SIXT, s: 'rd', b: '0 0 0 .55cqw #1b1b1b' }),
+      L: [B(3.2, 3.2, 93.6, 133.6, { rd: '6cqw', sh: '0 0 0 .55cqw #1b1b1b' }), trophy(6, 80, 17, 44), B(59.5, 6, 33, 33, { bg: c, rd: 50, sh: '0 0 0 .5cqw #1b1b1b' }),
         flow(61, 11.6, 30, 5.4, [{ t: '{FN}', f: 'fr', w: 800, z: 8.8, c: ac }], 'c'),
         flow(61, 16.8, 30, 9.2, [{ t: '{LN}', f: 'fr', w: 900, z: 8.4, c: nmc }], 'c'),
         flow(61, 26, 30, 5.4, [{ t: '{pf}', f: 'fr', w: 800, z: 8.6, c: ac }], 'c'),

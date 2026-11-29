@@ -384,18 +384,19 @@ for f in sorted(glob.glob(W('cl/*.html'))):
     key = os.path.basename(f)[:-5]; mk, yr = key.rsplit('-', 1); yr = int(yr)
     s = open(f, encoding='utf8', errors='ignore').read()
     L = [x.strip() for x in html.unescape(re.sub(r'<[^>]+>', '\n', s)).split('\n') if x.strip()]
-    # the base set: the first run of lines counting up from 1
-    start = None
-    for i, x in enumerate(L):
-        if re.match(r'^1\.? [A-Z]', x): start = i; break
-    if start is None: clstat[key] = (0, 0); continue
-    want, got, hit = 1, [], 0
-    for x in L[start:start + 4000]:
-        m = re.match(r'^(\d{1,4})\.? (.+)$', x)
-        if not m: continue
-        k = int(m.group(1))
-        if k == want or (want > 1 and want < k <= want + 3): got.append((k, m.group(2))); want = k + 1
-        elif k == 1 and len(got) > 50: break
+    # the base set: the longest run of "N Name - Club" lines counting up from 1 (a series 2 page after series 1 goes
+    # on counting)
+    lines = [(int(m.group(1)), m.group(2)) for x in L for m in [re.match(r'^(\d{1,4})\.? (.+ - .+)$', x)] if m]
+    got = []
+    for i, (k, _) in enumerate(lines):
+        if k != 1: continue
+        run, want = [], 1
+        for k2, r2 in lines[i:]:
+            if k2 == want or (want > 1 and want < k2 <= want + 3): run.append((k2, r2)); want = k2 + 1
+            elif k2 == 1 and len(run) > 50: break
+        if len(run) > len(got): got = run
+    if not got: clstat[key] = (0, 0); continue
+    hit = 0
     for no, rest in got:
         nm, _, tm = rest.partition(' - ')
         nm, tm = nm.strip(), tm.strip()

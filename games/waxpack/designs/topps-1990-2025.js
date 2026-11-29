@@ -25,6 +25,21 @@
       '<stop offset=".55" stop-color="' + c + '"/><stop offset="1" stop-color="' + a + '"/></linearGradient></defs>';
   }
   var GOLD = ['#f7e7a6', '#a87b23', '#e9c867'], SILV = ['#f2f4f7', '#7d838d', '#d9dde3'];
+  // Topps' All-Star Rookie cup (1987-1990, 2005, 2016 base cards), drawn: a gold bowl on a stem over a plinth with its words
+  var CUP90 = '<svg viewBox="0 0 20 28" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cupg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a12"/><stop offset=".45" stop-color="#ffe27a"/><stop offset="1" stop-color="#a8761a"/></linearGradient></defs>' +
+    '<path d="M2 2H18Q18 10 12 11.4V14.6H14.6V16.4H5.4V14.6H8V11.4Q2 10 2 2Z" fill="url(#cupg)" stroke="#3a2808" stroke-width=".45"/><ellipse cx="10" cy="2.4" rx="8" ry="1.4" fill="#ffefa8" stroke="#3a2808" stroke-width=".35"/>' +
+    '<path d="M3.4 16.6H16.6V27H3.4Z" fill="#f2c62a" stroke="#3a2808" stroke-width=".45"/><text x="10" y="21" font-size="3.2" text-anchor="middle" style="font-family:\'Wax F T9 Archivo Black\';font-weight:900" fill="#1d1d1d">TOPPS</text>' +
+    '<text x="10" y="24.6" font-size="1.7" text-anchor="middle" style="font-family:\'Wax F T9 Archivo Black\';font-weight:900" fill="#1d1d1d">ALL-STAR ROOKIE</text></svg>';
+  // the cup of 2005 on: the bowl on a red plinth with a gold plate
+  var CUP05 = CUP90.replace('fill="#f2c62a"', 'fill="#b8261e"').replace('fill="#1d1d1d">TOPPS', 'fill="#f2c62a">TOPPS').replace('fill="#1d1d1d">ALL-STAR', 'fill="#f2c62a">ALL-STAR');
+  // the gold ROOKIE CARD shield of 2006
+  var RK06 = '<svg viewBox="0 0 14 12" xmlns="http://www.w3.org/2000/svg"><path d="M.6 .6H13.4V7.6L7 11.4L.6 7.6Z" fill="#d9b24a" stroke="#4a3208" stroke-width=".45"/>' +
+    '<text x="7" y="4.6" font-size="3.2" text-anchor="middle" style="font-family:\'Wax F T9 Archivo Black\';font-weight:900" fill="#fff" stroke="#4a3208" stroke-width=".25" paint-order="stroke">ROOKIE</text>' +
+    '<text x="7" y="8.2" font-size="3" text-anchor="middle" style="font-family:\'Wax F T9 Archivo Black\';font-weight:900" fill="#fff" stroke="#4a3208" stroke-width=".25" paint-order="stroke">CARD</text></svg>';
+  // the RC logo of 2006 on: a white shield with RC over the league's batter silhouette
+  var RC = function (x, y, w, h) { return V(x, y, w, h, '<svg viewBox="0 0 12 14" xmlns="http://www.w3.org/2000/svg"><path d="M.6 .6H11.4V9.4L6 13.4L.6 9.4Z" fill="#fff" stroke="#1d1d1d" stroke-width=".5"/>' +
+    '<text x="6" y="6" font-size="4.6" text-anchor="middle" style="font-family:\'Wax F T9 Archivo Black\';font-weight:900" fill="#1d1d1d">RC</text><path d="M2 7.2H10V9.6L6 12.4L2 9.6Z" fill="#1f3f8a"/><path d="M6 7.2H10V9.6L6 12.4Z" fill="#c8102e"/>' +
+    '<circle cx="6.6" cy="8.2" r=".55" fill="#fff"/><path d="M6.4 8.8L5.4 11M6.4 8.8L7.6 10.6M6 9.4L4.4 8.6" stroke="#fff" stroke-width=".35"/><text></text></svg>', { when: 'rc' }); };
   var FULL = function (L, k, o) { return Object.assign({ bg: '#fff', ph: P(0, 0, 100, 140, { f: 'saturate(1.08) contrast(1.04)' }), L: L.concat([k]), bk: bk('white', {}), sure: 'b', tex: 'gloss' }, o || {}); };
 
   // ── 1990: two-color borders in halftone (a dark color solid at the upper left, breaking into dots of a light color
@@ -32,22 +47,28 @@
   // frame (the first color on top and at the left, yellow at the right and the foot), the team's name in wide italic
   // capitals with a larger first letter over the photograph, the name on a slanted plate at the foot. Each card a fixed
   // pair of colors, not the team's: [dark, light, frame, name and plate]
-  var C90 = [['#2a4fae', '#8ec6ee', '#2a4fae', '#ea6527'], ['#d8262e', '#f6d84a', '#d8262e', '#2a5fc8'], ['#2a4fae', '#8ec6ee', '#2a4fae', '#ea6527'],
-    ['#168a46', '#f3a3c6', '#168a46', '#d93a8a'], ['#f08a1c', '#83c9ef', '#1d3f9a', '#1d3f9a'], ['#6c3aa0', '#f4d84a', '#6c3aa0', '#e23b2e'],
-    ['#d23d8c', '#9fd97a', '#1a8a46', '#1a8a46']];
-  def('topps', 1990, C90.map(function (c) {
-    return { bg: c[1], ph: P(8.6, 8.2, 82.6, 123.5, { b: '0 0 0 .35cqw #111', f: 'saturate(1.12) contrast(1.06)' }),
-      L: [B(0, 0, 100, 140, { bg: 'radial-gradient(circle,' + c[0] + ' 42%,transparent 47%) 0 0/1.25cqw 1.25cqw', cp: 'polygon(94.4% 0,100% 0,100% 100%,0 100%,0 96.4%,94.4% 96.4%)' }),
+  // the 1990 schemes as named inks: dk the border's solid color, lt its dots, fr the frame's top and left, br its right
+  // and foot, tm the team's name, pl the name plate, nk the name's ink. Seen on real cards: SEA (Griffey) and ATL
+  // (Justice); the other clubs take one of the set's other schemes by team
+  var S90 = function (dk, lt, fr, br, tm, pl, nk) { return { dk: dk, lt: lt, fr: fr, br: br, tm: tm, pl: pl, nk: nk }; };
+  var C90 = { SEA: S90('#2a4fae', '#8ec6ee', '#2a4fae', '#f6d21c', '#ea6527', '#ea6527', '#111'),
+    ATL: S90('#e0342a', '#f6d84a', '#e0342a', '#f6d21c', '#2a5fc8', '#5ec3ee', '#1d3f9a'),
+    _: [S90('#168a46', '#f3a3c6', '#168a46', '#f6d21c', '#d93a8a', '#d93a8a', '#111'), S90('#f08a1c', '#83c9ef', '#1d3f9a', '#f6d21c', '#1d3f9a', '#83c9ef', '#1d3f9a'),
+      S90('#6c3aa0', '#f4d84a', '#6c3aa0', '#f6d21c', '#e23b2e', '#e23b2e', '#fff'), S90('#d23d8c', '#9fd97a', '#1a8a46', '#f6d21c', '#1a8a46', '#9fd97a', '#111'),
+      S90('#2a4fae', '#8ec6ee', '#2a4fae', '#f6d21c', '#ea6527', '#ea6527', '#111'), S90('#e0342a', '#f6d84a', '#e0342a', '#f6d21c', '#2a5fc8', '#5ec3ee', '#1d3f9a'),
+      S90('#1aa3b8', '#f6e07a', '#1aa3b8', '#f6d21c', '#e0342a', '#f6d84a', '#111')] };
+  def('topps', 1990, { bg: 'pk.lt', pal: C90, ph: P(8.6, 8.2, 82.6, 123.5, { b: '0 0 0 .35cqw #111', f: 'saturate(1.12) contrast(1.06)' }),
+      L: [B(0, 0, 100, 140, { bg: 'radial-gradient(circle,pk.dk 42%,transparent 47%) 0 0/1.25cqw 1.25cqw', cp: 'polygon(94.4% 0,100% 0,100% 100%,0 100%,0 96.4%,94.4% 96.4%)' }),
         B(20, 0, 74.4, 4.2, { bg: 'radial-gradient(circle,#fff 38%,transparent 44%) 0 0/1.25cqw 1.25cqw', o: .75 }),
         B(0, 12, 5.3, 123, { bg: 'radial-gradient(circle,#fff 38%,transparent 44%) 0 0/1.25cqw 1.25cqw', o: .75 }),
-        B(0, 0, 100, 140, { bg: c[0], cp: 'polygon(0 0,20% 0,20% 4.2%,5.3% 4.2%,5.3% 12%,0 12%)' }),
-        B(5.3, 5.9, 89.1, 129.1, { bg: c[2], sh: '0 0 0 .3cqw #111', zi: 0 }),
-        B(5.3, 5.9, 89.1, 129.1, { bg: '#f6d21c', zi: 0, cp: 'polygon(96.6% 0,100% 0,100% 100%,3.6% 100%,3.6% 98%,96.6% 98%)' }),
-        T('TM', 8, 6.6, 76, 9.4, { f: WIDE, w: 800, it: 1, z: 7.4, c: c[3], ls: '-.02em' }),
-        B(20, 123.4, 72, 8.2, { bg: c[3], sh: '0 0 0 .3cqw #111', cp: 'polygon(3% 0,100% 0,98.6% 100%,0 100%)' }),
-        T('NM', 24, 123.4, 64.5, 8.2, { f: ARCC, w: 900, it: 1, z: 6.2, c: '#111', al: 'r', up: 1, ls: '.06em' }), M(75.5, 10.5, 13.5, 7)],
-      bk: bk('gray', { st: '#e7b24f', ink: '#1d1d1d', hd: '#2b2b2b' }), sure: 'a', note: 'two-color halftone borders, a fixed pair of colors on each card' };
-  }));
+        B(0, 0, 100, 140, { bg: 'pk.dk', cp: 'polygon(0 0,20% 0,20% 4.2%,5.3% 4.2%,5.3% 12%,0 12%)' }),
+        B(5.3, 5.9, 89.1, 129.1, { bg: 'pk.fr', sh: '0 0 0 .3cqw #111', zi: 0 }),
+        B(5.3, 5.9, 89.1, 129.1, { bg: 'pk.br', zi: 0, cp: 'polygon(96.6% 0,100% 0,100% 100%,3.6% 100%,3.6% 98%,96.6% 98%)' }),
+        T('TM', 8, 6.6, 76, 9.4, { f: WIDE, w: 800, it: 1, z: 7.4, c: 'pk.tm', ls: '-.02em' }),
+        B(20, 123.4, 72, 8.2, { bg: 'pk.pl', sh: '0 0 0 .3cqw #111', cp: 'polygon(3% 0,100% 0,98.6% 100%,0 100%)' }),
+        T('NM', 24, 123.4, 64.5, 8.2, { f: ARCC, w: 900, it: 1, z: 6.2, c: 'pk.nk', al: 'r', up: 1, ls: '.06em' }),
+        V(5, 104, 20, 28, CUP90, { when: 'rc' }), M(75.5, 10.5, 13.5, 7)],
+      bk: bk('gray', { st: '#e7b24f', ink: '#1d1d1d', hd: '#2b2b2b' }), sure: 'a', note: 'two-color halftone borders, the scheme by team (SEA and ATL as seen; the rest from the set\'s schemes); the All-Star Rookie cup on a rookie\'s card' });
   // ── 1991: the fortieth year: white border, a team-colored frame with a red line inside, the team's mark on a
   // pennant at the photograph's lower right, the position and name in a dark band along the foot ──────────────────
   def('topps', 1991, { bg: WH, ph: P(8.5, 6.5, 83, 116, { b: '0 0 0 .5cqw #c8202e, 0 0 0 1.1cqw #f4f4f4, 0 0 0 2.1cqw t1, 0 0 0 2.4cqw #111' }),
@@ -58,15 +79,18 @@
     bk: bk('gray', { st: '#d9c08a', hd: '#b3261e' }), sure: 'a', note: 'the fortieth year' });
   // ── 1992: white border, the photograph inside a ruled frame (a black line, then two in a pair of colors), the name
   // spaced out on a colored tab at the lower left and the team's name in script on a yellow plate beside it ─────────
-  var C92 = [['#f08a1c', '#f4d21f', '#3a5fc8'], ['#e23b2e', '#2b6fd6', '#1aa34a'], ['#1aa34a', '#f4d21f', '#7a3fa8'], ['#2b6fd6', '#e23b2e', '#e23b2e']];
-  def('topps', 1992, C92.map(function (c) {
-    return { bg: WH, ph: P(5.8, 5.4, 88.4, 127, { b: '0 0 0 .45cqw #111' }),
+  // the 1992 schemes: fr the frame, tb the name's tab, tn its ink, tm the team's plate, ti its ink. Seen: SEA (Randy
+  // Johnson) and TEX (Ryan); the other clubs take one of the set's schemes by team
+  var S92 = function (fr, tb, tn, tm, ti) { return { fr: fr, tb: tb, tn: tn, tm: tm, ti: ti }; };
+  var C92 = { SEA: S92('#f08a1c', '#3a5fc8', '#dfe4f0', '#f6e21a', '#111'), TEX: S92('#8d9096', '#d8442c', '#e9e4da', '#2f55b4', '#fff'),
+    _: [S92('#e23b2e', '#2b6fd6', '#e9eef8', '#1aa34a', '#fff'), S92('#1aa34a', '#7a3fa8', '#efe6f6', '#f6e21a', '#111'), S92('#2b6fd6', '#e23b2e', '#f6e6e4', '#f6e21a', '#111'),
+      S92('#f08a1c', '#3a5fc8', '#dfe4f0', '#f6e21a', '#111'), S92('#8d9096', '#d8442c', '#e9e4da', '#2f55b4', '#fff'), S92('#7a3fa8', '#1aa34a', '#e8f4ea', '#f08a1c', '#111')] };
+  def('topps', 1992, { bg: WH, pal: C92, ph: P(5.8, 5.4, 88.4, 127, { b: '0 0 0 .45cqw #111' }),
       L: [B(14, 7.6, 77, 1.3, { bg: '#fff', sh: '0 0 0 .4cqw #111' }), B(7.4, 15, 1.3, 104, { bg: '#fff', sh: '0 0 0 .4cqw #111' }), B(91.3, 15, 1.3, 104, { bg: '#fff', sh: '0 0 0 .4cqw #111' }),
-        B(9.4, 9.6, 81.2, 118, { bg: 'transparent', sh: 'inset 0 0 0 .45cqw #111, inset 0 0 0 1.8cqw ' + c[0] + ', inset 0 0 0 2.2cqw #111' }),
-        B(5.4, 119.6, 54.6, 8.6, { bg: c[2], rd: '0 1.6cqw 1.6cqw 0', sh: '0 0 0 .45cqw #111' }), T('NM', 8.5, 119.6, 50, 8.6, { f: 'cond', w: 600, z: 5.6, c: '#dfe4f0', ls: '.16em', up: 1 }),
-        B(51.4, 124.3, 42.6, 8.6, { bg: c[1], sh: '0 0 0 .45cqw #111' }), T('tm', 53, 124.3, 39, 8.6, { f: 'pag', w: 700, it: 1, z: 5.8, c: '#111', al: 'c' }), M(70.5, 11, 14, 6)],
-      bk: bk('white', { st: '#e9e4d6' }), sure: 'a' };
-  }));
+        B(9.4, 9.6, 81.2, 118, { bg: 'transparent', sh: 'inset 0 0 0 .45cqw #111, inset 0 0 0 1.8cqw pk.fr, inset 0 0 0 2.2cqw #111' }),
+        B(5.4, 119.6, 54.6, 8.6, { bg: 'pk.tb', rd: '0 1.6cqw 1.6cqw 0', sh: '0 0 0 .45cqw #111' }), T('NM', 8.5, 119.6, 50, 8.6, { f: 'cond', w: 600, z: 5.6, c: 'pk.tn', ls: '.16em', up: 1 }),
+        B(51.4, 124.3, 42.6, 8.6, { bg: 'pk.tm', sh: '0 0 0 .45cqw #111' }), T('tm', 53, 124.3, 39, 8.6, { f: 'pag', w: 700, it: 1, z: 5.8, c: 'pk.ti', al: 'c' }), M(70.5, 11, 14, 6)],
+      bk: bk('white', { st: '#e9e4d6' }), sure: 'a', note: 'the scheme by team (SEA and TEX as seen; the rest from the set\'s schemes)' });
   // ── 1993: white border, the photograph's foot cut by a dark ribbon with angled ends and red tails, the name
   // spaced out in white serif capitals on its red middle, the team's name in team-colored block capitals under it ─
   def('topps', 1993, { bg: WH, ph: P(5, 4.6, 90, 126.6, { f: 'saturate(1.1)' }),
@@ -80,31 +104,20 @@
   def('topps', 1994, { bg: WH, ph: P(4.5, 3.5, 91, 123.1, { f: 'saturate(1.12) contrast(1.05)' }),
     L: [sv(0, 100, 100, 40, '<defs><linearGradient id="s94" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d939c"/><stop offset=".35" stop-color="#f6f7f9"/><stop offset=".62" stop-color="#5d626b"/><stop offset="1" stop-color="#c9ccd2"/></linearGradient>' +
       '<linearGradient id="b94" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfd6e6"/><stop offset=".5" stop-color="#3b4a78"/><stop offset="1" stop-color="#aab4cc"/></linearGradient></defs>' +
-      '<path d="M4.5 8L67 31L95.5 19.4V26.6H4.5Z" fill="{pk}"/><path d="M4.5 26.6H95.5V33.6H4.5Z" fill="url(#s94)"/><path d="M4.5 26.6H95.5" stroke="#111" stroke-width=".45"/><path d="M4.5 33.6H95.5" stroke="#111" stroke-width=".3"/>' +
+      '<path d="M4.5 8L67 31L95.5 19.4V26.6H4.5Z" fill="#1e8a4c"/><path d="M4.5 26.6H95.5V33.6H4.5Z" fill="url(#s94)"/><path d="M4.5 26.6H95.5" stroke="#111" stroke-width=".45"/><path d="M4.5 33.6H95.5" stroke="#111" stroke-width=".3"/>' +
       '<path d="M4.5 6.2L67 29.2L95.5 17.6V19.4L67 31.2L4.5 8Z" fill="url(#b94)" stroke="#111" stroke-width=".25"/>'),
       T('nm', 6, 111.5, 70, 13, { f: 'scr', z: 10, c: '#fff', sh: 1, w: 700 }),
       T('TM', 7, 126.6, 60, 7, { f: ARCB, w: 900, z: 4.1, c: '#1d1d1d' }), T('ps', 70, 126.6, 23, 7, { f: ARCB, w: 900, z: 4.1, c: '#1d1d1d', al: 'r' }), M(7.5, 5.5, 13, 6)],
-    bk: bk('white', {}), sure: 'a', pal: ['#2c58b8', '#c8302e', '#6b3fa0', '#1e8a4c', '#0f7f86', '#c8302e', '#1e8a4c'], note: 'the wedge from a fixed palette by team' });
+    bk: bk('white', {}), sure: 'a', note: 'the field-green wedge on every card (seen on the White Sox and the Rangers)' });
   // ── 1995: a pale border torn ragged round the photograph, the name in a rough brush script, the position and
   // team spaced out in green small capitals along the foot ──────────────────────────────────────────────────────
-  // the torn edge: a deckle of small irregular bites all round, the same on every card (a fixed sequence)
-  var RAG = (function () {
-    var r = 7, pts = [], i; function n() { r = (r * 9301 + 49297) % 233280; return r / 233280; }
-    function e(v) { return (Math.round(v * 100) / 100) + '%'; }
-    for (i = 0; i <= 60; i++) pts.push(e(i / 60 * 100) + ' ' + e(n() * 2.2));
-    for (i = 1; i <= 80; i++) pts.push(e(100 - n() * 3) + ' ' + e(i / 80 * 100));
-    for (i = 59; i >= 0; i--) pts.push(e(i / 60 * 100) + ' ' + e(100 - n() * 2));
-    for (i = 79; i > 0; i--) pts.push(e(n() * 3) + ' ' + e(i / 80 * 100));
-    return 'polygon(' + pts.join(',') + ')';
-  })();
   def('topps', 1995, { bg: 'radial-gradient(circle,rgba(120,90,40,.05) 0 .2cqw,transparent .3cqw) 0 0/.9cqw .9cqw,linear-gradient(160deg,#f4f0e4,#ece6d4 55%,#f2ede0)',
-    ph: P(5.6, 4, 88.8, 123.4, { f: 'saturate(1.08) contrast(1.04)', cp: RAG }),
-    L: [B(5.6, 4, 88.8, 123.4, { bg: 'linear-gradient(0deg,color-mix(in srgb,t2 70%,transparent),transparent 6%)', cp: RAG }),
-      B(5.6, 4, 88.8, 123.4, { bg: 'transparent', sh: 'inset 0 0 .7cqw .3cqw color-mix(in srgb,t2 55%,rgba(90,70,30,.5))', cp: RAG }),
+    ph: P(5.6, 4, 88.8, 123.4, { f: 'saturate(1.08) contrast(1.04)', torn: { s: 'lrtb', d: 2.2, n: 30 } }),
+    L: [
       T('nm', 10, 119, 84, 12, { f: CAVB, z: 10.5, c: '#1d1d1d', w: 400, ls: '.03em' }),
       sv(5, 130, 90, 5.4, tx('{PS}\u2014{FT}', 45, 4.3, 4, { f: 'cond', w: 600, a: 'middle', c: '{t1}', ls: '.62em' }).replace('<text ', '<text data-fit="88" ')),
       M(76, 6.5, 14, 6)],
-    bk: bk('white', {}), sure: 'a', note: 'the torn edge is a fixed deckle drawn the same on every card' });
+    bk: bk('white', {}), sure: 'a', note: 'the torn edge is the kit\'s tear, the same on every card of the year' });
   // ── 1996: the photograph to a thin white edge, the team's mark at the upper left, a second picture of the player
   // tinted silver-blue at the lower left, and a silver band with the name in foil capitals at the lower right ─────
   def('topps', 1996, { bg: WH, ph: P(2.4, 4.6, 94, 130.4, { f: 'saturate(1.08)' }),
@@ -112,7 +125,7 @@
       sv(26, 120, 70.4, 9, '<defs><linearGradient id="b96" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fb0e4" stop-opacity=".5"/><stop offset=".22" stop-color="#4c5fae"/><stop offset="1" stop-color="#18205a"/></linearGradient>' +
         '<linearGradient id="h96" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
         '<path d="M0 0H70.4V9H0Z" fill="url(#b96)"/><path d="M0 0H70.4V9H0Z" fill="url(#h96)"/><path d="M0 .2H70.4" stroke="#c9d2f0" stroke-width=".3"/>'),
-      I(11, 113, 20, 19.5, { f: 'grayscale(1) sepia(.3) hue-rotate(185deg) saturate(3) brightness(1.15)', pos: '50% 20%', o: .9, sh: '0 0 0 .25cqw rgba(200,210,240,.6)' }),
+      I(9, 104, 24, 29, { cut: { bg: 'transparent', edge: 1 }, f: 'grayscale(1) sepia(.3) hue-rotate(185deg) saturate(3) brightness(1.2)', pos: '50% 30%', o: .9 }),
       sv(30, 120, 63, 9, foilG('f96t', '#8c93a3', '#16181e', '#5c6272') + tx('{NM}', 63, 7, 6.2, { f: ARCB, w: 900, a: 'end', c: 'url(#f96t)', ls: '.05em', sk: '#d9c992', sw: .3 })),
       M(17, 103.5, 14.5, 7.5)],
     bk: bk('white', {}), sure: 'a' });
@@ -185,7 +198,7 @@
   def('topps', 2003, { bg: 'linear-gradient(160deg,#2233b8,#1b2ba4)', ph: P(4.5, 4, 90.5, 113, { cp: 'inset(0 round 0 4.4cqw 0 0)' }),
     L: [sv(4.5, 116.6, 90.5, 17.6, '<path d="M0 0H90.5V1.7H0Z" fill="#f2d21e"/><path d="M0 1.7H90.5V2.1H0Z" fill="#1d1d1d"/><path d="M0 2.1H90.5V17.6H0Z" fill="#df332b"/><path d="M0 2.8H90.5" stroke="#f2776e" stroke-width=".25"/>'),
       sv(8, 99.5, 42, 35.5, '<path d="M1.4 17.2C6 8 13 1.6 21 1.6C29 1.6 36 8 40.6 17.2L21 34.4Z" fill="#c79a3c" stroke="#1d1d1d" stroke-width=".4"/><text></text>'),
-      I(10.2, 101.6, 37.6, 31, { pos: '50% 12%', zm: 2.1, cp: 'polygon(0 49%,4% 36%,12% 20%,24% 8%,38% 2%,50% 0,62% 2%,76% 8%,88% 20%,96% 36%,100% 49%,50% 100%)' }),
+      I(10.2, 101.6, 37.6, 31, { cut: { bg: 'linear-gradient(180deg,#6fa3d8,#cfe2f4)', edge: 1 }, pos: '50% 6%', zm: 2.6, cp: 'polygon(0 49%,4% 36%,12% 20%,24% 8%,38% 2%,50% 0,62% 2%,76% 8%,88% 20%,96% 36%,100% 49%,50% 100%)' }),
       G(76.5, 99, 15, 16, { kind: 'primary' }),
       sv(40, 119, 52, 15, tx('{FN}', 8.6, 6.4, 6.2, { f: 'pag', w: 700, c: '#4a2c08', ls: '.06em', sk: '#b07a2a', sw: .2 }) + tx('{LN}', 2.8, 13.6, 6.2, { f: 'pag', w: 700, c: '#4a2c08', ls: '.06em', sk: '#b07a2a', sw: .2 })),
       T('PS', 4.8, 127, 14, 6, { f: 'pag', w: 700, z: 3.6, c: '#3a2408' }), M(7.5, 5.2, 14, 6.5)],
@@ -200,7 +213,7 @@
         '<path d="M3.2 103.4H20.6L25 112.4H94.2" fill="none" stroke="#1d2346" stroke-width=".35"/>' +
         '<path d="M3.4 104.2H20.2L23.8 112.4V121.6H3.4Z" fill="#fff" stroke="#8a8f96" stroke-width=".3"/>' +
         '<path d="M66 118.8H95.4V123.4H67.6Z" fill="#fff" stroke="#3a3d44" stroke-width=".35"/>'),
-      sv(4, 116.5, 18, 17, '<g fill="none" stroke="#9aa0a8" stroke-width=".35"><circle cx="6" cy="2.6" r="1.4"/><path d="M6 4L8 9L5 13M8 9L12 12M7 6L11 5M7 6L3 8"/></g>'),
+      I(4, 116, 19.5, 17.6, { cut: { bg: '#fff', edge: 1, stroke: { c: '#8f949b', w: .35 }, cf: 'brightness(0) invert(1)' }, pos: '50% 40%' }),
       G(72.5, 103.5, 15, 14, { kind: 'primary' }), T('NM', 40, 125.6, 54, 5.4, { f: ARCB, w: 900, z: 4, c: '#1d1d1d', al: 'r', it: 1, up: 1 }),
       T('PF', 69, 130.8, 25, 4.6, { f: ARCB, w: 900, z: 2.8, c: '#3a3d44', al: 'c', up: 1, ls: '.16em' }),
       M(74, 19.6, 15.5, 7)],
@@ -217,7 +230,7 @@
       sv(5.4, 40, 5, 60, tx('{FT}', 0, 0, 3, { f: ARCB, w: 900, c: '#fff', ls: '.18em', tr: 'translate(3.6,59) rotate(-90)' }).replace('<text ', '<text data-fit="58" ')),
       sv(90, 42, 5, 58, tx('{NM}', 0, 0, 3, { f: ARCB, w: 900, c: '#fff', ls: '.18em', tr: 'translate(3.6,57) rotate(-90)' }).replace('<text ', '<text data-fit="54" ')),
       T('yr', 11.5, 122, 12, 4.5, { f: ARCB, w: 900, z: 2.6, c: '#8d8f93', ls: '.3em' }),
-      G(28, 116.5, 43, 18.5, { kind: 'word' }), M(71.5, 121.4, 16, 7)],
+      G(28, 116.5, 43, 18.5, { kind: 'word' }), V(12, 101, 15, 20, CUP05, { when: 'rc' }), M(71.5, 121.4, 16, 7)],
     bk: bk('white', {}), sure: 'a', note: 'a frame in both team colors (navy at the upper left and lower right, the second color at the other corners)' });
   // ── 2006: white borders, the photograph in a soft blue frame with rounded corners, the team's name in raised
   // capitals on a dark plate at the top, the team's mark at the foot with the name on a dark scroll across it ─────
@@ -232,7 +245,7 @@
         '<path id="a06" d="M10 10.2Q46.4 2.6 82.8 10.2" fill="none"/>' + foilG('f06n', '#f4f1ea', '#8a8378', '#e2ddd3') +
         '<text font-size="4.8" style="font-family:' + ARCB + ';font-weight:900;letter-spacing:.1em" fill="url(#f06n)" stroke="#000" stroke-width=".3" paint-order="stroke" text-anchor="middle"><textPath href="#a06" startOffset="50%">{NM}</textPath></text>' +
         tx('{PF}', 46.4, 14.4, 2.8, { f: ARCB, w: 900, a: 'middle', c: '#e9e5dc', ls: '.06em' })),
-      M(76.5, 23.5, 14.5, 7)],
+      V(77.5, 102.5, 15, 13, RK06, { when: 'rc' }), M(76.5, 23.5, 14.5, 7)],
     bk: bk('white', {}), sure: 'a' });
   // ── 2007: black borders with dots in the team's colors along the corners, the team's name in small capitals at
   // the top, a gold signature, the first name small and the last name in large silver foil at the foot ─────────────
@@ -350,7 +363,7 @@
       '<path d="M28 31.4H95L92 41.4H28Z" fill="url(#g16)"/><path d="M28 31.4H95L94.6 32.6H28Z" fill="#fff" opacity=".35"/>'),
     B(3, 110, 25, 26, { bg: '#fff', rd: 50, sh: '0 0 0 .6cqw t1, 0 .4cqw 1cqw rgba(0,0,0,.45)' }), G(5, 112, 21, 22, { kind: 'primary' }),
     T('FN', 34, 119.6, 30, 3.6, { f: ARCB, w: 900, z: 2.7, c: '#fff', up: 1, ls: '.03em' }), T('LN', 34, 123.2, 46, 5.8, { f: ARCB, w: 900, z: 4.6, c: '#fff', up: 1 }),
-    T('ps', 74, 120.2, 13, 8, { f: ARCB, w: 900, z: 3.4, c: '#fff', al: 'r' }), T('FT', 40, 131, 50, 4.2, { f: ARCB, w: 900, z: 2.6, c: '#7a7c80', it: 1, up: 1 })], M(6.5, 5.5, 13.5, 6.5)));
+    T('ps', 74, 120.2, 13, 8, { f: ARCB, w: 900, z: 3.4, c: '#fff', al: 'r' }), T('FT', 40, 131, 50, 4.2, { f: ARCB, w: 900, z: 2.6, c: '#7a7c80', it: 1, up: 1 }), V(80, 99.5, 15, 20, CUP05, { when: 'rc' })], M(6.5, 5.5, 13.5, 6.5)));
   // ── 2017: the photograph full to the edge, a white ribbon rising across the foot to the right edged in the team's
   // color, the team's mark in a disc at its left end, the name in white on its dark middle and the team in gray ───
   def('topps', 2017, FULL([sv(0, 90, 100, 50, '<defs><linearGradient id="g17" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".5" stop-color="#cfd2d7"/><stop offset="1" stop-color="#e7e9ec"/></linearGradient>' +
@@ -361,7 +374,7 @@
       tx('{NM}', 47, 33.4, 5.2, { f: ARCB, w: 900, c: '#fff', ls: '.02em', tr: 'rotate(-12.2 47 33.4)' }).replace('<text ', '<text data-fit="50" ') +
       tx('{FT}', 50, 40.2, 3.4, { f: ARCB, w: 900, c: '#9a9ea6', ls: '.02em', tr: 'rotate(-12.2 50 40.2)' }).replace('<text ', '<text data-fit="44" ') +
       tx('{PS}', 4.6, 39.6, 3.8, { f: ARCB, w: 900, c: '#fff', sk: '#8a8e95', sw: .3 })),
-    B(17.5, 115, 21, 21, { bg: '#fff', rd: 50, sh: '0 0 0 .45cqw #c9ccd1, 0 .3cqw .8cqw rgba(0,0,0,.35)' }), G(19.5, 117, 17, 17, { kind: 'primary' })], M(83, 7.5, 13.5, 6)));
+    B(17.5, 115, 21, 21, { bg: '#fff', rd: 50, sh: '0 0 0 .45cqw #c9ccd1, 0 .3cqw .8cqw rgba(0,0,0,.35)' }), G(19.5, 117, 17, 17, { kind: 'primary' }), RC(85, 13, 8.5, 10)], M(83, 7.5, 13.5, 6)));
   // ── 2018: the photograph full to the edge, a team-colored wave of light across the foot, the team's mark at its
   // left, the name in white capitals with the position at the right and the team in small capitals under it ─────
   def('topps', 2018, FULL([sv(0, 104, 100, 36, '<defs><linearGradient id="n18" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5a98"/><stop offset=".45" stop-color="#18224a"/><stop offset="1" stop-color="#28366e"/></linearGradient>' +
@@ -373,7 +386,7 @@
       '<path d="M0 27C10 17 22 10 38 11C48 11.8 54 13.8 60 15.6C52 16.6 46 17.2 38 17.6C24 18.4 12 25 0 36Z" fill="url(#w18)"/><path d="M0 27C10 17 22 10 38 11C48 11.8 54 13.8 60 15.6" fill="none" stroke="#e8fbff" stroke-width=".45" opacity=".9"/>' +
       '<text x="34" y="21.4" style="font-family:' + ARCC + ';font-weight:900;font-style:italic" fill="#fff"><tspan font-size="3.6">{FN} </tspan><tspan font-size="5.6">{LN}</tspan></text>' +
       tx('{PS}', 87, 21.2, 3.6, { f: ARCC, w: 900, it: 1, a: 'end', c: '#fff' }) + tx('{TM}', 27, 27.3, 3.2, { f: ARCC, w: 900, it: 1, c: '#fff' })),
-    G(1.5, 103.5, 21, 31, { kind: 'primary' })], M(83, 2.5, 13.5, 6)));
+    G(1.5, 103.5, 21, 31, { kind: 'primary' }), RC(85.6, 10, 7, 8.4)], M(83, 2.5, 13.5, 6)));
   // ── 2019: the photograph full to the edge in a fading white frame, a white fade at the foot with the last name
   // in large translucent capitals, the first name under it, the team's mark at the lower right ────────────────────
   def('topps', 2019, FULL([B(88, 0, 12, 140, { bg: 'linear-gradient(90deg,transparent,rgba(255,255,255,.5) 45%,#fff 60%)' }),
@@ -404,7 +417,7 @@
     L: [sv(0, 62, 40, 40, '<path d="M0 22L30 4.6L30 6.8L0 24.2Z" fill="#6a3fb0"/><path d="M0 26L30 8.6L30 10.0L0 27.4Z" fill="#2e7fd6"/><path d="M0 29L26 14L26 15.1L0 30.1Z" fill="#4cc6d8"/><path d="M0 32.6L22 19.8L22 20.3L0 33.1Z" fill="#fff"/><path d="M0 35L18 24.6L18 26.200000000000003L0 36.6Z" fill="#6a3fb0" opacity="0.8"/>'),
       sv(40, 80, 60, 52, '<defs><linearGradient id="w21" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e6e8ec"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient></defs>' + '<path d="M4 52L60 19.6L60 21.400000000000002L4 53.8Z" fill="#6a3fb0"/><path d="M10 52L60 23L60 24.4L10 53.4Z" fill="#2e7fd6"/><path d="M22 48L60 26L60 39L22 61Z" fill="{t1}"/><path d="M14 46L48 26.4L48 30.0L14 49.6Z" fill="url(#w21)"/><path d="M18 52L60 27.6L60 28.8L18 53.2Z" fill="#4cc6d8"/><path d="M30 52L60 34.6L60 36.2L30 53.6Z" fill="#6a3fb0"/>' +
         tx('{NM} | {PS}', 18, 47.2, 3.1, { f: ARCC, w: 900, it: 1, c: '{t1}', tr: 'rotate(-30.1 18 47.2)', ls: '.02em' }).replace('<text ', '<text data-fit="34" ')),
-      G(80, 104, 14, 17, { kind: 'primary' }), M(74.5, 7.5, 14.5, 14.5)],
+      G(80, 104, 14, 17, { kind: 'primary' }), RC(3, 122.5, 9, 10.5), M(74.5, 7.5, 14.5, 14.5)],
     bk: bk('white', {}), sure: 'a' });
   // ── 2022: white borders, the photograph inside a frame that curves round the foot, the team's mark in a disc at
   // the lower left, the name on a team-colored plate (the first name lighter), the team's name small under it ────
@@ -418,7 +431,7 @@
         '<text x="9" y="6" font-size="4.6" data-fit="62" style="font-family:' + ARCB + ';font-weight:900;letter-spacing:.04em" fill="#fff"><tspan font-size="3.6">{FN} </tspan>{LN}</text>'),
       T('FT', 27, 126.4, 50, 4.4, { f: ARCB, w: 900, z: 2.6, c: '#5c5f66', up: 1, it: 1 }),
       B(82.4, 125.4, 11.4, 11.4, { bg: 'radial-gradient(circle at 40% 35%,#fbfbfc,#d7dade)', rd: 50, sh: '0 0 0 .3cqw #c3c7cd' }), T('ps', 82.4, 125.4, 11.4, 11.4, { f: ARCB, w: 900, z: 3.6, c: '#9ca1a9', al: 'c', up: 1 }),
-      G(5.4, 115.4, 19, 19, { kind: 'cap' }), M(7.5, 5.4, 14, 5.6)],
+      G(5.4, 115.4, 19, 19, { kind: 'cap' }), RC(84, 5.5, 8.5, 9.8), M(7.5, 5.4, 14, 5.6)],
     bk: bk('white', {}), sure: 'a' });
   // ── 2023: white borders, the photograph in a team-colored line, a head shot in a disc and the team's name at the
   // lower left, a white plate across the foot with the name, the position in a tilted square at the right ─────────
@@ -434,8 +447,9 @@
         tx('{PS}', 80.3, 18.6, 4.4, { f: ARCB, w: 900, a: 'middle', c: '#fff' })),
       G(36, 111.6, 38, 18, { kind: 'primary', o: .85 }),
       sv(5.4, 129.6, 76, 5, '<path d="M0 0H74.4L70.8 4.8H0Z" fill="url(#n23)"/>' + tx('{NM}', 39, 3.8, 3.8, { f: ARCB, w: 900, a: 'middle', c: '#fff', ls: '.08em' }).replace('<text ', '<text data-fit="62" '), { zi: 4 }),
-      I(6, 98.4, 24, 31.4, { pos: '50% 12%', zm: 2, rd: '3cqw 3cqw 0 0', sh: '0 0 0 .35cqw #fff' }),
+      I(6, 98.4, 24, 31.4, { pos: '50% 6%', zm: 2.7, rd: '3cqw 3cqw 0 0', sh: '0 0 0 .35cqw #fff' }),
       sv(3, 129.6, 94, 6, '<path d="M2.6 1.2l.55 1.15 1.25.12-.95.84.28 1.24-1.13-.66-1.13.66.28-1.24-.95-.84 1.25-.12Z" fill="none" stroke="#b9bcc2" stroke-width=".35"/><path d="M90.4 1.2l.55 1.15 1.25.12-.95.84.28 1.24-1.13-.66-1.13.66.28-1.24-.95-.84 1.25-.12Z" fill="none" stroke="#b9bcc2" stroke-width=".35"/>'),
+      RC(69, 108.5, 8.5, 9.8),
       M(79, 6, 14.5, 6.5)],
     bk: bk('white', {}), sure: 'a' });
   // ── 2024 and 2025: no picture of these sets could be read here, so each is drawn from memory as its own design ──

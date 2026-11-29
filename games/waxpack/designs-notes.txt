@@ -368,6 +368,40 @@ are sheets/out/<brand>-r3.jpg there (donruss-r3a, donruss-r3b, dk-r3, score-r3, 
   fonts/panini.css.
   Logos (logos/makers.js) are drawn from the references above where the year was checked; the rest are each brand's
   mark from memory.
+  Round 5 (2026-11-29, same player, team and season side by side with the scratchpad's same.js; sheet
+  sheets/out/panini-r5.jpg):
+  - New: Donruss 1993 (Mike Piazza; there was no design, so it fell back to Topps 1993): cream border, the beveled
+    diamond in the team's second color with the primary logo, the beveled bar in the team's color with the name in
+    wide small capitals, DONRUSS on its navy plate with 93 under the D (logo redrawn). Diamond Kings 2014 (Yasiel Puig;
+    there was none either): the red and blue bunting with the d at its middle, the DIAMOND KINGS plate, the ribbon at
+    the foot; 2015 and 2016 as 2014 (sure b).
+  - New references: Score 1991 is now Ivan Rodriguez's Rookie & Traded card (the base front; the blurred crop is gone),
+    Score 1989 Ken Griffey Jr.'s Rookie & Traded card (the base front: white with a colored frame line, the old
+    reference was a 1989 Rookie subset card), Score 1990 Sammy Sosa's base card 558 (the old one, Frank Thomas, was a
+    white 1st Round Pick card). The Score card catalogued as 1994 (Barry Bonds) says SCORE '95, so it is 1995's.
+  - Redrawn from them: Score 1988 (the photo nearly to the edge with the white line inside it, the pale chevron under
+    it, the name larger), 1989 (white card, frame line and foot band in one of the set's colors, the half disc with the
+    team arched in yellow, the Score tab), 1990 (the broad yellow frame, '90 SCORE corner, the name in red with each
+    word's first letter white on a red square, the logo disc), 1991 (the tall gold initial, the blue band notched round
+    the photograph's corner with the team, the photograph in white and blue lines, the Score '91 plate), 1993 (the
+    cream Draft Pick card: the player cut out over the blue stripes, the name in two lines, the team's mark in its
+    square), 1995 (new: the mottled tan card, torn green dotted strips, the torn photograph, the torn navy name strip,
+    the Score '95 band and S). Score 1994 is now from memory (sure c). Where the real set's color was dealt by team,
+    the palettes are ordered so the reference cards' teams get the real card's color.
+  - Fixed: Donruss 1981 the team's wordmark (A's) in place of the typed nickname, OUTFIELD (pos 'of'); 1982 and 1989
+    the suffix as printed (", Jr" and "Jr."); 1982, 1983 and 1989 colors by team; 1985 the name in sans; 1987 gold dots
+    on the side edges only; 1988 and 1990 no tile behind (1988) or no mark (1990); 1994, 1997, 2001, 2002 and 2005 the
+    primary logo; 2014 the position; 2015 the black frame, the orange bar over the photograph and the city's
+    BASEBALL CLUB on a black band; 2016 the white window with its team-colored rule; 2022 the larger name box. The Rated
+    Rookie mark on rookies' cards (1987, 1989, 1993). Pinnacle 1993 (the gold PINNACLE, the name and its dotted
+    leader), Select 1993 (the broad green pinstripes, the SELECT logo, the small capitals), Studio 1991 (the lighter
+    red, sepia portrait, the silver seal, the name on the border), Leaf 1948 (the full-width name in tall cream capitals
+    on black, the close-up), Leaf 1990 (the primary logo, no white corner), Sportflics 1986 (white edge) and 1989 (the
+    muted green, the condensed red name). Diamond Kings: the player cut out over the year's pattern (kit cut).
+  - Still no real card of the year (searched round 5: Cardboard Connection has no set pages for these and its search is
+    script-only; Wikimedia Commons and the Internet Archive have none): Score 1992, 1994, 1996 to 1998; Pinnacle 1992,
+    1994 to 1998; Select 1994 to 1998; Studio 1992 to 1998; Leaf 1960, 1991 to 1998; Sportflics 1987, 1988, 1990;
+    Pacific 1993 to 1998; Diamond Kings 1982 to 1986, 1990 to 1998; Donruss 2023 to 2025.
 
 Diamond Stars (National Chicle, 1934 to 1936; designs/diamondstars.js; Upper Deck's permission, 2026-11-29)
   Checked side by side (sure a) against seven fronts and two backs from Cardboard Connection's 1934-36 Diamond Stars page
@@ -382,11 +416,14 @@ Diamond Stars (National Chicle, 1934 to 1936; designs/diamondstars.js; Upper Dec
     brush wobble, softened detail, the tones mapped to the card's inks (a dark blue line, warm flesh, the cream of a
     home uniform) in flat steps with some of the photograph's own color kept, so a black-and-white photograph of the
     1930s comes out hand-colored like the lithographs. The blocks close in nearer the player (a tighter mask).
-  - Still differs: the real figure is a close-up painting cut crisply over the blocks; ours is a photograph (often a
-    whole figure) with the blocks closing in round it through a soft mask. No way to cut the player out was found that
-    works on every photograph. Names on the real cards are nicknames in quotes
+  - Still differs: the real figure is a close-up painting; ours is a photograph (often a whole figure). Names on the real cards are nicknames in quotes
     ("LEFTY" GROVE) where the player had one; ours set the first name. The name's place is one per background.
   - No logo on the front, so none in logos/makers.js. Font added: Josefin Sans SemiBold ('Wax Deco') for the name.
+  - Round 5: the player is cut out (the kit's cut) and stands over the blocks, which now run behind him; a photograph
+    that can't be cut shows in a soft vignette. The five players whose cards the backgrounds were drawn from get their
+    own card's background (a list of fourteen fronts, so the kit's pick by player lands on it). Traynor's name runs on
+    one line along the foot, Greenberg's centered at the foot. The real card's shape (115.6 by 140) waits for the kit:
+    a card wider than 100 (spec.cw) draws wrongly at the moment (Goudey's too), so CW stays 100 in diamondstars.js.
 
 Leaf, modern (Leaf Trading Cards, 2011 on; designs/leaf-modern.js; Leaf Trading Cards' permission, 2026-11-29)
   Each year's main set: Leaf Metal Draft 2011 to 2021, Leaf Metal 2022 on. Leaf Trading Cards made no baseball set
@@ -401,8 +438,9 @@ Leaf, modern (Leaf Trading Cards, 2011 on; designs/leaf-modern.js; Leaf Trading 
   - From memory (sure c): 2014 (as 2013: Cardboard Connection's 2014 page has no card pictures) and 2024 to 2026 (as
     2023). Round 3: Leaf's own product pages (leaftradingcards.com/products/2024-, 2025-, 2026-leaf-metal-baseball)
     show the base cards, but their pictures are on a host this session's network refuses, so they are still unseen.
-  - Still differs: the real players are cut out on the chrome; ours keep the photograph's background, with the chrome
-    drawn over its edges through a soft mask. The chrome patterns (speckle, halftone, waves, mosaic) are close in kind,
+  - Round 5: the players are cut out (the kit's cut) and stand on the chrome, which runs behind them; a photograph
+    that can't be cut (a crowd, a portrait cropped at the chest) shows in a soft vignette over it.
+  - Still differs: the chrome patterns (speckle, halftone, waves, mosaic) are close in kind,
     not in the exact pattern. The LEAF X RC ROOKIE mark (2020 on) is left out, since it marks rookies only.
   - Logo: the Leaf script in chrome silver (logos/makers.js, leaf:2011 to leaf:2026); the DRAFT plate and the METAL
     badge are drawn in the design file.
@@ -410,22 +448,42 @@ Leaf, modern (Leaf Trading Cards, 2011 on; designs/leaf-modern.js; Leaf Trading 
 Team marks and colors (2026-11-29)
   The team's mark on a card is now the kind the real card printed, as that season had it (logos/index.js, WaxLogos):
   the cap mark, the primary logo (the mascot logos too) or the script wordmark, each split by the seasons it was used,
-  for 45 team codes (every franchise from 1901, the Negro league clubs aside), 209 entries over 172 files on Wikimedia
-  Commons and English Wikipedia. A design asks for a kind with G(x, y, w, h, { kind: 'primary' }) or 'word'; with no
+  for every franchise from 1901 (the Negro league and Federal League clubs aside). A design asks for a kind with G(x, y, w, h, { kind: 'primary' }) or 'word'; with no
   kind it asks for the cap mark, as before. A kind the team had none of that season falls back cap, then primary,
   then the team's wordmark; a season a year outside a mark's years takes it; anything further prints the team's name
   as lettering on the card (the team's color with a white keyline and a drop of its second color; script for a
   wordmark), no longer a colored disc.
   Kinds set where sure: Topps 1952 to 1955, 1985, 1987 and 2000 on the primary logo; Fleer 1983 to 1990 primary;
   Donruss 1985 to 1991 primary, 2003 the team's script (its box is still the small one inside the red oval).
-  The marks are Wikimedia's: where a team's mark of an era was not there, the card has lettering. Missing, notably:
-  the Orioles' bird of 1954 to 1965 and 1989 to 2011, the Blue Jays before 2012, the Astros 1965 to 1999 and
-  2000s primary, the Padres' friar (1969 to 1984), the Phillies before 1992, the Pirates before 2014, the Braves of
-  1966 to 1986, Chief Wahoo after 1950, the Twins' primary before 2023, the Rangers before 1994, the Brewers 1970 to
-  1977 and 1994 to 2019, the Florida Marlins, the Devil Rays, the Expos and Nationals between files, the Colt .45s.
-  Stand-ins of the same design: the Orioles' 1966 to 1988 cartoon bird is the 2012 redraw; the Brewers' 1978 to 1993
-  ball in glove is the 2020 redraw; the Astros' 1965 to 1993 star is today's cap mark. Several cap files are the cap's
-  patch (the mark on a square of the cap's color); no transparent version was found.
+  The marks (2026-11-29, second pass) are SportsLogos.Net's: every franchise's Primary, Cap and Wordmark logos with the
+  seasons SportsLogos.Net gives each, back to 1901 for all 30 franchises and the moved and renamed clubs (the 1901
+  Brewers and Orioles, Browns, Highlanders, Naps, Beaneaters, Doves, Bees, Superbas, Robins, Orphans, Boston and
+  Milwaukee Braves, New York Giants, Philadelphia and Kansas City A's, both Senators, Pilots, Colt .45s, Expos,
+  Florida Marlins, Devil Rays and the Angels' names): 741 pictures, 756 entries. Where a season had several cap marks,
+  the home cap is taken (alternate, Sunday, batting practice, spring, throwback, anniversary and City Connect caps
+  give way); a "cap logo" that is only the crown's color or stripes (the 1901 to 1907 Boston Americans, the 1903 and
+  1904 Highlanders) is no mark and is left out, so those seasons fall back to the primary logo. The cap marks are
+  drawn as SportsLogos.Net draws them, the mark on a patch of the cap's color (a white NY needs its navy). The
+  pictures were trimmed, the white field round each made transparent (flood from the edges, the rim unmixed from
+  white) and sized to 320px at most, and copied to Firebase Storage at waxpack/logos/<key>.webp
+  (scripts/upload-waxpack-logos.js; storage.rules has a public-read rule for waxpack/logos), where the device loads
+  them once into its 'waxpack-logos' cache; the app never loads from SportsLogos.Net. The three stand-ins of the first
+  pass are gone (the Orioles' 1966 to 1969 and 1970 to 1991 birds, the Brewers' 1978 to 1993 ball in glove and the
+  Astros' 1965 to 1993 star are the era's own pictures now), and so are the gaps (the Orioles' birds, the Blue Jays,
+  Astros, friar Padres, Phillies, Pirates, Braves, Chief Wahoo, Twins, Rangers, Brewers, Florida Marlins, Devil Rays,
+  Nationals, Expos and Colt .45s).
+  Seasons corrected against SportsLogos.Net's dates, among them: the Padres' cap 1969 to 1972 (the first pass had
+  today's brown SD to 1973), the Angels' 1965 change, the Cubs' 1941 to 1956 primary as three marks, the Reds' cap
+  from 1961 as six, the Dodgers' 1958 to 2025 primary as five, the Kansas City A's one primary 1955 to 1967, the
+  Tigers', Cardinals', Giants', Mets' and Red Sox's caps by era, the White Sox's black Sox from late 1990.
+  Wikimedia is kept only where SportsLogos.Net has no mark of that kind: wordmarks for the Diamondbacks, Braves (from
+  1987), Orioles (from 2009), Brooklyn and New York Giants, Pilots, Twins (from 2023), Yankees 1947 to 1949, Pirates
+  1928, Padres 1986 to 1989, and the New York Giants' caps 1923 to 1929.
+  Still missing: the Negro league and Federal League clubs (lettering); wordmarks for many teams and eras (a design
+  asking for the wordmark gets lettering, as wordmarks do not fall back); cap marks for a few early seasons, which
+  fall back to the primary logo.
+  Scripts (scratchpad sl/): parse.js (the team pages), select.js (the season-by-season choice), dlimg.js, proc.js,
+  gen2.js (writes logos/index.js); sheets/teams-r5.js the check sheet.
   Colors: cardface.js ERA gives a team its colors of the card's season where they differ from today's (the 1970s and
   1980s Astros orange, the Padres brown and gold and later navy and orange, the Kansas City A's blue then green and
   gold, the Mariners' royal blue and gold, the Brewers' royal blue, the Phillies' maroon, the Expos, the White Sox's
