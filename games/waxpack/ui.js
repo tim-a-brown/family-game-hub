@@ -655,8 +655,21 @@
         out.push(makeCard({ kind: k, year: like.year || 1988, tc: k === 'team' ? like.tc : '' })); }
       // the box is opened in a shuffled order, as cards come out of a pack
       for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = out[i]; out[i] = out[j]; out[j] = t; }
-      return out;
+      return realMakers(out, rnd);
     });
+  }
+  // each player's card is one he really had: the maker is chosen among that year's sets whose checklist holds him
+  // (his back file's numbers), so the design is his real card's and the back prints its real number; a player in none
+  // of them keeps the maker drawn for him and his back prints no number
+  function realMakers(out, rnd) {
+    if (!window.WaxCard || !WaxCard.numbers || !window.WaxDesigns) return out;
+    return Promise.all(out.map(function (c) {
+      if (!c.pid) return null;
+      return WaxCard.numbers(c.pid).then(function (no) {
+        var L = WaxDesigns.makersFor(c.year).filter(function (b) { return no[b + ':' + c.year]; });
+        if (L.length) { c.mk = L[Math.floor(rnd() * L.length)]; c.no = no[c.mk + ':' + c.year]; }
+      });
+    })).then(function () { return out; }, function () { return out; });
   }
   function openBox() {
     if (BOXING) return; BOXING = 1;
