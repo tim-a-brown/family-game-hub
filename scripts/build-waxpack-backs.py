@@ -20,7 +20,9 @@ The work dir holds what was downloaded, each step optional (a missing one leaves
   rs/biofile0.csv     Retrosheet's biographical file (raw.githubusercontent.com/chadwickbureau/retrosheet, reference/):
                       height, weight, bats, throws, birth date and place where Lahman has none
   cl/<maker>-<y>.html cardboardconnection.com's checklist of the set (the card numbers); cls/<maker>-<y>-s1.html, -s2
-                      the same a series at a time (series 2 numbered on from series 1)
+                      the same a series at a time (series 2 numbered on from series 1). The pages' addresses vary
+                      (2011-topps-baseball, 2012-topps-series-2-baseball): the site's year indexes list them
+                      (/sports-cards-sets/mlb-baseball-cards/<y>-baseball-cards, 1980-89-baseball, 1990-99-baseball)
   ba/<maker>-<y>.html Baseball Almanac's checklist (ba/<maker>-<y>-s1.html for one series), joined by player id
 
 A player's entry (every field optional except b or p):
@@ -617,7 +619,7 @@ for key, f, series in CLF:
     L = [x.strip() for x in html.unescape(re.sub(r'<[^>]+>', '\n', s)).split('\n') if x.strip()]
     # the base set: the longest run of "N Name - Club" lines counting up from 1 (the club may be missing) (a series 2 page after series 1 goes
     # on counting)
-    lines = [(int(m.group(1)), m.group(2)) for x in L for m in [re.match(r'^(\d{1,4})\.? ([A-Z].+)$', x)] if m]
+    lines = [(int(m.group(1)), m.group(2)) for x in L for m in [re.match(r'^(\d{1,4})\.?[ \t]+([A-Z].+)$', x)] if m]
     got = []
     for i, (k, _) in enumerate(lines):
         if k != 1 and not (series and k > 1 and k < 1000 and (i == 0 or lines[i - 1][0] != k - 1)): continue

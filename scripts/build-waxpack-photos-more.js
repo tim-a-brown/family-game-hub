@@ -13,6 +13,9 @@
 //                                                              ("Babe Ruth in 1927"; subs.json)
 //   node scripts/build-waxpack-photos-more.js <work> search    the files in every category, many categories a search
 //                                                              (incategory:A|B|..., search.json)
+//   node scripts/build-waxpack-photos-more.js <work> names     for the men with no category of their own, a search of
+//                                                              file names for their full names (several men a search,
+//                                                              intitle:"A B" OR intitle:"C D"; names.json)
 //   node scripts/build-waxpack-photos-more.js <work> choose    each player's files, and the ones whose names give a team
 //                                                              or a year he still lacks a photo for (files.json, want.json)
 //   node scripts/build-waxpack-photos-more.js <work> meta      their words (description, title, date taken, categories),
@@ -31,7 +34,7 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..'), IDX = path.join(ROOT, 'games/waxpack/photos/index.json');
 const W = process.argv[2], STEP = process.argv[3];
-if (!W || !STEP) { console.log('usage: build-waxpack-photos-more.js <work> cands|catinfo|subcats|search|choose|meta|add|loc'); process.exit(1); }
+if (!W || !STEP) { console.log('usage: build-waxpack-photos-more.js <work> cands|catinfo|subcats|search|names|choose|meta|add|loc'); process.exit(1); }
 const f = n => path.join(W, n), rd = (n, d) => fs.existsSync(f(n)) ? JSON.parse(fs.readFileSync(f(n))) : d;
 const wr = (n, v) => { fs.writeFileSync(f(n) + '.tmp', JSON.stringify(v)); fs.renameSync(f(n) + '.tmp', f(n)); };
 const UA = 'FamilyGameHub/1.0 (private family app)', sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -136,6 +139,26 @@ async function catinfo(cats, CI) {
     }
     wr('search.json', SR);
   }
+  if (STEP === 'names') {
+    const C = rd('cands.json', {}), CI = rd('catinfo.json', {}), NR = rd('names.json', {}), ppl = [];
+    for (const [pid, fn, ln] of pool) {
+      if (!E.byId(pid) || !J.p[pid] || (C[pid] || []).some(c => CI[c] && CI[c].f > 0)) continue;
+      const n = (fn + ' ' + ln).replace(/"/g, ''); if (n.length >= 6) ppl.push([/(^|;|~)[0-9a-f]\/[0-9a-f]{2}\//.test(J.p[pid]) ? 0 : 1, n]);
+    }
+    // the men with a photo already first (a man with none is seldom on Commons at all)
+    const done = new Set(Object.keys(NR).flatMap(k => k.split('|'))), todo = [...new Set(ppl.sort((a, b) => a[0] - b[0]).map(x => x[1]))].filter(n => !done.has(n));
+    const groups = []; let g = [], len = 0;
+    for (const n of todo) { const l = n.length + 15; if (g.length && len + l > 290) { groups.push(g); g = []; len = 0; } g.push(n); len += l; }
+    if (g.length) groups.push(g);
+    log('names', todo.length, 'searches', groups.length);
+    for (let i = 0; i < groups.length; i++) {
+      const j = await api({ list: 'search', srnamespace: '6', srlimit: '500', srprop: '', srsearch: groups[i].map(n => 'intitle:"' + n + '"').join(' OR ') });
+      if (!j || !j.query) continue;
+      NR[groups[i].join('|')] = j.query.search.map(x => x.title.replace(/^File:/, ''));
+      if (i % 5 === 0) { wr('names.json', NR); log('names', i, groups.length); }
+    }
+    wr('names.json', NR);
+  }
   if (STEP === 'choose') {
     const C = rd('cands.json', {}), CI = rd('catinfo.json', {}), SR = rd('search.json', {}), SUBS = rd('subs.json', {});
     const catP = {}, add = (c, pid) => (catP[c] = catP[c] || new Set()).add(pid);
@@ -148,6 +171,20 @@ async function catinfo(cats, CI) {
         // a file of a search over several men's categories is his when its name names him
         const ft = fold(t).replace(/[^a-z]/g, '');
         const who = ps.length === 1 ? ps : ps.filter(pid => { const l = fold(E.byId(pid).l).replace(/[^a-z]/g, ''); return l.length > 2 && ft.includes(l); });
+        for (const pid of who) (files[pid] = files[pid] || []).push(t);
+      }
+    }
+    // the searches by name: a file whose name holds his first and last names (two men of one name: the years in the
+    // file name settle it, else neither)
+    const NR = rd('names.json', {}), byName = {};
+    for (const [pid, fn, ln] of pool) { const k = fold(fn + ' ' + ln).replace(/[^a-z ]/g, '').trim(); (byName[k] = byName[k] || []).push(pid); }
+    for (const key in NR) for (const nm of key.split('|')) {
+      const k = fold(nm).replace(/[^a-z ]/g, '').trim(), [f1, ...rest] = k.split(' '), l1 = rest.join(''), pids = byName[k] || [];
+      for (const t of NR[key]) {
+        const ft = ' ' + fold(t).replace(/[^a-z0-9]+/g, ' ') + ' ';
+        if (!ft.includes(' ' + f1 + ' ') || !ft.replace(/ /g, '').includes(l1) || !/\.(jpe?g|png|webp|tiff?)$/i.test(t) || NOTMAN.test(t)) continue;
+        let who = pids;
+        if (who.length > 1) { const ys = (t.match(/(18|19|20)\d\d/g) || []).map(Number); who = who.filter(pid => { const pt = T.teamsByYear(pid); return ys.some(y => pt[y]); }); if (who.length !== 1) continue; }
         for (const pid of who) (files[pid] = files[pid] || []).push(t);
       }
     }
