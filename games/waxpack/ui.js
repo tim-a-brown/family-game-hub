@@ -625,6 +625,15 @@
     }
     return POOLP;
   }
+  // every real card of one player, from the pool's checklists: [{y, mk, no}]. Typing a card in offers only these, so
+  // no card is ever made that never existed; a real card a checklist misses comes in as a scan (the photo is the card)
+  var BYPID = null;
+  function realCards(pid) {
+    return pool().then(function (P) {
+      if (!BYPID) { BYPID = {}; for (var i = 0; i < P.n; i++) { var id = P.p[P.cp[i]]; (BYPID[id] = BYPID[id] || []).push(i); } }
+      return (BYPID[pid] || []).map(function (i) { return { y: P.yr[P.cs[i]], mk: P.mk[P.cs[i]], no: P.no[i] || '' }; });
+    });
+  }
   // the open pool: with the licensed parts switched off (licensed.js), or the pool out of reach, a box deals from the
   // record book alone, one card for every season a player played (dated the year after it), with no maker or number
   var OPENP = null;
@@ -801,11 +810,12 @@
           res.appendChild(el('button', { type: 'button', class: 'wp-hit', onclick: function () { detail(pl); } }, [
             el('b', { text: E.name(pl) }), el('span', { text: pos + (top ? ' for the ' + top : '') }), el('i', { text: pl.y0 + (pl.y1 > pl.y0 ? ' to ' + pl.y1 : '') })]));
         });
-        res.appendChild(el('button', { type: 'button', class: 'wp-hit wp-unk', onclick: function () { unknown(v); } }, [el('b', { text: 'Someone else' }), el('span', { text: 'Not in the book? He gets a scout’s report.' })]));
+        res.appendChild(scanWhole(pre) ? el('button', { type: 'button', class: 'wp-hit wp-unk', onclick: function () { unknown(v); } }, [el('b', { text: 'Someone else' }), el('span', { text: 'Not in the book? He gets a scout’s report.' })])
+          : el('button', { type: 'button', class: 'wp-hit wp-unk', onclick: function () { sh.close(); setTimeout(scanFlow, 250); } }, [el('b', { text: 'Someone else' }), el('span', { text: 'Not in the book? Scan the card and the photo will be the card.' })]));
       });
     }
     function detail(pl, scanned) { sh.close(); yearSheet(pl, scanned || pre); }
-    function unknown(name) { sh.close(); unknownSheet(name); }
+    function unknown(name) { sh.close(); unknownSheet(name, pre.ph); }
     function oddCard(k) { sh.close(); oddSheet(k); }
     sh = Kit.sheet({ title: pre.title || 'Who’s on the card?', node: body });
     if (pre.q) { q.value = pre.q; paint(); }
@@ -815,25 +825,54 @@
   var lastYear = 0;
   function yearSheet(pl, pre) {
     pre = pre || {};
+    if (window.WaxLic && !WaxLic.on) return yearSheet0(pl, pre, null);
+    realCards(pl.id).then(function (R) {
+      // a card scanned whole is a real card even where no checklist has it: its own year, maker and number stand
+      if (scanWhole(pre) && pre.year && !R.some(function (r) { return r.y === pre.year && (!pre.mk || r.mk === pre.mk); })) R = R.concat([{ y: pre.year, mk: pre.mk || '', no: pre.no || '' }]);
+      if (!R.length) return noCardSheet(pl);
+      yearSheet0(pl, pre, R);
+    }).catch(function () { Kit.toast('The checklists couldn’t load. Try again in a moment.'); });
+  }
+  function noCardSheet(pl) {
+    var n = E.name(pl);
+    Kit.sheet({ title: n, node: el('p', { class: 'wp-note', text: 'No checklist the game has lists a card of ' + n + '. If you have one, scan it and the photo will be the card.' }), actions: [
+      { label: 'Scan the card', primary: true, onClick: function () { setTimeout(scanFlow, 250); } }, { label: 'Back to the search', onClick: function () { setTimeout(function () { entrySheet({ q: pl.l }); }, 250); } }] });
+  }
+  function yearSheet0(pl, pre, R) {
     var role = E.roleOf(pl, pre.year || 0), years = [], y0 = pl.y0, y1 = Math.min(pl.y1 + 1, (E.db().upto || 2025) + 1);
-    for (var y = y0; y <= y1; y++) years.push(y);
+    if (R) R.forEach(function (r) { if (years.indexOf(r.y) < 0) years.push(r.y); }), years.sort(function (a, b) { return a - b; });
+    else for (var y = y0; y <= y1; y++) years.push(y);
     var guess = pre.year && years.indexOf(pre.year) >= 0 ? pre.year : lastYear && years.indexOf(lastYear) >= 0 ? lastYear : (function () {
-      var L = E.seasons(pl, role), best = L[0]; L.forEach(function (s) { if ((role === 'p' ? s.ipo : s.ab) > (role === 'p' ? best.ipo : best.ab)) best = s; }); return Math.min(y1, best.y + 1); })();
+      var L = E.seasons(pl, role), best = L[0]; L.forEach(function (s) { if ((role === 'p' ? s.ipo : s.ab) > (role === 'p' ? best.ipo : best.ab)) best = s; });
+      var want = best ? best.y + 1 : y1, b = years[0]; years.forEach(function (y) { if (Math.abs(y - want) < Math.abs(b - want)) b = y; }); return Math.min(y1, b); })();
+    if (years.indexOf(guess) < 0) guess = years[0];
+    var num = pre.no || '';
     var fx = { rk: false, as: false, rb: false, err: !!C.famousErr(E.name(pl), guess) }, ph = pre.ph || '', mk = pre.mk || '';
     var body = el('div', { class: 'wp-yr' });
     var prev = el('div', { class: 'wp-yrprev' }), facts = el('div', { class: 'wp-yrfacts' });
     var strip = el('div', { class: 'wp-yrs', role: 'listbox', 'aria-label': 'Year on the card' });
     var flags = el('div', { class: 'wp-flags' });
     var makers = el('div', { class: 'wp-mks', role: 'listbox', 'aria-label': 'Who made the card' }), mkL = el('p', { class: 'wp-lbl', text: 'Who made the card' });
+    var nums = el('div', { class: 'wp-mks', role: 'listbox', 'aria-label': 'The card’s number' }), noL = el('p', { class: 'wp-lbl', text: 'The number on the card' });
     var note = el('p', { class: 'wp-note' });
     body.appendChild(el('div', { class: 'wp-yrtop' }, [prev, facts]));
     body.appendChild(el('p', { class: 'wp-lbl', text: 'The year printed on the card' })); body.appendChild(strip);
-    body.appendChild(mkL); body.appendChild(makers);
+    body.appendChild(mkL); body.appendChild(makers); body.appendChild(noL); body.appendChild(nums);
     body.appendChild(el('p', { class: 'wp-lbl', text: 'What kind of card it is' })); body.appendChild(flags); body.appendChild(note);
     var cur = guess;
     // the makers that printed cards in the card's year (designs.js), the one chosen lit; Topps first where it made a set
-    function mkNow() { var L = window.WaxDesigns ? WaxDesigns.makersFor(cur) : []; return L.indexOf(mk) >= 0 ? mk : L[0] || ''; }
-    function card() { return makeCardPeek({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow(), no: pre.no }); }
+    // the makers whose checklist has him in the card's year (or, with no checklists, every maker of that year), in
+    // designs.js's order; then that set's numbers for him (a player can have more than one card in a set)
+    function mkList() {
+      var D = window.WaxDesigns ? WaxDesigns.makersFor(cur) : [];
+      if (!R) return D;
+      var L = []; R.forEach(function (r) { if (r.y === cur && L.indexOf(r.mk) < 0) L.push(r.mk); });
+      return L.sort(function (a, b) { var i = D.indexOf(a), j = D.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+    }
+    function mkNow() { var L = mkList(); return L.indexOf(mk) >= 0 ? mk : L[0] || ''; }
+    function noList() { if (!R) return []; var m = mkNow(), L = []; R.forEach(function (r) { if (r.y === cur && r.mk === m && L.indexOf(r.no) < 0) L.push(r.no); }); return L; }
+    function noNow() { var L = noList(); if (!R) return pre.no; return L.indexOf(num) >= 0 ? num : L[0] || ''; }
+    function card() { return makeCardPeek({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow(), no: noNow() }); }
     function paint() {
       var c = card();
       prev.innerHTML = ''; prev.appendChild(cardFace(c)); turnable(prev, c);
@@ -845,10 +884,13 @@
         strip.appendChild(el('button', { type: 'button', class: 'wp-y' + (y === cur ? ' on' : ''), role: 'option', 'aria-selected': String(y === cur), text: String(y), onclick: function () { cur = y; lastYear = y; Kit.sfx('tap'); paint(); } }));
       });
       var on = strip.querySelector('.on'); if (on) setTimeout(function () { strip.scrollLeft = Math.max(0, on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2); }, 0);
-      makers.innerHTML = ''; var ML = window.WaxDesigns ? WaxDesigns.makersFor(cur) : [], mn = mkNow();
+      makers.innerHTML = ''; var ML = mkList(), mn = mkNow();
       mkL.hidden = makers.hidden = ML.length < 2;
-      ML.forEach(function (b) { var M = WaxDesigns.MAKERS[b];
+      ML.forEach(function (b) { var M = window.WaxDesigns && WaxDesigns.MAKERS[b] || { name: b };
         makers.appendChild(el('button', { type: 'button', class: 'wp-mk mk-' + b + (b === mn ? ' on' : ''), role: 'option', 'aria-selected': String(b === mn), text: M.name, onclick: function () { mk = b; Kit.sfx('tap'); paint(); } })); });
+      nums.innerHTML = ''; var NL = noList(), nn = noNow();
+      noL.hidden = nums.hidden = NL.length < 2;
+      NL.forEach(function (n) { nums.appendChild(el('button', { type: 'button', class: 'wp-mk' + (n === nn ? ' on' : ''), role: 'option', 'aria-selected': String(n === nn), text: n ? 'No. ' + n : 'No number', onclick: function () { num = n; Kit.sfx('tap'); paint(); } })); });
       flags.innerHTML = '';
       [['rk', 'Rookie card'], ['as', 'All-Star card'], ['rb', 'Record Breaker'], ['err', 'Error card']].forEach(function (f) {
         flags.appendChild(el('button', { type: 'button', class: 'wp-flag' + (fx[f[0]] ? ' on' : ''), 'aria-pressed': String(fx[f[0]]), text: f[1], onclick: function () { fx[f[0]] = !fx[f[0]]; Kit.sfx('pop'); paint(); } }));
@@ -859,20 +901,20 @@
     }
     paint();
     var sh = Kit.sheet({ title: E.name(pl), node: body, actions: [
-      { label: 'Add to the stack', primary: true, onClick: function () { lastYear = cur; var c = makeCard({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow(), no: pre.no }); addToStack(c); Kit.toast(c.name + ' is in the stack'); } },
-      { label: ph ? 'Retake the photo' : 'Add a photo of the card', onClick: function () { setTimeout(function () { takePhoto(function (key) { ph = key; pre.ph = key; yearSheet(pl, Object.assign({}, pre, { year: cur, ph: key, mk: mkNow() })); }); }, 250); } },
+      { label: 'Add to the stack', primary: true, onClick: function () { lastYear = cur; var c = makeCard({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow(), no: noNow() }); addToStack(c); Kit.toast(c.name + ' is in the stack'); } },
+      { label: ph ? 'Retake the photo' : 'Add a photo of the card', onClick: function () { setTimeout(function () { takePhoto(function (key) { ph = key; pre.ph = key; yearSheet(pl, Object.assign({}, pre, { year: cur, ph: key, mk: mkNow(), no: noNow() })); }); }, 250); } },
       { label: 'Back to the search', onClick: function () { setTimeout(function () { entrySheet({ q: pl.l, year: cur }); }, 250); } }
     ] });
   }
   function makeCardPeek(o) { var c = makeCard(o); S.cn--; return c; }
-  function unknownSheet(name) {
+  function unknownSheet(name, ph) {
     var role = 'h', pos = '';
     var body = el('div', { class: 'wp-unkb' }), prev = el('div', { class: 'wp-yrprev' }), roles = el('div', { class: 'wp-flags' }), poss = el('div', { class: 'wp-flags' });
     body.appendChild(el('p', { class: 'wp-note', text: 'The record book has nobody called ' + name + '. A scout will size him up instead.' }));
     body.appendChild(el('div', { class: 'wp-yrtop' }, [prev, el('div', { class: 'wp-yrfacts' })]));
     body.appendChild(roles); body.appendChild(poss);
     function paint() {
-      var c = makeCardPeek({ name: name, role: role, pos: pos });
+      var c = makeCardPeek({ name: name, role: role, pos: pos, ph: ph });
       prev.innerHTML = ''; prev.appendChild(cardFace(c));
       var f = body.querySelector('.wp-yrfacts'); f.innerHTML = ''; f.appendChild(valuesEl(c)); f.appendChild(ratingsEl(c, true));
       roles.innerHTML = ''; [['h', 'Hitter'], ['p', 'Pitcher']].forEach(function (r) { roles.appendChild(el('button', { type: 'button', class: 'wp-flag' + (role === r[0] ? ' on' : ''), text: r[1], onclick: function () { role = r[0]; paint(); } })); });
@@ -880,7 +922,7 @@
       SPOTS.slice(0, 8).forEach(function (p) { poss.appendChild(el('button', { type: 'button', class: 'wp-flag sm' + (pos === p ? ' on' : ''), text: p, 'aria-label': POSN[p], onclick: function () { pos = pos === p ? '' : p; paint(); } })); });
     }
     paint();
-    Kit.sheet({ title: name, node: body, actions: [{ label: 'Add to the stack', primary: true, onClick: function () { addToStack(makeCard({ name: name, role: role, pos: pos })); } }, { label: 'Cancel' }] });
+    Kit.sheet({ title: name, node: body, actions: [{ label: 'Add to the stack', primary: true, onClick: function () { addToStack(makeCard({ name: name, role: role, pos: pos, ph: ph })); } }, { label: 'Cancel' }] });
   }
   function oddSheet(k) {
     var sp = C.SPECIAL[k], tc = '', y = lastYear || 1988;
@@ -954,7 +996,7 @@
             el('b', { text: E.name(pl) }), el('span', { text: (c.role === 'p' ? 'Pitcher' : 'Hitter') + (s ? ' for the ' + E.nick(s.t) : '') }), el('i', { text: pl.y0 + ' to ' + pl.y1 })]));
         });
         if (m.year) body.appendChild(el('p', { class: 'wp-note', text: 'The card looks like it’s from ' + m.year + '.' }));
-        body.appendChild(el('button', { type: 'button', class: 'wp-hit wp-unk', onclick: function () { sh.close(); entrySheet({ q: cands[0] ? cands[0].pl.l : '', year: m.year }); } }, [el('b', { text: 'None of these' }), el('span', { text: 'Find him by name' })]));
+        body.appendChild(el('button', { type: 'button', class: 'wp-hit wp-unk', onclick: function () { sh.close(); entrySheet({ q: cands[0] ? cands[0].pl.l : '', year: m.year, ph: key, mk: m.mk || '', no: m.no || '' }); } }, [el('b', { text: 'None of these' }), el('span', { text: 'Find him by name' })]));
         Kit.sfx(cands.length ? 'good' : 'bad');
       }).catch(function () { msg.textContent = 'The reader couldn’t load on this device. Type the name instead.'; });
     });
@@ -2569,7 +2611,7 @@
 
   // ── Test and demo hooks ──────────────────────────────────────────────────
   window.__wax = {
-    state: function () { return S; }, db: db, render: render,
+    state: function () { return S; }, db: db, render: render, yearSheet: yearSheet, realCards: realCards, entrySheet: entrySheet,
     // a stack from the sample cards, the draft and lineups made by the computer for both sides: straight to the game
     quick: function (o) {
       o = o || {};
