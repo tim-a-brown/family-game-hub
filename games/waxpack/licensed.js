@@ -22,7 +22,7 @@
     // after the licensed files have loaded: with the switch off, they are unhooked, so every reader falls back
     end: function () {
       if (on) return;
-      ['WaxDesigns', 'WaxBacks', 'WaxLogos', 'WaxToppsMark', 'WaxMakerLogos', 'WaxASR', 'WaxSigs'].forEach(function (k) { try { root[k] = undefined; } catch (e) {} });
+      ['WaxDesigns', 'WaxBacks', 'WaxLogos', 'WaxToppsMark', 'WaxMakerLogos', 'WaxASR', 'WaxSigs', 'WaxHeads38'].forEach(function (k) { try { root[k] = undefined; } catch (e) {} });
     }
   };
 })(window);

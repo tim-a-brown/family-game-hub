@@ -612,7 +612,13 @@
     return out;
   }
   function huWrap(t, n) { var w = t.split(' '), L = [''], i; for (i = 0; i < w.length; i++) { var x = L[L.length - 1]; if (x && (x + ' ' + w[i]).length > n) L.push(w[i]); else L[L.length - 1] = x ? x + ' ' + w[i] : w[i]; } return L; }
-  function headsUp(c, l, spec) {
+  // the hand-fitted head for a player (WaxHeads38: {D, k, B: {pose: {o: the collar's opening, c: the collar's front}}, p:
+  // {pid: {z: [w, h], a: the neck's foot as fractions of the picture, s, x, y, r}}}), or null: the photo is cut out live
+  function huHead(c, o) {
+    var H = root.WaxHeads38, e = H && c && c.pid && !(o && o.photo) && H.p[c.pid];
+    return e && (!c.kind || c.kind === 'player') ? { e: e, B: H.B, D: H.D, k: H.k } : null;
+  }
+  function headsUp(c, l, spec, o) {
     var q = l[5] || {}, A = q.art; if (!A || (c.kind && c.kind !== 'player')) return null;
     var W = l[3], H = l[4], k = HU_POSE[silPose(c, {})] || 'bat', m = A[k] || A.bat, src = BASE + 'art/goudey38/';
     var b = bt(c), fl = /^(pitch|field)$/.test(k) ? b.charAt(1) === 'L' : /^(bat|swing)$/.test(k) ? b.charAt(0) === 'L' : false;
@@ -622,8 +628,20 @@
     var bw = m[0] * s, bh = m[1] * s, bx = nx - cx * s, by = ny - m[3] * s;
     var svg = '<svg viewBox="0 0 ' + W * 10 + ' ' + H * 10 + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
     svg += '<ellipse cx="' + (nx * 10).toFixed(1) + '" cy="' + ((by + bh) * 10 - 4).toFixed(1) + '" rx="' + (bw * 3.6).toFixed(1) + '" ry="' + Math.max(bh * .18, 8).toFixed(1) + '" fill="#5a3a18" opacity=".18"/>';
-    svg += '<image href="' + src + k + '.webp" x="' + (bx * 10).toFixed(1) + '" y="' + (by * 10).toFixed(1) + '" width="' + (bw * 10).toFixed(1) + '" height="' + (bh * 10).toFixed(1) + '"' +
-      (fl ? ' transform="translate(' + ((2 * bx + bw) * 10).toFixed(1) + ' 0) scale(-1 1)"' : '') + '/>';
+    var flt = fl ? ' transform="translate(' + ((2 * bx + bw) * 10).toFixed(1) + ' 0) scale(-1 1)"' : '';
+    svg += '<image href="' + src + k + '.webp" x="' + (bx * 10).toFixed(1) + '" y="' + (by * 10).toFixed(1) + '" width="' + (bw * 10).toFixed(1) + '" height="' + (bh * 10).toFixed(1) + '"' + flt + '/>';
+    // his own head, cut out and fitted to this body by hand (art/goudey38/heads.js): the neck set down into the collar's
+    // opening, and the collar's front drawn again over it
+    var HE = huHead(c, o), HB = HE && HE.B[k];
+    if (HB) {
+      var e = HE.e, o4 = HB.o, ow = (o4[2] - o4[0]) * s, oh = (o4[3] - o4[1]) * s, oc = (o4[0] + o4[2]) / 2;
+      var tx = (fl ? bx + bw - oc * s : bx + oc * s) + (e.x || 0) * ow, ty = by + o4[3] * s - .25 * oh + (e.y || 0) * ow;
+      var hs = HE.k * ow / HE.D * (e.s || 1), hw = e.z[0] * hs, hh = e.z[1] * hs;
+      svg += '<image href="' + src + 'heads/' + c.pid + '.webp" x="' + ((tx - e.a[0] * hw) * 10).toFixed(1) + '" y="' + ((ty - e.a[1] * hh) * 10).toFixed(1) + '" width="' + (hw * 10).toFixed(1) + '" height="' + (hh * 10).toFixed(1) + '"' +
+        (e.r ? ' transform="rotate(' + e.r + ' ' + (tx * 10).toFixed(1) + ' ' + (ty * 10).toFixed(1) + ')"' : '') + '/>';
+      var cb = HB.c;
+      svg += '<image href="' + src + 'collar-' + k + '.webp" x="' + ((bx + cb[0] * s) * 10).toFixed(1) + '" y="' + ((by + cb[1] * s) * 10).toFixed(1) + '" width="' + (cb[2] * s * 10).toFixed(1) + '" height="' + (cb[3] * s * 10).toFixed(1) + '"' + flt + '/>';
+    }
     // the side cartoons: two of the four, by his id, each over its caption
     var vb = '<svg viewBox="0 0 ' + W * 10 + ' ' + H * 10 + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">', sd = vb;
     var S = A.side || {}, keys = Object.keys(S), hh = hash('hu|' + (c.pid || c.name || '')), lines = huLines(c), ink = q.ink || '#2a2015';
@@ -756,7 +774,9 @@
       // (in percents: a length in cqw on the card itself would be read against the page)
       d.style.clipPath = 'inset(' + ((1 - k0) * 50).toFixed(3) + '% ' + ((100 - cw * k0) / 2).toFixed(3) + '% round ' + (3.5 * k0).toFixed(3) + '% / ' + (2.5 * k0).toFixed(3) + '%)';
     }
-    designPic(c, o, spec.ph || { r: [5, 5, 90, 110] }, host);
+    // Heads-Up with his own head fitted to the body: the head is drawn in the body's layer, so no photo slot
+    var huOwn = huHead(c, o) && (spec.L || []).some(function (l) { return l[0] === 'hu'; });
+    if (!huOwn) designPic(c, o, spec.ph || { r: [5, 5, 90, 110] }, host);
     (spec.L || []).forEach(function (l) {
       var t = l[0], n, ls = l[l.length - 1];
       if (ls && typeof ls === 'object' && !Array.isArray(ls) && ls.when && !whenOk(c, ls.when)) return;
@@ -799,7 +819,7 @@
         // Heads-Up (Goudey 1938): a drawn cartoon body under the photographed head, chosen by his position, its open collar
         // set where the head's foot is; small ink cartoons in the top corners with a true line from his card season under
         // each (headsUp)
-        n = headsUp(c, l, spec); if (n) place(n, l[1], l[2], l[3], l[4]);
+        n = headsUp(c, l, spec, o); if (n) place(n, l[1], l[2], l[3], l[4]);
       }
       else if (t === 'sg') {
         var nm2 = c.kid || (c.kind && c.kind !== 'player') ? '' : c.name; if (!nm2) return;
