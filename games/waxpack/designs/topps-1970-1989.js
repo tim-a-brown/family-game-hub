@@ -359,7 +359,7 @@
     ph: P(17.5, 3.5, 78.5, 118, { b: '0 0 0 .3cqw #141414', f: 'saturate(1.04) contrast(1) sepia(.04)' }),
     L: [V(3, 3.5, 13, 91, '<svg viewBox="0 0 13 91"><g style="font-family:\'Wax F Archivo XB\';font-size:11.2px;letter-spacing:-.3em;writing-mode:vertical-rl;text-orientation:upright" stroke="#141414" stroke-width=".3" paint-order="stroke">' +
         '<text x="7.4" y=".8" textLength="90" lengthAdjust="spacingAndGlyphs" style="fill:color-mix(in srgb,{pk.tm} 40%,#fff)" stroke="none">{TM}</text><text x="6.6" y=".2" textLength="90" lengthAdjust="spacingAndGlyphs" style="fill:{pk.tm}">{TM}</text></g></svg>'),
-      B(4.5, 97, 41, 39, { bg: 'pk.bx', sh: '0 0 0 .3cqw #141414' }), I(4.5, 97, 41, 39, { zm: 2.3, pos: '50% 8%', cut: { bg: 'pk.bx', edge: 1 } }),
+      B(4.5, 97, 41, 39, { bg: 'pk.bx', sh: '0 0 0 .3cqw #141414', of2: 1 }), I(4.5, 97, 41, 39, { zm: 2.3, pos: '50% 8%', cut: { bg: 'pk.bx', edge: 1 } }),
       T('FN', 49, 123.4, 47, 6.4, { f: AN, w: 700, z: 6.2, c: 'pk.tm', up: 1 }),
       T('LN', 49, 128.6, 34, 7.4, { f: AN, w: 700, z: 6.6, c: 'pk.tm', up: 1 }), T('PS', 83, 128.6, 13, 7.4, { f: AN, w: 700, z: 6.6, c: 'pk.tm', al: 'r' }),
       Kk(77.5, 2.5, 17.5, 8)],

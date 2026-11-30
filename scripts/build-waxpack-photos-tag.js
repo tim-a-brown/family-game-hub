@@ -79,6 +79,28 @@ function otherMan(t, own) {
 let HOFS = null;
 function hofSet() { if (HOFS) return HOFS; HOFS = new Set(); E.db().list.forEach(pl => { if (E.honors(pl).H) { const l = fold(pl.l).replace(/[^a-z]/g, ''); if (l.length > 3 && !/^(white|brown|black|young|rice|wells|ford|bell|banks|hill|stone|lyons|gibson|jackson|johnson|williams|robinson|davis|jones|smith|wilson|evans|thomas|thompson|morgan|ryan|walker)$/.test(l)) HOFS.add(l); } }); return HOFS; }
 function stars(t, own) { const H = hofSet(), sur = own.split(' ').pop(); return new Set(t.replace(/[^a-z]+/g, ' ').trim().split(' ').filter(w => w !== sur && H.has(w))).size >= 2; }
+// another man named ahead of him: "城島,Miguel Batista", "Tucker, Cullop, West" (a list of names, his not the first) in
+// the file name, the title or the description; a team, a place or a year ahead of the comma doesn't count
+function namedFirst(p, meta, pid) {
+  const pl = E.byId(pid); if (!pl) return false;
+  const sur = fold(pl.l).replace(/[^a-z]/g, '');
+  const raw = [decodeURIComponent(p.slice(p.lastIndexOf('/') + 1)).replace(/\.\w+$/, '').replace(/_/g, ' '), meta && meta.o, meta && meta.d];
+  for (const t of raw) {
+    const m = /^\s*([^,，、|(]{1,40})[,，、]\s*([^,，、|]+)/.exec(String(t || '')); if (!m) continue;
+    const a = m[1].trim(), b = fold(m[2]).replace(/[^a-z]/g, ''), af = fold(a);
+    if (!b.includes(sur) || af.replace(/[^a-z]/g, '').includes(sur) || /\d/.test(a)) continue;
+    // a team, a city, a league or a word about the photo ahead of the comma is no man
+    if ([...ALLNICK].some(w => has(af, w)) || Object.values(CITY).some(c => c && c.length > 3 && has(af, c)) || /(baseball|league|stadium|park|field|photo|portrait|player|spring|training|game|series|team|club)/.test(af)) continue;
+    // a man's name: two or three capitalized words, or a name in another script
+    if (/[^\u0000-\u024f]/.test(a) || /^([A-Z][\w.'-]+\s){1,2}[A-Z][\w.'-]+$/.test(a)) return true;
+  }
+  return false;
+}
+// a category named for another man of the register (the photo is in Kenji Johjima's category too)
+function otherCat(cats, own) {
+  const N = namesSet();
+  return String(cats || '').split('|').some(c => { const k = c.replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim(); return k !== own && N.has(k); });
+}
 function yearsIn(t) { const o = [], re = /(?:^|[^0-9])(18[6-9]\d|19\d\d|20[0-2]\d)(?=[^0-9]|$)/g; let m; while ((m = re.exec(t))) o.push(+m[1]); return o; }
 function teamsByYear(pid) { const pl = E.byId(pid), o = {}; if (!pl) return o; ['h', 'p'].forEach(r => E.seasons(pl, r).forEach(s => (o[s.y] = o[s.y] || new Set()).add(s.t))); return o; }
 function classify(p, meta, pteams, y0, y1, faces, pid) {
@@ -129,7 +151,7 @@ function classify(p, meta, pteams, y0, y1, faces, pid) {
   const ctxt = [...mine].some(c => /cardinals/.test(fold(TEAMS[c]))) ? gtxt.replace(/cards/g, 'cardinals') : gtxt;
   let fl = '';
   const many = manyFaces(faces);
-  if (GROUP.test(gtxt) || /(^|[^a-z])[a-z]+, [a-z]+(, | and | & |, and )[a-z]+(,|$| \d)/.test(file) || many || (own && (otherMan(gtxt, own) || stars(file, own))) || /(^|\|)(group photographs|team photographs|ceremonies|parades|presidents of the united states|white house|hall of fame inductions)/.test(cats)) fl += 'g';
+  if (GROUP.test(gtxt) || /(^|[^a-z])[a-z]+, [a-z]+(, | and | & |, and )[a-z]+(,|$| \d)/.test(file) || many || (pid && namedFirst(p, meta, pid)) || (own && otherCat(cats, own)) || (own && (otherMan(gtxt, own) || stars(file, own))) || /(^|\|)(group photographs|team photographs|ceremonies|parades|presidents of the united states|white house|hall of fame inductions)/.test(cats)) fl += 'g';
   if (CARD.test(ctxt) || /baseball cards|trading cards|magazine covers|tobacco cards|illustrations|paintings|drawings/.test(cats)) fl += 'k';
   // over a year after his last season (the register runs to 2025, so not for a man still playing): retired
   // "Sr." on a man with no son of his name in the register is his father (Babe Ruth's)

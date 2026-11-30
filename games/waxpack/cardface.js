@@ -697,14 +697,15 @@
         n = h('div', 'wxt-in'); place(n, l[1], l[2], l[3], l[4]);
         var im2 = h('img'); im2.alt = ''; im2.src = artSrc(k, true); im2.decoding = 'async'; n.appendChild(im2);
         // the second photo; with none, the first photo again, or (need2) no second picture at all
-        // the second picture is another photo, never the first again: an action photo (a full or half figure), or in a
-        // round frame or one cut close (zm 1.5 or more) a second portrait; with none such the design's own ground shows
-        // there. one: the inset is the card's one photo (Goudey's 1938 head)
-        var l5 = l[5] || {}, k2 = l5.one ? false : l5.s === 'circle' || l5.zm >= 1.5 ? 'head' : 'action';
+        // the second picture is another photo, never the first again and never a second studio headshot: an action photo
+        // (a full or half figure), framed on its face in a round frame or one cut close (zm 1.5 or more); with none such
+        // the inset, and its frame (of2), give way to the design's own ground. one: the inset is the card's one photo
+        // (Goudey's 1938 head)
+        var l5 = l[5] || {}, hd2 = l5.s === 'circle' || l5.zm >= 1.5, k2 = l5.one ? false : 'action';
         var ru2 = !o.art && realPhoto(c, 480, k2);
         var pend2 = null;
-        if (ru2) { var nn = n; pend2 = swapIn(im2, ru2.then(function (u) { if (!u && k2) nn.style.display = 'none'; return u; })); }
-        var s3 = l[5] || {}; if (s3.zi != null) n.style.zIndex = s3.zi; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) { im2.style.objectPosition = s3.pos; im2.dataset.pos = s3.pos; } if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; im2.dataset.face = s3.face || (k2 === 'head' ? '0.5,0.48,0.42' : '0.5,0.3,0'); if (s3.hd) im2.dataset.hd = s3.hd; var s4 = Object.assign({}, s3); delete s4.face; delete s4.hd; delete s4.one; delete s4.f; delete s4.s; delete s4.need2; delete s4.pos; delete s4.zm; delete s4.feather; delete s4.cut; delete s4.edge; delete s4.stroke; delete s4.cf; delete s4.when; sty(n, s4);
+        if (ru2) { var nn = n, hs = host; pend2 = swapIn(im2, ru2.then(function (u) { if (!u && k2) { nn.style.display = 'none'; hs.querySelectorAll('[data-of2]').forEach(function (d) { d.style.display = 'none'; }); } return u; })); }
+        var s3 = l[5] || {}; if (s3.zi != null) n.style.zIndex = s3.zi; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) { im2.style.objectPosition = s3.pos; im2.dataset.pos = s3.pos; } if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; im2.dataset.face = s3.face || (hd2 ? '0.5,0.48,0.42' : '0.5,0.3,0'); if (s3.hd) im2.dataset.hd = s3.hd; var s4 = Object.assign({}, s3); delete s4.face; delete s4.hd; delete s4.one; delete s4.f; delete s4.s; delete s4.need2; delete s4.pos; delete s4.zm; delete s4.feather; delete s4.cut; delete s4.edge; delete s4.stroke; delete s4.cf; delete s4.when; sty(n, s4);
         if (s3.feather) featherMask(n, s3.feather, s3.s === 'circle');
         if (s3.cut) cutOut(n, im2, Object.assign({ edge: s3.edge, stroke: s3.stroke, cf: s3.cf }, typeof s3.cut === 'object' ? s3.cut : {}), pend2);
       }
@@ -716,6 +717,8 @@
         n.innerHTML = sv; if (l[6]) sty(n, l[6]);
         if (n.querySelector('[data-fit]')) fitSvg(n);
       }
+      // of2: a frame or ground drawn for the second picture, which goes with it when the card has none
+      var lo = t === 'sv' || t === 'tx' ? l[6] : l[5]; if (n && lo && lo.of2) n.dataset.of2 = 1;
       if (n) host.appendChild(n);
     });
     // the card stock and the printing: grain, a halftone, a glossy coat, an old card's softness (spec.tex), a filter

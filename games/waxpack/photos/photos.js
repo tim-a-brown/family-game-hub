@@ -119,11 +119,12 @@
     var fs = o.e.split('|')[o.k === 'c' ? 5 : 3] || '', h = +(fs.split(',')[2] || 0);
     return !!h && h <= 14;
   }
-  // alt: the second picture of a card with two: 'action' (a full or half figure, the usual second picture), 'head' (a
-  // second portrait, in a round frame), or true (either). Never the first photo again; null when there is no such photo,
-  // and the design shows its own ground there.
+  // alt: the second picture of a card with two: 'action' (a full or half figure; a round inset frames its face), 'head'
+  // (any other photo but an action one), or true (either). Never the first photo again; null when there is no such
+  // photo, and the design shows its own ground there.
   function pick(pid, v, alt, sy, ct) {
-    var L = order(pid, v, sy, ct); if (!L.length) return null;
+    // a group, or a photo named first for another man, is never a card's picture: the painting stands in sooner
+    var L = order(pid, v, sy, ct).filter(function (o) { return !/g/.test(o.f); }); if (!L.length) return null;
     if (!alt) return L[0];
     var R = L.slice(1).filter(function (o) { return !same(o, L[0]) && o.r < 6; });
     if (alt === 'action') return R.filter(action)[0] || null;

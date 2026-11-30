@@ -200,7 +200,7 @@
   // capitals at the right and the position at the left ──────────────────────────────────────────────────────────
   def('topps', 2003, { bg: 'linear-gradient(160deg,#2233b8,#1b2ba4)', ph: P(4.5, 4, 90.5, 113, { cp: 'inset(0 round 0 4.4cqw 0 0)' }),
     L: [sv(4.5, 116.6, 90.5, 17.6, '<path d="M0 0H90.5V1.7H0Z" fill="#f2d21e"/><path d="M0 1.7H90.5V2.1H0Z" fill="#1d1d1d"/><path d="M0 2.1H90.5V17.6H0Z" fill="#df332b"/><path d="M0 2.8H90.5" stroke="#f2776e" stroke-width=".25"/>'),
-      sv(8, 99.5, 42, 35.5, '<path d="M1.4 17.2C6 8 13 1.6 21 1.6C29 1.6 36 8 40.6 17.2L21 34.4Z" fill="#c79a3c" stroke="#1d1d1d" stroke-width=".4"/><text></text>'),
+      sv(8, 99.5, 42, 35.5, '<path d="M1.4 17.2C6 8 13 1.6 21 1.6C29 1.6 36 8 40.6 17.2L21 34.4Z" fill="#c79a3c" stroke="#1d1d1d" stroke-width=".4"/><text></text>', { of2: 1 }),
       I(10.2, 101.6, 37.6, 31, { cut: { bg: 'linear-gradient(180deg,#6fa3d8,#cfe2f4)', edge: 1 }, pos: '50% 10%', zm: 2.2, cp: 'polygon(0 49%,4% 36%,12% 20%,24% 8%,38% 2%,50% 0,62% 2%,76% 8%,88% 20%,96% 36%,100% 49%,50% 100%)' }),
       G(76.5, 99, 15, 16, { kind: 'primary' }),
       sv(40, 119, 52, 15, tx('{FN}', 8.6, 6.4, 6.2, { f: 'pag', w: 700, c: '#4a2c08', ls: '.06em', sk: '#b07a2a', sw: .2 }) + tx('{LN}', 2.8, 13.6, 6.2, { f: 'pag', w: 700, c: '#4a2c08', ls: '.06em', sk: '#b07a2a', sw: .2 })),

@@ -276,7 +276,7 @@
   // the band
   function y63(band, disc, tc, nc, n) {
     return { pos: 'of', bg: WH, ph: P(2.4, 2.4, 95.2, 109.6, { f: SIXT }),
-      L: [trophy(5, 62, 18, 48), B(2.4, 112, 95.2, 25.6, { bg: band }), B(53.5, 92, 44, 44, { bg: disc, rd: 50, zi: 3 }), I(53.5, 92, 44, 44, { s: 'circle', f: BWP, pos: '50% 30%', zm: 1.05, cut: true, bg: disc }),
+      L: [trophy(5, 62, 18, 48), B(2.4, 112, 95.2, 25.6, { bg: band }), B(53.5, 92, 44, 44, { bg: disc, rd: 50, zi: 3, of2: 1 }), I(53.5, 92, 44, 44, { s: 'circle', f: BWP, pos: '50% 30%', zm: 1.05, cut: true, bg: disc }),
         frame(WH, 2.4),
         flow(5, 116.4, 45, 5.6, [{ t: '{FN}', f: 'wd', w: 800, z: 9, c: nc || '#fff', ls: .3 }], 'l'),
         flow(5, 121.4, 48, 10.4, [{ t: '{LN}', f: 'wd', w: 800, z: 9.6, c: nc || '#fff', ls: .3 }], 'l', { by: .86 }),

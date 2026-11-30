@@ -186,7 +186,7 @@
   // a gold plate and the name in gold engraved capitals
   def('donruss', 1995, { bg: '#151515', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: G90 }),
     L: [V(2, 82, 46, 56, sv(46, 56, '<path d="M2 12H44V40L23 54 2 40Z" fill="none" stroke="#e3272d" stroke-width="1.4"/>' +
-        [[8, 9], [13, 6.4], [19, 4.8], [25, 4.6], [31, 5.8], [36, 8.2]].map(function (s, i) { return '<path transform="translate(' + s[0] + ' ' + s[1] + ') scale(' + (i === 2 || i === 3 ? .95 : .75) + ')" d="M0-2 .6-.6 2-.6.9.3 1.3 1.8 0 .9-1.3 1.8-.9.3-2-.6-.6-.6Z" fill="#fbfaf4" stroke="#222" stroke-width=".3"/>'; }).join('')), { zi: 4 }),
+        [[8, 9], [13, 6.4], [19, 4.8], [25, 4.6], [31, 5.8], [36, 8.2]].map(function (s, i) { return '<path transform="translate(' + s[0] + ' ' + s[1] + ') scale(' + (i === 2 || i === 3 ? .95 : .75) + ')" d="M0-2 .6-.6 2-.6.9.3 1.3 1.8 0 .9-1.3 1.8-.9.3-2-.6-.6-.6Z" fill="#fbfaf4" stroke="#222" stroke-width=".3"/>'; }).join('')), { zi: 4, of2: 1 }),
       I(4, 94, 42, 42, { need2: 1, pos: '50% 22%', cp: 'polygon(0 0,100% 0,100% 66.7%,50% 100%,0 66.7%)' }),
       V(0, 121, 80, 16, sv(80, 16, '<path d="M2 3H74L79 8 74 13H2L6 8Z" fill="#141414" stroke="#d6b45a" stroke-width=".6"/><rect x="8" y="3.8" width="26" height="6.4" fill="#141414" stroke="#d6b45a" stroke-width=".5"/>' +
         tx(21, 8.8, 23, "font-family:'Wax Cinzel',Georgia,serif;font-weight:700;font-size:4.6px", '#e2c06a', '{TM}', { a: 'middle' }) +
