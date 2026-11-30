@@ -126,7 +126,7 @@ function classify(p, meta, pteams, y0, y1, faces, pid) {
   // "Cards" in a Cardinal's file name is his team, not a card
   const ctxt = [...mine].some(c => /cardinals/.test(fold(TEAMS[c]))) ? gtxt.replace(/cards/g, 'cardinals') : gtxt;
   let fl = '';
-  const many = faces && faces.f && faces.f.length > 1 && faces.f.filter(b => b[4] >= 0.8 && b[2] * b[3] >= 0.3 * faces.f[0][2] * faces.f[0][3]).length > 1;
+  const many = manyFaces(faces);
   if (GROUP.test(gtxt) || /(^|[^a-z])[a-z]+, [a-z]+(, | and | & |, and )[a-z]+(,|$| \d)/.test(file) || many || (own && (otherMan(gtxt, own) || stars(file, own))) || /(^|\|)(group photographs|team photographs|ceremonies|parades|presidents of the united states|white house|hall of fame inductions)/.test(cats)) fl += 'g';
   if (CARD.test(ctxt) || /baseball cards|trading cards|magazine covers|tobacco cards|illustrations|paintings|drawings/.test(cats)) fl += 'k';
   // over a year after his last season (the register runs to 2025, so not for a man still playing): retired
@@ -137,10 +137,15 @@ function classify(p, meta, pteams, y0, y1, faces, pid) {
   if (pl) { const sur = fold(pl.l).replace(/[^a-z]/g, ''), flat = gtxt.replace(/[^a-z]/g, ''); if (sur.length > 2 && !flat.includes(sur) && !flat.includes(sur.slice(0, 5))) fl += 'n'; }
   return { y, team: [...named].join(','), fl };
 }
-// where the largest face is: x,y,h in hundredths of the picture ('-' when none was found)
+// more than one man in the picture: a second face nearly as large as the largest (the face finder's score for a face
+// half hidden by a hand is low, so .7 is enough)
+function manyFaces(fc) { return !!(fc && fc.f && fc.f.length > 1 && fc.f.filter(b => b[4] >= 0.7 && b[2] * b[3] >= 0.3 * fc.f[0][2] * fc.f[0][3]).length > 1); }
+// where the largest face is: x,y,h in hundredths of the picture ('-' when none was found; nothing when there are two
+// faces of a size, since the largest needn't be his)
 function faceStr(fc) {
   if (!fc || !fc.f) return '';
   if (!fc.f.length) return '-';   // looked for and none found: his back, or a figure too small to see
+  if (manyFaces(fc)) return '';
   const [x, y, w, h] = fc.f[0]; return [Math.round((x + w / 2) / fc.w * 100), Math.round((y + h / 2) / fc.h * 100), Math.round(h / fc.h * 100)].join(',');
 }
 // the team MLB's headshot most likely shows: the one he played for longest; his last too when he played on past 2008
@@ -163,7 +168,7 @@ function mlbTeams(pid, mid) {
   return [...o].join(',');
 }
 
-module.exports = { classify, mlbTeams, faceStr, teamsByYear, imgName };
+module.exports = { classify, mlbTeams, faceStr, manyFaces, teamsByYear, imgName };
 if (MAIN) (async () => {
   if (STEP === 'meta') {
     const R = rd('meta.json', {}), todo = commonsPaths().filter(p => !(p in R)); console.log('to read', todo.length);
@@ -290,7 +295,8 @@ if (MAIN) (async () => {
       const v = J.p[pid]; if (!v || !LC[pid].length) continue;
       const per = {}, add = [];
       for (const x of LC[pid]) {
-        const [id, , , tm] = x.split('|'); if (v.includes('l:' + id)) { (tm || '?').split(',').forEach(t => per[t] = (per[t] || 0) + 1); continue; }
+        const [id, , , tm] = x.split('|'); if (manyFaces(FC[id.replace(/\//g, '_').replace(/v$/, '') + '.jpg'])) continue;
+        if (v.includes('l:' + id)) { (tm || '?').split(',').forEach(t => per[t] = (per[t] || 0) + 1); continue; }
         const ts = (tm || '?').split(','); if (ts.every(t => (per[t] || 0) >= 2) || add.length >= 4) continue;
         ts.forEach(t => per[t] = (per[t] || 0) + 1); add.push('l:' + id);
       }
@@ -312,10 +318,11 @@ if (MAIN) (async () => {
         if (k[1] === 'm') { const fc = FC[id + '.jpg'], s = faceStr(fc).replace('-', ''); if (s) { st.mface++; mf.push(s.split(',').map(Number)); } return ['m:' + id, mlbTeams(pid, id), s].join('|').replace(/\|+$/, ''); }
         if (k[1] === 'l') {
           const hit = (LC[pid] || []).find(x => x.split('|')[0] === id), q = hit ? hit.split('|') : [], fc = FC[id.replace(/\//g, '_').replace(/v$/, '') + '.jpg'];
+          if (manyFaces(fc)) return '';   // two men in it after all
           return ['l:' + id, +q[1] || +parts[1] || '', q[3] || '', faceStr(fc)].join('|').replace(/\|+$/, '');
         }
         return parts[0];
-      }).join(';');
+      }).filter(Boolean).join(';');
     }
     // where the face is on a headshot whose own wasn't found: the middle of MLB's, and Baseball-Reference's as measured on
     // 16 of them (cut closer: the face fills more of the picture)
