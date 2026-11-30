@@ -54,7 +54,7 @@
     if (k === 'b') return BR + id + '.jpg';
     if (k === 'l') return 'https://tile.loc.gov/storage-services/service/pnp/' + (step <= 500 ? id.replace(/v$/, 'r') : id) + '.jpg';
     if (k === 's') return BASE + 'photos/guides/' + id + '.webp';
-    if (k === 'f') return 'https://live.staticflickr.com/' + id + (step <= 330 ? '_n' : step <= 500 ? '_z' : '_b') + '.jpg';
+    if (k === 'f') return 'https://live.staticflickr.com/' + id + (step <= 330 ? '_n' : '_z') + '.jpg';
     var parts = e.split('|'), path = parts[0], w = +parts[1] || 0, file = path.slice(path.lastIndexOf('/') + 1);
     if (w && w <= step) return 'https://upload.wikimedia.org/wikipedia/commons/' + path;
     return 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + path + '/' + step + 'px-' + file + (/\.(tiff?|pdf|webm)$/i.test(file) ? '.jpg' : '');

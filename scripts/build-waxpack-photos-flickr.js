@@ -16,10 +16,10 @@
 // (Openverse's machine tags are left out), and stricter: his full name in the title or the tags, a year in his career,
 // one of his clubs that year named (a game's opponent named too is fine: the club of his that year is the one), and
 // nothing of a group, a card, his life outside the majors or another man's name; two faces of a size leave it out too.
-const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), IDX = path.join(ROOT, 'games/waxpack/photos/index.json');
 const W = process.argv[2], STEP = process.argv[3];
-if (!W || !STEP) { console.log('usage: build-waxpack-photos-flickr.js <work> search [max]|images|build'); process.exit(1); }
+if (!W || !STEP) { console.log('usage: build-waxpack-photos-flickr.js <work> search [max]|list|images|build'); process.exit(1); }
 const UA = 'FamilyGameHub/1.0 (private family app)', sleep = ms => new Promise(r => setTimeout(r, ms));
 const T = require('./build-waxpack-photos-tag.js');
 const E = require(path.join(ROOT, 'games/waxpack/engine.js')); E.load(require(path.join(ROOT, 'games/waxpack/mlb.json')));
@@ -53,7 +53,9 @@ function match(pid, r) {
   const own = nameOf(pl), flatTags = tags.join(' ');
   if (!(title.replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').includes(own) || tags.includes(own) || tags.includes(own.replace(/ /g, '')) || (own.split(' ').every(w => tags.includes(w))))) return null;
   const pt = T.teamsByYear(pid), y0 = pl.y0 || 0, y1 = pl.y1 || 9999;
-  const meta = { o: r.title || '', d: flatTags, c: '', w: r.width || 0, h: r.height || 0 };
+  // a date written as a tag or in the title ("april152009", "7.16.2010") gives the year the way Commons' date taken does
+  const dm = /(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\d{0,2}((?:19|20)\d\d)(?!\d)|\d{1,2}[./-]\d{1,2}[./-]((?:19|20)\d\d)(?!\d)/.exec(title + ' ' + flatTags);
+  const meta = { o: r.title || '', d: flatTags, c: '', t: dm ? dm[1] || dm[2] : '', w: r.width || 0, h: r.height || 0 };
   const c = T.classify('f/' + encodeURIComponent((r.title || id).replace(/\//g, ' ')) + '.jpg', meta, pt, y0, y1, null, pid);
   if (!c.y || /[gkxn]/.test(c.fl)) return null;
   const mine = c.team ? c.team.split(',').filter(t => pt[c.y] && pt[c.y].has(t)) : [];
@@ -81,6 +83,10 @@ function match(pid, r) {
       await sleep(2000);
     }
     console.log('searched', n);
+  }
+  if (STEP === 'list') {
+    // what the match keeps and leaves, to read by eye
+    for (const f of fs.readdirSync(OV)) { const pid = f.replace(/\.json$/, ''); for (const r of JSON.parse(fs.readFileSync(path.join(OV, f)))) { const m = match(pid, r); console.log(m ? 'KEEP' : '    ', pid, '|', r.title, '|', m ? m.e.slice(1, 3).join(' ') : ''); } }
   }
   if (STEP === 'images') {
     let n = 0;
