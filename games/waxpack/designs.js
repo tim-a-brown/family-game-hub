@@ -826,7 +826,7 @@
   def('goudey', 1938, { bg: 'linear-gradient(180deg,#e6c591,#dcb57a)', tex: ['grain', 'fade'], ph: P(39, 15, 46, 46, { s: 'circle', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)', bg: '#e6c591' }),
     L: [V(6, 20, 88, 100, svt(880, 1000, '<defs><pattern id="gd38p" width="11" height="40" patternUnits="userSpaceOnUse"><rect width="11" height="40" fill="#fbfbf6"/><rect x="5" width="1.3" height="40" fill="#7a8ab0"/></pattern></defs>' +
         fig('swing', 270, 150, 600, 780, { c: 'url(#gd38p)', sw: 7, sc: '#1a1410' }))),
-      I(39, 15, 46, 46, { one: 1, s: 'circle', zm: 1.45, pos: '50% 8%', face: '0.5,0.5,0.56', hd: '50% 30%|1', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)' }),
+      I(39, 15, 46, 46, { one: 1, s: 'circle', zm: 1.45, pos: '50% 8%', face: '0.5,0.5,0.56', hd: '50% 55%|1', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)' }),
       B(4, 122.6, 92, 10.6, { bg: '#f2c43a', sh: '0 0 0 .3cqw #7a5a1a' }),
       V(4, 122.6, 92, 10.6, svt(920, 106, '<text data-fit="900" x="460" y="72" text-anchor="middle" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-size:52px" fill="#2a2015">{NM}, <tspan style="font-style:italic;font-weight:500">{tm}</tspan></text>'))],
     bk: bk('early', { st: '#efe6cc' }), sure: 'b', note: 'Heads-Up: the drawn body is plainer than the real card\'s and its cartoons are left out' });

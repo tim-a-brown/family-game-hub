@@ -96,6 +96,8 @@
       if (fs === '-') kind += 1; else if (fh && fh < 8) kind += 1.5; else if (fh && fh < 15) kind += 0.6;
       // a wide picture (w): the man is seldom large in it, unless his face says so
       if (/w/.test(o.f) && !(fh >= 15)) kind += 0.9;
+      // a photo its name calls a play (stealing third, a slide, at bat): the man small in it, a card's portrait wants him close
+      if (o.k === 'c' && !fh && /(steal|slid|at[_ ]bat|batting|swing|pitching|throwing|fielding|catching|running|in[_ ]action)/i.test(o.e.split('|')[0])) kind += 0.4;
       // a face measured large enough to read: a portrait, sure to be the man and close
       if (fh >= 15 && fh <= 70) kind -= 0.5;
       var bad = (/g/.test(o.f) ? 8 : 0) + (/k/.test(o.f) ? 6 : 0) + (/x/.test(o.f) ? 5 : 0) + (/n/.test(o.f) ? 2 : 0);
