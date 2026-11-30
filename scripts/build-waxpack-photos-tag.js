@@ -16,12 +16,14 @@
 //                                                            which can be a club he joined after the register's last year
 //   node scripts/build-waxpack-photos-tag.js <work> images   a small copy of each photo for the face finder (Commons'
 //                                                            330px copy, MLB's headshot), in <work>/img and <work>/mimg
-//   python3 scripts/waxpack-faces.py <yunet.onnx> <work>/faces.json <work>/img <work>/mimg
-//                                                            the faces in them
+//   python3 scripts/waxpack-faces.py <yunet.onnx> <work>/faces.json <work>/img <work>/mimg <work>/limg [--again]
+//                                                            the faces in them (limg: the Library of Congress's, from
+//                                                            build-waxpack-photos-more.js loc; --again looks twice as
+//                                                            large where none was found)
 //   node scripts/build-waxpack-photos-tag.js <work> tag      writes the year, the team, what else the photo is and
 //                                                            where the face is into index.json
-// <work> also holds the photo builds' pool.json (each player's years) and loc.json (the Library of Congress's photos
-// with their years). Node's fetch needs NODE_USE_ENV_PROXY=1 behind a proxy. The User-Agent says who is asking, and
+// <work> also holds the photo builds' pool.json (each player's years), loc.json (the Library of Congress's photos:
+// "id|year|shape|team") and cats.json (more Commons photos for each player, from build-waxpack-photos-more.js add). Node's fetch needs NODE_USE_ENV_PROXY=1 behind a proxy. The User-Agent says who is asking, and
 // a 429's retry-after is waited out.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..'), IDX = path.join(ROOT, 'games/waxpack/photos/index.json');
