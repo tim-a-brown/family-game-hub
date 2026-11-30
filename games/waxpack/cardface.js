@@ -1348,11 +1348,13 @@
         D = { rows: L.map(function (s) { var o2 = Object.assign({ r: 0, cs: 0, cg: 0, sho: 0, hbp: 0 }, s); o2.ld = {}; return o2; }), role: role, upto: upto, given: '', ht: 0, wt: 0, bt: pl ? pl.bt : '', born: '', place: '', debut: '', drafted: [], acquired: null, gwrbi: 0, gwCareer: 0, highlights: [], number: 0 };
         D.pending = true;
       }
+      // no checklist of this set was read: the number is left out, not made up (WaxBacks.noChecklist)
+      var noNo = !D.number && !o.number && WB() && WB().noChecklist && WB().noChecklist(B.key);
       dyn.forEach(function (q) {
         var t = q.l[0], s = q.l[5] || {}, n = q.n;
-        if (t === 'tx') { q.sp.textContent = bkWords(s.t || '', c, D, o, s); return; }
+        if (t === 'tx') { var nx = noNo && /\{NO\}/.test(s.t || ''); n.style.display = nx ? 'none' : ''; if (!nx) q.sp.textContent = bkWords(s.t || '', c, D, o, s); return; }
         n.textContent = '';
-        if (t === 'num') { n.appendChild(bkNum(bkWords('{NO}', c, D, o, s), s)); n.className = 'wbk-num'; return; }
+        if (t === 'num') { n.style.display = noNo ? 'none' : ''; if (!noNo) n.appendChild(bkNum(bkWords('{NO}', c, D, o, s), s)); n.className = 'wbk-num'; return; }
         if (t === 'bio') {
           (s.L || []).forEach(function (line) {
             var p = h('p'), any = false;

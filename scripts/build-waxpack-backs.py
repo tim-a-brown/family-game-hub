@@ -24,6 +24,12 @@ The work dir holds what was downloaded, each step optional (a missing one leaves
                       (2011-topps-baseball, 2012-topps-series-2-baseball): the site's year indexes list them
                       (/sports-cards-sets/mlb-baseball-cards/<y>-baseball-cards, 1980-89-baseball, 1990-99-baseball)
   ba/<maker>-<y>.html Baseball Almanac's checklist (ba/<maker>-<y>-s1.html for one series), joined by player id
+  bcp/<maker>-<y>.html Baseballcardpedia's page of the set, baseballcardpedia.com/index.php/<Year>_<Set> (never www.:
+                      its certificate doesn't cover it). The set's title is the first of these the site has, from its
+                      title search (api.php?action=query&list=prefixsearch&pssearch=<year>): Topps, Bowman, Fleer or
+                      Fleer Tradition, Ultra, Flair or Flair Showcase, SP or SP Authentic, Upper Deck, Collector's
+                      Choice, Skybox or Skybox Premium, O-Pee-Chee, Goudey, Play Ball, 1914-15 Cracker Jack. Fetched one
+                      at a time a second apart with the User-Agent "FamilyGameHub/1.0 (private family app)"
 
 A player's entry (every field optional except b or p):
   g    given name ("George Kenneth"), x the suffix ("Jr."), m his MLBAM id
@@ -704,13 +710,16 @@ for r in rows(people):
     if pid: last[skey(r['nameLast'] or '')].append((pid, skey(r['nameFirst']), skey(r['nameGiven'])))
 def active(p, yr): return any(r[0] in (yr - 2, yr - 1, yr) for r in ent[p].get('b', []) + ent[p].get('p', []))
 def bcpWho(nm, yr):   # one name on a card: the player's id, and how surely: 'n' by name, 'l' by last name and initial
-    nm = re.sub(r'\s+(Jr|Sr|II|III|IV)\.?$', '', nm.strip().strip(',').strip())
+    nm = nm.strip().strip(',').strip(); sx = re.search(r',?\s+(Jr|Sr|II|III|IV)\.?$', nm)
+    if sx: nm = nm[:sx.start()]
+    def bysx(c):   # Ken Griffey Jr. and Sr. both played in 1990: the suffix on the card says which
+        return [p for p in c if (ent[p].get('x') or '').rstrip('.') == sx.group(1)] if sx and len(c) > 1 else c
     alts = [re.sub(r'\s*\([^)]*\)|\s*"[^"]*"', ' ', nm)]
     m = re.search(r'\(([^)]+)\)|"([^"]+)"', nm)
     if m: alts.insert(0, (m.group(1) or m.group(2)) + ' ' + nm[m.end():].strip())
     for a in alts:
         c = names.get(skey(a), [])
-        pick = [p for p in c if active(p, yr)] if len(c) > 1 else c
+        pick = bysx([p for p in c if active(p, yr)] if len(c) > 1 else c)
         if len(pick) == 1: return pick[0], 'n'
     w = skey(alts[-1]).split(' ')
     if len(w) < 2: return None, None
@@ -718,9 +727,10 @@ def bcpWho(nm, yr):   # one name on a card: the player's id, and how surely: 'n'
         if len(w) <= k: continue
         fst = w[0]; pick = [p for p, f1, g in last.get(' '.join(w[-k:]), []) if active(p, yr) and f1[:1] == fst[:1]
                               and (f1.startswith(fst) or fst.startswith(f1) or fst in g.split(' '))]
+        pick = bysx(pick)
         if len(pick) == 1: return pick[0], 'l'
     return None, None
-bcpHow = collections.Counter(); bagree = collections.Counter(); bdiffs, bloose = [], []
+bcpHow = collections.Counter(); bagree = collections.Counter(); bdiffs, bloose, bfix = [], [], collections.Counter()
 for f in sorted(glob.glob(W('bcp/*-*.html'))):
     key = os.path.basename(f)[:-5]; mk, yr = key.rsplit('-', 1); yr = int(yr); k2 = mk + ':' + str(yr)
     s = open(f, encoding='utf8', errors='ignore').read()
@@ -771,17 +781,27 @@ for f in sorted(glob.glob(W('bcp/*-*.html'))):
     twice = set(x[1] for L in cards.values() if len(set(x[1] for x in L if x[0] == 0)) > 1 for x in L if x[0] == 0)
     def crowd(no): return sum(1 for d in range(-5, 6) if d and no + d in twice)
     best = {pid: min(L, key=lambda x: (x[0], crowd(x[1]) if x[0] == 0 else 0, x[1])) for pid, L in cards.items()}
+    atNo = collections.defaultdict(set)   # number -> the players its card names, as his own card (rank 0) or not
+    for pid, L in cards.items():
+        for r, no, _ in L: atNo[no].add((pid, r == 0))
     hit = 0
     for pid, (rank, no, how) in best.items():
         if k2 in CL[pid]:
             if rank == 0:
-                bagree[CL[pid][k2] == no] += 1
-                if CL[pid][k2] != no: bdiffs.append((k2, pid, CL[pid][k2], no))
+                was = CL[pid][k2]; bagree[was == no] += 1
+                if was != no: bdiffs.append((k2, pid, was, no))
+                # the other checklists' number is not his own card here (another player's, a card he shares, or past
+                # the set's end: 1980 and 1986 O-Pee-Chee read with Topps' numbers), and this page has one card of
+                # his own: this page's number
+                one = len(set(x[1] for x in cards[pid] if x[0] == 0)) == 1
+                if was != no and one and how == 'n' and (pid, True) not in atNo.get(was, ()):
+                    CL[pid][k2] = no; bfix[k2] += 1
             continue
         CL[pid][k2] = no; hit += 1; bcpHow[('own', 'own', 'subset', 'shared')[rank] + ' ' + how] += 1
         if how == 'l' or rank > 1: bloose.append((k2, pid, no, rank, how))
     clstat['bcp:' + key] = (len(out), hit)
 print('Baseballcardpedia: numbers added by kind of card and match', dict(bcpHow), '; where another checklist numbers his own card too:', dict(bagree))
+print('Baseballcardpedia: numbers put right (the other checklist named a card not his own)', sum(bfix.values()), dict(bfix.most_common(12)))
 for pid, d in CL.items(): ent[pid]['no'] = d
 
 # ── write ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -797,7 +817,7 @@ for k, d in sorted(buck.items()):
 # each league's longest season in team games, for the leaders' qualifying (check-waxpack-backs.js reads it)
 json.dump({'g': {'%d %s' % k: lgGames(*k) for k in sorted(games_lg) if k[1]}}, open(os.path.join(OUT, '_lg.json'), 'w'), separators=(',', ':'))
 json.dump(diffs, open(os.path.join(WORK, 'cl-diffs.json'), 'w'))
-json.dump({'differ': bdiffs, 'added': bloose}, open(os.path.join(WORK, 'bcp-diffs.json'), 'w'))
+json.dump({'differ': bdiffs, 'added': bloose, 'fixed': bfix}, open(os.path.join(WORK, 'bcp-diffs.json'), 'w'))
 json.dump({'sets': clstat}, open(os.path.join(WORK, 'checklists.json'), 'w'), indent=0)
 print('waxpack backs: %d players in %d files, %.1f MB in all, the largest %.0f KB' % (len(ent), len(buck), tot / 1e6,
       max(os.path.getsize(os.path.join(OUT, k + '.json')) for k in buck) / 1e3))

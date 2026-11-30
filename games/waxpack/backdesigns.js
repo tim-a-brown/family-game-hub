@@ -775,5 +775,10 @@
     Object.keys(W.D).forEach(function (k) { var p = k.split(':'), s = spec({ mk: p[0], year: +p[1] }); out.push({ key: k, sure: s ? s.s.sure : '', note: s ? s.s.note || '' : 'none', own: !!D[k] }); });
     return out.sort(function (a, b) { return a.key < b.key ? -1 : 1; });
   }
-  root.WaxBacks = { D: D, spec: spec, table: table, opc: opcOf };
+  // maker-years whose back prints a number but no checklist of the set could be read (check-waxpack-backs.js part 5
+  // lists them): the back leaves its number out rather than print one that may be another player's card
+  var NOCL = { 'm101:1916': 1, 'm101:1917': 1, 'goudey:1935': 1, 'goudey:1937': 1, 'goudey:1939': 1, 'goudey:1940': 1,
+    'sp:2010': 1, 'skybox:1997': 1, 'skybox:1998': 1, 'skybox:2001': 1 };
+  function noChecklist(key) { return !!NOCL[key]; }
+  root.WaxBacks = { D: D, spec: spec, table: table, opc: opcOf, noChecklist: noChecklist, NOCL: NOCL };
 })(typeof window !== 'undefined' ? window : globalThis);

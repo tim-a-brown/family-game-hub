@@ -7,7 +7,8 @@
 //   4. the team splits (sp) added up over every opponent against the season's lines (Retrosheet against Lahman)
 //   5. coverage: of every card the game deals (each season in mlb.json, the card the next year), the share whose back
 //      has each field a set of that year prints (backdesigns.js says which), all seasons and regulars from 1950 (300
-//      at-bats, 100 innings or 15 saves: what a box deals)
+//      at-bats, 100 innings or 15 saves: what a box deals), and that the sets with no checklist read are the ones
+//      backdesigns.js's NOCL leaves the number off
 //   node scripts/check-waxpack-backs.js [--quiet]
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -227,6 +228,11 @@ console.log('5. Coverage over the cards the game deals');
   const withNo = {}; for (const pid in A) for (const k in A[pid].no || {}) withNo[k] = 1;
   const nos = Object.keys(PR).filter(k => PR[k].has('no'));
   console.log('  maker-years whose back prints a number: ' + nos.length + ', with a checklist read: ' + nos.filter(k => withNo[k]).length);
+  // a set with no checklist leaves its number out (backdesigns.js NOCL): the list must be exactly the sets without one
+  const none = nos.filter(k => !withNo[k]), NC = WB.NOCL || {};
+  console.log('  without a checklist (the back leaves its number out): ' + (none.join(' ') || 'none'));
+  for (const k of none) if (!NC[k]) say('no checklist for', k, 'but backdesigns.js NOCL does not list it: its back makes a number up');
+  for (const k of Object.keys(NC)) if (withNo[k] || !PR[k] || !PR[k].has('no')) say('backdesigns.js NOCL lists', k, 'but it has a checklist or prints no number');
 }
 console.log('\n' + (bad ? bad + ' faults in parts 1 and 2' : 'Parts 1 and 2: no faults') + '; ' + hand + ' numbers on the real backs differ (see above)');
 process.exit(bad ? 1 : 0);
