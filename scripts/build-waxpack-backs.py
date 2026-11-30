@@ -748,7 +748,7 @@ for f in sorted(glob.glob(W('bcp/*-*.html'))):
         grp.append((int(m.group(1)), m.group(2)))
     flush()
     if len(out) < 50: clstat['bcp:' + key] = (len(out), 0); continue
-    best = {}   # pid -> (rank, no)
+    cards = collections.defaultdict(list)   # pid -> [(rank, no, how)]
     for no, rest, insub in out:
         rest = re.sub(r'\s+(UER|ERR|COR)\b.*$', '', rest)
         tags = []
@@ -765,8 +765,12 @@ for f in sorted(glob.glob(W('bcp/*-*.html'))):
         if len(who) > 1 and not plain: continue
         rank = (0 if not insub else 1) if plain and len(who) == 1 else 2 if len(who) == 1 else 3
         for w, (pid, how) in who:
-            if not pid: continue
-            if pid not in best or (rank, no) < best[pid][:2]: best[pid] = (rank, no, how)
+            if pid: cards[pid].append((rank, no, how))
+    # a player on two plain cards: the one among other players' only cards, not in a run of cards of players found
+    # again elsewhere in the set (an untagged subset: Upper Deck's team checklists, 1996 Topps' Star Power)
+    twice = set(x[1] for L in cards.values() if len(set(x[1] for x in L if x[0] == 0)) > 1 for x in L if x[0] == 0)
+    def crowd(no): return sum(1 for d in range(-5, 6) if d and no + d in twice)
+    best = {pid: min(L, key=lambda x: (x[0], crowd(x[1]) if x[0] == 0 else 0, x[1])) for pid, L in cards.items()}
     hit = 0
     for pid, (rank, no, how) in best.items():
         if k2 in CL[pid]:
