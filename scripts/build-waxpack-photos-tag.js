@@ -194,7 +194,7 @@ function mlbTeams(pid, mid) {
   return [...o].join(',');
 }
 
-module.exports = { classify, mlbTeams, faceStr, manyFaces, teamsByYear, imgName };
+module.exports = { classify, mlbTeams, faceStr, manyFaces, teamsByYear, imgName, fold };
 if (MAIN) (async () => {
   if (STEP === 'meta') {
     const R = rd('meta.json', {}), todo = commonsPaths().filter(p => !(p in R)); console.log('to read', todo.length);
