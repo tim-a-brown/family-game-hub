@@ -531,6 +531,59 @@
       if (im.complete && im.naturalWidth) go();
     });
   }
+  // ── The figure printed in an empty second-picture slot ─────────────────────────────────────────────────────
+  // A two-picture design whose player has no action photo prints a solid figure there instead, in his position (a
+  // pitcher pitching, a catcher in his crouch, an infielder fielding or throwing, an outfielder reaching or running, a
+  // hitter batting from his own side), traced from photographs of ballplayers (WaxDesigns.kit.SIL and fig()). Its ink
+  // is the team's color where that reads on the slot's ground, else the second color, else the era's black or cream;
+  // a frame that held a photo (no cut) gets a ground of paper tinted by that ink. The inset's sil option sets it per
+  // design: {k: pose, c: ink, g: the ground's color for the choice of ink, bg: a ground of its own, pad: [t, r, b, l]
+  // fractions of the box, gd: 0 no shadow under his feet, sw/sc: an outline, o: its opacity, flip: face the other
+  // way, of2: 0 hide the design's frame for the slot}; sil: false leaves the slot empty as before.
+  function silPose(c, q) {
+    if (q.k) return q.k;
+    var p = posOf(c), h = hash('sil|' + (c.pid || c.name || ''));
+    if (c.role === 'p' || p === 'P') return 'pitch';
+    if (p === 'C') return 'catch';
+    if (p === '1B') return 'first';
+    if (/^(SS|2B|3B)$/.test(p)) return h & 1 ? 'throw' : 'field';
+    if (/^(OF|LF|CF|RF)$/.test(p)) return ['reach', 'run', 'swing'][h % 3];
+    return h & 1 ? 'swing' : 'bat';
+  }
+  function lumOf(col) { var c = rgb(col).map(function (v) { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+  function contrastOf(a, b) { var x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+  // the first plain color in a CSS background, the team's colors read as themselves
+  function groundOf(v, cl) {
+    var m = /#([0-9a-f]{6}|[0-9a-f]{3})\b|var\(--(t1|t2)\)|\b(t1|t2)\b/i.exec(String(v || '')); if (!m) return '';
+    if (m[2] || m[3]) return (m[2] || m[3]) === 't1' ? cl[0] : cl[1];
+    var x = m[1]; if (x.length === 3) x = x.replace(/(.)/g, '$1$1'); return '#' + x;
+  }
+  function silIn(n, im, c, l, spec) {
+    var K = root.WaxDesigns && root.WaxDesigns.kit, s3 = l[5] || {}, q = s3.sil;
+    if (!K || !K.fig || q === false) return false;
+    q = q || {};
+    var cl = colors(c), cut = s3.cut, cbg = cut && typeof cut === 'object' ? cut.bg : s3.bg, own = !cut && !q.bg;
+    var tok = function (v) { return v === 't1' ? cl[0] : v === 't2' ? cl[1] : v; };
+    // the ground the figure lies on: the design says, or the slot's own, or the card's
+    var g = q.g || groundOf(q.bg ? bgOf(q.bg, c) : cbg && cbg !== 'transparent' ? bgOf(cbg, c) : '', cl) || (own ? '#f3eee0' : groundOf(bgOf(spec.bg, c), cl)) || '#f3eee0';
+    var ink2 = q.c ? tok(q.c) : [cl[0], cl[1], '#1d1b19', '#f4efe2'].filter(function (x) { return contrastOf(x, g) >= (q.min || 2.6); })[0] || (lumOf(g) > .3 ? '#1d1b19' : '#f4efe2');
+    if (im.parentNode) im.parentNode.removeChild(im);
+    n.classList.add('wxt-sil'); n.classList.remove('wait', 'cut', 'nocut');
+    if (q.bg) n.style.background = bgOf(q.bg, c);
+    else if (own) n.style.background = 'radial-gradient(ellipse 80% 70% at 50% 45%, color-mix(in srgb, ' + ink2 + ' 8%, #f6f1e4), color-mix(in srgb, ' + ink2 + ' 20%, #ebe3cf))';
+    var w = l[3] * 10, hh = l[4] * 10, round = s3.s === 'circle';
+    var pd = q.pad || (round ? [.17, .17, .15, .17] : own ? [.1, .08, .07, .08] : [.08, .06, .05, .06]);
+    var x = w * pd[3], y = hh * pd[0], bw = w * (1 - pd[1] - pd[3]), bh = hh * (1 - pd[0] - pd[2]);
+    var k = silPose(c, q), b = bt(c), lefty = /^(pitch|throw)$/.test(k) ? b.charAt(1) === 'L' : /^(bat|swing)$/.test(k) ? b.charAt(0) === 'L' : false;
+    var fl = !!lefty !== !!q.flip;
+    var f = K.SIL[k] || K.SIL.bat, sc = Math.min(bw / f[0], bh / f[1]), fw = f[0] * sc, foot = y + bh;
+    var gd = q.gd === 0 ? '' : '<ellipse cx="' + (x + bw / 2).toFixed(1) + '" cy="' + (foot - bh * .006).toFixed(1) + '" rx="' + (fw * .46).toFixed(1) + '" ry="' + Math.max(bh * .022, 3).toFixed(1) + '" fill="' + ink2 + '" opacity=".28"/>';
+    var svg = '<svg viewBox="0 0 ' + w.toFixed(1) + ' ' + hh.toFixed(1) + '" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + gd +
+      K.fig(k, x, y, bw, bh, { c: ink2, flip: fl, sw: q.sw, sc: q.sc ? tok(q.sc) : undefined }) + '</svg>';
+    var box = h('i', 'wxt-silf'); box.innerHTML = svg; if (q.o != null) box.style.opacity = q.o; n.appendChild(box);
+    if (q.of2 === 0) { var hs = n.parentNode; if (hs) hs.querySelectorAll('[data-of2]').forEach(function (d) { d.style.display = 'none'; }); }
+    return true;
+  }
   function designPic(c, o, p, el) {
     var box = picture(c, o); box.classList.add('wxt-ph');
     place(box, p.r[0], p.r[1], p.r[2], p.r[3]);
@@ -704,8 +757,10 @@
         var l5 = l[5] || {}, hd2 = l5.s === 'circle' || l5.zm >= 1.5, k2 = l5.one ? false : 'action';
         var ru2 = !o.art && realPhoto(c, 480, k2);
         var pend2 = null;
-        if (ru2) { var nn = n, hs = host; pend2 = swapIn(im2, ru2.then(function (u) { if (!u && k2) { nn.style.display = 'none'; hs.querySelectorAll('[data-of2]').forEach(function (d) { d.style.display = 'none'; }); } return u; })); }
-        var s3 = l[5] || {}; if (s3.zi != null) n.style.zIndex = s3.zi; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) { im2.style.objectPosition = s3.pos; im2.dataset.pos = s3.pos; } if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; im2.dataset.face = s3.face || (hd2 ? '0.5,0.48,0.42' : '0.5,0.3,0'); if (s3.hd) im2.dataset.hd = s3.hd; var s4 = Object.assign({}, s3); delete s4.face; delete s4.hd; delete s4.one; delete s4.f; delete s4.s; delete s4.need2; delete s4.pos; delete s4.zm; delete s4.feather; delete s4.cut; delete s4.edge; delete s4.stroke; delete s4.cf; delete s4.when; sty(n, s4);
+        // with no action photo the slot holds a figure printed in the player's position (silIn); a design that says
+        // sil: false gives the slot, and its frame (of2), back to its own ground as before
+        if (ru2) { var nn = n, hs = host, ll = l; pend2 = swapIn(im2, ru2.then(function (u) { if (!u && k2 && !silIn(nn, im2, c, ll, spec)) { nn.style.display = 'none'; hs.querySelectorAll('[data-of2]').forEach(function (d) { d.style.display = 'none'; }); } return u; })); }
+        var s3 = l[5] || {}; if (s3.zi != null) n.style.zIndex = s3.zi; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) { im2.style.objectPosition = s3.pos; im2.dataset.pos = s3.pos; } if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; im2.dataset.face = s3.face || (hd2 ? '0.5,0.48,0.42' : '0.5,0.3,0'); if (s3.hd) im2.dataset.hd = s3.hd; var s4 = Object.assign({}, s3); delete s4.face; delete s4.hd; delete s4.one; delete s4.f; delete s4.s; delete s4.need2; delete s4.pos; delete s4.zm; delete s4.feather; delete s4.cut; delete s4.edge; delete s4.stroke; delete s4.cf; delete s4.when; delete s4.sil; sty(n, s4);
         if (s3.feather) featherMask(n, s3.feather, s3.s === 'circle');
         if (s3.cut) cutOut(n, im2, Object.assign({ edge: s3.edge, stroke: s3.stroke, cf: s3.cf }, typeof s3.cut === 'object' ? s3.cut : {}), pend2);
       }

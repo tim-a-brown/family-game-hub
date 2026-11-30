@@ -612,7 +612,7 @@
   // 1992 (from memory): a black-and-white portrait on a light ground, a small color action picture at the lower right,
   // the Studio '92 script at the top, the name at the foot
   def('studio', 1992, { bg: '#d9d4c8', tex: ['grain'], ph: P(5, 5, 90, 118, { f: 'grayscale(1) contrast(1.1)', b: '0 0 0 .3cqw #333' }),
-    L: [I(62, 82, 30, 38, { need2: 1, sh: '0 0 0 .5cqw #fff', pos: '50% 30%' }), T('NM', 6, 125, 88, 8, { f: HV, w: 700, z: 4.6, c: '#222', up: 1 }), T('ft', 6, 132, 88, 5, { f: HV, w: 600, z: 3, c: '#555', up: 1 }),
+    L: [I(62, 82, 30, 38, { need2: 1, sil: { bg: '#e4e1da', c: '#2a2a2a' }, sh: '0 0 0 .5cqw #fff', pos: '50% 30%' }), T('NM', 6, 125, 88, 8, { f: HV, w: 700, z: 4.6, c: '#222', up: 1 }), T('ft', 6, 132, 88, 5, { f: HV, w: 600, z: 3, c: '#555', up: 1 }),
       MK(6, 6, 26, 9)],
     bk: bk('white', {}), sure: 'c', note: 'from memory' });
   // 1993 (from memory): a color portrait over the team's jersey, the name in a gold signature across the foot

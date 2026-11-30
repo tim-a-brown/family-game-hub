@@ -662,7 +662,7 @@
   // in it, Bowman in red script at the top right, the team's mark at the lower left, the first name in white capitals
   // over the last name in large wide silver capitals
   var BW95 = { bg: '#f8f8f5', ph: P(2.4, 2.4, 95.2, 132.4, { f: 'saturate(1.12) contrast(1.06)' }),
-    L: [B(2.4, 2.4, 18.6, 132.4, { bg: 'linear-gradient(90deg,rgba(40,70,30,.92),rgba(60,100,40,.7))' }), I(2.4, 2.4, 18.6, 108, { need2: 1, f: 'grayscale(1) sepia(1) hue-rotate(50deg) saturate(1.6) brightness(.85)', o: .7, pos: '50% 20%', zm: 1.3 }),
+    L: [B(2.4, 2.4, 18.6, 132.4, { bg: 'linear-gradient(90deg,rgba(40,70,30,.92),rgba(60,100,40,.7))' }), I(2.4, 2.4, 18.6, 108, { need2: 1, sil: { bg: 'none', c: '#eef3e2', o: .75, pad: [.36, .1, .05, .1] }, f: 'grayscale(1) sepia(1) hue-rotate(50deg) saturate(1.6) brightness(.85)', o: .7, pos: '50% 20%', zm: 1.3 }),
       K(64, 2.8, 30, 8.6), G(3.6, 111, 19, 19, { kind: 'primary' }),
       T('FN', 40, 107.6, 56, 5.6, { f: MIC, z: 3.6, c: '#fff', al: 'r', up: 1, ls: '.06em', sh: 1 }),
       V(22, 113, 74, 15, svt(740, 150, '<defs><linearGradient id="bw95" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#8e96a0"/><stop offset="1" stop-color="#d6dbe0"/></linearGradient></defs><text data-fit="730" x="736" y="118" text-anchor="end" style="font-family:\'Wax F Michroma\',sans-serif;font-size:92px" fill="url(#bw95)" stroke="#20242a" stroke-width="4" paint-order="stroke">{LN}</text>'))],
@@ -800,15 +800,15 @@
       V(60, 40, 40, 60, '<svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg"><g stroke="#f4eec8" stroke-width="6" fill="none"><path d="M20 160 400 40M60 300 400 200M100 430 400 360"/></g>' + fig('run', 286, 30, 80, 124, { c: '#22382c' }) + '</svg>'),
       T('NM', 36, 3.6, 60, 8, { f: JOST, w: 700, z: 5.4, c: '#151515', al: 'r', up: 1 }),
       V(2.6, 112, 94.8, 23.4, '<svg viewBox="0 0 948 234" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 120 948 0V234H0Z" fill="#1f3a9a"/><text x="250" y="190" style="font-family:\'Wax Script\',cursive;font-size:92px" fill="#fff">Lou Gehrig</text><text x="760" y="205" style="font-family:\'Wax Script\',cursive;font-size:60px" fill="#fff">says...</text></svg>'),
-      I(4, 115.4, 22, 20, { f: 'grayscale(1) sepia(.4) hue-rotate(190deg) saturate(2.2) contrast(1.1) brightness(1.05)', pos: '50% 10%', zm: 1.6, zi: 4 })],
+      I(4, 115.4, 22, 20, { sil: { bg: 'none', c: '#f3ecd6', k: 'bat', gd: 0, pad: [.08, .1, .06, .1] }, f: 'grayscale(1) sepia(.4) hue-rotate(190deg) saturate(2.2) contrast(1.1) brightness(1.05)', pos: '50% 10%', zm: 1.6, zi: 4 })],
     bk: bk('early', { st: '#efe6cc' }), sure: 'a' });
   // 1935 (Ruth, McManus, Brandt, Maranville): the four-in-one, four heads in a red frame, each with a name and team in
   // white; this card's player is two of them (his two photos), the other two places a plain painted field with his
   // name and team, since a card here carries one player
   def('goudey', 1935, { bg: '#c8352b', tex: ['grain', 'fade'], ph: P(3.6, 3.6, 45.6, 65.2, { f: 'saturate(1.3) contrast(.98) brightness(1.04) sepia(.12)', bg: '#e9c46a' }),
-    L: [B(50.8, 3.6, 45.6, 65.2, { bg: '#e6c27a' }), I(50.8, 3.6, 45.6, 65.2, { f: 'saturate(1.3) contrast(.98) brightness(1.04) sepia(.18)', pos: '50% 6%', zm: 1.7 }),
-      B(3.6, 70.8, 45.6, 65.6, { bg: '#9cc0d8' }), I(3.6, 70.8, 45.6, 65.6, { f: 'saturate(1.2) contrast(1) brightness(1.06) sepia(.3) hue-rotate(-8deg)', pos: '50% 6%', zm: 1.7 }),
-      I(50.8, 70.8, 45.6, 65.6, { f: 'saturate(1.3) contrast(.98) brightness(1.04) sepia(.12)', pos: '50% 6%', zm: 1.6 }),
+    L: [B(50.8, 3.6, 45.6, 65.2, { bg: '#e6c27a' }), I(50.8, 3.6, 45.6, 65.2, { zi: 2, sil: { bg: 'none', g: '#e6c27a', pad: [.1, .06, .06, .24] }, f: 'saturate(1.3) contrast(.98) brightness(1.04) sepia(.18)', pos: '50% 6%', zm: 1.7 }),
+      B(3.6, 70.8, 45.6, 65.6, { bg: '#9cc0d8' }), I(3.6, 70.8, 45.6, 65.6, { zi: 2, sil: { bg: 'none', g: '#9cc0d8', pad: [.1, .06, .06, .24] }, f: 'saturate(1.2) contrast(1) brightness(1.06) sepia(.3) hue-rotate(-8deg)', pos: '50% 6%', zm: 1.7 }),
+      I(50.8, 70.8, 45.6, 65.6, { zi: 2, sil: { bg: '#e3d3a8', pad: [.08, .1, .24, .1] }, f: 'saturate(1.3) contrast(.98) brightness(1.04) sepia(.12)', pos: '50% 6%', zm: 1.6 }),
       B(48.6, 3, 2.8, 134, { bg: '#c8352b' }), B(3, 68.4, 94, 2.8, { bg: '#c8352b' }),
       V(4, 52, 44, 16, svt(440, 160, '<text data-fit="420" x="20" y="70" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-size:56px" fill="#1e2f66">{LN}</text><text data-fit="420" x="40" y="126" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-style:italic;font-size:42px" fill="#1e2f66">{TM}</text>'), { zi: 4 }),
       V(52, 10, 14, 54, svt(140, 540, '<text data-fit="500" transform="translate(70 520) rotate(-90)" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-size:56px" fill="#1e2f66">{LN}</text><text data-fit="300" transform="translate(126 520) rotate(-90)" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-style:italic;font-size:40px" fill="#1e2f66">{TM}</text>'), { zi: 4 }),
@@ -894,7 +894,7 @@
   def('upperdeck', 1994, { bg: '#1b1b1b', ph: P(17.6, 0, 82.4, 140, { f: 'saturate(1.05) contrast(1.06)' }),
     L: [B(0, 0, 17.6, 140, { bg: 'repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 .4cqw,transparent .4cqw 1.2cqw),linear-gradient(180deg,#2a2622,#141210)' }),
       V(0, 0, 17.6, 62, '<svg viewBox="0 0 176 620" xmlns="http://www.w3.org/2000/svg"><text data-fit="610" transform="translate(150 615) rotate(-90)" style="font-family:\'Wax F Big Shoulders\',sans-serif;font-weight:900;font-size:190px;letter-spacing:4px" fill="#302c28">{PF}</text></svg>', { up: 1 }),
-      I(0, 62, 17.6, 78, { f: 'grayscale(1) sepia(.2) contrast(1.2) brightness(.95)', pos: '50% 25%', zm: 1.2, o: .85 }), B(17.2, 0, .6, 140, { bg: '#b07848' }),
+      I(0, 62, 17.6, 78, { sil: { bg: 'none', c: '#e2dccf', o: .8, gd: 0, pad: [.04, .06, .24, .06] }, f: 'grayscale(1) sepia(.2) contrast(1.2) brightness(.95)', pos: '50% 25%', zm: 1.2, o: .85 }), B(17.2, 0, .6, 140, { bg: '#b07848' }),
       V(0, 12, 17.6, 48, '<svg viewBox="0 0 176 480" xmlns="http://www.w3.org/2000/svg"><text data-fit="460" transform="translate(78 470) rotate(-90)" style="font-family:\'Wax Script\',cursive;font-size:56px" fill="#d39a68">{fn}</text><text data-fit="460" transform="translate(140 470) rotate(-90)" style="font-family:Copperplate,\'Copperplate Gothic Bold\',\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:58px" fill="#c98a58" stroke="#3a2210" stroke-width="1" paint-order="stroke">{LN}</text></svg>'),
       T('TM', 61, 66, 72, 5, { f: CP, w: 700, z: 3.6, c: '#c98a58', ls: '.9em', al: 'c', rot: -90 }), K(1.8, 120, 14, 14)],
     bk: UDBK, sure: 'a' });
@@ -1101,7 +1101,7 @@
   // the top right, the name in a gold script with its initial on a crowned shield in the middle, the team spaced in
   // thin capitals between two rules under it
   var FL94 = { bg: '#3a2f2a', tex: 'gloss', ph: P(0, 0, 100, 140, { f: 'saturate(1.05) contrast(1.04)' }),
-    L: [I(0, 0, 70, 96, { o: .42, f: 'saturate(.8) blur(.2px)', pos: '50% 20%', zm: 1.4 }), K(64, 2, 32, 12),
+    L: [I(0, 0, 70, 96, { o: .42, sil: { bg: 'none', c: '#f4ead8', o: .55, gd: 0, pad: [.06, .1, .1, .06] }, f: 'saturate(.8) blur(.2px)', pos: '50% 20%', zm: 1.4 }), K(64, 2, 32, 12),
       B(0, 106, 100, 34, { bg: 'linear-gradient(180deg,rgba(255,240,220,0),rgba(255,240,220,.35) 60%,rgba(255,240,220,.15))' }),
       V(3, 129, 94, 6, '<svg viewBox="0 0 940 60" xmlns="http://www.w3.org/2000/svg"><path d="M0 8H940M0 52H940" stroke="#c9a560" stroke-width="2"/></svg>'),
       V(2, 102, 96, 38, '<svg viewBox="0 0 960 380" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fl94" x2="1" y2="1"><stop offset="0" stop-color="#f3e2a4"/><stop offset=".5" stop-color="#9c7a34"/><stop offset="1" stop-color="#e6cc84"/></linearGradient><clipPath id="fl94c"><rect x="392" y="56" width="176" height="200"/></clipPath></defs>' +
