@@ -685,6 +685,99 @@ for f in sorted(glob.glob(W('ba/*-*.html'))):
             if CL[pid][k2] != plain[-1][0]: diffs.append((k2, pid, CL[pid][k2], plain[-1][0], L))
         CL[pid][k2] = plain[-1][0]; hit += 1
     clstat['ba:' + key] = (n0, hit)
+
+# Baseballcardpedia's checklists (bcp/<maker>-<year>.html): only where the two above have no number for the player.
+# The Checklist part of the page, its Base Set (or Series) sections only, a line a card: "708 Dale Murphy / Lance
+# Parrish / Bo Diaz / Ernie Whitt RC". A player's own card is a single name whose tags only flag it (RC, DP, SP...),
+# outside a short subset list (the first list under a subset heading: Record Breakers); then a subset card of his own
+# (an All-Star, In Action, a manager's card), then a card he shares with others (Rookie Stars): every named player gets
+# its number. Leaders' and team cards never count. Names join by first and last name, or a nickname in the name
+# ("Arthur (Dazzy) Vance"), else by last name and first initial; either only where one player fits who played the two
+# seasons before the set's year or that year.
+BFLAG = set('RC DP SP SSP XRC UER ERR COR VAR RCL FOIL 1ST FY KRC SR FW FS PROS ROOK TP FDP OLY USA DD AU FUT PR '
+            'RR P PRO II III IV JR SR'.split())
+BLEAD = set('LL TL LDR TC CL CHECKLIST HR RBI SO W ERA AVG SB SV K BA L13 STAT STARS TEAM'.split())
+BOUT = re.compile(r'Parallel|Insert|Promo|Autograph|Relic|Game.?Used|Variation|Error|Pre.?Production|Mirror|Test|Box|Patch|Bonus|Sticker|Update|Traded|Sample', re.I)
+last = collections.defaultdict(list)   # skey(last name) -> [(pid, first, given)]
+for r in rows(people):
+    pid = pidOf.get(r['playerID'])
+    if pid: last[skey(r['nameLast'] or '')].append((pid, skey(r['nameFirst']), skey(r['nameGiven'])))
+def active(p, yr): return any(r[0] in (yr - 2, yr - 1, yr) for r in ent[p].get('b', []) + ent[p].get('p', []))
+def bcpWho(nm, yr):   # one name on a card: the player's id, and how surely: 'n' by name, 'l' by last name and initial
+    nm = re.sub(r'\s+(Jr|Sr|II|III|IV)\.?$', '', nm.strip().strip(',').strip())
+    alts = [re.sub(r'\s*\([^)]*\)|\s*"[^"]*"', ' ', nm)]
+    m = re.search(r'\(([^)]+)\)|"([^"]+)"', nm)
+    if m: alts.insert(0, (m.group(1) or m.group(2)) + ' ' + nm[m.end():].strip())
+    for a in alts:
+        c = names.get(skey(a), [])
+        pick = [p for p in c if active(p, yr)] if len(c) > 1 else c
+        if len(pick) == 1: return pick[0], 'n'
+    w = skey(alts[-1]).split(' ')
+    if len(w) < 2: return None, None
+    for k in (2, 1):   # a two-word last name first (Van Slyke)
+        if len(w) <= k: continue
+        fst = w[0]; pick = [p for p, f1, g in last.get(' '.join(w[-k:]), []) if active(p, yr) and f1[:1] == fst[:1]
+                              and (f1.startswith(fst) or fst.startswith(f1) or fst in g.split(' '))]
+        if len(pick) == 1: return pick[0], 'l'
+    return None, None
+bcpHow = collections.Counter(); bagree = collections.Counter(); bdiffs, bloose = [], []
+for f in sorted(glob.glob(W('bcp/*-*.html'))):
+    key = os.path.basename(f)[:-5]; mk, yr = key.rsplit('-', 1); yr = int(yr); k2 = mk + ':' + str(yr)
+    s = open(f, encoding='utf8', errors='ignore').read()
+    i = s.find('id="Checklist"'); j = s.find('<h1', i + 10)
+    if i < 0: continue
+    s = s[i:j if j > 0 else None]
+    s = re.sub(r'<h2 id="([^"]+)"[^>]*>', r'\n@@H2 \1\n', s); s = re.sub(r'<h3 id="([^"]+)"[^>]*>', r'\n@@H3 \1\n', s)
+    s = re.sub(r'</?(ul|ol|table)[^>]*>', '\n@@UL\n', s); s = re.sub(r'<(li|p|br|tr|div)[^>]*>|</(li|p|tr|div)>', '\n', s)
+    L = [x.replace('\xa0', ' ').strip() for x in html.unescape(re.sub(r'<[^>]+>', '', s)).split('\n')]
+    out, h2ok, sub, grp = [], True, False, []
+    def flush():
+        global sub
+        for no, rest in grp: out.append((no, rest, sub and len(grp) < 40))
+        if grp: sub = False
+        grp.clear()
+    for x in L:
+        if not x: continue
+        if x.startswith('@@'):
+            flush()
+            if x.startswith('@@H2 '): h2ok = not BOUT.search(x[5:]); sub = False
+            elif x.startswith('@@H3 '): sub = True
+            continue
+        m = re.match(r'^(\d{1,4})[A-Za-z]?\.?\s+(\S.*)$', x)
+        if not m or not h2ok: flush(); continue
+        grp.append((int(m.group(1)), m.group(2)))
+    flush()
+    if len(out) < 50: clstat['bcp:' + key] = (len(out), 0); continue
+    best = {}   # pid -> (rank, no)
+    for no, rest, insub in out:
+        rest = re.sub(r'\s+(UER|ERR|COR)\b.*$', '', rest)
+        tags = []
+        while True:
+            m = re.search(r'\s+\(?([A-Z0-9][A-Za-z0-9\-]{0,5})\)?$', rest)
+            if not m or not re.match(r'^([A-Z0-9\-]+|1st)$', m.group(1)): break
+            tags.append(m.group(1).upper()); rest = rest[:m.start()]
+        if any(t in BLEAD for t in tags): continue
+        plain = all(t in BFLAG or t.isdigit() for t in tags)
+        # "Rookie Stars - Lou Piniella/Richie Scheinblum": the part of the line that names players
+        parts = [[w for w in re.split(r'\s*/\s*|\s+&\s+', q) if w.strip()] for q in rest.split(' - ')]
+        parts = [[(w, bcpWho(w, yr)) for w in q] for q in parts]
+        who = max(parts, key=lambda q: sum(1 for _, r in q if r[0]))
+        if len(who) > 1 and not plain: continue
+        rank = (0 if not insub else 1) if plain and len(who) == 1 else 2 if len(who) == 1 else 3
+        for w, (pid, how) in who:
+            if not pid: continue
+            if pid not in best or (rank, no) < best[pid][:2]: best[pid] = (rank, no, how)
+    hit = 0
+    for pid, (rank, no, how) in best.items():
+        if k2 in CL[pid]:
+            if rank == 0:
+                bagree[CL[pid][k2] == no] += 1
+                if CL[pid][k2] != no: bdiffs.append((k2, pid, CL[pid][k2], no))
+            continue
+        CL[pid][k2] = no; hit += 1; bcpHow[('own', 'own', 'subset', 'shared')[rank] + ' ' + how] += 1
+        if how == 'l' or rank > 1: bloose.append((k2, pid, no, rank, how))
+    clstat['bcp:' + key] = (len(out), hit)
+print('Baseballcardpedia: numbers added by kind of card and match', dict(bcpHow), '; where another checklist numbers his own card too:', dict(bagree))
 for pid, d in CL.items(): ent[pid]['no'] = d
 
 # ── write ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -700,6 +793,7 @@ for k, d in sorted(buck.items()):
 # each league's longest season in team games, for the leaders' qualifying (check-waxpack-backs.js reads it)
 json.dump({'g': {'%d %s' % k: lgGames(*k) for k in sorted(games_lg) if k[1]}}, open(os.path.join(OUT, '_lg.json'), 'w'), separators=(',', ':'))
 json.dump(diffs, open(os.path.join(WORK, 'cl-diffs.json'), 'w'))
+json.dump({'differ': bdiffs, 'added': bloose}, open(os.path.join(WORK, 'bcp-diffs.json'), 'w'))
 json.dump({'sets': clstat}, open(os.path.join(WORK, 'checklists.json'), 'w'), indent=0)
 print('waxpack backs: %d players in %d files, %.1f MB in all, the largest %.0f KB' % (len(ent), len(buck), tot / 1e6,
       max(os.path.getsize(os.path.join(OUT, k + '.json')) for k in buck) / 1e3))
