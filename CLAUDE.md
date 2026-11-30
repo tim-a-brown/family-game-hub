@@ -2147,9 +2147,14 @@ Underlying principles for everything:
 - **A box of cards** (Tim, 2026-11-20: "an option for wax pack to randomly generate a lot of baseball cards in case a user
   doesn't have physical baseball cards at the moment"): on the stack, a wax-pack tile beside the empty slot and the
   button under the grid ("No cards at hand? Open a box", or "Fill the stack from a box of cards") deal a box
-  (`openBox`, `dealBox`, `boxPlan`, `boxDraw` in ui.js): real players on real card-years from 1950 on (a card shows the
-  season before its year, a regular's season of 300 at-bats or 100 innings, or a closer's 15 saves), about 3 in 10 drawn
-  from star seasons (`starSeason`) so the milestone powers turn up, an All-Star season sometimes an All-Star card. A box
+  (`openBox`, `dealBox`, `boxPlan`, `poolDraw` in ui.js) from **one pool of every real card** (Tim, 2026-11-30: "the cards
+  from all eras and sets and brands all go into a pool so t206 honus Wagner is as likely to be picked as 1988 topps Billy
+  Ripken as 1988 donruss billy Ripken"): `games/waxpack/pool.json` (from `scripts/build-waxpack-pool.py`, the sets'
+  checklists: 150,435 cards in 380 maker-years, read only when a box is opened), each card as likely as any other; a slot
+  takes the first card drawn whose player fits it in the season the card shows (a card shows the season before its year);
+  the card keeps its real maker and number (none for a set printed without numbers: T206, Old Judge and the like), so
+  its design and back are that real card's. No playing-time minimum and no star bias: a bench player's card is as likely
+  as a star's. With WaxLic off the box deals a card per player-season from mlb.json, with no maker or number. A box
   holds what two teams need, counted against what the stack already has: 7 pitchers (8 for 15 cards each), two players
   whose main position that season is each of C, SS, 2B, CF, 3B, 1B, LF and RF, 1 to 3 odd cards (a Team card is one of
   the box's players' teams), then hitters to the draft's count plus 4. The draw is seeded from `Math.random`, so a demo

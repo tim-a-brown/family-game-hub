@@ -595,40 +595,69 @@
       Kit.sfx('deal'); Kit.haptic('medium'); renderStack();
     });
   }
-  // ── A box of cards: a stack dealt from the record book, for trying the game with no cards at hand ──────────
-  // Real players on real card-years (a card shows the season before its year), any season from 1950 on, regulars
-  // and stars mixed so the milestone powers turn up now and then. A box holds what two teams need: a catcher, the
-  // infield and the outfield twice over, seven or eight pitchers, more hitters and a few odd cards. Dealt cards are
-  // marked (c.dealt) and play in this game only: they never join your league, which keeps the cards you logged,
-  // unless you keep one from its sheet. The draw is seeded from Math.random, so a demo's seeded page deals the same box.
+  // ── A box of cards: a stack dealt from the pool of real cards, for trying the game with no cards at hand ─────
+  // The pool (waxpack/pool.json, built by scripts/build-waxpack-pool.py from the sets' checklists) holds one entry for
+  // every real card of every set the game draws: the player, the maker, the year and the card's number (none for a set
+  // that printed none, as T206 and Old Judge did). Every card in it is as likely as any other, so a T206 Honus Wagner
+  // comes up as often as a 1988 Topps or a 1988 Donruss Billy Ripken, and a bench player's card as often as a star's.
+  // A box still holds what two teams need: a catcher, the infield and the outfield twice over, seven or eight
+  // pitchers, more hitters and a few odd cards. Each slot draws among the pool's cards whose player fits it in the
+  // season the card shows (the year before the card's, as the engine plays it); a card whose player has no season
+  // the engine can play from it (a tribute card of a long-retired star, a prospect before his first game) is drawn
+  // again. Dealt cards are marked (c.dealt) and play in this game only: they never join your league, which keeps the
+  // cards you logged, unless you keep one from its sheet. The draw is seeded from Math.random, so a demo's seeded
+  // page deals the same box. The pool is fetched the first time a box is opened, never at page start; it is Family
+  // data (SOURCES.md), so with the licensed parts off a box deals from the record book alone (openPool).
   var BOXPOS = ['C', 'SS', '2B', 'CF', '3B', '1B', 'LF', 'RF'], ODD = ['team', 'checklist', 'leaders', 'highlight'];
   function boxSize() { return need() + 4; }
-  function starSeason(s, role) {
-    if (role === 'p') return s.w >= 18 || s.so >= 200 || s.sv >= 25 || s.ipo >= 690 || s.ipo >= 450 && s.er * 27 / s.ipo < 2.7;
-    return s.hr >= 30 || s.sb >= 30 || s.rbi >= 100 || s.ab >= 400 && s.h / s.ab >= .31;
+  var POOLP = null;
+  function pool() {
+    if (!POOLP) {
+      POOLP = fetch('waxpack/pool.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
+        // a card a slot: its set (index into j.s) and its player (index into j.p), its number (0 for none)
+        var n = 0; j.c.forEach(function (L) { n += L.length; });
+        var cs = new Uint16Array(n), cp = new Uint32Array(n), no = new Array(n), k = 0;
+        j.c.forEach(function (L, si) { var pi = 0; for (var i = 0; i < L.length; i++) { pi += L[i]; cs[k] = si; cp[k] = pi; no[k] = j.n[si][i]; k++; } });
+        var mk = j.s.map(function (x) { return x.split(':')[0]; }), yr = j.s.map(function (x) { return +x.split(':')[1]; });
+        return { n: n, cs: cs, cp: cp, no: no, mk: mk, yr: yr, p: j.p };
+      });
+      POOLP.catch(function () { POOLP = null; });
+    }
+    return POOLP;
   }
-  // the years before 1950 a box may deal, because a set of that year can be drawn (designs.js: Old Judge, the tobacco
-  // and candy cards, Goudey, Play Ball, Bowman)
-  function OLDSET(y) { return !!(window.WaxDesigns && WaxDesigns.makersFor(y).length); }
-  function boxMaker(y, rnd) { var L = window.WaxDesigns ? WaxDesigns.makersFor(y) : []; return L.length ? L[Math.floor(rnd() * L.length)] : ''; }
-  function boxDraw(want, star, rnd, used) {
-    var D = E.db(), list = D.list, upto = D.upto, role = want === 'p' ? 'p' : 'h', y0 = rnd() < .14 ? 1886 : 1950;
-    for (var k = 0; k < 6000; k++) {
-      var pl = list[Math.floor(rnd() * list.length)];
-      if (used[pl.id] || pl.y1 < y0) continue;
-      var L = E.seasons(pl, role); if (!L.length) continue;
-      var s = L[Math.floor(rnd() * L.length)];
-      if (s.y < y0 || s.y > upto) continue;
-      if (s.y < 1950 && !OLDSET(s.y + 1)) continue;   // before 1950, only the years a set we can draw was printed
-      if (L.filter(function (x) { return x.y === s.y; }).length > 1) continue;   // a season split between teams
-      if (role === 'p' ? s.ipo < 300 && !(s.sv >= 15 && s.ipo >= 150) : s.ab < 300) continue;
-      if (role === 'h' && want !== 'h' && s.pos !== want) continue;
-      if (role === 'h' && !s.pos) continue;
-      if (E.roleOf(pl, s.y + 1) !== role) continue;
-      if (star && k < 5000 && !starSeason(s, role)) continue;
-      used[pl.id] = 1;
-      var as = (E.honors(pl).A || []).indexOf(s.y) >= 0 && rnd() < .35;
-      return { pid: pl.id, year: s.y + 1, role: role, as: as, mk: boxMaker(s.y + 1, rnd) };
+  // the open pool: with the licensed parts switched off (licensed.js), or the pool out of reach, a box deals from the
+  // record book alone, one card for every season a player played (dated the year after it), with no maker or number
+  var OPENP = null;
+  function openPool() {
+    if (OPENP) return OPENP;
+    var D = E.db(), ys = [], cs = [], cp = [], ids = [];
+    D.list.forEach(function (pl, pi) {
+      ids.push(pl.id); var seen = {};
+      E.seasons(pl, 'h').concat(E.seasons(pl, 'p')).forEach(function (x) { if (seen[x.y]) return; seen[x.y] = 1; cs.push(x.y + 1); cp.push(pi); });
+    });
+    var yi = {}; cs = cs.map(function (y) { if (!(y in yi)) { yi[y] = ys.length; ys.push(y); } return yi[y]; });
+    return (OPENP = { n: cp.length, cs: cs, cp: cp, no: [], mk: ys.map(function () { return ''; }), yr: ys, p: ids });
+  }
+  // the season a card of that year shows, as makeCard reads it: the latest of the four before the card's year, or the
+  // card's own year for a rookie; none means the engine has nothing to play from the card
+  function poolSeason(pl, role, y) {
+    var best = null, same = null;
+    E.seasons(pl, role).forEach(function (s) { if (s.y < y && s.y >= y - 4 && (!best || s.y > best.y)) best = s; if (s.y === y && !same) same = s; });
+    return best || same;
+  }
+  // one card from the pool for a slot: 'p' a pitcher, 'h' any hitter, a position for a hitter who mainly plays it
+  function poolDraw(P, want, rnd, used, tally) {
+    for (var k = 0; k < 40000; k++) {
+      var i = Math.floor(rnd() * P.n), pid = P.p[P.cp[i]];
+      if (used[pid]) continue;
+      var pl = E.byId(pid); if (!pl) { tally.gone++; continue; }
+      var y = P.yr[P.cs[i]], role = E.roleOf(pl, y), s = poolSeason(pl, role, y);
+      tally.drawn++;
+      if (!s) { tally.unplayable++; continue; }
+      if ((want === 'p') !== (role === 'p')) continue;
+      if (role === 'h') { var ps = E.positionsNear(pl, s.y); if (!ps.length || want !== 'h' && ps[0] !== want) continue; }
+      used[pid] = 1;
+      return { pid: pid, year: y, role: role, mk: P.mk[P.cs[i]] || '', no: P.no[i] || '' };
     }
     return null;
   }
@@ -645,31 +674,20 @@
     return plan.slice(0, Math.max(room, Math.min(plan.length, 30)));
   }
   function dealBox() {
-    return db().then(function () {
-      var rnd = E.rng((Math.random() * 4294967296) >>> 0), used = {}, out = [];
+    var lic = !window.WaxLic || WaxLic.on;
+    return Promise.all([db(), lic ? pool().catch(function () { return null; }) : null]).then(function (r) {
+      var P = r[1] || openPool(), rnd = E.rng((Math.random() * 4294967296) >>> 0), used = {}, out = [], tally = { drawn: 0, unplayable: 0, gone: 0 };
       S.stack.forEach(function (id) { if (S.C[id].pid) used[S.C[id].pid] = 1; });
       var plan = boxPlan(), odd = plan.filter(function (w) { return w === 'odd'; }).length;
-      plan.forEach(function (w) { if (w === 'odd') return; var d = boxDraw(w, rnd() < .3, rnd, used); if (d) out.push(makeCard(d)); });
+      plan.forEach(function (w) { if (w === 'odd') return; var d = poolDraw(P, w, rnd, used, tally); if (d) out.push(makeCard(d)); });
       // an odd card belongs to the year and team of one of the players in the box
       for (var o = 0; o < odd; o++) { var k = ODD[Math.floor(rnd() * ODD.length)], like = out[Math.floor(rnd() * out.length)] || {};
         out.push(makeCard({ kind: k, year: like.year || 1988, tc: k === 'team' ? like.tc : '' })); }
       // the box is opened in a shuffled order, as cards come out of a pack
       for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = out[i]; out[i] = out[j]; out[j] = t; }
-      return realMakers(out, rnd);
+      dealBox.last = tally;
+      return out;
     });
-  }
-  // each player's card is one he really had: the maker is chosen among that year's sets whose checklist holds him
-  // (his back file's numbers), so the design is his real card's and the back prints its real number; a player in none
-  // of them keeps the maker drawn for him and his back prints no number
-  function realMakers(out, rnd) {
-    if (!window.WaxCard || !WaxCard.numbers || !window.WaxDesigns) return out;
-    return Promise.all(out.map(function (c) {
-      if (!c.pid) return null;
-      return WaxCard.numbers(c.pid).then(function (no) {
-        var L = WaxDesigns.makersFor(c.year).filter(function (b) { return no[b + ':' + c.year]; });
-        if (L.length) { c.mk = L[Math.floor(rnd() * L.length)]; c.no = no[c.mk + ':' + c.year]; }
-      });
-    })).then(function () { return out; }, function () { return out; });
   }
   function openBox() {
     if (BOXING) return; BOXING = 1;

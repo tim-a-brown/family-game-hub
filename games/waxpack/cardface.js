@@ -989,7 +989,7 @@
     var mk = c.mk || (Wd() ? Wd().makerOf(c) : '') || 'topps';
     return { rows: rows, role: role, upto: upto, given: a.g || '', suffix: a.x || '', ht: a.ht || 0, wt: a.wt || 0, bt: a.bt || '', born: a.bd || '', place: a.bp || '', debut: a.db || '',
       drafted: (a.dr || []).filter(function (d) { return !upto || d[0] <= upto; }), acquired: aq,
-      gwrbi: a.gw && upto ? a.gw[String(upto)] || 0 : 0, gwCareer: a.gw ? Object.keys(a.gw).reduce(function (t, y) { return t + (!upto || +y <= upto ? a.gw[y] || 0 : 0); }, 0) : 0, highlights: (a.hl || {})[String(upto)] || [], splits: (a.sp || {})[String(upto)] || null, number: (a.no || {})[mk + ':' + c.year] || 0, numbers: a.no || {} };
+      gwrbi: a.gw && upto ? a.gw[String(upto)] || 0 : 0, gwCareer: a.gw ? Object.keys(a.gw).reduce(function (t, y) { return t + (!upto || +y <= upto ? a.gw[y] || 0 : 0); }, 0) : 0, highlights: (a.hl || {})[String(upto)] || [], splits: (a.sp || {})[String(upto)] || null, number: (a.no || {})[mk + ':' + c.year] || (c.mk === mk && c.no) || 0, numbers: a.no || {} };
   }
   function htStr(i) { return i ? Math.floor(i / 12) + "'" + (i % 12) + '"' : ''; }
   function bornStr(d) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return m ? +m[2] + '-' + +m[3] + '-' + m[1].slice(2) : d ? d.slice(0, 4) : ''; }

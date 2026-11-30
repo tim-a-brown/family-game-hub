@@ -254,6 +254,7 @@ if (MAIN) (async () => {
       const S = [...E.seasons(pl, 'h').filter(x => x.ab >= 250), ...E.seasons(pl, 'p').filter(x => x.ipo >= 240)], pt = teamsByYear(pid), have = new Set();
       for (const e of J.p[pid].replace(/^\d{4}-\d{4}~/, '').split(';')) {
         if (e.startsWith('m:')) mlbTeams(pid).split(',').forEach(x => have.add(x));
+        else if (/^[sf]:/.test(e)) (e.split('|')[2] || '').split(',').filter(Boolean).forEach(x => have.add(x));
         else if (!/^[bl]:/.test(e)) { const p = e.split('|')[0], y = +e.split('|')[2], c = classify(p, M[p], pt, 0, 9999, null, pid); if (!c.fl.replace(/[nw]/g, '')) (c.team ? c.team.split(',') : y && pt[y] ? [...pt[y]] : []).forEach(x => have.add(x)); }
       }
       if (S.filter(x => !have.has(x.t)).length >= 2) stars.push([pid, t]);
@@ -334,6 +335,9 @@ if (MAIN) (async () => {
       let v = J.p[pid], pre = ''; const m = /^(\d{4})-(\d{4})~/.exec(v); if (m) { pre = m[0]; v = v.slice(pre.length); }
       const [y0, y1] = m ? [+m[1], +m[2]] : yrs[pid] || [0, 9999], pt = teamsByYear(pid);
       J.p[pid] = pre + v.split(';').map(e => {
+        // a guide's photo (s:) or a Flickr photo (f:) keeps what its own build wrote (scripts/build-waxpack-photos-guides.js,
+        // scripts/build-waxpack-photos-flickr.js)
+        if (/^[sf]:/.test(e)) return e;
         const k = /^([mbl]):/.exec(e), parts = e.split('|');
         if (!k) {
           const p = parts[0], fc = FC[imgName(p)], c = classify(p, M[p], pt, y0, y1, fc, pid), w = +parts[1] || (M[p] && M[p].w) || 0, fs_ = faceStr(fc);
