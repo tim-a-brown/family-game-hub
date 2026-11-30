@@ -16,7 +16,7 @@
 //   python3 scripts/waxpack-guides.py cut <work> <out.jpg> <id:n> ...
 //       the crops and a sheet of them, checked by eye: the number printed on each photo against its name
 //   node scripts/build-waxpack-photos-guides.js <work> build
-//       each crop kept, 360 px tall at most, as games/waxpack/photos/guides/<pid>-<season>.webp, and its entry in
+//       each crop kept, 300 px tall at most, as games/waxpack/photos/guides/<pid>-<season>.webp, and its entry in
 //       games/waxpack/photos/index.json: s:<pid>-<season>|season|team|face|ia:<guide>/n<page> (photos.js reads it).
 //       A build replaces every s: entry, so a run is repeatable.
 // archive.org is asked with an honest User-Agent, a second and more between requests.
@@ -96,13 +96,13 @@ const capYear = c => { const m = /(?:TEAM|CLUB|LEAGUE)[^.]{0,30}?((?:18|19)\d\d)
         jobs.push([src + '.png', path.join(OUT, name + '.webp')]); st.crops++;
       }
     }
-    // the pictures: 360 px tall at most, shrunk by area (which softens the halftone's dots), webp at 80
+    // the pictures: 300 px tall at most, shrunk by area (which softens the halftone's dots), webp at 72
     const jf = path.join(W, 'jobs.json'); fs.writeFileSync(jf, JSON.stringify(jobs));
     cp.execFileSync('python3', ['-I', '-c', `import cv2,json,sys
 for a,b in json.load(open(sys.argv[1])):
-    im=cv2.imread(a); h,w=im.shape[:2]; k=min(1,360/h)
+    im=cv2.imread(a); h,w=im.shape[:2]; k=min(1,300/h)
     if k<1: im=cv2.resize(im,(round(w*k),round(h*k)),interpolation=cv2.INTER_AREA)
-    cv2.imwrite(b,im,[cv2.IMWRITE_WEBP_QUALITY,80])`, jf]);
+    cv2.imwrite(b,im,[cv2.IMWRITE_WEBP_QUALITY,72])`, jf]);
     const keep = new Set(Object.keys(add).map(n => n + '.webp')); fs.readdirSync(OUT).forEach(f => { if (/\.webp$/.test(f) && !keep.has(f)) fs.unlinkSync(path.join(OUT, f)); });
     // the index: every s: entry made again
     const J = JSON.parse(fs.readFileSync(IDX)), by = {};
