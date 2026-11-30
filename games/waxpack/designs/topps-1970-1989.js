@@ -33,26 +33,16 @@
   var PW_73 = { P: 'PITCHER', C: 'CATCHER', '1B': '1st BASE', '2B': '2nd BASE', '3B': '3rd BASE', SS: 'SHORTSTOP', OF: 'OUTFIELD', DH: 'DES. HITTER', IF: 'INFIELD' };
   var PW_AB = { P: 'P', C: 'C', '1B': '1B', '2B': '2B', '3B': '3B', SS: 'SS', OF: 'OF', DH: 'DH' };
 
-  // ── A player at his position, as the 1973 and 1976 sets drew him: a figure for each kind of position ──
-  // <use href="#w7f-{ps}"> with a layer pm naming the figure; drawn in currentColor with --sw for the limbs' weight
-  // each figure: its limbs (strokes), its trunk (a filled shape), its head, a glove or a bat
-  var FIGS = {
-    p: { l: 'M24 14L31 16L34 10M17 14L12 18L13 22M22 27L23 37L22 47L25.5 47M20 27L13 29L14 37', t: '17,13 24,13 24,27 19,27', h: [21, 8], g: [13, 23] },
-    c: { l: 'M16 22L10 26M22 21L20 29M24 31L16 36L18 46L15 46.5M25 31L32 36L29 46L32 46.5', t: '16,20 23,19 27,30 21,31', h: [18, 15], g: [8, 27] },
-    i: { l: 'M15 18L12 27L15 33M25 18L28 27L25 33M18 29L12 38L9 47L6 47.5M23 29L29 38L32 47L35 47.5', t: '15,17 25,17 24,29 17,29', h: [20, 12], g: [15, 34] },
-    o: { l: 'M17 17L15 9L16 3M23 17L26 9L25 3M18 30L13 38L8 45M22 30L26 39L24 48L27.5 48', t: '16,17 24,17 23,30 17,30', h: [20, 12], g: [25, 1.5] },
-    f: { l: 'M11 20L5 23L2 24M17 18L16 26M20 28L10 38L3 47M23 27L30 37L35 47L38 47', t: '11,19 17,16 24,26 19,28', h: [11, 13], g: [1.5, 24] },
-    b: { l: 'M15 16L21 19L26 16M22 16L26 16M17 28L12 38L10 48L7 48M21 28L27 38L28 48L31 48', t: '15,15 22,15 22,28 16,28', h: [18, 10], bat: 'M26 16L34 1.5' }
-  };
-  var FIGDEFS = '<defs>' + Object.keys(FIGS).map(function (k) {
-    var f = FIGS[k];
-    return '<symbol id="w7f-' + k + '" viewBox="0 0 40 50" overflow="visible"><g fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
-      (f.bat ? '<path d="' + f.bat + '" fill="none" style="stroke-width:calc(var(--sw,4.4) - 1.8)"/>' : '') +
-      '<path d="' + f.l + '" fill="none" style="stroke-width:var(--sw,4.4)"/>' +
-      '<polygon points="' + f.t + '" style="stroke-width:calc(var(--sw,4.4) - 3.4)"/>' +
-      '<circle cx="' + f.h[0] + '" cy="' + f.h[1] + '" r="3.3" style="stroke-width:calc(var(--sw,4.4) - 4.4)"/>' +
-      '<path d="M' + (f.h[0] - 3.4) + ' ' + (f.h[1] - 1.2) + 'h-2.6" fill="none" style="stroke-width:calc(var(--sw,4.4) - 3)"/>' +
-      (f.g ? '<circle cx="' + f.g[0] + '" cy="' + f.g[1] + '" r="2.3" style="stroke-width:calc(var(--sw,4.4) - 4.4)"/>' : '') + '</g></symbol>';
+  // ── A player at his position, as the 1973 and 1976 sets drew him: a solid figure for each kind of position, in true
+  // proportion (WaxDesigns.kit's traced figures: p a pitcher striding into his delivery, c a catcher in his crouch, i an
+  // infielder down for a grounder, o an outfielder reaching up, f a first baseman stretching, b a batter in his stance).
+  // <use href="#w7f-{ps}"> with a layer pm naming the figure; drawn in currentColor, and --sw past 4.4 draws an outline
+  // round it in that color (1976 lays a white figure over a black one a little larger: a white figure outlined in black)
+  var FIGK = { p: 'pitch', c: 'catch', i: 'field', o: 'reach', f: 'first', b: 'bat' };
+  var FIGDEFS = '<defs>' + Object.keys(FIGK).map(function (k) {
+    var f = K.SIL[FIGK[k]], s = Math.min(40 / f[0], 50 / f[1]), tx = (40 - f[0] * s) / 2, ty = 50 - f[1] * s;
+    return '<symbol id="w7f-' + k + '" viewBox="0 0 40 50" overflow="visible"><path transform="translate(' + tx.toFixed(2) + ' ' + ty.toFixed(2) + ') scale(' + s.toFixed(4) + ')" d="' + f[2] + '"' +
+      ' fill="currentColor" stroke="currentColor" stroke-linejoin="round" style="stroke-width:calc((var(--sw,4.4) - 4.4) * ' + (1 / s).toFixed(2) + ')"/></symbol>';
   }).join('') + '</defs>';
   var FIGPM = { P: 'p', C: 'c', '1B': 'f', '2B': 'i', '3B': 'i', SS: 'i', IF: 'i', OF: 'o', DH: 'b', UT: 'i' };
 
@@ -107,7 +97,7 @@
   var STAR = function (x, y, r) { var p = []; for (var i = 0; i < 10; i++) { var a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; p.push((x + q * Math.cos(a)).toFixed(2) + ',' + (y + q * Math.sin(a)).toFixed(2)); } return '<polygon points="' + p.join(' ') + '" style="fill:{pk.rl}" stroke="#1d1d1d" stroke-width=".35"/>'; };
   var ARCH72 = function (o) { var x0 = 11 - o, x1 = 89 + o, y0 = 21 - o, y1 = 128 + o, rx = 39 + o, ry = 12 + o; return 'M' + x0 + ' ' + (y0 + ry) + 'A' + rx + ' ' + ry + ' 0 0 1 ' + x1 + ' ' + (y0 + ry) + 'V' + (y1 - 3) + 'Q' + x1 + ' ' + y1 + ' ' + (x1 - 3) + ' ' + y1 + 'H' + (x0 + 3) + 'Q' + x0 + ' ' + y1 + ' ' + x0 + ' ' + (y1 - 3) + 'Z'; };
   var archClip = function (ry) { var p = []; for (var i = 0; i <= 24; i++) { var a = Math.PI * i / 24; p.push((50 - 50 * Math.cos(a)).toFixed(2) + '% ' + (ry - ry * Math.sin(a)).toFixed(2) + '%'); } return 'polygon(' + p.join(',') + ',100% 100%,0 100%)'; };
-  var TP72 = '<textPath href="#a72" startOffset="50%" text-anchor="middle" data-fit="80">{TM}</textPath>';
+  var TP72 = '<textPath href="#a72" startOffset="50%" text-anchor="middle" data-fit="74">{TM}</textPath>';
   // the blocks: copies of the word scaled out from a vanishing point over the card's middle, so the letters at the left
   // run back down and to the left and those at the right down and to the right, as on the card
   var EXT72 = (function () {
@@ -268,8 +258,8 @@
     ph: P(5, 4.5, 90, 117, { b: '0 0 0 .6cqw #fbf9f2, 0 0 0 1.1cqw pk.fr', f: 'saturate(.95) contrast(.98) sepia(.1) brightness(1.03)' }),
     L: [V(80, 6, 13, 13, '<svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6" fill="#faf7ee" stroke="#d8342d" stroke-width=".35"/><path d="M2.4 2.8q2.6 3.7 0 7.4M10.6 2.8q-2.6 3.7 0 7.4" fill="none" stroke="#d8342d" stroke-width=".35" stroke-dasharray=".6 .5"/>' +
         '<text x="6.5" y="8.2" text-anchor="middle" style="font-family:\'Wax Heavy\';font-size:4px" fill="#141414" data-fit="9">{PS}</text></svg>'),
-      V(1.5, 117, 56, 18, '<svg viewBox="0 0 56 18"><text x="1" y="14" style="font-family:\'Wax F Damion\';font-size:16px;fill:{pk.sc}" stroke="#fff" stroke-width="1.1" paint-order="stroke" transform="skewX(-6)" data-fit="54">{tm}</text></svg>'),
-      T('NM', 46, 127.4, 50, 9, { f: AN, w: 600, z: 6, c: '#141414', al: 'r', up: 1 }),
+      V(1.5, 117, 56, 18, '<svg viewBox="0 0 56 18"><text x="1" y="14" style="font-family:\'Wax F Damion\';font-size:16px;fill:{pk.sc}" stroke="#fff" stroke-width="1.1" paint-order="stroke" transform="skewX(-6)" data-fit="50">{tm}</text></svg>'),
+      T('NM', 55, 127.4, 41, 9, { f: AN, w: 600, z: 6, c: '#141414', al: 'r', up: 1 }),
       V(70, 97, 16, 22, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#d5c39e', hd: '#1f3f78' }), sure: 'a' });
 
@@ -448,7 +438,7 @@
     ph: P(6.5, 5.5, 87, 120, { b: '0 0 0 .5cqw #fbf9f2, 0 0 0 1.3cqw pk.fr', f: 'saturate(1.04) contrast(1.01) sepia(.04)', br: '9cqw 0 0 0' }),
     L: [V(12, 104, 86, 34, '<svg viewBox="0 0 86 34"><path d="M1 25Q42 13.4 84 30.6L82.2 34.6Q42 21.6 3.2 33.4Z" style="fill:{pk.u}" stroke="#141414" stroke-width=".35"/><path d="M1 20.6Q42 9 84 26.6L83 31.8Q42 17.4 3.4 30.4Z" style="fill:{pk.o}" stroke="#141414" stroke-width=".35"/>' +
         '<defs><path id="b89" d="M5 28Q42 16.6 82 30"/></defs><text style="font-family:\'Wax F Archivo XB\';font-size:6.6px;letter-spacing:.06em;fill:{pk.n}"><textPath href="#b89" startOffset="50%" text-anchor="middle" data-fit="72">{NM}</textPath></text>' +
-        '<text x="83" y="14.6" text-anchor="end" style="font-family:\'Wax F Kaushan Script\';font-size:17px;fill:{pk.s}" stroke="#141414" stroke-width=".5" transform="rotate(-6 83 14.6)" data-fit="56">{tm}</text></svg>', { zi: 3 }),
+        '<text x="83" y="10.4" text-anchor="end" style="font-family:\'Wax F Kaushan Script\';font-size:17px;fill:{pk.s}" stroke="#141414" stroke-width=".5" transform="rotate(-6 83 10.4)" data-fit="50">{tm}</text></svg>', { zi: 3 }),
       Kk(14.5, 13, 14, 6.5), V(14, 84, 13, 18, TROPHY, { when: 'asr', zi: 4 })],
     bk: bk('gray', { st: '#d6cbaa', hd: '#3a4fa8' }), sure: 'a' });
 })(typeof window !== 'undefined' ? window : globalThis);

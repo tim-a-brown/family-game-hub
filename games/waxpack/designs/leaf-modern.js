@@ -97,7 +97,7 @@
       V(0, 0, 100, 140, sv(100, 140, '<defs><linearGradient id="ls13" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f2"/><stop offset="1" stop-color="#a9afb6"/></linearGradient>' +
         '<path id="la13" d="M24 117Q50 125 76 117"/></defs><path d="M0 84Q50 104 100 84V140H0Z" fill="#fff"/><path d="M0 84Q50 104 100 84" stroke="#b6bcc3" stroke-width=".8" fill="none"/>' +
         '<path d="M0 132Q50 120 100 132V140H0Z" fill="url(#ls13)"/>' +
-        '<text style="' + HVF + ';font-weight:700;font-size:3.1px;letter-spacing:.32em" fill="#2a2c30"><textPath href="#la13" startOffset="50%" text-anchor="middle">AUTHENTIC SIGNATURE</textPath></text>'), { zi: 3 }),
+        '<text style="' + HVF + ';font-weight:700;font-size:3.1px;letter-spacing:.32em" fill="#2a2c30"><textPath href="#la13" startOffset="50%" text-anchor="middle" data-fit="path">AUTHENTIC SIGNATURE</textPath></text>'), { zi: 3 }),
       V(37, 88, 26, 9.5, draft('#1c1d20'), { zi: 4 }), sig(10, 99, 80, 16, 10),
       T('NM', 16, 129, 68, 7, { f: "'Wax Pagella',Georgia,serif", w: 700, z: 4.2, c: '#1c1d20', al: 'c', up: 1, zi: 5 }), MK(3, 1.5, 20, 10)],
     bk: BK, sure: 'a' };

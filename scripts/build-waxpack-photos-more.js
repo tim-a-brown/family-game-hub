@@ -15,7 +15,7 @@
 //                                                              (incategory:A|B|..., search.json)
 //   node scripts/build-waxpack-photos-more.js <work> names     for the men with no category of their own, a search of
 //                                                              file names for their full names (several men a search,
-//                                                              intitle:"A B" OR intitle:"C D"; names.json)
+//                                                              "A B" OR "C D"; names.json)
 //   node scripts/build-waxpack-photos-more.js <work> choose    each player's files, and the ones whose names give a team
 //                                                              or a year he still lacks a photo for (files.json, want.json)
 //   node scripts/build-waxpack-photos-more.js <work> meta      their words (description, title, date taken, categories),
@@ -43,7 +43,7 @@ const T = require('./build-waxpack-photos-tag.js');
 const E = require(path.join(ROOT, 'games/waxpack/engine.js')); E.load(require(path.join(ROOT, 'games/waxpack/mlb.json')));
 const J = JSON.parse(fs.readFileSync(IDX)), pool = rd('pool.json', []);
 const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const NOTMAN = /([_\W]jersey|autograph|signed|plaque|statue|sculpture|[_\W]grave[_.(]|[_\W]tomb[_.(]|headstone|memorial|mural|bobblehead|cartoon|card[_\W]back|glove(\.|_\()|logo|baseball[_\W]bat[_.])/i;
+const NOTMAN = /(retired_?flag|retiredflag|[_\W]flag[_.(]|[_\W]banner[_.(]|[_\W]jersey|autograph|signed|plaque|statue|sculpture|[_\W]grave[_.(]|[_\W]tomb[_.(]|headstone|memorial|mural|bobblehead|cartoon|card[_\W]back|glove(\.|_\()|logo|baseball[_\W]bat[_.])/i;
 const photos = pid => (J.p[pid] || '').replace(/^\d{4}-\d{4}~/, '').split(';').filter(Boolean);
 const star = pl => { const h = E.honors(pl); return !!(h.H || (h.A && h.A.length >= 3)); };
 
@@ -148,11 +148,11 @@ async function catinfo(cats, CI) {
     // the men with a photo already first (a man with none is seldom on Commons at all)
     const done = new Set(Object.keys(NR).flatMap(k => k.split('|'))), todo = [...new Set(ppl.sort((a, b) => a[0] - b[0]).map(x => x[1]))].filter(n => !done.has(n));
     const groups = []; let g = [], len = 0;
-    for (const n of todo) { const l = n.length + 15; if (g.length && len + l > 290) { groups.push(g); g = []; len = 0; } g.push(n); len += l; }
+    for (const n of todo) { const l = n.length + 6; if (g.length && len + l > 290) { groups.push(g); g = []; len = 0; } g.push(n); len += l; }
     if (g.length) groups.push(g);
     log('names', todo.length, 'searches', groups.length);
     for (let i = 0; i < groups.length; i++) {
-      const j = await api({ list: 'search', srnamespace: '6', srlimit: '500', srprop: '', srsearch: groups[i].map(n => 'intitle:"' + n + '"').join(' OR ') });
+      const j = await api({ list: 'search', srnamespace: '6', srlimit: '500', srprop: '', srsearch: groups[i].map(n => '"' + n + '"').join(' OR ') });
       if (!j || !j.query) continue;
       NR[groups[i].join('|')] = j.query.search.map(x => x.title.replace(/^File:/, ''));
       if (i % 5 === 0) { wr('names.json', NR); log('names', i, groups.length); }

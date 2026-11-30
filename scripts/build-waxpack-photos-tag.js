@@ -63,7 +63,7 @@ const ALLNICK = new Set(); for (const k in NICK) NICK[k].forEach(w => { if (w.le
 // a photo of more than the man, or of an occasion (read in the file's name and title, where it names who is in it)
 const GROUP = /(^|[^a-z])(and|&|meets|meeting|visits?|visiting|greets?|greeting|president|white house|ceremony|ceremonial|parade|induction|inducted|hall of fame|funeral|award|awarded|honors?|receives?|receiving|manuscript|autobiography|presented|presents|presenting|honou?red|honou?ring|dinner|banquet|reception|celebrat\w*|day|reunion|returns?|etc|team photo|team picture|teammates|core four|crowd|fans|signing|press conference|interview|announc\w*|broadcast\w*|pre-?game show|on fox|espn|commentator|anthem|throws? out|first pitch|mayor|governor|senator|congressman|wedding|wife|family|daughter|children|troops|uso|hospital|rally|retired number|retirement|old-?timers|alumni|museum)([^a-z]|$)/;
 // a card, a magazine, a printed page or a drawing of him, or a thing of his (his birthplace, his signature), not a photo
-const CARD = /(bowman|topps|goudey|playball|crackerjack|oldjudge|card(?![a-z]))|(^|[^a-z])(t20\d|t21\d|play ?ball|leaf|fleer|donruss|upper deck|o-?pee-?chee|cracker ?jack|old judge|diamond stars|exhibits?|baseball guide|guide|magazine|popular science|cover|sporting news|baseball digest|yearbook|program|scorecard|advertis\w*|poster|illustration|drawing|painting|caricature|karikatur\w*|karrikatur\w*|cartoon|sketch|lithograph|newspaper|clipping|cincinnatian|annual|stamp|comic|pennant|ticket|birthplace|boyhood|house|signature|sign|monument|marker|uniform|locker|cleats|shoes|cap|hat|trophy|ring|medal|jersey|autograph|signed|plaque|statue|sculpture|grave|tomb|headstone|memorial|mural|bobblehead|logo|glove|baseball bat|game used)([^a-z]|$)|sign$/;
+const CARD = /(bowman|topps|goudey|playball|crackerjack|oldjudge|card(?![a-z]))|(^|[^a-z])(t20\d|t21\d|play ?ball|leaf|fleer|donruss|upper deck|o-?pee-?chee|cracker ?jack|old judge|diamond stars|exhibits?|baseball guide|guide|magazine|popular science|cover|sporting news|baseball digest|yearbook|program|scorecard|advertis\w*|poster|illustration|drawing|painting|caricature|karikatur\w*|karrikatur\w*|cartoon|sketch|lithograph|newspaper|news|clipping|flag|banner|cincinnatian|annual|stamp|comic|pennant|ticket|birthplace|boyhood|house|signature|sign|monument|marker|uniform|locker|cleats|shoes|cap|hat|trophy|ring|medal|jersey|autograph|signed|plaque|statue|sculpture|grave|tomb|headstone|memorial|mural|bobblehead|logo|glove|baseball bat|game used)([^a-z]|$)|sign$/;
 // the man out of his major league days: college, the military, a coach or a broadcaster, later life
 const NOTPLAY = /(^|[^a-z])(father|college|university|high school|school|class|dental|varsity|freshman|basketball|football|track|ucla|usc|navy|naval|army|military|marines?|air force|active duty|soldier|sailor|coach|coaching|manager|managing|broadcaster|announcer|umpire|scout|executive|general manager|owner|minor league|winter league|little league|american legion|elderly|later years|retired)([^a-z]|$)/;
 // the names of every player in the register ("honus wagner"), to find a photo that names a second man
@@ -137,6 +137,8 @@ function classify(p, meta, pteams, y0, y1, faces, pid) {
   if (NOTPLAY.test(gtxt) || other || sr || /(^|\|)[^|]*(air force base|military|united states navy|united states army|marine corps|uso tour|college baseball|university)/.test(cats) || (y && y > y1 + 1 && y1 < 2025)) fl += 'x';
   // a photo whose name and title don't name him (a team photo, a game, "Colorado Rockies (23777694373)")
   if (pl) { const sur = fold(pl.l).replace(/[^a-z]/g, ''), flat = gtxt.replace(/[^a-z]/g, ''); if (sur.length > 2 && !flat.includes(sur) && !flat.includes(sur.slice(0, 5))) fl += 'n'; }
+  // a wide picture, a third wider than tall or more: an action photo from the stands, a group
+  if (meta && meta.w && meta.h && meta.w > meta.h * 1.3) fl += 'w';
   return { y, team: [...named].join(','), fl };
 }
 // more than one man in the picture: a second face nearly as large as the largest (the face finder's score for a face
@@ -230,7 +232,7 @@ if (MAIN) (async () => {
       const S = [...E.seasons(pl, 'h').filter(x => x.ab >= 250), ...E.seasons(pl, 'p').filter(x => x.ipo >= 240)], pt = teamsByYear(pid), have = new Set();
       for (const e of J.p[pid].replace(/^\d{4}-\d{4}~/, '').split(';')) {
         if (e.startsWith('m:')) mlbTeams(pid).split(',').forEach(x => have.add(x));
-        else if (!/^[bl]:/.test(e)) { const p = e.split('|')[0], y = +e.split('|')[2], c = classify(p, M[p], pt, 0, 9999, null, pid); if (!c.fl.replace('n', '')) (c.team ? c.team.split(',') : y && pt[y] ? [...pt[y]] : []).forEach(x => have.add(x)); }
+        else if (!/^[bl]:/.test(e)) { const p = e.split('|')[0], y = +e.split('|')[2], c = classify(p, M[p], pt, 0, 9999, null, pid); if (!c.fl.replace(/[nw]/g, '')) (c.team ? c.team.split(',') : y && pt[y] ? [...pt[y]] : []).forEach(x => have.add(x)); }
       }
       if (S.filter(x => !have.has(x.t)).length >= 2) stars.push([pid, t]);
     }

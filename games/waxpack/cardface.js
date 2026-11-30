@@ -187,6 +187,8 @@
   function faceFrame(img, url, nw, nh) {
     var P = root.WaxPhotos; if (!P || !P.face || !P.face(url) || !nw || !nh) return;
     var box = img.parentNode; if (!box) return;
+    // a studio headshot in a frame the design set for one (data-hd) keeps the design's framing
+    if (img.dataset.hd && P.kind && P.kind(url) === 'head') return;
     function go() {
       var fw = box.clientWidth, fh0 = box.clientHeight; if (!fw || !fh0) return false;
       var q = (img.dataset.face || '0.5,0.3,0.15').split(',').map(Number), fa = fw / fh0, f = P.face(url);
@@ -237,13 +239,40 @@
     function go() {
       if (!n.isConnected) return false;
       n.querySelectorAll('[data-fit]').forEach(function (t) {
-        t.removeAttribute('textLength'); var max = +t.getAttribute('data-fit'), w = 0;
-        try { w = t.getComputedTextLength(); } catch (e) {}
+        var els = [t].concat([].slice.call(t.querySelectorAll('tspan')));
+        t.removeAttribute('textLength'); els.forEach(function (e) { if (e.__fs0 == null) { e.__fs0 = e.style.fontSize; e.__ls0 = e.style.letterSpacing; } e.style.letterSpacing = e.__ls0; e.style.fontSize = e.__fs0; });
+        // data-fit="path": the length of the path the words run along
+        var fa = t.getAttribute('data-fit'), pa = fa === 'path' ? n.querySelector((t.getAttribute('href') || t.getAttribute('xlink:href') || '#-').replace(/^#(.*)$/, '[id="$1"]')) : null;
+        var max = pa ? (pa.getTotalLength ? pa.getTotalLength() * .97 : 0) : +fa, w = 0;
+        function len() { try { return t.getComputedTextLength(); } catch (e) { return 0; } }
+        w = len(); if (!(w > max)) return;
+        // as the printers set a long name: the letters closed up first, then a size smaller, and only then condensed
+        var S = 0, L = els.map(function (e) { var ls = parseFloat(getComputedStyle(e).letterSpacing) || 0, own = 0;
+          [].forEach.call(e.childNodes, function (c) { if (c.nodeType === 3) own += Array.from(c.textContent).length; }); S += ls * own; return ls; });
+        if (S > 0) { var kk = Math.max(0, 1 - (w - max) / S); els.forEach(function (e, i) { if (L[i] > 0) e.style.letterSpacing = (L[i] * kk).toFixed(3) + 'px'; }); w = len(); }
+        if (w > max && max / w < .8) {
+          var f = Math.max(.76, max / w / .8), F = els.map(function (e) { return parseFloat(getComputedStyle(e).fontSize) || 0; });
+          els.forEach(function (e, i) { if (F[i]) e.style.fontSize = (F[i] * f).toFixed(3) + 'px'; }); w = len();
+        }
         if (w > max) { t.setAttribute('textLength', max); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
       });
       return true;
     }
+    n.__fit = go; FITS.add(n); fontsWatch();
     var k = 0; (function tick() { if (!go() && ++k < 40) return setTimeout(tick, 50); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); })();
+  }
+  // a face that loads after a card was fitted (fonts load when first used, after document.fonts.ready may have settled)
+  // fits every card again in its own letters
+  var FITS = new Set(), FW = false;
+  function fontsWatch() {
+    if (FW || !document.fonts || !document.fonts.addEventListener) return; FW = true;
+    var t = 0;
+    document.fonts.addEventListener('loadingdone', function () {
+      clearTimeout(t); t = setTimeout(function () {
+        FITS.forEach(function (n) { if (n.isConnected) n.__fit(); else FITS.delete(n); });
+        document.querySelectorAll('.wxc,.wxb').forEach(fitOne);
+      }, 30);
+    });
   }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
   function h(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
@@ -668,10 +697,9 @@
         n = h('div', 'wxt-in'); place(n, l[1], l[2], l[3], l[4]);
         var im2 = h('img'); im2.alt = ''; im2.src = artSrc(k, true); im2.decoding = 'async'; n.appendChild(im2);
         // the second photo; with none, the first photo again, or (need2) no second picture at all
-        // the second picture is another photo, never the first again: in a round frame a second portrait, else an action
-        // photo (a full or half figure); a round frame or one cut close (zm) is a portrait; with none such the design's own
-        // ground shows there. one: the inset is the
-        // card's one photo (Goudey's 1938 head)
+        // the second picture is another photo, never the first again: an action photo (a full or half figure), or in a
+        // round frame or one cut close (zm 1.5 or more) a second portrait; with none such the design's own ground shows
+        // there. one: the inset is the card's one photo (Goudey's 1938 head)
         var l5 = l[5] || {}, k2 = l5.one ? false : l5.s === 'circle' || l5.zm >= 1.5 ? 'head' : 'action';
         var ru2 = !o.art && realPhoto(c, 480, k2);
         var pend2 = null;
@@ -1463,7 +1491,10 @@
   function fitOne(card) {
     if (card.classList && card.classList.contains('wbk')) fitBack(card);
     card.querySelectorAll('.wxc-ln,.wxc-fn,.wxc-tm,.wxb-name,.wxt-tx > span,.wxt-mk > span,.wxt-sg > span,.wxt-lg.txt > span').forEach(function (n) {
-      n.style.transform = ''; n.style.letterSpacing = '';
+      // finish.js's foil copy of a line of words lies exactly over it: it takes the line's own fit
+      var tc = n.parentNode.classList && n.parentNode.classList.contains('wxf-tc') && n.parentNode.previousElementSibling, os = tc && tc.querySelector(':scope > span');
+      if (os) { n.style.transform = os.style.transform; n.style.letterSpacing = os.style.letterSpacing; n.style.fontSize = os.style.fontSize; n.style.marginRight = os.style.marginRight; return; }
+      if (n.__fs0 == null) n.__fs0 = n.style.fontSize; n.style.transform = ''; n.style.letterSpacing = ''; n.style.fontSize = n.__fs0;
       if (n.parentNode.dataset && n.parentNode.dataset.jw) {   // spread a short word across its box
         n.style.marginRight = '';
         var bw = n.parentNode.clientWidth, nw = n.scrollWidth, nc = Array.from(n.textContent).length;
@@ -1471,7 +1502,21 @@
       }
       var box = n.parentNode.clientWidth, w = n.scrollWidth;
       if (!box || !w) return;
-      var room = box - (parseFloat(getComputedStyle(n).marginLeft) || 0) - (parseFloat(getComputedStyle(n).marginRight) || 0);
+      var ps = getComputedStyle(n.parentNode), room = box - (parseFloat(getComputedStyle(n).marginLeft) || 0) - (parseFloat(getComputedStyle(n).marginRight) || 0) - (parseFloat(ps.paddingLeft) || 0) - (parseFloat(ps.paddingRight) || 0);
+      // the team's name standing in for its mark, in a box too small for it: its initials, as a cap would print them
+      if (n.parentNode.classList.contains('txt') && n.parentNode.classList.contains('wxt-lg') && room / w < .6 && !n.dataset.full) {
+        var wds = n.textContent.trim().split(/\s+/);
+        n.dataset.full = 1; n.textContent = wds.map(function (x) { return x.charAt(0); }).join(''); w = n.scrollWidth;
+      }
+      if (w <= room + .5) return;
+      // as the printers did with a long name: the letters closed up first, then set a size smaller (never under 9px),
+      // and only then condensed
+      var cs = getComputedStyle(n), ls = parseFloat(cs.letterSpacing) || 0, nc2 = Array.from(n.textContent).length;
+      if (ls > 0 && nc2 > 1) { n.style.letterSpacing = Math.max(0, ls - (w - room) / nc2).toFixed(2) + 'px'; w = n.scrollWidth; }
+      if (w > room + .5 && room / w < .8) {
+        var fs = parseFloat(cs.fontSize) || 0, f = fs ? Math.min(1, Math.max(.76, 9 / fs, room / w / .8)) : 1;
+        if (f < .99) { n.style.fontSize = (fs * f).toFixed(2) + 'px'; w = n.scrollWidth; }
+      }
       if (w > room + .5) n.style.transform = 'scaleX(' + Math.max(.4, room / w).toFixed(3) + ')';
     });
   }

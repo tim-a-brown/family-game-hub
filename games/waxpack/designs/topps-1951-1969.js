@@ -55,7 +55,7 @@
   // (asrookie.js): a batter on a gold cup and plinth, TOPPS and the team's year, ALL-STAR, ROOKIE on its base
   function trophy(x, y, w, h) {
     return V(x, y, w, h, '<svg viewBox="0 0 22 50" preserveAspectRatio="none"><g stroke="#1b1407" stroke-width=".45" stroke-linejoin="round">' +
-      '<path d="M9.6 3.2 C 10 1.6 12.4 1.6 12.6 3.2 L12.2 5.4 L13.8 7 L16 3.6 L16.6 4 L14.6 8.8 L13.4 10 L13.8 15 L15.4 18.4 L13.2 18.6 L11.6 14.4 L10.4 18.6 L8 18.4 L9.6 14.6 L9 9.6 L7.4 8.4 Z" fill="#e3b63a"/>' +
+      K.fig('bat', 4.6, .6, 12.8, 18.4, { c: '#e3b63a', sw: .3, sc: '#1b1407' }) +
       '<path d="M5 18.8 H17 L16 21 H6 Z" fill="#e8c24a"/><path d="M8.4 21 H13.6 L12.8 24 H9.2 Z" fill="#c9962a"/>' +
       '<path d="M3.4 24 H18.6 C 18.6 28, 15.6 29.6, 14 30 H8 C 6.4 29.6, 3.4 28, 3.4 24 Z" fill="#f0cc4c"/><path d="M8 30 H14 L14.6 32 H7.4 Z" fill="#c9962a"/>' +
       '<rect x="2.2" y="32" width="17.6" height="16.4" fill="#f4d64a"/></g>' +
@@ -78,15 +78,7 @@
       '<text x="13.8" y="21.8" text-anchor="middle" font-size="13.4" fill="#fff" style="font-family:' + SF.fr + ';font-weight:700">1</text>' +
       '<text transform="translate(3.2 37.6) rotate(-14)" font-size="10.6" fill="#e0372d" style="font-family:' + SF.os + ';font-weight:700" letter-spacing="-.2" textLength="23.5" lengthAdjust="spacingAndGlyphs">SINGLE</text>';
   }
-  var BAT51 = '<g stroke="#1b1b1b" stroke-linejoin="round" stroke-linecap="round">' +
-    '<path d="M80.4 8.6 L78.6 21.6" stroke-width="1.5"/><path d="M80.4 8.6 L78.6 21.6" stroke="#e6c48c" stroke-width=".8"/>' +
-    '<path d="M87 32.4 L93.2 36.4 L97.6 41.4 M86 32.8 L84.6 39.8 L85.6 47.4" fill="none" stroke-width="2.6"/>' +
-    '<path d="M87 32.4 L93.2 36.4 L96.2 39.8 M86 32.8 L84.6 39.8 L85 44.6" fill="none" stroke="#fff" stroke-width="1.7"/>' +
-    '<path d="M95.6 39 L98 42 M85 44 L85.4 47.6" fill="none" stroke="#6e1d18" stroke-width="1.5"/>' +
-    '<path d="M97.6 41.6 L100 42.8 M85.4 48 L88 49.6" fill="none" stroke-width="1.6"/>' +
-    '<path d="M81 22.6 L84.6 22 L88.4 32.2 L84.8 34 Z" fill="#fff" stroke-width=".45"/>' +
-    '<path d="M82.2 23.4 L79 21.6" stroke-width="1.6"/><path d="M82.2 23.4 L79 21.6" stroke="#fff" stroke-width=".8"/>' +
-    '<circle cx="83.2" cy="19.6" r="2" fill="#f2d6b6" stroke-width=".4"/><path d="M81.2 19 C 81.4 16.8 84.6 16.6 85 18.6 L86.2 18.8 L81.2 19.4 Z" fill="#2a2a2a" stroke-width=".25"/></g>';
+  var BAT51 = K.fig('bat', 73, 6.5, 30, 44, { c: '#fbfaf2', sw: .45, sc: '#1b1b1b' });
   function q51(n) {
     return '<svg viewBox="0 0 109.2 140"><defs><clipPath id="q51"><rect x="4.6" y="6" width="100" height="127.4" rx="8"/></clipPath></defs>' +
       '<g clip-path="url(#q51)"><path d="M53.4 0 H109 V70 H99.6 L53.4 21 Z" fill="#f3d33f"/><path d="M0 70 H7 L53.4 119.2 V140 H0 Z" fill="#f3d33f"/></g>' +
@@ -95,10 +87,10 @@
       '<rect x="4.6" y="6" width="100" height="127.4" rx="8" fill="none" stroke="#d6362c" stroke-width=".8"/>' +
       ball51() + '<g transform="rotate(180 54.6 70)">' + ball51() + '</g>' + BAT51 +
       '<text transform="translate(60.4 117.8) rotate(-46.5)" font-size="4.3" fill="#1b1b1b" style="font-family:' + SF.fu + ';font-weight:600" letter-spacing=".15" data-fit="53">No. ' + n + ' IN A SERIES OF 52</text>' +
-      '<text x="11" y="94.4" font-size="4.8" fill="#1b1b1b" style="font-family:' + SF.fr + ';font-weight:800" data-fit="38">{FN}</text>' +
-      '<text x="11" y="102.8" font-size="4.8" fill="#1b1b1b" style="font-family:' + SF.fr + ';font-weight:800" data-fit="40">{LN}</text>' +
-      '<text x="11" y="108.2" font-size="3.8" fill="#1b1b1b" style="font-family:' + SF.fu + ';font-weight:600" data-fit="34">{ft}</text>' +
-      '<text x="11" y="112.6" font-size="3.8" fill="#1b1b1b" style="font-family:' + SF.fu + ';font-weight:600" data-fit="34">{pf}.</text></svg>';
+      '<text x="11" y="94.4" font-size="4.8" fill="#1b1b1b" style="font-family:' + SF.fr + ';font-weight:800" data-fit="16">{FN}</text>' +
+      '<text x="11" y="102.8" font-size="4.8" fill="#1b1b1b" style="font-family:' + SF.fr + ';font-weight:800" data-fit="23.5">{LN}</text>' +
+      '<text x="11" y="108.2" font-size="3.8" fill="#1b1b1b" style="font-family:' + SF.fu + ';font-weight:600" data-fit="29">{ft}</text>' +
+      '<text x="11" y="112.6" font-size="3.8" fill="#1b1b1b" style="font-family:' + SF.fu + ';font-weight:600" data-fit="33">{pf}.</text></svg>';
   }
   function y51(hd, n) {
     return { cw: 109.2, bg: '#efe8d6', ph: P(7, 21, 92.6, 98.2, { s: 'diamond', f: 'grayscale(1) contrast(1.12) brightness(1.04)', bg: '#3a9ad6', pos: '50% 20%' }),
@@ -275,7 +267,7 @@
   def('topps', 1962, { pos: 'of', bg: WOOD, ph: P(2, 2, 94.3, 130.4, { f: EARLY, b: '0 0 0 .3cqw #2a1a0c', cp: 'polygon(0 0,100% 0,100% 70%,50% 100%,0 100%)' }),
     L: [V(46, 90, 52, 44, CURL, { zi: 3 }), STAR62, trophy(5, 84, 17, 44),
       flow(70, 117.4, 26.8, 6.6, [{ t: '{FN}', f: 'os', w: 500, z: 8.4, c: '#2a1d14', ls: .3 }], 'r', { s: { zi: 4 } }),
-      flow(50, 122.8, 46.8, 8.4, [{ t: '{LN}', f: 'os', w: 500, z: 8.8, c: '#efe4cf', ls: 3.2 }], 'r', { s: { zi: 4 } }),
+      flow(64, 122.8, 32.8, 8.4, [{ t: '{LN}', f: 'os', w: 500, z: 8.8, c: '#efe4cf', ls: 3.2 }], 'r', { s: { zi: 4 } }),
       flow(40, 131.4, 56.8, 5.2, [{ t: '{FT}', f: 'os', w: 600, z: 8.6, c: '#22170f' }, { t: '{ps}', f: 'os', w: 600, z: 8.6, c: '#22170f', dx: 6 }], 'r', { s: { zi: 4 } })],
     tex: 'grain', bk: R('gray', { hd: '#7a3d8f' }), sure: 'a', note: 'wood grain, the peeled corner' });
 

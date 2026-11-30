@@ -11,8 +11,9 @@
 //                    player's own teams its name or words name (Lahman codes, comma-separated, '' when none), what it
 //                    is besides a photo of the man alone in his playing days (g a group or an occasion, k a card, a
 //                    magazine or a drawing, x not his major league self or after his last season, n its name and title
-//                    don't name him) and where his face is (x,y,h: the middle of the face across and down and its
-//                    height, in hundredths of the picture; '-' when looked for and not found, '' when not looked for)
+//                    don't name him, w a wide picture) and where his face is (x,y,h: the middle of the face across
+//                    and down and its height, in hundredths of the picture; '-' when looked for and not found, '' when
+//                    not looked for)
 //   m:121578|teams|face   MLB's headshot of the man (img.mlbstatic.com, by his MLBAM id), with the team the headshot
 //                    shows: '!' and the club he is with now for a man who played past 2015 (MLB's statsapi; the
 //                    headshot is his latest), else a guess (the one he played for longest, and his last as well when he
@@ -47,7 +48,7 @@
     return 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + path + '/' + step + 'px-' + file + (/\.(tiff?|pdf|webm)$/i.test(file) ? '.jpg' : '');
   }
   // Never a picture of a thing in place of the man: a jersey, a signed ball, a card back, a plaque, a statue, a grave.
-  var NOTMAN = /([_\W]jersey|autograph|signed|plaque|statue|sculpture|[_\W]grave[_.(]|[_\W]tomb[_.(]|headstone|memorial|mural|bobblehead|cartoon|card[_\W]back|glove(\.|_\()|logo|baseball[_\W]bat[_.])/i;
+  var NOTMAN = /(retired_?flag|retiredflag|[_\W]flag[_.(]|[_\W]banner[_.(]|[_\W]jersey|autograph|signed|plaque|statue|sculpture|[_\W]grave[_.(]|[_\W]tomb[_.(]|headstone|memorial|mural|bobblehead|cartoon|card[_\W]back|glove(\.|_\()|logo|baseball[_\W]bat[_.])/i;
   // the player's teams by year, from the game's own register (WaxEngine) when the page has it
   var TY = {};
   function teamsOf(pid) {
@@ -93,6 +94,10 @@
       // poorly on a card's portrait
       var fs = o.k === 'c' ? o.e.split('|')[5] || '' : o.k === 'l' ? o.e.split('|')[3] || '' : '', fh = +(fs.split(',')[2] || 0);
       if (fs === '-') kind += 1; else if (fh && fh < 8) kind += 1.5; else if (fh && fh < 15) kind += 0.6;
+      // a wide picture (w): the man is seldom large in it, unless his face says so
+      if (/w/.test(o.f) && !(fh >= 15)) kind += 0.9;
+      // a face measured large enough to read: a portrait, sure to be the man and close
+      if (fh >= 15 && fh <= 70) kind -= 0.5;
       var bad = (/g/.test(o.f) ? 8 : 0) + (/k/.test(o.f) ? 6 : 0) + (/x/.test(o.f) ? 5 : 0) + (/n/.test(o.f) ? 2 : 0);
       o.r = team + age + kind + bad;
     });
@@ -104,12 +109,13 @@
     return a.e.split('|')[0] === b.e.split('|')[0] || (a.k === 'c' && b.k === 'c' && f(a) === f(b));
   }
   // an action photo: a Commons or Library of Congress photo of him alone whose face box says the face is small in it
-  // (a full or half figure), never a studio headshot
+  // (a full or half figure: the face 14% of its height or less), never a studio headshot or a
+  // head-and-shoulders portrait
   function action(o) {
     if (o.k !== 'c' && o.k !== 'l') return false;
     if (/[gk]/.test(o.f)) return false;
     var fs = o.e.split('|')[o.k === 'c' ? 5 : 3] || '', h = +(fs.split(',')[2] || 0);
-    return !!h && h <= 22;
+    return !!h && h <= 14;
   }
   // alt: the second picture of a card with two: 'action' (a full or half figure, the usual second picture), 'head' (a
   // second portrait, in a round frame), or true (either). Never the first photo again; null when there is no such photo,

@@ -39,7 +39,7 @@
   // the RC logo of 2006 on: a white shield with RC over the league's batter silhouette
   var RC = function (x, y, w, h) { return V(x, y, w, h, '<svg viewBox="0 0 12 14" xmlns="http://www.w3.org/2000/svg"><path d="M.6 .6H11.4V9.4L6 13.4L.6 9.4Z" fill="#fff" stroke="#1d1d1d" stroke-width=".5"/>' +
     '<text x="6" y="6" font-size="4.6" text-anchor="middle" style="font-family:\'Wax F T9 Archivo Black\';font-weight:900" fill="#1d1d1d">RC</text><path d="M2 7.2H10V9.6L6 12.4L2 9.6Z" fill="#1f3f8a"/><path d="M6 7.2H10V9.6L6 12.4Z" fill="#c8102e"/>' +
-    '<circle cx="6.6" cy="8.2" r=".55" fill="#fff"/><path d="M6.4 8.8L5.4 11M6.4 8.8L7.6 10.6M6 9.4L4.4 8.6" stroke="#fff" stroke-width=".35"/><text></text></svg>', { when: 'rc' }); };
+    K.fig('bat', 3.4, 7.5, 5.2, 4.6, { c: '#fff', flip: 1 }) + '</svg>', { when: 'rc' }); };
   var FULL = function (L, k, o) { return Object.assign({ bg: '#fff', ph: P(0, 0, 100, 140, { f: 'saturate(1.08) contrast(1.04)' }), L: L.concat([k]), bk: bk('white', {}), sure: 'b', tex: 'gloss' }, o || {}); };
 
   // ── 1990: two-color borders in halftone (a dark color solid at the upper left, breaking into dots of a light color
@@ -140,7 +140,7 @@
       G(8, 109.5, 20, 10.5, { kind: 'word' }),
       sv(5, 121, 90, 14, foilG('f97a', '#f4f6f8', '#5d646c', '#c7ccd2') + foilG('f97b', '#8b929a', '#0e1013', '#4a5058') +
         '<text x="45" y="11.6" font-size="9.4" text-anchor="middle" data-fit="70" style="font-family:' + ARCB + ';font-weight:900;letter-spacing:.06em" stroke="#0c0d0f" stroke-width=".35" paint-order="stroke">' +
-        '<tspan fill="url(#f97a)">{FN}</tspan><tspan fill="url(#f97b)" stroke="#c8ccd2">{LN}</tspan></text>'),
+        '<tspan fill="url(#f97a)">{FN}</tspan> <tspan fill="url(#f97b)" stroke="#c8ccd2">{LN}</tspan></text>'),
       M(75.5, 9.5, 15, 7)],
     bk: bk('white', {}), sure: 'a', note: 'every 1997 card is bordered in green' });
   // ── 1998: a bronze border, the photograph in a thin black line, the name in gold foil capitals on a dark red
@@ -150,8 +150,8 @@
       B(8.8, 7.4, 1.6, 113.8, { bg: '#111' }), B(8.8, 119.6, 84.6, 1.6, { bg: '#111' }),
       B(6, 125.4, 90, 9.9, { bg: 'radial-gradient(circle at 50% 50%,transparent 0 1.1cqw,t2 1.2cqw 1.6cqw,transparent 1.7cqw 2.1cqw,t2 2.2cqw 2.5cqw,transparent 2.6cqw) 2cqw 50%/9cqw 9.9cqw,t1', sh: '0 0 0 .2cqw #6b5020' }),
       B(9, 131.6, 82, 1.7, { bg: 'repeating-linear-gradient(90deg,#111 0 3.6cqw,transparent 3.6cqw 5.4cqw)' }),
-      T('FT', 9, 131, 82, 2.8, { f: 'cond', w: 600, z: 2.3, c: '#d9c58a', al: 'c', ls: '1.1em', up: 1 }),
-      sv(6, 125.4, 90, 7, foilG('f98', '#fff1b8', '#8a6420', '#f0d27a') + tx('{NM}', 45, 6.2, 6.8, { f: 'pag', a: 'middle', c: 'url(#f98)', ls: '.06em', sk: '#111', sw: .55 }).replace('<text ', '<text data-fit="84" ')),
+      T('FT', 9, 131.7, 82, 2.6, { f: 'cond', w: 600, z: 2.2, c: '#d9c58a', al: 'c', ls: '1.1em', up: 1 }),
+      sv(6, 125.4, 90, 7, foilG('f98', '#fff1b8', '#8a6420', '#f0d27a') + tx('{NM}', 45, 5.5, 6, { f: 'pag', a: 'middle', c: 'url(#f98)', ls: '.06em', sk: '#111', sw: .55 }).replace('<text ', '<text data-fit="84" ')),
       M(12.5, 110.5, 14.5, 7.5)],
     bk: bk('white', {}), sure: 'a' });
   // ── 1999: a bronze border, the photograph's left and foot edged in a gold line with a rounded corner, the name

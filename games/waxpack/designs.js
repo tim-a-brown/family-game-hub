@@ -99,11 +99,57 @@
   // a drawn shape (a pennant, a banner, a ribbon, lettering on a curve): an SVG whose {t1} {t2} {i1} {i2} are the team's
   // colors and inks and {NM} {FN} {LN} {nm} {fn} {ln} {TM} {tm} {CT} {ct} {FT} {ft} {PS} {PF} {pf} {YR} the card's words
   // (capitals for upper case), drawn to fill the box
-  function V(x, y, w, h, svg, s) { return ['sv', x, y, w, h, svg, s || {}]; }
+  function V(x, y, w, h, svg, s) { return ['sv', x, y, w, h, fitWords(svg), s || {}]; }
+  // a card's words in a drawn shape never run past the shape: a line of a name, a team or a position given no room of its
+  // own (data-fit) gets the room from where it stands to the shape's edge (cardface.js closes it up, sets it smaller and
+  // only then condenses it to that room); words along a path get the path's length. Words turned on the card (a rotate)
+  // keep their own.
+  var FITF = /\{(NM|FN|LN|TM|CT|FT|PS|PF|LO|SX|nm|fn|ln|tm|ct|ft|ps|pf|lo|fL|Fl)\}/;
+  function fitWords(svg) {
+    svg = String(svg);
+    var vb = /viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)/.exec(svg); if (!vb) return svg;
+    var W = +vb[1];
+    svg = svg.replace(/<textPath\b([^>]*)>([^<]*)<\/textPath>/g, function (m, at, body) { return /data-fit/.test(at) || !FITF.test(body) ? m : '<textPath' + at + ' data-fit="path">' + body + '</textPath>'; });
+    return svg.replace(/<text\b([^>]*)>([\s\S]*?)<\/text>/g, function (m, at, body) {
+      if (/data-fit|textLength|rotate|matrix|skew|clip-path/.test(at) || /<textPath|data-fit|<tspan[^>]*\s(x|y|dy)=/.test(body) || !FITF.test(body)) return m;
+      var xm = /\bx="([-\d.]+)"/.exec(at), x = xm ? +xm[1] : 0, an = /text-anchor[=:]\s*"?(middle|end)/.exec(at), sc = /scale\(([\d.]+)/.exec(at), k = sc ? +sc[1] : 1;
+      var room = an && an[1] === 'end' ? x : an ? 2 * Math.min(x, W - x) : W - x;
+      if (/transform="translate\(([-\d.]+)/.test(at)) { var tx0 = +/transform="translate\(([-\d.]+)/.exec(at)[1]; room = an && an[1] === 'end' ? tx0 + x * k : an ? 2 * Math.min(tx0 + x * k, W - tx0 - x * k) : W - tx0 - x * k; room /= k; }
+      if (!(room > 1)) return m;
+      return '<text' + at + ' data-fit="' + (room - .4).toFixed(1) + '">' + body + '</text>';
+    });
+  }
   function def(brand, years, spec) {
     (Array.isArray(years) ? years : [years]).forEach(function (y) { if (!D[brand + ':' + y]) (BR[brand] = BR[brand] || []).push(y); D[brand + ':' + y] = spec; });
   }
   function range(a, b) { var o = []; for (var y = a; y <= b; y++) o.push(y); return o; }
+  // ── Players drawn as the cards printed them: solid figures in true proportion, traced from photographs of
+  // ballplayers in each pose (the game's own anonymous player photos, cut out and traced to a path; 2026-11-30, they took
+  // the place of figures drawn as sticks). [width, height, path] in the figure's own units, y down, standing on its foot.
+  //   bat: a righty in his stance, the bat up; swing: a righty through his swing; pitch: a righty striding into his
+  //   delivery; catch: a catcher in his crouch; field: an infielder down for a grounder; throw: an infielder throwing;
+  //   first: a first baseman stretching; reach: an outfielder reaching up for the ball; run: a runner
+  var SIL = {
+    bat: [159, 224, 'M73 4C72 7 73 10 78 13C80 14 108 42 108 43C108 44 104 43 103 41C102 40 101 40 100 40C97 41 98 44 100 44C102 44 104 46 104 48C104 50 103 50 99 50C97 49 94 49 94 48C93 48 94 42 95 38C96 35 96 35 93 32C84 25 71 26 69 34C69 37 67 39 62 42C61 43 61 43 64 44C69 47 68 53 63 59C57 64 56 72 60 84C63 92 62 99 59 103C58 105 57 107 57 107C57 110 52 122 48 128C46 132 43 137 41 141C40 145 38 149 36 151C35 152 34 153 34 154C34 154 32 156 30 158C26 162 21 171 21 174C21 178 13 197 10 200C8 202 7 204 7 205C7 206 6 208 5 209C3 211 2 213 2 217L2 221 6 221C13 220 18 214 21 205C23 197 30 186 35 181C37 179 40 175 42 172C45 167 49 161 51 161C51 161 52 160 53 158C55 155 74 138 77 137C79 136 81 136 83 137C86 138 100 152 106 159C108 161 111 165 113 167C115 168 118 173 119 177C121 182 124 185 125 186C128 188 136 199 138 207C144 222 144 222 152 222C158 221 159 219 155 213C153 211 152 209 152 208C152 208 151 206 150 205C148 203 144 194 139 176C138 173 136 169 134 167C126 156 124 151 121 144C120 140 117 134 115 130C103 109 103 95 115 82C123 74 122 74 130 77C141 81 148 78 146 69C145 66 140 61 137 61C135 60 132 58 129 54C125 50 123 48 121 48C120 48 117 47 116 46C115 45 114 44 113 44C111 45 110 43 108 39C103 28 80 2 76 2C75 2 74 3 73 4'],
+    swing: [165, 224, 'M54 4C48 7 46 10 47 18C47 22 48 25 49 27C50 29 50 30 46 37C40 50 40 54 44 67C46 73 48 79 48 80C48 81 49 83 50 84C50 86 51 88 51 90C51 91 52 93 53 93C54 95 54 96 52 100C50 105 50 116 53 122C55 128 55 129 54 146L54 159 50 160C48 161 44 163 42 164C38 165 34 167 30 172C21 180 18 182 14 182C7 182 2 191 2 201C2 208 9 212 12 206C13 205 15 203 16 201C17 200 19 196 21 193C24 188 25 187 28 187C32 187 38 185 42 182C44 181 48 179 54 178C59 177 64 176 65 175C69 174 73 166 78 152C80 144 83 137 84 137C87 136 106 158 109 166C112 175 114 180 118 184C128 194 131 201 131 210C131 220 132 221 149 222C162 222 164 220 155 214C147 208 140 196 136 185C134 176 129 164 127 161C126 159 124 155 123 153C123 150 120 144 118 140C116 136 114 133 114 132C114 127 103 109 96 102C94 100 90 92 90 90C90 88 94 88 102 90C110 91 111 91 113 90C115 87 120 89 125 94C128 96 130 97 132 97C136 96 137 97 144 114C151 127 153 130 157 130C167 130 163 121 146 103C143 99 141 97 141 96C140 92 140 91 140 89C139 88 138 87 136 87C134 86 133 83 136 83C139 83 137 79 130 72C126 68 122 64 121 61C119 59 114 54 110 51C102 44 101 42 101 39C101 38 100 37 98 36C93 34 84 25 83 22C83 21 81 19 79 17C76 15 74 12 73 10C69 3 61 0 54 4'],
+    pitch: [163, 224, 'M42 6C37 11 36 12 34 20C31 33 29 38 28 41C26 43 26 53 27 60C28 67 38 74 49 76C56 78 61 81 62 85C63 90 63 100 61 104C60 108 60 110 61 111C62 113 62 114 60 115C57 118 55 121 52 130C51 134 48 140 45 144C42 147 39 153 37 156C33 164 29 167 22 168C18 169 13 170 9 172C2 175 1 178 3 184L4 188 9 188C12 187 19 187 24 186C36 185 37 185 53 170C69 154 84 146 89 149C91 149 95 150 100 150C114 150 119 153 123 166C124 169 126 175 128 179C134 190 136 203 134 209C132 217 133 219 141 220C144 220 149 221 151 221C155 223 161 221 161 219C161 218 161 217 160 217C159 217 150 209 150 208C150 207 151 207 152 207C156 208 155 206 150 204C148 203 146 202 146 201C146 193 141 160 139 155C133 141 132 141 112 130C101 125 101 125 104 122C105 121 106 120 106 119C106 118 106 117 107 116C107 115 109 112 110 109C111 103 116 95 118 95C119 95 121 100 121 104C121 113 138 129 147 127C155 125 155 97 146 86C145 85 144 82 144 80C144 77 143 76 139 74C137 72 133 69 132 68C127 64 123 62 118 61C114 61 104 57 104 56C104 56 105 54 105 52C106 49 107 46 107 44C107 42 108 41 111 39C117 35 114 27 107 28C105 29 104 28 101 26C99 23 98 23 95 24C84 25 80 33 84 47C85 53 85 58 83 58C78 58 47 56 44 56C42 55 41 48 41 38C41 25 42 22 49 16C55 10 56 7 53 4C50 1 47 2 42 6'],
+    catch: [180, 224, 'M98 3C97 3 95 5 94 6C93 8 91 9 89 9C76 9 65 23 67 36C67 39 67 40 64 43C62 45 61 47 61 49C61 52 60 53 55 54C46 57 36 65 31 72C29 76 25 82 22 87C16 97 11 107 11 110C11 112 10 114 9 116C3 125 0 153 5 163C10 174 19 179 30 179C39 179 41 180 37 183C36 184 35 186 34 188C33 189 30 193 26 197C16 209 16 214 29 219C39 223 58 221 60 216C61 214 62 214 77 215C93 215 108 213 110 211C112 210 111 207 108 206C107 206 104 204 102 202C99 200 96 198 95 197C93 196 95 194 109 179C116 171 120 165 123 160C124 159 126 155 129 151C141 136 140 122 126 116C124 115 122 113 122 113C122 110 160 111 163 114C168 118 170 118 174 114L178 110 178 97C178 86 178 85 177 86C176 87 175 88 175 90C175 96 173 96 153 91C145 89 137 87 136 87C132 87 118 82 115 79C113 78 111 77 111 77C111 77 109 76 107 74C104 71 103 67 105 67C105 67 106 66 106 65C110 50 112 49 123 47C131 46 133 45 130 43C128 40 128 40 129 35C131 27 126 13 121 13C119 13 119 13 119 10C119 5 118 4 109 3C102 2 101 2 98 3M57 204C56 208 57 211 61 212C64 213 65 212 62 209C60 206 59 205 60 203C62 198 59 199 57 204'],
+    field: [222, 224, 'M127 3C120 5 117 7 115 13C114 19 111 22 109 22C109 22 107 23 106 25C103 27 103 28 90 28C73 29 68 30 54 40C42 48 22 66 20 70C18 73 16 82 16 89C16 93 20 102 28 112C37 122 37 123 32 131C27 136 24 142 21 156C19 162 17 170 16 174C15 178 14 181 14 182C14 183 12 188 9 193C-2 217 -1 219 21 220C38 220 39 219 36 211C35 209 33 205 31 204C27 199 27 197 30 187C34 178 39 170 45 162C47 160 49 155 51 152C53 146 59 137 61 135C62 134 63 133 64 131C64 130 65 128 66 127C66 125 67 122 68 119C70 111 72 110 75 117C76 119 80 125 84 130C88 136 93 142 94 144C97 148 108 158 110 158C110 158 112 160 115 162C118 165 122 167 125 168L131 170 135 168C141 165 142 165 144 170C146 174 146 177 142 179C138 181 136 187 136 195C136 204 137 207 146 215L152 221 161 221C171 222 175 222 176 218C179 214 182 212 184 213C189 216 216 217 218 214C221 212 220 209 216 205C214 203 212 201 212 199C212 198 211 197 209 196C208 195 205 193 203 192C200 191 198 189 197 188C195 188 193 184 191 181C188 175 187 171 181 153C180 148 178 142 176 140C175 138 173 133 172 130C171 127 169 124 169 124C169 124 168 122 167 121C166 118 164 115 160 112L155 107 156 98C157 93 158 87 159 85C162 74 160 64 153 55C148 48 148 46 155 46C160 46 161 44 158 37C155 31 155 31 156 23C158 11 156 8 143 4C136 2 134 2 127 3'],
+    throw: [155, 224, 'M70 4C68 5 67 8 66 9C65 11 64 12 63 12C60 12 60 15 63 17C66 20 66 30 63 31C61 32 54 32 50 30C47 29 43 29 37 29C31 30 27 30 22 28C13 26 6 27 4 30C-1 35 4 44 11 43C15 42 21 44 23 48C24 49 25 50 26 50C27 51 30 51 32 52C42 55 44 62 44 99C43 132 46 157 51 167C53 171 60 178 65 180C68 182 69 188 67 191C65 193 65 208 66 210C70 213 78 206 78 200C78 195 80 189 81 189C86 191 84 204 79 213C77 217 75 221 76 221C76 222 92 222 95 221C98 219 99 215 96 208C94 202 94 199 94 183L94 165 91 158C88 150 86 141 88 134C91 122 92 101 90 94C89 91 89 90 90 89C90 88 91 85 91 83C91 78 93 76 96 76C98 76 112 89 114 92C115 94 127 105 131 108C133 110 134 110 134 121C134 131 135 132 137 132C138 132 140 133 142 134C145 137 147 135 150 129C151 127 152 124 152 124C155 120 150 108 143 105C139 103 139 103 127 83C126 81 124 79 123 78C122 77 119 74 117 70C109 55 99 44 89 40C84 37 83 36 86 31C89 25 91 14 90 11C87 3 75 -1 70 4'],
+    first: [225, 224, 'M114 4C110 6 106 11 106 15C106 19 99 24 88 26C76 29 70 31 61 37C44 47 31 59 22 71C20 74 16 79 13 82C10 86 7 91 5 95L2 101 2 134C2 151 2 166 3 166C3 166 7 162 11 157C26 140 37 130 43 130C47 130 85 141 91 144C96 147 105 158 105 161C105 164 113 173 124 183C140 198 142 201 143 211C144 219 145 222 148 221C148 220 150 221 151 221C153 222 154 222 156 221C159 219 164 218 167 220C168 221 188 218 191 216C195 214 189 208 183 208C180 208 178 207 174 203C170 200 168 199 165 198C158 198 148 186 138 168C137 165 132 158 129 153C120 139 118 134 118 130C120 125 112 115 104 111C100 110 87 97 87 94C87 94 88 93 89 92C90 91 95 86 99 80L108 70 115 70C122 70 135 73 152 79C157 81 164 83 168 84C181 86 187 89 195 96C199 100 203 105 204 106C206 109 211 110 215 108C218 106 223 98 223 95C223 89 209 75 200 71C197 70 196 71 193 74C188 78 184 78 170 70C165 67 156 63 149 60C133 54 130 51 133 45C133 43 135 39 136 37C137 35 138 31 138 30C138 26 138 26 143 26C148 26 148 25 145 23C140 20 139 18 139 14C139 8 137 6 131 4C123 2 118 2 114 4'],
+    reach: [127, 224, 'M102 4C101 6 100 10 100 21C100 30 100 37 99 39C98 40 97 44 96 47C94 56 91 57 77 58C69 59 68 58 71 54C73 52 73 51 72 47C71 42 71 41 72 39C75 34 73 32 67 34C66 34 63 34 61 33C50 30 41 42 48 51C51 56 51 56 43 59C36 62 31 66 30 70C29 71 28 74 27 75C26 77 24 81 22 85C19 93 20 93 26 98C31 100 31 102 28 106C21 113 17 127 15 146C14 155 13 158 11 160C5 167 1 191 4 197C8 205 12 200 14 186C15 175 15 175 21 171C26 167 31 158 34 145C35 143 35 143 36 144C38 147 37 166 34 172C33 174 32 179 31 183C31 189 27 199 23 209C19 219 21 222 29 222C35 222 37 220 35 216C32 211 34 204 40 193C47 181 49 175 49 171C49 168 52 159 55 151C60 140 64 123 62 118C62 117 63 115 64 112C68 106 71 101 73 93C77 83 78 81 85 76C88 75 90 72 91 71C92 70 94 68 97 66C103 62 107 53 107 41C107 34 108 32 111 30C113 30 115 27 117 22C120 18 122 13 123 12C128 8 125 5 115 3C106 1 104 2 102 4'],
+    run: [159, 224, 'M106 3C97 6 93 13 93 22C93 26 92 29 92 30C90 32 81 34 72 34C65 34 59 35 56 38C54 39 46 43 44 43C44 43 42 44 40 45C39 47 36 48 34 48C25 50 11 74 8 92C7 94 6 99 4 102C1 110 1 115 7 120L11 124 15 120C17 118 18 115 19 114C19 113 19 111 20 110C20 110 20 107 19 104C18 99 21 89 25 85C26 83 27 81 28 80C31 74 44 66 47 68C48 69 45 78 42 81C38 85 33 97 32 103C32 110 33 115 41 132C48 147 48 147 42 149C40 150 37 152 36 153C31 160 26 165 20 167C13 169 11 171 9 178C8 182 6 186 5 188C1 197 7 213 14 211C15 211 17 213 18 218L19 222 26 222L34 222 35 218C36 215 36 214 33 212C31 208 31 203 33 200C34 199 40 196 47 193C61 186 70 180 71 177C71 175 75 169 78 162C86 145 88 138 91 127C96 104 96 104 106 97C108 95 114 90 118 85C123 81 126 77 127 78C137 89 140 107 132 105C129 105 122 106 120 108C118 110 118 110 120 114C123 122 130 123 144 118C147 117 154 109 155 105C160 94 149 59 137 47C134 43 133 42 133 37L132 32 138 30C144 27 144 26 139 24C135 22 134 21 133 17C131 5 118 -1 106 3']
+  };
+  // fig(kind, x, y, w, h, o): the figure as SVG, as large as fits the box (x, y, w, h in the drawing's own units),
+  // standing on the box's foot, centered across it (al: 'l' | 'r'); o.c its fill, o.flip faces the other way, o.sw an
+  // outline of that width (in the drawing's units) in o.sc, drawn under the fill so the figure keeps its size
+  function fig(k, x, y, w, h, o) {
+    var f = SIL[k] || SIL.bat; o = o || {};
+    var s = Math.min(w / f[0], h / f[1]), fw = f[0] * s, tx = x + (o.al === 'l' ? 0 : o.al === 'r' ? w - fw : (w - fw) / 2), ty = y + h - f[1] * s;
+    var tr = 'translate(' + (o.flip ? tx + fw : tx).toFixed(2) + ' ' + ty.toFixed(2) + ') scale(' + (o.flip ? -s : s).toFixed(4) + ' ' + s.toFixed(4) + ')';
+    var ol = o.sw ? '<path d="' + f[2] + '" fill="' + (o.sc || '#111') + '" stroke="' + (o.sc || '#111') + '" stroke-width="' + (2 * o.sw / s).toFixed(2) + '" stroke-linejoin="round"/>' : '';
+    return '<g transform="' + tr + '">' + ol + '<path d="' + f[2] + '" fill="' + (o.c || '#111') + '" stroke="none"/></g>';
+  }
   var WH = '#fbfaf6', CREAM = '#efe6cc', GRAY = '#cfcac0';
   var BK = { early: { st: '#cdc6b4', ink: '#222', hd: '#b3261e', hi: '#fff', bx: '#e8e0cc' },
     gray: { st: '#c9c1ad', ink: '#1f1f1f', hd: '#2f6b3a', hi: '#fff', bx: '#ece4cf' },
@@ -661,7 +707,7 @@
       S(6, 93, 74, 17, { c: '#1a1a1a', z: 14 }),
       V(52, 112, 48, 28, svt(480, 280, '<path d="M480 0V280H40C200 270 330 190 480 0Z" fill="#121314"/>')),
       V(66, 112.5, 30, 8, svt(380, 100, '<text x="190" y="74" text-anchor="middle" textLength="350" lengthAdjust="spacingAndGlyphs" style="font-family:\'Wax F Kaushan Script\',\'Wax Script\',cursive;font-size:76px" fill="#151515" stroke="#b9b9b9" stroke-width="5" paint-order="stroke">Bowman</text>')),
-      V(14, 122, 50, 13, svt(500, 160, '<text data-fit="480" x="250" y="72" text-anchor="middle" style="font-family:\'Wax F Michroma\',sans-serif;font-size:74px" fill="#222" stroke="#222" stroke-width="5">{FN}</text><text data-fit="480" x="250" y="152" text-anchor="middle" style="font-family:\'Wax F Michroma\',sans-serif;font-size:74px" fill="#222" stroke="#222" stroke-width="5">{LN}</text>'))],
+      V(14, 118.6, 50, 13, svt(500, 160, '<text data-fit="480" x="250" y="72" text-anchor="middle" style="font-family:\'Wax F Michroma\',sans-serif;font-size:74px" fill="#222" stroke="#222" stroke-width="5">{FN}</text><text data-fit="480" x="250" y="152" text-anchor="middle" style="font-family:\'Wax F Michroma\',sans-serif;font-size:74px" fill="#222" stroke="#222" stroke-width="5">{LN}</text>'))],
     bk: BWBK2, sure: 'a' };
   def('bowman', 2005, BW05);
   def('bowman', range(2006, 2025), Object.assign({}, BW05, { sure: 'c' }));
@@ -750,8 +796,8 @@
   // in black capitals at the top right, a blue band across the foot with Lou Gehrig says... in white script (the small
   // portrait of Gehrig on the band is this card's player in blue, since a card here carries one player)
   def('goudey', 1934, { bg: '#f3ecd6', tex: ['grain', 'fade'], ph: P(2.6, 2.4, 94.8, 133, { cut: true, bg: '#f1d63a', f: 'paint' }),
-    L: [V(2.6, 40, 30, 56, '<svg viewBox="0 0 300 560" xmlns="http://www.w3.org/2000/svg"><g fill="#22382c"><circle cx="92" cy="96" r="22"/><path d="M78 118 50 140 30 196 52 204 70 160 76 230 40 330 66 340 104 250 120 330 150 326 124 230 128 160 160 196 176 180 126 124Z"/><circle cx="196" cy="186" r="20"/><path d="M184 206 160 240 150 300 170 304 184 262 186 330 166 420 190 424 210 340 224 420 248 416 230 330 228 260 250 300 268 290 230 212Z"/></g><path d="M20 470 80 440 140 470 80 500Z" fill="none" stroke="#22382c" stroke-width="5"/></svg>'),
-      V(60, 40, 40, 60, '<svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg"><g stroke="#f4eec8" stroke-width="6" fill="none"><path d="M20 160 400 40M60 300 400 200M100 430 400 360"/></g><g fill="#22382c"><circle cx="330" cy="50" r="12"/><path d="M322 64 312 110 300 150 314 152 326 118 334 150 348 148 338 110 342 70Z"/></g></svg>'),
+    L: [V(2.6, 40, 30, 56, '<svg viewBox="0 0 300 560" xmlns="http://www.w3.org/2000/svg">' + fig('throw', 14, 70, 150, 270, { c: '#22382c' }) + fig('field', 120, 250, 175, 176, { c: '#22382c' }) + '<path d="M20 470 80 440 140 470 80 500Z" fill="none" stroke="#22382c" stroke-width="5"/></svg>'),
+      V(60, 40, 40, 60, '<svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg"><g stroke="#f4eec8" stroke-width="6" fill="none"><path d="M20 160 400 40M60 300 400 200M100 430 400 360"/></g>' + fig('run', 286, 30, 80, 124, { c: '#22382c' }) + '</svg>'),
       T('NM', 36, 3.6, 60, 8, { f: JOST, w: 700, z: 5.4, c: '#151515', al: 'r', up: 1 }),
       V(2.6, 112, 94.8, 23.4, '<svg viewBox="0 0 948 234" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 120 948 0V234H0Z" fill="#1f3a9a"/><text x="250" y="190" style="font-family:\'Wax Script\',cursive;font-size:92px" fill="#fff">Lou Gehrig</text><text x="760" y="205" style="font-family:\'Wax Script\',cursive;font-size:60px" fill="#fff">says...</text></svg>'),
       I(4, 115.4, 22, 20, { f: 'grayscale(1) sepia(.4) hue-rotate(190deg) saturate(2.2) contrast(1.1) brightness(1.05)', pos: '50% 10%', zm: 1.6, zi: 4 })],
@@ -775,20 +821,15 @@
     L: [S(26, 112, 68, 22, { c: '#fff', z: 11 })], bk: bk('early', { st: '#efe6cc' }), sure: 'a' };
   def('goudey', 1936, GD36);
   def('goudey', [1937, 1939, 1940], Object.assign({}, GD36, { sure: 'c', note: "Goudey's few cards of the year, drawn as 1936" }));
-  // 1938 Heads-Up (DiMaggio): a large photographed head on a small drawn body swinging a bat, on tan, with the name and
-  // team on a yellow band at the foot (the cartoons and their notes round the figure are left out)
+  // 1938 Heads-Up (DiMaggio): a large photographed head on a small drawn body (a batter in white, outlined in black),
+  // on tan, with the name and team on a yellow band at the foot (the cartoons and their notes round the figure are left out)
   def('goudey', 1938, { bg: 'linear-gradient(180deg,#e6c591,#dcb57a)', tex: ['grain', 'fade'], ph: P(39, 15, 46, 46, { s: 'circle', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)', bg: '#e6c591' }),
-    L: [V(6, 20, 88, 100, svt(880, 1000, '<g stroke="#1a1410" stroke-width="7" stroke-linejoin="round">' +
-        '<path d="M120 80 165 70 230 560 200 566Z" fill="#c98a4a"/>' +
-        '<path d="M470 430Q560 400 650 430 690 560 660 700H470Q440 560 470 430Z" fill="#fbfbf6"/><path d="M500 440V700M540 432V700M580 430V700M620 434V700" stroke="#7a8ab0" stroke-width="4"/>' +
-        '<path d="M480 450Q360 420 250 330L210 360Q330 480 470 520Z" fill="#fbfbf6"/><path d="M640 450Q700 380 690 320L640 300Q640 380 600 430Z" fill="#fbfbf6"/>' +
-        '<path d="M210 330 250 330 250 370 210 370Z" fill="#e8402f"/><path d="M640 300 690 300 690 340 640 340Z" fill="#e8402f"/>' +
-        '<path d="M470 700 400 900 470 920 560 740 640 920 720 900 660 700Z" fill="#fbfbf6"/><path d="M400 900 470 920 470 960 380 960Z M640 920 720 900 760 960 650 960Z" fill="#1a1410"/>' +
-        '<path d="M440 840 480 860M660 860 700 840" stroke="#e8402f" stroke-width="16"/></g>')),
+    L: [V(6, 20, 88, 100, svt(880, 1000, '<defs><pattern id="gd38p" width="11" height="40" patternUnits="userSpaceOnUse"><rect width="11" height="40" fill="#fbfbf6"/><rect x="5" width="1.3" height="40" fill="#7a8ab0"/></pattern></defs>' +
+        fig('swing', 270, 150, 600, 780, { c: 'url(#gd38p)', sw: 7, sc: '#1a1410' }))),
       I(39, 15, 46, 46, { one: 1, s: 'circle', zm: 1.45, pos: '50% 8%', face: '0.5,0.5,0.56', hd: '50% 30%|1', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)' }),
       B(4, 122.6, 92, 10.6, { bg: '#f2c43a', sh: '0 0 0 .3cqw #7a5a1a' }),
       V(4, 122.6, 92, 10.6, svt(920, 106, '<text data-fit="900" x="460" y="72" text-anchor="middle" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-size:52px" fill="#2a2015">{NM}, <tspan style="font-style:italic;font-weight:500">{tm}</tspan></text>'))],
-    bk: bk('early', { st: '#efe6cc' }), sure: 'b', note: 'Heads-Up: the drawn body is simpler than the real card\'s and its cartoons are left out' });
+    bk: bk('early', { st: '#efe6cc' }), sure: 'b', note: 'Heads-Up: the drawn body is plainer than the real card\'s and its cartoons are left out' });
   // 1941 (Hubbell): a black-and-white head and shoulders cut out on a flat field of one color (yellow, blue, red, green),
   // BIG LEAGUE Gum in a disc at the top right, the name and the team and position in plain capitals on the field at the foot
   def('goudey', 1941, { bg: 'pk', pal: ['#f0c83c', '#4f86c6', '#d8452f', '#58a35a'], tex: ['grain', 'fade'],
@@ -873,7 +914,7 @@
   var UD01 = { bg: '#1b1b1b', ph: P(0, 0, 100, 140, { f: 'saturate(.92) contrast(1.04) sepia(.08)' }),
     L: [K(5.6, 3.6, 16, 11), B(0, 118, 100, 22, { bg: 'linear-gradient(90deg,rgba(0,0,0,0) 25%,t1 70%,rgba(0,0,0,0))', o: .35 }),
       B(0, 110, 76, 17, { bg: 'linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.12) 50%,rgba(255,255,255,0))' }),
-      T('NM', 22, 111, 54, 13, { f: "'Wax Block',var(--blk)", z: 9, c: '#6a4426', al: 'r', sh: 2 }),
+      T('NM', 6, 111, 66.6, 13, { f: "'Wax Block',var(--blk)", z: 9, c: '#6a4426', al: 'r', sh: 2 }),
       B(75.4, 103.4, 21.6, 28.4, { bg: 'linear-gradient(135deg,#4a2a14,#8a5a34 45%,#4e2e16 70%,#7a4c2a)', sh: 'inset 0 0 0 .45cqw #3a2210, .4cqw .4cqw 1cqw rgba(0,0,0,.5)' }),
       G(77.8, 106, 16.8, 17.4, { o: .5 }), T('yr', 75.8, 124.6, 20.8, 5.4, { f: CP, w: 700, z: 2.8, c: '#2a1608', al: 'c' })],
     bk: UDBK, sure: 'a' };
@@ -900,9 +941,9 @@
   // Fleer's years drawn from a real card of the year (they take the places of the table's above)
   var FLBK = bk('gray', { st: '#cdc4ac', hd: '#c8102e' }), FLBK2 = bk('gray', { st: '#efe9dc', hd: '#c8102e' });
   // 1963 (Mays, Koufax, Clemente): white, the photo across the top, a yellow diamond with a drawn batter at the lower
-  // left, the name in black capitals and the team and position under it at the lower right
-  var BATTER = '<g fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M40 24C41 19 47 18 49 22 51 26 48 30 44 30 41 29 40 27 40 24Z" fill="#f2df52"/><path d="M39 23C40 18 46 16 50 19L53 21 48 22" fill="#111"/>' +
-    '<path d="M44 30 42 36 36 40 33 46 37 47 40 42 46 40 50 34 47 30M42 36 46 40 52 46 49 58 46 70 40 78 34 80M52 46 54 58 60 68 64 78 70 80M49 58 54 58"/><path d="M36 40 58 28 66 16M58 28 62 30" stroke-width="2.2"/><path d="M33 80 40 80M63 80 71 80" stroke-width="2.6"/><path d="M24 82H80" stroke-width="1"/></g>';
+  // left (a solid black batter in his stance), the name in black capitals and the team and position under it at the
+  // lower right
+  var BATTER = fig('bat', 27, 21, 50, 61, { c: '#141414' }) + '<path d="M22 82H82" stroke="#141414" stroke-width="1"/>';
   def('fleer', 1963, { bg: '#fbfaf5', pos: 'of', ph: P(3.4, 2.4, 93.4, 108.6, { f: 'saturate(.9) contrast(1.05) sepia(.08)' }),
     L: [V(2.2, 84, 48, 54, '<svg viewBox="0 0 100 112" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 2 98 56 50 110 2 56Z" fill="#f2df52"/>' + BATTER + '</svg>'),
       T('NM', 46, 114, 51, 9, { f: "'Wax Block',var(--blk)", z: 6.2, c: '#151515', al: 'r', up: 1 }),
@@ -1020,7 +1061,7 @@
   def('flair', range(1993, 1998), { bg: 'linear-gradient(160deg,#3a2f12,#c9a33a 50%,#3a2f12)', ph: P(5, 5, 90, 130, { s: 'rd', b: '0 0 0 .6cqw #f3dc8a' }), L: [B(5, 110, 90, 25, { bg: 'linear-gradient(0deg,rgba(20,14,4,.88),transparent)' }), T('NM', 8, 117, 84, 10, { f: 'cinz', z: 7.4, c: '#f3dc8a', up: 1, al: 'c' }), T('tm', 8, 127, 84, 6, { f: 'cond', z: 4.6, c: '#fff', up: 1, al: 'c' })], bk: bk('white', { st: '#f3eee0' }), sure: 'c', note: 'thick glossy stock' });
   def('sp', range(1993, 2010), { bg: '#fff', ph: P(3, 3, 94, 134, { s: 'rd' }), L: [B(3, 3, 94, 134, { bg: 'linear-gradient(118deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.25) 48%,rgba(255,255,255,0) 60%)' }), B(3, 112, 94, 25, { bg: 'linear-gradient(0deg,t1,transparent)' }), T('NM', 7, 118, 70, 10, { f: 'cond8', z: 8, c: '#fff', up: 1 }), T('tm', 7, 128, 60, 7, { f: 'cond', z: 4.8, c: '#fff', up: 1 }), K(78, 120, 16, 12, { c: '#c9a33a', f: 'blk' })], bk: bk('white', {}), sure: 'c', note: 'the foil front' });
   def('cc', range(1994, 1998), { bg: WH, ph: P(6, 6, 88, 112, {}), L: [B(6, 118, 88, 17, { bg: 't1' }), T('NM', 8, 119, 84, 9, { f: 'cond8', z: 7, c: 'i1', up: 1 }), T('tm', 8, 127.5, 54, 7, { f: 'cond', z: 4.8, c: 'i1', up: 1 }), K(60, 127.5, 32, 7, { c: 'i1' })], bk: bk('white', {}), sure: 'c', note: "Collector's Choice" });
-  def('skybox', range(1997, 2001), { bg: '#0f1d3a', ph: P(5, 5, 90, 118, { s: 'rd', b: '0 0 0 .6cqw #8fbce6' }), L: [T('NM', 6, 124, 70, 9, { f: 'cond8', z: 7, c: '#fff', up: 1 }), K(74, 125, 22, 7, { c: '#8fbce6' }), T('tm', 6, 132, 70, 6, { f: 'cond', z: 4.4, c: '#8fbce6', up: 1 })], bk: bk('white', {}), sure: 'c' });
+  def('skybox', range(1997, 2001), { bg: '#0f1d3a', ph: P(5, 5, 90, 118, { s: 'rd', b: '0 0 0 .6cqw #8fbce6' }), L: [T('NM', 6, 124, 66, 9, { f: 'cond8', z: 7, c: '#fff', up: 1 }), K(74, 125, 22, 7, { c: '#8fbce6' }), T('tm', 6, 132, 70, 6, { f: 'cond', z: 4.4, c: '#8fbce6', up: 1 })], bk: bk('white', {}), sure: 'c' });
 
   // The years drawn from a real card of the year (they take the places of the looks above)
   // Collector's Choice 1994 (A-Rod, from a sideways Future Foundation card of the set): the photo to the edges, a black
@@ -1107,7 +1148,7 @@
   // 1989 (Randy Johnson) printed on the photo's top right. In other years OPC's name takes the place of Topps' logo
   // (or where Topps' design file sets opcK) where Topps' design has one, and stays off the front where Topps printed no logo (as on 1965-1978 and 1980 cards,
   // whose fronts carry no maker's name: 1968's Rookie Stars checked)
-  var OPCK = { 1983: K(71.6, 3.8, 22, 5.6), 1989: K(64, 5.4, 28, 5.6) };
+  var OPCK = { 1979: K(2.6, 117.4, 17.6, 5.6), 1983: K(71.6, 3.8, 22, 5.6), 1989: K(64, 5.4, 28, 5.6) };
   function opcFrom(y) {
     var t = D['topps:' + y]; if (!t) return null;
     var s = Array.isArray(t) ? t[0] : t, tk = s.L.filter(function (l) { return l[0] === 'mk'; })[0];
@@ -1190,6 +1231,6 @@
   }
   // the parts, for the design files of each era (designs/*.js, loaded after this file): a later def of a maker's year
   // takes the earlier one's place
-  var KIT = { def: def, P: P, B: B, T: T, G: G, K: K, S: S, I: I, V: V, range: range, bk: bk, WH: WH, CREAM: CREAM, GRAY: GRAY };
+  var KIT = { def: def, P: P, B: B, T: T, G: G, K: K, S: S, I: I, V: V, range: range, bk: bk, WH: WH, CREAM: CREAM, GRAY: GRAY, fig: fig, SIL: SIL };
   root.WaxDesigns = { kit: KIT, D: D, BR: BR, MAKERS: MAKERS, ORDER: ORDER, makersFor: makersFor, makerOf: makerOf, design: design, fromScan: fromScan };
 })(this);

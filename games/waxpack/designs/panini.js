@@ -61,7 +61,7 @@
     ph: P(5.5, 4, 89, 112, { f: G80, s: 'rd', b: '0 0 0 .55cqw pk' }),
     L: [V(2, 109, 96, 28, sv(96, 28, '<path d="M6 14H80V24H6Q2 24 2 19Q2 14 6 14Z" fill="#f2e14a" stroke="#151515" stroke-width=".55"/>' +
         '<circle cx="9" cy="19" r="3.4" fill="#f2e14a" stroke="#c8202e" stroke-width=".5"/>' + tx(9, 20.4, 5.6, HVF + ';font-weight:700;font-size:3.4px', '#c8202e', '{PS}', { a: 'middle' }) +
-        tx(15, 22.2, 56, "font-family:'Wax Cond',sans-serif;font-weight:600;font-size:8.6px", '#c8202e', '{NM}') +
+        tx(15, 22.2, 50, "font-family:'Wax Cond',sans-serif;font-weight:600;font-size:8.6px", '#c8202e', '{NM}') +
         '<g transform="translate(66 1)">' + GLOVE + '</g>' + tx(78.5, 17, 20, SCR + ';font-size:6.4px', '#3a1f08', '{tm}', { a: 'middle', tr: 'rotate(-8 78.5 15)' })), { zi: 3 }),
       B(4.4, 3.2, 14, 8, { bg: '#fbfaf4' }), MK(4.6, 3.4, 13.6, 7.6)],
     bk: DBK, sure: 'a' });
@@ -98,7 +98,7 @@
   def('donruss', 1987, { bg: '#0d0d0d', tex: ['grain'], ph: P(7.4, 5.4, 85.2, 113, { f: G80, br: '4.5cqw', b: '0 0 0 .9cqw #f4f3ee' }),
     L: [B(0, 28, 7, 84, { bg: DOT87, zi: 0 }), B(93, 28, 7, 84, { bg: DOT87, zi: 0 }), B(0, 24, 3.2, 38, { bg: '#f2d23a' }), B(96.8, 24, 3.2, 38, { bg: '#f2d23a' }),
       B(7.4, 116, 85.2, 11, { bg: '#d8232a', rd: '0 0 4.5cqw 4.5cqw', sh: '0 .9cqw 0 #f4f3ee, .9cqw .9cqw 0 #f4f3ee, -.9cqw .9cqw 0 #f4f3ee' }),
-      T('NM', 10, 116.4, 70, 10, { f: HV, w: 800, z: 5.6, c: '#f6d84a', up: 1 }), T('PS', 74, 116.4, 16, 10, { f: HV, w: 700, z: 4, c: '#f6d84a' }),
+      T('NM', 10, 116.4, 62, 10, { f: HV, w: 800, z: 5.6, c: '#f6d84a', up: 1 }), T('PS', 74, 116.4, 16, 10, { f: HV, w: 700, z: 4, c: '#f6d84a' }),
       G(72, 94, 18, 18, { kind: 'primary' }), MK(8, 6.4, 22, 9.6), RR(70, 92, 25, 15, '#2f7fd6')],
     bk: DBK, sure: 'a' });
   // 1988 (Tom Glavine): black, cut by blue and red bars along every edge, the photograph in a thin white line, the name
@@ -236,7 +236,7 @@
     L: [B(5.6, 92, 88.8, 41.4, { bg: 'radial-gradient(circle,rgba(255,255,255,.55) .45cqw,transparent .6cqw) 0 0/5cqw 5cqw,linear-gradient(180deg,rgba(26,36,90,0),rgba(26,36,90,.72) 55%,rgba(26,36,90,.85))', zi: 2 }),
       V(0, 0, 100, 140, sv(100, 140, STARS01()), { zi: 3 }),
       V(0, 2, 50, 12, sv(50, 12, '<path d="M0 0H48L44 11H0Z" fill="#fbfaf4"/>'), { zi: 3 }), MK(2, 2.6, 36, 9, { zi: 4 }),
-      G(9, 116, 22, 16, { kind: 'primary', zi: 4 }), T('nm', 36, 119, 50, 11, { f: "'Wax Script',cursive", z: 7.4, c: '#fff', al: 'r', rot: -4, sh: 1, zi: 4 }),
+      G(9, 116, 22, 16, { kind: 'primary', zi: 4 }), T('nm', 34, 119, 49, 11, { f: "'Wax Script',cursive", z: 7.4, c: '#fff', al: 'r', rot: -4, sh: 1, zi: 4 }),
       V(84, 120, 10, 10, sv(10, 10, '<circle cx="5" cy="5" r="4" fill="#fbfaf4" stroke="#1d2a6a" stroke-width=".5"/><path transform="translate(5 5.2) scale(1.4)" d="M0-2 .6-.6 2-.6.9.3 1.3 1.8 0 .9-1.3 1.8-.9.3-2-.6-.6-.6Z" fill="#c42a2a"/>'), { zi: 4 })],
     bk: DBK2, sure: 'a' });
   // 2002 (Albert Pujols): cream pinstripes round the photograph, which has hollow corners drawn in a red line, black
@@ -334,7 +334,7 @@
   // lower right, the name in capitals on a white band at its foot with the team's code in the team's color
   def('donruss', 2019, { bg: '#fbfbfb', ph: P(4, 4, 92, 131, { f: G00, b: '0 0 0 .3cqw #141414' }),
     L: [V(4, 4, 92, 131, sv(92, 131, '<path d="M0 0H22L0 22Z" fill="{t1}"/><path d="M26 0H32L0 32V26Z" fill="{t1}"/><path d="M92 76V96L60 131H40Z" fill="{t1}"/><path d="M92 100V106L71 131H65Z" fill="{t1}"/>')),
-      B(4, 125, 70, 10, { bg: '#fbfbfb' }), T('NM', 6, 125, 50, 10, { f: HV, w: 800, z: 4.2, c: '#141414', up: 1 }), T('ct', 56, 125, 16, 10, { f: HV, w: 800, z: 4.2, c: 't1', up: 1 }),
+      B(4, 125, 70, 10, { bg: '#fbfbfb' }), T('NM', 6, 125, 47, 10, { f: HV, w: 800, z: 4.2, c: '#141414', up: 1 }), T('ct', 55, 125, 17, 10, { f: HV, w: 800, z: 4.2, c: 't1', up: 1 }),
       MK(5, 5, 20, 10)],
     bk: DBK2, sure: 'a' });
   // 2020 (Bo Bichette): white with a light gray ground, the photograph in a thin line with bars of the team's color
@@ -348,7 +348,7 @@
   // leaning in a rounded frame, the name in white italic capitals at its foot with the team's code, the d tile
   def('donruss', 2021, { bg: 'linear-gradient(180deg,color-mix(in srgb,t1 85%,#fff),t1)', ph: P(8, 6, 84, 116, { f: G00, cp: 'polygon(4% 0,100% 0,96% 100%,0 100%)', b: '0 0 0 .6cqw #fff' }),
     L: [V(0, 0, 100, 140, sv(100, 140, [0, 1, 2, 3, 4].map(function (i) { return '<rect x="0" y="' + (30 + i * 3) + '" width="6" height="1" fill="rgba(255,255,255,.45)"/><rect x="94" y="' + (80 + i * 3) + '" width="6" height="1" fill="rgba(255,255,255,.45)"/>'; }).join(''))),
-      T('NM', 10, 124, 60, 8, { f: HV, w: 800, z: 4.8, c: '#fff', it: 1, up: 1 }), T('ct', 60, 124, 18, 8, { f: HV, w: 800, z: 3.6, c: '#fff', up: 1 }),
+      T('NM', 10, 124, 49, 8, { f: HV, w: 800, z: 4.8, c: '#fff', it: 1, up: 1 }), T('ct', 60, 124, 18, 8, { f: HV, w: 800, z: 3.6, c: '#fff', up: 1 }),
       B(82, 122, 10, 11, { bg: '#fff' }), MK(82, 122, 10, 11)],
     bk: DBK2, sure: 'b', note: 'drawn from a Holo Blue parallel; the base card has the same layout' });
   // 2022 (Oneil Cruz, a Holo Blue parallel): a card of the team's color with black blocks breaking in from the edges,
@@ -484,7 +484,7 @@
       V(6.4, 6, 13, 11, sv(13, 11, '<g transform="rotate(-42 5 6)">' + tx(1.2, 5, 5, HVF + ';font-weight:800;font-style:italic;font-size:3.2px', '#1a1a1a', '&#8217;90') +
         tx(-.6, 8.6, 9, HVF + ';font-weight:900;font-style:italic;font-size:3.6px', '#1a1a1a', 'SCORE') + '</g>', 1), { zi: 3 }),
       T('fn', 6.6, 126, 30, 9.4, { f: "'Wax F Bebas','Wax Block',sans-serif", z: 7, c: '#d8232a', up: 1, zi: 4 }),
-      T('ln', 30, 126, 34, 9.4, { f: "'Wax F Bebas','Wax Block',sans-serif", z: 7, c: '#d8232a', up: 1, zi: 4 }),
+      T('ln', 30, 126, 31.5, 9.4, { f: "'Wax F Bebas','Wax Block',sans-serif", z: 7, c: '#d8232a', up: 1, zi: 4 }),
       V(62, 126, 12, 9.4, sv(12, 9.4, tx(1, 7.6, 10, "font-family:'Wax F Bebas','Wax Block',sans-serif;font-size:7px", '#d8232a', '{PS}')), { zi: 4 }),
       B(72.4, 111.4, 22.6, 22.6, { bg: 'radial-gradient(circle at 40% 35%,#fff,#dfe6ee)', rd: 50, sh: '0 0 0 .5cqw #9aa6b6', zi: 4 }), G(75.4, 114.4, 16.6, 16.6, { kind: 'primary', zi: 5 })],
     bk: SBK, sure: 'a', note: 'checked against Sammy Sosa, card 558; the frame is yellow on the cards seen, the border color by team' });

@@ -69,7 +69,7 @@
     // name at the upper left
     { svg: '<rect width="95" height="135" fill="' + YEL + '"/><path d="M66 44 95 36V66H66Z" fill="' + RED + '"/><path d="M66 44 95 36" stroke="#fff" stroke-width="1.2"/>' +
         '<rect x="66" y="52" width="29" height="1" fill="#fff" opacity=".7"/><rect y="78" width="95" height="5" fill="#d9b07a"/><rect y="83" width="95" height="52" fill="' + GRN + '"/>' +
-        '<g fill="#1d1d1d"><circle cx="9" cy="88" r="1.4"/><path d="M7.6 89.6h2.8l.8 6-1.2 5h-1l.3-5-1 5h-1.1l.6-5z"/></g>', n: [7, 10, 'l', '#2a2a2a'] },
+        K.fig('field', 4, 88, 11, 13, { c: '#1d1d1d' }), n: [7, 10, 'l', '#2a2a2a'] },
     // Pie Traynor: the sky cut by a dark blue band, a red band and yellow at the foot, all on a slant; the name on one
     // line along the foot at the right
     { svg: '<rect width="95" height="135" fill="' + SKY + '"/><path d="M0 14 95 42V56L0 36Z" fill="' + PUR + '"/><path d="M0 36 95 56V86L0 70Z" fill="' + RED + '"/>' +
