@@ -636,7 +636,7 @@
     if (HB) {
       var e = HE.e, o4 = HB.o, ow = (o4[2] - o4[0]) * s, oh = (o4[3] - o4[1]) * s, oc = (o4[0] + o4[2]) / 2;
       var tx = (fl ? bx + bw - oc * s : bx + oc * s) + (e.x || 0) * ow, ty = by + o4[3] * s - .25 * oh + (e.y || 0) * ow;
-      var hs = HE.k * ow / HE.D * (e.s || 1), hw = e.z[0] * hs, hh = e.z[1] * hs;
+      var hs = HE.k * (HB.s || 1) * ow / HE.D * (e.s || 1), hw = e.z[0] * hs, hh = e.z[1] * hs;
       svg += '<image href="' + src + 'heads/' + c.pid + '.webp" x="' + ((tx - e.a[0] * hw) * 10).toFixed(1) + '" y="' + ((ty - e.a[1] * hh) * 10).toFixed(1) + '" width="' + (hw * 10).toFixed(1) + '" height="' + (hh * 10).toFixed(1) + '"' +
         (e.r ? ' transform="rotate(' + e.r + ' ' + (tx * 10).toFixed(1) + ' ' + (ty * 10).toFixed(1) + ')"' : '') + '/>';
       var cb = HB.c;
