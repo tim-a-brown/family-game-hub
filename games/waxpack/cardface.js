@@ -367,6 +367,12 @@
       box.dataset.art = k;
       // a stand-in painting is marked as one (.stand: a dashed placeholder frame and an empty silhouette, no words)
       var ru = !o.art && realPhoto(c, 480);
+      // headPick (Heads-Up's photographed head): a photo whose face is small or not known gives way to another of his
+      // photos with a larger known face, so the head on the drawn body is a head and not a far-off figure
+      if (ru && o.headPick) ru = ru.then(function (u) {
+        var P = root.WaxPhotos, f = u && P.face && P.face(u); if (!u || (f && f.h >= .2)) return u;
+        return realPhoto(c, 480, 'head').then(function (u2) { var f2 = u2 && P.face(u2); return u2 && f2 && f2.h >= .2 && (!f || f2.h > f.h) ? u2 : u; });
+      });
       if (ru) box._pend = swapIn(img, ru, function () { box.classList.add('stand'); }); else if (!o.art && c.kind !== 'team') box.classList.add('stand');
     }
     box.appendChild(img);
@@ -584,8 +590,61 @@
     if (q.of2 === 0) { var hs = n.parentNode; if (hs) hs.querySelectorAll('[data-of2]').forEach(function (d) { d.style.display = 'none'; }); }
     return true;
   }
+  // ── Heads-Up: the drawn body and the side cartoons ────────────────────────────────────────────────────────────
+  // l[5]: {art: {pose: [w, h, collar x, collar y, collar width] in pixels of art/goudey38/<pose>.webp, side: {k: [w, h]}},
+  // nx, ny: where the collar goes (card units, from the layer's box), foot: the lowest his feet may reach, half: how far
+  // either side of the collar he may spread, ink: the captions' ink}. The box (l[1..4]) is the whole card.
+  var HU_POSE = { pitch: 'pitch', 'catch': 'catch', first: 'swing', field: 'field', 'throw': 'field', reach: 'reach', run: 'reach', bat: 'bat', swing: 'swing' };
+  function huLines(c) {
+    var s = c.line, ln = nameOf(c).l, y = s && s.y; if (!s || !ln || !y) return [];
+    var out = [];
+    if (s.ipo != null) {
+      if (s.w) out.push(ln + ' won ' + s.w + ' game' + (s.w === 1 ? '' : 's') + ' in ' + y + '.');
+      if (s.so >= 50) out.push(ln + ' struck out ' + s.so + ' batters.');
+      else if (s.ipo >= 150) out.push(ln + ' had a ' + (s.er * 27 / s.ipo).toFixed(2) + ' ERA.');
+    } else {
+      if (s.ab >= 100) out.push(ln + ' hit ' + (s.h / s.ab).toFixed(3).replace(/^0/, '') + ' in ' + y + '.');
+      if (s.hr >= 10) out.push(ln + ' hit ' + s.hr + ' home runs.');
+      else if (s.rbi >= 50) out.push(ln + ' drove in ' + s.rbi + ' runs.');
+      else if (s.sb >= 15) out.push(ln + ' stole ' + s.sb + ' bases.');
+      else if (s.h >= 100) out.push(ln + ' had ' + s.h + ' hits.');
+    }
+    return out;
+  }
+  function huWrap(t, n) { var w = t.split(' '), L = [''], i; for (i = 0; i < w.length; i++) { var x = L[L.length - 1]; if (x && (x + ' ' + w[i]).length > n) L.push(w[i]); else L[L.length - 1] = x ? x + ' ' + w[i] : w[i]; } return L; }
+  function headsUp(c, l, spec) {
+    var q = l[5] || {}, A = q.art; if (!A || (c.kind && c.kind !== 'player')) return null;
+    var W = l[3], H = l[4], k = HU_POSE[silPose(c, {})] || 'bat', m = A[k] || A.bat, src = BASE + 'art/goudey38/';
+    var b = bt(c), fl = /^(pitch|field)$/.test(k) ? b.charAt(1) === 'L' : /^(bat|swing)$/.test(k) ? b.charAt(0) === 'L' : false;
+    // a design laid out on 100 across and drawn wider (designs.js wide(): Goudey's own shape) keeps its places in the 100
+    var kx = W / 100, nx = q.nx * kx, ny = q.ny, foot = q.foot, half = (q.half || 46) * kx;
+    var cx = fl ? m[0] - m[2] : m[2], s = Math.min((foot - ny) / (m[1] - m[3]), half / cx, half / (m[0] - cx), q.cw ? q.cw / m[4] : 9);
+    var bw = m[0] * s, bh = m[1] * s, bx = nx - cx * s, by = ny - m[3] * s;
+    var svg = '<svg viewBox="0 0 ' + W * 10 + ' ' + H * 10 + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+    svg += '<ellipse cx="' + (nx * 10).toFixed(1) + '" cy="' + ((by + bh) * 10 - 4).toFixed(1) + '" rx="' + (bw * 3.6).toFixed(1) + '" ry="' + Math.max(bh * .18, 8).toFixed(1) + '" fill="#5a3a18" opacity=".18"/>';
+    svg += '<image href="' + src + k + '.webp" x="' + (bx * 10).toFixed(1) + '" y="' + (by * 10).toFixed(1) + '" width="' + (bw * 10).toFixed(1) + '" height="' + (bh * 10).toFixed(1) + '"' +
+      (fl ? ' transform="translate(' + ((2 * bx + bw) * 10).toFixed(1) + ' 0) scale(-1 1)"' : '') + '/>';
+    // the side cartoons: two of the four, by his id, each over its caption
+    var vb = '<svg viewBox="0 0 ' + W * 10 + ' ' + H * 10 + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">', sd = vb;
+    var S = A.side || {}, keys = Object.keys(S), hh = hash('hu|' + (c.pid || c.name || '')), lines = huLines(c), ink = q.ink || '#2a2015';
+    (q.spots || []).forEach(function (sp, i) {
+      var sk = keys[(hh + i * 3) % keys.length], d = S[sk]; if (!d) return;
+      sp = [sp[0] * kx, sp[1], sp[2] * kx, sp[3]];
+      var sc = Math.min(sp[2] / d[0], sp[3] / d[1]), dw = d[0] * sc, dh = d[1] * sc;
+      sd += '<image href="' + src + sk + '.webp" x="' + ((sp[0] + (sp[2] - dw) / 2) * 10).toFixed(1) + '" y="' + ((sp[1] + sp[3] - dh) * 10).toFixed(1) + '" width="' + (dw * 10).toFixed(1) + '" height="' + (dh * 10).toFixed(1) + '"/>';
+      var t = lines[i]; if (!t) return;
+      var L = huWrap(t, q.wrap || 15), fz = q.fz || 32;
+      L.forEach(function (ln, j) {
+        sd += '<text x="' + ((sp[0] + sp[2] / 2) * 10).toFixed(1) + '" y="' + ((sp[1] + sp[3]) * 10 + fz * (1.1 + j * 1.05)).toFixed(1) + '" text-anchor="middle" data-fit="' + ((sp[2] + 4) * 10).toFixed(0) + '" style="font-family:\'Wax F Jost\',sans-serif;font-weight:600;font-style:italic;font-size:' + fz + 'px" fill="' + ink + '">' + esc(ln) + '</text>';
+      });
+    });
+    var n = h('div', 'wxt-hu'); n.innerHTML = svg + '</svg>' + '<div class="hu-side">' + sd + '</svg></div>';
+    if (q.zi != null) n.style.zIndex = q.zi;
+    if (n.querySelector('[data-fit]')) fitSvg(n);
+    return n;
+  }
   function designPic(c, o, p, el) {
-    var box = picture(c, o); box.classList.add('wxt-ph');
+    var box = picture(c, p.head ? Object.assign({}, o, { headPick: 1 }) : o); box.classList.add('wxt-ph');
     place(box, p.r[0], p.r[1], p.r[2], p.r[3]);
     if (p.bg) box.style.background = bgOf(p.bg, c);
     if (PSHAPE[p.s]) box.style.borderRadius = PSHAPE[p.s];
@@ -604,6 +663,12 @@
     if (p.bg && im && !box.classList.contains('own') && !p.cut) { var fl = h('i', 'wxt-field'); fl.style.setProperty('--fc', bgOf(p.bg, c)); box.appendChild(fl); }
     if (p.torn) box.style.clipPath = tornClip(p.torn, c.year || 0);
     if (p.feather) featherMask(box, p.feather, p.s === 'circle' || p.s === 'oval');
+    // face: where his face goes in the window and how large ('fx,fy,fh', as an inset's); hd: a studio headshot's own framing
+    if (im && p.face) im.dataset.face = p.face;
+    if (p.zi != null) box.style.zIndex = p.zi;
+    // mk: a mask over the whole window (Heads-Up keeps the head and neck of the cut-out and lets the shoulders go)
+    if (p.mk) box.style.webkitMaskImage = box.style.maskImage = p.mk;
+    if (im && p.hd) im.dataset.hd = p.hd;
     if (p.cut && im) { if (p.cut.bg || p.cbg) box.style.background = bgOf(p.cbg || p.cut.bg, c); cutOut(box, im, Object.assign({ edge: p.edge, stroke: p.stroke, cf: p.cf }, typeof p.cut === 'object' ? p.cut : {}), box._pend); }
     el.appendChild(box);
     if (p.s === 'curl') { var cu = h('i', 'wxt-curl'); place(cu, p.r[0] + p.r[2] - p.r[2] * .14, p.r[1] + p.r[3] * .84, p.r[2] * .14, p.r[3] * .16); el.appendChild(cu); }
@@ -729,6 +794,12 @@
         var TL = pk.mk === 'topps' ? root.WaxToppsLogo && root.WaxToppsLogo[c.year] : root.WaxMakerLogos && root.WaxMakerLogos[pk.mk + ':' + c.year];
         if (TL) { n = h('div', 'wxt-mk svg'); place(n, l[1], l[2], l[3], l[4]); n.innerHTML = TL; if (l[5] && l[5].rot) n.style.transform = 'rotate(' + l[5].rot + 'deg)'; }
         else { n = h('div', 'wxt-mk'); place(n, l[1], l[2], l[3], l[4]); var s2 = Object.assign({ f: M.f || 'blk' }, l[5]); n.appendChild(h('span', '', M.mk || '')); n.style.fontSize = 'max(9px,' + (s2.z || 5) + 'cqw)'; sty(n, s2); }
+      }
+      else if (t === 'hu') {
+        // Heads-Up (Goudey 1938): a drawn cartoon body under the photographed head, chosen by his position, its open collar
+        // set where the head's foot is; small ink cartoons in the top corners with a true line from his card season under
+        // each (headsUp)
+        n = headsUp(c, l, spec); if (n) place(n, l[1], l[2], l[3], l[4]);
       }
       else if (t === 'sg') {
         var nm2 = c.kid || (c.kind && c.kind !== 'player') ? '' : c.name; if (!nm2) return;
@@ -1366,11 +1437,11 @@
     if (spec.hz) { host = h('div', 'wxt-hz wbk-hz'); host.style.background = 'transparent'; d.appendChild(host); }
     var e = E(), pl = c.pid && e && e.byId ? e.byId(c.pid) : null, role = c.role === 'p' ? 'p' : 'h';
     d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'Back of ' + (c.name || 'the card') + (c.year ? ', ' + c.year : ''));
-    var dyn = [];
+    var dyn = [], boxes = [];
     (spec.B || []).forEach(function (l) {
       var t = l[0], s = l[5] || {}, n = null;
       if (s.role && s.role !== role) return;
-      if (t === 'box') { n = h('i', 'wbk-box'); }
+      if (t === 'box') { n = h('i', 'wbk-box'); boxes.push({ l: l, n: n }); }
       else if (t === 'tx') {
         n = h('div', 'wbk-tx' + (s.wrap ? ' wrap' : ' wxt-tx'));
         var sp = h('span', ''); n.appendChild(sp);
@@ -1403,13 +1474,19 @@
         D = { rows: L.map(function (s) { var o2 = Object.assign({ r: 0, cs: 0, cg: 0, sho: 0, hbp: 0 }, s); o2.ld = {}; return o2; }), role: role, upto: upto, given: '', ht: 0, wt: 0, bt: pl ? pl.bt : '', born: '', place: '', debut: '', drafted: [], acquired: null, gwrbi: 0, gwCareer: 0, highlights: [], number: 0 };
         D.pending = true;
       }
-      // no checklist of this set was read: the number is left out, not made up (WaxBacks.noChecklist)
-      var noNo = !D.number && !o.number && WB() && WB().noChecklist && WB().noChecklist(B.key);
+      // the number is the one his card has in the set's checklist (his back file's no); a player the checklist doesn't
+      // have, a set with no checklist read (WaxBacks.noChecklist) and a back still waiting for his file print none, rather
+      // than a number made up that may be another player's card
+      var noNo = !D.number && !o.number, gone = [];
       dyn.forEach(function (q) {
         var t = q.l[0], s = q.l[5] || {}, n = q.n;
-        if (t === 'tx') { var nx = noNo && /\{NO\}/.test(s.t || ''); n.style.display = nx ? 'none' : ''; if (!nx) q.sp.textContent = bkWords(s.t || '', c, D, o, s); return; }
+        if (t === 'tx') {
+          // a line that is the number alone ('No. 17') goes; a line with the number and more ('{NO}. {NAME}') keeps the rest
+          var tt = s.t || '', rest = noNo && /\{NO\}/.test(tt) ? tt.replace(/(No\.?\s*)?\{NO\}\.?\s*/, '') : tt, nx = noNo && /\{NO\}/.test(tt) && !/\{[A-Z]/.test(rest);
+          n.style.display = nx ? 'none' : ''; if (nx) gone.push(q.l); else q.sp.textContent = bkWords(rest, c, D, o, s); return;
+        }
         n.textContent = '';
-        if (t === 'num') { n.style.display = noNo ? 'none' : ''; if (!noNo) n.appendChild(bkNum(bkWords('{NO}', c, D, o, s), s)); n.className = 'wbk-num'; return; }
+        if (t === 'num') { n.style.display = noNo ? 'none' : ''; if (!noNo) n.appendChild(bkNum(bkWords('{NO}', c, D, o, s), s)); else gone.push(q.l); n.className = 'wbk-num'; return; }
         if (t === 'bio') {
           (s.L || []).forEach(function (line) {
             var p = h('p'), any = false;
@@ -1436,6 +1513,14 @@
           n.appendChild(h('span', '', 'GW-RBI (' + upto + '): ' + (D.gwrbi || 0))); n.appendChild(h('span', '', 'GW-RBI (CAREER): ' + (D.gwCareer || 0))); return;
         }
         if (t === 'ad') { n.appendChild(h('p', '', bkWords(s.t || '', c, D, o, s))); return; }
+      });
+      // the small plate printed for the number goes with it (a box round the number, not much larger than it)
+      boxes.forEach(function (b) {
+        var L = b.l, off = gone.some(function (g) {
+          var cx = g[1] + g[3] / 2, cy = g[2] + g[4] / 2;
+          return cx > L[1] && cx < L[1] + L[3] && cy > L[2] && cy < L[2] + L[4] && L[3] <= g[3] * 1.8 + 4 && L[4] <= g[4] * 1.8 + 4;
+        });
+        b.n.style.display = off ? 'none' : '';
       });
       d.classList.toggle('wbk-wait', !!D.pending);
     }
@@ -1513,6 +1598,8 @@
         fact('Bats', HAND[b.charAt(0)]); fact('Throws', HAND[b.charAt(1)]); fact('Born', D && D.born ? bornStr(D.born) : pl.born ? String(pl.born) : '');
       } else if (c.scout) fact('Scouting', 'Report');
       if (D && D.number && !o.number) num.textContent = String(D.number);
+      // a maker's real set: no number made up where his checklist has none (or his back file hasn't come yet)
+      num.style.display = bs && !o.number && !(D && D.number) ? 'none' : '';
       var txt = pl ? bio(c, pl, upto || c.year) : '';
       if (!txt && D && D.highlights.length) txt = D.highlights[0] + '.';
       if (!txt && pl) txt = seasonLine(c, c.line || L.filter(function (s) { return s.y === upto; })[0], role);

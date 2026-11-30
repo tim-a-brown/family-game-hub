@@ -429,3 +429,8 @@
 /* The figure printed in an empty second-picture slot (silIn in cardface.js): the slot's own box, the figure filling it */
 .wxt-in.wxt-sil > .wxt-silf { position: absolute; inset: 0; display: block; }
 .wxt-in.wxt-sil > .wxt-silf > svg { width: 100%; height: 100%; display: block; }
+/* Heads-Up (Goudey 1938, headsUp in cardface.js): the drawn body and, over it, the side cartoons with their captions;
+   a small card keeps the body under the head and lets the cartoons go */
+.wxt-hu { position: absolute; z-index: 2; pointer-events: none; }
+.wxt-hu svg, .wxt-hu .hu-side { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+@container wxc (max-width: 130px) { .wxt .wxt-hu .hu-side { display: none; } }

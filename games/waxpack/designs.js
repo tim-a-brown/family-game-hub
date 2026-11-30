@@ -821,15 +821,19 @@
     L: [S(26, 112, 68, 22, { c: '#fff', z: 11 })], bk: bk('early', { st: '#efe6cc' }), sure: 'a' };
   def('goudey', 1936, GD36);
   def('goudey', [1937, 1939, 1940], Object.assign({}, GD36, { sure: 'c', note: "Goudey's few cards of the year, drawn as 1936" }));
-  // 1938 Heads-Up (DiMaggio): a large photographed head on a small drawn body (a batter in white, outlined in black),
-  // on tan, with the name and team on a yellow band at the foot (the cartoons and their notes round the figure are left out)
-  def('goudey', 1938, { bg: 'linear-gradient(180deg,#e6c591,#dcb57a)', tex: ['grain', 'fade'], ph: P(39, 15, 46, 46, { s: 'circle', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)', bg: '#e6c591' }),
-    L: [V(6, 20, 88, 100, svt(880, 1000, '<defs><pattern id="gd38p" width="11" height="40" patternUnits="userSpaceOnUse"><rect width="11" height="40" fill="#fbfbf6"/><rect x="5" width="1.3" height="40" fill="#7a8ab0"/></pattern></defs>' +
-        fig('swing', 270, 150, 600, 780, { c: 'url(#gd38p)', sw: 7, sc: '#1a1410' }))),
-      I(39, 15, 46, 46, { one: 1, s: 'circle', zm: 1.45, pos: '50% 8%', face: '0.5,0.5,0.56', hd: '50% 55%|1', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)' }),
+  // 1938 Heads-Up (DiMaggio): a large photographed head on a small drawn cartoon body, on tan, little ink cartoons in
+  // the top corners with a line about the player under each, the name and team on a yellow band at the foot. The bodies
+  // and cartoons are the game's own paintings in the set's manner (art/goudey38, SOURCES.md): a batter, a hitter through
+  // his swing, a pitcher, an infielder, a catcher and an outfielder, each with an open collar where the head sits (G38:
+  // [width, height, collar x, collar y, collar width] in the picture's pixels); the cartoon's captions are true, from
+  // his card season (cardface.js headsUp)
+  var G38 = { bat: [291, 480, 142, 122, 60], swing: [375, 480, 174, 22, 60], pitch: [345, 480, 174, 80, 70], field: [576, 480, 290, 26, 119],
+    'catch': [429, 480, 212, 20, 96], reach: [315, 480, 153, 142, 46], side: { slide: [220, 174], leap: [148, 220], ball: [220, 97], fan: [174, 220] } };
+  def('goudey', 1938, { bg: 'linear-gradient(180deg,#e6c591,#dcb57a)', tex: ['grain', 'fade'], ph: P(30, 12, 40, 47, { s: 'oval', zi: 3, head: 1, mk: 'radial-gradient(ellipse 40% 54% at 50% 44%, #000 86%, transparent 100%)', pos: '50% 8%', zm: 1.45, zo: '50% 12%', cut: { bg: 'transparent', edge: 1 }, face: '0.5,0.46,0.6', hd: '50% 55%|1', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)' }),
+    L: [['hu', 0, 0, 100, 140, { art: G38, nx: 50, ny: 56.5, foot: 120.5, half: 47, cw: 13, zi: 2, spots: [[2.5, 4, 22, 15], [75.5, 4, 22, 15]], wrap: 14, fz: 30, ink: '#2a2015' }],
       B(4, 122.6, 92, 10.6, { bg: '#f2c43a', sh: '0 0 0 .3cqw #7a5a1a' }),
       V(4, 122.6, 92, 10.6, svt(920, 106, '<text data-fit="900" x="460" y="72" text-anchor="middle" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-size:52px" fill="#2a2015">{NM}, <tspan style="font-style:italic;font-weight:500">{tm}</tspan></text>'))],
-    bk: bk('early', { st: '#efe6cc' }), sure: 'b', note: 'Heads-Up: the drawn body is plainer than the real card\'s and its cartoons are left out' });
+    bk: bk('early', { st: '#efe6cc' }), sure: 'b', note: 'Heads-Up: the drawn bodies and side cartoons are the game\'s own, in the set\'s manner' });
   // 1941 (Hubbell): a black-and-white head and shoulders cut out on a flat field of one color (yellow, blue, red, green),
   // BIG LEAGUE Gum in a disc at the top right, the name and the team and position in plain capitals on the field at the foot
   def('goudey', 1941, { bg: 'pk', pal: ['#f0c83c', '#4f86c6', '#d8452f', '#58a35a'], tex: ['grain', 'fade'],

@@ -8,7 +8,8 @@
 //   5. coverage: of every card the game deals (each season in mlb.json, the card the next year), the share whose back
 //      has each field a set of that year prints (backdesigns.js says which), all seasons and regulars from 1950 (300
 //      at-bats, 100 innings or 15 saves: what a box deals), and that the sets with no checklist read are the ones
-//      backdesigns.js's NOCL leaves the number off
+//      backdesigns.js's NOCL leaves the number off; a card whose set's checklist was read but doesn't have him prints
+//      no number either (cardface.js), counted as 'number left off' and listed set by set for the regulars
 //   node scripts/check-waxpack-backs.js [--quiet]
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -205,6 +206,8 @@ console.log('5. Coverage over the cards the game deals');
   const signed = (a, y) => { const L = (a.dr || []).filter(d => d[0] <= y), sg = L.filter(x => x[7] === 1 && x[4]); if (sg.length) return 1; const d = L.filter(x => x[7] !== 0).pop(), f = (a.b || a.p || [])[0]; return d && d[4] && (d[0] >= 1987 || (f && f[1] === d[4])) ? 1 : 0; };
   const abroad = a => a.bp && !/, [A-Z]{2}$/.test(a.bp) && !/P\.R\.|CAN/.test(a.bp);
   const C = {}, hit = (k, ok) => { const c = C[k] = C[k] || [0, 0]; c[1]++; if (ok) c[0]++; };
+  const withNo = {}; for (const pid in A) for (const k in A[pid].no || {}) withNo[k] = 1;
+  const OFF = {};   // set-year: [cards dealt whose player the read checklist doesn't have, cards dealt] (regulars from 1950)
   for (const pl of E.db().list) {
     if (E.byId(pl.id) !== pl) continue; const a = A[pl.id]; if (!a) continue; const seen = new Set();
     for (const role of ['h', 'p']) for (const s of E.seasons(pl, role)) {
@@ -221,11 +224,16 @@ console.log('5. Coverage over the cards the game deals');
         if (Y.sp.has(Yc)) H('team splits', !!(a.sp || {})[s.y]);
         const mks = WD.makersFor(Yc).filter(m => PR[m + ':' + Yc] && PR[m + ':' + Yc].has('no'));
         if (mks.length) { H('card number (a set of the year)', mks.some(m => (a.no || {})[m + ':' + Yc])); }
+        // a set whose checklist was read, and a player it doesn't have: his back prints no number (cardface.js noNo)
+        for (const m of mks) if (withNo[m + ':' + Yc]) { const has = !!(a.no || {})[m + ':' + Yc]; H('number left off (not on its checklist)', !has);
+          if (p === 'reg') { const o = OFF[m + ':' + Yc] = OFF[m + ':' + Yc] || [0, 0]; o[1]++; if (!has) o[0]++; } }
       }
     }
   }
   for (const k of Object.keys(C).sort()) console.log('  ' + k.padEnd(40) + (100 * C[k][0] / C[k][1]).toFixed(1).padStart(6) + '%  of ' + C[k][1]);
-  const withNo = {}; for (const pid in A) for (const k in A[pid].no || {}) withNo[k] = 1;
+  const offs = Object.keys(OFF).filter(k => OFF[k][0]).sort((x, y) => OFF[y][0] / OFF[y][1] - OFF[x][0] / OFF[x][1]);
+  console.log('  sets with a checklist read whose back prints no number for a regular the checklist does not have: ' + offs.length + ' of ' + Object.keys(OFF).length);
+  console.log('    most left off: ' + offs.slice(0, 12).map(k => k + ' ' + OFF[k][0] + '/' + OFF[k][1]).join(', '));
   const nos = Object.keys(PR).filter(k => PR[k].has('no'));
   console.log('  maker-years whose back prints a number: ' + nos.length + ', with a checklist read: ' + nos.filter(k => withNo[k]).length);
   // a set with no checklist leaves its number out (backdesigns.js NOCL): the list must be exactly the sets without one
