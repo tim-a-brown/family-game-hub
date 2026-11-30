@@ -189,7 +189,7 @@
     var box = img.parentNode; if (!box) return;
     function go() {
       var fw = box.clientWidth, fh0 = box.clientHeight; if (!fw || !fh0) return false;
-      var q = (img.dataset.face || '0.5,0.3,0.11').split(',').map(Number), fa = fw / fh0, f = P.face(url);
+      var q = (img.dataset.face || '0.5,0.3,0.15').split(',').map(Number), fa = fw / fh0, f = P.face(url);
       var pos = P.pos(url, nw, nh, fa, q[0], q[1]); if (!pos) return true;
       img.style.objectPosition = pos;
       var z = Math.min(P.zoom(url, nw, nh, fa, q[2]), img.dataset.face ? 3 : 2.2);
@@ -668,10 +668,15 @@
         n = h('div', 'wxt-in'); place(n, l[1], l[2], l[3], l[4]);
         var im2 = h('img'); im2.alt = ''; im2.src = artSrc(k, true); im2.decoding = 'async'; n.appendChild(im2);
         // the second photo; with none, the first photo again, or (need2) no second picture at all
-        var ru2 = !o.art && realPhoto(c, 480, true);
+        // the second picture is another photo, never the first again: in a round frame a second portrait, else an action
+        // photo (a full or half figure); a round frame or one cut close (zm) is a portrait; with none such the design's own
+        // ground shows there. one: the inset is the
+        // card's one photo (Goudey's 1938 head)
+        var l5 = l[5] || {}, k2 = l5.one ? false : l5.s === 'circle' || l5.zm >= 1.5 ? 'head' : 'action';
+        var ru2 = !o.art && realPhoto(c, 480, k2);
         var pend2 = null;
-        if (ru2) { var nn = n, nd2 = (l[5] || {}).need2; pend2 = swapIn(im2, ru2.then(function (u) { if (u) return u; if (nd2) { nn.style.display = 'none'; return null; } return realPhoto(c, 480); })); }
-        var s3 = l[5] || {}; if (s3.zi != null) n.style.zIndex = s3.zi; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) { im2.style.objectPosition = s3.pos; im2.dataset.pos = s3.pos; } if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; im2.dataset.face = s3.face || (s3.s === 'circle' ? '0.5,0.48,0.42' : '0.5,0.42,0.3'); if (s3.hd) im2.dataset.hd = s3.hd; var s4 = Object.assign({}, s3); delete s4.face; delete s4.hd; delete s4.f; delete s4.s; delete s4.need2; delete s4.pos; delete s4.zm; delete s4.feather; delete s4.cut; delete s4.edge; delete s4.stroke; delete s4.cf; delete s4.when; sty(n, s4);
+        if (ru2) { var nn = n; pend2 = swapIn(im2, ru2.then(function (u) { if (!u && k2) nn.style.display = 'none'; return u; })); }
+        var s3 = l[5] || {}; if (s3.zi != null) n.style.zIndex = s3.zi; if (s3.s === 'circle') n.style.borderRadius = '50%'; if (s3.f) im2.style.filter = PFILT[s3.f] || s3.f; if (s3.pos) { im2.style.objectPosition = s3.pos; im2.dataset.pos = s3.pos; } if (s3.zm) im2.style.transform = 'scale(' + s3.zm + ')'; im2.dataset.face = s3.face || (k2 === 'head' ? '0.5,0.48,0.42' : '0.5,0.3,0'); if (s3.hd) im2.dataset.hd = s3.hd; var s4 = Object.assign({}, s3); delete s4.face; delete s4.hd; delete s4.one; delete s4.f; delete s4.s; delete s4.need2; delete s4.pos; delete s4.zm; delete s4.feather; delete s4.cut; delete s4.edge; delete s4.stroke; delete s4.cf; delete s4.when; sty(n, s4);
         if (s3.feather) featherMask(n, s3.feather, s3.s === 'circle');
         if (s3.cut) cutOut(n, im2, Object.assign({ edge: s3.edge, stroke: s3.stroke, cf: s3.cf }, typeof s3.cut === 'object' ? s3.cut : {}), pend2);
       }

@@ -98,12 +98,30 @@
     });
     return L.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
   }
+  // the file a photo is, whatever its size or crop ("X_(cropped).jpg" is X.jpg), so a card never shows one photo twice
+  function same(a, b) {
+    var f = function (o) { return decodeURIComponent(o.e.split('|')[0].split('/').pop()).toLowerCase().replace(/[_ ]*\(cropped\)|[_ ]cropped/g, '').replace(/\.\w+$/, ''); };
+    return a.e.split('|')[0] === b.e.split('|')[0] || (a.k === 'c' && b.k === 'c' && f(a) === f(b));
+  }
+  // an action photo: a Commons or Library of Congress photo of him alone whose face box says the face is small in it
+  // (a full or half figure), never a studio headshot
+  function action(o) {
+    if (o.k !== 'c' && o.k !== 'l') return false;
+    if (/[gk]/.test(o.f)) return false;
+    var fs = o.e.split('|')[o.k === 'c' ? 5 : 3] || '', h = +(fs.split(',')[2] || 0);
+    return !!h && h <= 22;
+  }
+  // alt: the second picture of a card with two: 'action' (a full or half figure, the usual second picture), 'head' (a
+  // second portrait, in a round frame), or true (either). Never the first photo again; null when there is no such photo,
+  // and the design shows its own ground there.
   function pick(pid, v, alt, sy, ct) {
     var L = order(pid, v, sy, ct); if (!L.length) return null;
     if (!alt) return L[0];
-    // a second picture only where there is a second good photo: of another kind than the first where one is had
-    for (var i = 1; i < L.length; i++) if (L[i].k !== L[0].k && L[i].r < 5) return L[i];
-    return L[1] && L[1].r < 5 ? L[1] : null;
+    var R = L.slice(1).filter(function (o) { return !same(o, L[0]) && o.r < 6; });
+    if (alt === 'action') return R.filter(action)[0] || null;
+    if (alt === 'head') return R.filter(function (o) { return !action(o); })[0] || null;
+    for (var i = 0; i < R.length; i++) if (R[i].k !== L[0].k && R[i].r < 5) return R[i];
+    return R[0] && R[0].r < 5 ? R[0] : null;
   }
   // where the face is in a picture the page was given (x, y: its middle; h: its height; fractions of the picture)
   var FACE = {};
