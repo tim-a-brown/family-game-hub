@@ -43,7 +43,7 @@ function resolve(caps, season) {
 }
 // the season a guide's volume says (a guide printed in spring Y holds the photos of season Y - 1)
 const yearOf = (id, m) => { const v = /(18|19)\d\d/.exec(m.volume || ''); if (v) return +v[0]; const y = /(18[7-9]\d|19[0-3]\d)/.exec(id); if (y) return +y[0]; const s = /(?:basebal|me)(\d\d)chic|me(\d\d)$/.exec(id); return s ? 1900 + +(s[1] || s[2]) : 0; };
-const capYear = c => { const m = /(?:TEAM|CLUB|LEAGUE)[^.]{0,30}?((?:18|19)\d\d)/i.exec(c || ''); return m ? +m[1] : 0; };
+const capYear = c => { const m = /(?:TEAM|CLUB|LEAGUE)[,.]?[^.]{0,30}?((?:18|19)\d\d)/i.exec(c || ''); return m ? +m[1] : 0; };
 
 (async () => {
   if (STEP === 'pages') {

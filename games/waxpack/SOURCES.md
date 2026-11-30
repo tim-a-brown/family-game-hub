@@ -27,6 +27,8 @@ leave the Family files out of the package (the last column), not just switch the
 | Signature hands | `fonts/waxpack-sig-*.woff2` | Google Fonts | SIL OFL | Open | |
 | Photos: Commons | `photos/index.json` kind `c` | Wikimedia Commons | Per photo (CC BY, CC BY-SA, public domain) | Open. Each photo needs its credit shown | |
 | Photos: Library of Congress | kind `l` | loc.gov | Mostly no known restrictions | Open | |
+| Photos: Spalding and Reach guides | `photos/guides/*.webp`, kind `s` in `photos/index.json` | Players cut from the numbered team photo pages of Spalding's Official Base Ball Guide and the Reach Official American League Guide, 1903 to 1919 seasons (the Library of Congress's scans on archive.org), matched by the caption's surname to the club's roster that season, every crop checked by eye on a sheet (`scripts/build-waxpack-photos-guides.js`, `scripts/waxpack-guides.py`, 2026-11-30, Tim's OK). Each entry keeps the guide and page | Public domain (published before 1931) | Open. Credit the guide (`WaxPhotos.credit`) | |
+| Photos: Flickr | kind `f` | Flickr photos found through Openverse (api.openverse.org), shown from live.staticflickr.com; only CC BY, CC BY-SA, CC0 and the public domain mark, never NC or ND; matched by the Commons rules and more strictly (full name, a year, his club that year, no group) (`scripts/build-waxpack-photos-flickr.js`, 2026-11-30, Tim's OK). Each entry keeps the photographer's Flickr id and name and the license | Per photo: CC BY 2.0, CC BY-SA 2.0, CC0, public domain | Open. Each photo needs its credit shown: author, license, link (`WaxPhotos.credit`) | |
 | Photos: MLB headshots | kind `m` | img.mlbstatic.com | MLB's | Family | Switched off; drop from the index |
 | Photos: Baseball-Reference | kind `b` | baseball-reference.com | Sports Reference's | Family | Switched off; drop from the index |
 | Painted players | `art/*.webp` | Made for the game (`scripts/waxpack-art/`) | The game's own | Open | |
@@ -44,7 +46,8 @@ leave the Family files out of the package (the last column), not just switch the
 ## What a build for sale still needs
 
 - `backs/` rebuilt with Retrosheet's transactions only, no statsapi (`build-waxpack-backs.py` with the `api/` inputs left out).
-- `photos/index.json` rebuilt with kinds `c` and `l` only, and a credit line shown for every Commons photo.
+- `photos/index.json` rebuilt with kinds `c`, `l`, `s` and `f` only, and a credit line shown for every Commons and Flickr
+  photo (`WaxPhotos.credit` gives a Flickr photo's author, license and page, and a guide photo's guide).
 - A credits page: Lahman (CC BY-SA), Chadwick, Retrosheet's notice ("The information used here was obtained free of
   charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at www.retrosheet.org."),
   each Commons photo's author and license, the OFL fonts.
