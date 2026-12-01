@@ -51,25 +51,32 @@
 (function () {
   var q = new URLSearchParams(location.search), W = +q.get('w') || 240, only = q.get('mk'), from = +q.get('from') || 0, to = +q.get('to') || 9999, back = q.get('back') !== '0';
   document.documentElement.style.setProperty('--w', W + 'px');
-  fetch('mlb.json').then(function (r) { return r.json(); }).then(function (j) {
-    var E = WaxEngine; E.load(j);
+  Promise.all([fetch('mlb.json').then(function (r) { return r.json(); }), fetch('pool.json').then(function (r) { return r.json(); })]).then(function (jj) {
+    var j = jj[0], P = jj[1], E = WaxEngine; E.load(j);
+    // the real cards of each set, from the checklists (pool.json): the gallery shows only cards that were printed
+    var SET = {}; P.c.forEach(function (L, si) { var pi = 0, a = SET[P.s[si]] = []; for (var i = 0; i < L.length; i++) { pi += L[i]; a.push({ pid: P.p[pi], no: P.n[si][i] }); } });
     var D = WaxDesigns, list = E.db().list;
     // a regular of that season (a hitter with 400 at-bats, or a pitcher with 150 innings), on a team that played
     var FORCE = (q.get('pid') || '').split(',').filter(Boolean);   // ?pid=a,b: these players on every card, in turn
-    function playerFor(y, i) {
-      if (FORCE.length) { var fp = E.byId(FORCE[i % FORCE.length]); if (fp) return { pid: fp.id, year: y, role: E.seasons(fp, 'p').length > E.seasons(fp, 'h').length ? 'p' : 'h' }; }
-      var want = i % 3 === 2 ? 'p' : 'h', n = 0;
-      for (var k = 0; k < list.length * 3; k++) {
-        var pl = list[(E.hash(y + ':' + i + ':' + k) % list.length)];
-        var L = E.seasons(pl, want).filter(function (s) { return s.y === y - 1 && (want === 'p' ? s.ipo >= 450 : s.ab >= 400); });
-        if (L.length) return { pid: pl.id, year: y, role: want };
-        if (++n > 40000) break;
+    // a card on that set's checklist (mk:y; with no maker, any set of that year), a regular of the season where one is
+    // listed; ?pid= shows those players where the set listed them
+    function playerFor(y, i, mk) {
+      var keys = mk ? [mk + ':' + y] : Object.keys(SET).filter(function (k) { return +k.split(':')[1] === y; });
+      var L = []; keys.forEach(function (k) { (SET[k] || []).forEach(function (x) { L.push(x); }); });
+      if (!L.length) return null;
+      if (FORCE.length) { var f = L.filter(function (x) { return FORCE.indexOf(x.pid) >= 0; })[0]; if (!f) return null; var fp = E.byId(f.pid); return fp ? { pid: fp.id, year: y, no: f.no, role: E.seasons(fp, 'p').length > E.seasons(fp, 'h').length ? 'p' : 'h' } : null; }
+      var want = i % 3 === 2 ? 'p' : 'h', loose = null;
+      for (var k = 0; k < Math.min(L.length * 3, 4000); k++) {
+        var x = L[E.hash(y + ':' + i + ':' + k) % L.length], pl = E.byId(x.pid); if (!pl) continue;
+        var S2 = E.seasons(pl, want).filter(function (s) { return s.y === y - 1; });
+        if (S2.some(function (s) { return want === 'p' ? s.ipo >= 450 : s.ab >= 400; })) return { pid: pl.id, year: y, role: want, no: x.no };
+        if (!loose && S2.length) loose = { pid: pl.id, year: y, role: want, no: x.no };
       }
-      return null;
+      return loose;
     }
     function cardOf(o, mk) {
       var pl = E.byId(o.pid), s = E.cardSeason(pl, o.role, o.year);
-      return { kind: 'player', pid: pl.id, name: E.name(pl), year: o.year, sy: s ? s.y : o.year, tc: s ? s.t : '', team: s ? E.nick(s.t) : '', role: o.role, pos: o.role === 'p' ? ['P'] : [s && s.pos || 'OF'], mk: mk, line: s, par: q.get('par') || undefined };
+      return { kind: 'player', no: o.no ? String(o.no) : undefined, pid: pl.id, name: E.name(pl), year: o.year, sy: s ? s.y : o.year, tc: s ? s.t : '', team: s ? E.nick(s.t) : '', role: o.role, pos: o.role === 'p' ? ['P'] : [s && s.pos || 'OF'], mk: mk, line: s, par: q.get('par') || undefined };
     }
     if (!D) {
       // the licensed-content switch is off (licensed.js): only the game's own designs, one card for each run of years
@@ -92,7 +99,7 @@
       document.body.appendChild(Object.assign(document.createElement('h2'), { textContent: D.MAKERS[mk].name }));
       var row = document.createElement('div'); row.className = 'row'; document.body.appendChild(row);
       ys.forEach(function (y, i) {
-        var o = playerFor(y, i); if (!o) return;
+        var o = playerFor(y, i, mk); if (!o) return;
         var c = cardOf(o, mk), d = D.D[mk + ':' + y]; d = Array.isArray(d) ? d[0] : d;
         var box = document.createElement('div'); box.className = 'yr';
         var bk = window.WaxBacks && WaxBacks.spec(c), t = document.createElement('b'); t.textContent = y + ' ' + D.MAKERS[mk].name + ' (' + (d.sure || '?') + '), back ' + (bk ? bk.s.sure : 'none'); box.appendChild(t);

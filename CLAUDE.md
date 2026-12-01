@@ -2154,10 +2154,9 @@ Underlying principles for everything:
   takes the first card drawn whose player fits it in the season the card shows (a card shows the season before its year);
   the card keeps its real maker and number (none for a set printed without numbers: T206, Old Judge and the like), so
   its design and back are that real card's. No playing-time minimum and no star bias: a bench player's card is as likely
-  as a star's. With WaxLic off the box deals a card per player-season from mlb.json, with no maker or number. A box
+  as a star's. With WaxLic off the box still deals the pool's real cards, drawn in the game's own designs. A box
   holds what two teams need, counted against what the stack already has: 7 pitchers (8 for 15 cards each), two players
-  whose main position that season is each of C, SS, 2B, CF, 3B, 1B, LF and RF, 1 to 3 odd cards (a Team card is one of
-  the box's players' teams), then hitters to the draft's count plus 4. The draw is seeded from `Math.random`, so a demo
+  whose main position that season is each of C, SS, 2B, CF, 3B, 1B, LF and RF, then hitters to the draft's count plus 4. The draw is seeded from `Math.random`, so a demo
   page deals the same box. The moment (`packShow`): a wax pack shakes, its top tears off, the first five players fan out
   and turn face up (a power lit gold, and named), then the cards drop into the grid one after another (`dealIn`); a tap
   skips it, `waxpack_fast` skips it altogether. **Dealt cards stay out of your league** (`c.dealt`, `S.dealt`): they play
@@ -2321,7 +2320,27 @@ Underlying principles for everything:
   new that needs permission goes behind the switch and gets a line in the ledger**: read it through its global
   (`root.WaxDesigns`, never a copy taken at load) and fall back when it's missing; an open fact or asset gets its
   license and credit there too. The gallery with `?lic=0` shows the open build.
-- **No card that never existed** (Tim, 2026-11-30: "there should never be a card generated that never existed. the only way that might happen is if the checklist is not accurate and a user scans a real card that isn't accounted for"). Typing a card in offers only that player's real cards from the pool's checklists (`realCards` in ui.js): the years he has a card, the makers whose checklist has him that year, and the set's number for him; a player with none gets "Scan the card" (`noCardSheet`), and someone not in the record book can be logged only from a whole-card scan, whose photo is the card. A whole-card scan keeps its own year, maker and number even where no checklist has it. With WaxLic off the old free choice stands (the open build has no checklists). The checklists keep one number a player a set (`no: {"maker:year": n}`), so a second card of one player in a set (1938 Goudey's two of each, 1933 Goudey's four Ruths) is not offered yet.
+- **Real cards only** (Tim, 2026-11-30: "there should never be a card generated that never existed. the only way that
+  might happen is if the checklist is not accurate and a user scans a real card that isn't accounted for", then
+  2026-12-01: "never create cards that never existed, period. remove any that may have been created previously. if there
+  are real cards that aren't covered by a set's checklist for any reason, those are okay. real cards only"). A card is
+  real when it is a photo of the card itself (a scan, whatever its set, even one no checklist has) or when the pool's
+  checklists have that player in that maker's set that year (`realOf`, `realCard` in ui.js). Everything that adds a card
+  keeps to it: typing a name offers only the player's real cards (`realCards`: the years, the makers whose checklist has
+  him, the set's number), with the licensed parts off too; a player with none gets Scan the card (`noCardSheet`);
+  someone not in the record book and the odd cards (Team card, Checklist, League Leaders, Highlight) come in only as a
+  whole-card scan (`unknownSheet`, `oddSheet`); there are no Rookie, All-Star or Record Breaker switches, and the one
+  printing choice is a famous error card where it exists; a box deals only the pool's player cards (no odd cards, and no
+  open pool of player-seasons with the switch off); a team short of players after the draft gets real cards from the pool
+  (`fillCard`, dealt like a box's; `startDraft` loads the pool first) where sandlot kids used to stand; the test hook's
+  `quick` deals a box (the sample stack is gone); the gallery shows only cards on each set's checklist. **What was made
+  before is taken out once** (`cleanLeague`, `Lg.real`): a league card that is neither a photo nor on a checklist goes
+  (a made-up maker or year, an odd card or a scout's player without a photo), a card logged before the maker was asked
+  becomes the year's Topps card where Topps listed him, else the first maker that did, and the Rookie, All-Star and
+  Record Breaker marks go; a saved stack loses its made-up cards and a game past the stack that holds one (a sandlot
+  kid, a made-up card) is set aside (`cleanSave`), each with a toast. Game history is left as it was. The checklists keep
+  one number a player a set (`no: {"maker:year": n}`), so a second card of one player in a set (1938 Goudey's two of
+  each, 1933 Goudey's four Ruths) is not offered yet.
 - **The scan is the card** (Tim, 2026-11-29: "make the scan the card next"). A card photographed whole through the
   camera (`captureCard`: photo.js finds, straightens and cleans it; key `pc...`, its record at `:m`, its back, when taken,
   at `:b` and `:bm`) is drawn as that photo everywhere a card is drawn, edge to edge with its own measured corners, in
