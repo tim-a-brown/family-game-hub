@@ -27,8 +27,15 @@ and Leaf Metal 2011 on. A box never deals them; a card a person logs still can b
 A set issued over several years (T206 1909-11, Old Judge 1887-90, E90-1 1909-11) is filed under the first of its years
 whose season before it he played for the team on the card (or played at all, where the card names no team).
 
-The file: {"v":1, "s":[set keys "topps:1988"], "p":[player ids], "c":[a list a set: player index deltas, sorted],
-"n":[a list a set: the card numbers in the same order, 0 for none]}.
+A player's other real cards in a set (an All-Star card, a Record Breaker, 1938 Goudey's second series: Tim, 2026-12-01,
+"two cards of the same person in a set are allowed if they're real, distinctly different cards") come from the backs'
+`nx` and `nk`, which scripts/build-waxpack-extra.py adds; that script also patches pool.json in place, so it runs after
+this one (or this one after it: the backs keep what it found).
+
+The file: {"v":2, "s":[set keys "topps:1988"], "p":[player ids], "c":[a list a set: player index deltas, sorted; a
+player with more than one card in the set is there once a card, so a delta can be 0], "n":[a list a set: the card
+numbers in the same order, 0 for none], "k":[a list a set: each card's kind, 0 for the player's own card, else a code
+from build-waxpack-extra.py ("as" All-Star, "rb" Record Breaker...); a bare 0 for a set of own cards only]}.
 """
 import sys, os, re, json, glob, html, collections, unicodedata, subprocess
 import pyarrow.parquet as pq
@@ -171,13 +178,16 @@ def yearOf(pid, years, team=None):
         if active(pid, y, y): return y
     return years[0]
 
-# 1. the backs' numbers
+# 1. the backs' numbers, and a player's other cards in the set (`nx`, `nk`: build-waxpack-extra.py)
+XTRA = collections.defaultdict(dict)   # key -> {pid: (number of his own card, its kind, [[number, kind]])}
 for f in glob.glob(os.path.join(G, 'backs', '*.json')):
     if os.path.basename(f).startswith('_'): continue
     for pid, e in json.load(open(f)).items():
         for k, no in (e.get('no') or {}).items():
             if k.startswith('dk:'): continue
             put(k, pid, no, 0, 'backs')
+            if (e.get('nx') or {}).get(k) or (e.get('nk') or {}).get(k):
+                XTRA[k][pid] = (no, (e.get('nk') or {}).get(k, 0), (e.get('nx') or {}).get(k, []))
 
 # 2. Baseballcardpedia's pages: the base set's lines (and, for Diamond Kings, the Diamond Kings lines)
 BFLAG = set('RC DP SP SSP XRC UER ERR COR VAR RCL FOIL 1ST FY KRC SR FW FS PROS ROOK TP FDP OLY USA DD AU FUT PR RR P PRO II III IV JR'.split())
@@ -303,15 +313,23 @@ for key, pid in (('t206:1909', 'wagner-honus-1897'), ('t206:1909', 'plank-eddie-
 keys = sorted(POOL, key=lambda k: (int(k.split(':')[1]), k))
 pids = sorted(set(p for k in keys for p in POOL[k]))
 ix = {p: i for i, p in enumerate(pids)}
-C, N = [], []
+C, N, K = [], [], []
 for k in keys:
-    L = sorted((ix[p], v[1]) for p, v in POOL[k].items())
+    # a player's own card first, then his other cards in the set by number (only where the pool's number for him is
+    # the backs' own, so the checklists agree)
+    L = []
+    for p, v in POOL[k].items():
+        x = XTRA[k].get(p)
+        same = x is not None and x[0] == v[1]
+        L.append((ix[p], 0, v[1], x[1] if same else 0))
+        if same: L += [(ix[p], 1, n, kd) for n, kd in x[2]]
+    L.sort(key=lambda x: (x[0], x[1], x[2]))
     d, prev = [], 0
-    for i, _ in L: d.append(i - prev); prev = i
-    C.append(d); N.append([n if n else 0 for _, n in L])
+    for x in L: d.append(x[0] - prev); prev = x[0]
+    C.append(d); N.append([x[2] if x[2] else 0 for x in L]); K.append([x[3] for x in L] if any(x[3] for x in L) else 0)
 out = os.path.join(G, 'pool.json')
-json.dump({'v': 1, 's': keys, 'p': pids, 'c': C, 'n': N}, open(out, 'w'), separators=(',', ':'))
-tot = sum(len(POOL[k]) for k in keys)
+json.dump({'v': 2, 's': keys, 'p': pids, 'c': C, 'n': N, 'k': K}, open(out, 'w'), separators=(',', ':'))
+tot = sum(len(x) for x in C)
 print('waxpack pool: %d cards of %d players in %d sets, %.0f KB' % (tot, len(pids), len(keys), os.path.getsize(out) / 1e3))
 print('by source', dict(STAT))
 miss = sorted(DRAW - set(keys), key=lambda k: (int(k.split(':')[1]), k))

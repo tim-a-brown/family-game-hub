@@ -2337,10 +2337,20 @@ Underlying principles for everything:
   before is taken out once** (`cleanLeague`, `Lg.real`): a league card that is neither a photo nor on a checklist goes
   (a made-up maker or year, an odd card or a scout's player without a photo), a card logged before the maker was asked
   becomes the year's Topps card where Topps listed him, else the first maker that did, and the Rookie, All-Star and
-  Record Breaker marks go; a saved stack loses its made-up cards and a game past the stack that holds one (a sandlot
-  kid, a made-up card) is set aside (`cleanSave`), each with a toast. Game history is left as it was. The checklists keep
-  one number a player a set (`no: {"maker:year": n}`), so a second card of one player in a set (1938 Goudey's two of
-  each, 1933 Goudey's four Ruths) is not offered yet.
+  Record Breaker marks go unless that number is his All-Star or Record Breaker card on the checklist; a saved stack loses its made-up cards and a game past the stack that holds one (a sandlot
+  kid, a made-up card) is set aside (`cleanSave`), each with a toast. Game history is left as it was. **Every real card of a player
+  in a set** (Tim, 2026-12-01: "two cards of the same person in a set are allowed if they're real, distinctly different
+  cards"): a separately numbered card naming him alone (his All-Star card, a Record Breaker, 1938 Goudey's second
+  series, 1933 Goudey's four Ruths), never a parallel, an error and its correction under one number, or a card shared
+  with other players. The backs keep his own card as `no` and the others as `nx: {"maker:year": [[n, kind]]}` (`nk`
+  where his only card there is itself one of the kinds), from Baseball Almanac's checklists by
+  `scripts/build-waxpack-extra.py` (run after the backs and pool builds; its docstring has the kind codes: as, rb, hl,
+  ps, tbc, ia, aw, rs, alt, sub); pool.json (v 2) lists each card once, a player more than once in a set, with each
+  card's kind in `k`. A box can deal any of them, the year sheet offers every number with what it is ("No. 274, second
+  series", "No. 386, All-Star": `CKIND`, `noLabel`), and a card keeps its kind as `c.ck` (an All-Star card `c.as`, a
+  Record Breaker `c.rb`, so their hand plays come with them); the league tells two cards of one player in a set apart
+  by number. Not covered: sets Baseball Almanac has no base checklist for (most from 1993 on), Diamond Stars, and the
+  Diamond Kings inside Donruss (the pool's own `dk:` sets). Both of a 1938 Goudey player's cards are drawn alike.
 - **The scan is the card** (Tim, 2026-11-29: "make the scan the card next"). A card photographed whole through the
   camera (`captureCard`: photo.js finds, straightens and cleans it; key `pc...`, its record at `:m`, its back, when taken,
   at `:b` and `:bm`) is drawn as that photo everywhere a card is drawn, edge to edge with its own measured corners, in

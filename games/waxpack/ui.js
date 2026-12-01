@@ -71,6 +71,9 @@
   function makeCard(o) {   // o: {pid | name, year, kind, role, rk, as, rb, err, ph, lid, scout role, team code}
     var c = { id: 'c' + (++S.cn), lid: o.lid || null, kind: o.kind || 'player', year: o.year || 0, ph: o.ph || '', rk: !!o.rk, as: !!o.as, rb: !!o.rb, err: !!o.err };
     if (o.no) c.no = String(o.no);   // the card's number, read off its back
+    // what the card is in its set, when it is not the player's own card there (an All-Star card, a Record Breaker:
+    // CKIND); an All-Star or Record Breaker card has its play in the hand (arrange)
+    if (o.ck) { c.ck = o.ck; if (o.ck === 'as') c.as = true; if (o.ck === 'rb') c.rb = true; }
     if (o.mk) c.mk = o.mk;   // who made the card (designs.js); none: Topps when Topps made a set that year
     if (S.vals === 'shoe') c.vm = 'shoe';   // Shoebox rules: the values are read off the card back (E.SHOE)
     if (c.kind !== 'player') { c.name = C.SPECIAL[c.kind].name; c.tc = o.tc || ''; c.team = o.tc ? E.nick(o.tc) : ''; return c; }
@@ -570,11 +573,12 @@
   function addToStack(c, quiet) {
     snap();
     S.C[c.id] = c; S.stack.push(c.id);
-    // into the league: a card it already has (the same player and year) is the same card
+    // into the league: a card it already has (the same player, year, maker and number) is the same card; two real
+    // cards of one player in one set are two cards
     var Lg = league(), lid = null;
-    Object.keys(Lg.cards).some(function (k) { var x = Lg.cards[k]; if ((x.pid && x.pid === c.pid || !x.pid && x.n === c.name) && x.y === c.year && x.k === c.kind && (x.mk || '') === (c.mk || '')) { lid = k; return true; } });
+    Object.keys(Lg.cards).some(function (k) { var x = Lg.cards[k]; if ((x.pid && x.pid === c.pid || !x.pid && x.n === c.name) && x.y === c.year && x.k === c.kind && (x.mk || '') === (c.mk || '') && (!x.no || !c.no || String(x.no) === String(c.no))) { lid = k; return true; } });
     if (!lid) { lid = 'L' + (++Lg.n); Lg.cards[lid] = { pid: c.pid || null, n: c.name, y: c.year, role: c.role, k: c.kind, at: Date.now() }; }
-    var rec = Lg.cards[lid]; ['rk', 'as', 'rb', 'err'].forEach(function (f) { if (c[f]) rec[f] = 1; }); if (c.mk) rec.mk = c.mk; if (c.no) rec.no = c.no; if (c.ph) rec.ph = c.ph; if (c.tc && c.kind !== 'player') rec.tc = c.tc;
+    var rec = Lg.cards[lid]; ['rk', 'as', 'rb', 'err'].forEach(function (f) { if (c[f]) rec[f] = 1; }); if (c.mk) rec.mk = c.mk; if (c.no) rec.no = c.no; if (c.ck) rec.ck = c.ck; if (c.ph) rec.ph = c.ph; if (c.tc && c.kind !== 'player') rec.tc = c.tc;
     if (c.scout) rec.sr = c.role;
     c.lid = lid; saveLeague(); save();
     if (!quiet) { Kit.sfx('deal'); Kit.haptic('light'); }
@@ -602,10 +606,12 @@
       POOLP = fetch('waxpack/pool.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
         // a card a slot: its set (index into j.s) and its player (index into j.p), its number (0 for none)
         var n = 0; j.c.forEach(function (L) { n += L.length; });
-        var cs = new Uint16Array(n), cp = new Uint32Array(n), no = new Array(n), k = 0;
-        j.c.forEach(function (L, si) { var pi = 0; for (var i = 0; i < L.length; i++) { pi += L[i]; cs[k] = si; cp[k] = pi; no[k] = j.n[si][i]; k++; } });
+        // and its kind (j.k, v 2): 0 the player's own card in the set, else what it is (CKIND); a player with more
+        // than one card in a set is there once a card
+        var cs = new Uint16Array(n), cp = new Uint32Array(n), no = new Array(n), kd = new Array(n), k = 0;
+        j.c.forEach(function (L, si) { var pi = 0, K = j.k && j.k[si]; for (var i = 0; i < L.length; i++) { pi += L[i]; cs[k] = si; cp[k] = pi; no[k] = j.n[si][i]; kd[k] = K && K[i] || ''; k++; } });
         var mk = j.s.map(function (x) { return x.split(':')[0]; }), yr = j.s.map(function (x) { return +x.split(':')[1]; });
-        return { n: n, cs: cs, cp: cp, no: no, mk: mk, yr: yr, p: j.p };
+        return { n: n, cs: cs, cp: cp, no: no, kd: kd, mk: mk, yr: yr, p: j.p };
       });
       POOLP.then(function (P) { POOLV = P; }, function () { POOLP = null; });
     }
@@ -615,28 +621,51 @@
   // ── Real cards only (Tim, 2026-12-01: "never create cards that never existed, period. remove any that may have been
   // created previously. if there are real cards that aren't covered by a set's checklist for any reason, those are
   // okay"). A card is real when it is a photo of the card itself (a scan, whatever its set) or when the checklists
-  // have that player in that maker's set of that year. realOf(pid, y, mk, name) gives the checklist's card (its maker
-  // and number) or null. A card logged before the maker was asked has none: it is the year's Topps card when Topps
-  // listed him, else the first maker that did.
-  function realOf(pid, y, mk) {
+  // have that player in that maker's set of that year. realOf(pid, y, mk, no, ck) gives the checklist's card (its
+  // maker, number and kind) or null. A card logged before the maker was asked has none: it is the year's Topps card when Topps
+  // listed him, else the first maker that did. A player can have more than one real card in a set (Tim, 2026-12-01:
+  // "two cards of the same person in a set are allowed if they're real, distinctly different cards"): with a number,
+  // the card of that number; without one, his own card there (it comes first in the pool).
+  function realOf(pid, y, mk, no, ck) {
     if (!POOLV || !pid) return null;
     if (!BYPID) { BYPID = {}; for (var i = 0; i < POOLV.n; i++) { var id = POOLV.p[POOLV.cp[i]]; (BYPID[id] = BYPID[id] || []).push(i); } }
-    var L = (BYPID[pid] || []).filter(function (i) { return POOLV.yr[POOLV.cs[i]] === y; }).map(function (i) { return { mk: POOLV.mk[POOLV.cs[i]], no: POOLV.no[i] || '' }; });
+    var L = (BYPID[pid] || []).filter(function (i) { return POOLV.yr[POOLV.cs[i]] === y; }).map(function (i) { return { mk: POOLV.mk[POOLV.cs[i]], no: POOLV.no[i] || '', ck: POOLV.kd[i] || '' }; });
     if (!L.length) return null;
+    if (no) { var byNo = L.filter(function (x) { return (!mk || x.mk === mk) && String(x.no) === String(no); })[0]; if (byNo) return byNo; }
+    else if (ck) { var byK = L.filter(function (x) { return (!mk || x.mk === mk) && x.ck === ck; })[0]; if (byK) return byK; }
     if (mk) return L.filter(function (x) { return x.mk === mk; })[0] || null;
     var ord = window.WaxDesigns ? WaxDesigns.ORDER : [];
     L.sort(function (a, b) { var i = ord.indexOf(a.mk), j = ord.indexOf(b.mk); return (a.mk === 'topps' ? -1 : i < 0 ? 99 : i) - (b.mk === 'topps' ? -1 : j < 0 ? 99 : j); });
     return L[0];
   }
   function photoCard(x) { return !!(x && x.ph); }
+  // what a card is in its set when it is not the player's own card there (pool.json's k, build-waxpack-extra.py): the
+  // words after its number on the year sheet's button, and the sentence on the card's sheet
+  var CKIND = { as: ['All-Star', 'his All-Star card'], rb: ['Record Breaker', 'his Record Breaker card'],
+    hl: ['Highlight', 'a season highlight card'], ps: ['Postseason', 'a postseason card'],
+    tbc: ['Turn Back the Clock', 'a Turn Back the Clock card'], ia: ['In Action', 'his In Action card'],
+    aw: ['Award', 'an award card'], rs: ['second series', 'his card in the second series'],
+    alt: ['another card', 'another of his cards in the set'], sub: ['subset', 'a subset card'] };
+  function noLabel(no, ck) { return (no ? 'No. ' + no : 'No number') + (CKIND[ck] ? ', ' + CKIND[ck][0] : ''); }
+  // a card's marks come from what the checklist says it is: an All-Star card has as, a Record Breaker rb, and no card
+  // has a Rookie mark set by hand. on: the mark's value (true on a card in play, 1 in the league)
+  function realKind(x, r, on) {
+    delete x.rk; delete x.as; delete x.rb; delete x.ck;
+    if (r.no && x.no && String(r.no) !== String(x.no)) return;
+    if (r.ck) { x.ck = r.ck; if (r.ck === 'as') x.as = on; if (r.ck === 'rb') x.rb = on; }
+  }
+  // the kind a card's own marks ask for, when it has no number: its All-Star or Record Breaker card
+  function markKind(x) { return x.as ? 'as' : x.rb ? 'rb' : ''; }
   // a card in play or in the stack: true when it is real, and its maker and number filled in from the checklist
   function realCard(c) {
     if (photoCard(c)) return true;
     if (c.kid || c.scout || c.kind !== 'player' || !c.pid) return false;
-    // a Rookie, All-Star or Record Breaker mark set by hand was never printed on this card: the card stays, the mark goes
-    delete c.rk; delete c.as; delete c.rb; if (c.err && !C.famousErr(c.name, c.year)) delete c.err;
-    var r = realOf(c.pid, c.year, c.mk || ''); if (!r) return false;
+    // a Rookie, All-Star or Record Breaker mark set by hand was never printed on this card: the card stays, the mark goes,
+    // unless the checklist's card of that number is the player's All-Star or Record Breaker card
+    if (c.err && !C.famousErr(c.name, c.year)) delete c.err;
+    var r = realOf(c.pid, c.year, c.mk || '', c.no || '', markKind(c)); if (!r) return false;
     c.mk = r.mk; if (!c.no && r.no) c.no = String(r.no);
+    realKind(c, r, true);
     return true;
   }
   // the league: cards that never existed are taken out, once (Lg.real); nothing is checked again after, since every
@@ -647,9 +676,9 @@
     Object.keys(Lg.cards).forEach(function (lid) {
       var x = Lg.cards[lid];
       if (photoCard(x)) return;
-      var ok = x.k === 'player' && x.pid && !x.sr && !(x.err && !C.famousErr(x.n, x.y)), r = ok ? realOf(x.pid, x.y, x.mk || '') : null;
+      var ok = x.k === 'player' && x.pid && !x.sr && !(x.err && !C.famousErr(x.n, x.y)), r = ok ? realOf(x.pid, x.y, x.mk || '', x.no || '', markKind(x)) : null;
       if (!r) { delete Lg.cards[lid]; gone++; return; }
-      x.mk = r.mk; if (!x.no && r.no) x.no = String(r.no); delete x.rk; delete x.as; delete x.rb;
+      x.mk = r.mk; if (!x.no && r.no) x.no = String(r.no); realKind(x, r, 1);
     });
     Lg.real = 1; Lg.gone = gone; saveLeague();
     return gone;
@@ -666,13 +695,13 @@
     }
     return 'drop';
   }
-  // every real card of one player, from the pool's checklists: [{y, mk, no}]. Typing a card in offers only these, so
+  // every real card of one player, from the pool's checklists: [{y, mk, no, ck}] (ck: what the card is, CKIND). Typing a card in offers only these, so
   // no card is ever made that never existed; a real card a checklist misses comes in as a scan (the photo is the card)
   var BYPID = null;
   function realCards(pid) {
     return pool().then(function (P) {
       if (!BYPID) { BYPID = {}; for (var i = 0; i < P.n; i++) { var id = P.p[P.cp[i]]; (BYPID[id] = BYPID[id] || []).push(i); } }
-      return (BYPID[pid] || []).map(function (i) { return { y: P.yr[P.cs[i]], mk: P.mk[P.cs[i]], no: P.no[i] || '' }; });
+      return (BYPID[pid] || []).map(function (i) { return { y: P.yr[P.cs[i]], mk: P.mk[P.cs[i]], no: P.no[i] || '', ck: P.kd[i] || '' }; });
     });
   }
   // the season a card of that year shows, as makeCard reads it: the latest of the four before the card's year, or the
@@ -694,7 +723,7 @@
       if ((want === 'p') !== (role === 'p')) continue;
       if (role === 'h') { var ps = E.positionsNear(pl, s.y); if (!ps.length || want !== 'h' && ps[0] !== want) continue; }
       used[pid] = 1;
-      return { pid: pid, year: y, role: role, mk: P.mk[P.cs[i]] || '', no: P.no[i] || '' };
+      return { pid: pid, year: y, role: role, mk: P.mk[P.cs[i]] || '', no: P.no[i] || '', ck: P.kd[i] || '' };
     }
     return null;
   }
@@ -773,7 +802,7 @@
   function keepCard(c) {
     var Lg = league(), lid = 'L' + (++Lg.n);
     Lg.cards[lid] = { pid: c.pid || null, n: c.name, y: c.year, role: c.role, k: c.kind, at: Date.now() };
-    if (c.as) Lg.cards[lid].as = 1; if (c.mk) Lg.cards[lid].mk = c.mk; if (c.tc && c.kind !== 'player') Lg.cards[lid].tc = c.tc;
+    ['as', 'rb'].forEach(function (f) { if (c[f]) Lg.cards[lid][f] = 1; }); if (c.mk) Lg.cards[lid].mk = c.mk; if (c.no) Lg.cards[lid].no = c.no; if (c.ck) Lg.cards[lid].ck = c.ck; if (c.tc && c.kind !== 'player') Lg.cards[lid].tc = c.tc;
     c.lid = lid; c.box = 1; delete c.dealt; saveLeague(); save();
     Kit.toast(c.name + ' is in your league'); Kit.sfx('good');
   }
@@ -799,7 +828,7 @@
   }
   function fromLeague(lid, peek) {
     var x = league().cards[lid];
-    var c = makeCard({ pid: x.pid, name: x.n, year: x.y, kind: x.k, role: x.sr || (x.pid ? null : x.role), rk: x.rk, as: x.as, rb: x.rb, err: x.err, ph: x.ph, tc: x.tc, mk: x.mk, lid: lid });
+    var c = makeCard({ pid: x.pid, name: x.n, year: x.y, kind: x.k, role: x.sr || (x.pid ? null : x.role), rk: x.rk, as: x.as, rb: x.rb, err: x.err, ph: x.ph, tc: x.tc, mk: x.mk, no: x.no, ck: x.ck, lid: lid });
     if (peek) S.cn--;
     return c;
   }
@@ -893,9 +922,12 @@
       return L.sort(function (a, b) { var i = D.indexOf(a), j = D.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
     }
     function mkNow() { var L = mkList(); return L.indexOf(mk) >= 0 ? mk : L[0] || ''; }
-    function noList() { if (!R) return []; var m = mkNow(), L = []; R.forEach(function (r) { if (r.y === cur && r.mk === m && L.indexOf(r.no) < 0) L.push(r.no); }); return L; }
+    // the set's cards of him: his own card first, then any others (an All-Star card, a second series), each its kind
+    function noCards() { if (!R) return []; var m = mkNow(), L = [], seen = {}; R.forEach(function (r) { if (r.y === cur && r.mk === m && !seen[r.no]) { seen[r.no] = 1; L.push(r); } }); return L; }
+    function noList() { return noCards().map(function (r) { return r.no; }); }
     function noNow() { var L = noList(); if (!R) return pre.no; return L.indexOf(num) >= 0 ? num : L[0] || ''; }
-    function card() { return makeCardPeek({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow(), no: noNow() }); }
+    function ckNow() { var n = noNow(), r = noCards().filter(function (x) { return x.no === n; })[0]; return r && r.ck || ''; }
+    function card() { return makeCardPeek({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow(), no: noNow(), ck: ckNow() }); }
     function paint() {
       var c = card();
       prev.innerHTML = ''; prev.appendChild(cardFace(c)); turnable(prev, c);
@@ -911,9 +943,9 @@
       mkL.hidden = makers.hidden = ML.length < 2;
       ML.forEach(function (b) { var M = window.WaxDesigns && WaxDesigns.MAKERS[b] || { name: b };
         makers.appendChild(el('button', { type: 'button', class: 'wp-mk mk-' + b + (b === mn ? ' on' : ''), role: 'option', 'aria-selected': String(b === mn), text: M.name, onclick: function () { mk = b; Kit.sfx('tap'); paint(); } })); });
-      nums.innerHTML = ''; var NL = noList(), nn = noNow();
+      nums.innerHTML = ''; var NL = noCards(), nn = noNow();
       noL.hidden = nums.hidden = NL.length < 2;
-      NL.forEach(function (n) { nums.appendChild(el('button', { type: 'button', class: 'wp-mk' + (n === nn ? ' on' : ''), role: 'option', 'aria-selected': String(n === nn), text: n ? 'No. ' + n : 'No number', onclick: function () { num = n; Kit.sfx('tap'); paint(); } })); });
+      NL.forEach(function (r) { var n = r.no; nums.appendChild(el('button', { type: 'button', class: 'wp-mk' + (n === nn ? ' on' : ''), role: 'option', 'aria-selected': String(n === nn), text: noLabel(n, r.ck), onclick: function () { num = n; Kit.sfx('tap'); paint(); } })); });
       // no Rookie, All-Star or Record Breaker switch: those would make a card that was never printed. A famous error
       // card is a real printing of this card, so it is the one choice, and only where it exists
       flags.innerHTML = '';
@@ -928,7 +960,7 @@
     }
     paint();
     var sh = Kit.sheet({ title: E.name(pl), node: body, actions: [
-      { label: 'Add to the stack', primary: true, onClick: function () { lastYear = cur; var c = makeCard({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow(), no: noNow() }); addToStack(c); Kit.toast(c.name + ' is in the stack'); } },
+      { label: 'Add to the stack', primary: true, onClick: function () { lastYear = cur; var c = makeCard({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow(), no: noNow(), ck: ckNow() }); addToStack(c); Kit.toast(c.name + ' is in the stack'); } },
       { label: ph ? 'Retake the photo' : 'Add a photo of the card', onClick: function () { setTimeout(function () { takePhoto(function (key) { ph = key; pre.ph = key; yearSheet(pl, Object.assign({}, pre, { year: cur, ph: key, mk: mkNow(), no: noNow() })); }); }, 250); } },
       { label: 'Back to the search', onClick: function () { setTimeout(function () { entrySheet({ q: pl.l, year: cur }); }, 250); } }
     ] });
@@ -1060,7 +1092,7 @@
     var cprev = el('div', { class: 'wp-yrprev' }, [cardFace(c)]); turnable(cprev, c);
     body.appendChild(el('div', { class: 'wp-yrtop' }, [cprev, el('div', { class: 'wp-yrfacts' }, [c.kind === 'player' ? valuesEl(c) : null, c.kind === 'player' ? ratingsEl(c, true) : el('p', { class: 'wp-play', html: '<b>' + esc(C.SPECIAL[c.kind].play) + '</b><br>' + esc(C.SPECIAL[c.kind].say) })])]));
     if (c.kind === 'player' && c.pid) body.appendChild(el('p', { class: 'wp-sln', text: bio(c) }));
-    if (c.no) body.appendChild(el('p', { class: 'wp-note', text: 'This is card number ' + c.no + (c.mk && window.WaxDesigns && WaxDesigns.MAKERS[c.mk] ? ' in the ' + c.year + ' ' + WaxDesigns.MAKERS[c.mk].name + ' set.' : '.') }));
+    if (c.no) body.appendChild(el('p', { class: 'wp-note', text: 'This is card number ' + c.no + (c.mk && window.WaxDesigns && WaxDesigns.MAKERS[c.mk] ? ' in the ' + c.year + ' ' + WaxDesigns.MAKERS[c.mk].name + ' set' : '') + (CKIND[c.ck] ? ', ' + CKIND[c.ck][1] + '.' : '.') }));
     // a photo whose license asks for credit (Flickr's Creative Commons, a guide's) says whose it is, with a link
     var pcr = c.kind === 'player' && c.pid && !/^p[ch]/.test(c.ph || '') && window.WaxPhotos && WaxPhotos.credit ? WaxPhotos.credit(c.pid, c.sy || (c.year ? c.year - 1 : 0)) : null;
     if (pcr) body.appendChild(el('p', { class: 'wp-note', html: (pcr.license ? 'Photo by ' + esc(pcr.by) + ', ' + esc(pcr.license) + ', on ' : 'Photo from ' + esc(pcr.by) + ', on ') + '<a href="' + esc(pcr.page) + '" target="_blank" rel="noopener">' + (pcr.license ? 'Flickr' : 'the Internet Archive') + '</a>.' }));
