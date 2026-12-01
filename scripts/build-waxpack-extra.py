@@ -138,6 +138,34 @@ BYNO = {'topps:1958': [(476, 495, 'as')], 'topps:1961': [(471, 486, 'aw'), (566,
 def num(no):
     m = re.match(r'^(\d+)', no)
     return int(m.group(1)) if m else None
+def letter(no):   # "4 (a)", "98(b)": the lettered printing of a number, '' for a plain one
+    m = re.match(r'^\d+\s*\(?([a-z])\)?$', no.strip())
+    return m.group(1) if m else ''
+# The printings of one number (Tim, 2026-12-01: "A corrected version of an error card, numbered the same as the error
+# should be a second card"): the checklist letters them, "98 (a)" and "98 (b)", each with its note. An error printing
+# is 'err', its corrected printing 'cor'; a pair that is neither (1949 Bowman's name on the front or not, a traded line
+# added) is 'va', 'vb', 'vc' by letter. The note is kept as the checklist says it, less its [ERR]/(Corrected) tag.
+def varKinds(L):   # L: [(letter, note)] of one player's one number -> [(letter, kind, note)]
+    ERR = re.compile(r'\berr(or)?\b|reverse negative|wrong (photo|name)', re.I)
+    COR = re.compile(r'\bcor(rect(ed|ion)?)?\b', re.I)
+    out = []
+    for lt, note in L:
+        k = 'err' if ERR.search(note) and not COR.search(note) else 'cor' if COR.search(note) else ''
+        out.append([lt, k, note])
+    if any(x[1] for x in out):   # one side of an error and its correction names itself: the other is the other side
+        for x in out:
+            if not x[1]: x[1] = 'cor' if any(y[1] == 'err' for y in out) else 'err'
+    else:
+        for x in out: x[1] = 'v' + x[0]
+    for x in out:
+        x[2] = re.sub(r'\s*[\[(](err|cor|error|corrected|correction)[\])]\s*', ' ', x[2], flags=re.I)
+        x[2] = re.sub(r'^(error|correction|corrected)\s*\|\s*', '', x[2], flags=re.I).strip()
+    return out
+# A famous error the checklist doesn't letter: the error printing and the corrected printing of the same number
+# (cards.js FAMOUS_ERR says the same cards in words)
+FAMOUS = {('fleer:1989', 'ripken-billy-1987', 616): 'Words written on the knob of his bat',
+          ('topps:1990', 'thomas-frank-1990', 414): 'No name on the front',
+          ('upperdeck:1989', 'murphy-dale-1976', 357): 'Photo printed backward'}
 
 ADD = collections.defaultdict(dict)   # key -> {pid: [(number, kind)]}
 BK = collections.defaultdict(dict)    # key -> {pid: kind of his own card}
@@ -146,33 +174,46 @@ for key, codes in sorted(CODES.items()):
     have = [c for c in codes if os.path.exists(W('ba/%s.html' % c))]
     if not have: missing.append(key); continue
     mine = collections.defaultdict(dict)   # pid -> {number: kind}
+    lett = collections.defaultdict(lambda: collections.defaultdict(list))   # pid -> number -> [(letter, note)]
     for c in have:
         for no, ids, note in baRows(W('ba/%s.html' % c)):
             if len(ids) != 1 or ids[0] not in pidOf: continue
             n = num(no); pid = pidOf[ids[0]]
             if n is None or pid not in BASE.get(key, {}): continue
+            if letter(no): lett[pid][n].append((letter(no), note))
             k = kindOf(note)
             if key.startswith('donruss:') and 1982 <= int(key[-4:]) <= 1991 and n <= 26: k = None   # Diamond Kings
             for a, b, kk in BYNO.get(key, []):
                 if a <= n <= b and k == 0: k = kk
             was = mine[pid].get(n, 'none')
             if was == 'none' or was is None or (k == 0 and was != 0): mine[pid][n] = k
+    for (fk, fp, fn), fnote in FAMOUS.items():
+        if fk == key and BASE[key].get(fp) == fn and fn in mine.get(fp, {}) and not lett[fp][fn]:
+            lett[fp][fn] = [('a', fnote + ' (error)'), ('b', 'Corrected')]
     for pid, d in mine.items():
         own = BASE[key][pid]
         if own not in d: STAT['his own number is not on the checklist'] += bool(len(d) > 1); continue
-        if d[own] not in (0, None): BK[key][pid] = d[own]
+        V = {n: varKinds(lett[pid][n]) for n in d if len(lett[pid][n]) > 1}
+        if own in V:   # his own card is printed more than one way: the first printing is the pool's, the rest extra
+            BK[key][pid] = [V[own][0][1], V[own][0][2]]; STAT['printing ' + V[own][0][1]] += 1
+        elif d[own] not in (0, None): BK[key][pid] = d[own]
         L = []
         for n in sorted(d):
             k = d[n]
+            if n in V:
+                for i, (lt, vk, note) in enumerate(V[n]):
+                    if n == own and i == 0: continue
+                    L.append((n, vk, note)); STAT['printing ' + vk] += 1
+                continue
             if n == own or k is None: continue
             if k == 0: k = 'alt'
-            L.append((n, k)); STAT[k] += 1
+            L.append((n, k, '')); STAT[k] += 1
         if L: ADD[key][pid] = L
 
 # ── write the backs ──────────────────────────────────────────────────────────────────────────────────────────
 byPid = collections.defaultdict(dict); byPidK = collections.defaultdict(dict)
 for key, d in ADD.items():
-    for pid, L in d.items(): byPid[pid][key] = [[n, k] for n, k in L]
+    for pid, L in d.items(): byPid[pid][key] = [[n, k, t] if t else [n, k] for n, k, t in L]
 for key, d in BK.items():
     for pid, k in d.items(): byPidK[pid][key] = k
 def bucket(pid): return (re.sub('[^a-z0-9]', '', pid.split('-')[0]) + '__')[:3]
@@ -192,21 +233,27 @@ for f in glob.glob(os.path.join(G, 'backs', '*.json')):
 # ── write the pool: every card an entry, the kinds alongside ──────────────────────────────────────────────────
 pids = sorted(set(pool['p']))
 ix = {p: i for i, p in enumerate(pids)}
-C, N, K = [], [], []
+C, N, K, T = [], [], [], []
 for key in pool['s']:
     # a player's own card first, then his other cards by number
-    L = [(ix[p], 0, no, BK.get(key, {}).get(p, 0)) for p, no in BASE[key].items()]
-    L += [(ix[p], 1, n, k) for p, A in ADD.get(key, {}).items() for n, k in A]
+    def bk(p):
+        v = BK.get(key, {}).get(p, 0)
+        return (v[0], v[1]) if isinstance(v, list) else (v, '')
+    L = [(ix[p], 0, no) + bk(p) for p, no in BASE[key].items()]
+    L += [(ix[p], 1, n, k, t) for p, A in ADD.get(key, {}).items() for n, k, t in A]
     L.sort(key=lambda x: (x[0], x[1], x[2]))
     d, prev = [], 0
     for x in L: d.append(x[0] - prev); prev = x[0]
     C.append(d); N.append([x[2] or 0 for x in L]); K.append([x[3] for x in L] if any(x[3] for x in L) else 0)
+    T.append({str(i): x[4] for i, x in enumerate(L) if x[4]} or 0)
 before = sum(len(BASE[k]) for k in pool['s'])
-json.dump({'v': 2, 's': pool['s'], 'p': pids, 'c': C, 'n': N, 'k': K}, open(PF, 'w'), separators=(',', ':'))
+json.dump({'v': 3, 's': pool['s'], 'p': pids, 'c': C, 'n': N, 'k': K, 't': T}, open(PF, 'w'), separators=(',', ':'))
 after = sum(len(x) for x in C)
 print('waxpack extra cards: %d checklists read, %d players with more than one card, %d cards added (pool %d -> %d), '
       '%d backs files changed, %.0f KB' % (len(CODES) - len(missing), len(byPid), after - before, before, after, nb,
                                           os.path.getsize(PF) / 1e3))
 print('by kind', dict(STAT))
 print('sets with more than one card for some players:', ' '.join('%s %d' % (k, len(ADD[k])) for k in sorted(ADD, key=lambda k: (int(k[-4:]), k))))
+VS = collections.Counter(k for k, d in ADD.items() for L in d.values() for x in L if x[1] in ('err', 'cor', 'va', 'vb', 'vc'))
+print('printings of one number added, by set:', dict(VS))
 if missing: print('no checklist downloaded for:', ' '.join(missing))
