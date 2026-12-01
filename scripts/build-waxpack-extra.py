@@ -4,12 +4,15 @@ person in a set are allowed if they're real, distinctly different cards"). build
 player a set (`no`, his own card); this finds the others in Baseball Almanac's checklists and writes them
 
   - into games/waxpack/backs/*.json as `nx: {"topps:1988": [[386, "as"], [2, "rb"]]}` (the other cards, in the order
-    of their numbers), and `nk: {"goudey:1938": "..."}` where the card `no` names is itself one of the kinds below
-    (a player whose only card in a set is his All-Star card), and
+    of their numbers; a printing of a number carries the checklist's note third: [98, "cor", "Kevin Romine
+    Pictured"]), and `nk: {"topps:1975": "hl"}` where the card `no` names is itself one of the kinds below (a player
+    whose only card in a set is his All-Star card), or `nk: {"fleer:1989": ["err", "Randy Kutcher Pictured"]}` where
+    his own number was printed more than one way (the first printing is the one `no` names, the others are in `nx`
+    under the same number), and
   - into games/waxpack/pool.json, one entry a card (a player can be in a set's list more than once, so `c` may hold
     0 deltas; his own card comes first among his, then the others by number) with a parallel `k` list a set: the
     card's kind, 0 for his own card (a set where every card is 0 has a bare 0 in place of its list). The file's `v`
-    is 2.
+    is 3, and `t` (an object a set, or 0) holds the note of each printing by its place in the set's lists.
 
   python3 scripts/build-waxpack-extra.py <lahman parquet dir> <work dir>
 
@@ -25,8 +28,10 @@ with the User-Agent "FamilyGameHub/1.0 (private family app)" (2026-12-01):
 The set read for each of the pool's maker-years is the one titled with the maker's name alone ("Topps (792 Cards)"),
 or the one named in HAND.
 
-What counts as another card: a separately numbered card in the set that names this one player only. Not counted: an
-error or corrected version under the same number ("4 (a)", "4 (b)"), a card that names several players (Rookie Stars,
+What counts as another card: a separately numbered card in the set that names this one player only. Every printing of one number that
+the checklist letters ("98 (a)", "98 (b)") is a card of its own (Tim, 2026-12-01: "A corrected version of an error card,
+numbered the same as the error should be a second card"), and so are the famous errors it doesn't letter (FAMOUS). Not
+counted: a card that names several players (Rookie Stars,
 league leaders), and the cards the pool doesn't treat as player cards: team leaders, checklists, team cards, manager's
 cards, and Donruss's Diamond Kings (they are the pool's own `dk:` sets). A player's cards are counted only where the
 pool already has him in that set and his own card's number is on this checklist (so the numbering agrees).
@@ -40,6 +45,10 @@ The kinds (`k` in the pool, the second item of each `nx` pair):
   alt   another card of his the checklist gives no note, or notes as a traded card (1933 Goudey's four Babe Ruths,
         1981 Donruss, a traded player's card in a later series, an unnoted subset such as 1991 Score's)
   sub   a card of a noted subset not above (Super Veteran, Dream Team, Star Power, Boyhood Photos)
+  err   the error printing of a number, cor its corrected printing (1989 Fleer's Kevin Romine with Randy Kutcher
+        pictured, then with himself; 1989 Fleer's Billy Ripken by hand)
+  va, vb, vc  printings of one number the checklist tells apart by a note but not as error and correction (1949
+        Bowman's name on the front or not, 1954 Bowman's traded line), by the checklist's letter
 A few unnoted subsets are named by number (BYNO: 1958 and 1961 Topps' All-Stars, 1961 Topps' MVPs, 1968 Topps'
 All-Stars, 1938 Goudey's second series).
 """

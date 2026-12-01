@@ -16,12 +16,16 @@
     dup:       { name: 'Second copy', play: 'On fire', when: 'own', say: 'He’s on fire: +3 on his roll for one at-bat.' }
   };
   // Famous printing mistakes a shoebox might hold, told by the announcer when one is logged
+  // The famous error cards, in words. pool.json has them too (scripts/build-waxpack-extra.py's FAMOUS: the error card
+  // and its corrected card under one number, kinds 'err' and 'cor'), with every other error and correction the
+  // checklists letter; this list says what each famous one shows, and stands in where a pool has none
   var FAMOUS_ERR = [
-    { n: 'billy ripken', y: 1989, say: 'The famous 1989 Fleer Billy Ripken, with words written on the knob of his bat. Fleer covered them up in later printings.' },
-    { n: 'frank thomas', y: 1990, say: 'The 1990 Topps Frank Thomas printed without his name on the front.' },
-    { n: 'dale murphy', y: 1989, say: 'The 1989 Upper Deck Dale Murphy with the photo printed backward.' }
+    { n: 'billy ripken', y: 1989, mk: 'fleer', no: 616, say: 'The famous 1989 Fleer Billy Ripken, with words written on the knob of his bat. Fleer covered them up in later printings.' },
+    { n: 'frank thomas', y: 1990, mk: 'topps', no: 414, say: 'The 1990 Topps Frank Thomas printed without his name on the front.' },
+    { n: 'dale murphy', y: 1989, mk: 'upperdeck', no: 357, say: 'The 1989 Upper Deck Dale Murphy with the photo printed backward.' }
   ];
-  function famousErr(name, y) { var k = String(name || '').toLowerCase(); return FAMOUS_ERR.filter(function (f) { return f.n === k && (!y || f.y === y); })[0] || null; }
+  // mk: the maker of the card asked about (the error was printed by one maker only); none asks about the year alone
+  function famousErr(name, y, mk) { var k = String(name || '').toLowerCase(); return FAMOUS_ERR.filter(function (f) { return f.n === k && (!y || f.y === y) && (!mk || !f.mk || f.mk === mk); })[0] || null; }
 
   // A stack to try the game with no cards at hand: stars and commons of 1987 to 1990, a few odd cards
   var SAMPLE = [

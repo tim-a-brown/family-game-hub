@@ -32,10 +32,12 @@ A player's other real cards in a set (an All-Star card, a Record Breaker, 1938 G
 `nx` and `nk`, which scripts/build-waxpack-extra.py adds; that script also patches pool.json in place, so it runs after
 this one (or this one after it: the backs keep what it found).
 
-The file: {"v":2, "s":[set keys "topps:1988"], "p":[player ids], "c":[a list a set: player index deltas, sorted; a
+The file: {"v":3, "s":[set keys "topps:1988"], "p":[player ids], "c":[a list a set: player index deltas, sorted; a
 player with more than one card in the set is there once a card, so a delta can be 0], "n":[a list a set: the card
 numbers in the same order, 0 for none], "k":[a list a set: each card's kind, 0 for the player's own card, else a code
-from build-waxpack-extra.py ("as" All-Star, "rb" Record Breaker...); a bare 0 for a set of own cards only]}.
+from build-waxpack-extra.py ("as" All-Star, "rb" Record Breaker, "err" and "cor" an error card and its corrected
+card under one number...); a bare 0 for a set of own cards only], "t":[an object a set, or 0: the checklist's note on a
+printing of a number, by its place in the set's lists {"5": "Randy Kutcher Pictured"}]}.
 """
 import sys, os, re, json, glob, html, collections, unicodedata, subprocess
 import pyarrow.parquet as pq
@@ -313,22 +315,26 @@ for key, pid in (('t206:1909', 'wagner-honus-1897'), ('t206:1909', 'plank-eddie-
 keys = sorted(POOL, key=lambda k: (int(k.split(':')[1]), k))
 pids = sorted(set(p for k in keys for p in POOL[k]))
 ix = {p: i for i, p in enumerate(pids)}
-C, N, K = [], [], []
+C, N, K, T = [], [], [], []
 for k in keys:
     # a player's own card first, then his other cards in the set by number (only where the pool's number for him is
     # the backs' own, so the checklists agree)
+    # (`nk` is a kind, or [kind, note] for a printing of his own number; an `nx` item is [number, kind] or [number,
+    # kind, note])
     L = []
     for p, v in POOL[k].items():
         x = XTRA[k].get(p)
         same = x is not None and x[0] == v[1]
-        L.append((ix[p], 0, v[1], x[1] if same else 0))
-        if same: L += [(ix[p], 1, n, kd) for n, kd in x[2]]
+        b = x[1] if same else 0
+        L.append((ix[p], 0, v[1]) + ((b[0], b[1]) if isinstance(b, list) else (b, '')))
+        if same: L += [(ix[p], 1, it[0], it[1], it[2] if len(it) > 2 else '') for it in x[2]]
     L.sort(key=lambda x: (x[0], x[1], x[2]))
     d, prev = [], 0
     for x in L: d.append(x[0] - prev); prev = x[0]
     C.append(d); N.append([x[2] if x[2] else 0 for x in L]); K.append([x[3] for x in L] if any(x[3] for x in L) else 0)
+    T.append({str(i): x[4] for i, x in enumerate(L) if x[4]} or 0)
 out = os.path.join(G, 'pool.json')
-json.dump({'v': 2, 's': keys, 'p': pids, 'c': C, 'n': N, 'k': K}, open(out, 'w'), separators=(',', ':'))
+json.dump({'v': 3, 's': keys, 'p': pids, 'c': C, 'n': N, 'k': K, 't': T}, open(out, 'w'), separators=(',', ':'))
 tot = sum(len(x) for x in C)
 print('waxpack pool: %d cards of %d players in %d sets, %.0f KB' % (tot, len(pids), len(keys), os.path.getsize(out) / 1e3))
 print('by source', dict(STAT))

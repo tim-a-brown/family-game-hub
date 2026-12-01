@@ -2329,8 +2329,9 @@ Underlying principles for everything:
   keeps to it: typing a name offers only the player's real cards (`realCards`: the years, the makers whose checklist has
   him, the set's number), with the licensed parts off too; a player with none gets Scan the card (`noCardSheet`);
   someone not in the record book and the odd cards (Team card, Checklist, League Leaders, Highlight) come in only as a
-  whole-card scan (`unknownSheet`, `oddSheet`); there are no Rookie, All-Star or Record Breaker switches, and the one
-  printing choice is a famous error card where it exists; a box deals only the pool's player cards (no odd cards, and no
+  whole-card scan (`unknownSheet`, `oddSheet`); there are no Rookie, All-Star or Record Breaker switches, and an error
+  card and its corrected card are two of the year sheet's number buttons where the checklist has them ("No. 616, the
+  error card", "No. 616, corrected"; `FAMOUS_ERR`'s The usual card and The error card stand in only where it doesn't); a box deals only the pool's player cards (no odd cards, and no
   open pool of player-seasons with the switch off); a team short of players after the draft gets real cards from the pool
   (`fillCard`, dealt like a box's; `startDraft` loads the pool first) where sandlot kids used to stand; the test hook's
   `quick` deals a box (the sample stack is gone); the gallery shows only cards on each set's checklist. **What was made
@@ -2341,11 +2342,17 @@ Underlying principles for everything:
   kid, a made-up card) is set aside (`cleanSave`), each with a toast. Game history is left as it was. **Every real card of a player
   in a set** (Tim, 2026-12-01: "two cards of the same person in a set are allowed if they're real, distinctly different
   cards"): a separately numbered card naming him alone (his All-Star card, a Record Breaker, 1938 Goudey's second
-  series, 1933 Goudey's four Ruths), never a parallel, an error and its correction under one number, or a card shared
-  with other players. The backs keep his own card as `no` and the others as `nx: {"maker:year": [[n, kind]]}` (`nk`
+  series, 1933 Goudey's four Ruths), never a parallel or a card shared with other players. **An error card and its
+  corrected card are two cards** (Tim, 2026-12-01: "A corrected version of an error card, numbered the same as the error
+  should be a second card"): every printing of one number that Baseball Almanac's checklist letters ("98 (a)", "98
+  (b)") is a card of its own, kind `err` and `cor` (or `va`, `vb` for two printings told apart by a note that are
+  not an error and its correction: 1949 Bowman's name on the front or not), with the checklist's note (`t` in
+  pool.json, `cv` on a card); the famous ones it doesn't letter (1989 Fleer Billy Ripken, 1990 Topps Frank Thomas,
+  1989 Upper Deck Dale Murphy) are added by hand (`FAMOUS` in the script, `mk` and `no` on `FAMOUS_ERR` in cards.js).
+  An error card has `c.err` and its hand play; a corrected one doesn't; the league keeps the two as two cards. The backs keep his own card as `no` and the others as `nx: {"maker:year": [[n, kind]]}` (`nk`
   where his only card there is itself one of the kinds), from Baseball Almanac's checklists by
   `scripts/build-waxpack-extra.py` (run after the backs and pool builds; its docstring has the kind codes: as, rb, hl,
-  ps, tbc, ia, aw, rs, alt, sub); pool.json (v 2) lists each card once, a player more than once in a set, with each
+  ps, tbc, ia, aw, rs, alt, sub, err, cor, va, vb); pool.json (v 3) lists each card once, a player more than once in a set, with each
   card's kind in `k`. A box can deal any of them, the year sheet offers every number with what it is ("No. 274, second
   series", "No. 386, All-Star": `CKIND`, `noLabel`), and a card keeps its kind as `c.ck` (an All-Star card `c.as`, a
   Record Breaker `c.rb`, so their hand plays come with them); the league tells two cards of one player in a set apart
