@@ -117,6 +117,13 @@
 
   // ── SkyBox: the name in its italic block letters with a swoosh ───────────────────────────────────────────────
   for (var k = 1997; k <= 2001; k++) L['skybox:' + k] = svg(170, 50, '<path d="M4 44Q80 30 166 40" fill="none" stroke="#8fbce6" stroke-width="4"/><text x="2" y="34" textLength="164" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:36px" fill="#fff" stroke="#0f1d3a" stroke-width="1.5" paint-order="stroke">SKYBOX</text>');
+  // each year's set as its front names it (designs/skybox.js; from memory, as the designs are: see designs-notes.txt):
+  // 1997 the small SkyBox name under E-X2000, which the design letters itself; 1998 SkyBox over a small DUGOUT AXCESS
+  // line is the design's; 1999 SkyBox over PREMIUM in gold; 2000 SkyBox in silver
+  L['skybox:1997'] = svg(170, 40, '<text x="85" y="30" text-anchor="middle" textLength="150" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:30px" fill="#fff" stroke="#141a2a" stroke-width="2" paint-order="stroke">SKYBOX</text>');
+  L['skybox:1999'] = svg(170, 56, '<defs>' + grad('sb99', GOLD, 0, 1) + '</defs><text x="2" y="30" textLength="160" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:32px" fill="url(#sb99)" stroke="#2a1d06" stroke-width="1.2" paint-order="stroke">SKYBOX</text>' +
+    '<text x="6" y="52" textLength="150" lengthAdjust="spacing" style="' + HV + ';font-size:17px;letter-spacing:4px" fill="#ecd07a">PREMIUM</text>');
+  L['skybox:2000'] = svg(170, 50, '<defs>' + grad('sb00', SILVER, 0, 1) + '</defs><path d="M4 44Q80 30 166 40" fill="none" stroke="url(#sb00)" stroke-width="4"/><text x="2" y="34" textLength="164" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:36px" fill="url(#sb00)" stroke="#121a2c" stroke-width="1.6" paint-order="stroke">SKYBOX</text>');
 
   // ── O-Pee-Chee: the name in the corner Topps' logo takes ────────────────────────────────────────────────────
   // (1983, Gwynn: O-PEE-CHEE in black italic capitals on a white tag; 1989, Randy Johnson: O-Pee-Chee in thin black

@@ -258,7 +258,23 @@ SP: a 1993 (Jeter, a Premier Prospects card: the base card's look is the same), 
   small picture only); c 1996-2010 (as 1995)
 Collector's Choice b 1994 (round 3, drawn from the sideways Future Foundation card of the set, A-Rod: the black bar down
   the right with the tall last name, the black foot with the mark and the team on a white plate), c 1995-1998 (as 1994);
-  SkyBox c 1997-2001: no real card front of a base card was found; the look is a guess with the maker's logo.
+  SkyBox (designs/skybox.js, 2026-12-01: a design a year, the sets as Baseballcardpedia names them):
+    1997 c SkyBox E-X2000: from Baseballcardpedia's description (a holographic foil front in a color that goes with the
+      team, blue, purple, red or orange; a clear acetate window in the middle showing the sky; the action photo laid over
+      it): the foil frame by team (spec.pal), the sky window with the player cut out onto it, E-X2000 at the top, the
+      name in silver foil at the foot. Where the logo, name and team sit is a guess.
+    1998 c SkyBox Dugout Axcess (a set made for kids): white card, rounded photo, a pass in the team's color at the foot
+      with DUGOUT AXCESS and the name. From memory only.
+    1999 c SkyBox Premium: a close-up portrait (Baseballcardpedia: the base cards are close-ups, the Action variations
+      full-body) to the edges, the name in gold foil on a dark fade, SKYBOX PREMIUM in gold at the top left. The rest from
+      memory.
+    2000 c SkyBox (upright base cards, Baseballcardpedia): the photo to the edges, a slanted silver band with the name.
+      From memory only.
+    2001 c keeps designs.js's old guess (no SkyBox-branded base baseball set that year was found; 2001 E-X is Fleer's).
+    No picture of a real card of any of these could be reached: Baseballcardpedia's pictures are COMC's (img.comc.com,
+    refused with a Cloudflare challenge), Cardboard Connection has no page for any of these sets (its sitemaps checked),
+    and Wikimedia Commons, archive.org and Openverse had none (Openverse then throttled). Redo each year side by side when
+    a real card's picture can be had.
 Round 5 (ud group, 2026-11-29), each laid beside the real card for the same player, team and season with the
   scratchpad's same.js:
   Bowman 2005 (Kemp) redrawn: the photo window rounded deep at its top right and lower left only (no white outline), cyan
