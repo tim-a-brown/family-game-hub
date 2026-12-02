@@ -115,6 +115,14 @@
     var pool = full.length ? full : L;
     return pool.reduce(function (a, s) { return (role === 'p' ? s.ipo : s.ab) > (role === 'p' ? a.ipo : a.ab) ? s : a; }, pool[0]);
   }
+  // The team printed on a card. Usually the team of the season the card plays, but a player with no season just before the
+  // card's year (a Negro league or minor league career, a war, an injury) is printed with the club he joined that year:
+  // Joe Black's 1952 Topps card says Brooklyn Dodgers, not the Baltimore Elite Giants of 1948.
+  function cardTeam(pl, s, cardYear) {
+    if (!s || !cardYear || s.y >= cardYear - 1) return s ? s.t : '';
+    var now = seasons(pl, 'h').concat(seasons(pl, 'p')).filter(function (x) { return x.y === cardYear; })[0];
+    return now ? now.t : s.t;
+  }
   // Positions he could play from the card's season and the two either side of it
   function positionsNear(pl, y) {
     var c = {};
@@ -634,7 +642,7 @@
     XD: XD, stealOption: stealOption, steal: steal, cpuSteal: cpuSteal, cpuWalk: cpuWalk, cpuReroll: cpuReroll, stints: stints, stintOf: stintOf, staffOrder: staffOrder,
     atBat: atBat, d20: d20, d6: d6, tune: tune,
     clamp: clamp, rng: rng, hash: hash, skey: skey, load: load, db: function () { return DB; }, seasons: seasons, honors: honors,
-    teamName: teamName, nick: nick, lgOf: lgOf, byId: byId, name: name, find: find, roleOf: roleOf, cardSeason: cardSeason,
+    teamName: teamName, nick: nick, lgOf: lgOf, byId: byId, name: name, find: find, roleOf: roleOf, cardSeason: cardSeason, cardTeam: cardTeam,
     positionsNear: positionsNear, rateH: rateH, rateP: rateP, scout: scout, pitchCount: pitchCount,
     advance: advance, RUN: RUN, faces: faces, runLines: runLines, fit: fit, where: where, pitchesOf: pitchesOf, cpuPitch: cpuPitch, cpuLook: cpuLook, pitchWeights: pitchWeights };
   if (typeof module !== 'undefined' && module.exports) module.exports = E; else root.WaxEngine = E;

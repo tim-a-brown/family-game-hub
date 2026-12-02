@@ -83,7 +83,7 @@
       c.pid = pl.id; c.name = E.name(pl); c.role = o.role || E.roleOf(pl, c.year);
       var s = E.cardSeason(pl, c.role, c.year) || E.cardSeason(pl, c.role === 'p' ? 'h' : 'p', c.year);
       if (s && !E.seasons(pl, c.role).length) c.role = c.role === 'p' ? 'h' : 'p';
-      c.sy = s ? s.y : c.year; c.tc = s ? s.t : ''; c.team = E.nick(c.tc);
+      c.sy = s ? s.y : c.year; c.tc = s ? E.cardTeam(pl, s, c.year) : ''; c.team = E.nick(c.tc);
       c.r = c.role === 'p' ? E.rateP(s) : E.rateH(s);
       c.pos = c.role === 'p' ? ['P'] : E.positionsNear(pl, c.sy);
       if (c.role === 'p') c.pos = ['P'];

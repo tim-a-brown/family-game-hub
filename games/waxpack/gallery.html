@@ -77,7 +77,7 @@
     }
     function cardOf(o, mk) {
       var pl = E.byId(o.pid), s = E.cardSeason(pl, o.role, o.year);
-      return { kind: 'player', no: o.no ? String(o.no) : undefined, pid: pl.id, name: E.name(pl), year: o.year, sy: s ? s.y : o.year, tc: s ? s.t : '', team: s ? E.nick(s.t) : '', role: o.role, pos: o.role === 'p' ? ['P'] : [s && s.pos || 'OF'], mk: mk, line: s, par: q.get('par') || undefined };
+      return { kind: 'player', no: o.no ? String(o.no) : undefined, pid: pl.id, name: E.name(pl), year: o.year, sy: s ? s.y : o.year, tc: s ? E.cardTeam(pl, s, o.year) : '', team: s ? E.nick(E.cardTeam(pl, s, o.year)) : '', role: o.role, pos: o.role === 'p' ? ['P'] : [s && s.pos || 'OF'], mk: mk, line: s, par: q.get('par') || undefined };
     }
     if (!D) {
       // the licensed-content switch is off (licensed.js): only the game's own designs, one card for each run of years
