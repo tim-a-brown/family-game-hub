@@ -656,6 +656,54 @@
   Object.keys(DRC).forEach(function (y) { def('donruss', +y, DR(+y, DRC[y])); });
   range(1991, 2005).concat(range(2014, 2025)).forEach(function (y) { def('donruss', y, merge(DR(y, ['#3a6fb0', '#c8352b', '#2a7a3a', '#5a3a8a', '#1b1b1b'][y % 5]), { sure: 'c', note: 'by the 1982-1990 plan' })); });
 
+  // ── SkyBox 1997-2000, from four real backs of each set on TCDB (2026-12-03; the fronts are designs/skybox.js)
+  var SKYL = function (y) { return '©' + y + ' FLEER/SKYBOX INTERNATIONAL LP. PRINTED IN U.S.A.'; };
+  var SKB = { k: 'y club AVG G AB R H 2B 3B HR RBI SB', hd: 'YR CLUB BA G AB R H 2B 3B HR RBI SB' },
+    SKP = { k: 'y club W L ERA G GS CG SV IP PH BB SO', hd: 'YR CLUB W L ERA G GS CG SV IP H BB SO' };
+  // 1997 E-X2000: the front's foil burst again, a second photo in a white-framed window with the team's mark at its
+  // lower left and the number in the foil at the top right; the name in spaced capitals on a dark strip, the facts in
+  // one line, last season and the major league totals on a pale panel, the legal lines and the marks at the foot
+  def('skybox', 1997, { st: '#2a1650', ink: '#fff', ip: 'thirds', yr: 4, tm: 'nick', tmUp: false, tot: 'MLB TOTALS', sure: 'a',
+    B: [B(0, 0, 100, 140, { bg: 'repeating-conic-gradient(from 0deg at 50% 112%,rgba(255,255,255,.13) 0 1.2deg,rgba(255,255,255,0) 1.2deg 2.6deg),conic-gradient(from 200deg at 50% 112%,rgba(255,120,200,.3),rgba(120,220,255,.3),rgba(255,240,140,.28),rgba(200,120,255,.3),rgba(255,120,200,.3)),radial-gradient(ellipse 85% 75% at 50% 112%,#fff8e8 0%,t1 34%,#1c0f3a 100%)' }),
+      T('{NO}', 76, 1.5, 18, 7, { f: 'frank', z: 4.6, c: '#fff', al: 'r' }),
+      B(9, 9, 82, 86, { bg: '#fff', sh: '0 .8cqw 1.8cqw rgba(0,0,0,.45)' }), Ph(10, 10, 80, 84, {}), Lg(12, 80, 15, 12),
+      B(5, 97, 90, 7, { bg: 'rgba(12,8,24,.78)' }), T('{NAME}', 5, 97, 90, 7, { f: 'frank', z: 4.8, c: '#fff', up: 1, al: 'c', ls: '.22em' }),
+      Bio(5, 104.5, 90, 5, [[['HT:', 'HT'], ['WT:', 'WT'], ['BATS:', 'BATS'], ['THROWS:', 'THROWS'], ['BORN:', 'BORN']]], { f: 'grot', w: 700, z: 2, c: '#fff', up: 1, bf: 'slash', bp: 1, st: 'postal', htf: 'sp' }),
+      B(5, 110, 90, 14, { bg: 'rgba(255,255,255,.82)' }), Tb(6, 110.5, 88, 13, { last: 1, b: SKB, p: SKP, f: 'grot', w: 700, z: 2.6, c: '#1b1b1b' }),
+      T(SKYL(1997), 5, 126, 60, 8, { f: 'grot', z: 1.6, wrap: 1, legal: 1 }), Mk(70, 127, 25, 7, { c: '#fff', f: 'frank', z: 3.2 })] });
+  // 1998 Dugout Axcess: a column in the team's color at the left with the team's mark, the name set on end in large
+  // serif type and the facts and record on end beside it; a second photo at the right with the number on a black tab
+  // at its top right and, at the foot, a white panel of words about him (a teammate's quote on the real card: here a
+  // true fact from his record)
+  def('skybox', 1998, { st: '#f4f4f2', ink: '#1b1b1b', ip: 'thirds', yr: 4, tm: 'nick', tot: 'MLB Totals', sure: 'a', note: 'the real panel is a quote from another player; here true facts from his record',
+    B: [Ph(36, 0, 64, 140, {}), B(0, 0, 37, 140, { bg: 't1' }), Lg(2, 2, 12, 11),
+      V('{NAME}', 9.5, 62, 70, 12, { f: 'roman', w: 700, z: 8.4, c: 'i1' }),
+      Bio(32.5 - 50, 70 - 2.5, 100, 5, [[['Ht:', 'HT'], ['Wt:', 'WT'], ['Bats:', 'BATS'], ['Throws:', 'THROWS'], ['Born:', 'BORN']]], { f: 'grot', w: 700, z: 2, c: 'i1', bf: 'slash', bp: 1, st: 'postal', htf: 'sp', rot: -90 }),
+      Tb(23 - 63, 70 - 7.5, 126, 15, { last: 2, b: { k: 'y club G AB R H 2B 3B HR RBI SB AVG', hd: 'YEAR CLUB G AB R H 2B 3B HR RBI SB BA' }, p: { k: 'y club W L PCT ERA G GS CG SV IP PH BB SO', hd: 'YEAR CLUB W L PCT ERA G GS CG SV IP H BB SO' }, f: 'grot', w: 700, z: 2.4, c: 'i1', rot: -90 }),
+      B(86, 3, 10, 7, { bg: '#111' }), T('{NO}', 86, 3, 10, 7, { f: 'frank', z: 3.8, c: '#fff', al: 'c' }),
+      B(52, 98, 46, 32, { bg: '#fff', sh: '0 0 0 .3cqw #111', zi: 2 }), Bl(54, 99.5, 42, 29, { f: 'grot', w: 700, it: 1, z: 2.8, n: 3 }),
+      Mk(1, 112, 14, 6, { c: 'i1', f: 'frank', z: 2.8, rot: -90 }), T(SKYL(1998), 38, 131, 60, 7, { f: 'grot', z: 1.6, wrap: 1, legal: 1, c: '#fff' })] });
+  // 1999 Premium: a close-up portrait in sepia to the card's edges, the last name in huge red capitals across the top,
+  // the first name in white under it; the record down the card on end at the left, the facts at the lower left beside
+  // the team's mark, the number on a white tab at the bottom left
+  def('skybox', 1999, { st: '#1d140e', ink: '#fff', ip: 'thirds', yr: 4, tm: 'nick', tot: 'MLB TOTALS', sure: 'a', note: 'the uniform number on a red tab is left out (the record has none)',
+    B: [Ph(0, 0, 100, 140, { f: 'sepia(.85) contrast(1.15) brightness(.82)' }), B(0, 0, 100, 140, { bg: 'linear-gradient(90deg,rgba(20,12,8,.78),rgba(20,12,8,.25) 55%,rgba(20,12,8,0)),linear-gradient(180deg,rgba(20,12,8,.55),rgba(20,12,8,0) 30%)', zi: 2 }),
+      T('{LAST}', 3, 2, 94, 17, { f: 'heavy', z: 15, c: '#e8281e', up: 1 }), T('{FIRST}', 4, 18, 60, 8, { f: 'heavy', z: 6.4, c: '#fff', up: 1 }),
+      Tb(22 - 42, 68 - 17, 84, 34, { b: { k: 'y club G AB R H 2B 3B HR RBI SB AVG', hd: 'YEAR TEAM G AB R H 2B 3B HR RBI SB AVG' }, p: { k: 'y club W L ERA G GS CG SV IP PH BB SO', hd: 'YEAR TEAM W L ERA G GS CG SV IP H BB SO' }, f: 'cond', z: 2.8, c: '#fff', rot: -90 }),
+      Lg(4, 108, 13, 13), Bio(19, 110, 40, 18, [[['BORN:', 'BORN']], [['HT:', 'HT']], [['WT:', 'WT']], [['BATS:', 'BATS']], [['THROWS:', 'THROWS']]], { f: 'grot', w: 700, z: 2.2, c: '#fff', up: 1, bf: 'slash', bp: 1, st: 'postal', htf: 'sp' }),
+      B(4, 130, 11, 6, { bg: '#fff' }), T('{NO}', 4, 130, 11, 6, { f: 'frank', z: 3.6, c: '#111', al: 'c' }),
+      T(SKYL(1999), 18, 129, 54, 8, { f: 'grot', z: 1.6, wrap: 1, legal: 1 }), Mk(74, 130, 22, 6, { c: '#fff', f: 'frank', z: 3 })] });
+  // 2000: a white card, a second photo melting into a smoky tan glow, the number in italic at the top right, the facts
+  // at the left and the team's mark at the right under the photo; the name in orange italic Roman capitals, the record
+  // under an orange rule with the totals, the legal lines and the marks at the foot
+  def('skybox', 2000, { st: '#fbfaf6', ink: '#1b1b1b', ip: 'thirds', yr: 4, tm: 'nick', tmUp: false, tot: 'MLB TOTALS', sure: 'a',
+    B: [Ph(8, 4, 84, 78, {}), B(6, 2, 88, 82, { bg: 'radial-gradient(ellipse 50% 50% at 50% 48%,rgba(251,250,246,0) 55%,rgba(214,150,108,.55) 74%,#fbfaf6 96%)', zi: 2 }),
+      T('{NO}', 78, 2.5, 17, 8, { f: 'times', it: 1, w: 700, z: 5.4, al: 'r' }),
+      Bio(4, 64, 46, 17, [[['BORN:', 'BORN']], [['HT:', 'HT'], ['WT:', 'WT']], [['BATS:', 'BATS']], [['THROWS:', 'THROWS']]], { f: 'grot', w: 700, z: 2.3, up: 1, bf: 'slash', bp: 1, st: 'postal', htf: 'sp', al: 'r' }),
+      Lg(55, 68, 14, 13), T('{NAME}', 5, 84, 90, 8, { f: 'times', it: 1, w: 700, z: 6.4, up: 1, c: '#e0782e', ls: '.04em' }),
+      B(5, 92.5, 90, .4, { bg: '#e0782e' }), Tb(5, 93, 90, 30, { b: { k: 'y club G AB R H 2B 3B HR RBI AVG', hd: 'YEAR TEAM G AB R H 2B 3B HR RBI AVG' }, p: { k: 'y club W L ERA G SV IP PH BB SO', hd: 'YEAR TEAM W L ERA G SV IP H BB SO' }, f: 'grot', w: 700, z: 2.6 }),
+      T(SKYL(2000), 5, 126, 60, 10, { f: 'grot', z: 1.6, wrap: 1, legal: 1 }), Mk(70, 129, 25, 7, { c: '#c8352b', f: 'frank', z: 3.2 })] });
+
   // ── The other modern makers (Ultra, Flair, SP, Collector's Choice, SkyBox, Diamond Kings, Pinnacle, Select, Studio,
   // Leaf, Sportflics, Pacific): no back of theirs could be gathered, so each is drawn by the plan of its era's photo
   // backs (a second photograph, the record with every season, the story) in the maker's own colors, rated c

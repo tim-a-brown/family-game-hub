@@ -55,7 +55,7 @@
 //   Spread to width: T(field, ..., {jw: 1}): a short word spread across the box with letter spacing, a long one
 //     squeezed (1964 and 1967 Topps team names); centered unless al says otherwise.
 //   More fields (T, and {..} in a V shape; capitals as with the others): lo (last name without its suffix), sx (the
-//     suffix: Jr., Sr., II), ln1 (the last name without its first letter, for a drop capital), ln0 (its first letter),
+//     suffix: Jr., Sr., II), ln1 (the last name without its first letter, for a drop capital), ln0 (its first letter), fn0 (the first name's first letter, for initials),
 //     fL "Jackie ROBINSON" (first as written, last in capitals), Fl "BROOKS Robinson", as 'All-Star' on an All-Star card
 //     and rc 'Rookie' on a rookie's (else empty, and the layer is left off).
 //   Suffixes: spec.sfx 'plain' ("Griffey Jr."), 'comma' ("Ripken, Jr.") or 'none'; by default as the name has it. A
