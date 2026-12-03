@@ -727,8 +727,46 @@
     });
     return d;
   }
+  // ── Cards that name several players (games/waxpack/shared.js, scripts/build-waxpack-shared.py) ──────────────
+  function sharedOf(c, mk) {
+    var W = root.WaxShared; if (!W || !c || !c.no || !c.pid || (c.kind && c.kind !== 'player')) return null;
+    var s = W[mk + ':' + c.year], e = s && s[String(c.no)];
+    return e && e.p.indexOf(c.pid) >= 0 ? e : null;
+  }
+  // the title the card prints, from the checklist's note ("Rookie Stars, Rookie Card" -> Rookie Stars; Topps printed
+  // the year with it through the 1960s: "1968 Rookie Stars")
+  function sharedTitle(e, mk, y) {
+    var t = String(e.t || '').replace(/\(RC\)|\|\s*RC\b|\bRC\b|Rookie Card|\bCard\b|\bBaseball\b/gi, ' ').split(',')[0].replace(/\s+/g, ' ').replace(/^[|\s]+|[|\s]+$/g, '').trim();
+    if (!t && /rookie/i.test(e.t || '')) t = 'Rookie Stars';
+    if (/^father.*son/i.test(t)) t = 'Father & Son';
+    if (/^(\w+ )?Rookie Stars$/.test(t) && mk === 'topps' && y >= 1963 && y <= 1970) t = y + ' Rookie Stars';
+    return t;
+  }
+  // sets whose cards of several players are printed sideways (seen on a real card: 1968 Topps #177, Koosman and Ryan)
+  var SHR_HZ = { 'topps:1968': 1 };
+  function sharedLayers(c, mk, e, o, host, hz) {
+    var n = e.p.length, cols = n <= 3 || hz ? Math.min(n, hz ? 4 : 3) : 2, rows = Math.ceil(n / cols), title = sharedTitle(e, mk, c.year), E0 = E();
+    var CW = hz ? 140 : 100, CH = hz ? 100 : 140, ring = hz && title, top = title ? (ring ? 22 : 20) : 6, gap = 2, x0 = 6, W0 = CW - 12, H0 = CH - 10 - top;
+    var pw = (W0 - gap * (cols - 1)) / cols, ph = (H0 - gap * (rows - 1)) / rows - 7.5;
+    var pan = h('div', 'wxt-shp'); place(pan, 4, 4, CW - 8, CH - 8); pan.style.position = 'absolute'; pan.style.background = '#f7f2e6'; pan.style.borderRadius = '1.6cqw'; pan.style.boxShadow = '0 0 0 .4cqw rgba(0,0,0,.25)'; host.appendChild(pan);
+    var L = [];
+    // sideways: the team's name in a circle at the left of the title, the title in red letters across the top
+    if (ring) L.push(['box', 6, 5, 18, 18, { bg: 't1', rd: '50%', sh: '0 0 0 .4cqw #1b1b1b' }], ['sv', 6, 5, 18, 18, '<svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg"><text x="9" y="11.2" font-size="5" text-anchor="middle" data-fit="15" style="font-family:\'Wax Heavy\',sans-serif;text-transform:uppercase" fill="{i1}">' + esc(c.team || '') + '</text></svg>', {}],
+      ['sv', 27, 5, CW - 33, 15, '<svg viewBox="0 0 ' + (CW - 33) + ' 15" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><text x="' + ((CW - 33) / 2) + '" y="12" font-size="13" text-anchor="middle" data-fit="' + (CW - 36) + '" style="font-family:\'Wax Heavy\',sans-serif;text-transform:uppercase;letter-spacing:.4" fill="#c8352b" stroke="#3a0d08" stroke-width=".5" paint-order="stroke">' + esc(title) + '</text></svg>', {}]);
+    else if (title) L.push(['box', 6, 6, CW - 12, 12, { bg: 't1', rd: 1 }], ['sv', 6, 6, CW - 12, 12, '<svg viewBox="0 0 ' + (CW - 12) + ' 12" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><text x="' + ((CW - 12) / 2) + '" y="8.6" font-size="7" text-anchor="middle" data-fit="' + (CW - 18) + '" style="font-family:\'Wax Heavy\',sans-serif;text-transform:uppercase;letter-spacing:.3" fill="{i1}">' + esc(title) + '</text></svg>', {}]);
+    e.p.forEach(function (pid, i) {
+      var cx = x0 + (i % cols) * (pw + gap), cy = top + Math.floor(i / cols) * (ph + 7.5 + gap), pl = pid && E0 && E0.byId ? E0.byId(pid) : null;
+      var role = pl && E0.roleOf ? E0.roleOf(pl, c.year) : 'h', c2 = { kind: 'player', pid: pid || undefined, name: e.n[i], year: c.year, sy: c.sy, role: role, tc: c.tc, team: c.team };
+      designPic(c2, o, { r: [cx, cy, pw, ph], pos: '50% 22%', b: '0 0 0 .35cqw #1b1b1b' }, host);
+      var nm = String(e.n[i] || '').replace(/,?\s+(Jr|Sr)\.?$/i, ' $1.'), ps = pl ? (role === 'p' ? 'P' : ((E0.positionsNear && E0.positionsNear(pl, c.year - 1)) || [])[0] || '') : '';
+      L.push(['box', cx, cy + ph, pw, 7, { bg: '#1b1b1b' }], ['sv', cx, cy + ph, pw, 7, '<svg viewBox="0 0 ' + pw.toFixed(2) + ' 7" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><text x="' + (pw / 2).toFixed(2) + '" y="4.9" font-size="' + Math.min(4.2, pw / 8).toFixed(2) + '" text-anchor="middle" data-fit="' + (pw - 2).toFixed(2) + '" style="font-family:\'Wax Heavy\',sans-serif;text-transform:uppercase" fill="#fff">' + esc(nm + (ps ? ' \u2022 ' + ps : '')) + '</text></svg>', {}]);
+    });
+    return L;
+  }
   function buildDesign(c, o, pk) {
     var spec = pk.d, cl = colors(c);
+    // a card naming several players (shared.js) is laid out on its own; a set that printed them sideways (SHR_HZ) turns it
+    var SHR = !o.photo ? sharedOf(c, pk.mk) : null; if (SHR && SHR_HZ[pk.mk + ':' + c.year]) spec = Object.assign({}, spec, { hz: 1 });
     var d = h('div', 'wxc wxt wxt-' + pk.mk + (c.kind && c.kind !== 'player' ? ' wxc-sp' : ''));
     d.dataset.mk = pk.mk; d.dataset.yr = c.year || '';
     paintColors(d, cl); sizeOf(d, o);
@@ -776,7 +814,10 @@
     }
     // Heads-Up with his own head fitted to the body: the head is drawn in the body's layer, so no photo slot
     var huOwn = huHead(c, o) && (spec.L || []).some(function (l) { return l[0] === 'hu'; });
-    if (!huOwn) designPic(c, o, spec.ph || { r: [5, 5, 90, 110] }, host);
+    // a card that names several players (Rookie Stars, father and son, a manager with his coaches: shared.js): every one
+    // of them on it, as the set printed it, under the card's own title, in the year's colors
+    if (SHR) { spec = Object.assign({}, spec, { L: sharedLayers(c, pk.mk, SHR, o, host, spec.hz) }); }
+    else if (!huOwn) designPic(c, o, spec.ph || { r: [5, 5, 90, 110] }, host);
     (spec.L || []).forEach(function (l) {
       var t = l[0], n, ls = l[l.length - 1];
       if (ls && typeof ls === 'object' && !Array.isArray(ls) && ls.when && !whenOk(c, ls.when)) return;

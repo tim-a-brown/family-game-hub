@@ -2357,7 +2357,14 @@ Underlying principles for everything:
   series", "No. 386, All-Star": `CKIND`, `noLabel`), and a card keeps its kind as `c.ck` (an All-Star card `c.as`, a
   Record Breaker `c.rb`, so their hand plays come with them); the league tells two cards of one player in a set apart
   by number. Not covered: sets Baseball Almanac has no base checklist for (most from 1993 on), Diamond Stars, and the
-  Diamond Kings inside Donruss (the pool's own `dk:` sets). Both of a 1938 Goudey player's cards are drawn alike.
+  Diamond Kings inside Donruss (the pool's own `dk:` sets). Both of a 1938 Goudey player's cards are drawn alike. **A card that names several players is drawn with all of them** (Tim, 2026-12-03, of the 1968 Topps Nolan Ryan, really
+  #177 Rookie Stars with Jerry Koosman: "keep it true to whatever the set had"): `games/waxpack/shared.js` (`WaxShared`,
+  from Baseball Almanac's checklists by `scripts/build-waxpack-shared.py`, 758 cards in 49 sets: Rookie Stars, team rookies,
+  prospects, father and son, a manager with his coaches, highlights) lists each such card's players and its note, and
+  `sharedOf`/`sharedLayers` in cardface.js draw it in the year's colors: its title, every player's photo side by side with
+  his name and position under it; a set that printed them sideways (`SHR_HZ`, 1968 Topps from a real card) turns it as
+  other sideways sets are turned. The card plays as the player it was dealt for, and its back is his. Not covered: the
+  shared cards of sets Baseball Almanac has no checklist for.
 - **The scan is the card** (Tim, 2026-11-29: "make the scan the card next"). A card photographed whole through the
   camera (`captureCard`: photo.js finds, straightens and cleans it; key `pc...`, its record at `:m`, its back, when taken,
   at `:b` and `:bm`) is drawn as that photo everywhere a card is drawn, edge to edge with its own measured corners, in
