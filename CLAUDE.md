@@ -2132,6 +2132,25 @@ Underlying principles for everything:
   The scratchpad's `newgames/continuo/` has `shots.js` (scenes setup, start, mid, peek, bad, nohint, zoom, over, solo,
   five, three at any window), `tune.js` (two skills head to head) and `finddemo.js`.
 
+## Boardwalk Roll (2026-12-05; Tim: "add a skee ball game ... be inventive ... maybe even some 3-D models ... really polished")
+
+- An alley roll game in the skee-ball style under its own name (Skee-Ball is Bay Tek's trademark; How to play calls it
+  our own take on the boardwalk game). `games/boardwalk.html` (catalog id `boardwalk`, Arcade, 1 to 6), the physics and
+  the robots in `games/boardwalk/core.js` (`BoardwalkCore`, deterministic, runs in Node), the three.js alley in
+  `games/boardwalk/scene.js` (`BWScene`), history `hist/boardwalk.js`, demo `games/demos/boardwalk.js`,
+  `node scripts/boardwalk-sim.js` (every speed up the lane, each skill's average over 400 balls; `--aims` prints the
+  robots' aiming table, `AIMS0` in core.js, to paste in after any change to the lane, hump, board or rings).
+- Physics: a ball rolls up the lane, climbs the hump, flies onto a tilted board and bounces and rolls there; concentric
+  rings 10 to 40 with a hole at the bottom of each band, the 50 cup above them, two 100 cups in the top corners; lips a
+  fast ball can hop over (`hop`), a 10 lip that lets a ball from above fall in, cup rims that kick out an edge landing.
+- A flick is the shot: speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
+  point from where it starts across the lane, curve from how the path bent (`shotFrom`). Hints draw the aim line and the
+  landing ring (`C.landing`). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
+  Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
+  `boardwalk_tickets`. Robots measured: Easy about 215 a game, Normal 300, Hard 355, Expert 440.
+- The camera is placed by `frame()`: the closest spot behind the foot that fits the lane's width and the target with the
+  ball 14% up from the bottom. Test hooks `window.__bw` (`start`, `roll`, `rig(hole)` for the demo, `finish`, `scene`).
+
 ## Wax Pack (2026-11-19; Tim: the Sandlot redesign, named "wax pack", the pitch duel "sure i'll try it", scanning "to log a player's deck")
 
 - Catalog id stays `sandlot` (favorites and `gh_sandlot` history carry over); the page is `games/waxpack.html` with

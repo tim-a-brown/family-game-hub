@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boardwalk Roll</title>
+<link rel="stylesheet" href="../kit.css">
+<script src="../sync.js"></script>
+<script src="../games.js"></script>
+<script src="../game-icons.js"></script>
+<script src="../kit.js"></script>
+<script src="../hist.js"></script>
+<script src="../players.js"></script>
+<script src="../arcade-hi.js"></script>
+<script src="boardwalk/core.js"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<style>
+@font-face{font-family:"Bungee";src:url("../fonts/bungee.woff2") format("woff2");font-display:swap;}
+/* ── The table ─────────────────────────────────────────────────────────── */
+.bw{position:fixed;inset:var(--bar) 0 0 0;display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;
+  padding:0 0 0 0;background:#07040f;overflow:hidden;}
+.bw-side{display:flex;flex-direction:column;gap:8px;padding:8px 10px 6px;min-width:0;min-height:0;z-index:2;}
+.bw-side > *{flex:none;}
+.bw-side > .bw-room{flex:1 1 auto;}
+.bw-view{position:relative;min-width:0;min-height:0;overflow:hidden;touch-action:none;}
+.bw-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+/* the players: glass plates in a row (upright), a column (sideways) */
+.bw-plates{display:grid;grid-template-columns:repeat(var(--pc,2),minmax(0,1fr));gap:6px;}
+.bw-pl{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 8px;padding:7px 10px 8px;border-radius:15px;
+  background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);min-width:0;transition:box-shadow .25s,background .25s;}
+.bw-pl .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-weight:800;font-size:.8rem;grid-row:span 2;}
+.bw-pl .av{overflow:hidden;}
+.bw-pl .av svg{width:20px;height:20px;}
+.bw-pl .av > :not(svg){width:100% !important;height:100% !important;margin:0 !important;}
+.bw-cap .dot{overflow:hidden;}
+.bw-cap .dot > :not(svg){width:100% !important;height:100% !important;margin:0 !important;}
+.bw-pl .nm{color:var(--text);font-weight:750;font-size:.86rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.bw-pl .sc{font-family:var(--display);font-weight:800;font-size:1.32rem;line-height:1;font-variant-numeric:tabular-nums;grid-row:span 2;text-align:right;}
+.bw-pl .pips{display:flex;gap:3px;flex-wrap:wrap;min-width:0;}
+.bw-pl .pips i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.14);flex:none;}
+.bw-pl .pips i.on{background:var(--pc);box-shadow:0 0 0 1px rgba(255,255,255,.3) inset;}
+.bw-pl .pips i.now{box-shadow:0 0 0 2px var(--lit);}
+.bw-pl.cur{background:color-mix(in srgb,var(--lit) 14%,var(--gl));box-shadow:inset 0 0 0 2px var(--lit),0 0 18px color-mix(in srgb,var(--lit) 35%,transparent);}
+.bw-pl.cur .sc{color:var(--lit);}
+.bw-pl .lad{display:flex;gap:3px;}
+.bw-pl .lad b{font-size:.62rem;font-weight:800;min-width:19px;height:15px;border-radius:5px;display:grid;place-items:center;background:rgba(255,255,255,.1);color:var(--text-3);font-variant-numeric:tabular-nums;}
+.bw-pl .lad b.got{background:var(--rc);color:#fff;}
+.bw-pl .lad b.next{box-shadow:inset 0 0 0 1.5px var(--lit);color:var(--lit);}
+.bw-plates.tight .bw-pl{padding:5px 8px 6px;gap:1px 6px;}
+.bw-plates.tight .bw-pl .av{width:22px;height:22px;font-size:.7rem;}
+.bw-plates.tight .bw-pl .sc{font-size:1.08rem;}
+.bw-plates.tight .bw-pl .nm{font-size:.78rem;}
+/* the score sheet: a row a player, a box a ball */
+.bw-sheet{padding:9px 10px 8px;border-radius:16px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);min-width:0;}
+.bw-sheet h3,.bw-pn h3{margin:0 0 6px;font-size:.78rem;font-weight:750;color:var(--text-3);}
+.bw-sheet table{width:100%;border-collapse:separate;border-spacing:3px 3px;table-layout:fixed;}
+.bw-sheet th{font-size:.64rem;font-weight:700;color:var(--text-3);text-align:center;}
+.bw-sheet th.n{text-align:left;width:var(--nw,64px);}
+.bw-sheet td{height:22px;border-radius:6px;background:rgba(255,255,255,.06);text-align:center;font-size:.72rem;font-weight:800;font-variant-numeric:tabular-nums;padding:0;}
+.bw-sheet td.n{background:none;text-align:left;font-weight:700;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bw-sheet td.t{background:none;font-family:var(--display);font-size:.9rem;}
+.bw-sheet td.b{color:#fff;}
+.bw-sheet td.z{color:var(--text-3);}
+.bw-sheet td.now{box-shadow:inset 0 0 0 2px var(--lit);}
+.bw-sheet td .x{display:block;font-size:.56rem;font-weight:700;opacity:.85;margin-top:-2px;}
+.bw-sheet tr.cur td.n{color:var(--lit);}
+/* the room at a desk */
+.bw-room{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden;}
+.bw-pn{padding:10px 12px;border-radius:16px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);}
+.bw-pn svg{display:block;width:100%;height:auto;}
+.bw-pn .row{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;padding:3px 0;border-top:1px solid var(--gl-line);}
+.bw-pn .row:first-of-type{border-top:0;}
+.bw-pn .row b{font-variant-numeric:tabular-nums;}
+.bw-pn .note{font-size:.76rem;color:var(--text-3);margin-top:4px;}
+/* over the view: whose ball it is, the hot ring, the fireball, the points flying up */
+.bw-cap{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:9px;
+  padding:8px 15px 8px 9px;border-radius:999px;background:rgba(14,9,30,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:#fff;font-weight:700;font-size:.9rem;white-space:nowrap;pointer-events:none;max-width:calc(100% - 34px);transition:opacity .25s;}
+.bw-cap .dot{width:24px;height:24px;border-radius:50%;background:var(--c,#888);display:grid;place-items:center;font-size:.72rem;font-weight:800;flex:none;}
+.bw-cap .dot svg{width:17px;height:17px;}
+.bw-cap span{overflow:hidden;text-overflow:ellipsis;}
+.bw-cap small{font-weight:600;color:rgba(255,255,255,.66);font-size:.8rem;}
+.bw-tags{position:absolute;top:56px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;}
+.bw-tag{display:flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border-radius:999px;background:rgba(14,9,30,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+  color:#fff;font-weight:750;font-size:.84rem;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s var(--spring);}
+.bw-tag.on{opacity:1;transform:none;}
+.bw-tag .ring{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.62rem;font-weight:900;color:#fff;background:var(--rc);box-shadow:0 0 12px var(--rc);}
+.bw-tag.fire{background:linear-gradient(90deg,rgba(120,30,0,.85),rgba(60,10,0,.8));box-shadow:inset 0 0 0 1px rgba(255,150,60,.5),0 0 18px rgba(255,100,20,.45);}
+.bw-tag.fire svg{width:18px;height:18px;color:#ffb45a;}
+.bw-pop{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-family:"Bungee",var(--display);font-size:2.1rem;color:#fff;pointer-events:none;
+  text-shadow:0 0 14px var(--rc),0 0 3px var(--rc),0 2px 0 rgba(0,0,0,.5);animation:bwPop 1.25s cubic-bezier(.2,.8,.3,1) forwards;white-space:nowrap;}
+.bw-pop.big{font-size:3.1rem;}
+.bw-pop small{display:block;font-size:.42em;text-align:center;letter-spacing:0;}
+@keyframes bwPop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6);}15%{opacity:1;transform:translate(-50%,-60%) scale(1.12);}30%{transform:translate(-50%,-70%) scale(1);}100%{opacity:0;transform:translate(-50%,-160%) scale(1);}}
+.bw-turn{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;}
+.bw-turn div{padding:14px 26px;border-radius:22px;background:rgba(14,9,30,.8);box-shadow:inset 0 0 0 2px var(--c),0 0 40px color-mix(in srgb,var(--c) 45%,transparent);
+  color:#fff;font-family:var(--display);font-weight:800;font-size:1.5rem;animation:bwTurn 1.3s ease forwards;text-align:center;}
+.bw-turn small{display:block;font-family:var(--font);font-weight:650;font-size:.86rem;color:rgba(255,255,255,.7);margin-top:2px;}
+@keyframes bwTurn{0%{opacity:0;transform:scale(.85);}18%{opacity:1;transform:scale(1.03);}28%{transform:scale(1);}78%{opacity:1;}100%{opacity:0;transform:scale(.97);}}
+.bw-hint{position:absolute;left:50%;bottom:max(calc(var(--safe-b) + 4px),10px);transform:translateX(-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;
+  color:rgba(255,255,255,.85);font-weight:650;font-size:.82rem;opacity:0;transition:opacity .4s;}
+.bw-hint.on{opacity:1;}
+.bw-hint .fing{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:0 0 0 2px rgba(255,255,255,.55);animation:bwFlick 1.6s ease-in-out infinite;}
+@keyframes bwFlick{0%{transform:translateY(26px);opacity:0;}20%{opacity:1;}60%{transform:translateY(-36px);opacity:.9;}75%,100%{transform:translateY(-44px);opacity:0;}}
+.bw-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--text-3);font-weight:650;}
+/* the tickets on the results card */
+.bw-tix{display:flex;flex-direction:column;gap:6px;margin:4px 0 2px;}
+.bw-tix .tr{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);}
+.bw-tix .tk{position:relative;flex:none;width:44px;height:26px;border-radius:4px;background:linear-gradient(180deg,#ffcf4a,#f3a51c);color:#5a2a00;font-weight:900;font-size:.56rem;display:grid;place-items:center;
+  -webkit-mask:radial-gradient(circle 4px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 4px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 4px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 4px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;transform:rotate(-6deg);}
+.bw-tix .tx{flex:1;min-width:0;font-size:.86rem;line-height:1.25;}
+.bw-tix .tx b{display:block;font-size:.95rem;}
+.bw-tix .n{font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--lit);font-variant-numeric:tabular-nums;}
+/* sideways and at a desk: the players at the left, the alley at the right where the flick goes */
+.bw.side{grid-template-columns:var(--sw,300px) 1fr;grid-template-rows:1fr;}
+.bw.side .bw-side{padding:10px 0 max(var(--safe-b),10px) max(10px,var(--safe-l));overflow:hidden;}
+.bw.side .bw-plates{grid-template-columns:1fr;}
+.bw.side .bw-plates.two{grid-template-columns:1fr 1fr;}
+.bw.tall .bw-sheet{margin-top:0;}
+.bw.side .bw-cap{left:12px;transform:none;}
+.bw.side .bw-tags{top:10px;left:auto;justify-content:flex-end;flex-direction:column;align-items:flex-end;}
+@media (prefers-reduced-motion: reduce){.bw-hint .fing{animation:none;}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'boardwalk', SAVE = 'boardwalk_state', TIX = 'boardwalk_tickets', HI = 'boardwalk';
+  var C = window.BoardwalkCore;
+  var app = document.getElementById('app');
+  var S = null, SC = null, LOCK = false, token = 0, last = null;
+  var RING_COL = { 0: '#5b5870', 10: '#2d6cdf', 20: '#13a89e', 30: '#e3a91b', 40: '#ef6a1f', 50: '#e0315a', 100: '#b93fd6' };
+  var LEVELS = [['easy', 'Easy', 'Rolls for the big rings and often comes up short or long.'],
+    ['normal', 'Normal', 'Goes for the 40 and the 50 with a fairly steady hand.'],
+    ['hard', 'Hard', 'Goes for the 50 and the 100 cups when it thinks it can make them.'],
+    ['expert', 'Expert', 'A boardwalk regular: works out which cup pays best for its own hand, then rolls it close.']];
+  function lvName(v) { return v === 'easy' || v === 'hard' || v === 'expert' ? v : 'normal'; }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+  var RULES = '<p>Roll the ball up the lane. It climbs the hump at the end, flies into the target and drops into one of the holes. ' +
+    'Every hole is worth what is painted beside it: 10, 20, 30 and 40 in the rings, 50 in the cup above them, and 100 in the two small cups in the top corners.</p>' +
+    '<h3>How to roll</h3><p>Put your finger on the lane and flick it up toward the target. A faster flick rolls the ball harder and farther: a gentle one finds the 10, a quick one the 40, a hard one the 50, and a very hard one the 100s. ' +
+    'Flick a little to the left or right to aim, and start your flick to one side to roll from there. A flick that curves puts a curve on the ball.</p>' +
+    '<p>A ball that comes down on a ring\'s lip may hop into the next ring, or out of it. A ball that misses every ring rolls down to the gutter and scores nothing. A ball too slow to climb the hump comes back.</p>' +
+    '<h3>A game</h3><p>Everyone rolls three balls a turn. In Classic and Hot Rings a game is three turns each, nine balls, and the highest total wins.</p>' +
+    '<h3>Hot Rings</h3><p>Before each ball one hole lights up. A ball that drops in the lit hole scores three times as much.</p>' +
+    '<h3>Ring Climb</h3><p>Drop a ball in the 10, then the 20, the 30, the 40 and the 50, in that order. A ball in any other hole doesn\'t count. ' +
+    'Whoever finishes first wins; everyone finishes the round, so a player who finishes in the same round with fewer balls wins, and the same number of balls is a tie. After eight rounds the one who has climbed highest wins.</p>' +
+    '<h3>Fireballs</h3><p>With Fireballs on, three balls in a row of 40 or more set your next ball on fire. A fireball scores double, and you stay on fire for as long as each ball scores 40 or more.</p>' +
+    '<h3>Tickets</h3><p>Every game pays tickets: one for every 10 points, and the winner gets 25 more. Your tickets add up from game to game.</p>' +
+    '<h3>Hints</h3><p>With Hints on, a dotted line shows your aim as you flick and a ring on the target shows where the ball will come down.</p>' +
+    '<p class="k-dim">Boardwalk Roll is our own take on the classic alley roll game found on boardwalks and in arcades.</p>';
+
+  Kit.init({
+    id: KEY,
+    theme: { felt: ['#2a1650', '#1a0d33', '#0f0822'], wood: ['#c89b62', '#8a5f32'] },
+    onNew: function () { token++; LOCK = false; clearSave(); showSetup(); },
+    undo: false,
+    menu: [
+      { icon: 'trophy', label: 'High scores', onClick: function () { ArcadeHi.show(HI, 'Boardwalk Roll'); } },
+      { icon: 'history', label: 'Past games', onClick: function () { Kit.history(KEY, { title: 'Boardwalk Roll: past games' }); } }
+    ],
+    rules: RULES
+  });
+
+  // ── Saves ─────────────────────────────────────────────────────────────────
+  function save() {
+    if (!S || S.over || (Kit.inDemo && Kit.inDemo())) return;
+    try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {}
+    var lead = Math.max.apply(null, S.players.map(function (p) { return p.score; }));
+    Kit.resume.set(S.mode === 'ladder' ? 'Round ' + (S.round + 1) + ' of Ring Climb' : 'Round ' + (S.round + 1) + ' of 3 · high ' + fmt(lead));
+  }
+  function clearSave() { try { localStorage.removeItem(SAVE); } catch (e) {} Kit.resume.clear(); }
+  function load() { try { var s = JSON.parse(localStorage.getItem(SAVE)); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
+  function tickets() { try { return JSON.parse(localStorage.getItem(TIX)) || {}; } catch (e) { return {}; } }
+
+  // ── Setup ─────────────────────────────────────────────────────────────────
+  function showSetup() {
+    S = null; LOCK = false; tearTable();
+    Kit.setup(app, {
+      modes: Kit.modes(['cpu', { id: 'pass', kind: 'local' }]),
+      players: {
+        range: function (m) { return m === 'cpu' ? [2, 6] : [1, 6]; },
+        cpu: function (m) { return m === 'cpu' ? 'seats' : m === 'pass' ? 'mix' : false; },
+        count: 1
+      },
+      options: [
+        { id: 'mode', label: 'Game', value: 'classic', help: 'What you are rolling for.',
+          choices: [['classic', 'Classic', 'Nine balls each, three a turn. The highest total wins.'],
+            ['hot', 'Hot Rings', 'Before each ball one hole lights up, and a ball in it scores three times as much.'],
+            ['ladder', 'Ring Climb', 'Drop a ball in the 10, 20, 30, 40 and 50 in order. The first to finish wins.']] },
+        { id: 'fire', label: 'Fireballs', value: 'on',
+          choices: [['on', 'On', 'Three balls in a row of 40 or more set your next ball on fire, and a fireball scores double.'], ['off', 'Off', 'Every ball scores what its hole is worth.']] },
+        { id: 'hints', label: 'Hints', value: 'on',
+          choices: [['on', 'On', 'As you flick, a dotted line shows your aim and a ring on the target shows where the ball will come down.'], ['off', 'Off', 'No aim line and no landing ring: judge the flick yourself.']] },
+        { id: 'level', robot: true, label: 'Computer skill', value: 'normal', choices: LEVELS }
+      ],
+      onStart: function (cfg) { start(cfg); }
+    });
+  }
+
+  function start(cfg) {
+    token++; LOCK = false;
+    var o = cfg.options || {};
+    S = {
+      v: 1, mode: o.mode === 'hot' || o.mode === 'ladder' ? o.mode : 'classic', fire: o.fire !== 'off', hints: o.hints !== 'off',
+      seed: (Math.random() * 1e9) >>> 0, started: Date.now(), cmode: cfg.mode,
+      players: cfg.players.map(function (p) {
+        return { name: p.name, color: p.color, cpu: !!p.cpu, level: p.cpu ? lvName(p.level || o.level) : undefined,
+          b: '', score: 0, step: 0, done: 0, heat: 0, onFire: 0, st: { hops: 0, fire: 0, hot: 0, best: 0, gut: 0, short: 0 } };
+      }),
+      cur: 0, round: 0, ball: 0, ev: [], over: false
+    };
+    last = { cfg: cfg };
+    Kit.gameStart();
+    save(); buildTable(); beginBall(true);
+  }
+  function per() { return 3; }
+  function rounds() { return S.mode === 'ladder' ? 8 : 3; }
+  function P() { return S.players[S.cur]; }
+  function ballNo() { return S.round * per() + S.ball; }          // this player's ball in the game
+  function hotNow() { return S.mode === 'hot' ? C.hotRing(S.seed, ballNo()) : null; }
+  function needNow(p) { return S.mode === 'ladder' ? C.MODES.ladder.steps[(p || P()).step] : null; }
+
+  // ── The table ─────────────────────────────────────────────────────────────
+  var T = null;   // {root, side, plates, sheet, room, view, canvas, cap, tags, hint}
+  function tearTable() { if (SC) { try { SC.pause(true); } catch (e) {} } if (T && T.ro) T.ro.disconnect(); T = null; }
+  function buildTable() {
+    app.innerHTML = '';
+    var root = Kit.el('div', { class: 'bw' });
+    var side = Kit.el('aside', { class: 'bw-side' });
+    var plates = Kit.el('div', { class: 'bw-plates' });
+    var sheet = Kit.el('div', { class: 'bw-sheet' });
+    var room = Kit.el('div', { class: 'bw-room' });
+    side.appendChild(plates); side.appendChild(sheet); side.appendChild(room);
+    var view = Kit.el('main', { class: 'bw-view' });
+    var canvas = Kit.el('canvas', { 'aria-label': 'The alley' });
+    var cap = Kit.el('div', { class: 'bw-cap' });
+    var tags = Kit.el('div', { class: 'bw-tags' }, [Kit.el('div', { class: 'bw-tag hot' }), Kit.el('div', { class: 'bw-tag fire', html: Kit.icon('flame') + '<span>Fireball: double points</span>' })]);
+    var hint = Kit.el('div', { class: 'bw-hint', html: '<div class="fing"></div><span>Flick the ball up the lane</span>' });
+    var load = Kit.el('div', { class: 'bw-load', text: 'Setting up the alley' });
+    view.appendChild(canvas); view.appendChild(tags); view.appendChild(hint); view.appendChild(cap); view.appendChild(load);
+    root.appendChild(side); root.appendChild(view);
+    app.appendChild(root);
+    T = { root: root, side: side, plates: plates, sheet: sheet, room: room, view: view, canvas: canvas, cap: cap, tags: tags, hint: hint, load: load };
+    layout();
+    T.ro = new ResizeObserver(function () { if (SC && T) SC.resize(T.view.clientWidth, T.view.clientHeight, window.devicePixelRatio); });
+    T.ro.observe(view);
+    bindInput(view);
+    makeScene(canvas, function () { if (!T) return; load.remove(); SC.resize(view.clientWidth, view.clientHeight, window.devicePixelRatio); refreshScene(); });
+    paint();
+  }
+  function makeScene(canvas, ready) {
+    function go() { try { SC = window.BWScene.create(canvas, {}); } catch (e) { console.warn(e); return; } ready(); }
+    if (window.BWScene) go();
+    else {
+      window.addEventListener('bw-scene', go, { once: true });
+      if (!document.getElementById('bw-mod')) { var s = document.createElement('script'); s.type = 'module'; s.id = 'bw-mod'; s.src = 'boardwalk/scene.js'; document.head.appendChild(s); }
+    }
+  }
+
+  // the shape of the screen: upright, sideways (the players at the left), a desk (the room too)
+  function shapeOf() {
+    var w = window.innerWidth, h = window.innerHeight;
+    var desk = (w > 1100 || (w > 1024 && h > 768) || h > 1100) && w >= 900 && h >= 560 && !(w <= 1032 && h <= 1380 && (w === 1024 || w === 768 || h === 1024 || h === 768));
+    if (desk && w >= h * 0.95) return 'desk';
+    if (w > h) return 'side';
+    return h >= 900 && w >= 700 ? 'tall' : 'up';
+  }
+  var SHAPE = '';
+  function layout() {
+    if (!T) return;
+    var sh = shapeOf(), w = window.innerWidth, n = S ? S.players.length : 1;
+    T.root.classList.toggle('side', sh === 'side' || sh === 'desk');
+    T.root.classList.toggle('tall', sh === 'tall');
+    var sw = sh === 'desk' ? Math.round(Math.max(320, Math.min(520, w * 0.24))) : sh === 'side' ? Math.round(Math.max(210, Math.min(330, w * (w < 1000 ? 0.3 : 0.27)))) : 0;
+    if (sw) T.root.style.setProperty('--sw', sw + 'px'); else T.root.style.removeProperty('--sw');
+    T.plates.style.setProperty('--pc', sh === 'up' || sh === 'tall' ? Math.min(n, n > 3 ? 3 : n) : 1);
+    T.plates.classList.toggle('two', (sh === 'side') && n > 3 && window.innerHeight < 520);
+    T.plates.classList.toggle('tight', sh === 'up' && n > 2 || sh === 'side' && (n > 2 || window.innerHeight < 450));
+    // the sheet: sideways, on a tall tablet and at a desk; the room only at a desk
+    T.sheet.style.display = (sh === 'side' && window.innerHeight >= 380 && n <= 4) || sh === 'tall' || sh === 'desk' ? '' : 'none';
+    T.room.style.display = sh === 'desk' ? '' : 'none';
+    SHAPE = sh;
+  }
+  window.addEventListener('resize', function () {
+    if (!T) return;
+    var was = SHAPE;
+    if (shapeOf() !== was) Kit.glide(function () { layout(); paint(); });
+    else { layout(); paint(); }
+  });
+
+  function paint() { if (!T || !S) return; paintPlates(); paintSheet(); paintCap(); paintTags(); if (SHAPE === 'desk') paintRoom(); }
+  function avatar(p) { if (p.cpu) { var f = Kit.botFace ? Kit.botFace(p.level, p.color) : null; return f && f.outerHTML ? f.outerHTML : typeof f === 'string' ? f : Kit.icon('bot'); } return Kit.esc((p.name || '?').charAt(0).toUpperCase()); }
+  function paintPlates() {
+    var h = '';
+    S.players.forEach(function (p, i) {
+      var turn = i === S.cur && !S.over, pips = '';
+      if (S.mode === 'ladder') {
+        pips = '<div class="lad">' + C.MODES.ladder.steps.slice(0, 5).map(function (v, k) { return '<b class="' + (k < p.step ? 'got' : k === p.step && !p.done ? 'next' : '') + '" style="--rc:' + RING_COL[v] + '">' + v + '</b>'; }).join('') + '</div>';
+      } else {
+        for (var k = 0; k < 9; k++) {
+          var c = p.b.charAt(k), v = c ? C.UNCODE[c] : null;
+          pips += '<i class="' + (c ? 'on' : '') + (turn && k === ballNo() ? ' now' : '') + '" style="--pc:' + (v != null ? RING_COL[v] : '') + '"></i>';
+        }
+        pips = '<div class="pips">' + pips + '</div>';
+      }
+      h += '<div class="bw-pl' + (turn ? ' cur' : '') + '" style="--c:' + p.color + '"><div class="av">' + avatar(p) + '</div><div class="nm">' + Kit.esc(p.name) + '</div>' +
+        '<div class="sc">' + (S.mode === 'ladder' ? (p.done ? 'Done' : p.step + '/5') : fmt(p.score)) + '</div>' + pips + '</div>';
+    });
+    T.plates.innerHTML = h;
+  }
+  function paintSheet() {
+    if (T.sheet.style.display === 'none') return;
+    var n = S.mode === 'ladder' ? Math.min(24, Math.max(9, maxBalls())) : 9;
+    var h = '<h3>' + (S.mode === 'ladder' ? 'Every ball' : 'Score sheet') + '</h3><table><tr><th class="n"></th>';
+    var cols = S.mode === 'ladder' ? Math.min(n, 12) : 9;
+    for (var k = 0; k < cols; k++) h += '<th>' + (k + 1) + '</th>';
+    if (S.mode !== 'ladder') h += '<th style="width:38px">Total</th>';
+    h += '</tr>';
+    S.players.forEach(function (p, i) {
+      var turn = i === S.cur && !S.over;
+      h += '<tr class="' + (turn ? 'cur' : '') + '"><td class="n">' + Kit.esc(short(p.name)) + '</td>';
+      var start = S.mode === 'ladder' ? Math.max(0, p.b.length - cols + (turn ? 1 : 0)) : 0;
+      for (var k2 = 0; k2 < cols; k2++) {
+        var idx = start + k2, c = p.b.charAt(idx), v = c ? C.UNCODE[c] : null, now = turn && idx === p.b.length;
+        var mult = p.m ? p.m.charAt(idx) : '';
+        h += '<td class="' + (v == null ? '' : v ? 'b' : 'z') + (now ? ' now' : '') + '" style="' + (v ? 'background:' + RING_COL[v] : '') + '">' + (v == null ? '' : v ? v : '0') + (mult && mult !== '1' && v ? '<span class="x">x' + mult + '</span>' : '') + '</td>';
+      }
+      if (S.mode !== 'ladder') h += '<td class="t">' + fmt(p.score) + '</td>';
+      h += '</tr>';
+    });
+    T.sheet.innerHTML = h + '</table>';
+  }
+  function maxBalls() { return Math.max.apply(null, S.players.map(function (p) { return p.b.length + 1; })); }
+  function short(n) { n = String(n || ''); return n.length > 9 ? n.split(' ')[0].slice(0, 9) : n; }
+  function paintCap(txt) {
+    if (!T) return;
+    if (S.over) { T.cap.style.opacity = 0; return; }
+    var p = P(), what;
+    if (S.mode === 'ladder') what = p.done ? 'finished' : 'needs the ' + needNow(p);
+    else what = 'ball ' + (S.ball + 1) + ' of 3';
+    T.cap.style.opacity = 1;
+    T.cap.innerHTML = '<div class="dot" style="background:' + p.color + '">' + avatar(p) + '</div><span>' + Kit.esc(txt || (p.name + ', ' + what)) + '</span>' +
+      (S.mode !== 'ladder' && S.players.length > 1 ? '' : S.mode === 'ladder' ? '<small>Ball ' + (S.ball + 1) + ' of 3</small>' : '<small>Round ' + (S.round + 1) + ' of 3</small>');
+  }
+  function paintTags() {
+    var hot = hotNow(), ht = T.tags.querySelector('.hot'), ft = T.tags.querySelector('.fire');
+    if (hot != null && !S.over) { ht.innerHTML = '<span class="ring" style="--rc:' + RING_COL[hot] + '">' + hot + '</span><span>' + (hot === 100 ? 'The 100s are hot: three times the points' : 'The ' + hot + ' is hot: three times the points') + '</span>'; ht.classList.add('on'); }
+    else ht.classList.remove('on');
+    ft.classList.toggle('on', !!(S.fire && P().onFire && !S.over));
+  }
+  function refreshScene() {
+    if (!SC || !S) return;
+    var p = P(), left = per() - S.ball;
+    SC.setBalls(Math.max(0, left - 1), !S.over);
+    SC.setScore(S.mode === 'ladder' ? (p.done ? 'DONE' : 'NEED ' + needNow(p)) : fmt(p.score), (p.name || '').toUpperCase().slice(0, 14), null);
+    SC.setHot(S.over ? null : hotNow());
+    SC.setFire(!S.over && S.fire && !!p.onFire);
+  }
+
+  // ── The room at a desk: where every ball went, and the best games here ───
+  function paintRoom() {
+    var h = '<div class="bw-pn"><h3>Where the balls went</h3>' + targetSvg(S.players) + '<div class="note">' + (S.players.length > 1 ? 'Each dot is a ball, in its player’s color.' : 'Each dot is a ball you rolled.') + '</div></div>';
+    var list = []; try { list = (ArcadeHi.list(HI) || []).slice(0, 5); } catch (e) {}
+    if (list.length) h += '<div class="bw-pn"><h3>High scores</h3>' + list.map(function (r) { return '<div class="row"><span>' + Kit.esc(r.name || r.n || '') + '</span><b>' + fmt(r.score) + '</b></div>'; }).join('') + '</div>';
+    var tk = tickets(), names = S.players.filter(function (p) { return !p.cpu; }).map(function (p) { return p.name; });
+    var trow = names.filter(function (n) { return tk[n]; }).map(function (n) { return '<div class="row"><span>' + Kit.esc(n) + '</span><b>' + fmt(tk[n]) + ' tickets</b></div>'; });
+    if (trow.length) h += '<div class="bw-pn"><h3>Tickets saved up</h3>' + trow.join('') + '</div>';
+    T.room.innerHTML = h;
+  }
+  // the target drawn small, with a dot for every ball in its hole (gutter balls under it)
+  function targetSvg(players) {
+    var Wd = 300, Hd = 300 * C.BOARD.len / (C.BOARD.half * 2) * 0.62, sx = Wd / (C.BOARD.half * 2), sy = Hd / C.BOARD.len;
+    var X = function (u) { return (u + C.BOARD.half) * sx; }, Y = function (v) { return Hd - v * sy; };
+    var s = '<svg viewBox="0 -4 ' + Wd + ' ' + (Hd + 30) + '"><rect x="0" y="0" width="' + Wd + '" height="' + Hd + '" rx="10" fill="#140d2c"/>';
+    C.RINGS.forEach(function (rg) {
+      s += '<ellipse cx="' + X(rg.c[0]) + '" cy="' + Y(rg.c[1]) + '" rx="' + rg.r * sx + '" ry="' + rg.r * sy + '" fill="' + (rg.cup ? '#0b0718' : RING_COL[rg.pts]) + '" fill-opacity="' + (rg.cup ? 1 : 0.5) + '" stroke="' + (rg.cup ? RING_COL[rg.pts] : '#f4efe4') + '" stroke-width="2"/>';
+    });
+    C.RINGS.forEach(function (rg) { s += '<text x="' + X(rg.h[0]) + '" y="' + (Y(rg.h[1]) + 4) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" opacity=".55" font-family="system-ui">' + rg.pts + '</text>'; });
+    var spots = {};
+    players.forEach(function (p, i) {
+      String(p.h || '').split('').forEach(function (c) {
+        var key = c === 'A' ? 'L' : c;
+        spots[key] = (spots[key] || []); spots[key].push(i);
+      });
+    });
+    Object.keys(spots).forEach(function (k) {
+      var rg = k === 'L' || k === 'R' ? C.RINGS.filter(function (r) { return r.id === k; })[0] : k === '0' ? null : C.RINGS.filter(function (r) { return String(r.id) === String(C.UNCODE[k]); })[0];
+      var list = spots[k];
+      list.forEach(function (pi, n) {
+        var cx, cy;
+        if (!rg) { cx = 16 + n * 11; cy = Hd + 14; }
+        else { var a = n * 2.4, rr = 6 + Math.sqrt(n) * 5; cx = X(rg.h[0]) + Math.cos(a) * rr; cy = Y(rg.h[1]) + Math.sin(a) * rr * 0.8; }
+        s += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4.2" fill="' + players[pi].color + '" stroke="#fff" stroke-width="1.2"/>';
+      });
+    });
+    s += '<text x="' + (Wd - 4) + '" y="' + (Hd + 18) + '" text-anchor="end" font-size="11" fill="#fff" opacity=".5" font-family="system-ui">Gutter and short</text>';
+    return s + '</svg>';
+  }
+
+  // ── A ball ────────────────────────────────────────────────────────────────
+  function beginBall(first) {
+    if (!S || S.over) return;
+    LOCK = false; paint(); refreshScene();
+    if (SC) SC.placeBall(0);
+    var p = P(), tk = ++token;
+    // the hint: until the first human ball of the game rolls
+    var human = !p.cpu;
+    T.hint.classList.toggle('on', human && !S.rolled);
+    if (p.cpu) { LOCK = true; setTimeout(function () { if (tk === token) robotRoll(); }, first ? 1300 : 750); }
+  }
+  function robotRoll() {
+    var p = P(), mult = {};
+    var hot = hotNow(); [10, 20, 30, 40, 50, 100].forEach(function (v) { mult[v] = (hot === v ? 3 : 1) * (S.fire && p.onFire ? 2 : 1); });
+    var r = C.robotShot(p.level, S.seed + ballNo() * 131 + S.cur * 17 + 1, needNow(p), mult);
+    var sh = r.shot, tk = token;
+    // the computer lines up its roll: the aim slides into place, then it lets go
+    var t0 = performance.now(), from = { x: 0, a: 0, s: 2.2 };
+    (function step() {
+      if (tk !== token || !SC) return;
+      var k = Math.min(1, Math.max(0, (performance.now() - t0) / 650)), e = 1 - Math.pow(1 - k, 3);
+      SC.showAim({ x: from.x + (sh.x - from.x) * e, a: from.a + (sh.a - from.a) * e, s: from.s + (sh.s - from.s) * e }, S.hints);
+      if (k < 1) requestAnimationFrame(step); else setTimeout(function () { if (tk === token) roll(sh); }, 260);
+    })();
+  }
+  function roll(shot) {
+    if (!S || S.over || !SC) return;
+    LOCK = true; S.rolled = 1; T.hint.classList.remove('on');
+    var tk = token;
+    var res = C.roll(shot, true);
+    Snd.start();
+    SC.play(res, function (k, e) { onBallEvent(k, e, res); }).then(function () { if (tk === token) afterBall(res, shot); });
+    SC.setBalls(Math.max(0, per() - S.ball - 1), false);
+  }
+  function onBallEvent(k, e, res) {
+    if (k === 'roll') Snd.roll(1);
+    else if (k === 'hump') { Snd.thunk(); }
+    else if (k === 'fly') { Snd.roll(0); Snd.whoosh(); }
+    else if (k === 'land') { Snd.land(Math.min(1, (e.sp || 2) / 5)); Kit.haptic('light'); Snd.roll(0.5); }
+    else if (k === 'bounce') Snd.land(Math.min(1, (e.sp || 1) / 4) * 0.6);
+    else if (k === 'lip' || k === 'side' || k === 'rim') Snd.clack(Math.min(1, (e.sp || 0.5) / 2));
+    else if (k === 'hop') { Snd.clack(0.8); }
+    else if (k === 'back') Snd.thud(0.8);
+    else if (k === 'drop') { Snd.roll(0); Snd.drop(e.pts); }
+    else if (k === 'gutter' || k === 'short') { Snd.roll(0); Snd.gutter(); }
+  }
+  function afterBall(res, shot) {
+    var p = P(), base = res.pts, hot = hotNow(), mult = 1;
+    var isHot = hot != null && base === hot && base > 0;
+    if (isHot) mult *= 3;
+    var fireBall = S.fire && p.onFire;
+    if (fireBall && base > 0) mult *= 2;
+    var pts = base * mult;
+    var code = C.CODE[base] || '0';
+    var holeCode = base === 100 ? (res.hole === 'R' ? 'R' : 'L') : code;
+    p.b += code; p.m = (p.m || '') + (mult > 9 ? '9' : String(mult)); p.h = (p.h || '') + holeCode;
+    if (res.hole === 'short') p.st.short++;
+    if (res.hole === 'gutter') p.st.gut++;
+    if (res.hop && base >= 20) p.st.hops++;
+    if (isHot) p.st.hot++;
+    if (fireBall && base > 0) p.st.fire++;
+    if (pts > p.st.best) p.st.best = pts;
+    // where the points fly up from
+    var where = res.ring ? SC.boardScreen(res.ring.h[0], res.ring.h[1]) : null;
+    var vr = T.view.getBoundingClientRect();
+    if (S.mode === 'ladder') {
+      var need = needNow(p);
+      if (!p.done && base === need) {
+        p.step++; pop(where, vr, String(base), base, 'Next: ' + (p.step < 5 ? C.MODES.ladder.steps[p.step] : 'done'));
+        Kit.sfx('good');
+        if (p.step >= 5) { p.done = p.b.length; Kit.moment({ icon: 'trophy', title: p.name + ' climbed to the top', line: 'The 50 finishes the climb in ' + p.b.length + ' balls.', color: '#ffd23f', big: true, ms: 2400 }); note(5, p.name + ' finished Ring Climb in ' + p.b.length + ' balls'); }
+        else if (need === 40) Kit.callout('Up to the 50!', RING_COL[50]);
+      } else if (base > 0) pop(where, vr, String(base), base, 'Needed ' + need);
+      else pop(null, vr, res.hole === 'short' ? 'Short' : 'Gutter', 0);
+    } else {
+      p.score += pts;
+      if (base > 0) pop(where, vr, '+' + pts, base, mult > 1 ? (isHot && fireBall ? 'Hot and on fire: x6' : isHot ? 'Hot ring: x3' : 'Fireball: x2') : '');
+      else pop(null, vr, res.hole === 'short' ? 'Short' : 'Gutter', 0);
+    }
+    moments(p, res, base, pts, isHot, fireBall);
+    // the heat: three in a row of 40 or more sets the next ball on fire
+    if (S.fire) {
+      if (base >= 40) p.heat++; else p.heat = 0;
+      var was = p.onFire;
+      p.onFire = p.heat >= 3 ? 1 : 0;
+      if (p.onFire && !was) { Kit.moment({ icon: 'flame', title: p.name + ' is on fire', line: 'Three in a row of 40 or more: the next ball scores double.', color: '#ff7a1a', ms: 2300 }); Snd.fire(); note(3, p.name + ' caught fire'); }
+      if (was && !p.onFire) Kit.callout('The fire went out', '#a0a0b8');
+    }
+    Kit.haptic(base >= 50 ? 'success' : base > 0 ? 'medium' : 'error');
+    // next ball, next player, next round
+    S.ball++;
+    var turnOver = S.ball >= per() || (S.mode === 'ladder' && p.done);
+    var tk = token;
+    if (turnOver) {
+      // a whole turn of 40 or more
+      var turnBalls = p.b.slice(-S.ball);
+      if (S.mode !== 'ladder' && turnBalls.length === 3 && turnBalls.split('').every(function (c) { return C.UNCODE[c] >= 40; })) {
+        setTimeout(function () { Kit.moment({ icon: 'star', title: 'A hot hand', line: p.name + ' rolled three balls of 40 or more this turn.', color: '#ffd23f', ms: 2000 }); }, 900);
+        note(2, p.name + ' rolled a turn of ' + turnBalls.split('').map(function (c) { return C.UNCODE[c]; }).join(', '));
+      }
+      S.ball = 0;
+      nextPlayer();
+    }
+    save(); paint();
+    if (S.over) return;
+    setTimeout(function () { if (tk !== token) return; if (turnOver && S.players.length > 1) showTurn(); beginBall(); }, base >= 100 ? 1500 : 850);
+  }
+  function nextPlayer() {
+    var n = S.players.length;
+    for (var k = 1; k <= n; k++) {
+      var i = S.cur + k;
+      if (i >= n) {
+        // the round is done
+        S.round++;
+        if (S.mode === 'ladder' && S.players.some(function (q) { return q.done; })) return end();
+        if (S.round >= rounds()) return end();
+        i -= n;
+      }
+      var q = S.players[i];
+      if (S.mode === 'ladder' && q.done) continue;
+      S.cur = i; return;
+    }
+    end();
+  }
+  function showTurn() {
+    var p = P(), d = Kit.el('div', { class: 'bw-turn' }, [Kit.el('div', { style: { '--c': p.color }, html: Kit.esc(p.name) + '<small>' + (S.mode === 'ladder' ? 'Round ' + (S.round + 1) + '. You need the ' + needNow(p) + '.' : 'Round ' + (S.round + 1) + ' of 3') + '</small>' })]);
+    T.view.appendChild(d); setTimeout(function () { d.remove(); }, 1400);
+    Kit.sfx('pop');
+  }
+  function pop(where, vr, txt, base, sub) {
+    var d = Kit.el('div', { class: 'bw-pop' + (base >= 100 ? ' big' : ''), style: { '--rc': RING_COL[base] || '#888' }, html: Kit.esc(txt) + (sub ? '<small>' + Kit.esc(sub) + '</small>' : '') });
+    var x = where ? where.x - vr.left : vr.width / 2, y = where ? where.y - vr.top : vr.height * 0.45;
+    d.style.left = Math.max(60, Math.min(vr.width - 60, x)) + 'px'; d.style.top = Math.max(50, y - 20) + 'px';
+    T.view.appendChild(d); setTimeout(function () { d.remove(); }, 1300);
+  }
+  function note(pri, t) { S.ev.push({ p: pri, t: t }); }
+  function moments(p, res, base, pts, isHot, fireBall) {
+    if (base === 100) {
+      Kit.moment({ chip: '100', title: res.hole === 'R' ? 'The top right cup' : 'The top left cup', line: p.name + ' dropped it in the 100.', pts: '+' + pts, color: RING_COL[100], ms: 2300 });
+      note(4, p.name + ' dropped a ball in a 100 cup' + (isHot ? ' while it was hot' : ''));
+      var both = (p.h || '').indexOf('L') >= 0 && (p.h || '').indexOf('R') >= 0 && !p.st.both;
+      if (both) { p.st.both = 1; setTimeout(function () { Kit.moment({ icon: 'star', title: 'Both corners', line: p.name + ' has made the 100 on the left and on the right.', color: '#ffd23f', big: true, ms: 2400 }); }, 2400); note(5, p.name + ' made both 100 cups in one game'); }
+    } else if (base === 50) {
+      Kit.callout('50!', RING_COL[50]);
+    } else if (base > 0 && res.hop && base >= 30) {
+      Kit.callout('It hopped in!', RING_COL[base]);
+      note(1, p.name + '’s ball hopped a lip into the ' + base);
+    } else if (res.hole === 'short') {
+      Kit.callout('Too gentle to climb the hump', '#8a87a6');
+    }
+    if (isHot) note(2, p.name + ' hit the hot ' + base + ' for ' + pts);
+  }
+
+  // ── The end ───────────────────────────────────────────────────────────────
+  function end() {
+    S.over = true; LOCK = true; token++;
+    paint(); refreshScene();
+    var ps = S.players.map(function (p, i) { return { p: p, i: i }; });
+    var rank, winners;
+    if (S.mode === 'ladder') {
+      ps.sort(function (a, b) {
+        var ad = a.p.done || 999, bd = b.p.done || 999;
+        if (ad !== bd) return ad - bd;
+        return b.p.step - a.p.step;
+      });
+      var top = ps[0].p;
+      winners = ps.filter(function (x) { return (x.p.done || 999) === (top.done || 999) && x.p.step === top.step; });
+      rank = ps.map(function (x) { return { name: x.p.name, score: x.p.done ? 'Done in ' + x.p.done : 'Reached ' + (x.p.step ? C.MODES.ladder.steps[x.p.step - 1] : 'nothing'), color: x.p.color, cpu: x.p.cpu }; });
+    } else {
+      ps.sort(function (a, b) { return b.p.score - a.p.score; });
+      winners = ps.filter(function (x) { return x.p.score === ps[0].p.score; });
+      rank = ps.map(function (x) { return { name: x.p.name, score: fmt(x.p.score), color: x.p.color, cpu: x.p.cpu }; });
+    }
+    var tie = winners.length > 1, champ = winners[0].p;
+    // tickets: one for every 10 points, the winner 25 more (Ring Climb: 20 a ring climbed)
+    var tk = tickets(), paid = [];
+    S.players.forEach(function (p) {
+      if (p.cpu) return;
+      var n = S.mode === 'ladder' ? p.step * 20 + (p.done ? 30 : 0) : C.tickets(p.score);
+      if (!tie && p === champ && S.players.length > 1) n += 25;
+      tk[p.name] = (tk[p.name] || 0) + n; paid.push({ p: p, n: n, all: tk[p.name] });
+    });
+    try { localStorage.setItem(TIX, JSON.stringify(tk)); } catch (e) {}
+    // the history
+    var hl = [];
+    var evs = S.ev.slice().sort(function (a, b) { return b.p - a.p; }), seen = {};
+    evs.forEach(function (e) { if (hl.length < 5 && !seen[e.t]) { seen[e.t] = 1; hl.push(e.t); } });
+    if (S.mode !== 'ladder') {
+      var best = null; S.players.forEach(function (p) { if (!best || p.score > best.score) best = p; });
+      if (best && best.score >= 400) hl.unshift(best.name + ' rolled ' + fmt(best.score) + ' over nine balls');
+    }
+    var rnds = null;
+    if (S.mode !== 'ladder') {
+      rnds = { labels: ['Turn 1', 'Turn 2', 'Turn 3'], scores: [0, 1, 2].map(function (r) { return S.players.map(function (p) { var sum = 0; for (var k = r * 3; k < r * 3 + 3; k++) { var c = p.b.charAt(k), m = +(p.m || '').charAt(k) || 1; if (c) sum += C.UNCODE[c] * m; } return sum; }); }) };
+    }
+    var modeName = S.mode === 'hot' ? 'Hot Rings' : S.mode === 'ladder' ? 'Ring Climb' : 'Classic';
+    if (!(Kit.inDemo && Kit.inDemo())) Kit.record(KEY, {
+      started: S.started, mode: modeName + (S.fire && S.mode !== 'ladder' ? ', fireballs' : ''),
+      players: S.players.map(function (p) { return { name: p.name, score: S.mode === 'ladder' ? p.step : p.score, cpu: p.cpu }; }),
+      winner: tie ? null : champ.name,
+      rounds: rnds, highlights: hl.slice(0, 6),
+      summary: modeName,
+      detail: { m: S.mode, f: S.fire ? 1 : 0, p: S.players.map(function (p) { return { b: p.b, x: p.m || '', h: p.h || '', s: p.score, st: p.step, d: p.done || 0, hp: p.st.hops, fb: p.st.fire }; }) }
+    });
+    clearSave();
+    var humans = S.players.filter(function (p) { return !p.cpu; });
+    var solo = S.players.length === 1;
+    var finishCard = function () {
+      var lost = S.cmode === 'cpu' && champ.cpu && !tie;
+      Kit.win({
+        icon: lost ? null : 'trophy', lose: lost,
+        title: solo ? (S.mode === 'ladder' ? (champ.done ? 'Climbed in ' + champ.done + ' balls' : 'Reached the ' + (champ.step ? C.MODES.ladder.steps[champ.step - 1] : 'start')) : fmt(champ.score) + ' points') : tie ? 'It’s a tie!' : champ.name + ' wins!',
+        sub: solo ? (S.mode === 'ladder' ? 'Can you climb it in fewer balls?' : modeName + ' over nine balls') : modeName,
+        rank: solo ? null : rank,
+        show: paid.length ? function () { return ticketPanel(paid); } : null,
+        again: function () { start(last.cfg); },
+        setup: showSetup,
+        scores: S.mode === 'classic' ? function () { ArcadeHi.show(HI, 'Boardwalk Roll'); } : null
+      });
+    };
+    // a Classic game for one person goes on the high-score board
+    if (S.mode === 'classic' && humans.length === 1 && !(Kit.inDemo && Kit.inDemo())) {
+      var me = humans[0]; setTimeout(function () { ArcadeHi.check(HI, me.score, finishCard); }, 900);
+    } else setTimeout(finishCard, 900);
+  }
+  function ticketPanel(paid) {
+    var d = Kit.el('div', { class: 'bw-tix' });
+    paid.forEach(function (x) {
+      var row = Kit.el('div', { class: 'tr' }, [Kit.el('div', { class: 'tk', text: 'ADMIT' }), Kit.el('div', { class: 'tx', html: '<b>' + Kit.esc(x.p.name) + '</b>' + fmt(x.all) + ' tickets saved up' }), Kit.el('div', { class: 'n', text: '+0' })]);
+      d.appendChild(row);
+      var n = row.querySelector('.n'), t0 = performance.now(), dur = Math.min(1600, 300 + x.n * 6), ticks = 0;
+      setTimeout(function () { if (n.isConnected) n.textContent = '+' + x.n; }, dur + 1500);   // (where frames don't run)
+      (function step() {
+        if (!n.isConnected) return;
+        var k = Math.min(1, Math.max(0, (performance.now() - t0) / dur)), v = Math.round(x.n * k);
+        n.textContent = '+' + v;
+        if (Math.floor(v / 10) > ticks) { ticks = Math.floor(v / 10); Snd.ticket(); }
+        if (k < 1) requestAnimationFrame(step);
+      })();
+    });
+    return d;
+  }
+
+  // ── The finger ────────────────────────────────────────────────────────────
+  var drag = null, RIG = null;
+  function bindInput(view) {
+    view.addEventListener('pointerdown', function (e) {
+      if (!S || S.over || LOCK || !SC || P().cpu || SC.shotNow()) return;
+      if (e.button != null && e.button !== 0) return;
+      try { view.setPointerCapture(e.pointerId); } catch (err) {}
+      var pk = SC.pick(e.clientX, e.clientY);
+      drag = { id: e.pointerId, pts: [[performance.now(), e.clientX, e.clientY]], x0: pk ? clampX(pk.x) : 0 };
+      SC.placeBall(drag.x0);
+      Snd.start();
+    });
+    view.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag.pts.push([performance.now(), e.clientX, e.clientY]);
+      if (drag.pts.length > 40) drag.pts.shift();
+      var sh = shotFrom(drag, false);
+      if (sh) SC.showAim(sh, S.hints);
+      else { var pk = SC.pick(e.clientX, e.clientY); if (pk && !drag.up) { drag.x0 = clampX(pk.x); SC.placeBall(drag.x0); } SC.showAim(null); }
+    });
+    var up = function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      // (the lift-off itself only counts when the finger moved since the last move: it usually lands on the same spot)
+      var lp = drag.pts[drag.pts.length - 1];
+      if (!lp || lp[1] !== e.clientX || lp[2] !== e.clientY) drag.pts.push([performance.now(), e.clientX, e.clientY]);
+      else if (performance.now() - lp[0] > 140) drag.pts.push([performance.now(), e.clientX, e.clientY]);   // (held still, then let go: no flick)
+      var sh = shotFrom(drag, true);
+      // (the demo: whatever the finger did, the roll is the one the demo set up, so it comes out the same every time)
+      if (RIG && Kit.inDemo && Kit.inDemo()) { sh = RIG; RIG = null; }
+      drag = null;
+      if (!sh) { SC.showAim(null); return; }
+      roll(sh);
+    };
+    view.addEventListener('pointerup', up);
+    view.addEventListener('pointercancel', function () { drag = null; if (SC) SC.showAim(null); });
+  }
+  function clampX(x) { return Math.max(-0.2, Math.min(0.2, x)); }
+  // the shot a flick makes: its speed from how fast the finger moved up the screen at the end, its aim from which way
+  // it went across the lane, its curve from how the path bent
+  function shotFrom(d, final) {
+    var pts = d.pts, now = pts[pts.length - 1][0];
+    var win = pts.filter(function (p) { return now - p[0] <= 110; });
+    if (win.length < 2) win = pts.slice(-2);
+    if (win.length < 2) return null;
+    var a = win[0], b = win[win.length - 1], dt = Math.max(0.016, (b[0] - a[0]) / 1000);
+    var href = Math.max(520, Math.min(1000, T.view.clientHeight));
+    var vy = -(b[2] - a[2]) / dt / href;             // screen heights a second, up is positive
+    var vx = (b[1] - a[1]) / dt / href;
+    if (vy < (final ? 0.45 : 0.35)) return null;
+    d.up = true;
+    var s = Math.max(1.6, Math.min(8.4, 1.35 + 1.62 * vy));
+    var ang = Math.max(-0.12, Math.min(0.12, Math.atan2(vx, vy) * 0.42));
+    // the curve: how far the middle of the upward stroke strayed from the straight line between its ends
+    var w = 0, upPts = pts.filter(function (p, i) { return i === 0 || p[2] <= pts[0][2]; });
+    if (upPts.length >= 4) {
+      var p0 = upPts[0], p1 = upPts[upPts.length - 1], mid = upPts[Math.floor(upPts.length / 2)];
+      var len = Math.hypot(p1[1] - p0[1], p1[2] - p0[2]) || 1;
+      var dev = ((mid[1] - p0[1]) * (p1[2] - p0[2]) - (mid[2] - p0[2]) * (p1[1] - p0[1])) / len;
+      w = Math.max(-0.35, Math.min(0.35, -dev / href * 2.2));
+      if (Math.abs(w) < 0.04) w = 0;
+    }
+    return { x: d.x0, a: ang, s: s, w: w };
+  }
+
+  // ── Sound: the roll's rumble, the clack of a lip, the drop and its bell ───
+  var Snd = (function () {
+    var ac = null, rumble = null, rg = null;
+    function on() { try { return localStorage.getItem('gn_sound') !== '0' && !window.__KIT_SNAP; } catch (e) { return true; } }
+    function ctx() { if (!on()) return null; if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); } if (ac.state === 'suspended') ac.resume(); return ac; }
+    function noiseBuf(a, sec) { var n = Math.floor(a.sampleRate * sec), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
+    function tone(f, t0, dur, type, vol, f2) {
+      var a = ctx(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+    }
+    function burst(t0, dur, vol, freq, q) {
+      var a = ctx(); if (!a) return; var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0;
+      s.buffer = noiseBuf(a, dur + 0.05); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || 1;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); s.stop(t + dur + 0.05);
+    }
+    return {
+      start: function () { var a = ctx(); if (!a || rumble) return; rumble = a.createBufferSource(); rumble.buffer = noiseBuf(a, 2); rumble.loop = true;
+        var f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260; rg = a.createGain(); rg.gain.value = 0;
+        rumble.connect(f); f.connect(rg); rg.connect(a.destination); rumble.start(); },
+      roll: function (v) { var a = ctx(); if (!a || !rg) return; rg.gain.setTargetAtTime(v * 0.22, a.currentTime, v ? 0.05 : 0.12); },
+      thunk: function () { tone(140, 0, 0.12, 'sine', 0.22, 90); burst(0, 0.06, 0.08, 500, 1.2); },
+      whoosh: function () { burst(0, 0.25, 0.04, 900, 0.7); },
+      land: function (k) { tone(110, 0, 0.14, 'sine', 0.12 + 0.2 * k, 70); burst(0, 0.07, 0.06 + 0.12 * k, 700, 1.1); },
+      thud: function (k) { tone(90, 0, 0.18, 'sine', 0.2 * k, 55); burst(0, 0.09, 0.1 * k, 380, 1); },
+      clack: function (k) { burst(0, 0.035, 0.05 + 0.15 * k, 2400, 2.2); tone(900 + Math.random() * 300, 0, 0.04, 'triangle', 0.04 + 0.06 * k); },
+      drop: function (pts) {
+        tone(180, 0, 0.16, 'sine', 0.25, 80); burst(0.02, 0.1, 0.12, 450, 1);
+        var notes = pts >= 100 ? [784, 988, 1175, 1568, 1976] : pts >= 50 ? [784, 1047, 1319] : pts >= 30 ? [659, 880] : [587];
+        notes.forEach(function (f, i) { tone(f, 0.16 + i * 0.085, 0.45, 'triangle', 0.09); tone(f * 2.01, 0.16 + i * 0.085, 0.25, 'sine', 0.025); });
+      },
+      gutter: function () { tone(150, 0, 0.3, 'sine', 0.14, 70); burst(0, 0.22, 0.05, 260, 0.8); },
+      fire: function () { burst(0, 0.5, 0.08, 600, 0.5); tone(220, 0, 0.5, 'sawtooth', 0.04, 440); },
+      ticket: function () { burst(0, 0.025, 0.05, 3200, 3); }
+    };
+  })();
+
+  // ── Starting up ───────────────────────────────────────────────────────────
+  var saved = load();
+  if (saved && !/[?&]demo=1/.test(location.search)) { S = saved; S.ball = S.ball || 0; buildTable(); beginBall(true); }
+  else showSetup();
+
+  // ── Test hooks (the demo and automated checks) ────────────────────────────
+  window.__bw = {
+    start: function (cfg) { start(cfg); },
+    get: function () { return S; },
+    roll: function (shot) { roll(shot); },
+    ready: function () { return !!SC && !!S && !LOCK && !P().cpu; },
+    busy: function () { return LOCK || (SC && SC.shotNow()); },
+    scene: function () { return SC; },
+    aim: function (shot) { if (SC) SC.showAim(shot, S.hints); },
+    end: end,
+    shotFrom: function (pts, x0) { return shotFrom({ pts: pts, x0: x0 || 0 }, true); },
+    rig: function (hole) { var a = C.aims()[hole]; RIG = a ? { x: 0, a: a.a, s: a.s, w: 0 } : null; },
+    // the demo: the rest of a game for one player rolled at once (codes as the score sheet keeps them), then its end
+    finish: function (codes) {
+      if (!S || S.over) return;
+      var p = P(); String(codes || '').split('').forEach(function (c) { if (p.b.length >= 9) return; p.b += c; p.m = (p.m || '') + '1'; p.h = (p.h || '') + c; p.score += C.UNCODE[c]; });
+      S.round = 3; S.ball = 0; save(); paint(); end();
+    },
+    view: function () { return T && T.view; },
+    state: function () { return S; }
+  };
+})();
+</script>
+</body>
+</html>
