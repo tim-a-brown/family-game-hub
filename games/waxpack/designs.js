@@ -735,7 +735,7 @@
   // faintly at the photo's foot, OLD JUDGE CIGARETTES in tall capitals along the card's foot and Goodwin & Co., New York.
   // small at its right
   def('oldjudge', range(1887, 1890), { bg: '#c7b48c', tex: ['grain', 'fade'], ph: P(5, 4, 90, 115, { f: 'sepia(.85) saturate(.7) contrast(.92) brightness(1.08)', br: '1.4cqw', b: '0 0 0 .4cqw rgba(80,60,35,.5)' }),
-    L: [T('nm', 8, 111, 84, 6, { f: "'Wax Script',cursive", z: 4.4, c: 'rgba(70,50,28,.6)', al: 'r' }),
+    L: [V(7, 108.5, 80, 9, svt(800, 90, '<text data-fit="790" x="6" y="62" style="font-family:\'Wax Script\',cursive;font-size:50px" fill="rgba(248,241,226,.92)" stroke="rgba(36,24,12,.6)" stroke-width="7" paint-order="stroke">{NM}, {ps} {CT}</text>'), { pm: 'abbr' }),
       V(4, 121, 70, 14, svt(700, 140, '<text data-fit="690" x="6" y="112" style="font-family:\'Wax F Pathway Gothic One\',sans-serif;font-size:104px;letter-spacing:3px" fill="#3d2c18">OLD JUDGE CIGARETTES</text>')),
       V(75, 122, 22, 12, svt(220, 120, '<text x="110" y="52" text-anchor="middle" textLength="200" lengthAdjust="spacingAndGlyphs" style="' + sOST + ';font-size:42px" fill="#3d2c18">Goodwin &amp; Co.,</text><text x="110" y="100" text-anchor="middle" style="' + sOST + ';font-size:40px" fill="#3d2c18">New York.</text>'))],
     bk: PDBK('#3b2a17', '#ece2c6'), sure: 'a', note: 'sepia studio photographs on card stock, N172' });
@@ -743,27 +743,40 @@
   // brown capitals and small capitals
   def('t206', range(1909, 1911), { bg: '#f8f5ec', tex: ['grain', 'fade'], pal: ['#e8a33a', '#7fb0cf', '#d9c447', '#9cbf7e', '#d77a4c', '#b8c2c9', '#e3b6a2'],
     ph: P(5, 3.6, 90, 125.4, { cut: true, bg: 'pk', f: 'saturate(1.35) contrast(1.02) brightness(1.04) sepia(.12)' }),
-    L: [V(4, 129.8, 92, 6.6, svt(920, 66, '<text data-fit="840" x="460" y="50" text-anchor="middle" style="' + sHV + ';font-weight:700;font-size:44px;font-variant:small-caps;letter-spacing:3px" fill="#3a2a1a">{LN}, {CT}</text>'))],
+    L: [V(4, 129.8, 92, 6.6, svt(920, 66, '<text data-fit="840" x="460" y="50" text-anchor="middle" style="' + sHV + ';font-weight:500;font-size:42px;letter-spacing:6px" fill="#3a3326">{LN}, {CT}</text>'))],
     bk: PDBK('#26324f'), sure: 'a', note: 'a portrait on a field of color; the last name and city under it' });
   // T205 (McGraw, 1911): a portrait painted to the edges in a thin gold border, the team's mark at the top left, the
   // nickname spaced in capitals at the top right, the signature across the chest, OF THE and the team at the foot
   def('t205', 1911, { bg: 'linear-gradient(135deg,#d9b65a,#a8862e 40%,#e3c470 60%,#9a7a2a)', tex: ['grain', 'fade'], ph: P(2.8, 2.8, 94.4, 134.4, { cut: true, bg: 'linear-gradient(180deg,#e9a46a,#d98a50)', f: 'saturate(1.2) contrast(1.02) sepia(.25)', b: '0 0 0 .4cqw #6a5222' }),
-    L: [G(5, 5, 20, 15), V(30, 4.6, 66, 9, svt(660, 90, '<text data-fit="650" x="656" y="70" text-anchor="end" style="' + sOST + ';font-size:66px;letter-spacing:10px" fill="#1f1a14" stroke="#f0d8a8" stroke-width="6" paint-order="stroke">{TM}</text>')),
-      S(8, 98, 84, 22, { c: '#1f1a14', z: 12 }),
-      V(28, 121, 68, 14, svt(680, 140, '<g stroke="#f0d8a8" stroke-width="5" paint-order="stroke"><text x="660" y="52" text-anchor="end" style="' + sOST + ';font-size:38px;letter-spacing:5px" fill="#1f1a14">OF THE</text><text data-fit="660" x="660" y="110" text-anchor="end" style="' + sOST + ';font-size:42px;letter-spacing:4px" fill="#1f1a14">{FT}</text></g>'))],
+    L: [
+      // the American League: a field of green round a red diamond the head sits in, its top tip white
+      V(2.8, 2.8, 94.4, 134.4, svt(944, 1344, '<path fill-rule="evenodd" fill="#4f9a3a" d="M0 0H944V1344H0Z M472 110 L905 760 L472 1344 L39 760Z"/>' +
+        '<path fill="none" stroke="#e2402a" stroke-width="62" stroke-linejoin="miter" d="M472 150 L870 760 L472 1300 L74 760Z"/>' +
+        '<path fill="#f4efe2" d="M472 110 L560 242 L384 242Z"/><path fill="none" stroke="#2c2416" stroke-width="5" d="M472 110 L905 760 L472 1344 L39 760Z"/>'), { when: 'al', zi: 2 }),
+      G(5, 5, 20, 15, { zi: 3 }), V(30, 4.6, 66, 9, svt(660, 90, '<text data-fit="650" x="656" y="70" text-anchor="end" style="' + sOST + ';font-size:66px;letter-spacing:10px" fill="#1f1a14" stroke="#f0d8a8" stroke-width="6" paint-order="stroke">{TM}</text>'), { zi: 3 }),
+      S(8, 98, 84, 22, { c: '#1f1a14', z: 12, when: '!al' }),
+      V(28, 121, 68, 14, svt(680, 140, '<g stroke="#f0d8a8" stroke-width="5" paint-order="stroke"><text x="660" y="52" text-anchor="end" style="' + sOST + ';font-size:38px;letter-spacing:5px" fill="#1f1a14">OF THE</text><text data-fit="660" x="660" y="110" text-anchor="end" style="' + sOST + ';font-size:42px;letter-spacing:4px" fill="#1f1a14">{CT} {LGW}</text></g>'), { when: '!al' }),
+      // the ribbon over crossed bats, a ball, a mitt and a mask
+      V(2.8, 104, 94.4, 33.2, svt(944, 332, '<g stroke="#5a3a1a" stroke-width="4"><path d="M120 330 L700 40" stroke="#c9924a" stroke-width="26" stroke-linecap="round"/><path d="M824 330 L244 40" stroke="#c9924a" stroke-width="26" stroke-linecap="round"/></g>' +
+        '<ellipse cx="140" cy="262" rx="98" ry="70" fill="#8a5a2c" stroke="#3a2412" stroke-width="5"/><path d="M90 250 q50 -40 100 0" fill="none" stroke="#3a2412" stroke-width="4"/>' +
+        '<g fill="none" stroke="#3a3a3a" stroke-width="9"><ellipse cx="806" cy="262" rx="74" ry="66"/><path d="M736 240 H876 M736 286 H876 M772 200 V324 M840 200 V324"/></g>' +
+        '<circle cx="472" cy="276" r="30" fill="#f6f2e6" stroke="#b0402a" stroke-width="4"/>' +
+        '<path d="M60 108 L150 80 L150 170 L60 150 L94 128Z M884 108 L794 80 L794 170 L884 150 L850 128Z" fill="#d8e4ee" stroke="#3a4a5a" stroke-width="4"/>' +
+        '<path d="M140 74 Q472 40 804 74 L804 172 Q472 138 140 172Z" fill="#eef4f8" stroke="#3a4a5a" stroke-width="5"/>' +
+        '<text data-fit="620" x="472" y="140" text-anchor="middle" style="' + sOST + ';font-size:58px;letter-spacing:3px" fill="#1d2a3a">{NM} <tspan style="font-size:40px">{CT} {LGA}</tspan></text>'), { when: 'al', zi: 3 })],
     bk: PDBK('#2a2015'), sure: 'a', note: 'the gold border' });
   // T207 (Daubert, 1912): a portrait on a deep brown ground in a thin cream border, the last name and team in spaced
   // capitals in a framed band at the foot
   def('t207', 1912, { bg: '#eadac0', tex: ['grain', 'fade'], ph: P(4.4, 4, 91.2, 118, { bg: 'linear-gradient(180deg,#3e1e16,#5a2c1e)', f: 'saturate(.95) sepia(.3) contrast(1.06)', b: '0 0 0 .35cqw #2a1a10' }),
     L: [B(4.4, 124.2, 91.2, 10.6, { bg: '#f3e6d0', sh: 'inset 0 0 0 .35cqw #2a1a10' }),
-      V(4.4, 124.2, 91.2, 10.6, svt(912, 106, '<text data-fit="880" x="456" y="72" text-anchor="middle" style="' + sHV + ';font-weight:500;font-size:46px;letter-spacing:5px" fill="#2a1a10">{LN}-{CT}</text>'))],
+      V(4.4, 124.2, 91.2, 10.6, svt(912, 106, '<text data-fit="880" x="456" y="72" text-anchor="middle" style="' + sHV + ';font-weight:500;font-size:46px;letter-spacing:5px" fill="#2a1a10">{LN}-{CT}-{LGA}</text>'))],
     bk: PDBK('#3b2a17'), sure: 'a', note: 'the brown background' });
   // Cracker Jack (Wagner, 1914): a tinted portrait on a red field, Cracker Jack and BALL PLAYERS in navy at the top, the
   // last name and team in small capitals in the cream band at the foot
   def('crackerjack', [1914, 1915], { bg: '#f3ead4', tex: ['grain', 'fade'], ph: P(3.8, 3.6, 92.4, 120, { cut: true, bg: '#ec4a36', f: 'saturate(1.1) sepia(.2) contrast(1.05) brightness(1.04)' }),
     L: [V(8, 5.4, 84, 17, svt(840, 170, '<text x="420" y="92" text-anchor="middle" textLength="760" lengthAdjust="spacingAndGlyphs" style="font-family:\'Wax F Coustard\',Georgia,serif;font-weight:900;font-size:96px" fill="#1f2f62" stroke="#f3ead4" stroke-width="6" paint-order="stroke">Cracker Jack</text>' +
         '<text x="420" y="156" text-anchor="middle" textLength="560" lengthAdjust="spacing" style="' + sHV + ';font-weight:700;font-size:50px" fill="#1f2f62" stroke="#f3ead4" stroke-width="5" paint-order="stroke">BALL PLAYERS</text>')),
-      V(4, 125, 92, 10, svt(920, 100, '<text data-fit="880" x="460" y="64" text-anchor="middle" style="' + sCP + ';font-weight:700;font-size:44px;font-variant:small-caps;letter-spacing:2px" fill="#2a2015">{LN}, <tspan style="font-size:34px">{CT} – {TM}</tspan></text>'))],
+      V(4, 125, 92, 10, svt(920, 100, '<text data-fit="880" x="460" y="64" text-anchor="middle" style="' + sCP + ';font-weight:700;font-size:44px;font-variant:small-caps;letter-spacing:2px" fill="#2a2015">{LN}, <tspan style="font-size:34px">{CT} - {LGW}</tspan></text>'))],
     bk: PDBK('#2a2015'), sure: 'a', note: 'the red background' });
   // The Sporting News M101 (Ruth, 1916): a black-and-white photograph in a ruled frame on cream, the name, position and
   // team in Clarendon under it

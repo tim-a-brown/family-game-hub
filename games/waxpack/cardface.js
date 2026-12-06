@@ -313,9 +313,15 @@
   // '!' for the others ('!rc')
   function whenOk(c, w) {
     if (!w) return true;
-    var neg = w.charAt(0) === '!', k = neg ? w.slice(1) : w, v = k === 'as' ? !!c.as : k === 'rc' ? isRookie(c) : k === 'rb' ? !!c.rb : k === 'asr' ? !!asrOf(c) : true;
+    var neg = w.charAt(0) === '!', k = neg ? w.slice(1) : w, v = k === 'as' ? !!c.as : k === 'rc' ? isRookie(c) : k === 'rb' ? !!c.rb : k === 'asr' ? !!asrOf(c)
+      : k === 'al' || k === 'nl' || k === 'fl' ? lgOfTeam(c) === k.toUpperCase() : true;
     return neg ? !v : v;
   }
+  // the league a team played in from 1900 (Lahman's codes), for the sets that print it: the T205's OF THE BOSTON
+  // NATIONALS, the T207's PITTSBURG-NAT., Cracker Jack's DETROIT - AMERICANS (fields lgw, lga; when: 'al' | 'nl' | 'fl')
+  var LG_AL = ' BOS CHA CLE DET NYA PHA SLA WS1 WAS BLA MLA BAL CHW NYY KCA MIN LAA CAL ', LG_FL = ' BLF BRF BUF CHF IND KCF NEW PTF SLF ';
+  function lgOfTeam(c) { var t = ' ' + (c.tc || '') + ' '; return !c.tc ? '' : LG_AL.indexOf(t) >= 0 ? 'AL' : LG_FL.indexOf(t) >= 0 ? 'FL' : 'NL'; }
+  var LGW = { AL: ['Americans', 'Amer.'], NL: ['Nationals', 'Nat.'], FL: ['Federals', 'Fed.'] };
   // The position as a set worded it: spec.pos (the whole design) or a layer's pm (that layer), each a preset name, a
   // map {code: words | [short, long]} or both ({base: 'of', P: 'PITCHER'}); LF, CF and RF fall back to OF in a map.
   //   of   OF for every outfielder; 'Outfield' in full
@@ -432,6 +438,7 @@
       : k === 'ps' ? posWord(pos, false, sp.pos, s.pm) : k === 'pf' ? posWord(pos, true, sp.pos, s.pm) : k === 'yr' ? (c.year ? String(c.year) : '')
       : k === 'lo' ? N.l : k === 'sx' ? N.x : k === 'ln1' ? nm[1].slice(1) : k === 'ln0' ? nm[1].charAt(0) : k === 'fn0' ? nm[0].charAt(0)
       : k === 'tm1' ? (c.kid ? 'Sandlot' : nickFor(c) || '').slice(1) : k === 'tm0' ? (c.kid ? 'Sandlot' : nickFor(c) || '').charAt(0)
+      : k === 'lgw' || k === 'lga' ? ((LGW[lgOfTeam(c)] || ['', ''])[k === 'lgw' ? 0 : 1])
       : k === 'as' ? (c.as && !spc ? 'All-Star' : '') : k === 'rc' ? (isRookie(c) ? 'Rookie' : '') : k === 'asr' ? (asrOf(c) ? String(asrOf(c)) : '') : '';
     if (c.kid && (k === 'tm' || k === 'ct' || k === 'ft')) t = 'Sandlot';
     return up ? String(t || '').toUpperCase() : String(t || '');
@@ -900,7 +907,7 @@
         n = h('div', 'wxt-sv'); place(n, l[1], l[2], l[3], l[4]);
         var cl2 = colors(c), CV = { t1: cl2[0], t2: cl2[1], i1: ink(cl2[0]), i2: ink(cl2[1]), pk: PK, pk2: PK2 };
         var sv = String(l[5]).replace(/\{(pk2?\.[a-z0-9]+)\}/g, function (m, k) { return PKN[k] || ''; }).replace(/\{(t1|t2|i1|i2|pk|pk2)\}/g, function (m, k) { return CV[k]; })
-          .replace(/\{(NM|FN|LN|TM|CT|FT|PS|PF|YR|LO|SX|LN1|LN0|TM1|TM0|FN0|AS|RC|ASR|nm|fn|ln|tm|ct|ft|ps|pf|yr|lo|sx|ln1|ln0|tm1|tm0|fn0|as|rc|asr|fL|Fl)\}/g, function (m, k) { return esc(fieldText(k, c, o, spec, l[6])); });
+          .replace(/\{(NM|FN|LN|TM|CT|FT|PS|PF|YR|LO|SX|LN1|LN0|TM1|TM0|FN0|AS|RC|ASR|nm|fn|ln|tm|ct|ft|ps|pf|yr|lo|sx|ln1|ln0|tm1|tm0|fn0|as|rc|asr|lgw|lga|LGW|LGA|fL|Fl)\}/g, function (m, k) { return esc(fieldText(k, c, o, spec, l[6])); });
         n.innerHTML = sv; if (l[6]) sty(n, l[6]);
         if (n.querySelector('[data-fit]')) fitSvg(n);
       }

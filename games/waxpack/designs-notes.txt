@@ -625,3 +625,14 @@ Tim's seven, number by number (our back against his card):
     Left Throws Right, born September 29, 1957, Tulsa, Oklahoma. Differs: weight 175 (card 176); no uniform number.
   1991 Fleer Griffey Jr.: his 1989 and 1990 Mariners rows and totals match what can be read; the card's minor league
     rows are not in the record. The record has no fleer:1991 number, so the number is the game's own (card 450).
+
+Checked 2026-12-06 against public-domain scans in Tim's Dropbox (Baseball Cards Reference, from Wikimedia Commons):
+- Old Judge (N172, 1887-1890): Anson, Kelly, Latham, Dalrymple. The 1888 cards letter the name, position and club in
+  pale ink at the photograph's foot ("A. Latham, 3rd B. St. Louis Browns"); now drawn that way. Sure: a.
+- T206 (1909-1911): three Cobbs and Wagner. The foot is spaced capitals, lighter than we had; changed. Sure: a.
+- T205 (1911): Cobb (AL) and Mattern (NL). The two leagues have different fronts: the American League card puts the
+  head in a red diamond on a field of color with the name on a ribbon over crossed bats, a glove and a mask (added,
+  when: 'al'); the National League card's foot is OF THE BOSTON NATIONALS, the league, not the nickname (fixed).
+  Not matched: the 1911 Boston NL nickname was Rustlers; the data gives Braves. Sure: b for the AL ribbon's drawing.
+- T207 (1912): McKechnie, Phelan. The band reads LAST-CITY-NAT. (or AMER.); the league was missing. Sure: a.
+- Cracker Jack (1914-1915): Cobb. The foot is "COBB, DETROIT - AMERICANS", the league, not the nickname; fixed. Sure: a.
