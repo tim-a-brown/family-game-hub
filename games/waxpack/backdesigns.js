@@ -656,6 +656,59 @@
   Object.keys(DRC).forEach(function (y) { def('donruss', +y, DR(+y, DRC[y])); });
   range(1991, 2005).concat(range(2014, 2025)).forEach(function (y) { def('donruss', y, merge(DR(y, ['#3a6fb0', '#c8352b', '#2a7a3a', '#5a3a8a', '#1b1b1b'][y % 5]), { sure: 'c', note: 'by the 1982-1990 plan' })); });
 
+  // ── SkyBox 1997-2000, each year from real backs (Tim's references: four cards a year). 2001 takes 2000's.
+  var SBLEG = 'MAJOR LEAGUE BASEBALL TRADEMARKS AND COPYRIGHTS ARE USED WITH PERMISSION OF MAJOR LEAGUE BASEBALL PROPERTIES, INC. OFFICIALLY LICENSED PRODUCT MLBPA.';
+  // 1997 E-X2000 (Thomas, Appier, Pettitte, McGwire): the front's rainbow foil, a second photograph in a cream frame
+  // with the club's mark at its lower right, the number at the top right; the name in spaced capitals on a light
+  // strip, his facts on one line, last season and his totals, the legal lines
+  def('skybox', 1997, { st: '#2a2a6a', ink: '#fff', ip: 'thirds', yr: 4, tm: 'nick', tot: 'MLB TOTALS', sure: 'a', last: 1,
+    B: [B(0, 0, 100, 140, { bg: 'radial-gradient(ellipse 60% 40% at 70% 20%,rgba(255,255,255,.3),transparent 70%),conic-gradient(from 200deg at 40% 55%,#3a3fb8,#8a4fd6,#2fb8d8,#3a3fb8,#d84fa8,#8a4fd6,#3a3fb8)' }),
+      B(8, 5, 80, 88, { bg: '#efe2d6', sh: '0 .4cqw 1cqw rgba(0,0,0,.4)' }), Ph(10.4, 7.4, 75.2, 83.2, { f: 'saturate(1.08) contrast(1.05)' }),
+      B(70, 76, 14, 13, { bg: 'rgba(255,255,255,.9)', rd: '50%' }), Lg(71, 77, 12, 11, {}),
+      T('{NO}', 86, 2, 12, 6, { f: 'grot', w: 700, z: 3.6, c: '#fff', al: 'r', dyn: 1 }),
+      B(8, 96, 84, 6, { bg: 'linear-gradient(90deg,#e8e0f0,#fff,#e0e8f0)' }), T('{NAME}', 8, 96, 84, 6, { f: 'grot', w: 900, z: 4.2, c: '#1b1b2a', up: 1, al: 'c', ls: '.28em' }),
+      Bio(6, 103, 88, 4.6, [[['HT:', 'HT'], ['WT:', 'WT'], ['BATS:', 'BATS'], ['THROWS:', 'THROWS'], ['BORN:', 'BORN']]], { f: 'grot', w: 700, z: 2.2, c: '#fff', up: 1, bf: 'mdy', bp: 1, st: 'postal', htf: 'sp' }),
+      ['tbl', 6, 108, 88, 13, { last: 1, b: C.b85, p: C.p85, f: 'grot', w: 700, z: 2.4, c: '#fff', cls: 'rule' }],
+      T(SBLEG + ' © 1997 FLEER/SKYBOX INTERNATIONAL LP. PRINTED IN U.S.A.', 22, 124, 56, 12, { f: 'grot', z: 1.5, c: '#fff', wrap: 1, al: 'c', legal: 1 }),
+      Mk(6, 128, 14, 6, { c: '#fff', f: 'frank', z: 2.6 })] });
+  // 1998 Dugout Axcess (Thomas, Appier, Pettitte, Giambi): the name in large serif up the left side, his facts and his
+  // record turned on end beside it, a second photograph at the right with the number in a box at its top right, and
+  // under it his story where the card printed a teammate's words about him
+  def('skybox', 1998, { st: '#f4f2ee', ink: '#1b1b1b', ip: 'thirds', yr: 4, tm: 'nick', tmUp: false, tot: 'MLB TOTALS', sure: 'b',
+    note: 'the real back has a teammate’s words about him with the teammate’s photograph; here his own story',
+    B: [B(0, 0, 100, 140, { bg: 'linear-gradient(90deg,#d8d4cc 0 39%,#f4f2ee 39%)' }),
+      V('{FIRST} {LAST}', 7.5, 70, 126, 11, { f: 'times', w: 700, z: 8.6 }),
+      ['tbl', -38, 63, 120, 16, { rot: -90, last: 3, b: { k: 'y club G AB R H 2B 3B HR RBI SB AVG', hd: 'YR CLUB G AB R H 2B 3B HR RBI SB AVG' }, p: { k: 'y club W L ERA G GS IP PH BB SO', hd: 'YR CLUB W L ERA G GS IP H BB SO' }, f: 'grot', w: 700, z: 2.4 }],
+      ['bio', -25, 68.5, 120, 5, { rot: -90, L: [[['HT:', 'HT'], ['WT:', 'WT'], ['BATS:', 'BATS'], ['THROWS:', 'THROWS'], ['BORN:', 'BORN']]], f: 'grot', w: 700, z: 2.2, bf: 'mdy', bp: 1, st: 'postal', htf: 'sp' }],
+      Ph(40, 4, 57, 82, { f: 'saturate(1.08)' }), B(85, 6, 10, 7, { bg: '#1b1b1b' }), T('{NO}', 85, 6, 10, 7, { f: 'grot', w: 900, z: 3.6, c: '#fff', al: 'c', dyn: 1 }),
+      Bl(40, 89, 56, 36, { f: 'grot', it: 1, z: 3, n: 4, al: 'l' }),
+      Mk(3, 128, 22, 8, { c: '#1b1b1b', f: 'frank', z: 3 }),
+      T('© 1998 FLEER/SKYBOX INTERNATIONAL LP. ' + SBLEG, 40, 127, 57, 10, { f: 'grot', z: 1.5, wrap: 1, legal: 1 })] });
+  // 1999 SkyBox Premium (Rogers, Hernandez, Giambi, B. Williams): dark, a close sepia photograph of his face at the
+  // right, the last name huge in red capitals over the first name in white, his record on end down the left, his facts
+  // beside a red plate with the club's mark, the number at the lower left
+  def('skybox', 1999, { st: '#1c1714', ink: '#e8e0d4', ip: 'thirds', yr: 4, tm: 'nick', tot: 'MLB TOTALS', sure: 'b', note: 'the red plate holds his jersey number on the real card; here the club’s mark',
+    B: [Ph(30, 18, 70, 104, { f: 'grayscale(1) sepia(.75) contrast(1.15) brightness(.95)' }), B(30, 18, 70, 104, { bg: 'linear-gradient(90deg,#1c1714,transparent 30%),linear-gradient(0deg,#1c1714 12%,transparent 42%)' }),
+      T('{LAST}', 3, 1, 94, 14, { f: 'frank', w: 900, z: 12, c: '#e8332a', up: 1, sfx: 'comma' }), T('{FIRST}', 4, 13, 60, 7, { f: 'frank', w: 900, z: 5.4, c: '#f4efe6', up: 1 }),
+      ['tbl', -28, 55, 86, 22, { rot: -90, last: 8, b: { k: 'y club G AB R H 2B 3B HR RBI SB AVG', hd: 'YEAR TEAM G AB R H 2B 3B HR RBI SB AVG' }, p: { k: 'y club W L ERA G GS IP PH BB SO', hd: 'YEAR TEAM W L ERA G GS IP H BB SO' }, f: 'grot', w: 700, z: 2.4, c: '#e8e0d4' }],
+      B(2, 112, 15, 13, { bg: '#e8332a' }), Lg(3.5, 113, 12, 11, {}),
+      Bio(19, 112, 48, 13, [[['BORN:', 'BORN']], [['HT:', 'HT'], ['WT:', 'WT']], [['BATS:', 'BATS']], [['THROWS:', 'THROWS']]], { f: 'grot', w: 700, z: 2.2, up: 1, bf: 'mdy', bp: 1, st: 'postal', htf: 'sp' }),
+      B(2, 127, 9, 6, { bg: '#f4efe6' }), T('{NO}', 2, 127, 9, 6, { f: 'grot', w: 900, z: 3.2, c: '#1c1714', al: 'c', dyn: 1 }),
+      T(SBLEG + ' © 1999 FLEER/SKYBOX INTERNATIONAL LP.', 13, 127, 62, 9, { f: 'grot', z: 1.4, wrap: 1, legal: 1 }), Mk(78, 129, 19, 6, { c: '#d9ad3a', f: 'frank', z: 2.8 })] });
+  // 2000 SkyBox (Martinez, Hernandez, Damon, Hudson): white, a second photograph fading into a soft burst of color,
+  // the number at the top right, his facts at the left over it, the name in large orange serif capitals outlined, his
+  // record with every season, the legal lines and the marks
+  var SB0 = { st: '#fbfaf6', ink: '#1b1b1b', ip: 'thirds', yr: 4, tm: 'nick', tot: 'MLB TOTALS', sure: 'a',
+    B: [Ph(8, 3, 84, 84, { f: 'saturate(1.05)' }),
+      B(8, 3, 84, 84, { bg: 'radial-gradient(ellipse 50% 52% at 50% 46%,rgba(251,250,246,0) 52%,rgba(232,140,80,.32) 70%,rgba(244,200,170,.8) 84%,#fbfaf6 98%)', zi: 2 }),
+      T('{NO}', 84, 2, 12, 7, { f: 'times', w: 700, it: 1, z: 4.4, al: 'r', dyn: 1 }),
+      Bio(4, 70, 44, 15, [[['BORN:', 'BORN']], [['HT:', 'HT'], ['WT:', 'WT']], [['BATS:', 'BATS']], [['THROWS:', 'THROWS']]], { f: 'grot', w: 700, z: 2.2, up: 1, bf: 'mdy', bp: 1, st: 'postal', htf: 'sp', cls: 'c' }),
+      T('{NAME}', 4, 86, 92, 9, { f: 'cinz', w: 700, z: 6.6, c: '#fbe2cc', ks: '.18cqw #d8642a', up: 1, al: 'c', ls: '.04em' }),
+      ['tbl', 4, 96, 92, 26, { b: C.b85, p: C.p85, f: 'grot', w: 700, z: 2.4 }],
+      T(SBLEG + ' © 2000 FLEER/SKYBOX INTERNATIONAL LP. PRINTED IN U.S.A.', 4, 124, 70, 10, { f: 'grot', z: 1.5, wrap: 1, legal: 1 }), Mk(76, 127, 20, 7, { c: '#c8452a', f: 'frank', z: 3 })] };
+  def('skybox', 2000, SB0);
+  def('skybox', 2001, merge(SB0, { sure: 'c', note: 'by its 2000 back' }));
+
   // ── The other modern makers (Ultra, Flair, SP, Collector's Choice, SkyBox, Diamond Kings, Pinnacle, Select, Studio,
   // Leaf, Sportflics, Pacific): no back of theirs could be gathered, so each is drawn by the plan of its era's photo
   // backs (a second photograph, the record with every season, the story) in the maker's own colors, rated c

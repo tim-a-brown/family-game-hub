@@ -424,7 +424,7 @@
     else if (v === 'Fl') t = (N.f ? N.f.toUpperCase() + ' ' : '') + N.l + sx;   // BROOKS Robinson
     else t = k === 'fn' ? nm[0] : k === 'ln' ? nm[1] : k === 'nm' ? (nm[0] ? nm[0] + ' ' : '') + nm[1] : k === 'tm' ? nickFor(c) : k === 'ct' ? ft.city : k === 'ft' ? ft.full
       : k === 'ps' ? posWord(pos, false, sp.pos, s.pm) : k === 'pf' ? posWord(pos, true, sp.pos, s.pm) : k === 'yr' ? (c.year ? String(c.year) : '')
-      : k === 'lo' ? N.l : k === 'sx' ? N.x : k === 'ln1' ? nm[1].slice(1) : k === 'ln0' ? nm[1].charAt(0)
+      : k === 'lo' ? N.l : k === 'sx' ? N.x : k === 'ln1' ? nm[1].slice(1) : k === 'ln0' ? nm[1].charAt(0) : k === 'fn1' ? nm[0].slice(1) : k === 'fn0' ? nm[0].charAt(0)
       : k === 'tm1' ? (c.kid ? 'Sandlot' : nickFor(c) || '').slice(1) : k === 'tm0' ? (c.kid ? 'Sandlot' : nickFor(c) || '').charAt(0)
       : k === 'as' ? (c.as && !spc ? 'All-Star' : '') : k === 'rc' ? (isRookie(c) ? 'Rookie' : '') : k === 'asr' ? (asrOf(c) ? String(asrOf(c)) : '') : '';
     if (c.kid && (k === 'tm' || k === 'ct' || k === 'ft')) t = 'Sandlot';
@@ -713,7 +713,7 @@
         n = h('div', 'wxt-sv'); place(n, l[1], l[2], l[3], l[4]);
         var cl2 = colors(c), CV = { t1: cl2[0], t2: cl2[1], i1: ink(cl2[0]), i2: ink(cl2[1]), pk: PK, pk2: PK2 };
         var sv = String(l[5]).replace(/\{(pk2?\.[a-z0-9]+)\}/g, function (m, k) { return PKN[k] || ''; }).replace(/\{(t1|t2|i1|i2|pk|pk2)\}/g, function (m, k) { return CV[k]; })
-          .replace(/\{(NM|FN|LN|TM|CT|FT|PS|PF|YR|LO|SX|LN1|LN0|TM1|TM0|AS|RC|ASR|nm|fn|ln|tm|ct|ft|ps|pf|yr|lo|sx|ln1|ln0|tm1|tm0|as|rc|asr|fL|Fl)\}/g, function (m, k) { return esc(fieldText(k, c, o, spec, l[6])); });
+          .replace(/\{(NM|FN|LN|TM|CT|FT|PS|PF|YR|LO|SX|LN1|LN0|FN1|FN0|TM1|TM0|AS|RC|ASR|nm|fn|ln|tm|ct|ft|ps|pf|yr|lo|sx|ln1|ln0|fn1|fn0|tm1|tm0|as|rc|asr|fL|Fl)\}/g, function (m, k) { return esc(fieldText(k, c, o, spec, l[6])); });
         n.innerHTML = sv; if (l[6]) sty(n, l[6]);
         if (n.querySelector('[data-fit]')) fitSvg(n);
       }
@@ -1142,6 +1142,8 @@
     if (s.al) st.textAlign = { l: 'left', c: 'center', r: 'right', j: 'justify' }[s.al];
     if (s.rd != null) st.borderRadius = typeof s.rd === 'number' ? s.rd + 'cqw' : s.rd;
     if (s.sh) st.boxShadow = col(s.sh);
+    if (s.ts) st.textShadow = s.ts;
+    if (s.ks) st.webkitTextStroke = s.ks;
     if (s.cp) st.clipPath = s.cp;
     if (s.rot) st.transform = 'rotate(' + s.rot + 'deg)';
     if (s.o != null) st.opacity = s.o;
@@ -1154,7 +1156,7 @@
     type: "'Wax B Type', 'Courier New', monospace", fell: "'Wax Fell', Georgia, serif", cinz: "'Wax Cinzel', Georgia, serif", pag: "'Wax Pagella', Georgia, serif" };
   function bkTable(R, role, spec, s) {   // the year-by-year record: every stint a line, the totals
     var def = role === 'p' ? s.p || s.b : s.b || s.p, cols = def.k.split(' '), hd = (def.hd || def.k).split(' ');
-    if (s.last) { var ys = []; R.forEach(function (r) { if (ys.indexOf(r.y) < 0) ys.push(r.y); }); ys = ys.slice(-s.last); R = R.filter(function (r) { return ys.indexOf(r.y) >= 0; }); }
+    var R0 = R; if (s.last) { var ys = []; R.forEach(function (r) { if (ys.indexOf(r.y) < 0) ys.push(r.y); }); ys = ys.slice(-s.last); R = R.filter(function (r) { return ys.indexOf(r.y) >= 0; }); }
     var t = h('table', 'wbk-st' + (s.cls ? ' ' + s.cls : '')), th = h('thead'), tr = h('tr');
     hd.forEach(function (x, i) { var c0 = h('th', '', x === '-' ? '' : x.replace(/_/g, ' ')); if (def.fr) { var fr = def.fr.split(' ')[i]; if (fr && fr !== '-') { c0.appendChild(h('br')); c0.appendChild(h('small', '', fr.replace(/_/g, ' '))); } } if (/^(y|club|lg)$/.test(cols[i])) c0.className = 'l'; tr.appendChild(c0); });
     th.appendChild(tr); t.appendChild(th);
@@ -1162,7 +1164,7 @@
     R.forEach(function (row) { var r = h('tr'); bkCells(row, role, spec, cols).forEach(function (v, i) { r.appendChild(bkTd(v, spec, i < 2 && /^(y|club|lg)$/.test(cols[i]))); }); tb.appendChild(r); });
     t.appendChild(tb);
     if (R.length && s.tot !== false) {
-      var tf = h('tfoot'), r2 = h('tr', 'tot'), T = sumRows(R, role), cl = bkCells(T, role, spec, cols, true, R);
+      var tf = h('tfoot'), r2 = h('tr', 'tot'), T = sumRows(s.last ? R0 : R, role), cl = bkCells(T, role, spec, cols, true, s.last ? R0 : R);
       var lab = h('td', 'l lab'); lab.appendChild(h('span', '', cl[0])); lab.colSpan = 0; cols.forEach(function (k, i) { if (i === lab.colSpan && /^(y|club|lg)$/.test(k)) lab.colSpan++; }); lab.colSpan = Math.max(1, lab.colSpan); r2.appendChild(lab);
       for (var i = lab.colSpan; i < cl.length; i++) r2.appendChild(bkTd(cl[i], spec));
       tf.appendChild(r2); t.appendChild(tf);

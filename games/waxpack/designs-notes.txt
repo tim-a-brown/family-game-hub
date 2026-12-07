@@ -258,7 +258,20 @@ SP: a 1993 (Jeter, a Premier Prospects card: the base card's look is the same), 
   small picture only); c 1996-2010 (as 1995)
 Collector's Choice b 1994 (round 3, drawn from the sideways Future Foundation card of the set, A-Rod: the black bar down
   the right with the tall last name, the black foot with the mark and the team on a white plate), c 1995-1998 (as 1994);
-  SkyBox c 1997-2001: no real card front of a base card was found; the look is a guess with the maker's logo.
+  SkyBox 1997-2001 (2026-12-06, designs/skybox.js and backdesigns.js; drawn from Tim's 32 reference scans in Dropbox
+  /Wax Pack refs/SkyBox, four players a year, fronts and backs): a 1997 E-X2000 (Thomas, Appier, Pettitte, McGwire:
+  the player cut out over a cream frame and a sky window on rainbow foil, the name in gold condensed letters, the E-X
+  mark, the club and position on a black strip; the back the foil again, a second photo in a cream frame, the name in
+  spaced capitals, last season and career totals); a 1998 Dugout Axcess (Thomas, Appier, Pettitte, Giambi: full-bleed
+  photo, flame streaks in the club's colors, the black swoosh and the white name plate in lowercase, the Dugout Axcess
+  mark; back b, the name and record on end down a gray panel, a second photo, his story where the real card has a
+  teammate's words); a 1999 Premium (Rogers, Hernandez, Giambi, B. Williams: a washed photo tinted by the club, the
+  gold foil square with the mark, the initials in gold script, the name in gold capitals; back b, dark with a sepia
+  photo, the last name huge in red, the record on end, the club's mark on the red plate where the real card has the
+  jersey number); a 2000 (Martinez, Hernandez, Damon, Hudson: frosted photo, the silver SKYBOX plate, the first name in
+  small serif capitals over the last name large, the club and position in red; back a, white with the photo fading
+  into an orange halo, the name in orange outlined serif capitals, every season). 2001 c: no 2001 SkyBox base card
+  was found, so it is drawn as 2000. Each year's mark is in logos/makers.js.
 Round 5 (ud group, 2026-11-29), each laid beside the real card for the same player, team and season with the
   scratchpad's same.js:
   Bowman 2005 (Kemp) redrawn: the photo window rounded deep at its top right and lower left only (no white outline), cyan
