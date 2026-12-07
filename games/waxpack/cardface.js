@@ -111,14 +111,22 @@
   // frame:   a gray stock border, the photo framed in two lines, a block nameplate with the position at its end
   // script:  white border, a thick team-colored frame, the name in script over a swash
   // gloss:   the photo to a thin dark edge, a gradient nameplate and a foil rule (the 1990s)
-  var STYLES = ['vintage', 'corner', 'stripe', 'frame', 'script', 'gloss'];
+  // The eras before 1980 that no maker's design covers (and every year before 1980 in a build without them) have
+  // looks of their own, original designs in the manner of what those years printed (Tim's reference folder of the real
+  // cards, Dropbox "Baseball Cards Reference", 2026-12-07):
+  // cabinet: a studio photograph mounted on dark card with a gilt edge, the name as a photographer's imprint (to 1886)
+  // plug:    a sepia photo in a black border with a gilt rule, the name in small capitals (1887 to 1908)
+  // strip:   a soft gray-brown photo on rough cardboard, the name lettered by hand in white over it (1923 to 1932)
+  // exhibit: a glossy black-and-white photo in a white border, signed across it in white ink (1942 to 1947)
+  var STYLES = ['vintage', 'corner', 'stripe', 'frame', 'script', 'gloss', 'cabinet', 'plug', 'strip', 'exhibit'];
+  var ERAS = [[1886, 'cabinet'], [1908, 'plug'], [1922, 'vintage'], [1932, 'strip'], [1941, 'vintage'], [1947, 'exhibit']];
   var BY_YEAR = { 1980: 'corner', 1981: 'frame', 1982: 'stripe', 1983: 'script', 1984: 'corner', 1985: 'stripe', 1986: 'frame',
     1987: 'script', 1988: 'corner', 1989: 'stripe', 1990: 'frame', 1991: 'gloss', 1992: 'script', 1993: 'gloss', 1994: 'corner',
     1995: 'gloss', 1996: 'frame', 1997: 'gloss', 1998: 'stripe', 1999: 'gloss' };
   function styleFor(c) {
     var y = (c && c.year) || 0;
     if (!y) return 'corner';
-    if (y < 1980) return 'vintage';
+    if (y < 1980) { for (var i = 0; i < ERAS.length; i++) if (y <= ERAS[i][0]) return ERAS[i][1]; return 'vintage'; }
     if (BY_YEAR[y]) return BY_YEAR[y];
     return y % 2 ? 'gloss' : 'stripe';
   }
@@ -763,6 +771,11 @@
     else if (c.kid) np.appendChild(h('span', 'wxc-tm', 'Sandlot'));
     d.appendChild(np);
     if (pos) d.appendChild(h('b', 'wxc-pos', pos));
+    if (st === 'exhibit' && !(c.kind && c.kind !== 'player') && c.name) {   // his name signed across the photo, in his own hand
+      var sh = sigHand(c), sg = h('span', 'wxc-sig', c.name);
+      sg.style.fontFamily = sh.f; sg.style.setProperty('--sz', sh.z * Math.min(1, 15 / Math.max(1, c.name.length))); sg.style.transform = 'rotate(' + sh.r + 'deg)';
+      d.appendChild(sg);
+    }
     var mk = mark(c); if (mk) d.appendChild(mk);
     d.appendChild(h('i', 'wxc-fx'));
     watch(d);
