@@ -1,100 +1,106 @@
 'use strict';
-// SkyBox (Upper Deck's permission, 2026-11-28): the SkyBox-branded base set of each year the game's skybox:<year> means,
-// one design a year (designs.js has the format; WaxDesigns.kit has the parts). A def here takes the place of the year's
-// def in designs.js. The sets:
-//   1997  SkyBox E-X2000 (102 cards, Fleer/SkyBox)       1998  SkyBox Dugout Axcess (150 cards)
-//   1999  SkyBox Premium (300 cards)                       2000  SkyBox (250 cards)
-// No SkyBox-branded base baseball set of 2001 was found (that year's E-X is Fleer's); skybox:2001 keeps designs.js's old guess.
-// Each year is drawn from real cards (2026-12-03): fronts and backs of four base cards a set from TCDB, gathered on Tim's
-// computer (E-X2000 #15 Thomas, #23 Appier, #34 Pettitte, #38 McGwire; Dugout Axcess #59 Thomas, #68 Appier, #75
-// Pettitte, #78 Giambi; Premium #34 Rogers, #42 Hernandez, #80 Giambi, #95 Williams; 2000 #35 Martinez, #37 Hernandez,
-// #44 Damon, #47 Hudson). The backs are in backdesigns.js. designs-notes.txt has what each rests on.
+// SkyBox's baseball fronts, year by year (The Upper Deck Company's permission, 2026-11-28, covers SkyBox). designs.js
+// has the format; WaxDesigns.kit has the parts. Each year is the set SkyBox put out under its own name that year, drawn
+// from the real cards Tim gathered (Dropbox, Wax Pack refs/SkyBox, four cards a year with their backs); the cards and
+// how sure each is are in games/waxpack/designs-notes.txt.
+//   1997 E-X2000, 1998 Dugout Axcess, 1999 SkyBox Premium, 2000 SkyBox (2001 drawn as 2000: no card to compare).
 (function (root) {
-  var K = root.WaxDesigns && root.WaxDesigns.kit; if (!K) return;
-  var def = K.def, P = K.P, B = K.B, T = K.T, V = K.V;
-  function sv(x, y, w, h, body, s) {
-    return V(x, y, w, h, '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">' + body + '</svg>', s);
+  var W = root.WaxDesigns, K = W && W.kit; if (!K) return;
+  var def = K.def, P = K.P, B = K.B, T = K.T, V = K.V, MK = K.K, bk = K.bk;
+  var HV = "'Helvetica Neue',Helvetica,'Wax F Arimo',Arial,sans-serif", HVF = 'font-family:' + HV;
+  function sv(w, h, body) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>'; }
+
+  // 1997 E-X2000 (Frank Thomas, Kevin Appier, Andy Pettitte, Mark McGwire): a swirl of rainbow foil to every edge, its
+  // main color changing card to card; a cream frame round a window of sky (a sunset, storm clouds, a blue sky); the
+  // player cut out of his photograph and standing over the frame and the foil; the name in tall condensed gold
+  // capitals and small letters with a dark keyline at the lower left, the E-X2000 mark at the lower right, and the team
+  // and position in small spaced white capitals on a black strip at the foot
+  var SWIRL = [{ a: '#3a3fb8', b: '#8a4fd6', c: '#2fb8d8', d: '#d84fa8' }, { a: '#e0901c', b: '#f2c84a', c: '#d8402a', d: '#8a4fd6' },
+    { a: '#c8327a', b: '#f06aa8', c: '#7a3ad0', d: '#f2a040' }, { a: '#d82a4a', b: '#f05a9a', c: '#8a2ad0', d: '#f0a040' },
+    { a: '#2a8a6a', b: '#4fd0a8', c: '#3a6ad8', d: '#d8c84a' }];
+  var SKY = [
+    // sunset
+    'radial-gradient(ellipse 46% 7% at 64% 18%,rgba(255,170,70,.85),transparent 70%),radial-gradient(ellipse 40% 6% at 30% 30%,rgba(255,150,60,.8),transparent 70%),' +
+    'radial-gradient(ellipse 55% 8% at 70% 44%,rgba(240,120,50,.75),transparent 70%),radial-gradient(ellipse 36% 5% at 24% 58%,rgba(255,180,90,.7),transparent 70%),' +
+    'radial-gradient(ellipse 60% 9% at 50% 86%,rgba(255,150,40,.85),transparent 70%),linear-gradient(180deg,#4a2238,#7a3640 40%,#5a2c3c 70%,#a8502c)',
+    // storm clouds
+    'radial-gradient(ellipse 40% 16% at 26% 24%,rgba(240,240,236,.75),transparent 70%),radial-gradient(ellipse 30% 14% at 74% 40%,rgba(225,226,222,.7),transparent 70%),' +
+    'radial-gradient(ellipse 50% 18% at 40% 70%,rgba(70,74,78,.85),transparent 70%),radial-gradient(ellipse 36% 12% at 80% 84%,rgba(210,212,208,.6),transparent 70%),' +
+    'linear-gradient(180deg,#5c6266,#8a9094 40%,#4e5458 75%,#6e7478)',
+    // a blue sky
+    'radial-gradient(ellipse 44% 12% at 30% 26%,rgba(255,255,255,.9),transparent 70%),radial-gradient(ellipse 34% 10% at 76% 46%,rgba(255,255,255,.85),transparent 70%),' +
+    'radial-gradient(ellipse 50% 14% at 46% 74%,rgba(250,250,255,.85),transparent 70%),linear-gradient(180deg,#3a6ec8,#6a9ae0 55%,#a8c8f0)'];
+  def('skybox', 1997, { bg: 'radial-gradient(ellipse 60% 40% at 72% 18%,rgba(255,255,255,.35),transparent 70%),conic-gradient(from 200deg at 38% 62%,pk.a,pk.b,pk.c,pk.a,pk.d,pk.b,pk.a)',
+    tex: ['gloss'], pal: SWIRL, pal2: SKY,
+    ph: P(3, 3, 94, 128, { f: 'saturate(1.08) contrast(1.06)', cut: { bg: 'rgba(0,0,0,0)', edge: 1, cf: 'drop-shadow(0 .5cqw .8cqw rgba(0,0,0,.45))' } }),
+    L: [B(11, 11.4, 78, 97.4, { bg: '#efe2d6', sh: 'inset 0 0 0 .3cqw #b9a898, 0 .4cqw 1cqw rgba(0,0,0,.35)', zi: 0 }),
+      B(13.6, 14, 72.8, 92.2, { bg: 'pk2', sh: 'inset 0 0 0 .25cqw #8a7a6a', zi: 0 }),
+      T('nm', 7, 113.4, 72, 15, { f: "'Wax F Pathway Gothic One','Wax Block',var(--cond)", w: 400, z: 12, c: '#e9c25a', kl: { w: .5, c: '#2a1d08' }, ts: '.3cqw .4cqw 0 rgba(0,0,0,.55)', lh: 1, ls: '-.01em' }),
+      MK(78, 109, 20, 20),
+      B(7, 130, 86, 5.2, { bg: '#111' }),
+      T('{FT} • {PS}', 9, 130.2, 82, 4.8, { f: HV, w: 700, z: 2.7, c: '#fff', up: 1, ls: '.32em', al: 'c' })],
+    bk: bk('white', {}), sure: 'a' });
+
+  // 1998 Dugout Axcess (Thomas, Appier, Pettitte, Jason Giambi): the photograph to every edge with a streaky burst of
+  // foil coming in from the top right and along the foot in colors that suit the club; a black swoosh like a ring laid
+  // flat at the lower left; the name in heavy slab small letters on a white plate ruled in black, the club in white
+  // bold italic small letters under it, the position in a small black pill joined to the plate by a thin black bracket,
+  // and the Dugout Axcess mark over the plate at the right
+  // the burst's colors by club, as the cards had it (orange for the White Sox, green and gold for the A's)
+  var FIRE = { a: '#f2a02a', b: '#e0402a', c: '#f6d24a' }, LEAF = { a: '#3ab04a', b: '#e0b02a', c: '#9ad84a' }, SEA = { a: '#2a6ad8', b: '#5ad0f0', c: '#e8e8f0' };
+  var FLAME = { OAK: LEAF, SEA: { a: '#1a9a8a', b: '#5ad0c0', c: '#e8e8f0' }, FLO: { a: '#1a9a8a', b: '#f2a02a', c: '#5ad0c0' }, COL: { a: '#7a3ad0', b: '#c8c8d8', c: '#b080f0' },
+    KCA: SEA, LAN: SEA, TOR: SEA, NYA: SEA, NYN: { a: '#2a6ad8', b: '#f2802a', c: '#5ad0f0' }, TEX: SEA, MIN: SEA, MON: SEA, CHN: SEA, MIL: SEA, SDN: SEA, TBA: SEA, _: FIRE };
+  function streaks() {
+    var s = '', i, x, y, k;
+    for (i = 0; i < 26; i++) {   // from the top right corner, raking down to the left
+      x = 101 - (i % 6) * 1.8; y = (i * 5.3) % 46; k = ['a', 'b', 'c'][i % 3];
+      s += '<path d="M' + (x + 4) + ' ' + (y - 3) + 'L' + (x - 9 - (i % 4) * 3) + ' ' + (y + 7 + (i % 5)) + '" stroke="{pk.' + k + '}" stroke-width="' + (.5 + (i % 4) * .35) + '" stroke-linecap="round" opacity="' + (.45 + (i % 3) * .18) + '"/>';
+    }
+    for (i = 0; i < 40; i++) {   // along the foot, rising to the right
+      x = (i * 7.3) % 104 - 2; y = 140 - (i % 6) * 3.2; k = ['a', 'b', 'c'][i % 3];
+      s += '<path d="M' + x + ' ' + y + 'L' + (x + 8 + (i % 3) * 3) + ' ' + (y - 9 - (i % 4) * 2) + '" stroke="{pk.' + k + '}" stroke-width="' + (.6 + (i % 4) * .4) + '" stroke-linecap="round" opacity="' + (.4 + (i % 3) * .2) + '"/>';
+    }
+    return '<defs><linearGradient id="sbd8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="{pk.a}" stop-opacity=".55"/></linearGradient>' +
+      '<linearGradient id="sbf8" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{pk.a}" stop-opacity="0"/><stop offset="1" stop-color="{pk.b}" stop-opacity=".7"/></linearGradient></defs>' +
+      '<path d="M70 0H100V44Q92 22 70 0Z" fill="url(#sbd8)"/><path d="M0 118Q50 112 100 104V140H0Z" fill="url(#sbf8)"/>' + s;
   }
-  var HV = "font-family:'Helvetica Neue',Helvetica,'Wax F Arimo',Arial,sans-serif", ARCB = "font-family:'Wax F T9 Archivo Black','Wax Heavy',sans-serif",
-    PAG = "font-family:'Wax Pagella',Georgia,serif", CIN = "font-family:'Wax Cinzel',Georgia,serif", SCR = "font-family:'Wax Sig Allura','Wax Script',cursive";
-  function tx(t, x, y, z, st, fill, o) {
-    o = o || {};
-    return '<text x="' + x + '" y="' + y + '" font-size="' + z + '" style="' + st + '" fill="' + fill + '"' + (o.a ? ' text-anchor="' + o.a + '"' : '') +
-      (o.ls ? ' letter-spacing="' + o.ls + '"' : '') + (o.op ? ' fill-opacity="' + o.op + '"' : '') +
-      (o.sk ? ' stroke="' + o.sk + '" stroke-width="' + (o.sw || .4) + '" paint-order="stroke" stroke-linejoin="round"' : '') + (o.fit ? ' data-fit="' + o.fit + '"' : '') + '>' + t + '</text>';
-  }
-  function foil(id, a, b, c) {
-    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset=".48" stop-color="' + b + '"/>' +
-      '<stop offset=".56" stop-color="' + c + '"/><stop offset="1" stop-color="' + a + '"/></linearGradient></defs>';
-  }
-  var BACK = K.bk('white', { st: '#f2f5f9', ink: '#10224a', hd: '#10224a', hi: '#fff', bx: '#ffffff' });
+  def('skybox', 1998, { bg: '#2a2a2a', tex: ['gloss'], pal: FLAME, ph: P(0, 0, 100, 140, { f: 'saturate(1.12) contrast(1.05)' }),
+    L: [V(0, 0, 100, 140, sv(100, 140, streaks())),
+      V(2, 104, 66, 22, sv(66, 22, '<path d="M64 4C40 -1 6 2 2 10C-1 16 18 20 40 19L40 15.6C20 16.4 6 14 7.4 10.4C9 5.6 36 3 64 4Z" fill="#141414"/>' +
+        '<path d="M62 7.6C42 4 14 5.6 10 10" fill="none" stroke="#3a3a3a" stroke-width=".6"/>')),
+      V(36, 116, 62, 20, sv(62, 20, '<rect x="1" y="1" width="60" height="10.6" fill="#fff" stroke="#141414" stroke-width="1.2"/>' +
+        '<path d="M14 11.6V17H50" fill="none" stroke="#141414" stroke-width=".9"/><path d="M58 11.6V14.4" stroke="#141414" stroke-width=".9"/>')),
+      T('nm', 38, 116.8, 58, 9.4, { f: "'Wax F Coustard',var(--slab),Georgia,serif", w: 800, z: 6.4, c: '#141414', lo: 1, al: 'c' }),
+      B(85.4, 129.8, 12.6, 5.6, { bg: '#141414', rd: '2.8cqw', sh: '0 0 0 .3cqw rgba(255,255,255,.5)' }),
+      T('PS', 85.4, 129.8, 12.6, 5.6, { f: HV, w: 900, z: 3, c: '#fff', al: 'c' }),
+      T('ft', 3, 128.6, 62, 7.6, { f: HV, w: 900, it: 1, z: 4.8, c: '#fff', lo: 1, kl: { w: .45, c: '#141414' }, ts: '.3cqw .3cqw 0 rgba(0,0,0,.6)' }),
+      MK(70, 96, 28, 19)],
+    bk: bk('white', {}), sure: 'a' });
 
-  // ── 1997 E-X2000: a holographic foil card whose rays burst up from the foot, in one of the set's foils (blue, gold,
-  // red, magenta, purple); a window in the middle, framed in white, with a sky behind the player cut out of his photo;
-  // the name across the foot in large bronze lettering with a dark keyline, the E-X2000 mark beside it at the right,
-  // and the team and position in small spaced capitals on a dark strip along the bottom. No team mark on the front ──
-  var EXF = { _: ['#3657e0', '#e0901e', '#e02a4a', '#cf2aa6', '#7a3ad8'], CHA: '#3657e0', KCA: '#e0901e', NYA: '#e02a4a', OAK: '#cf2aa6' };
-  def('skybox', 1997, { bg: 'repeating-conic-gradient(from 0deg at 50% 112%,rgba(255,255,255,.13) 0 1.2deg,rgba(255,255,255,0) 1.2deg 2.6deg),' +
-      'conic-gradient(from 200deg at 50% 112%,rgba(255,90,190,.38),rgba(90,210,255,.34),rgba(255,230,110,.34),rgba(190,100,255,.38),rgba(255,90,190,.38)),' +
-      'linear-gradient(180deg,rgba(40,0,60,.28),rgba(40,0,60,0) 45%),radial-gradient(ellipse 95% 85% at 50% 112%,#ffe3b8 0%,pk 22%,pk 100%)', pal: EXF, tex: 'gloss',
-    ph: P(11, 12, 79, 95, { cut: { bg: 'radial-gradient(ellipse 40% 14% at 26% 22%,rgba(255,255,255,.95),rgba(255,255,255,0)),radial-gradient(ellipse 46% 16% at 74% 48%,rgba(255,255,255,.85),rgba(255,255,255,0)),radial-gradient(ellipse 50% 14% at 30% 78%,rgba(255,255,255,.8),rgba(255,255,255,0)),linear-gradient(180deg,#5e9fe0,#a9d2f4 70%,#d8ecfb)', edge: 1 }, pos: '50% 18%',
-      b: '0 0 0 .7cqw rgba(255,255,255,.92), 0 .8cqw 1.8cqw rgba(0,0,0,.5)' }),
-    L: [sv(78, 100, 18, 14, foil('ex97m', '#fff6d8', '#8a6a2a', '#e8d29a') +
-        '<circle cx="5" cy="6" r="4.4" fill="none" stroke="url(#ex97m)" stroke-width="1.1"/>' + tx('E', 5, 8.2, 6, PAG + ';font-weight:700', 'url(#ex97m)', { a: 'middle' }) +
-        '<path d="M8 2L15.5 11.5M15.5 2L8 11.5" stroke="url(#ex97m)" stroke-width="2.2" stroke-linecap="round"/><path d="M8 2L15.5 11.5" stroke="#2a1a08" stroke-width=".35"/>' +
-        tx('2000', 15.6, 13.4, 3.4, SCR, '#f3e3b0', { a: 'end' })),
-      sv(4, 111, 90, 19, foil('nm97', '#a07a3a', '#2a1a08', '#6b4e22') + tx('{nm}', 1, 15, 15.5, PAG + ';font-weight:700', 'url(#nm97)', { sk: '#e9cf8a', sw: .5, fit: 78 })),
-      B(6, 130.5, 88, 5.6, { bg: 'rgba(12,8,24,.78)' }),
-      sv(6, 130.5, 88, 5.6, tx('{FT} • {PS}', 3, 4.1, 3.3, HV + ';font-weight:700', '#fff', { ls: '.5', fit: 82 }))],
-    bk: BACK, sure: 'a', note: 'From four real cards on TCDB (#15, #23, #34, #38). Players break out of the window on the real cards; here they stay inside it.' });
+  // 1999 SkyBox Premium (Kenny Rogers, Orlando Hernandez, Jason Giambi, Bernie Williams): the photograph to every edge,
+  // its background washed out in the club's colors and fading to white at the edges and the foot; a square of gold foil
+  // at the top left with skybox small over it; his initials in a large gold script in the lower middle; the club and
+  // the position in small gold capitals, and the name in large gold foil capitals at the foot
+  def('skybox', 1999, { bg: '#f6f2e6', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: 'saturate(.85) contrast(.92) brightness(1.08)' }),
+    L: [B(0, 0, 100, 140, { bg: 'radial-gradient(ellipse 52% 46% at 50% 44%,transparent 55%,color-mix(in srgb,var(--t1) 38%,transparent) 80%,color-mix(in srgb,var(--t2) 30%,transparent))' }),
+      B(0, 0, 100, 140, { bg: 'linear-gradient(90deg,rgba(250,248,240,.55),transparent 14% 86%,rgba(250,248,240,.55)),linear-gradient(180deg,rgba(250,248,240,.35),transparent 10% 66%,rgba(250,248,240,.86) 88%,#faf8f0)' }),
+      MK(4, 2.6, 20, 15),
+      T('{FN0} {LN0}', 18, 98, 64, 22, { f: "'Wax F Pinyon Script','Wax Script',cursive", z: 15, c: '#c99a26', al: 'c', ts: '0 .2cqw .5cqw rgba(60,40,0,.45)', lh: 1 }),
+      T('{FT} • {PF}', 6, 119.6, 88, 4.2, { f: HV, w: 900, z: 2.8, c: '#a87c14', up: 1, al: 'c', ls: '.04em', ts: '0 0 .6cqw rgba(255,252,240,.95)' }),
+      T('NM', 4, 124, 92, 11, { f: HV, w: 900, z: 7.4, c: '#d9ad3a', up: 1, al: 'c', ls: '.08em', kl: { w: .2, c: '#8a6418' }, ts: '0 .2cqw 0 #f8e6a0' })],
+    bk: bk('white', {}), sure: 'a' });
 
-  // ── 1998 Dugout Axcess: the photograph to the card's edges with a flare of orange foil at the corners; across the
-  // foot a dark sweep like a C at the left, the name in bold lower case on a white plate with a hard shadow at the right,
-  // the Dugout Axcess mark (an S crossed by an X) over the plate, the team in bold italic lower case at the bottom left
-  // and the position on a small black tab at the bottom right ────────────────────────────────────────────────────
-  def('skybox', 1998, { bg: '#121212', pos: 'of', ph: P(0, 0, 100, 140, { pos: '50% 26%' }), tex: 'gloss',
-    L: [B(0, 0, 100, 140, { bg: 'radial-gradient(ellipse 70% 22% at 100% 0%,rgba(255,120,30,.6),rgba(255,70,20,.25) 45%,rgba(0,0,0,0) 70%),radial-gradient(ellipse 22% 60% at 100% 70%,rgba(255,110,30,.35),rgba(0,0,0,0) 70%),radial-gradient(ellipse 40% 14% at 0% 100%,rgba(255,110,30,.45),rgba(0,0,0,0) 70%)' }),
-      B(0, 112, 100, 28, { bg: 'linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55) 70%,rgba(0,0,0,.7))' }),
-      sv(1, 105, 60, 22, '<defs><linearGradient id="dx98" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#555"/><stop offset=".5" stop-color="#1a1a1a"/><stop offset="1" stop-color="#3a3a3a"/></linearGradient></defs>' +
-        '<path d="M58 4.5C40 1 10 1.5 4 9.5C-1 16 18 20.5 58 18.5L58 14.5C26 16 9 13.5 11 10C14 5.5 38 5 58 7.5Z" fill="url(#dx98)" stroke="#000" stroke-width=".4"/>' +
-        '<path d="M12 9.6C16 6.3 36 5.6 57 7.9" fill="none" stroke="#9a9a9a" stroke-width=".35" opacity=".7"/>'),
-      B(42, 116, 54, 10, { bg: '#fff', sh: '.7cqw .7cqw 0 #111' }),
-      sv(42, 116, 54, 10, tx('{nm}', 27, 7.4, 6.4, ARCB + ';font-weight:900;text-transform:lowercase', '#111', { a: 'middle', fit: 50 })),
-      sv(72, 99, 22, 16, foil('dxm', '#ffffff', '#8b929c', '#dfe4ea') +
-        tx('S', 7, 13.5, 15, HV + ';font-weight:900;font-style:italic', 'none', { sk: 'url(#dxm)', sw: 1.1 }) +
-        '<path d="M4 4L17 14M17 4L4 14" stroke="url(#dxm)" stroke-width="1.4"/>' + tx('DUGOUT', 13, 7, 2.6, HV + ';font-weight:700', '#e9edf2', { sk: '#111', sw: .3 }) +
-        tx('AXCESS', 13, 10.2, 2.6, HV + ';font-weight:700', '#e9edf2', { sk: '#111', sw: .3 })),
-      T('ft', 4, 129.5, 72, 7.5, { f: 'hvy', it: 1, lo: 1, z: 5, c: '#fff', ts: '.35cqw .35cqw 0 #000' }),
-      B(85, 130, 10, 5.6, { bg: '#111', rd: 1.4, sh: '0 0 0 .3cqw rgba(255,255,255,.35)' }),
-      T('ps', 85, 130, 10, 5.6, { f: 'hvy', z: 3.6, c: '#fff', al: 'c' })],
-    bk: BACK, sure: 'a', note: 'From four real cards on TCDB (#59, #68, #75, #78).' });
-
-  // ── 1999 SkyBox Premium: the player cut out of his photograph onto a soft wash in his team's colors, the foot fading
-  // to white; the SkyBox mark at the top left (a gold plate with skybox over it), the player's initials large in a gold
-  // script across the foot, the team and position in small gold capitals under them and the name in wide gold
-  // capitals along the bottom ───────────────────────────────────────────────────────────────────────────────────
-  def('skybox', 1999, { bg: '#f4f2ec',
-    ph: P(0, 0, 100, 140, { pos: '50% 24%', cut: { bg: 'radial-gradient(ellipse 55% 40% at 30% 42%,t2,rgba(255,255,255,0) 70%),radial-gradient(ellipse 60% 45% at 72% 62%,t1,rgba(255,255,255,0) 72%),radial-gradient(ellipse 40% 30% at 20% 80%,t1,rgba(255,255,255,0) 70%),linear-gradient(180deg,#e7ebee,#fbfbf8 80%)', edge: 1, cf: 'drop-shadow(0 0 .8cqw rgba(255,255,255,.5))' } }),
-    L: [B(0, 0, 100, 140, { bg: 'radial-gradient(ellipse 90% 70% at 50% 45%,rgba(255,255,255,0) 50%,rgba(255,255,255,.35) 100%)' }),
-      B(0, 104, 100, 36, { bg: 'linear-gradient(180deg,rgba(250,250,246,0),rgba(250,250,246,.55) 45%,rgba(250,250,246,.85))' }),
-      sv(4, 2.5, 22, 4, tx('skybox', 0, 3.3, 3.6, ARCB + ';font-weight:900', '#2a2a2a')),
-      B(4, 6.5, 19, 8.5, { bg: 'linear-gradient(135deg,#fbe98a,#d6b23a 55%,#f4df80)', sh: '0 0 0 .25cqw rgba(120,90,20,.5)' }),
-      sv(12, 103, 76, 24, foil('in99', '#fbeaa8', '#9c7220', '#ecd07a') +
-        tx('{fn0}{ln0}', 38, 19, 21, SCR, 'url(#in99)', { a: 'middle', sk: '#6b4a10', sw: .25 })),
-      sv(6, 124.2, 88, 4.5, tx('{FT} • {PF}', 44, 3.4, 3, HV + ';font-weight:700', '#c9a227', { a: 'middle', ls: '.25', sk: '#fff', sw: .3, fit: 84 })),
-      sv(4, 128.5, 92, 8, foil('nm99', '#fbeaa8', '#9c7220', '#ecd07a') +
-        tx('{NM}', 46, 6.4, 6.6, PAG + ';font-weight:700', 'url(#nm99)', { a: 'middle', ls: '1', sk: '#5a3e0a', sw: .3, fit: 88 }))],
-    bk: BACK, sure: 'a', note: 'From four real cards on TCDB (#34, #42, #80, #95). The real wash is painted over the photo’s own background; here the player is cut out onto it.' });
-
-  // ── 2000 SkyBox: the photograph to the card's edges; the name in large translucent silver Roman capitals across the
-  // lower card, the first name small over the last; a small silver SkyBox plate at the left over it and the team and
-  // position in small orange-red Roman capitals along the bottom ─────────────────────────────────────────────────
-  def('skybox', 2000, { bg: '#10182c', ph: P(0, 0, 100, 140, { pos: '50% 22%' }), tex: 'gloss',
-    L: [B(0, 96, 100, 44, { bg: 'linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.18) 60%,rgba(0,0,0,.3))' }),
-      B(6, 87, 17, 7, { bg: 'linear-gradient(180deg,#f2f4f7,#8d96a3 50%,#d6dce4)', sh: '0 0 0 .25cqw #3a4250' }),
-      sv(6, 87, 17, 7, tx('SKYBOX', 8.5, 5, 3.4, ARCB + ';font-weight:900', '#2a3240', { a: 'middle', fit: 15 })),
-      sv(4, 96, 92, 10, tx('{FN}', 46, 8.6, 9, CIN + ';font-weight:700', 'rgba(40,46,58,.55)', { a: 'middle', ls: '.6', sk: 'rgba(240,244,250,.85)', sw: .4, fit: 70 })),
-      sv(2, 104, 96, 22, tx('{LN}', 48, 19, 21, CIN + ';font-weight:700', 'rgba(40,46,58,.55)', { a: 'middle', sk: 'rgba(240,244,250,.9)', sw: .55, fit: 94 })),
-      sv(6, 127.5, 88, 6, tx('{FT} • {PS}', 44, 4.4, 3.4, CIN + ';font-weight:700', '#e0582a', { a: 'middle', ls: '.4', sk: '#1a0a04', sw: .35, fit: 84 }))],
-    bk: BACK, sure: 'a', note: 'From four real cards on TCDB (#35, #37, #44, #47).' });
+  // 2000 SkyBox (Tino Martinez, Orlando Hernandez, Johnny Damon, Tim Hudson): the photograph to every edge, its
+  // background run into streaks; a small plate of dark silver foil lettered SKYBOX at the lower left; the first name in
+  // small dark inscriptional capitals over the last name in large ones, its first letter larger; the club and the
+  // position in spaced red capitals under them
+  var S2000 = { bg: '#3a3c38', tex: ['gloss'], ph: P(0, 0, 100, 140, { f: 'saturate(1.04) contrast(1.06)' }),
+    L: [B(0, 0, 100, 140, { bg: 'linear-gradient(90deg,rgba(255,255,255,.14),transparent 18% 82%,rgba(255,255,255,.14)),linear-gradient(180deg,transparent 58%,rgba(236,232,224,.42) 78%,rgba(236,232,224,.58))' }),
+      MK(6, 90, 18, 8),
+      T('FN', 24, 98.6, 52, 6.4, { f: 'cinz', w: 600, z: 5, c: '#262622', al: 'c', ls: '.06em', ts: '0 0 .8cqw rgba(255,255,255,.6)' }),
+      T('{LN0}{LN1}', 3, 104, 94, 17, { f: 'cinz', w: 600, z: 11.6, c: '#262622', al: 'c', up: 1, rz: [1.28, 1], ts: '0 0 1cqw rgba(255,255,255,.55)', lh: 1 }),
+      T('{FT} • {PS}', 6, 125, 88, 4.6, { f: 'cinz', w: 700, z: 3, c: '#d8452a', al: 'c', up: 1, ls: '.2em', ts: '0 0 .6cqw rgba(0,0,0,.5)' })],
+    bk: bk('white', {}), sure: 'a' };
+  def('skybox', 2000, S2000);
+  def('skybox', 2001, Object.assign({}, S2000, { sure: 'c', note: "2000's design: no 2001 SkyBox base card could be found" }));
 })(this);

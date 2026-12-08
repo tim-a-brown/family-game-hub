@@ -115,15 +115,29 @@
   // 2005 on (Kemp): the white B on a blue square
   for (var bn = 2005; bn <= 2025; bn++) L['bowman:' + bn] = svg(60, 60, '<text x="30" y="50" text-anchor="middle" style="' + HVI + ';font-weight:900;font-size:56px" fill="#2b9fd8" stroke="#0e1a2a" stroke-width="5" paint-order="stroke">B</text><text x="30" y="50" text-anchor="middle" style="' + HVI + ';font-weight:900;font-size:56px" fill="none" stroke="#bfe6f7" stroke-width="1.2">B</text>');
 
-  // ── SkyBox: the name in its italic block letters with a swoosh ───────────────────────────────────────────────
+  // ── SkyBox: the name in its italic block letters with a swoosh (2001, no card to compare) ──────────────────
   for (var k = 1997; k <= 2001; k++) L['skybox:' + k] = svg(170, 50, '<path d="M4 44Q80 30 166 40" fill="none" stroke="#8fbce6" stroke-width="4"/><text x="2" y="34" textLength="164" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:36px" fill="#fff" stroke="#0f1d3a" stroke-width="1.5" paint-order="stroke">SKYBOX</text>');
-  // each year's set as its front names it (designs/skybox.js; from memory, as the designs are: see designs-notes.txt):
-  // 1997 the small SkyBox name under E-X2000, which the design letters itself; 1998 SkyBox over a small DUGOUT AXCESS
-  // line is the design's; 1999 SkyBox over PREMIUM in gold; 2000 SkyBox in silver
-  L['skybox:1997'] = svg(170, 40, '<text x="85" y="30" text-anchor="middle" textLength="150" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:30px" fill="#fff" stroke="#141a2a" stroke-width="2" paint-order="stroke">SKYBOX</text>');
-  L['skybox:1999'] = svg(170, 56, '<defs>' + grad('sb99', GOLD, 0, 1) + '</defs><text x="2" y="30" textLength="160" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:32px" fill="url(#sb99)" stroke="#2a1d06" stroke-width="1.2" paint-order="stroke">SKYBOX</text>' +
-    '<text x="6" y="52" textLength="150" lengthAdjust="spacing" style="' + HV + ';font-size:17px;letter-spacing:4px" fill="#ecd07a">PREMIUM</text>');
-  L['skybox:2000'] = svg(170, 50, '<defs>' + grad('sb00', SILVER, 0, 1) + '</defs><path d="M4 44Q80 30 166 40" fill="none" stroke="url(#sb00)" stroke-width="4"/><text x="2" y="34" textLength="164" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:36px" fill="url(#sb00)" stroke="#121a2c" stroke-width="1.6" paint-order="stroke">SKYBOX</text>');
+  // 1997 E-X2000 (Thomas, Appier, Pettitte, McGwire): a gold E in a ring, a broad gold X leaning over it with 2000
+  // run small up its right arm
+  L['skybox:1997'] = svg(80, 80, '<defs>' + grad('sbx7', GOLD) + '</defs>' +
+    '<circle cx="20" cy="30" r="14" fill="#1a1a1a" stroke="url(#sbx7)" stroke-width="3"/><text x="20" y="38" text-anchor="middle" style="' + HV + ';font-weight:900;font-size:22px" fill="url(#sbx7)">E</text>' +
+    '<path d="M30 20 44 20 76 76 62 76Z" fill="url(#sbx7)" stroke="#3a2a08" stroke-width="1.2"/><path d="M66 18 78 22 38 78 26 74Z" fill="url(#sbx7)" stroke="#3a2a08" stroke-width="1.2"/>' +
+    '<text transform="translate(68 46) rotate(-62)" style="' + HV + ';font-size:9px" fill="#f6e7b0">2000</text>');
+  // 1998 Dugout Axcess (Thomas, Appier, Pettitte, Giambi): a black S swoosh round a silver X, DUGOUT over AXCESS
+  // in small outlined capitals
+  L['skybox:1998'] = svg(120, 80, '<defs>' + grad('sbx8', SILVER) + '</defs>' +
+    '<path d="M70 6C30 2 10 22 30 34C46 44 74 40 72 58C70 74 40 78 20 72C44 82 92 74 86 52C82 36 50 38 40 28C30 18 48 8 70 6Z" fill="#141414" stroke="url(#sbx8)" stroke-width="1.6"/>' +
+    '<path d="M44 34 54 34 74 66 64 66Z M70 34 80 36 52 66 42 64Z" fill="url(#sbx8)" stroke="#141414" stroke-width="1"/>' +
+    '<text x="54" y="30" style="' + HV + ';font-size:12px;letter-spacing:.06em" fill="#fff" stroke="#141414" stroke-width="2.2" paint-order="stroke">DUGOUT</text>' +
+    '<text x="58" y="48" style="' + HV + ';font-size:12px;letter-spacing:.06em" fill="#fff" stroke="#141414" stroke-width="2.2" paint-order="stroke">AXCESS</text>');
+  // 1999 Premium (Rogers, Hernandez, Giambi, B. Williams): skybox small in lower case over a square of gold foil
+  L['skybox:1999'] = svg(80, 60, '<defs>' + grad('sbx9', ['#fff3b0', '#e8c23a', '#fbe680', '#c99a1c', '#f3d660'], 1, .6) + '</defs>' +
+    '<text x="2" y="10" textLength="44" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:11px" fill="#e8c23a" stroke="#7a5a10" stroke-width=".5" paint-order="stroke">skybox</text>' +
+    '<rect x="1" y="14" width="78" height="44" fill="url(#sbx9)" stroke="#b8901c" stroke-width="1"/>');
+  // 2000 (Martinez, Hernandez, Damon, Hudson): SKYBOX in dark silver foil on a small plate with a beveled edge
+  L['skybox:2000'] = L['skybox:2001'] = svg(90, 40, '<defs>' + grad('sbx0', ['#8f9188', '#3e403a', '#7a7c72', '#2e302b', '#6a6c63'], 1, 1) + '</defs>' +
+    '<rect x="1" y="1" width="88" height="38" fill="url(#sbx0)" stroke="#20221e" stroke-width="2"/><rect x="5" y="5" width="80" height="30" fill="none" stroke="#a3a59a" stroke-width=".8" opacity=".6"/>' +
+    '<text x="45" y="27" text-anchor="middle" textLength="70" lengthAdjust="spacingAndGlyphs" style="' + HVI + ';font-weight:900;font-size:17px" fill="#1d1f1b" stroke="#9fa196" stroke-width=".6" paint-order="stroke">SKYBOX</text>');
 
   // ── O-Pee-Chee: the name in the corner Topps' logo takes ────────────────────────────────────────────────────
   // (1983, Gwynn: O-PEE-CHEE in black italic capitals on a white tag; 1989, Randy Johnson: O-Pee-Chee in thin black

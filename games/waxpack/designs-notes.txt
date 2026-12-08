@@ -258,32 +258,20 @@ SP: a 1993 (Jeter, a Premier Prospects card: the base card's look is the same), 
   small picture only); c 1996-2010 (as 1995)
 Collector's Choice b 1994 (round 3, drawn from the sideways Future Foundation card of the set, A-Rod: the black bar down
   the right with the tall last name, the black foot with the mark and the team on a white plate), c 1995-1998 (as 1994);
-  SkyBox (designs/skybox.js; fronts and backs redrawn 2026-12-03 from real cards: four base cards a set, front and back,
-  from TCDB (tcdb.com, Tim's OK), gathered in Tim's own browser on his computer and saved to Dropbox; TCDB's largest
-  pictures, about 250 by 350):
-    1997 a SkyBox E-X2000 (#15 Thomas, #23 Appier, #34 Pettitte, #38 McGwire): holographic foil rays bursting from the
-      foot in one of the set's foils (blue, gold, red, magenta), a white-framed window with a sky behind the player, the
-      name large in dark bronze lettering at the foot with the E-X2000 mark at its right, team and position on a dark
-      strip. Back: the same foil, a second photo in the window with the team's mark, number top right, name in spaced
-      capitals on a dark strip, last season and MLB totals. Not drawn: the player breaking out of the window.
-    1998 a SkyBox Dugout Axcess (#59 Thomas, #68 Appier, #75 Pettitte, #78 Giambi): full-bleed photo with orange foil
-      flare at the corners, a dark C sweep, the name in bold lower case on a white plate, the S-and-X mark, the team in
-      bold italic lower case, the position on a black tab. Back: a team-color column with the name, facts and record
-      on end, a second photo, the number on a black tab, a white panel (a teammate's quote on the real card; true facts
-      here).
-    1999 a SkyBox Premium (#34 Rogers, #42 Hernandez, #80 Giambi, #95 Williams): the player on a soft wash of his team's
-      colors (cut out here; the real wash is painted over the photo), the gold skybox plate top left, his initials in a
-      gold script, team and position, the name in wide gold capitals. Back: a sepia close-up, the last name in huge red
-      capitals, the record on end, facts, logo and number at the foot (the real uniform-number tab left out).
-    2000 a SkyBox (#35 Martinez, #37 Hernandez, #44 Damon, #47 Hudson): full-bleed photo, the name in large translucent
-      silver Roman capitals (first name small over the last), a small silver SKYBOX plate, team and position in small
-      orange-red capitals. Back: white, a second photo in a smoky tan glow, number in italic, facts and team mark, the
-      name in orange italic capitals, the record with MLB totals.
-    2001 c keeps designs.js's old guess (no SkyBox-branded base baseball set that year was found; 2001 E-X is Fleer's).
-    No picture of a real card of any of these could be reached: Baseballcardpedia's pictures are COMC's (img.comc.com,
-    refused with a Cloudflare challenge), Cardboard Connection has no page for any of these sets (its sitemaps checked),
-    and Wikimedia Commons, archive.org and Openverse had none (Openverse then throttled). Redo each year side by side when
-    a real card's picture can be had.
+  SkyBox 1997-2001 (2026-12-06, designs/skybox.js and backdesigns.js; drawn from Tim's 32 reference scans in Dropbox
+  /Wax Pack refs/SkyBox, four players a year, fronts and backs): a 1997 E-X2000 (Thomas, Appier, Pettitte, McGwire:
+  the player cut out over a cream frame and a sky window on rainbow foil, the name in gold condensed letters, the E-X
+  mark, the club and position on a black strip; the back the foil again, a second photo in a cream frame, the name in
+  spaced capitals, last season and career totals); a 1998 Dugout Axcess (Thomas, Appier, Pettitte, Giambi: full-bleed
+  photo, flame streaks in the club's colors, the black swoosh and the white name plate in lowercase, the Dugout Axcess
+  mark; back b, the name and record on end down a gray panel, a second photo, his story where the real card has a
+  teammate's words); a 1999 Premium (Rogers, Hernandez, Giambi, B. Williams: a washed photo tinted by the club, the
+  gold foil square with the mark, the initials in gold script, the name in gold capitals; back b, dark with a sepia
+  photo, the last name huge in red, the record on end, the club's mark on the red plate where the real card has the
+  jersey number); a 2000 (Martinez, Hernandez, Damon, Hudson: frosted photo, the silver SKYBOX plate, the first name in
+  small serif capitals over the last name large, the club and position in red; back a, white with the photo fading
+  into an orange halo, the name in orange outlined serif capitals, every season). 2001 c: no 2001 SkyBox base card
+  was found, so it is drawn as 2000. Each year's mark is in logos/makers.js.
 Round 5 (ud group, 2026-11-29), each laid beside the real card for the same player, team and season with the
   scratchpad's same.js:
   Bowman 2005 (Kemp) redrawn: the photo window rounded deep at its top right and lower left only (no white outline), cyan
