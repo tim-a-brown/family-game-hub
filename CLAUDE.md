@@ -2132,6 +2132,25 @@ Underlying principles for everything:
   The scratchpad's `newgames/continuo/` has `shots.js` (scenes setup, start, mid, peek, bad, nohint, zoom, over, solo,
   five, three at any window), `tune.js` (two skills head to head) and `finddemo.js`.
 
+## Boardwalk Roll (2026-12-05; Tim: "add a skee ball game ... be inventive ... maybe even some 3-D models ... really polished")
+
+- An alley roll game in the skee-ball style under its own name (Skee-Ball is Bay Tek's trademark; How to play calls it
+  our own take on the boardwalk game). `games/boardwalk.html` (catalog id `boardwalk`, Arcade, 1 to 6), the physics and
+  the robots in `games/boardwalk/core.js` (`BoardwalkCore`, deterministic, runs in Node), the three.js alley in
+  `games/boardwalk/scene.js` (`BWScene`), history `hist/boardwalk.js`, demo `games/demos/boardwalk.js`,
+  `node scripts/boardwalk-sim.js` (every speed up the lane, each skill's average over 400 balls; `--aims` prints the
+  robots' aiming table, `AIMS0` in core.js, to paste in after any change to the lane, hump, board or rings).
+- Physics: a ball rolls up the lane, climbs the hump, flies onto a tilted board and bounces and rolls there; concentric
+  rings 10 to 40 with a hole at the bottom of each band, the 50 cup above them, two 100 cups in the top corners; lips a
+  fast ball can hop over (`hop`), a 10 lip that lets a ball from above fall in, cup rims that kick out an edge landing.
+- A flick is the shot: speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
+  point from where it starts across the lane, curve from how the path bent (`shotFrom`). Hints draw the aim line and the
+  landing ring (`C.landing`). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
+  Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
+  `boardwalk_tickets`. Robots measured: Easy about 215 a game, Normal 300, Hard 355, Expert 440.
+- The camera is placed by `frame()`: the closest spot behind the foot that fits the lane's width and the target with the
+  ball 14% up from the bottom. Test hooks `window.__bw` (`start`, `roll`, `rig(hole)` for the demo, `finish`, `scene`).
+
 ## Wax Pack (2026-11-19; Tim: the Sandlot redesign, named "wax pack", the pitch duel "sure i'll try it", scanning "to log a player's deck")
 
 - Catalog id stays `sandlot` (favorites and `gh_sandlot` history carry over); the page is `games/waxpack.html` with
@@ -2147,12 +2166,16 @@ Underlying principles for everything:
 - **A box of cards** (Tim, 2026-11-20: "an option for wax pack to randomly generate a lot of baseball cards in case a user
   doesn't have physical baseball cards at the moment"): on the stack, a wax-pack tile beside the empty slot and the
   button under the grid ("No cards at hand? Open a box", or "Fill the stack from a box of cards") deal a box
-  (`openBox`, `dealBox`, `boxPlan`, `boxDraw` in ui.js): real players on real card-years from 1950 on (a card shows the
-  season before its year, a regular's season of 300 at-bats or 100 innings, or a closer's 15 saves), about 3 in 10 drawn
-  from star seasons (`starSeason`) so the milestone powers turn up, an All-Star season sometimes an All-Star card. A box
+  (`openBox`, `dealBox`, `boxPlan`, `poolDraw` in ui.js) from **one pool of every real card** (Tim, 2026-11-30: "the cards
+  from all eras and sets and brands all go into a pool so t206 honus Wagner is as likely to be picked as 1988 topps Billy
+  Ripken as 1988 donruss billy Ripken"): `games/waxpack/pool.json` (from `scripts/build-waxpack-pool.py`, the sets'
+  checklists: 150,435 cards in 380 maker-years, read only when a box is opened), each card as likely as any other; a slot
+  takes the first card drawn whose player fits it in the season the card shows (a card shows the season before its year);
+  the card keeps its real maker and number (none for a set printed without numbers: T206, Old Judge and the like), so
+  its design and back are that real card's. No playing-time minimum and no star bias: a bench player's card is as likely
+  as a star's. With WaxLic off the box still deals the pool's real cards, drawn in the game's own designs. A box
   holds what two teams need, counted against what the stack already has: 7 pitchers (8 for 15 cards each), two players
-  whose main position that season is each of C, SS, 2B, CF, 3B, 1B, LF and RF, 1 to 3 odd cards (a Team card is one of
-  the box's players' teams), then hitters to the draft's count plus 4. The draw is seeded from `Math.random`, so a demo
+  whose main position that season is each of C, SS, 2B, CF, 3B, 1B, LF and RF, then hitters to the draft's count plus 4. The draw is seeded from `Math.random`, so a demo
   page deals the same box. The moment (`packShow`): a wax pack shakes, its top tears off, the first five players fan out
   and turn face up (a power lit gold, and named), then the cards drop into the grid one after another (`dealIn`); a tap
   skips it, `waxpack_fast` skips it altogether. **Dealt cards stay out of your league** (`c.dealt`, `S.dealt`): they play
@@ -2316,6 +2339,51 @@ Underlying principles for everything:
   new that needs permission goes behind the switch and gets a line in the ledger**: read it through its global
   (`root.WaxDesigns`, never a copy taken at load) and fall back when it's missing; an open fact or asset gets its
   license and credit there too. The gallery with `?lic=0` shows the open build.
+- **Real cards only** (Tim, 2026-11-30: "there should never be a card generated that never existed. the only way that
+  might happen is if the checklist is not accurate and a user scans a real card that isn't accounted for", then
+  2026-12-01: "never create cards that never existed, period. remove any that may have been created previously. if there
+  are real cards that aren't covered by a set's checklist for any reason, those are okay. real cards only"). A card is
+  real when it is a photo of the card itself (a scan, whatever its set, even one no checklist has) or when the pool's
+  checklists have that player in that maker's set that year (`realOf`, `realCard` in ui.js). Everything that adds a card
+  keeps to it: typing a name offers only the player's real cards (`realCards`: the years, the makers whose checklist has
+  him, the set's number), with the licensed parts off too; a player with none gets Scan the card (`noCardSheet`);
+  someone not in the record book and the odd cards (Team card, Checklist, League Leaders, Highlight) come in only as a
+  whole-card scan (`unknownSheet`, `oddSheet`); there are no Rookie, All-Star or Record Breaker switches, and an error
+  card and its corrected card are two of the year sheet's number buttons where the checklist has them ("No. 616, the
+  error card", "No. 616, corrected"; `FAMOUS_ERR`'s The usual card and The error card stand in only where it doesn't); a box deals only the pool's player cards (no odd cards, and no
+  open pool of player-seasons with the switch off); a team short of players after the draft gets real cards from the pool
+  (`fillCard`, dealt like a box's; `startDraft` loads the pool first) where sandlot kids used to stand; the test hook's
+  `quick` deals a box (the sample stack is gone); the gallery shows only cards on each set's checklist. **What was made
+  before is taken out once** (`cleanLeague`, `Lg.real`): a league card that is neither a photo nor on a checklist goes
+  (a made-up maker or year, an odd card or a scout's player without a photo), a card logged before the maker was asked
+  becomes the year's Topps card where Topps listed him, else the first maker that did, and the Rookie, All-Star and
+  Record Breaker marks go unless that number is his All-Star or Record Breaker card on the checklist; a saved stack loses its made-up cards and a game past the stack that holds one (a sandlot
+  kid, a made-up card) is set aside (`cleanSave`), each with a toast. Game history is left as it was. **Every real card of a player
+  in a set** (Tim, 2026-12-01: "two cards of the same person in a set are allowed if they're real, distinctly different
+  cards"): a separately numbered card naming him alone (his All-Star card, a Record Breaker, 1938 Goudey's second
+  series, 1933 Goudey's four Ruths), never a parallel or a card shared with other players. **An error card and its
+  corrected card are two cards** (Tim, 2026-12-01: "A corrected version of an error card, numbered the same as the error
+  should be a second card"): every printing of one number that Baseball Almanac's checklist letters ("98 (a)", "98
+  (b)") is a card of its own, kind `err` and `cor` (or `va`, `vb` for two printings told apart by a note that are
+  not an error and its correction: 1949 Bowman's name on the front or not), with the checklist's note (`t` in
+  pool.json, `cv` on a card); the famous ones it doesn't letter (1989 Fleer Billy Ripken, 1990 Topps Frank Thomas,
+  1989 Upper Deck Dale Murphy) are added by hand (`FAMOUS` in the script, `mk` and `no` on `FAMOUS_ERR` in cards.js).
+  An error card has `c.err` and its hand play; a corrected one doesn't; the league keeps the two as two cards. The backs keep his own card as `no` and the others as `nx: {"maker:year": [[n, kind]]}` (`nk`
+  where his only card there is itself one of the kinds), from Baseball Almanac's checklists by
+  `scripts/build-waxpack-extra.py` (run after the backs and pool builds; its docstring has the kind codes: as, rb, hl,
+  ps, tbc, ia, aw, rs, alt, sub, err, cor, va, vb); pool.json (v 3) lists each card once, a player more than once in a set, with each
+  card's kind in `k`. A box can deal any of them, the year sheet offers every number with what it is ("No. 274, second
+  series", "No. 386, All-Star": `CKIND`, `noLabel`), and a card keeps its kind as `c.ck` (an All-Star card `c.as`, a
+  Record Breaker `c.rb`, so their hand plays come with them); the league tells two cards of one player in a set apart
+  by number. Not covered: sets Baseball Almanac has no base checklist for (most from 1993 on), Diamond Stars, and the
+  Diamond Kings inside Donruss (the pool's own `dk:` sets). Both of a 1938 Goudey player's cards are drawn alike. **A card that names several players is drawn with all of them** (Tim, 2026-12-03, of the 1968 Topps Nolan Ryan, really
+  #177 Rookie Stars with Jerry Koosman: "keep it true to whatever the set had"): `games/waxpack/shared.js` (`WaxShared`,
+  from Baseball Almanac's checklists by `scripts/build-waxpack-shared.py`, 758 cards in 49 sets: Rookie Stars, team rookies,
+  prospects, father and son, a manager with his coaches, highlights) lists each such card's players and its note, and
+  `sharedOf`/`sharedLayers` in cardface.js draw it in the year's colors: its title, every player's photo side by side with
+  his name and position under it; a set that printed them sideways (`SHR_HZ`, 1968 Topps from a real card) turns it as
+  other sideways sets are turned. The card plays as the player it was dealt for, and its back is his. Not covered: the
+  shared cards of sets Baseball Almanac has no checklist for.
 - **The scan is the card** (Tim, 2026-11-29: "make the scan the card next"). A card photographed whole through the
   camera (`captureCard`: photo.js finds, straightens and cleans it; key `pc...`, its record at `:m`, its back, when taken,
   at `:b` and `:bm`) is drawn as that photo everywhere a card is drawn, edge to edge with its own measured corners, in

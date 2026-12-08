@@ -662,7 +662,7 @@
   // in it, Bowman in red script at the top right, the team's mark at the lower left, the first name in white capitals
   // over the last name in large wide silver capitals
   var BW95 = { bg: '#f8f8f5', ph: P(2.4, 2.4, 95.2, 132.4, { f: 'saturate(1.12) contrast(1.06)' }),
-    L: [B(2.4, 2.4, 18.6, 132.4, { bg: 'linear-gradient(90deg,rgba(40,70,30,.92),rgba(60,100,40,.7))' }), I(2.4, 2.4, 18.6, 108, { need2: 1, f: 'grayscale(1) sepia(1) hue-rotate(50deg) saturate(1.6) brightness(.85)', o: .7, pos: '50% 20%', zm: 1.3 }),
+    L: [B(2.4, 2.4, 18.6, 132.4, { bg: 'linear-gradient(90deg,rgba(40,70,30,.92),rgba(60,100,40,.7))' }), I(2.4, 2.4, 18.6, 108, { need2: 1, sil: { bg: 'none', c: '#eef3e2', o: .75, pad: [.36, .1, .05, .1] }, f: 'grayscale(1) sepia(1) hue-rotate(50deg) saturate(1.6) brightness(.85)', o: .7, pos: '50% 20%', zm: 1.3 }),
       K(64, 2.8, 30, 8.6), G(3.6, 111, 19, 19, { kind: 'primary' }),
       T('FN', 40, 107.6, 56, 5.6, { f: MIC, z: 3.6, c: '#fff', al: 'r', up: 1, ls: '.06em', sh: 1 }),
       V(22, 113, 74, 15, svt(740, 150, '<defs><linearGradient id="bw95" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#8e96a0"/><stop offset="1" stop-color="#d6dbe0"/></linearGradient></defs><text data-fit="730" x="736" y="118" text-anchor="end" style="font-family:\'Wax F Michroma\',sans-serif;font-size:92px" fill="url(#bw95)" stroke="#20242a" stroke-width="4" paint-order="stroke">{LN}</text>'))],
@@ -735,7 +735,7 @@
   // faintly at the photo's foot, OLD JUDGE CIGARETTES in tall capitals along the card's foot and Goodwin & Co., New York.
   // small at its right
   def('oldjudge', range(1887, 1890), { bg: '#c7b48c', tex: ['grain', 'fade'], ph: P(5, 4, 90, 115, { f: 'sepia(.85) saturate(.7) contrast(.92) brightness(1.08)', br: '1.4cqw', b: '0 0 0 .4cqw rgba(80,60,35,.5)' }),
-    L: [T('nm', 8, 111, 84, 6, { f: "'Wax Script',cursive", z: 4.4, c: 'rgba(70,50,28,.6)', al: 'r' }),
+    L: [V(7, 108.5, 80, 9, svt(800, 90, '<text data-fit="790" x="6" y="62" style="font-family:\'Wax Script\',cursive;font-size:50px" fill="rgba(248,241,226,.92)" stroke="rgba(36,24,12,.6)" stroke-width="7" paint-order="stroke">{NM}, {ps} {CT}</text>'), { pm: 'abbr' }),
       V(4, 121, 70, 14, svt(700, 140, '<text data-fit="690" x="6" y="112" style="font-family:\'Wax F Pathway Gothic One\',sans-serif;font-size:104px;letter-spacing:3px" fill="#3d2c18">OLD JUDGE CIGARETTES</text>')),
       V(75, 122, 22, 12, svt(220, 120, '<text x="110" y="52" text-anchor="middle" textLength="200" lengthAdjust="spacingAndGlyphs" style="' + sOST + ';font-size:42px" fill="#3d2c18">Goodwin &amp; Co.,</text><text x="110" y="100" text-anchor="middle" style="' + sOST + ';font-size:40px" fill="#3d2c18">New York.</text>'))],
     bk: PDBK('#3b2a17', '#ece2c6'), sure: 'a', note: 'sepia studio photographs on card stock, N172' });
@@ -743,27 +743,40 @@
   // brown capitals and small capitals
   def('t206', range(1909, 1911), { bg: '#f8f5ec', tex: ['grain', 'fade'], pal: ['#e8a33a', '#7fb0cf', '#d9c447', '#9cbf7e', '#d77a4c', '#b8c2c9', '#e3b6a2'],
     ph: P(5, 3.6, 90, 125.4, { cut: true, bg: 'pk', f: 'saturate(1.35) contrast(1.02) brightness(1.04) sepia(.12)' }),
-    L: [V(4, 129.8, 92, 6.6, svt(920, 66, '<text data-fit="840" x="460" y="50" text-anchor="middle" style="' + sHV + ';font-weight:700;font-size:44px;font-variant:small-caps;letter-spacing:3px" fill="#3a2a1a">{LN}, {CT}</text>'))],
+    L: [V(4, 129.8, 92, 6.6, svt(920, 66, '<text data-fit="840" x="460" y="50" text-anchor="middle" style="' + sHV + ';font-weight:500;font-size:42px;letter-spacing:6px" fill="#3a3326">{LN}, {CT}</text>'))],
     bk: PDBK('#26324f'), sure: 'a', note: 'a portrait on a field of color; the last name and city under it' });
   // T205 (McGraw, 1911): a portrait painted to the edges in a thin gold border, the team's mark at the top left, the
   // nickname spaced in capitals at the top right, the signature across the chest, OF THE and the team at the foot
   def('t205', 1911, { bg: 'linear-gradient(135deg,#d9b65a,#a8862e 40%,#e3c470 60%,#9a7a2a)', tex: ['grain', 'fade'], ph: P(2.8, 2.8, 94.4, 134.4, { cut: true, bg: 'linear-gradient(180deg,#e9a46a,#d98a50)', f: 'saturate(1.2) contrast(1.02) sepia(.25)', b: '0 0 0 .4cqw #6a5222' }),
-    L: [G(5, 5, 20, 15), V(30, 4.6, 66, 9, svt(660, 90, '<text data-fit="650" x="656" y="70" text-anchor="end" style="' + sOST + ';font-size:66px;letter-spacing:10px" fill="#1f1a14" stroke="#f0d8a8" stroke-width="6" paint-order="stroke">{TM}</text>')),
-      S(8, 98, 84, 22, { c: '#1f1a14', z: 12 }),
-      V(28, 121, 68, 14, svt(680, 140, '<g stroke="#f0d8a8" stroke-width="5" paint-order="stroke"><text x="660" y="52" text-anchor="end" style="' + sOST + ';font-size:38px;letter-spacing:5px" fill="#1f1a14">OF THE</text><text data-fit="660" x="660" y="110" text-anchor="end" style="' + sOST + ';font-size:42px;letter-spacing:4px" fill="#1f1a14">{FT}</text></g>'))],
+    L: [
+      // the American League: a field of green round a red diamond the head sits in, its top tip white
+      V(2.8, 2.8, 94.4, 134.4, svt(944, 1344, '<path fill-rule="evenodd" fill="#4f9a3a" d="M0 0H944V1344H0Z M472 110 L905 760 L472 1344 L39 760Z"/>' +
+        '<path fill="none" stroke="#e2402a" stroke-width="62" stroke-linejoin="miter" d="M472 150 L870 760 L472 1300 L74 760Z"/>' +
+        '<path fill="#f4efe2" d="M472 110 L560 242 L384 242Z"/><path fill="none" stroke="#2c2416" stroke-width="5" d="M472 110 L905 760 L472 1344 L39 760Z"/>'), { when: 'al', zi: 2 }),
+      G(5, 5, 20, 15, { zi: 3 }), V(30, 4.6, 66, 9, svt(660, 90, '<text data-fit="650" x="656" y="70" text-anchor="end" style="' + sOST + ';font-size:66px;letter-spacing:10px" fill="#1f1a14" stroke="#f0d8a8" stroke-width="6" paint-order="stroke">{TM}</text>'), { zi: 3 }),
+      S(8, 98, 84, 22, { c: '#1f1a14', z: 12, when: '!al' }),
+      V(28, 121, 68, 14, svt(680, 140, '<g stroke="#f0d8a8" stroke-width="5" paint-order="stroke"><text x="660" y="52" text-anchor="end" style="' + sOST + ';font-size:38px;letter-spacing:5px" fill="#1f1a14">OF THE</text><text data-fit="660" x="660" y="110" text-anchor="end" style="' + sOST + ';font-size:42px;letter-spacing:4px" fill="#1f1a14">{CT} {LGW}</text></g>'), { when: '!al' }),
+      // the ribbon over crossed bats, a ball, a mitt and a mask
+      V(2.8, 104, 94.4, 33.2, svt(944, 332, '<g stroke="#5a3a1a" stroke-width="4"><path d="M120 330 L700 40" stroke="#c9924a" stroke-width="26" stroke-linecap="round"/><path d="M824 330 L244 40" stroke="#c9924a" stroke-width="26" stroke-linecap="round"/></g>' +
+        '<ellipse cx="140" cy="262" rx="98" ry="70" fill="#8a5a2c" stroke="#3a2412" stroke-width="5"/><path d="M90 250 q50 -40 100 0" fill="none" stroke="#3a2412" stroke-width="4"/>' +
+        '<g fill="none" stroke="#3a3a3a" stroke-width="9"><ellipse cx="806" cy="262" rx="74" ry="66"/><path d="M736 240 H876 M736 286 H876 M772 200 V324 M840 200 V324"/></g>' +
+        '<circle cx="472" cy="276" r="30" fill="#f6f2e6" stroke="#b0402a" stroke-width="4"/>' +
+        '<path d="M60 108 L150 80 L150 170 L60 150 L94 128Z M884 108 L794 80 L794 170 L884 150 L850 128Z" fill="#d8e4ee" stroke="#3a4a5a" stroke-width="4"/>' +
+        '<path d="M140 74 Q472 40 804 74 L804 172 Q472 138 140 172Z" fill="#eef4f8" stroke="#3a4a5a" stroke-width="5"/>' +
+        '<text data-fit="620" x="472" y="140" text-anchor="middle" style="' + sOST + ';font-size:58px;letter-spacing:3px" fill="#1d2a3a">{NM} <tspan style="font-size:40px">{CT} {LGA}</tspan></text>'), { when: 'al', zi: 3 })],
     bk: PDBK('#2a2015'), sure: 'a', note: 'the gold border' });
   // T207 (Daubert, 1912): a portrait on a deep brown ground in a thin cream border, the last name and team in spaced
   // capitals in a framed band at the foot
   def('t207', 1912, { bg: '#eadac0', tex: ['grain', 'fade'], ph: P(4.4, 4, 91.2, 118, { bg: 'linear-gradient(180deg,#3e1e16,#5a2c1e)', f: 'saturate(.95) sepia(.3) contrast(1.06)', b: '0 0 0 .35cqw #2a1a10' }),
     L: [B(4.4, 124.2, 91.2, 10.6, { bg: '#f3e6d0', sh: 'inset 0 0 0 .35cqw #2a1a10' }),
-      V(4.4, 124.2, 91.2, 10.6, svt(912, 106, '<text data-fit="880" x="456" y="72" text-anchor="middle" style="' + sHV + ';font-weight:500;font-size:46px;letter-spacing:5px" fill="#2a1a10">{LN}-{CT}</text>'))],
+      V(4.4, 124.2, 91.2, 10.6, svt(912, 106, '<text data-fit="880" x="456" y="72" text-anchor="middle" style="' + sHV + ';font-weight:500;font-size:46px;letter-spacing:5px" fill="#2a1a10">{LN}-{CT}-{LGA}</text>'))],
     bk: PDBK('#3b2a17'), sure: 'a', note: 'the brown background' });
   // Cracker Jack (Wagner, 1914): a tinted portrait on a red field, Cracker Jack and BALL PLAYERS in navy at the top, the
   // last name and team in small capitals in the cream band at the foot
   def('crackerjack', [1914, 1915], { bg: '#f3ead4', tex: ['grain', 'fade'], ph: P(3.8, 3.6, 92.4, 120, { cut: true, bg: '#ec4a36', f: 'saturate(1.1) sepia(.2) contrast(1.05) brightness(1.04)' }),
     L: [V(8, 5.4, 84, 17, svt(840, 170, '<text x="420" y="92" text-anchor="middle" textLength="760" lengthAdjust="spacingAndGlyphs" style="font-family:\'Wax F Coustard\',Georgia,serif;font-weight:900;font-size:96px" fill="#1f2f62" stroke="#f3ead4" stroke-width="6" paint-order="stroke">Cracker Jack</text>' +
         '<text x="420" y="156" text-anchor="middle" textLength="560" lengthAdjust="spacing" style="' + sHV + ';font-weight:700;font-size:50px" fill="#1f2f62" stroke="#f3ead4" stroke-width="5" paint-order="stroke">BALL PLAYERS</text>')),
-      V(4, 125, 92, 10, svt(920, 100, '<text data-fit="880" x="460" y="64" text-anchor="middle" style="' + sCP + ';font-weight:700;font-size:44px;font-variant:small-caps;letter-spacing:2px" fill="#2a2015">{LN}, <tspan style="font-size:34px">{CT} – {TM}</tspan></text>'))],
+      V(4, 125, 92, 10, svt(920, 100, '<text data-fit="880" x="460" y="64" text-anchor="middle" style="' + sCP + ';font-weight:700;font-size:44px;font-variant:small-caps;letter-spacing:2px" fill="#2a2015">{LN}, <tspan style="font-size:34px">{CT} - {LGW}</tspan></text>'))],
     bk: PDBK('#2a2015'), sure: 'a', note: 'the red background' });
   // The Sporting News M101 (Ruth, 1916): a black-and-white photograph in a ruled frame on cream, the name, position and
   // team in Clarendon under it
@@ -800,15 +813,15 @@
       V(60, 40, 40, 60, '<svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg"><g stroke="#f4eec8" stroke-width="6" fill="none"><path d="M20 160 400 40M60 300 400 200M100 430 400 360"/></g>' + fig('run', 286, 30, 80, 124, { c: '#22382c' }) + '</svg>'),
       T('NM', 36, 3.6, 60, 8, { f: JOST, w: 700, z: 5.4, c: '#151515', al: 'r', up: 1 }),
       V(2.6, 112, 94.8, 23.4, '<svg viewBox="0 0 948 234" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 120 948 0V234H0Z" fill="#1f3a9a"/><text x="250" y="190" style="font-family:\'Wax Script\',cursive;font-size:92px" fill="#fff">Lou Gehrig</text><text x="760" y="205" style="font-family:\'Wax Script\',cursive;font-size:60px" fill="#fff">says...</text></svg>'),
-      I(4, 115.4, 22, 20, { f: 'grayscale(1) sepia(.4) hue-rotate(190deg) saturate(2.2) contrast(1.1) brightness(1.05)', pos: '50% 10%', zm: 1.6, zi: 4 })],
+      I(4, 115.4, 22, 20, { sil: { bg: 'none', c: '#f3ecd6', k: 'bat', gd: 0, pad: [.08, .1, .06, .1] }, f: 'grayscale(1) sepia(.4) hue-rotate(190deg) saturate(2.2) contrast(1.1) brightness(1.05)', pos: '50% 10%', zm: 1.6, zi: 4 })],
     bk: bk('early', { st: '#efe6cc' }), sure: 'a' });
   // 1935 (Ruth, McManus, Brandt, Maranville): the four-in-one, four heads in a red frame, each with a name and team in
   // white; this card's player is two of them (his two photos), the other two places a plain painted field with his
   // name and team, since a card here carries one player
   def('goudey', 1935, { bg: '#c8352b', tex: ['grain', 'fade'], ph: P(3.6, 3.6, 45.6, 65.2, { f: 'saturate(1.3) contrast(.98) brightness(1.04) sepia(.12)', bg: '#e9c46a' }),
-    L: [B(50.8, 3.6, 45.6, 65.2, { bg: '#e6c27a' }), I(50.8, 3.6, 45.6, 65.2, { f: 'saturate(1.3) contrast(.98) brightness(1.04) sepia(.18)', pos: '50% 6%', zm: 1.7 }),
-      B(3.6, 70.8, 45.6, 65.6, { bg: '#9cc0d8' }), I(3.6, 70.8, 45.6, 65.6, { f: 'saturate(1.2) contrast(1) brightness(1.06) sepia(.3) hue-rotate(-8deg)', pos: '50% 6%', zm: 1.7 }),
-      I(50.8, 70.8, 45.6, 65.6, { f: 'saturate(1.3) contrast(.98) brightness(1.04) sepia(.12)', pos: '50% 6%', zm: 1.6 }),
+    L: [B(50.8, 3.6, 45.6, 65.2, { bg: '#e6c27a' }), I(50.8, 3.6, 45.6, 65.2, { zi: 2, sil: { bg: 'none', g: '#e6c27a', pad: [.1, .06, .06, .24] }, f: 'saturate(1.3) contrast(.98) brightness(1.04) sepia(.18)', pos: '50% 6%', zm: 1.7 }),
+      B(3.6, 70.8, 45.6, 65.6, { bg: '#9cc0d8' }), I(3.6, 70.8, 45.6, 65.6, { zi: 2, sil: { bg: 'none', g: '#9cc0d8', pad: [.1, .06, .06, .24] }, f: 'saturate(1.2) contrast(1) brightness(1.06) sepia(.3) hue-rotate(-8deg)', pos: '50% 6%', zm: 1.7 }),
+      I(50.8, 70.8, 45.6, 65.6, { zi: 2, sil: { bg: '#e3d3a8', pad: [.08, .1, .24, .1] }, f: 'saturate(1.3) contrast(.98) brightness(1.04) sepia(.12)', pos: '50% 6%', zm: 1.6 }),
       B(48.6, 3, 2.8, 134, { bg: '#c8352b' }), B(3, 68.4, 94, 2.8, { bg: '#c8352b' }),
       V(4, 52, 44, 16, svt(440, 160, '<text data-fit="420" x="20" y="70" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-size:56px" fill="#1e2f66">{LN}</text><text data-fit="420" x="40" y="126" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-style:italic;font-size:42px" fill="#1e2f66">{TM}</text>'), { zi: 4 }),
       V(52, 10, 14, 54, svt(140, 540, '<text data-fit="500" transform="translate(70 520) rotate(-90)" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-size:56px" fill="#1e2f66">{LN}</text><text data-fit="300" transform="translate(126 520) rotate(-90)" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-style:italic;font-size:40px" fill="#1e2f66">{TM}</text>'), { zi: 4 }),
@@ -821,15 +834,19 @@
     L: [S(26, 112, 68, 22, { c: '#fff', z: 11 })], bk: bk('early', { st: '#efe6cc' }), sure: 'a' };
   def('goudey', 1936, GD36);
   def('goudey', [1937, 1939, 1940], Object.assign({}, GD36, { sure: 'c', note: "Goudey's few cards of the year, drawn as 1936" }));
-  // 1938 Heads-Up (DiMaggio): a large photographed head on a small drawn body (a batter in white, outlined in black),
-  // on tan, with the name and team on a yellow band at the foot (the cartoons and their notes round the figure are left out)
-  def('goudey', 1938, { bg: 'linear-gradient(180deg,#e6c591,#dcb57a)', tex: ['grain', 'fade'], ph: P(39, 15, 46, 46, { s: 'circle', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)', bg: '#e6c591' }),
-    L: [V(6, 20, 88, 100, svt(880, 1000, '<defs><pattern id="gd38p" width="11" height="40" patternUnits="userSpaceOnUse"><rect width="11" height="40" fill="#fbfbf6"/><rect x="5" width="1.3" height="40" fill="#7a8ab0"/></pattern></defs>' +
-        fig('swing', 270, 150, 600, 780, { c: 'url(#gd38p)', sw: 7, sc: '#1a1410' }))),
-      I(39, 15, 46, 46, { one: 1, s: 'circle', zm: 1.45, pos: '50% 8%', face: '0.5,0.5,0.56', hd: '50% 55%|1', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)' }),
+  // 1938 Heads-Up (DiMaggio): a large photographed head on a small drawn cartoon body, on tan, little ink cartoons in
+  // the top corners with a line about the player under each, the name and team on a yellow band at the foot. The bodies
+  // and cartoons are the game's own paintings in the set's manner (art/goudey38, SOURCES.md): a batter, a hitter through
+  // his swing, a pitcher, an infielder, a catcher and an outfielder, each with an open collar where the head sits (G38:
+  // [width, height, collar x, collar y, collar width] in the picture's pixels); the cartoon's captions are true, from
+  // his card season (cardface.js headsUp)
+  var G38 = { bat: [291, 480, 142, 122, 60], swing: [375, 480, 174, 22, 60], pitch: [345, 480, 174, 80, 70], field: [576, 480, 290, 26, 119],
+    'catch': [429, 480, 212, 20, 96], reach: [315, 480, 153, 142, 46], side: { slide: [220, 174], leap: [148, 220], ball: [220, 97], fan: [174, 220] } };
+  def('goudey', 1938, { bg: 'linear-gradient(180deg,#e6c591,#dcb57a)', tex: ['grain', 'fade'], ph: P(30, 12, 40, 47, { s: 'oval', zi: 3, head: 1, mk: 'radial-gradient(ellipse 40% 54% at 50% 44%, #000 86%, transparent 100%)', pos: '50% 8%', zm: 1.45, zo: '50% 12%', cut: { bg: 'transparent', edge: 1 }, face: '0.5,0.46,0.6', hd: '50% 55%|1', f: 'saturate(1.3) contrast(1.02) brightness(1.05) sepia(.1)' }),
+    L: [['hu', 0, 0, 100, 140, { art: G38, nx: 50, ny: 56.5, foot: 120.5, half: 47, cw: 13, zi: 2, spots: [[2.5, 4, 22, 15], [75.5, 4, 22, 15]], wrap: 14, fz: 30, ink: '#2a2015' }],
       B(4, 122.6, 92, 10.6, { bg: '#f2c43a', sh: '0 0 0 .3cqw #7a5a1a' }),
       V(4, 122.6, 92, 10.6, svt(920, 106, '<text data-fit="900" x="460" y="72" text-anchor="middle" style="font-family:\'Wax F Jost\',sans-serif;font-weight:700;font-size:52px" fill="#2a2015">{NM}, <tspan style="font-style:italic;font-weight:500">{tm}</tspan></text>'))],
-    bk: bk('early', { st: '#efe6cc' }), sure: 'b', note: 'Heads-Up: the drawn body is plainer than the real card\'s and its cartoons are left out' });
+    bk: bk('early', { st: '#efe6cc' }), sure: 'b', note: 'Heads-Up: the drawn bodies and side cartoons are the game\'s own, in the set\'s manner' });
   // 1941 (Hubbell): a black-and-white head and shoulders cut out on a flat field of one color (yellow, blue, red, green),
   // BIG LEAGUE Gum in a disc at the top right, the name and the team and position in plain capitals on the field at the foot
   def('goudey', 1941, { bg: 'pk', pal: ['#f0c83c', '#4f86c6', '#d8452f', '#58a35a'], tex: ['grain', 'fade'],
@@ -894,7 +911,7 @@
   def('upperdeck', 1994, { bg: '#1b1b1b', ph: P(17.6, 0, 82.4, 140, { f: 'saturate(1.05) contrast(1.06)' }),
     L: [B(0, 0, 17.6, 140, { bg: 'repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 .4cqw,transparent .4cqw 1.2cqw),linear-gradient(180deg,#2a2622,#141210)' }),
       V(0, 0, 17.6, 62, '<svg viewBox="0 0 176 620" xmlns="http://www.w3.org/2000/svg"><text data-fit="610" transform="translate(150 615) rotate(-90)" style="font-family:\'Wax F Big Shoulders\',sans-serif;font-weight:900;font-size:190px;letter-spacing:4px" fill="#302c28">{PF}</text></svg>', { up: 1 }),
-      I(0, 62, 17.6, 78, { f: 'grayscale(1) sepia(.2) contrast(1.2) brightness(.95)', pos: '50% 25%', zm: 1.2, o: .85 }), B(17.2, 0, .6, 140, { bg: '#b07848' }),
+      I(0, 62, 17.6, 78, { sil: { bg: 'none', c: '#e2dccf', o: .8, gd: 0, pad: [.04, .06, .24, .06] }, f: 'grayscale(1) sepia(.2) contrast(1.2) brightness(.95)', pos: '50% 25%', zm: 1.2, o: .85 }), B(17.2, 0, .6, 140, { bg: '#b07848' }),
       V(0, 12, 17.6, 48, '<svg viewBox="0 0 176 480" xmlns="http://www.w3.org/2000/svg"><text data-fit="460" transform="translate(78 470) rotate(-90)" style="font-family:\'Wax Script\',cursive;font-size:56px" fill="#d39a68">{fn}</text><text data-fit="460" transform="translate(140 470) rotate(-90)" style="font-family:Copperplate,\'Copperplate Gothic Bold\',\'Wax Cinzel\',Georgia,serif;font-weight:700;font-size:58px" fill="#c98a58" stroke="#3a2210" stroke-width="1" paint-order="stroke">{LN}</text></svg>'),
       T('TM', 61, 66, 72, 5, { f: CP, w: 700, z: 3.6, c: '#c98a58', ls: '.9em', al: 'c', rot: -90 }), K(1.8, 120, 14, 14)],
     bk: UDBK, sure: 'a' });
@@ -1101,7 +1118,7 @@
   // the top right, the name in a gold script with its initial on a crowned shield in the middle, the team spaced in
   // thin capitals between two rules under it
   var FL94 = { bg: '#3a2f2a', tex: 'gloss', ph: P(0, 0, 100, 140, { f: 'saturate(1.05) contrast(1.04)' }),
-    L: [I(0, 0, 70, 96, { o: .42, f: 'saturate(.8) blur(.2px)', pos: '50% 20%', zm: 1.4 }), K(64, 2, 32, 12),
+    L: [I(0, 0, 70, 96, { o: .42, sil: { bg: 'none', c: '#f4ead8', o: .55, gd: 0, pad: [.06, .1, .1, .06] }, f: 'saturate(.8) blur(.2px)', pos: '50% 20%', zm: 1.4 }), K(64, 2, 32, 12),
       B(0, 106, 100, 34, { bg: 'linear-gradient(180deg,rgba(255,240,220,0),rgba(255,240,220,.35) 60%,rgba(255,240,220,.15))' }),
       V(3, 129, 94, 6, '<svg viewBox="0 0 940 60" xmlns="http://www.w3.org/2000/svg"><path d="M0 8H940M0 52H940" stroke="#c9a560" stroke-width="2"/></svg>'),
       V(2, 102, 96, 38, '<svg viewBox="0 0 960 380" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fl94" x2="1" y2="1"><stop offset="0" stop-color="#f3e2a4"/><stop offset=".5" stop-color="#9c7a34"/><stop offset="1" stop-color="#e6cc84"/></linearGradient><clipPath id="fl94c"><rect x="392" y="56" width="176" height="200"/></clipPath></defs>' +

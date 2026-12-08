@@ -133,7 +133,7 @@
   function y54(field, nmc, side, n) {
     var l = side === 'l', tx = l ? 33.5 : 4, lg = l ? 2.5 : 68;
     return { pos: POSFULL, bg: field, ph: P(l ? 2 : 26, 34, 72, 104, { f: LITHO, bg: field, pos: '50% 15%', cut: true, edge: 1 }),
-      L: [I(l ? 46 : 2, 22, 52, 86, { f: 'saturate(.75) sepia(.2) contrast(1.05) brightness(1.06)', pos: '50% 30%', zm: 1, cut: true, bg: 'transparent', feather: 3 }),
+      L: [I(l ? 46 : 2, 22, 52, 86, { sil: { sw: 6, sc: '#f7f0dc', pad: [.06, .08, .03, .08] }, f: 'saturate(.75) sepia(.2) contrast(1.05) brightness(1.06)', pos: '50% 30%', zm: 1, cut: true, bg: 'transparent', feather: 3 }),
         frame('#f6f4ec', 1.6), G(lg, 2.2, 29.5, 30, { kind: 'primary' }),
         flow(tx, 2.6, 62.5, 7.2, [{ t: '{NM}', f: 'fr', w: 900, z: 8.4, c: nmc, ls: .9 }], l ? 'r' : 'l', nmc === '#fff' ? {} : { st: '#fff', sw: .5 }),
         flow(tx, 10.6, 62.5, 6.4, [{ t: '{pf}', f: 'bc', w: 700, it: 1, z: 8.4, c: '#1b1b1b', lo: 1 }, { t: '{FT}', f: 'os', w: 600, z: 7.8, c: '#1b1b1b', dx: 1.8, ls: .5 }], l ? 'r' : 'l'),
@@ -174,7 +174,7 @@
   function y56(tab, bar, bi, side, n) {
     var l = side === 'l', x = l ? 2.7 : 73;
     return { pos: POSFULL, hz: 1, bg: BG56, ph: P(l ? 62 : 1.5, 1.5, 76.5, 97, { f: LITHO, pos: '50% 15%', cut: true, bg: BG56, stroke: { c: '#f4efe0', w: .5 } }),
-      L: [V(0, 0, 140, 100, wall56(l ? 4 : 78), { zi: 1, o: .9 }), I(l ? 10 : 80, 22, 48, 74, { f: LITHO, pos: '50% 35%', zm: 1, cut: true, bg: 'transparent', feather: 4 }),
+      L: [V(0, 0, 140, 100, wall56(l ? 4 : 78), { zi: 1, o: .9 }), I(l ? 10 : 80, 22, 48, 74, { sil: { sw: 6, sc: '#f7f0dc' }, f: LITHO, pos: '50% 35%', zm: 1, cut: true, bg: 'transparent', feather: 4 }),
         frameH('#efe9d6', 1.5),
         B(x, 2.8, 62, 8.5, { bg: tab, sh: '0 0 0 .35cqw #fff', zi: 5 }), flow(x + 2, 3.1, 58, 8, [{ t: '{NM}', f: 'fr', w: 800, z: 8.2, c: '#fff', ls: 1.2 }], 'c', { s: { zi: 6 } }),
         B(x + 1, 13.2, 60, 7.9, { bg: bar, sh: '0 0 0 .35cqw #fff', zi: 5 }),
@@ -229,7 +229,7 @@
   // it, the team's mark of the day at the band's left end over the panel's corner
   function y60(panel, band, a, b, n) {
     return { pos: 'of', hz: 1, bg: '#f7f5ee', ph: P(40, 1.5, 98.5, 78, { f: EARLY, pos: '50% 25%' }),
-      L: [B(1.5, 1.5, 38.5, 78, { bg: panel }), I(1.5, 1.5, 38.5, 78, { f: BWP, pos: '50% 30%', zm: 1, cut: true, bg: panel }),
+      L: [B(1.5, 1.5, 38.5, 78, { bg: panel }), I(1.5, 1.5, 38.5, 78, { sil: { pad: [.07, .1, .25, .1] }, f: BWP, pos: '50% 30%', zm: 1, cut: true, bg: panel }),
         frameH('#f7f5ee', 1.5),
         B(1.5, 79.5, 137, 19, { bg: band, zi: 5 }), G(9, 76.5, 26, 19, { kind: 'primary', zi: 6 }),
         flow(40, 80, 96, 11, [{ t: '{FN}', f: 'fu', w: 800, z: 8, c: a, ls: 1.6 }, { t: '{LN}', f: 'fu', w: 800, z: 8, c: b, ls: 1.6, dx: 4 }], 'l', { by: .86, s: { zi: 6 } }),

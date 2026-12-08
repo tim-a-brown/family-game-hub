@@ -60,7 +60,11 @@ A player's entry (every field optional except b or p):
        Retrosheet's transactions (seasons before 2005) or MLB's (2005 on), or the draft when the draft team is the only
        club he had played for. A key is written only where the answer changes: a later season with the same club reads
        back to the last key for that club at or before it, and [] means the record no longer knows.
-  no   card numbers in the sets' real checklists: {"topps:1984": 82}
+  no   card numbers in the sets' real checklists: {"topps:1984": 82}, his own card in each set (one a set)
+  nx, nk  his other real cards in a set and what kind each is (`nx`: {"topps:1988": [[386, "as"], [2, "rb"]]}), and
+       the kind of the card `no` names where it is one ({"topps:1975": "hl"}, or ["err", "the checklist's note"] for one
+       printing of a number printed more than one way; an `nx` item then has the note third): written by
+       scripts/build-waxpack-extra.py, not here. This script rewrites every file, so run that one again after it.
 """
 import sys, os, re, json, glob, html, math, collections, unicodedata
 import pyarrow.parquet as pq

@@ -21,6 +21,16 @@
 //   b:1/120cf380_sabr     a photo on his Baseball-Reference page (SABR's, Davis's...: 120 by 180, the only size kept)
 //   l:ggbain/26800/26800v|year|teams|face   a Library of Congress photo (most of them the Bain News Service's, about
 //                    1910 to 1925), with the year and the team its title names and where the face is, as for Commons
+//   s:wagner-honus-1897-1909|year|teams|face|ia:spaldingsbasebal10chic/n120
+//                    a player's photo cut from a numbered page of team photos in a Spalding or Reach guide (public domain,
+//                    the guides on archive.org; scripts/build-waxpack-photos-guides.js), kept here as
+//                    photos/guides/<file>.webp: the season the page shows, its team, where the face is, and the guide
+//                    and page it came from
+//   f:3178/2660540736_af9582aba0|year|teams|face|owner|license|author
+//                    a Flickr photo under CC BY, CC BY-SA, CC0 or the public domain mark (found through Openverse;
+//                    scripts/build-waxpack-photos-flickr.js): its server and file on live.staticflickr.com, the year and
+//                    team its title and tags name, where the face is, the photographer's Flickr id (for the photo's page),
+//                    the license (by-2.0, by-sa-2.0, cc0-1.0, pdm-1.0) and the author's name (URI-encoded), for the credit
 // fd: where the face is on MLB's and Baseball-Reference's headshots when the photo has none of its own (x,y,h)
 // The order for a card: the right man in the right uniform at the right age first. Each photo is weighed by its team
 // against the card's (the team its words name, else his team in the year it was taken, else MLB's likely team), by how
@@ -37,12 +47,14 @@
   var BASE = (function () { var d = root.document, s = d && d.currentScript && d.currentScript.src; return s ? s.replace(/photos\/photos\.js.*$/, '') : '/games/waxpack/'; })();
   var STEPS = [330, 500, 960];
   var MLB = 'https://img.mlbstatic.com/mlb-photos/image/upload/', BR = 'https://www.baseball-reference.com/req/202610290/images/headshots/';
-  function kindOf(e) { var m = /^([mbl]):/.exec(e); return m ? m[1] : 'c'; }
+  function kindOf(e) { var m = /^([mblsf]):/.exec(e); return m ? m[1] : 'c'; }
   function url(e, want) {
     var step = STEPS.filter(function (s) { return s >= want; })[0] || 960, k = kindOf(e), id = e.slice(2).split('|')[0];
     if (k === 'm') return MLB + 'w_' + Math.min(step, 640) + ',q_auto:best/v1/people/' + id + '/headshot/67/current';
     if (k === 'b') return BR + id + '.jpg';
     if (k === 'l') return 'https://tile.loc.gov/storage-services/service/pnp/' + (step <= 500 ? id.replace(/v$/, 'r') : id) + '.jpg';
+    if (k === 's') return BASE + 'photos/guides/' + id + '.webp';
+    if (k === 'f') return 'https://live.staticflickr.com/' + id + (step <= 330 ? '_n' : '_z') + '.jpg';
     var parts = e.split('|'), path = parts[0], w = +parts[1] || 0, file = path.slice(path.lastIndexOf('/') + 1);
     if (w && w <= step) return 'https://upload.wikimedia.org/wikipedia/commons/' + path;
     return 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + path + '/' + step + 'px-' + file + (/\.(tiff?|pdf|webm)$/i.test(file) ? '.jpg' : '');
@@ -65,12 +77,13 @@
     var TYS = teamsOf(pid), CT = ct ? set([].concat(ct)) : (TYS && sy && TYS[sy]) || null;
     var L = v.split(';').map(function (e, i) {
       var k = kindOf(e), p = e.split('|');
-      return { e: e, i: i, k: k, w: k === 'c' ? +p[1] || 0 : 0, y: k === 'c' || k === 'l' ? +p[k === 'c' ? 2 : 1] || 0 : 0,
-        t: k === 'c' ? p[3] || '' : k === 'm' ? p[1] || '' : k === 'l' ? p[2] || '' : '', f: k === 'c' ? p[4] || '' : '' };
+      var yt = k === 'l' || k === 's' || k === 'f';
+      return { e: e, i: i, k: k, w: k === 'c' ? +p[1] || 0 : 0, y: k === 'c' ? +p[2] || 0 : yt ? +p[1] || 0 : 0,
+        t: k === 'c' ? p[3] || '' : k === 'm' ? p[1] || '' : yt ? p[2] || '' : '', f: k === 'c' ? p[4] || '' : '' };
     });
     L = L.filter(function (o) {
       // the licensed-content switch (licensed.js): a build for sale uses Commons and Library of Congress photos only
-      if ((o.k === 'm' || o.k === 'b') && root.WaxLic && !root.WaxLic.ok(o.k === 'm' ? 'mlb' : 'bbref')) return false;
+      if ((o.k === 'm' || o.k === 'b' || o.k === 's' || o.k === 'f') && root.WaxLic && !root.WaxLic.ok({ m: 'mlb', b: 'bbref', s: 'guides', f: 'flickr' }[o.k])) return false;
       if (o.k !== 'c') return true;
       if (NOTMAN.test(decodeURIComponent(o.e.split('|')[0].split('/').pop()))) return false;
       // a photo dated far outside his playing years is the man retired (a ceremony, a manager): never used
@@ -86,13 +99,14 @@
       var age = !sy ? 0 : o.y ? Math.min(Math.abs(o.y - sy), 12) * 0.2 : o.k === 'm' ? (y1 >= 2016 ? Math.min(Math.abs(y1 - sy), 12) * 0.15 : 0.75) : 1.5;
       // what kind of picture: MLB's studio headshot is always the man alone, a little ahead of a candid photo (which can
       // hold others round him); a small one, the Library of Congress's and Baseball-Reference's (120 by 180) behind
-      var kind = o.k === 'c' ? 0.6 + (o.w && o.w < 260 ? 1 : 0) - (o.i === 0 && !o.y ? 0.3 : 0) : o.k === 'm' ? 0 : o.k === 'l' ? 0.9 : 1.4;
+      // a guide's photo is a small halftone, sure of its team and season; a Flickr photo a candid one, as Commons'
+      var kind = o.k === 'c' || o.k === 'f' ? 0.6 + (o.w && o.w < 260 ? 1 : 0) - (o.i === 0 && !o.y ? 0.3 : 0) : o.k === 'm' ? 0 : o.k === 'l' || o.k === 's' ? 0.9 : 1.4;
       // an undated photo of a man whose career ended between 1950 and 2004 is more often him later in life, unless its
       // words name a team of his
       if (o.k === 'c' && !o.y && !o.t && y1 >= 1950 && y1 < 2005) kind += 1.5;
       // how large his face is, where it was measured: a far-off figure in an action photo, or no face at all, reads
       // poorly on a card's portrait
-      var fs = o.k === 'c' ? o.e.split('|')[5] || '' : o.k === 'l' ? o.e.split('|')[3] || '' : '', fh = +(fs.split(',')[2] || 0);
+      var fs = o.k === 'c' ? o.e.split('|')[5] || '' : o.k === 'l' || o.k === 's' || o.k === 'f' ? o.e.split('|')[3] || '' : '', fh = +(fs.split(',')[2] || 0);
       if (fs === '-') kind += 1; else if (fh && fh < 8) kind += 1.5; else if (fh && fh < 15) kind += 0.6;
       // a wide picture (w): the man is seldom large in it, unless his face says so
       if (/w/.test(o.f) && !(fh >= 15)) kind += 0.9;
@@ -114,7 +128,7 @@
   // (a full or half figure: the face 14% of its height or less), never a studio headshot or a
   // head-and-shoulders portrait
   function action(o) {
-    if (o.k !== 'c' && o.k !== 'l') return false;
+    if (o.k !== 'c' && o.k !== 'l' && o.k !== 'f') return false;
     if (/[gk]/.test(o.f)) return false;
     var fs = o.e.split('|')[o.k === 'c' ? 5 : 3] || '', h = +(fs.split(',')[2] || 0);
     return !!h && h <= 14;
@@ -135,7 +149,7 @@
   // where the face is in a picture the page was given (x, y: its middle; h: its height; fractions of the picture)
   var FACE = {};
   function faceOf(o) {
-    var p = o.e.split('|'), s = o.k === 'c' ? p[5] : o.k === 'm' ? p[2] : o.k === 'l' ? p[3] : '';
+    var p = o.e.split('|'), s = o.k === 'c' ? p[5] : o.k === 'm' ? p[2] : o.k === 'l' || o.k === 's' || o.k === 'f' ? p[3] : '';
     if (!s && (o.k === 'm' || o.k === 'b')) s = FD[o.k];
     var a = (s || '').split(',').map(Number);
     return a.length === 3 && a[2] ? { x: a[0] / 100, y: a[1] / 100, h: a[2] / 100 } : null;
@@ -179,7 +193,18 @@
       if (o.k === 'm') return 'https://www.mlb.com/player/' + id;
       if (o.k === 'b') return url(o.e, 0);
       if (o.k === 'l') return url(o.e, 960);
+      if (o.k === 's') { var g = (o.e.split('|')[4] || '').replace(/^ia:/, '').split('/'); return 'https://archive.org/details/' + g[0] + (g[1] ? '/page/' + g[1] : ''); }
+      if (o.k === 'f') return 'https://www.flickr.com/photos/' + o.e.split('|')[4] + '/' + id.split('/')[1].split('_')[0];
       var p = o.e.split('|')[0]; return 'https://commons.wikimedia.org/wiki/File:' + p.slice(p.lastIndexOf('/') + 1);
+    },
+    // the credit a card's picture needs, where its license asks for one: {by, license, page} (Flickr's), {by, page} (a
+    // guide's: the publisher and year); null for the others, whose page holds it
+    credit: function (pid, sy, ct) {
+      var o = IDX && IDX[pid] && pick(pid, IDX[pid], false, sy, ct); if (!o) return null;
+      var page = root.WaxPhotos.page(pid, sy, ct), p = o.e.split('|');
+      if (o.k === 'f') return { by: decodeURIComponent(p[6] || p[4] || ''), license: (p[5] || '').toUpperCase().replace(/^(BY(-SA)?)-/, 'CC $1 ').replace(/^CC0-/, 'CC0 ').replace(/^PDM-.*/, 'Public domain'), page: page };
+      if (o.k === 's') return { by: /reach/.test(p[4] || '') ? 'Reach Official American League Guide' : "Spalding's Official Base Ball Guide", page: page };
+      return null;
     },
     // the photos of a player in the order a card of season sy takes them (for tests and the build): [{e, r}]
     order: function (pid, sy, ct) { var v = IDX && IDX[pid]; return v ? order(pid, v, sy, ct).map(function (o) { return { e: o.e, r: +o.r.toFixed(2) }; }) : []; },

@@ -480,6 +480,11 @@ var GameIcon = (function () {
     },
     asteroids: function () { return path('M7 20 12 4l5 16-5-3.5z', 'none', ' stroke="' + W + '" stroke-width="1.8" stroke-linejoin="round"') + path('M18 2.5l3.5 1.5.5 3.5-3 2-3-1.5-.5-3z', S) + path('M2 9l2.5-.5 1.5 2-1 2.5-2.5-.5z', S); },
     peggle: function () { return circ(5, 15, 2.2, O) + circ(11, 18.5, 2.2, '#7aa8ff') + circ(17, 15, 2.2, O) + circ(20.5, 20, 2.2, O) + circ(3.5, 20.5, 2.2, '#7aa8ff') + line('M12 1.5c0 4 .5 6.5 2.5 9', W, 1.4) + circ(14.8, 11, 1.8, W); },
+    boardwalk: function () {   // the alley's target: rings and the 50 cup over a lane, with the ball on its way up
+      return path('M7 23 9.5 13h5L17 23z', '#d9a86a') + line('M12 22.5v-8', '#b98747', .6) +
+        '<ellipse cx="12" cy="8.6" rx="8.6" ry="6.6" fill="#2d6cdf"/><ellipse cx="12" cy="9" rx="6.2" ry="4.7" fill="#13a89e"/><ellipse cx="12" cy="9.4" rx="3.8" ry="2.9" fill="#ffc22e"/><ellipse cx="12" cy="9.7" rx="1.8" ry="1.4" fill="#ff7a29"/>' +
+        circ(12, 2.4, 1.6, '#e5263f') + circ(4.4, 2.6, 1.2, '#b26bff') + circ(19.6, 2.6, 1.2, '#b26bff') + circ(12, 18.6, 2.1, '#7a4422') + circ(11.4, 18, .7, '#c98a5a');
+    },
     pinball: function () { return line('M2 3.5v15.5l7 3.5M22 3.5v15.5l-7 3.5', S, 1.4) + line('M5.2 17.6l4.6 2.4M18.8 17.6l-4.6 2.4', '#ff5cc8', 2.4) + circ(8, 8, 2.6, '#38e1ff') + circ(16, 7, 2.6, '#38e1ff') + circ(12, 12.5, 2.6, '#ffc22e') + circ(15.5, 15.5, 2, '#c9d1e0') + circ(14.9, 14.8, .8, W); },
 
     // Tools (clipboard base)

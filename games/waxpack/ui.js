@@ -71,6 +71,10 @@
   function makeCard(o) {   // o: {pid | name, year, kind, role, rk, as, rb, err, ph, lid, scout role, team code}
     var c = { id: 'c' + (++S.cn), lid: o.lid || null, kind: o.kind || 'player', year: o.year || 0, ph: o.ph || '', rk: !!o.rk, as: !!o.as, rb: !!o.rb, err: !!o.err };
     if (o.no) c.no = String(o.no);   // the card's number, read off its back
+    // what the card is in its set, when it is not the player's own card there (an All-Star card, a Record Breaker:
+    // CKIND); an All-Star or Record Breaker card has its play in the hand (arrange)
+    if (o.ck) { c.ck = o.ck; if (o.ck === 'as') c.as = true; if (o.ck === 'rb') c.rb = true; if (o.ck === 'err') c.err = true; if (o.ck === 'cor') c.err = false; }
+    if (o.cv) c.cv = o.cv;   // the checklist's note on a printing of the number (an error, its correction, a variant)
     if (o.mk) c.mk = o.mk;   // who made the card (designs.js); none: Topps when Topps made a set that year
     if (S.vals === 'shoe') c.vm = 'shoe';   // Shoebox rules: the values are read off the card back (E.SHOE)
     if (c.kind !== 'player') { c.name = C.SPECIAL[c.kind].name; c.tc = o.tc || ''; c.team = o.tc ? E.nick(o.tc) : ''; return c; }
@@ -79,7 +83,7 @@
       c.pid = pl.id; c.name = E.name(pl); c.role = o.role || E.roleOf(pl, c.year);
       var s = E.cardSeason(pl, c.role, c.year) || E.cardSeason(pl, c.role === 'p' ? 'h' : 'p', c.year);
       if (s && !E.seasons(pl, c.role).length) c.role = c.role === 'p' ? 'h' : 'p';
-      c.sy = s ? s.y : c.year; c.tc = s ? s.t : ''; c.team = E.nick(c.tc);
+      c.sy = s ? s.y : c.year; c.tc = s ? E.cardTeam(pl, s, c.year) : ''; c.team = E.nick(c.tc);
       c.r = c.role === 'p' ? E.rateP(s) : E.rateH(s);
       c.pos = c.role === 'p' ? ['P'] : E.positionsNear(pl, c.sy);
       if (c.role === 'p') c.pos = ['P'];
@@ -215,7 +219,7 @@
     '<li>Your three pitchers split the game: in 9 innings each pitches 3, in 5 innings it’s 2, 2 and 1, and in 3 innings one each. You choose who pitches first, in the middle and last. The last one also pitches any extra innings.</li>' +
     '<li>A pitcher tires in a long stint: he pitches the third inning of his stint at \u22121, and another \u22121 for each inning after that.</li>' +
     '<li>A player at a position he really played has a sure glove. A player out of position makes more errors, and a pitcher or catcher in the outfield makes the most.</li>' +
-    '<li>A team short of players fills in with sandlot kids, who play at \u22122.</li></ul>' +
+    '<li>A team short of players fills its empty spots with real cards from a box.</li></ul>' +
     '<h3>Every at-bat</h3><ul><li>The pitcher lays one of his pitch cards face down: Heat, Breaking ball, Junk or Changeup. A pitcher who strikes out a lot holds more of them, so he is harder to read.</li>' +
     '<li>The batter names the pitch he’s looking for.</li>' +
     '<li>Both roll a d20 and add their numbers: the batter his Bat, the pitcher his Arm. The batter wins the at-bat if his total beats the pitcher’s by ' + E.RULE.margin + ' or more.</li>' +
@@ -477,7 +481,7 @@
     var arms = S.stack.filter(function (id) { return S.C[id].kind === 'player' && S.C[id].role === 'p'; }).length;
     var head = el('div', { class: 'wp-head' }, [
       el('div', { class: 'wp-ttl' }, [el('h2', { text: 'Your stack' }), el('p', { class: 'wp-sub', text: n ? n + (n === 1 ? ' card' : ' cards') + ' on the table, ' + players + (players === 1 ? ' player.' : ' players.') + ' The draft takes ' + need() + '.' : 'Spread your cards face up, then tell the app who is on each one.' }),
-        n ? el('p', { class: 'wp-arms' + (arms < 6 ? ' short' : ''), html: '<span>' + (arms >= 6 ? 'There are ' + arms + ' pitchers, enough for three on each team.' : 'Add ' + (6 - arms) + ' more ' + (6 - arms === 1 ? 'pitcher' : 'pitchers') + ', or sandlot kids will pitch.') + '</span>' }) : null])
+        n ? el('p', { class: 'wp-arms' + (arms < 6 ? ' short' : ''), html: '<span>' + (arms >= 6 ? 'There are ' + arms + ' pitchers, enough for three on each team.' : 'Add ' + (6 - arms) + ' more ' + (6 - arms === 1 ? 'pitcher' : 'pitchers') + ', or pitchers from a box of cards will fill in.') + '</span>' }) : null])
     ]);
     var gridBox = el('div', { class: 'wp-gbox' }), grid = el('div', { class: 'wp-grid' });
     S.stack.forEach(function (id) {
@@ -502,7 +506,7 @@
     if (more.children.length) dock.appendChild(more);
     var go = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block wp-go' + (players < 4 ? ' dim' : ''), html: '<span>Start the draft</span>', onclick: function () {
       if (players < 2) return Kit.toast('Add at least two player cards first');
-      if (n < need()) return Kit.confirm('The stack has ' + n + ' cards and the draft takes ' + need() + '. Sandlot kids will fill the empty spots.', { ok: 'Start the draft' }).then(function (ok) { if (ok) startDraft(); });
+      if (n < need()) return Kit.confirm('The stack has ' + n + ' cards and the draft takes ' + need() + '. Cards from a box will fill the empty spots.', { ok: 'Start the draft' }).then(function (ok) { if (ok) startDraft(); });
       startDraft();
     } });
     dock.appendChild(go);
@@ -528,7 +532,7 @@
         el('span', { class: 'smk-c', text: miss ? miss + ' short' : more > 0 ? more + ' to spare' : 'Covered' })]));
     });
     box.appendChild(tb);
-    box.appendChild(el('p', { class: 'smk-say' + (short.length ? ' short' : ''), text: !S.stack.length ? 'Each team drafts ' + S.size + ' cards: three pitchers and a hitter for every spot in the order.' : short.length ? 'The stack is short ' + listSay(short) + '. Sandlot kids fill any spot nobody can.' : 'The stack has everything two teams need.' }));
+    box.appendChild(el('p', { class: 'smk-say' + (short.length ? ' short' : ''), text: !S.stack.length ? 'Each team drafts ' + S.size + ' cards: three pitchers and a hitter for every spot in the order.' : short.length ? 'The stack is short ' + listSay(short) + '. Cards from a box fill any spot nobody can.' : 'The stack has everything two teams need.' }));
     if (odd) box.appendChild(el('p', { class: 'smk-odd', 'data-give': '3', text: odd === 1 ? 'There is 1 odd card. A team that drafts it plays it from its hand during the game.' : 'There are ' + odd + ' odd cards. A team that drafts one plays it from its hand during the game.' }));
     box.appendChild(el('div', { class: 'smk-x', 'data-give': '2' }, [el('h4', { text: 'How the draft goes' }), el('p', { text: 'A coin flip decides who picks first. The teams take turns until each has ' + S.size + ' cards, and the team that picks last bats last as the home team.' })]));
     var Lg = league(), ids = Object.keys(Lg.cards);
@@ -570,65 +574,171 @@
   function addToStack(c, quiet) {
     snap();
     S.C[c.id] = c; S.stack.push(c.id);
-    // into the league: a card it already has (the same player and year) is the same card
+    // into the league: a card it already has (the same player, year, maker and number) is the same card; two real
+    // cards of one player in one set are two cards
     var Lg = league(), lid = null;
-    Object.keys(Lg.cards).some(function (k) { var x = Lg.cards[k]; if ((x.pid && x.pid === c.pid || !x.pid && x.n === c.name) && x.y === c.year && x.k === c.kind && (x.mk || '') === (c.mk || '')) { lid = k; return true; } });
+    Object.keys(Lg.cards).some(function (k) { var x = Lg.cards[k]; if ((x.pid && x.pid === c.pid || !x.pid && x.n === c.name) && x.y === c.year && x.k === c.kind && (x.mk || '') === (c.mk || '') && (!x.no || !c.no || String(x.no) === String(c.no)) && (x.ck || '') === (c.ck || '')) { lid = k; return true; } });
     if (!lid) { lid = 'L' + (++Lg.n); Lg.cards[lid] = { pid: c.pid || null, n: c.name, y: c.year, role: c.role, k: c.kind, at: Date.now() }; }
-    var rec = Lg.cards[lid]; ['rk', 'as', 'rb', 'err'].forEach(function (f) { if (c[f]) rec[f] = 1; }); if (c.mk) rec.mk = c.mk; if (c.no) rec.no = c.no; if (c.ph) rec.ph = c.ph; if (c.tc && c.kind !== 'player') rec.tc = c.tc;
+    var rec = Lg.cards[lid]; ['rk', 'as', 'rb', 'err'].forEach(function (f) { if (c[f]) rec[f] = 1; }); if (c.mk) rec.mk = c.mk; if (c.no) rec.no = c.no; if (c.ck) rec.ck = c.ck; if (c.cv) rec.cv = c.cv; if (c.ph) rec.ph = c.ph; if (c.tc && c.kind !== 'player') rec.tc = c.tc;
     if (c.scout) rec.sr = c.role;
     c.lid = lid; saveLeague(); save();
     if (!quiet) { Kit.sfx('deal'); Kit.haptic('light'); }
     if (S.phase === 'stack') renderStack();
   }
-  function sampleStack() {
-    db().then(function () {
-      var have = {}; S.stack.forEach(function (id) { have[S.C[id].name + S.C[id].year] = 1; });
-      var added = 0;
-      C.SAMPLE.forEach(function (s) {
-        if (S.stack.length >= Math.max(need() + 4, 28) && added) return;
-        if (s[0].charAt(0) === ':') { var k = s[0].slice(1), x = s[2] || {}; if (have[C.SPECIAL[k].name + s[1]]) return; addToStack(makeCard({ kind: k, year: s[1], tc: x.team }), true); added++; return; }
-        if (have[s[0] + s[1]]) return;
-        var pl = E.find(s[0], { year: s[1], max: 1 })[0]; if (!pl) return;
-        var x2 = s[2] || {};
-        addToStack(makeCard({ pid: pl.id, year: s[1], rk: x2.rk, err: x2.err }), true); added++;
-      });
-      Kit.sfx('deal'); Kit.haptic('medium'); renderStack();
-    });
-  }
-  // ── A box of cards: a stack dealt from the record book, for trying the game with no cards at hand ──────────
-  // Real players on real card-years (a card shows the season before its year), any season from 1950 on, regulars
-  // and stars mixed so the milestone powers turn up now and then. A box holds what two teams need: a catcher, the
-  // infield and the outfield twice over, seven or eight pitchers, more hitters and a few odd cards. Dealt cards are
-  // marked (c.dealt) and play in this game only: they never join your league, which keeps the cards you logged,
-  // unless you keep one from its sheet. The draw is seeded from Math.random, so a demo's seeded page deals the same box.
+  // ── A box of cards: a stack dealt from the pool of real cards, for trying the game with no cards at hand ─────
+  // The pool (waxpack/pool.json, built by scripts/build-waxpack-pool.py from the sets' checklists) holds one entry for
+  // every real card of every set the game draws: the player, the maker, the year and the card's number (none for a set
+  // that printed none, as T206 and Old Judge did). Every card in it is as likely as any other, so a T206 Honus Wagner
+  // comes up as often as a 1988 Topps or a 1988 Donruss Billy Ripken, and a bench player's card as often as a star's.
+  // A box still holds what two teams need: a catcher, the infield and the outfield twice over, seven or eight
+  // pitchers, more hitters and a few odd cards. Each slot draws among the pool's cards whose player fits it in the
+  // season the card shows (the year before the card's, as the engine plays it); a card whose player has no season
+  // the engine can play from it (a tribute card of a long-retired star, a prospect before his first game) is drawn
+  // again. Dealt cards are marked (c.dealt) and play in this game only: they never join your league, which keeps the
+  // cards you logged, unless you keep one from its sheet. The draw is seeded from Math.random, so a demo's seeded
+  // page deals the same box. The pool is fetched the first time a box is opened, never at page start; it is Family
+  // data (SOURCES.md). A box never makes up a card: no odd cards (the checklists hold none) and nothing but the
+  // pool's own cards, with the licensed parts off too.
   var BOXPOS = ['C', 'SS', '2B', 'CF', '3B', '1B', 'LF', 'RF'], ODD = ['team', 'checklist', 'leaders', 'highlight'];
   function boxSize() { return need() + 4; }
-  function starSeason(s, role) {
-    if (role === 'p') return s.w >= 18 || s.so >= 200 || s.sv >= 25 || s.ipo >= 690 || s.ipo >= 450 && s.er * 27 / s.ipo < 2.7;
-    return s.hr >= 30 || s.sb >= 30 || s.rbi >= 100 || s.ab >= 400 && s.h / s.ab >= .31;
+  var POOLP = null;
+  function pool() {
+    if (!POOLP) {
+      POOLP = fetch('waxpack/pool.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
+        // a card a slot: its set (index into j.s) and its player (index into j.p), its number (0 for none)
+        var n = 0; j.c.forEach(function (L) { n += L.length; });
+        // and its kind (j.k, v 2): 0 the player's own card in the set, else what it is (CKIND); a player with more
+        // than one card in a set is there once a card
+        // (j.t, v 3: the checklist's note on a printing, {entry: note} a set, for an error, its correction or a variant)
+        var cs = new Uint16Array(n), cp = new Uint32Array(n), no = new Array(n), kd = new Array(n), nt = {}, k = 0;
+        j.c.forEach(function (L, si) { var pi = 0, K = j.k && j.k[si], T = j.t && j.t[si]; for (var i = 0; i < L.length; i++) { pi += L[i]; cs[k] = si; cp[k] = pi; no[k] = j.n[si][i]; kd[k] = K && K[i] || ''; if (T && T[i]) nt[k] = T[i]; k++; } });
+        var mk = j.s.map(function (x) { return x.split(':')[0]; }), yr = j.s.map(function (x) { return +x.split(':')[1]; });
+        return { n: n, cs: cs, cp: cp, no: no, kd: kd, nt: nt, mk: mk, yr: yr, p: j.p };
+      });
+      POOLP.then(function (P) { POOLV = P; }, function () { POOLP = null; });
+    }
+    return POOLP;
   }
-  // the years before 1950 a box may deal, because a set of that year can be drawn (designs.js: Old Judge, the tobacco
-  // and candy cards, Goudey, Play Ball, Bowman)
-  function OLDSET(y) { return !!(window.WaxDesigns && WaxDesigns.makersFor(y).length); }
-  function boxMaker(y, rnd) { var L = window.WaxDesigns ? WaxDesigns.makersFor(y) : []; return L.length ? L[Math.floor(rnd() * L.length)] : ''; }
-  function boxDraw(want, star, rnd, used) {
-    var D = E.db(), list = D.list, upto = D.upto, role = want === 'p' ? 'p' : 'h', y0 = rnd() < .14 ? 1886 : 1950;
-    for (var k = 0; k < 6000; k++) {
-      var pl = list[Math.floor(rnd() * list.length)];
-      if (used[pl.id] || pl.y1 < y0) continue;
-      var L = E.seasons(pl, role); if (!L.length) continue;
-      var s = L[Math.floor(rnd() * L.length)];
-      if (s.y < y0 || s.y > upto) continue;
-      if (s.y < 1950 && !OLDSET(s.y + 1)) continue;   // before 1950, only the years a set we can draw was printed
-      if (L.filter(function (x) { return x.y === s.y; }).length > 1) continue;   // a season split between teams
-      if (role === 'p' ? s.ipo < 300 && !(s.sv >= 15 && s.ipo >= 150) : s.ab < 300) continue;
-      if (role === 'h' && want !== 'h' && s.pos !== want) continue;
-      if (role === 'h' && !s.pos) continue;
-      if (E.roleOf(pl, s.y + 1) !== role) continue;
-      if (star && k < 5000 && !starSeason(s, role)) continue;
-      used[pl.id] = 1;
-      var as = (E.honors(pl).A || []).indexOf(s.y) >= 0 && rnd() < .35;
-      return { pid: pl.id, year: s.y + 1, role: role, as: as, mk: boxMaker(s.y + 1, rnd) };
+  var POOLV = null;
+  // ── Real cards only (Tim, 2026-12-01: "never create cards that never existed, period. remove any that may have been
+  // created previously. if there are real cards that aren't covered by a set's checklist for any reason, those are
+  // okay"). A card is real when it is a photo of the card itself (a scan, whatever its set) or when the checklists
+  // have that player in that maker's set of that year. realOf(pid, y, mk, no, ck) gives the checklist's card (its
+  // maker, number and kind) or null. A card logged before the maker was asked has none: it is the year's Topps card when Topps
+  // listed him, else the first maker that did. A player can have more than one real card in a set (Tim, 2026-12-01:
+  // "two cards of the same person in a set are allowed if they're real, distinctly different cards"): with a number,
+  // the card of that number; without one, his own card there (it comes first in the pool).
+  function realOf(pid, y, mk, no, ck) {
+    if (!POOLV || !pid) return null;
+    if (!BYPID) { BYPID = {}; for (var i = 0; i < POOLV.n; i++) { var id = POOLV.p[POOLV.cp[i]]; (BYPID[id] = BYPID[id] || []).push(i); } }
+    var L = (BYPID[pid] || []).filter(function (i) { return POOLV.yr[POOLV.cs[i]] === y; }).map(function (i) { return { mk: POOLV.mk[POOLV.cs[i]], no: POOLV.no[i] || '', ck: POOLV.kd[i] || '', cv: POOLV.nt[i] || '' }; });
+    if (!L.length) return null;
+    // asked for no error card, an error printing is never the answer while its number has another printing
+    if (ck !== 'err') L = L.filter(function (x) { return x.ck !== 'err' || !L.some(function (y) { return y !== x && y.mk === x.mk && String(y.no) === String(x.no) && y.ck !== 'err'; }); });
+    // one number can be two printings (an error card and its corrected card): the kind says which
+    if (no) { var byNo = L.filter(function (x) { return (!mk || x.mk === mk) && String(x.no) === String(no); }); if (byNo.length) return byNo.filter(function (x) { return ck && x.ck === ck; })[0] || byNo[0]; }
+    else if (ck) { var byK = L.filter(function (x) { return (!mk || x.mk === mk) && x.ck === ck; })[0]; if (byK) return byK; }
+    if (mk) return L.filter(function (x) { return x.mk === mk; })[0] || null;
+    var ord = window.WaxDesigns ? WaxDesigns.ORDER : [];
+    L.sort(function (a, b) { var i = ord.indexOf(a.mk), j = ord.indexOf(b.mk); return (a.mk === 'topps' ? -1 : i < 0 ? 99 : i) - (b.mk === 'topps' ? -1 : j < 0 ? 99 : j); });
+    return L[0];
+  }
+  function photoCard(x) { return !!(x && x.ph); }
+  // what a card is in its set when it is not the player's own card there (pool.json's k, build-waxpack-extra.py): the
+  // words after its number on the year sheet's button, and the sentence on the card's sheet
+  var CKIND = { as: ['All-Star', 'his All-Star card'], rb: ['Record Breaker', 'his Record Breaker card'],
+    hl: ['Highlight', 'a season highlight card'], ps: ['Postseason', 'a postseason card'],
+    tbc: ['Turn Back the Clock', 'a Turn Back the Clock card'], ia: ['In Action', 'his In Action card'],
+    aw: ['Award', 'an award card'], rs: ['second series', 'his card in the second series'],
+    alt: ['another card', 'another of his cards in the set'], sub: ['subset', 'a subset card'],
+    // two printings of one number (build-waxpack-extra.py): an error card and its corrected card, or two printings
+    // the checklist tells apart by a note (va, vb, vc), said with that note
+    err: ['the error card', 'the error card'], cor: ['corrected', 'the corrected card'] };
+  function isVar(ck) { return /^v[a-z]$/.test(ck || ''); }
+  function noLabel(no, ck, cv) { return (no ? 'No. ' + no : 'No number') + (CKIND[ck] ? ', ' + CKIND[ck][0] : isVar(ck) && cv ? ', ' + cv : ''); }
+  function kindSay(c) { return CKIND[c.ck] ? ', ' + CKIND[c.ck][1] + (c.cv && (c.ck === 'err' || c.ck === 'cor') && !/^corrected$/i.test(c.cv) ? ' (' + c.cv + ')' : '') + '.' : isVar(c.ck) && c.cv ? ', the printing the checklist lists as \u201c' + c.cv + '\u201d.' : '.'; }
+  // a card's marks come from what the checklist says it is: an All-Star card has as, a Record Breaker rb, and no card
+  // has a Rookie mark set by hand. on: the mark's value (true on a card in play, 1 in the league)
+  // an error mark comes from the checklist's error printing of the number, or from FAMOUS_ERR where a pool has none
+  function realKind(x, r, on, name) {
+    var err = x.err && !(r.ck === 'cor') && C.famousErr(name, x.y || x.year, r.mk);
+    delete x.rk; delete x.as; delete x.rb; delete x.ck; delete x.cv; delete x.err;
+    if (err) x.err = on;
+    if (r.no && x.no && String(r.no) !== String(x.no)) return;
+    if (r.ck) { x.ck = r.ck; if (r.ck === 'as') x.as = on; if (r.ck === 'rb') x.rb = on; if (r.ck === 'err') x.err = on; if (r.ck === 'cor') delete x.err; }
+    if (r.cv) x.cv = r.cv;
+  }
+  // the kind a card's own marks ask for, when it has no kind: its All-Star, Record Breaker or error card
+  function markKind(x) { return x.as ? 'as' : x.rb ? 'rb' : x.err ? 'err' : ''; }
+  // a card in play or in the stack: true when it is real, and its maker and number filled in from the checklist
+  function realCard(c) {
+    if (photoCard(c)) return true;
+    if (c.kid || c.scout || c.kind !== 'player' || !c.pid) return false;
+    // a Rookie, All-Star or Record Breaker mark set by hand was never printed on this card: the card stays, the mark goes,
+    // unless the checklist's card of that number is the player's All-Star or Record Breaker card
+    var r = realOf(c.pid, c.year, c.mk || '', c.no || '', c.ck || markKind(c)); if (!r) return false;
+    c.mk = r.mk; if (!c.no && r.no) c.no = String(r.no);
+    realKind(c, r, true, c.name);
+    return true;
+  }
+  // the league: cards that never existed are taken out, once (Lg.real); nothing is checked again after, since every
+  // card added since is real by how it is added
+  function cleanLeague() {
+    var Lg = league(); if (Lg.real || !POOLV) return 0;
+    var gone = 0;
+    Object.keys(Lg.cards).forEach(function (lid) {
+      var x = Lg.cards[lid];
+      if (photoCard(x)) return;
+      var ok = x.k === 'player' && x.pid && !x.sr, r = ok ? realOf(x.pid, x.y, x.mk || '', x.no || '', x.ck || markKind(x)) : null;
+      // an error card is real where the checklist has the error printing of that number (or FAMOUS_ERR has it)
+      if (r && x.err && r.ck !== 'err' && !C.famousErr(x.n, x.y, r.mk)) r = null;
+      if (!r) { delete Lg.cards[lid]; gone++; return; }
+      x.mk = r.mk; if (!x.no && r.no) x.no = String(r.no); realKind(x, r, 1, x.n);
+    });
+    Lg.real = 1; Lg.gone = gone; saveLeague();
+    return gone;
+  }
+  // a saved game: in the stack a made-up card is simply taken out; once the draft has begun, a game holding one is set
+  // aside, since its teams and its score were built on it
+  function cleanSave() {
+    if (!S || !POOLV) return 'ok';
+    var bad = Object.keys(S.C).filter(function (id) { return !realCard(S.C[id]); });
+    if (!bad.length) return 'ok';
+    if (S.phase === 'stack') {
+      S.stack = S.stack.filter(function (id) { return bad.indexOf(id) < 0; }); bad.forEach(function (id) { delete S.C[id]; }); save();
+      return 'trim';
+    }
+    return 'drop';
+  }
+  // every real card of one player, from the pool's checklists: [{y, mk, no, ck}] (ck: what the card is, CKIND). Typing a card in offers only these, so
+  // no card is ever made that never existed; a real card a checklist misses comes in as a scan (the photo is the card)
+  var BYPID = null;
+  function realCards(pid) {
+    return pool().then(function (P) {
+      if (!BYPID) { BYPID = {}; for (var i = 0; i < P.n; i++) { var id = P.p[P.cp[i]]; (BYPID[id] = BYPID[id] || []).push(i); } }
+      return (BYPID[pid] || []).map(function (i) { return { y: P.yr[P.cs[i]], mk: P.mk[P.cs[i]], no: P.no[i] || '', ck: P.kd[i] || '', cv: P.nt[i] || '' }; });
+    });
+  }
+  // the season a card of that year shows, as makeCard reads it: the latest of the four before the card's year, or the
+  // card's own year for a rookie; none means the engine has nothing to play from the card
+  function poolSeason(pl, role, y) {
+    var best = null, same = null;
+    E.seasons(pl, role).forEach(function (s) { if (s.y < y && s.y >= y - 4 && (!best || s.y > best.y)) best = s; if (s.y === y && !same) same = s; });
+    return best || same;
+  }
+  // one card from the pool for a slot: 'p' a pitcher, 'h' any hitter, a position for a hitter who mainly plays it
+  function poolDraw(P, want, rnd, used, tally) {
+    for (var k = 0; k < 40000; k++) {
+      var i = Math.floor(rnd() * P.n), pid = P.p[P.cp[i]];
+      if (used[pid]) continue;
+      var pl = E.byId(pid); if (!pl) { tally.gone++; continue; }
+      var y = P.yr[P.cs[i]], role = E.roleOf(pl, y), s = poolSeason(pl, role, y);
+      tally.drawn++;
+      if (!s) { tally.unplayable++; continue; }
+      if ((want === 'p') !== (role === 'p')) continue;
+      if (role === 'h') { var ps = E.positionsNear(pl, s.y); if (!ps.length || want !== 'h' && ps[0] !== want) continue; }
+      used[pid] = 1;
+      return { pid: pid, year: y, role: role, mk: P.mk[P.cs[i]] || '', no: P.no[i] || '', ck: P.kd[i] || '', cv: P.nt[i] || '' };
     }
     return null;
   }
@@ -639,22 +749,19 @@
     var plan = [], P = S.size >= 15 ? 8 : 7, O = S.size >= 15 ? 3 : S.size >= 12 ? 2 : 1;
     for (var i = have.p; i < P; i++) plan.push('p');
     BOXPOS.forEach(function (p) { for (var j = pos[p] || 0; j < 2; j++) plan.push(p); });
-    for (var o = have.odd; o < O; o++) plan.push('odd');
     var room = Math.max(6, boxSize() - have.n);
     while (plan.length < room) plan.push('h');
     return plan.slice(0, Math.max(room, Math.min(plan.length, 30)));
   }
   function dealBox() {
-    return db().then(function () {
-      var rnd = E.rng((Math.random() * 4294967296) >>> 0), used = {}, out = [];
+    return Promise.all([db(), pool()]).then(function (r) {
+      var P = r[1], rnd = E.rng((Math.random() * 4294967296) >>> 0), used = {}, out = [], tally = { drawn: 0, unplayable: 0, gone: 0 };
       S.stack.forEach(function (id) { if (S.C[id].pid) used[S.C[id].pid] = 1; });
-      var plan = boxPlan(), odd = plan.filter(function (w) { return w === 'odd'; }).length;
-      plan.forEach(function (w) { if (w === 'odd') return; var d = boxDraw(w, rnd() < .3, rnd, used); if (d) out.push(makeCard(d)); });
-      // an odd card belongs to the year and team of one of the players in the box
-      for (var o = 0; o < odd; o++) { var k = ODD[Math.floor(rnd() * ODD.length)], like = out[Math.floor(rnd() * out.length)] || {};
-        out.push(makeCard({ kind: k, year: like.year || 1988, tc: k === 'team' ? like.tc : '' })); }
+      // only player cards: the checklists hold no odd cards, and a box never makes up a card that never existed
+      boxPlan().forEach(function (w) { if (w === 'odd') return; var d = poolDraw(P, w, rnd, used, tally); if (d) out.push(makeCard(d)); });
       // the box is opened in a shuffled order, as cards come out of a pack
       for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = out[i]; out[i] = out[j]; out[j] = t; }
+      dealBox.last = tally;
       return out;
     });
   }
@@ -710,7 +817,7 @@
   function keepCard(c) {
     var Lg = league(), lid = 'L' + (++Lg.n);
     Lg.cards[lid] = { pid: c.pid || null, n: c.name, y: c.year, role: c.role, k: c.kind, at: Date.now() };
-    if (c.as) Lg.cards[lid].as = 1; if (c.mk) Lg.cards[lid].mk = c.mk; if (c.tc && c.kind !== 'player') Lg.cards[lid].tc = c.tc;
+    ['as', 'rb', 'err'].forEach(function (f) { if (c[f]) Lg.cards[lid][f] = 1; }); if (c.mk) Lg.cards[lid].mk = c.mk; if (c.no) Lg.cards[lid].no = c.no; if (c.ck) Lg.cards[lid].ck = c.ck; if (c.cv) Lg.cards[lid].cv = c.cv; if (c.tc && c.kind !== 'player') Lg.cards[lid].tc = c.tc;
     c.lid = lid; c.box = 1; delete c.dealt; saveLeague(); save();
     Kit.toast(c.name + ' is in your league'); Kit.sfx('good');
   }
@@ -736,7 +843,7 @@
   }
   function fromLeague(lid, peek) {
     var x = league().cards[lid];
-    var c = makeCard({ pid: x.pid, name: x.n, year: x.y, kind: x.k, role: x.sr || (x.pid ? null : x.role), rk: x.rk, as: x.as, rb: x.rb, err: x.err, ph: x.ph, tc: x.tc, mk: x.mk, lid: lid });
+    var c = makeCard({ pid: x.pid, name: x.n, year: x.y, kind: x.k, role: x.sr || (x.pid ? null : x.role), rk: x.rk, as: x.as, rb: x.rb, err: x.err, ph: x.ph, tc: x.tc, mk: x.mk, no: x.no, ck: x.ck, cv: x.cv, lid: lid });
     if (peek) S.cn--;
     return c;
   }
@@ -753,7 +860,7 @@
     });
     var scanB = el('button', { type: 'button', class: 'btn btn-soft wp-scanb', html: Kit.icon('camera') + '<span>Scan the card instead</span>', onclick: function () { sh.close(); scanFlow(); } });
     body.appendChild(q); body.appendChild(res);
-    var oddH = el('p', { class: 'wp-lbl', text: 'Not a player card? These are plays you hold for later.' });
+    var oddH = el('p', { class: 'wp-lbl', text: 'Not a player card? Choose which kind, then scan it. These are plays you hold for later.' });
     body.appendChild(oddH); body.appendChild(odd); body.appendChild(scanB);
     var qT = null;
     q.addEventListener('input', function () { clearTimeout(qT); qT = setTimeout(paint, 120); });
@@ -770,11 +877,12 @@
           res.appendChild(el('button', { type: 'button', class: 'wp-hit', onclick: function () { detail(pl); } }, [
             el('b', { text: E.name(pl) }), el('span', { text: pos + (top ? ' for the ' + top : '') }), el('i', { text: pl.y0 + (pl.y1 > pl.y0 ? ' to ' + pl.y1 : '') })]));
         });
-        res.appendChild(el('button', { type: 'button', class: 'wp-hit wp-unk', onclick: function () { unknown(v); } }, [el('b', { text: 'Someone else' }), el('span', { text: 'Not in the book? He gets a scout’s report.' })]));
+        res.appendChild(scanWhole(pre) ? el('button', { type: 'button', class: 'wp-hit wp-unk', onclick: function () { unknown(v); } }, [el('b', { text: 'Someone else' }), el('span', { text: 'Not in the book? He gets a scout’s report.' })])
+          : el('button', { type: 'button', class: 'wp-hit wp-unk', onclick: function () { sh.close(); setTimeout(scanFlow, 250); } }, [el('b', { text: 'Someone else' }), el('span', { text: 'Not in the book? Scan the card and the photo will be the card.' })]));
       });
     }
     function detail(pl, scanned) { sh.close(); yearSheet(pl, scanned || pre); }
-    function unknown(name) { sh.close(); unknownSheet(name); }
+    function unknown(name) { sh.close(); unknownSheet(name, pre.ph); }
     function oddCard(k) { sh.close(); oddSheet(k); }
     sh = Kit.sheet({ title: pre.title || 'Who’s on the card?', node: body });
     if (pre.q) { q.value = pre.q; paint(); }
@@ -784,25 +892,63 @@
   var lastYear = 0;
   function yearSheet(pl, pre) {
     pre = pre || {};
+    realCards(pl.id).then(function (R) {
+      // a card scanned whole is a real card even where no checklist has it: its own year, maker and number stand
+      if (scanWhole(pre) && pre.year && !R.some(function (r) { return r.y === pre.year && (!pre.mk || r.mk === pre.mk); })) R = R.concat([{ y: pre.year, mk: pre.mk || '', no: pre.no || '' }]);
+      if (!R.length) return noCardSheet(pl);
+      yearSheet0(pl, pre, R);
+    }).catch(function () { Kit.toast('The checklists couldn’t load. Try again in a moment.'); });
+  }
+  function noCardSheet(pl) {
+    var n = E.name(pl);
+    Kit.sheet({ title: n, node: el('p', { class: 'wp-note', text: 'No checklist the game has lists a card of ' + n + '. If you have one, scan it and the photo will be the card.' }), actions: [
+      { label: 'Scan the card', primary: true, onClick: function () { setTimeout(scanFlow, 250); } }, { label: 'Back to the search', onClick: function () { setTimeout(function () { entrySheet({ q: pl.l }); }, 250); } }] });
+  }
+  function yearSheet0(pl, pre, R) {
     var role = E.roleOf(pl, pre.year || 0), years = [], y0 = pl.y0, y1 = Math.min(pl.y1 + 1, (E.db().upto || 2025) + 1);
-    for (var y = y0; y <= y1; y++) years.push(y);
+    if (R) R.forEach(function (r) { if (years.indexOf(r.y) < 0) years.push(r.y); }), years.sort(function (a, b) { return a - b; });
+    else for (var y = y0; y <= y1; y++) years.push(y);
     var guess = pre.year && years.indexOf(pre.year) >= 0 ? pre.year : lastYear && years.indexOf(lastYear) >= 0 ? lastYear : (function () {
-      var L = E.seasons(pl, role), best = L[0]; L.forEach(function (s) { if ((role === 'p' ? s.ipo : s.ab) > (role === 'p' ? best.ipo : best.ab)) best = s; }); return Math.min(y1, best.y + 1); })();
-    var fx = { rk: false, as: false, rb: false, err: !!C.famousErr(E.name(pl), guess) }, ph = pre.ph || '', mk = pre.mk || '';
+      var L = E.seasons(pl, role), best = L[0]; L.forEach(function (s) { if ((role === 'p' ? s.ipo : s.ab) > (role === 'p' ? best.ipo : best.ab)) best = s; });
+      var want = best ? best.y + 1 : y1, b = years[0]; years.forEach(function (y) { if (Math.abs(y - want) < Math.abs(b - want)) b = y; }); return Math.min(y1, b); })();
+    if (years.indexOf(guess) < 0) guess = years[0];
+    var num = pre.no || '', kd = pre.ck || (pre.err ? 'err' : '');
+    var fx = { rk: false, as: false, rb: false, err: !!C.famousErr(E.name(pl), guess) && !!pre.err }, ph = pre.ph || '', mk = pre.mk || '';
     var body = el('div', { class: 'wp-yr' });
     var prev = el('div', { class: 'wp-yrprev' }), facts = el('div', { class: 'wp-yrfacts' });
     var strip = el('div', { class: 'wp-yrs', role: 'listbox', 'aria-label': 'Year on the card' });
     var flags = el('div', { class: 'wp-flags' });
     var makers = el('div', { class: 'wp-mks', role: 'listbox', 'aria-label': 'Who made the card' }), mkL = el('p', { class: 'wp-lbl', text: 'Who made the card' });
+    var nums = el('div', { class: 'wp-mks', role: 'listbox', 'aria-label': 'The card’s number' }), noL = el('p', { class: 'wp-lbl', text: 'The number on the card' });
     var note = el('p', { class: 'wp-note' });
     body.appendChild(el('div', { class: 'wp-yrtop' }, [prev, facts]));
     body.appendChild(el('p', { class: 'wp-lbl', text: 'The year printed on the card' })); body.appendChild(strip);
-    body.appendChild(mkL); body.appendChild(makers);
-    body.appendChild(el('p', { class: 'wp-lbl', text: 'What kind of card it is' })); body.appendChild(flags); body.appendChild(note);
+    body.appendChild(mkL); body.appendChild(makers); body.appendChild(noL); body.appendChild(nums);
+    var flL = el('p', { class: 'wp-lbl', text: 'Which printing it is' });
+    body.appendChild(flL); body.appendChild(flags); body.appendChild(note);
     var cur = guess;
     // the makers that printed cards in the card's year (designs.js), the one chosen lit; Topps first where it made a set
-    function mkNow() { var L = window.WaxDesigns ? WaxDesigns.makersFor(cur) : []; return L.indexOf(mk) >= 0 ? mk : L[0] || ''; }
-    function card() { return makeCardPeek({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow(), no: pre.no }); }
+    // the makers whose checklist has him in the card's year (or, with no checklists, every maker of that year), in
+    // designs.js's order; then that set's numbers for him (a player can have more than one card in a set)
+    function mkList() {
+      var D = window.WaxDesigns ? WaxDesigns.makersFor(cur) : [];
+      if (!R) return D;
+      var L = []; R.forEach(function (r) { if (r.y === cur && L.indexOf(r.mk) < 0) L.push(r.mk); });
+      return L.sort(function (a, b) { var i = D.indexOf(a), j = D.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+    }
+    function mkNow() { var L = mkList(); return L.indexOf(mk) >= 0 ? mk : L[0] || ''; }
+    // the set's cards of him: his own card first, then any others (an All-Star card, a second series), each its kind
+    // the set's cards of him: his own card first, then any others (an All-Star card, a second series), each its kind;
+    // one number printed two ways (an error card and its corrected card) is two buttons
+    function noCards() { if (!R) return []; var m = mkNow(), L = [], seen = {}; R.forEach(function (r) { var k = r.no + '|' + (r.ck || ''); if (r.y === cur && r.mk === m && !seen[k]) { seen[k] = 1; L.push(r); } }); return L; }
+    function noList() { return noCards().map(function (r) { return r.no; }); }
+    function cardNow() { var L = noCards(), M = L.filter(function (r) { return r.ck !== 'err'; }); return L.filter(function (r) { return String(r.no) === String(num) && (r.ck || '') === kd; })[0] || M.filter(function (r) { return String(r.no) === String(num); })[0] || L.filter(function (r) { return String(r.no) === String(num); })[0] || M[0] || L[0] || null; }
+    function noNow() { if (!R) return pre.no; var r = cardNow(); return r ? r.no : ''; }
+    function ckNow() { var r = cardNow(); return r && r.ck || ''; }
+    function cvNow() { var r = cardNow(); return r && r.cv || ''; }
+    // FAMOUS_ERR stands in only where the checklist has no error printing of this maker's card
+    function famBack() { var f = C.famousErr(E.name(pl), cur, mkNow()); return f && !noCards().some(function (r) { return r.ck === 'err'; }) ? f : null; }
+    function card() { return makeCardPeek({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: famBack() && fx.err, ph: ph, mk: mkNow(), no: noNow(), ck: ckNow(), cv: cvNow() }); }
     function paint() {
       var c = card();
       prev.innerHTML = ''; prev.appendChild(cardFace(c)); turnable(prev, c);
@@ -814,34 +960,43 @@
         strip.appendChild(el('button', { type: 'button', class: 'wp-y' + (y === cur ? ' on' : ''), role: 'option', 'aria-selected': String(y === cur), text: String(y), onclick: function () { cur = y; lastYear = y; Kit.sfx('tap'); paint(); } }));
       });
       var on = strip.querySelector('.on'); if (on) setTimeout(function () { strip.scrollLeft = Math.max(0, on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2); }, 0);
-      makers.innerHTML = ''; var ML = window.WaxDesigns ? WaxDesigns.makersFor(cur) : [], mn = mkNow();
+      makers.innerHTML = ''; var ML = mkList(), mn = mkNow();
       mkL.hidden = makers.hidden = ML.length < 2;
-      ML.forEach(function (b) { var M = WaxDesigns.MAKERS[b];
+      ML.forEach(function (b) { var M = window.WaxDesigns && WaxDesigns.MAKERS[b] || { name: b };
         makers.appendChild(el('button', { type: 'button', class: 'wp-mk mk-' + b + (b === mn ? ' on' : ''), role: 'option', 'aria-selected': String(b === mn), text: M.name, onclick: function () { mk = b; Kit.sfx('tap'); paint(); } })); });
+      nums.innerHTML = ''; var NL = noCards(), cn = cardNow();
+      noL.hidden = nums.hidden = NL.length < 2;
+      NL.forEach(function (r) { var on = r === cn; nums.appendChild(el('button', { type: 'button', class: 'wp-mk' + (on ? ' on' : ''), role: 'option', 'aria-selected': String(on), text: noLabel(r.no, r.ck, r.cv), onclick: function () { num = r.no; kd = r.ck || ''; Kit.sfx('tap'); paint(); } })); });
+      // no Rookie, All-Star or Record Breaker switch: those would make a card that was never printed. An error card and
+      // its corrected card are two of the numbers above where the checklist has them; FAMOUS_ERR's choice stands in
+      // only where it doesn't
       flags.innerHTML = '';
-      [['rk', 'Rookie card'], ['as', 'All-Star card'], ['rb', 'Record Breaker'], ['err', 'Error card']].forEach(function (f) {
-        flags.appendChild(el('button', { type: 'button', class: 'wp-flag' + (fx[f[0]] ? ' on' : ''), 'aria-pressed': String(fx[f[0]]), text: f[1], onclick: function () { fx[f[0]] = !fx[f[0]]; Kit.sfx('pop'); paint(); } }));
+      var fam = famBack();
+      if (!fam) fx.err = false;
+      flL.hidden = flags.hidden = !fam;
+      if (fam) [[false, 'The usual card'], [true, 'The error card']].forEach(function (f) {
+        flags.appendChild(el('button', { type: 'button', class: 'wp-flag' + (fx.err === f[0] ? ' on' : ''), 'aria-pressed': String(fx.err === f[0]), text: f[1], onclick: function () { fx.err = f[0]; Kit.sfx('pop'); paint(); } }));
       });
-      var fam = C.famousErr(E.name(pl), cur);
-      note.textContent = fam ? fam.say : pre.line ? (pre.line.agree >= 3 ? 'The ' + pre.line.y + ' line on the back matches his ' + pre.line.y + ' season.' : '') : '';
+      var famNow = ckNow() === 'err' ? C.famousErr(E.name(pl), cur, mkNow()) : null;
+      note.textContent = famNow ? famNow.say : fam && fx.err ? fam.say : pre.line ? (pre.line.agree >= 3 ? 'The ' + pre.line.y + ' line on the back matches his ' + pre.line.y + ' season.' : '') : '';
       note.hidden = !note.textContent;
     }
     paint();
     var sh = Kit.sheet({ title: E.name(pl), node: body, actions: [
-      { label: 'Add to the stack', primary: true, onClick: function () { lastYear = cur; var c = makeCard({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: fx.err, ph: ph, mk: mkNow(), no: pre.no }); addToStack(c); Kit.toast(c.name + ' is in the stack'); } },
-      { label: ph ? 'Retake the photo' : 'Add a photo of the card', onClick: function () { setTimeout(function () { takePhoto(function (key) { ph = key; pre.ph = key; yearSheet(pl, Object.assign({}, pre, { year: cur, ph: key, mk: mkNow() })); }); }, 250); } },
+      { label: 'Add to the stack', primary: true, onClick: function () { lastYear = cur; var c = makeCard({ pid: pl.id, year: cur, rk: fx.rk, as: fx.as, rb: fx.rb, err: famBack() && fx.err, ph: ph, mk: mkNow(), no: noNow(), ck: ckNow(), cv: cvNow() }); addToStack(c); Kit.toast(c.name + ' is in the stack'); } },
+      { label: ph ? 'Retake the photo' : 'Add a photo of the card', onClick: function () { setTimeout(function () { takePhoto(function (key) { ph = key; pre.ph = key; yearSheet(pl, Object.assign({}, pre, { year: cur, ph: key, mk: mkNow(), no: noNow(), ck: ckNow() })); }); }, 250); } },
       { label: 'Back to the search', onClick: function () { setTimeout(function () { entrySheet({ q: pl.l, year: cur }); }, 250); } }
     ] });
   }
   function makeCardPeek(o) { var c = makeCard(o); S.cn--; return c; }
-  function unknownSheet(name) {
+  function unknownSheet(name, ph) {
     var role = 'h', pos = '';
     var body = el('div', { class: 'wp-unkb' }), prev = el('div', { class: 'wp-yrprev' }), roles = el('div', { class: 'wp-flags' }), poss = el('div', { class: 'wp-flags' });
     body.appendChild(el('p', { class: 'wp-note', text: 'The record book has nobody called ' + name + '. A scout will size him up instead.' }));
     body.appendChild(el('div', { class: 'wp-yrtop' }, [prev, el('div', { class: 'wp-yrfacts' })]));
     body.appendChild(roles); body.appendChild(poss);
     function paint() {
-      var c = makeCardPeek({ name: name, role: role, pos: pos });
+      var c = makeCardPeek({ name: name, role: role, pos: pos, ph: ph });
       prev.innerHTML = ''; prev.appendChild(cardFace(c));
       var f = body.querySelector('.wp-yrfacts'); f.innerHTML = ''; f.appendChild(valuesEl(c)); f.appendChild(ratingsEl(c, true));
       roles.innerHTML = ''; [['h', 'Hitter'], ['p', 'Pitcher']].forEach(function (r) { roles.appendChild(el('button', { type: 'button', class: 'wp-flag' + (role === r[0] ? ' on' : ''), text: r[1], onclick: function () { role = r[0]; paint(); } })); });
@@ -849,13 +1004,19 @@
       SPOTS.slice(0, 8).forEach(function (p) { poss.appendChild(el('button', { type: 'button', class: 'wp-flag sm' + (pos === p ? ' on' : ''), text: p, 'aria-label': POSN[p], onclick: function () { pos = pos === p ? '' : p; paint(); } })); });
     }
     paint();
-    Kit.sheet({ title: name, node: body, actions: [{ label: 'Add to the stack', primary: true, onClick: function () { addToStack(makeCard({ name: name, role: role, pos: pos })); } }, { label: 'Cancel' }] });
+    Kit.sheet({ title: name, node: body, actions: [{ label: 'Add to the stack', primary: true, onClick: function () { addToStack(makeCard({ name: name, role: role, pos: pos, ph: ph })); } }, { label: 'Cancel' }] });
   }
+  // an odd card comes in only as a photo of the real card, which is then the card itself: the checklists hold no odd
+  // cards, so the app has no way to draw a real one, and it never draws one that wasn't printed
   function oddSheet(k) {
-    var sp = C.SPECIAL[k], tc = '', y = lastYear || 1988;
-    var body = el('div', { class: 'wp-unkb' });
-    body.appendChild(el('div', { class: 'wp-yrtop' }, [el('div', { class: 'wp-yrprev' }, [(function () { var f = WaxCard.face({ kind: k, year: y }); f.classList.add('wc'); return f; })()]), el('div', { class: 'wp-yrfacts' }, [el('p', { class: 'wp-play', html: '<b>' + esc(sp.play) + '</b>' }), el('p', { class: 'wp-sln', text: sp.say })])]));
-    Kit.sheet({ title: sp.name, node: body, actions: [{ label: 'Add to the stack', primary: true, onClick: function () { addToStack(makeCard({ kind: k, year: y, tc: tc })); } }, { label: 'Cancel' }] });
+    var sp = C.SPECIAL[k];
+    captureCard(function (cap) {
+      if (!cap.key) return Kit.toast('The camera couldn’t find the card’s edges. Try again on a plain table.');
+      var c = makeCardPeek({ kind: k, year: 0, ph: cap.key });
+      var body = el('div', { class: 'wp-unkb' });
+      body.appendChild(el('div', { class: 'wp-yrtop' }, [el('div', { class: 'wp-yrprev' }, [cardFace(c)]), el('div', { class: 'wp-yrfacts' }, [el('p', { class: 'wp-play', html: '<b>' + esc(sp.play) + '</b>' }), el('p', { class: 'wp-sln', text: sp.say })])]));
+      Kit.sheet({ title: sp.name, node: body, actions: [{ label: 'Add to the stack', primary: true, onClick: function () { addToStack(makeCard({ kind: k, year: 0, ph: cap.key })); } }, { label: 'Cancel' }] });
+    });
   }
 
   // ── Photos and scanning ──────────────────────────────────────────────────
@@ -923,7 +1084,7 @@
             el('b', { text: E.name(pl) }), el('span', { text: (c.role === 'p' ? 'Pitcher' : 'Hitter') + (s ? ' for the ' + E.nick(s.t) : '') }), el('i', { text: pl.y0 + ' to ' + pl.y1 })]));
         });
         if (m.year) body.appendChild(el('p', { class: 'wp-note', text: 'The card looks like it’s from ' + m.year + '.' }));
-        body.appendChild(el('button', { type: 'button', class: 'wp-hit wp-unk', onclick: function () { sh.close(); entrySheet({ q: cands[0] ? cands[0].pl.l : '', year: m.year }); } }, [el('b', { text: 'None of these' }), el('span', { text: 'Find him by name' })]));
+        body.appendChild(el('button', { type: 'button', class: 'wp-hit wp-unk', onclick: function () { sh.close(); entrySheet({ q: cands[0] ? cands[0].pl.l : '', year: m.year, ph: key, mk: m.mk || '', no: m.no || '' }); } }, [el('b', { text: 'None of these' }), el('span', { text: 'Find him by name' })]));
         Kit.sfx(cands.length ? 'good' : 'bad');
       }).catch(function () { msg.textContent = 'The reader couldn’t load on this device. Type the name instead.'; });
     });
@@ -954,7 +1115,10 @@
     var cprev = el('div', { class: 'wp-yrprev' }, [cardFace(c)]); turnable(cprev, c);
     body.appendChild(el('div', { class: 'wp-yrtop' }, [cprev, el('div', { class: 'wp-yrfacts' }, [c.kind === 'player' ? valuesEl(c) : null, c.kind === 'player' ? ratingsEl(c, true) : el('p', { class: 'wp-play', html: '<b>' + esc(C.SPECIAL[c.kind].play) + '</b><br>' + esc(C.SPECIAL[c.kind].say) })])]));
     if (c.kind === 'player' && c.pid) body.appendChild(el('p', { class: 'wp-sln', text: bio(c) }));
-    if (c.no) body.appendChild(el('p', { class: 'wp-note', text: 'This is card number ' + c.no + (c.mk && window.WaxDesigns && WaxDesigns.MAKERS[c.mk] ? ' in the ' + c.year + ' ' + WaxDesigns.MAKERS[c.mk].name + ' set.' : '.') }));
+    if (c.no) body.appendChild(el('p', { class: 'wp-note', text: 'This is card number ' + c.no + (c.mk && window.WaxDesigns && WaxDesigns.MAKERS[c.mk] ? ' in the ' + c.year + ' ' + WaxDesigns.MAKERS[c.mk].name + ' set' : '') + kindSay(c) }));
+    // a photo whose license asks for credit (Flickr's Creative Commons, a guide's) says whose it is, with a link
+    var pcr = c.kind === 'player' && c.pid && !/^p[ch]/.test(c.ph || '') && window.WaxPhotos && WaxPhotos.credit ? WaxPhotos.credit(c.pid, c.sy || (c.year ? c.year - 1 : 0)) : null;
+    if (pcr) body.appendChild(el('p', { class: 'wp-note', html: (pcr.license ? 'Photo by ' + esc(pcr.by) + ', ' + esc(pcr.license) + ', on ' : 'Photo from ' + esc(pcr.by) + ', on ') + '<a href="' + esc(pcr.page) + '" target="_blank" rel="noopener">' + (pcr.license ? 'Flickr' : 'the Internet Archive') + '</a>.' }));
     var acts = removable ? [c.dealt && c.kind === 'player' ? { label: 'Keep this card in your league', onClick: function () { keepCard(c); } } : null, { label: 'Take it out of the stack', danger: true, onClick: function () { snap(); S.stack = S.stack.filter(function (x) { return x !== c.id; }); delete S.C[c.id]; save(); renderStack(); } }, { label: 'Done' }].filter(Boolean) : [{ label: 'Done' }];
     if (c.dealt || c.box) body.appendChild(el('p', { class: 'wp-note', text: c.lid ? 'This card came from a box the app dealt, and you kept it in your league.' : 'This card came from a box the app dealt. It plays in this game, and it stays out of your league unless you keep it.' }));
     Kit.sheet({ title: c.kind === 'player' ? c.name : C.SPECIAL[c.kind].name, node: body, actions: acts });
@@ -1011,6 +1175,8 @@
   // a name and its verb: "Pete picks", "You pick"
   function vb(name, s, p) { return name + ' ' + (name === 'You' ? p : s); }
   function startDraft() {
+    // the pool is ready first, so a team short of players can be filled with real cards (fillCard)
+    if (!POOLV) return Promise.all([db(), pool()]).then(function () { startDraft(); }, function () { Kit.toast('The checklists couldn’t load. Try again in a moment.'); });
     snap();
     S.phase = 'draft';
     S.draft = { first: FIRST != null ? FIRST : R() < .5 ? 0 : 1, turn: 0, n: 0, flip: !NOFLIP };
@@ -1127,7 +1293,14 @@
     S.phase = 'lineup'; S.lt = S.T[0].cpu ? 1 : 0;
     save(); render();
   }
-  // Players and odd cards from a team's picks; empty spots go to sandlot kids. Positions by the best fit, the batting
+  // a real card from the pool for an empty spot, dealt like a box's card (it plays in this game only)
+  function fillCard(role) {
+    if (!POOLV) return null;
+    var used = {}; Object.keys(S.C).forEach(function (id) { if (S.C[id].pid) used[S.C[id].pid] = 1; });
+    var d = poolDraw(POOLV, role, R, used, { drawn: 0, unplayable: 0, gone: 0 }); if (!d) return null;
+    var c = makeCard(d); c.dealt = 1; S.C[c.id] = c; return c;
+  }
+  // Players and odd cards from a team's picks; empty spots get real cards from a box. Positions by the best fit, the batting
   // order by what each hitter does best.
   function arrange(t) {
     var T = S.T[t], cards = T.cards.map(function (id) { return S.C[id]; });
@@ -1140,10 +1313,10 @@
       (c.role === 'p' ? pit : hit).push(c);
       if (c.as) hand.push({ k: 'as', id: c.id }); if (c.rb) hand.push({ k: 'rb', id: c.id }); if (c.err) hand.push({ k: 'err', id: c.id });
     });
-    var kids = 0;
-    while (hit.length < 9) { var k = kid(++kids, 'h'); S.C[k.id] = k; hit.push(k); }
+    // a team short of players gets real cards from a box, never a made-up player (startDraft has the pool ready)
+    while (hit.length < 9) { var k = fillCard('h'); if (!k) break; T.cards.push(k.id); hit.push(k); }
     pit.sort(function (x, y) { return pv(y) - pv(x); });
-    while (pit.length < 3) { var a = kid(++kids, 'p'); S.C[a.id] = a; pit.push(a); }   // a missing arm is a sandlot kid
+    while (pit.length < 3) { var a = fillCard('p'); if (!a) break; T.cards.push(a.id); pit.push(a); }
     hit.sort(function (x, y) { return hv(y) - hv(x); });
     var nine = hit.slice(0, 9), bench = hit.slice(9);
     T.at = bestFit(nine);
@@ -2535,7 +2708,7 @@
 
   // ── Test and demo hooks ──────────────────────────────────────────────────
   window.__wax = {
-    state: function () { return S; }, db: db, render: render,
+    state: function () { return S; }, db: db, render: render, yearSheet: yearSheet, realCards: realCards, entrySheet: entrySheet,
     // a stack from the sample cards, the draft and lineups made by the computer for both sides: straight to the game
     quick: function (o) {
       o = o || {};
@@ -2544,10 +2717,9 @@
           T: [{ name: o.a || 'You', cpu: false, color: Kit.color(0), cards: [] }, { name: o.b || 'Sprocket', cpu: o.mode !== 'local', color: Kit.color(1), cards: [] }] };
         S.started = Date.now();
         R = E.rng(o.seed || 7);
-        if (o.empty) return;
-        if (o.box) return dealBox().then(function (cards) { cards.forEach(function (c) { c.dealt = 1; S.C[c.id] = c; S.stack.push(c.id); }); S.dealt = 1; });
-        sampleStack();
-        return new Promise(function (res) { setTimeout(res, 50); });
+        if (o.empty) return pool().catch(function () {});
+        // the stack is a box of real cards (it was a list of sample players with no maker: cards that never existed)
+        return dealBox().then(function (cards) { cards.forEach(function (c) { c.dealt = 1; S.C[c.id] = c; S.stack.push(c.id); }); S.dealt = 1; });
       }).then(function () {
         if (o.to === 'stack') { save(); render(); return S; }
         NOFLIP = true; startDraft(); NOFLIP = false;
@@ -2578,6 +2750,10 @@
   // ── Start ────────────────────────────────────────────────────────────────
   var saved = load();
   if (Kit.inDemo()) { app.className = 'stage wp'; }
-  else if (saved && saved.phase !== 'over') { S = upgrade(saved); db().then(function () { if (S.phase === 'play' && S.g) { S.g.ab = null; render(); later(newAB, 600); } else render(); }); }
-  else showSetup();
+  else if (saved && saved.phase !== 'over') { S = upgrade(saved); Promise.all([db(), pool().catch(function () { return null; })]).then(function () {
+    var how = cleanSave(), gone = cleanLeague();
+    if (how === 'drop') { clearSave(); S = null; showSetup(); Kit.toast('Your saved game had cards that were never printed, so it was set aside.'); return; }
+    if (how === 'trim' || gone) Kit.toast('Cards that were never printed were taken out of your ' + (how === 'trim' ? 'stack' : 'league') + '.');
+    if (S.phase === 'play' && S.g) { S.g.ab = null; render(); later(newAB, 600); } else render(); }); }
+  else { showSetup(); if (!league().real && Object.keys(league().cards).length) Promise.all([db(), pool()]).then(function () { if (cleanLeague()) Kit.toast('Cards that were never printed were taken out of your league.'); }).catch(function () {}); }
 })();

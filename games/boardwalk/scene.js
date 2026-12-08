@@ -1,0 +1,631 @@
+// Boardwalk Roll: the alley in three.js. The page owns the game; this draws it and plays a shot back
+// along the path the physics (core.js) worked out, calling back at each bounce, clack and drop for the
+// sounds and the moments. window.BWScene.create(canvas, opts) is ready once 'bw-scene' fires on window.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const C = window.BoardwalkCore;
+const R = C.R, B = C.BOARD, ST = Math.sin(C.TILT), CT = Math.cos(C.TILT);
+// the physics has x to the right as the player sees it; the camera looks down +z, where +x is on the left
+const V = (x, y, z) => new THREE.Vector3(-x, y, z);
+const RING_COL = { 10: '#2d6cdf', 20: '#13a89e', 30: '#e3a91b', 40: '#ef6a1f', 50: '#e0315a', 100: '#b93fd6' };
+
+function canvasTex(w, h, draw, opts) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4; if (opts && opts.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(opts.repeat[0], opts.repeat[1]); }
+  t.__c = c; t.__g = g; return t;
+}
+function rnd(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ── The textures, drawn once ────────────────────────────────────────────────
+function mapleTex() {
+  return canvasTex(512, 2048, (g, w, h) => {
+    const r = rnd(7);
+    const boards = 8, bw = w / boards;
+    for (let i = 0; i < boards; i++) {
+      const base = 196 + r() * 22;
+      g.fillStyle = `rgb(${base + 22},${base - 18},${base - 78})`; g.fillRect(i * bw, 0, bw, h);
+      for (let k = 0; k < 90; k++) {           // grain
+        const x = i * bw + r() * bw, a = 0.04 + r() * 0.07;
+        g.strokeStyle = `rgba(120,70,30,${a})`; g.lineWidth = 0.6 + r() * 1.6;
+        g.beginPath(); g.moveTo(x, 0);
+        for (let y = 0; y <= h; y += 64) g.lineTo(x + Math.sin(y / (140 + r() * 60) + k) * (2 + r() * 3), y);
+        g.stroke();
+      }
+      g.fillStyle = 'rgba(70,40,15,.55)'; g.fillRect(i * bw, 0, 1.5, h);   // the seams
+      // end joints, staggered
+      const off = r() * h;
+      for (let y = off % 700; y < h; y += 700) { g.fillRect(i * bw, y, bw, 1.5); }
+    }
+    // the lacquer: a soft sheen down the middle
+    const lg = g.createLinearGradient(0, 0, w, 0);
+    lg.addColorStop(0, 'rgba(0,0,0,.18)'); lg.addColorStop(0.5, 'rgba(255,240,210,.08)'); lg.addColorStop(1, 'rgba(0,0,0,.18)');
+    g.fillStyle = lg; g.fillRect(0, 0, w, h);
+    // the aiming arrows near the foot (as on a bowling lane), and the foul line
+    g.fillStyle = 'rgba(120,30,20,.75)';
+    for (let i = 1; i < 6; i++) {
+      const x = w * i / 6, y = h * 0.86 - Math.abs(i - 3) * 22;
+      g.beginPath(); g.moveTo(x, y - 26); g.lineTo(x + 9, y + 6); g.lineTo(x - 9, y + 6); g.closePath(); g.fill();
+    }
+    g.fillStyle = 'rgba(30,20,60,.8)'; g.fillRect(0, h * 0.965, w, 8);
+  });
+}
+function carpetTex() {
+  return canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#120c2a'; g.fillRect(0, 0, w, h);
+    const r = rnd(3), cols = ['#2ad4ff', '#ff3fa4', '#ffd23f', '#7bff6a', '#9b6bff'];
+    for (let i = 0; i < 70; i++) {
+      g.strokeStyle = cols[i % cols.length]; g.lineWidth = 4; g.globalAlpha = 0.55;
+      const x = r() * w, y = r() * h, s = 10 + r() * 22, k = i % 3;
+      g.beginPath();
+      if (k === 0) { g.arc(x, y, s / 2, 0, Math.PI * 2); }
+      else if (k === 1) { g.moveTo(x - s, y); g.quadraticCurveTo(x - s / 2, y - s, x, y); g.quadraticCurveTo(x + s / 2, y + s, x + s, y); }
+      else { g.moveTo(x, y - s / 2); g.lineTo(x + s / 2, y + s / 2); g.lineTo(x - s / 2, y + s / 2); g.closePath(); }
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  }, { repeat: [10, 10] });
+}
+function meshTex() {
+  return canvasTex(256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(210,215,230,.85)'; g.lineWidth = 2.2;
+    for (let i = -h; i < w + h; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); g.beginPath(); g.moveTo(i, h); g.lineTo(i + h, 0); g.stroke(); }
+  }, { repeat: [10, 10] });
+}
+function boardTex() {
+  const PX = 1100, W = B.half * 2, Hm = B.len;
+  return canvasTex(Math.round(W * PX), Math.round(Hm * PX), (g, w, h) => {
+    const X = u => (u + B.half) * PX, Y = v => h - v * PX;
+    // the board: deep navy lacquer with a fine sparkle
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#191035'); bg.addColorStop(1, '#0c0a22');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const r = rnd(11);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${r() * 0.18})`; g.fillRect(r() * w, r() * h, 1.4, 1.4); }
+    // the rings, outermost first, each its own color
+    const rings = C.RINGS.slice(0, 4);
+    rings.forEach(rg => {
+      g.fillStyle = RING_COL[rg.pts];
+      g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, 0, Math.PI * 2); g.fill();
+      // a sunburst inside each band, as the printed boards have
+      g.save(); g.clip(); g.globalAlpha = 0.14; g.fillStyle = '#fff';
+      for (let k = 0; k < 24; k += 2) {
+        const a0 = k / 24 * Math.PI * 2, a1 = (k + 1) / 24 * Math.PI * 2;
+        g.beginPath(); g.moveTo(X(rg.c[0]), Y(rg.c[1])); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, a0, a1); g.closePath(); g.fill();
+      }
+      g.restore();
+    });
+    // the cups' collars
+    C.RINGS.slice(4).forEach(rg => {
+      const gr = g.createRadialGradient(X(rg.c[0]), Y(rg.c[1]), rg.r * PX * 0.4, X(rg.c[0]), Y(rg.c[1]), rg.r * PX * 1.9);
+      gr.addColorStop(0, RING_COL[rg.pts]); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX * 1.9, 0, Math.PI * 2); g.fill();
+    });
+    // the numbers beside each hole, in the board's own sign-painter lettering
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const label = (txt, u, v, size, col) => {
+      g.font = `900 ${size}px "Bungee", "Arial Black", sans-serif`;
+      g.lineWidth = size * 0.16; g.strokeStyle = 'rgba(10,6,30,.85)'; g.strokeText(txt, X(u), Y(v));
+      g.fillStyle = col || '#fff6dc'; g.fillText(txt, X(u), Y(v));
+    };
+    rings.forEach(rg => {
+      const hv = rg.h[1];
+      if (rg.pts === 40) label('40', 0, rg.c[1] + 0.047, 21);
+      else { const dx = rg.h[2] + 0.045; label(String(rg.pts), -dx, hv, 30); label(String(rg.pts), dx, hv, 30); }
+    });
+    const c50 = C.RINGS[4], cL = C.RINGS[5], cR = C.RINGS[6];
+    label('50', c50.c[0], c50.c[1] + c50.r + 0.03, 30, '#ffe0ea');
+    label('100', cL.c[0], cL.c[1] + cL.r + 0.028, 26, '#f6dcff'); label('100', cR.c[0], cR.c[1] + cR.r + 0.028, 26, '#f6dcff');
+  });
+}
+function woodBallTex() {
+  return canvasTex(256, 128, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6b3a1c'); gr.addColorStop(0.5, '#8a4f26'); gr.addColorStop(1, '#5a2f15');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const r = rnd(5);
+    for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(40,18,6,${0.15 + r() * 0.25})`; g.lineWidth = 1 + r() * 2; const y = r() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 8 - r() * 16, w * 0.6, y + 8 - r() * 16, w, y); g.stroke(); }
+    g.fillStyle = 'rgba(255,220,170,.18)'; g.fillRect(0, h * 0.46, w, h * 0.08);   // a pale band, so the spin shows
+  });
+}
+
+// ── The marquee and the score display ───────────────────────────────────────
+function marqueeTex() {
+  const t = canvasTex(1024, 256, () => {}); t.__draw = (lit) => {
+    const g = t.__g, w = 1024, h = 256;
+    g.clearRect(0, 0, w, h);
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#2a0c3d'); bg.addColorStop(1, '#13051f');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '400 112px "Bungee", "Arial Black", sans-serif';
+    const glow = (txt, x, y, col, blur) => { g.shadowColor = col; g.shadowBlur = blur; g.fillStyle = col; g.fillText(txt, x, y); g.shadowBlur = 0; };
+    glow('BOARDWALK', w / 2, 98, lit ? '#ff4fb8' : '#c23b8c', lit ? 34 : 14);
+    g.font = '400 64px "Bungee", "Arial Black", sans-serif';
+    glow('ROLL', w / 2, 192, lit ? '#53e6ff' : '#2f9db3', lit ? 30 : 12);
+    t.needsUpdate = true;
+  };
+  t.__draw(true); return t;
+}
+function scoreTex() {
+  const t = canvasTex(512, 160, () => {});
+  t.__draw = (big, small, col) => {
+    const g = t.__g, w = 512, h = 160;
+    g.fillStyle = '#050307'; g.fillRect(0, 0, w, h);
+    // dots of an LED panel, lit where the digits are
+    const off = document.createElement('canvas'); off.width = 128; off.height = 40;
+    const o = off.getContext('2d'); o.fillStyle = '#000'; o.fillRect(0, 0, 128, 40);
+    o.fillStyle = '#fff'; o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.font = '700 26px "Doto", "Courier New", monospace'; o.fillText(big, 64, 16);
+    o.font = '700 10px "Doto", "Courier New", monospace'; o.fillText(small || '', 64, 34);
+    const d = o.getImageData(0, 0, 128, 40).data;
+    for (let y = 0; y < 40; y++) for (let x = 0; x < 128; x++) {
+      const on = d[(y * 128 + x) * 4] > 100;
+      g.fillStyle = on ? (col || '#ffb43a') : 'rgba(255,180,58,.07)';
+      g.beginPath(); g.arc(x * 4 + 2, y * 4 + 2, on ? 1.75 : 1.2, 0, Math.PI * 2); g.fill();
+    }
+    t.needsUpdate = true;
+  };
+  t.__draw('0', '', null); return t;
+}
+
+export function create(canvas, opts) {
+  opts = opts || {};
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#07040f');
+  scene.fog = new THREE.Fog('#07040f', 7, 15);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 40);
+
+  // lights: a warm wash over the alley, colored spill from the neon
+  scene.add(new THREE.HemisphereLight('#8f7bd6', '#1a0d24', 0.35));
+  const key = new THREE.DirectionalLight('#ffe8c8', 0.9); key.position.set(-1.5, 4, -1); scene.add(key);
+  const spot = new THREE.SpotLight('#fff4e0', 5, 5, 0.5, 0.6, 1.2); spot.position.set(0, 2.0, 1.3); spot.target.position.set(0, 0.4, 2.6); scene.add(spot, spot.target);
+  const pinkL = new THREE.PointLight('#ff3fa4', 1.4, 3, 1.6); pinkL.position.copy(V(0.7, 1.0, 1.7)); scene.add(pinkL);
+  const cyanL = new THREE.PointLight('#2ad4ff', 1.4, 3, 1.6); cyanL.position.copy(V(-0.7, 1.0, 1.7)); scene.add(cyanL);
+  
+
+  // ── materials
+  const M = {
+    maple: new THREE.MeshStandardMaterial({ map: mapleTex(), roughness: 0.32, metalness: 0.0 }),
+    rail: new THREE.MeshStandardMaterial({ color: '#2a1650', roughness: 0.4, metalness: 0.2 }),
+    chrome: new THREE.MeshStandardMaterial({ color: '#e8ecf5', roughness: 0.12, metalness: 1.0 }),
+    satin: new THREE.MeshStandardMaterial({ color: '#8d84aa', roughness: 0.38, metalness: 0.9 }),
+    cab: new THREE.MeshStandardMaterial({ color: '#1c1038', roughness: 0.55, metalness: 0.1 }),
+    cabSide: new THREE.MeshStandardMaterial({ color: '#3a1b6b', roughness: 0.35, metalness: 0.15 }),
+    carpet: new THREE.MeshStandardMaterial({ map: carpetTex(), roughness: 0.95 }),
+    board: new THREE.MeshStandardMaterial({ map: boardTex(), roughness: 0.45, metalness: 0.05 }),
+    hole: new THREE.MeshBasicMaterial({ color: '#020104' }),
+    net: new THREE.MeshStandardMaterial({ map: meshTex(), transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, metalness: 0.6, roughness: 0.4, color: '#d6dbea' }),
+    ball: new THREE.MeshStandardMaterial({ map: woodBallTex(), roughness: 0.28, metalness: 0.0 }),
+    fireBall: new THREE.MeshStandardMaterial({ color: '#ffb44a', emissive: '#ff5a10', emissiveIntensity: 1.4, roughness: 0.3 }),
+    shadow: new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.45, depthWrite: false })
+  };
+  // a soft round shadow, drawn once
+  M.shadow.map = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+
+  // ── the room
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), M.carpet);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.72, 4); scene.add(floor);
+  // a back wall with a few signs from the rest of the arcade, glowing in the dark
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(24, 8), new THREE.MeshStandardMaterial({ color: '#0d0820', roughness: 1 }));
+  wall.position.set(0, 2.5, 6.5); wall.rotation.y = Math.PI; scene.add(wall);
+  const signs = [];
+  [['TICKETS', '#ffd23f', -2.6, 2.4], ['PRIZES', '#7bff6a', 2.7, 2.1], ['ARCADE', '#2ad4ff', -0.2, 3.6]].forEach(([txt, col, x, y]) => {
+    const t = canvasTex(512, 128, (g, w, h) => { g.font = '400 84px "Bungee", "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = col; g.shadowBlur = 28; g.fillStyle = col; g.fillText(txt, w / 2, h / 2 + 4); g.fillText(txt, w / 2, h / 2 + 4); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({ map: t, transparent: true, color: '#ffffff' }));
+    m.position.copy(V(x, y, 6.4)); m.rotation.y = Math.PI; scene.add(m); signs.push(m);
+  });
+  // the next alleys over: dark cabinets with a strip of light along each, so a wide window sees a row of machines
+  for (const side of [-1, 1]) for (let k = 1; k <= 2; k++) {
+    const g = new THREE.Group();
+    const lane2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.95, 2.4), M.cab); lane2.position.set(0, -0.25, 1.0); g.add(lane2);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(0.84, 2.3, 0.6), M.cab); top.position.set(0, 0.45, 2.6); g.add(top);
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 2.4), new THREE.MeshBasicMaterial({ color: side > 0 ? '#ff3fa4' : '#2ad4ff' }));
+    strip.position.set(side * -0.41, 0.23, 1.0); g.add(strip);
+    const mq = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.18), new THREE.MeshBasicMaterial({ color: k === 1 ? '#3a1550' : '#14304a' }));
+    mq.rotation.y = Math.PI; mq.position.set(0, 1.35, 2.29); g.add(mq);
+    g.position.copy(V(side * (0.62 + (k - 1) * 0.95 + 0.42), 0, 0)); scene.add(g);
+  }
+
+  // ── the lane
+  const W = C.LANE.half * 2, LEN = C.HUMP.z;
+  const laneMesh = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, LEN + 0.3), M.maple);
+  laneMesh.position.set(0, -0.03, (LEN - 0.3) / 2); scene.add(laneMesh);
+  // the body of the machine under it
+  const body = new THREE.Mesh(new THREE.BoxGeometry(W + 0.16, 0.66, LEN + 0.6), M.cab);
+  body.position.set(0, -0.39, (LEN - 0.3) / 2); scene.add(body);
+  // the rails: padded purple sides with a chrome cap and a strip of chasing lights
+  const bulbs = [];
+  const bulbGeo = new THREE.SphereGeometry(0.009, 8, 6);
+  for (const side of [-1, 1]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.11, LEN + 0.7), M.rail);
+    rail.position.copy(V(side * (C.LANE.half + 0.035), 0.025, (LEN + 0.1) / 2)); scene.add(rail);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, LEN + 0.7, 12), M.satin);
+    cap.rotation.x = Math.PI / 2; cap.position.copy(V(side * (C.LANE.half + 0.035), 0.085, (LEN + 0.1) / 2)); scene.add(cap);
+    for (let z = 0.05; z < LEN + 0.4; z += 0.09) {
+      const b = new THREE.Mesh(bulbGeo, new THREE.MeshBasicMaterial({ color: '#ffd23f' }));
+      b.position.copy(V(side * (C.LANE.half + 0.001), 0.06, z)); scene.add(b); bulbs.push({ m: b, z, side });
+    }
+  }
+  // the cabinet's sides, standing up along the lane to the board, with a neon stripe along their tops
+  for (const side of [-1, 1]) {
+    const sideW = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, LEN + 1.1), M.cabSide);
+    sideW.position.copy(V(side * (C.LANE.half + 0.1), -0.06, (LEN + 0.7) / 2)); scene.add(sideW);
+    const neon = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.014, LEN + 1.1), new THREE.MeshBasicMaterial({ color: side > 0 ? '#ff4fb8' : '#4fe4ff' }));
+    neon.position.copy(V(side * (C.LANE.half + 0.1), 0.19, (LEN + 0.7) / 2)); scene.add(neon);
+  }
+  // the hump: a curved ramp the width of the lane
+  {
+    const sh = new THREE.Shape(), N = 24, H = C.HUMP;
+    sh.moveTo(H.z - 0.02, -0.06);
+    for (let i = 0; i <= N; i++) { const z = H.z + H.len * i / N; sh.lineTo(z, C.humpY(z)); }
+    sh.lineTo(H.z + H.len, -0.06); sh.lineTo(H.z - 0.02, -0.06);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false, curveSegments: 4 });
+    // the shape is drawn in (z, y): turn it so its x is the lane's z
+    geo.rotateY(-Math.PI / 2); geo.translate(W / 2, 0, 0);
+    const hump = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#6f6a86', roughness: 0.3, metalness: 0.5 }));
+    scene.add(hump);
+    // a chrome edge where the ball leaves
+    const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, W, 10), M.chrome);
+    lip.rotation.z = Math.PI / 2; lip.position.set(0, H.h, H.z + H.len); scene.add(lip);
+  }
+  // the gap under the flight, dark, and the board's well
+  const pit = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, 0.02, B.z - C.HUMP.z - C.HUMP.len + 0.02), new THREE.MeshStandardMaterial({ color: '#09060f', roughness: 1 }));
+  pit.position.set(0, -0.05, (C.HUMP.z + C.HUMP.len + B.z) / 2); scene.add(pit);
+
+  // ── the target board, in its own tilted frame: local x = -u, local z = v, local y the normal
+  const bd = new THREE.Group(); bd.position.set(0, B.y, B.z); bd.rotation.x = -C.TILT; scene.add(bd);
+  const BL = (u, v, h) => new THREE.Vector3(-u, h || 0, v);
+  {
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(B.half * 2, B.len), M.board);
+    plane.rotation.set(-Math.PI / 2, 0, Math.PI); plane.position.copy(BL(0, B.len / 2, 0)); bd.add(plane);
+  }
+  const lips = {}, holeGlow = {};
+  C.RINGS.forEach(rg => {
+    const col = new THREE.Color(RING_COL[rg.pts]);
+    // the hole: a black disc with a ring of light just inside it that flares when the ball drops
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(rg.h[2], 32), M.hole);
+    hole.rotation.x = -Math.PI / 2; hole.position.copy(BL(rg.h[0], rg.h[1], 0.0015)); bd.add(hole);
+    const gl = new THREE.Mesh(new THREE.RingGeometry(rg.h[2] * 0.82, rg.h[2] * 1.06, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false }));
+    gl.rotation.x = -Math.PI / 2; gl.position.copy(BL(rg.h[0], rg.h[1], 0.0025)); bd.add(gl); holeGlow[rg.id] = gl;
+    // the lip: a padded tube for the rings, a chrome cup wall for the 50 and the 100s
+    let m;
+    const mat = new THREE.MeshStandardMaterial({ color: rg.cup ? '#c9ccd6' : '#cfc6b4', roughness: rg.cup ? 0.2 : 0.5, metalness: rg.cup ? 0.95 : 0.1, emissive: col, emissiveIntensity: 0 });
+    if (rg.cup) {
+      m = new THREE.Mesh(new THREE.CylinderGeometry(rg.r, rg.r, rg.lip, 40, 1, true), mat); m.material.side = THREE.DoubleSide;
+      m.position.copy(BL(rg.c[0], rg.c[1], rg.lip / 2));
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(rg.r, 0.006, 8, 40), mat); rim.rotation.x = Math.PI / 2; rim.position.copy(BL(rg.c[0], rg.c[1], rg.lip)); bd.add(rim);
+    } else {
+      m = new THREE.Mesh(new THREE.TorusGeometry(rg.r, rg.lip * 0.5, 10, 72), mat);
+      m.rotation.x = Math.PI / 2; m.position.copy(BL(rg.c[0], rg.c[1], rg.lip * 0.5));
+    }
+    bd.add(m); lips[rg.id] = mat;
+  });
+  // the board's frame and the cabinet round it
+  {
+    const side = (s) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, B.len + 0.06), M.cabSide); m.position.copy(BL(s * (B.half + 0.03), B.len / 2, 0.05)); bd.add(m);
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, B.len + 0.06), new THREE.MeshBasicMaterial({ color: s > 0 ? '#ff3fa4' : '#2ad4ff' })); st.position.copy(BL(s * (B.half + 0.001), B.len / 2, 0.11)); bd.add(st); };
+    side(-1); side(1);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(B.half * 2 + 0.12, 0.16, 0.06), M.cabSide); back.position.copy(BL(0, B.len + 0.03, 0.06)); bd.add(back);
+  }
+  // the cabinet's head: a tall box behind the board with the marquee and the score display
+  const mqTex = marqueeTex(), scTex = scoreTex();
+  const head = new THREE.Group(); scene.add(head);
+  const topZ = B.z + B.len * CT, topY = B.y + B.len * ST;
+  {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(W + 0.2, 1.25, 0.32), M.cab); box.position.set(0, topY + 0.55, topZ + 0.16); head.add(box);
+    const mq = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.12, (W + 0.12) / 4), new THREE.MeshBasicMaterial({ map: mqTex, toneMapped: false }));
+    mq.position.set(0, topY + 0.98, topZ - 0.012); mq.rotation.y = Math.PI; head.add(mq);
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.13), new THREE.MeshBasicMaterial({ map: scTex, toneMapped: false }));
+    sc.position.set(0, topY + 0.32, topZ - 0.012); sc.rotation.y = Math.PI; head.add(sc);
+    // bulbs round the marquee, chasing
+    const w2 = (W + 0.16) / 2, y0 = topY + 0.98, h2 = (W + 0.12) / 8 + 0.03;
+    const pts = [];
+    for (let i = 0; i <= 14; i++) pts.push([-w2 + 2 * w2 * i / 14, y0 + h2]);
+    for (let i = 1; i <= 3; i++) pts.push([w2, y0 + h2 - 2 * h2 * i / 4]);
+    for (let i = 14; i >= 0; i--) pts.push([-w2 + 2 * w2 * i / 14, y0 - h2]);
+    for (let i = 3; i >= 1; i--) pts.push([-w2, y0 + h2 - 2 * h2 * i / 4]);
+    pts.forEach(([x, y], i) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe9a8' })); b.position.set(x, y, topZ - 0.02); head.add(b); bulbs.push({ m: b, z: i * 0.09, ring: 1 }); });
+  }
+  // the cage: wire mesh over the flight and the board, so a wild ball stays in
+  {
+    const z0 = C.HUMP.z, z1 = topZ, hgt = 0.62;
+    for (const s of [-1, 1]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(z1 - z0, hgt), M.net);
+      p.rotation.y = Math.PI / 2; p.position.set(s * (W / 2 + 0.07), 0.25 + hgt / 2, (z0 + z1) / 2); scene.add(p);
+    }
+    const roof = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.14, z1 - z0 + 0.05), M.net);
+    roof.rotation.x = -Math.PI / 2 - 0.22; roof.position.set(0, 0.62 + 0.25 + 0.12, (z0 + z1) / 2 + 0.05); scene.add(roof);
+    for (const s of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, hgt + 0.3, 10), M.chrome);
+      post.position.set(s * (W / 2 + 0.07), 0.3, z0); scene.add(post);
+    }
+  }
+  // the ball return: a chrome channel along the right rail to a tray at the foot, holding the balls left
+  const tray = new THREE.Group(); scene.add(tray);
+  {
+    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, 0.62), M.chrome);
+    ch.position.copy(V(C.LANE.half + 0.16, 0.01, 0.12)); tray.add(ch);
+    const lipT = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.04, 0.62), M.chrome); lipT.position.copy(V(C.LANE.half + 0.21, 0.035, 0.12)); tray.add(lipT);
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 0.62), M.rail); bed.position.copy(V(C.LANE.half + 0.16, -0.01, 0.12)); tray.add(bed);
+  }
+  const ballGeo = new THREE.SphereGeometry(R, 32, 20);
+  const trayBalls = [];
+  for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(ballGeo, M.ball); b.position.copy(V(C.LANE.half + 0.16, 0.025 + R, 0.4 - i * (R * 2 + 0.004))); b.rotation.set(i, i * 2, 0); tray.add(b); trayBalls.push(b); }
+
+  // ── the ball in play, its shadow and its fire
+  const ball = new THREE.Mesh(ballGeo, M.ball); scene.add(ball);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(R * 3, R * 3), M.shadow); shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
+  const trail = [];
+  const trailMat = new THREE.MeshBasicMaterial({ color: '#ff8a2a', transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending });
+  for (let i = 0; i < 16; i++) { const t = new THREE.Mesh(new THREE.SphereGeometry(R * (1 - i / 22), 10, 8), trailMat.clone()); t.visible = false; scene.add(t); trail.push(t); }
+  // the aim: a dotted line down the lane and a ring where the ball would land
+  const aimDots = [];
+  for (let i = 0; i < 14; i++) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.008, 12), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.85, depthWrite: false })); d.rotation.x = -Math.PI / 2; d.visible = false; scene.add(d); aimDots.push(d); }
+  const landMark = new THREE.Mesh(new THREE.RingGeometry(0.022, 0.032, 32), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.9, depthWrite: false }));
+  landMark.rotation.x = -Math.PI / 2; landMark.visible = false; bd.add(landMark);
+
+  // the room's reflections are for the chrome; everything else catches only a little of them
+  scene.traverse(o => { const m = o.material; if (m && m.isMeshStandardMaterial) m.envMapIntensity = m.metalness > 0.8 ? 0.55 : m === M.maple ? 0.12 : 0.25; });
+
+  // ── bloom for the neon, stepped down when frames run long
+  let composer = null, bloom = null, Q = opts.quality == null ? 2 : opts.quality;
+  function buildComposer() {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.45, 0.9); composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+  }
+  buildComposer();
+
+  // ── framing: the camera stands behind the foot of the lane, looking up it to the board
+  let vw = 1, vh = 1, camBase = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 50 }, camShot = 0, camPull = 0;
+  // The camera: it stands behind the foot of the lane and frames the ball waiting there near the bottom of the
+  // picture and the marquee near the top. It is as close as the screen's width allows (the lane and its sides must fit
+  // across at the foot), so a phone held upright steps back and a wide window comes right in.
+  function frame() {
+    const aspect = vw / vh;
+    const foot = new THREE.Vector3(0, 0, 0.04), top = new THREE.Vector3(0, topY + 0.62, topZ);
+    const mid = new THREE.Vector3(0, B.y + B.len * 0.5 * ST, B.z + B.len * 0.5 * CT);
+    const vmax = (aspect < 0.8 ? 74 : 68) * Math.PI / 180;
+    let best = null;
+    for (let zc = -0.05; zc >= -1.8; zc -= 0.05) for (let h = 0.38; h <= 1.4; h += 0.04) {
+      const P = new THREE.Vector3(0, h, zc);
+      const aF = Math.atan2(foot.y - P.y, foot.z - P.z), aT = Math.atan2(top.y - P.y, top.z - P.z);
+      const span = aT - aF, vfov = span / 0.82;   // (the ball waits 14% up from the bottom, clear of a thumb)
+      if (vfov > vmax) continue;
+      const dF = Math.hypot(foot.y - P.y, foot.z - P.z), hf = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
+      if (2 * Math.tan(hf / 2) * dF < 0.74) continue;
+      // the target's size on the screen: its distance, and how far the picture's height is spread
+      const size = 1 / (P.distanceTo(mid) * Math.tan(vfov / 2));
+      if (!best || size > best.size) best = { P, vfov, mid: aF - vfov * 0.14 + vfov / 2, size };
+    }
+    if (!best) { const P = new THREE.Vector3(0, 1.1, -1.8); best = { P, vfov: vmax, mid: -0.3 }; }
+    camBase.pos.copy(best.P);
+    camBase.look.set(0, best.P.y + Math.sin(best.mid) * 3, best.P.z + Math.cos(best.mid) * 3);
+    camBase.fov = best.vfov * 180 / Math.PI;
+    applyCam();
+  }
+  function applyCam() {
+    // during a shot the camera eases forward and down toward the board, then comes back
+    const k = camShot;
+    const p = camBase.pos.clone().lerp(new THREE.Vector3(0, 0.82, 0.55), k * 0.55);
+    const l = camBase.look.clone().lerp(new THREE.Vector3(0, 0.5, 2.45), k * 0.6);
+    p.z -= camPull * 0.2;
+    camera.position.copy(p); camera.lookAt(l);
+    camera.fov = camBase.fov * (1 - k * 0.12); camera.aspect = vw / vh; camera.updateProjectionMatrix();
+  }
+  function resize(w, h, dpr) {
+    vw = Math.max(1, w); vh = Math.max(1, h);
+    const pr = Math.min(dpr || 1, Q >= 2 ? 2 : Q === 1 ? 1.5 : 1);
+    renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false);
+    composer.setPixelRatio(pr); composer.setSize(vw, vh);
+    if (bloom) bloom.resolution.set(vw * pr / 2, vh * pr / 2);
+    frame(); dirty = 3;
+  }
+
+  // ── idle state: the ball waits at the foot
+  let restX = 0, ballLive = true, shotRun = null, dirty = 3, t0 = performance.now(), fire = false, hot = null, lastFrame = 0, slow = 0;
+  function placeBall(x) {
+    restX = Math.max(-C.LANE.half + R, Math.min(C.LANE.half - R, x));
+    if (!shotRun) { ball.visible = ballLive; ball.position.copy(V(restX, R, 0.12)); shadow.position.copy(V(restX, 0.001, 0.12)); shadow.visible = ballLive; }
+    dirty = 2;
+  }
+  function setBalls(n, live) {
+    ballLive = live !== false;
+    trayBalls.forEach((b, i) => { b.visible = i < n; });
+    placeBall(restX);
+  }
+  function setScore(big, small, col) { scTex.__draw(String(big), small || '', col); dirty = 2; }
+  function setHot(id) {
+    hot = id;
+    Object.keys(lips).forEach(k => { lips[k].emissiveIntensity = 0; });
+    dirty = 2;
+  }
+  function setFire(on) { fire = !!on; ball.material = fire ? M.fireBall : M.ball; dirty = 2; }
+  function flashHole(id, big) {
+    const gl = holeGlow[id]; if (!gl) return;
+    gl.userData.t = performance.now(); gl.userData.big = big;
+  }
+
+  // the aim from the page while a finger is down: x the release, a the angle, s the speed (null to hide)
+  function showAim(shot, hints) {
+    if (!shot) { aimDots.forEach(d => { d.visible = false; }); landMark.visible = false; dirty = 2; return; }
+    placeBall(shot.x);
+    const len = 0.35 + Math.min(1.6, Math.max(0, shot.s - 1.5) * 0.35);
+    aimDots.forEach((d, i) => {
+      const f = (i + 1) / aimDots.length, z = 0.12 + f * len;
+      d.position.copy(V(shot.x + Math.tan(shot.a) * (z - 0.12), 0.002, z)); d.visible = true;
+      d.material.opacity = 0.85 * (1 - f * 0.6);
+    });
+    if (hints) {
+      const L = C.landing(shot);
+      if (L) { landMark.position.copy(BL(L.u, L.v, 0.003)); landMark.visible = true; } else landMark.visible = false;
+    } else landMark.visible = false;
+    dirty = 2;
+  }
+
+  // ── a shot played back. Returns a promise that resolves when the ball has dropped (or come back short).
+  // on(kind, info) is called for 'roll', 'hump', 'fly', 'land', 'bounce', 'lip', 'hop', 'back', 'side', 'rim', 'drop', 'short', 'gutter'
+  function play(res, on) {
+    showAim(null);
+    return new Promise(done => {
+      const lanePath = res.lane.path || [], bPath = res.path || [];
+      // the board's path from the core is in world coordinates after the lane's
+      const pts = lanePath.concat(res.hole === 'short' ? [] : bPath);
+      const evs = (res.ev || []).slice();
+      const T = pts.length ? pts[pts.length - 1][3] : 0.5;
+      shotRun = { pts, evs, T, start: performance.now(), res, on, done, i: 0, endT: null, humped: false, flew: false };
+      trail.forEach(t => { t.visible = false; });
+      on && on('roll', { s: res.lane && res.lane.path ? 1 : 0 });
+    });
+  }
+  // after the drop, the ball runs back down the return channel into the tray
+  let backRun = null;
+  function returnBall(n) { backRun = { start: performance.now(), n }; }
+
+  function tick(now) {
+    const t = (now - t0) / 1000;
+    let anim = false;
+    // the chasing lights: slow when waiting, racing during a shot, all gold on a fireball
+    const speed = shotRun ? 9 : 2.2;
+    bulbs.forEach((b, i) => {
+      const ph = (b.z * 10 - t * speed) % 1.6;
+      const on = (ph + 1.6) % 1.6 < 0.5;
+      const c = b.m.material.color;
+      if (fire) c.set(on ? '#ff7a1a' : '#5a1a06');
+      else if (b.ring) c.set(on ? '#fff2b8' : '#4a3a22');
+      else c.set(on ? (b.side > 0 ? '#ff5fbf' : '#4fe4ff') : '#2a1a3a');
+    });
+    anim = true;
+    // the hot ring pulses
+    if (hot != null) {
+      const ids = hot === 100 ? ['L', 'R'] : [hot];
+      ids.forEach(id => { if (lips[id]) lips[id].emissiveIntensity = 0.9 + Math.sin(t * 6) * 0.6; });
+    }
+    // holes flare when a ball drops
+    Object.keys(holeGlow).forEach(k => {
+      const g = holeGlow[k], d = g.userData.t ? (now - g.userData.t) / 1000 : 9;
+      const o = d < 1.6 ? Math.max(0, 1 - d / 1.6) : 0;
+      g.material.opacity = o; g.scale.setScalar(1 + (1 - o) * (g.userData.big ? 1.4 : 0.6));
+      if (lips[k] && hot !== (k === 'L' || k === 'R' ? 100 : +k)) lips[k].emissiveIntensity = o * 2.2;
+    });
+    if (shotRun) {
+      const s = shotRun, el = (now - s.start) / 1000;
+      // find the point on the path for this moment
+      while (s.i < s.pts.length - 1 && s.pts[s.i + 1][3] <= el) s.i++;
+      const a = s.pts[s.i], b = s.pts[Math.min(s.pts.length - 1, s.i + 1)];
+      let p = a;
+      if (a && b && b[3] > a[3]) { const f = Math.max(0, Math.min(1, (el - a[3]) / (b[3] - a[3]))); p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+      if (p) {
+        const prev = ball.position.clone();
+        ball.position.copy(V(p[0], p[1], p[2]));
+        const mv = ball.position.distanceTo(prev);
+        if (mv > 0) { const axis = new THREE.Vector3().subVectors(ball.position, prev).cross(new THREE.Vector3(0, 1, 0)).normalize(); if (axis.lengthSq() > 0) ball.rotateOnWorldAxis(axis, -mv / R); }
+        // the shadow lies on whatever is under the ball
+        if (p[2] < C.HUMP.z + C.HUMP.len) { shadow.position.copy(V(p[0], C.humpY(p[2]) + 0.002, p[2])); shadow.rotation.set(-Math.PI / 2, 0, 0); }
+        else {
+          const v = (p[1] - B.y) * ST + (p[2] - B.z) * CT, hgt = (p[1] - B.y) * CT - (p[2] - B.z) * ST - R;
+          if (v > -0.05) { const w = C.world(p[0], v, -R + 0.002); shadow.position.copy(V(w[0], w[1], w[2])); shadow.rotation.set(-Math.PI / 2 + C.TILT, 0, 0); shadow.material.opacity = Math.max(0.1, 0.45 - hgt * 1.2); }
+        }
+        if (!s.humped && p[2] >= C.HUMP.z) { s.humped = true; s.on && s.on('hump', {}); }
+        if (!s.flew && p[2] >= C.HUMP.z + C.HUMP.len) { s.flew = true; s.on && s.on('fly', {}); }
+        // the fire trail
+        if (fire) trail.forEach((tm, i) => { const q = s.pts[Math.max(0, s.i - i * 2)]; if (q) { tm.position.copy(V(q[0], q[1], q[2])); tm.visible = true; tm.material.opacity = 0.55 * (1 - i / trail.length); } });
+      }
+      while (s.evs.length && s.evs[0].t <= el) { const e = s.evs.shift(); s.on && s.on(e.k, e); }
+      // the camera leans in while the ball is up the alley
+      const target = el < s.T ? Math.min(1, el / 0.9) : 0;
+      camShot += (target - camShot) * 0.08;
+      if (el >= s.T) {
+        if (s.endT == null) {
+          s.endT = now;
+          const r = s.res;
+          if (r.hole === 'short') { s.on && s.on('short', {}); }
+          else if (r.hole === 'gutter') { s.on && s.on('gutter', {}); }
+          else { flashHole(r.hole, r.pts >= 50); s.on && s.on('drop', { hole: r.hole, pts: r.pts }); }
+        }
+        // the drop: the ball sinks into its hole
+        const d = (now - s.endT) / 1000;
+        if (s.res.hole !== 'short' && s.res.hole !== 'gutter') {
+          const rg = s.res.ring, w = C.world(rg.h[0], rg.h[1], -R * Math.min(3, d * 8));
+          ball.position.copy(V(w[0], w[1], w[2])); ball.scale.setScalar(Math.max(0.01, 1 - d * 2.2)); shadow.visible = false;
+        } else ball.scale.setScalar(Math.max(0.01, 1 - d * 2));
+        if (d > 0.55) {
+          trail.forEach(tm => { tm.visible = false; });
+          ball.scale.setScalar(1); shotRun = null; ball.visible = false; shadow.visible = false;
+          s.done();
+        }
+      }
+      anim = true;
+    } else {
+      camShot += (0 - camShot) * 0.08;
+      if (camShot > 0.002) anim = true;
+    }
+    applyCam();
+    // the ball rattles back along the return channel to the tray
+    if (backRun) {
+      const d = (now - backRun.start) / 1000;
+      if (d > 1.2) backRun = null;
+      anim = true;
+    }
+    return anim;
+  }
+
+  let running = true, rafId = 0;
+  function loop() {
+    const now = performance.now();   // (the page's own clock: a demo slows it, and the shot's start was read from it)
+    rafId = requestAnimationFrame(loop);
+    if (!running) return;
+    // waiting: 30 frames a second is plenty for the chasing lights
+    const busy = !!shotRun || camShot > 0.01 || dirty > 0;
+    if (!busy && now - lastFrame < 33) return;
+    const dt = now - lastFrame; lastFrame = now;
+    tick(now);
+    if (dirty > 0) dirty--;
+    const tA = performance.now();
+    if (Q >= 1) composer.render(); else renderer.render(scene, camera);
+    // frames that run long step the quality down
+    if (busy) { if (performance.now() - tA > 22 || dt > 40) slow++; else slow = Math.max(0, slow - 0.2); }
+    if (slow > 40 && Q > 0) { Q--; slow = 0; resize(vw, vh, window.devicePixelRatio); }
+  }
+  rafId = requestAnimationFrame(loop);
+
+  // where on the lane a point on the screen is (for the finger): x across the lane at the foot
+  const ray = new THREE.Raycaster(), lanePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -R);
+  function pick(cx, cy) {
+    const r = canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = new THREE.Vector3();
+    if (!ray.ray.intersectPlane(lanePlane, hit)) return null;
+    return { x: -hit.x, z: hit.z };
+  }
+  // where a point of the lane or board is on the screen (for the demo's finger and the page's labels)
+  function screenOf(x, y, z) {
+    const r = canvas.getBoundingClientRect(), p = V(x, y, z).project(camera);
+    return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height };
+  }
+  function boardScreen(u, v) { const w = C.world(u, v, 0); return screenOf(w[0], w[1], w[2]); }
+  function shotNow() { return !!shotRun; }
+
+  return {
+    resize, placeBall, setBalls, setScore, setHot, setFire, showAim, play, returnBall, flashHole, pick, screenOf, boardScreen, shotNow,
+    marquee: (lit) => { mqTex.__draw(lit); dirty = 2; },
+    debugCam: (pos, look, fov) => { camBase.pos.set(pos[0], pos[1], pos[2]); camBase.look.set(look[0], look[1], look[2]); camBase.fov = fov; dirty = 3; },
+    pause: (p) => { running = !p; },
+    quality: (q) => { Q = q; resize(vw, vh, window.devicePixelRatio); },
+    snap: () => { tick(performance.now()); if (Q >= 1) composer.render(); else renderer.render(scene, camera); },
+    dispose: () => { cancelAnimationFrame(rafId); renderer.dispose(); }
+  };
+}
+window.BWScene = { create };
+window.dispatchEvent(new Event('bw-scene'));
