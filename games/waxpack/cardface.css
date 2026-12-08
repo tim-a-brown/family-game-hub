@@ -60,6 +60,62 @@
 .wxc-vintage .wxc-pos { right: 6cqw; bottom: 7cqw; width: 18cqw; height: 18cqw; border-radius: 50%; background: var(--t1); color: var(--i1); font-size: 8cqw; box-shadow: 0 0 0 1cqw #ece2c6, 0 0 0 1.5cqw var(--t2); }
 .wxc-vintage .wxc-mk { left: 9cqw; top: 9cqw; padding: 1.2cqw 2.6cqw; background: #f6efd9; color: var(--t1); border: .6cqw solid var(--t1); border-radius: 1.4cqw; font-size: max(9px, 5.4cqw); }
 
+/* ── cabinet: a studio photograph on a dark mount with a gilt edge, the name as the photographer's imprint (to 1886) ── */
+.wxc-cabinet { background: #2a1813 radial-gradient(120% 90% at 50% 30%, #3b231a, #22130e); }
+.wxc-cabinet .wxc-deco { inset: 2.4cqw; border-radius: 2cqw; box-shadow: inset 0 0 0 .5cqw #b8924a, inset 0 0 0 1cqw #2a1813, inset 0 0 0 1.25cqw rgba(184, 146, 74, .55); }
+.wxc-cabinet .wxc-ph { left: 9cqw; right: 9cqw; top: 9cqw; bottom: 33cqw; border-radius: 41cqw 41cqw 1.5cqw 1.5cqw; background: #cdb88f; box-shadow: 0 0 0 .7cqw #c9a45a, 0 0 0 1.4cqw #1b0e0a, 0 0 0 1.8cqw rgba(201, 164, 90, .5); }
+.wxc-cabinet .wxc-ph img, .wxc-cabinet .wxc-ph.stand img { filter: grayscale(1) sepia(.82) saturate(.75) contrast(.92) brightness(1.06); }
+.wxc-cabinet .wxc-ph::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(90% 75% at 50% 42%, transparent 55%, rgba(120, 82, 40, .5)); pointer-events: none; }
+.wxc-cabinet .wxc-np { left: 8cqw; right: 8cqw; bottom: 10.5cqw; height: 21cqw; align-items: center; text-align: center; }
+.wxc-cabinet .wxc-fn, .wxc-cabinet .wxc-ln, .wxc-cabinet .wxc-tm { align-self: center; transform-origin: center center; }
+.wxc-cabinet .wxc-fn { font-family: 'Wax Fell', Georgia, serif; font-style: italic; font-size: max(9px, 5.6cqw); color: #d9bd7e; margin-bottom: .6cqw; }
+.wxc-cabinet .wxc-ln { font-family: 'Wax Cinzel', Georgia, serif; font-weight: 700; font-size: 10cqw; color: #e7cf8f; letter-spacing: .08em; }
+.wxc-cabinet .wxc-tm { font-family: 'Wax Fell', Georgia, serif; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: max(9px, 5.4cqw); color: #bfa26a; margin-top: 1cqw; }
+.wxc-cabinet .wxc-pos { left: 22cqw; right: 22cqw; bottom: 4.6cqw; height: 5.6cqw; line-height: 1; font-family: 'Wax Cinzel', Georgia, serif; font-size: max(9px, 3.6cqw); letter-spacing: .14em; color: #9d8152; border-top: .3cqw solid rgba(184, 146, 74, .5); padding-top: .4cqw; box-sizing: border-box; }
+.wxc-cabinet .wxc-mk { left: 50%; top: 4.4cqw; transform: translateX(-50%); padding: .6cqw 2.6cqw; background: #2a1813; color: #e7cf8f; font-family: 'Wax Cinzel', Georgia, serif; font-size: max(9px, 3.8cqw); border: .4cqw solid #b8924a; border-radius: 3cqw; }
+.wxc-cabinet .wxc-fx { mix-blend-mode: soft-light; opacity: .7; }
+
+/* ── plug: a sepia photo in a black border with a gilt rule, the name in small capitals (1887 to 1908) ── */
+.wxc-plug { background: #121010; }
+.wxc-plug .wxc-deco { background: radial-gradient(130% 100% at 50% 0, rgba(80, 70, 60, .25), transparent 60%); }
+.wxc-plug .wxc-ph { left: 5.5cqw; right: 5.5cqw; top: 5.5cqw; bottom: 26cqw; background: #8c7556; box-shadow: 0 0 0 .5cqw #121010, 0 0 0 .9cqw #a8874c; }
+.wxc-plug .wxc-ph img, .wxc-plug .wxc-ph.stand img { filter: grayscale(1) sepia(.6) contrast(1.12) brightness(.98); }
+.wxc-plug .wxc-np { left: 6cqw; right: 6cqw; bottom: 4cqw; height: 19cqw; align-items: center; text-align: center; }
+.wxc-plug .wxc-fn, .wxc-plug .wxc-ln, .wxc-plug .wxc-tm { align-self: center; transform-origin: center center; }
+.wxc-plug .wxc-fn { display: none; }
+.wxc-plug .wxc-ln { font-family: 'Wax Pagella', Georgia, serif; font-weight: 700; font-size: 10.5cqw; color: #efe6d2; letter-spacing: .06em; }
+.wxc-plug .wxc-tm { font-family: 'Wax Pagella', Georgia, serif; font-weight: 700; font-size: max(9px, 4.8cqw); color: #c9a964; letter-spacing: .12em; margin-top: 1.4cqw; }
+.wxc-plug .wxc-pos { right: 8cqw; top: 8cqw; min-width: 11cqw; height: 7.4cqw; padding: 0 1.6cqw; background: #121010; color: #efe6d2; font-family: 'Wax Pagella', Georgia, serif; font-size: max(9px, 4.4cqw); letter-spacing: .06em; box-shadow: 0 0 0 .4cqw #a8874c; }
+.wxc-plug .wxc-mk { left: 8cqw; top: 8cqw; padding: 1cqw 2cqw; background: #121010; color: #c9a964; font-family: 'Wax Pagella', Georgia, serif; font-size: max(9px, 4cqw); box-shadow: 0 0 0 .4cqw #a8874c; }
+
+/* ── strip: a soft gray-brown photo on rough cardboard, the name lettered by hand in white over it (1923 to 1932) ── */
+.wxc-strip { background: #ddd0b2 repeating-linear-gradient(87deg, rgba(120, 100, 70, .06) 0 .5cqw, transparent .5cqw 1.7cqw); }
+.wxc-strip .wxc-deco { inset: 1.6cqw; border: .35cqw solid rgba(90, 70, 45, .45); border-radius: .8cqw; }
+.wxc-strip .wxc-ph { left: 5cqw; right: 5cqw; top: 5cqw; bottom: 8cqw; background: #8a8170; box-shadow: 0 0 0 .3cqw #6d5f48; }
+.wxc-strip .wxc-ph img, .wxc-strip .wxc-ph.stand img { filter: grayscale(1) sepia(.35) contrast(.86) brightness(1.08); }
+.wxc-strip .wxc-ph::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34cqw; background: linear-gradient(0deg, rgba(40, 32, 22, .7), transparent); pointer-events: none; }
+.wxc-strip .wxc-np { left: 8cqw; right: 8cqw; bottom: 10.5cqw; height: 19cqw; justify-content: flex-end; }
+.wxc-strip .wxc-fn { display: none; }
+.wxc-strip .wxc-ln { font-family: 'Wax B Hand', 'Comic Sans MS', cursive; font-weight: 400; text-transform: none; font-size: 10.5cqw; color: #fbf6ea; letter-spacing: .02em; text-shadow: 0 .3cqw .6cqw rgba(0, 0, 0, .45); }
+.wxc-strip .wxc-tm { font-family: 'Wax B Hand', 'Comic Sans MS', cursive; font-weight: 400; text-transform: none; letter-spacing: .02em; font-size: max(9px, 5.6cqw); color: #ede3cc; margin-top: .2cqw; text-shadow: 0 .3cqw .6cqw rgba(0, 0, 0, .45); }
+.wxc-strip .wxc-pos { right: 8cqw; top: 8cqw; min-width: 10cqw; height: 9cqw; padding: 0 1.4cqw; font-family: 'Wax B Hand', 'Comic Sans MS', cursive; font-weight: 400; font-size: max(9px, 6cqw); color: #fbf6ea; text-shadow: 0 .3cqw .6cqw rgba(0, 0, 0, .55); }
+.wxc-strip .wxc-mk { left: 8cqw; top: 8cqw; padding: .8cqw 2cqw; background: #ddd0b2; color: #3d3021; font-family: 'Wax B Hand', 'Comic Sans MS', cursive; font-weight: 400; font-size: max(9px, 4.6cqw); border-radius: .6cqw; }
+.wxc-strip .wxc-fx { opacity: .75; box-shadow: inset 0 0 0 .6cqw rgba(255, 255, 255, .12), inset 0 0 3cqw rgba(90, 60, 25, .35); }
+
+/* ── exhibit: a glossy black-and-white photo in a white border, signed across it in white ink (1942 to 1947) ── */
+.wxc-exhibit { background: #f4f1e8; }
+.wxc-exhibit .wxc-ph { left: 6cqw; right: 6cqw; top: 6cqw; bottom: 25cqw; background: #6e6e6e; }
+.wxc-exhibit .wxc-ph img, .wxc-exhibit .wxc-ph.stand img { filter: grayscale(1) contrast(1.18) brightness(1.02); }
+.wxc-exhibit .wxc-ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(125deg, transparent 35%, rgba(255, 255, 255, .14) 48%, transparent 60%); pointer-events: none; }
+.wxc-exhibit .wxc-sig { position: absolute; z-index: 4; left: 10cqw; right: 10cqw; bottom: 30cqw; text-align: center; white-space: nowrap; font-size: calc(var(--sz, 1) * 11cqw); line-height: 1.1; color: #fff; text-shadow: 0 .2cqw .5cqw rgba(0, 0, 0, .55); transform-origin: center center; pointer-events: none; }
+.wxc-exhibit .wxc-np { left: 7cqw; right: 7cqw; bottom: 5cqw; height: 17cqw; align-items: center; text-align: center; }
+.wxc-exhibit .wxc-fn, .wxc-exhibit .wxc-ln, .wxc-exhibit .wxc-tm { align-self: center; transform-origin: center center; }
+.wxc-exhibit .wxc-fn { display: none; }
+.wxc-exhibit .wxc-ln { font-family: 'Wax B Grot', Arial, sans-serif; font-weight: 700; font-size: 8.6cqw; color: #1a1a1a; letter-spacing: .05em; }
+.wxc-exhibit .wxc-tm { font-family: 'Wax B Grot', Arial, sans-serif; font-weight: 400; font-size: max(9px, 4.6cqw); color: #4a4a4a; letter-spacing: .08em; margin-top: 1cqw; }
+.wxc-exhibit .wxc-pos { right: 8cqw; top: 8cqw; min-width: 10cqw; height: 7.4cqw; padding: 0 1.6cqw; background: #f4f1e8; color: #1a1a1a; font-family: 'Wax B Grot', Arial, sans-serif; font-size: max(9px, 4.4cqw); border-radius: .6cqw; }
+.wxc-exhibit .wxc-mk { left: 8cqw; top: 8cqw; padding: 1cqw 2cqw; background: #f4f1e8; color: #1a1a1a; font-family: 'Wax B Grot', Arial, sans-serif; font-size: max(9px, 4cqw); border-radius: .6cqw; }
+
 /* ── corner: white border, a team-colored banner across the lower corner, the first name in script ── */
 .wxc-corner { background: #fbfaf6; }
 .wxc-corner .wxc-ph { left: 5.5cqw; right: 5.5cqw; top: 5.5cqw; bottom: 27cqw; box-shadow: 0 0 0 .5cqw #1b1b1b; }
@@ -151,7 +207,10 @@
   .wxc .wxc-fn, .wxc .wxc-tm { display: none; }
   .wxc .wxc-np { left: 5cqw; right: 5cqw; bottom: 3cqw; height: 25cqw; padding: 0 1cqw; background: none; box-shadow: none; border-radius: 0; align-items: flex-start; }
   .wxc .wxc-ln { font-family: var(--blk); font-weight: 700; font-style: normal; text-transform: uppercase; font-size: max(9px, 15cqw); letter-spacing: 0; color: #141414; text-shadow: none; padding: 0; }
-  .wxc-stripe .wxc-ln, .wxc-gloss .wxc-ln { color: #fff; }
+  .wxc-stripe .wxc-ln, .wxc-gloss .wxc-ln, .wxc-plug .wxc-ln { color: #fff; }
+  .wxc-cabinet .wxc-ln { color: #e7cf8f; }
+  .wxc-cabinet .wxc-ph { border-radius: 40cqw 40cqw 2cqw 2cqw; }
+  .wxc-exhibit .wxc-sig { display: none; }
   .wxc-frame .wxc-np { background: var(--t1); }
   .wxc-frame .wxc-ln { color: var(--i1); }
   .wxc .wxc-pos { left: auto; right: 2cqw; top: 2cqw; bottom: auto; width: auto; min-width: max(16px, 22cqw); height: max(13px, 18cqw); padding: 0 max(2px, 3cqw); border-radius: max(2px, 3cqw);
