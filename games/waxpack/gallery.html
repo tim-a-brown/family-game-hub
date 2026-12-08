@@ -75,7 +75,7 @@
       // the licensed-content switch is off (licensed.js): only the game's own designs, one card for each run of years
       document.body.appendChild(Object.assign(document.createElement('h2'), { textContent: 'The game\u2019s own designs (licensed designs left out)' }));
       var orow = document.createElement('div'); orow.className = 'row'; document.body.appendChild(orow);
-      [1955, 1975, 1984, 1988, 1991, 1994, 2005, 2018].filter(function (y) { return y >= from && y <= to; }).forEach(function (y, i) {
+      [1880, 1900, 1915, 1928, 1938, 1945, 1955, 1975, 1984, 1988, 1991, 1994, 2005, 2018].filter(function (y) { return y >= from && y <= to; }).forEach(function (y, i) {
         var o = playerFor(y, i); if (!o) return;
         var c = cardOf(o, undefined), box = document.createElement('div'); box.className = 'yr';
         var t = document.createElement('b'); t.textContent = String(y); box.appendChild(t);
