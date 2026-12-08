@@ -2905,6 +2905,8 @@
     mode: mode, pin: pin, label: label, isPin: isPin,
     // Google sign-in: isGoogle, the Google address, the account's key (PIN or g:<uid>), signing in, moving a PIN account
     isGoogle: isGoogle, gmail: gmail, acctKey: acctKey, signInWithGoogle: signInWithGoogle,
+    // a Google sign-in's ID token for our own server (the AI flashcard maker checks who is asking); null for a PIN
+    idToken: function(){ return isGoogle() ? googleReady().then(function(u){ return u.getIdToken(); }) : Promise.resolve(null); },
     googlePending: googlePending, googleResume: googleResume, moveToGoogle: moveToGoogle,
     // Firestore handle for features beyond the PIN doc (Lorcana online tables)
     db: function(){ return ensureFirebase().then(function(f){ return f.db; }); },

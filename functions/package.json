@@ -1,0 +1,11 @@
+{
+  "name": "family-game-hub-functions",
+  "private": true,
+  "description": "Server side for Game Night: the AI flashcard maker (keeps the Claude and OpenAI keys off the browser)",
+  "main": "index.js",
+  "engines": { "node": "22" },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.1.0"
+  }
+}

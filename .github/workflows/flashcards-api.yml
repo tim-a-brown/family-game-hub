@@ -1,0 +1,61 @@
+# Deploys the server side of the AI flashcard maker (functions/index.js, the Firebase Function flashcardsAi) with the
+# Claude and OpenAI keys, so the keys never reach the browser. Runs when functions/ changes on main, and by hand
+# (Actions tab, "Flashcards AI", Run workflow) from any branch, so a preview can be tried before it ships.
+#
+# One-time setup:
+#   1. Repository secrets ANTHROPIC_API_KEY and OPENAI_API_KEY (Settings, Secrets and variables, Actions).
+#   2. The project is on the Blaze plan (Cloud Functions need it).
+#   3. The service account in FIREBASE_SERVICE_ACCOUNT can deploy functions: in Google Cloud's IAM give it
+#      Cloud Functions Admin, Cloud Run Admin, Artifact Registry Administrator, Cloud Build Editor,
+#      Service Account User and Firebase Extensions Viewer.
+# Optional repository variables: CLAUDE_MODEL, JUDGE_MODEL, OPENAI_MODEL, AI_DAILY (calls a day per account).
+name: Flashcards AI
+
+on:
+  push:
+    branches: [main]
+    paths: ['functions/**', '.github/workflows/flashcards-api.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-functions
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: npm install --omit=dev --no-audit --no-fund
+        working-directory: functions
+      - name: Keys and settings for the function
+        working-directory: functions
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          AI_DAILY: ${{ vars.AI_DAILY }}
+        run: |
+          umask 077
+          : > .env
+          for k in ANTHROPIC_API_KEY OPENAI_API_KEY CLAUDE_MODEL JUDGE_MODEL OPENAI_MODEL AI_DAILY; do
+            v="${!k}"; [ -n "$v" ] && printf '%s=%s\n' "$k" "$v" >> .env
+          done
+          grep -q '^ANTHROPIC_API_KEY=' .env || echo "::warning::ANTHROPIC_API_KEY is not set"
+          grep -q '^OPENAI_API_KEY=' .env || echo "::warning::OPENAI_API_KEY is not set"
+      - name: Deploy the function
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          umask 077
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@latest deploy --only functions --project familygames-da3e5 --force --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json" functions/.env

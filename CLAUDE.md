@@ -1542,6 +1542,29 @@ Underlying principles for everything:
 - **The board and card are drawn after Tim's reference photos** (what is printed on the game keeps its look): a white watercolor sheet, level 1 a blue quarter circle top left, the numbered circles snaking to an exit arrow (laid out for each screen by `layBoard`/`boardGeo`, every level's pawns clear of the circles over it), glossy pawns in seat colors; the card's three speech bubbles and "Or make up your own question!". Calliope's cards go in `games/mindmeld/questions-hm.js` as `HIVEMIND_CARDS = [{qs: [{q, n, a} x3]}]` (empty until Tim photographs his cards; the house questions are dealt three to a card). The card's comic portrait is left off (Calliope's art, not redrawn).
 - Credit: "Hive Mind was designed by Richard Garfield and is published by Calliope Games. Used with permission." and at How to play's foot "Hive Mind is a trademark of Compound Fun, Inc."
 
+## Flashcards (2026-12-08; Tim: "a flashy customizeable flashcard app with fun blocky modern style ... AI generated ... claude and openai ... have AI evaluate what a better ... set of responses is")
+
+- `games/flashcards.html` (catalog id `flashcards`, Puzzles, 1 player), the app in `games/flashcards/app.js`, the importer
+  in `games/flashcards/parse.js` (`FlashParse.parse`, Node too; `node scripts/flashcards-parse-test.js`), history
+  `hist/flashcards.js`. The look is its own blocky style (thick black borders, hard offset shadows, flat colors) inside the
+  page's `<style>`; each set has a palette of 12 or custom colors (`col: {p, a, c}`, ink picked by `inkOn`).
+- Storage (follows the PIN): `flashcards_idx` the list of set ids, `flashcards_set_<id>` one key a set (a deleted set
+  leaves `{id, gone: 1}`). Each card keeps its tags, star and last result, so a set's filters are All, Starred, Missed
+  last time and every tag (tiers sort by number). Study is Swipe (flip, drag right Got it, left Again, missed cards come
+  back 3 to 5 cards later) or Table (a grid on a dotted surface, hold or drag to arrange, the order saved in `ord`).
+- Import reads `#` titles and `##` groups as tags, tab, `::`, `|`, `=`, dashes, `->`, `: `, Markdown tables, Q:/A:
+  pairs, two-line blocks and CSV; `#tag` on a line, `___` a blank, `**bold**`.
+- **Make with AI** goes through the Firebase Function `flashcardsAi` (`functions/index.js`, us-central1), never a key in
+  the page: Claude (`CLAUDE_MODEL`, claude-haiku-5-5) and OpenAI (`OPENAI_MODEL`, gpt-5.4-mini) draft at once, then
+  Claude (`JUDGE_MODEL`, claude-sonnet-5-5) judges the two as Draft A and B (the page shuffles which is which and maps
+  the answer back), keeps the better cards and fixes wrong ones, each card marked with where it came from. Only a
+  signed-in account (PIN checked in Firestore, Google by ID token) may call it, `AI_DAILY` (90) calls a day each
+  (`aiUse/{acct}_{day}`), and only from the site's own addresses and preview channels. `localStorage.flashcards_ai_url`
+  points the page at another address for tests.
+- The keys: repo secrets `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`; `.github/workflows/flashcards-api.yml` writes them to
+  `functions/.env` and deploys the function (on push to main under `functions/`, or by hand). Deploying functions needs
+  the Blaze plan and the IAM roles listed at the top of that workflow on the deploy service account.
+
 ## Lines of Action (2026-11-23)
 
 - `games/lines-of-action.html` (catalog id `linesofaction`, Board, 2 players), the rules and the robots in

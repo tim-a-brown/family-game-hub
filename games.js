@@ -144,6 +144,7 @@ var GAMES = [
   { id: 'riddles',     name: 'Riddles',      color: '#a16207', cat: 'puzzle', min: 1, max: 1, tag: 'Classic riddles and new ones', play: 'riddles', demo: 1 },
 
   // ── Words (in Puzzles & Words) ──────────────────────────────────────────
+  { id: 'flashcards',  name: 'Flashcards',   color: '#ff7a29', cat: 'puzzle', min: 1, max: 1, tag: 'Make your own sets, or have AI make one', play: 'flashcards' },
   { id: 'wordle',      name: 'Wordle',       color: '#22c55e', cat: 'puzzle', min: 1, max: 1, tag: 'Guess the word in six tries', play: 'wordle', demo: 1 },
   { id: 'spellingbee', name: 'Spelling Bee', color: '#facc15', cat: 'puzzle', min: 1, max: 1, tag: 'Make words from seven letters', play: 'spellingbee', demo: 1 },
   { id: 'crossword',   name: 'Crossword', color: '#2563eb', cat: 'puzzle', min: 1, max: 1, tag: 'Mini and big crosswords', play: 'crossword', demo: 1 },

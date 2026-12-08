@@ -1,0 +1,170 @@
+'use strict';
+// ═══════════════════════════════════════════════════════════════════════════
+// Game Night's server side: the AI flashcard maker (games/flashcards.html).
+//
+// The page never sees an API key. It calls this one function three times for a set:
+//   {op: 'draft', who: 'claude'}   Claude drafts a set from the request
+//   {op: 'draft', who: 'openai'}   OpenAI drafts a set from the same request (both at once)
+//   {op: 'judge', drafts: {...}}   Claude compares the two drafts, fixes what is wrong and returns the better set
+// Each call carries the account (a PIN, or a Google sign-in's ID token), which must be a real Game Night account,
+// and each account has a daily allowance (AI_DAILY calls).
+//
+// The keys and model names come from the environment (functions/.env, written by .github/workflows/flashcards-api.yml
+// from the repository's secrets): ANTHROPIC_API_KEY, OPENAI_API_KEY, and optionally CLAUDE_MODEL, JUDGE_MODEL,
+// OPENAI_MODEL, AI_DAILY.
+// ═══════════════════════════════════════════════════════════════════════════
+const { onRequest } = require('firebase-functions/v2/https');
+const admin = require('firebase-admin');
+
+admin.initializeApp();
+const db = admin.firestore();
+
+const CLAUDE_MODEL = () => process.env.CLAUDE_MODEL || 'claude-haiku-5-5';
+const JUDGE_MODEL = () => process.env.JUDGE_MODEL || 'claude-sonnet-5-5';
+const OPENAI_MODEL = () => process.env.OPENAI_MODEL || 'gpt-5.4-mini';
+const DAILY = () => Math.max(1, +process.env.AI_DAILY || 90);
+
+const ORIGINS = [
+  /^https:\/\/games\.timbrown\.xyz$/,
+  /^https:\/\/familygames-da3e5\.(web\.app|firebaseapp\.com)$/,
+  /^https:\/\/familygames-da3e5--[a-z0-9-]+\.web\.app$/,   // preview channels
+  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/
+];
+
+// ── What a set looks like, for both drafters and the judge ──────────────────
+const SHAPE =
+  'Reply with JSON only, no prose and no code fences, in exactly this shape:\n' +
+  '{"title": "a short title for the set", "cards": [{"front": "...", "back": "...", "tags": ["..."]}]}\n' +
+  'Rules for the cards:\n' +
+  '- front is what the player sees first (a word, a question, a term); back is the answer, short enough to read at a glance.\n' +
+  '- For a spelling list, front is the word said in a short example sentence with the word itself written as "____", and back is the word.\n' +
+  '- tags group the cards so a player can filter them: a topic, or a level. When the request asks for tiers, levels or ' +
+  'difficulty, every card gets exactly one tag "Tier 1", "Tier 2", "Tier 3" (as many tiers as asked, easiest first).\n' +
+  '- Every fact must be correct. No duplicates. Plain text only (no markdown, no emoji).\n';
+
+function draftPrompt(req, n) {
+  return 'Make a set of flashcards for this request:\n"""' + req + '"""\n' +
+    'Make ' + n + ' cards unless the request says how many.\n\n' + SHAPE;
+}
+
+function judgePrompt(req, n, a, b) {
+  return 'Two assistants each drafted flashcards for this request:\n"""' + req + '"""\n' +
+    'The set should have about ' + n + ' cards unless the request says how many.\n\n' +
+    'Draft A:\n' + JSON.stringify(a) + '\n\nDraft B:\n' + JSON.stringify(b) + '\n\n' +
+    'Judge them as a careful teacher would: which follows the request more closely (age, level, tiers, topic), ' +
+    'and which is more accurate? Then write the final set: start from the better draft, swap in better cards from ' +
+    'the other, correct any card that is wrong, drop duplicates, and keep the tags consistent.\n\n' +
+    'Reply with JSON only, no prose and no code fences, in exactly this shape:\n' +
+    '{"better": "A" or "B" or "tie", "why": "one or two plain sentences a parent would understand, calling the drafts Draft A and Draft B", ' +
+    '"title": "...", "cards": [{"front": "...", "back": "...", "tags": ["..."], "from": "A" or "B" or "fixed"}]}\n' +
+    'from says which draft the card came from, or "fixed" when you corrected or wrote it.\n' + SHAPE.replace(/^Reply[^\n]*\n[^\n]*\n/, '');
+}
+
+// ── Calling the two services ────────────────────────────────────────────────
+async function claude(model, prompt, maxTokens) {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) throw Object.assign(new Error('The Claude key is not set up yet.'), { status: 503 });
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model, max_tokens: maxTokens || 8000, messages: [{ role: 'user', content: prompt }] })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error('Claude: ' + ((j.error && j.error.message) || r.status)), { status: 502 });
+  return (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
+}
+
+async function openai(prompt) {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw Object.assign(new Error('The OpenAI key is not set up yet.'), { status: 503 });
+  const r = await fetch('https://api.openai.com/v1/responses', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+    body: JSON.stringify({ model: OPENAI_MODEL(), input: prompt, reasoning: { effort: 'low' }, text: { format: { type: 'json_object' } } })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error('OpenAI: ' + ((j.error && j.error.message) || r.status)), { status: 502 });
+  if (typeof j.output_text === 'string') return j.output_text;
+  let out = '';
+  (j.output || []).forEach((o) => (o.content || []).forEach((c) => { if (typeof c.text === 'string') out += c.text; }));
+  return out;
+}
+
+// ── Reading and cleaning what comes back ────────────────────────────────────
+function parseJSON(text) {
+  const s = String(text || '').replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '');
+  try { return JSON.parse(s); } catch (e) {}
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch (e) {} }
+  throw Object.assign(new Error('The answer could not be read as a set of cards.'), { status: 502 });
+}
+const clip = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
+function cleanSet(o, judged) {
+  const cards = (Array.isArray(o && o.cards) ? o.cards : []).slice(0, 200).map((c) => {
+    const card = {
+      front: clip(c && c.front, 400), back: clip(c && c.back, 600),
+      tags: (Array.isArray(c && c.tags) ? c.tags : []).map((t) => clip(t, 30)).filter(Boolean).slice(0, 6)
+    };
+    if (judged) card.from = /^(A|B|fixed)$/.test(c && c.from) ? c.from : 'fixed';
+    return card;
+  }).filter((c) => c.front && c.back);
+  if (!cards.length) throw Object.assign(new Error('The answer had no cards in it.'), { status: 502 });
+  const out = { title: clip(o.title, 80) || 'New set', cards };
+  if (judged) { out.better = /^(A|B|tie)$/.test(o.better) ? o.better : 'tie'; out.why = clip(o.why, 400); }
+  return out;
+}
+
+// ── Who is asking ───────────────────────────────────────────────────────────
+async function account(body) {
+  const acct = String(body.acct || '');
+  if (/^g:/.test(acct)) {
+    const t = await admin.auth().verifyIdToken(String(body.idToken || '')).catch(() => null);
+    if (!t || 'g:' + t.uid !== acct) throw Object.assign(new Error('Sign in again to use AI.'), { status: 401 });
+    return acct;
+  }
+  if (!/^[A-Za-z0-9_-]{3,40}$/.test(acct)) throw Object.assign(new Error('Sign in to use AI.'), { status: 401 });
+  const d = await db.doc('pins/' + acct).get();
+  if (!d.exists || (d.data() || {}).moved) throw Object.assign(new Error('Sign in to use AI.'), { status: 401 });
+  return acct;
+}
+async function spend(acct) {
+  const day = new Date().toISOString().slice(0, 10);
+  const ref = db.doc('aiUse/' + acct.replace(/[^A-Za-z0-9_:-]/g, '_') + '_' + day);
+  const n = await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref), used = (s.exists && s.data().n) || 0;
+    if (used >= DAILY()) return -1;
+    tx.set(ref, { n: used + 1, acct, day, ts: Date.now() }, { merge: true });
+    return used + 1;
+  });
+  if (n < 0) throw Object.assign(new Error('That is all the AI sets for today. Try again tomorrow.'), { status: 429 });
+  return DAILY() - n;
+}
+
+exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 120, memory: '256MiB', maxInstances: 5, cors: ORIGINS }, async (req, res) => {
+  if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
+  try {
+    const body = typeof req.body === 'object' && req.body ? req.body : JSON.parse(req.body || '{}');
+    const request = clip(body.request, 1500);
+    const n = Math.min(60, Math.max(4, Math.round(+body.count || 20)));
+    if (!request) throw Object.assign(new Error('Say what the cards should be about.'), { status: 400 });
+    const acct = await account(body);
+    const left = await spend(acct);
+    if (body.op === 'draft') {
+      const p = draftPrompt(request, n);
+      const text = body.who === 'openai' ? await openai(p) : await claude(CLAUDE_MODEL(), p);
+      res.json({ set: cleanSet(parseJSON(text), false), model: body.who === 'openai' ? OPENAI_MODEL() : CLAUDE_MODEL(), left });
+      return;
+    }
+    if (body.op === 'judge') {
+      const d = body.drafts || {};
+      const sets = ['a', 'b'].map((k) => { try { return cleanSet(d[k], false); } catch (e) { return null; } });
+      if (!sets[0] && !sets[1]) throw Object.assign(new Error('There was no draft to judge.'), { status: 400 });
+      const text = await claude(JUDGE_MODEL(), judgePrompt(request, n, sets[0] || { cards: [] }, sets[1] || { cards: [] }), 12000);
+      res.json({ set: cleanSet(parseJSON(text), true), model: JUDGE_MODEL(), left });
+      return;
+    }
+    throw Object.assign(new Error('Unknown request.'), { status: 400 });
+  } catch (e) {
+    res.status(e.status || 500).json({ error: e.message || 'Something went wrong.' });
+  }
+});

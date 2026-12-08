@@ -323,6 +323,9 @@ var GameIcon = (function () {
     mathpuzzles: function (c) { return line('M6.5 3v7M3 6.5h7', c, 2.4) + line('M15 4l5 5M20 4l-5 5', R, 2.4) + line('M3 17.5h7', K, 2.4) + line('M14 17.5h7', B, 2.4) + circ(17.5, 14.5, 1.2, B) + circ(17.5, 20.5, 1.2, B); },
 
     // Words (letter tile base)
+    flashcards: function () {   // a blocky stack of cards, the top one turned to its answer
+      return rect(6, 2, 16, 12, 1.6, B, ' stroke="' + K + '" stroke-width="1.4"') + rect(4, 5.5, 16, 12, 1.6, Y, ' stroke="' + K + '" stroke-width="1.4"') + rect(2, 9, 16, 12, 1.6, W, ' stroke="' + K + '" stroke-width="1.6"') + txt('A', 8, R, 17.6, 10);
+    },
     wordle: function () { return rect(1, 1, 10, 10, 2, G) + rect(13, 1, 10, 10, 2, Y) + rect(1, 13, 10, 10, 2, S) + rect(13, 13, 10, 10, 2, G) + txt('W', 7.5, W, 6.3, 6) + txt('O', 7.5, '#5a3b00', 6.3, 18) + txt('R', 7.5, W, 18.3, 6) + txt('D', 7.5, W, 18.3, 18); },
     mysteries: function () { return circ(10, 10, 6.2, CREAM) + line('M10 3.8a6.2 6.2 0 1 1 0 12.4a6.2 6.2 0 1 1 0-12.4z', K, 2.4) + line('M14.6 14.6l6 6', K, 3.4) + line('M7 8.6a3.4 3.4 0 0 1 3-2.4', S, 1.6); },
     logicgrid: function () { return rect(3, 3, 18, 18, 2.5, CREAM) + line('M9 3v18M15 3v18M3 9h18M3 15h18', S, 1.3) + line('M4.6 6.2l1.4 1.4 2.4-2.8', G, 1.9) + line('M10.7 10.7l2.6 2.6M13.3 10.7l-2.6 2.6M16.7 4.7l2.6 2.6M19.3 4.7l-2.6 2.6', R, 1.7) + line('M16.4 18l1.4 1.4 2.4-2.8', G, 1.9); },
