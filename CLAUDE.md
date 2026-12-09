@@ -1580,6 +1580,12 @@ Underlying principles for everything:
   signed-in account (PIN checked in Firestore, Google by ID token) may call it, `AI_DAILY` (90) calls a day each
   (`aiUse/{acct}_{day}`), and only from the site's own addresses and preview channels. `localStorage.flashcards_ai_url`
   points the page at another address for tests.
+- **Adding to a set with AI** (Tim, 2026-12-09): a set's Add cards with AI opens the same maker (`openAI(target)`); the
+  request sent is the player's words plus the set's name, tags and as many of its fronts as fit in 1,500 characters
+  (`addReq`, so the function needs no change), the new cards come back under a tag of their own, and any card whose front
+  the set already has is left out. The card count sits right under the request, above the example ideas.
+- **A word on a card is never split** (Tim, 2026-12-09): `.side .txt` wraps only between words, and `fit()` steps the
+  type down until the longest word fits the card's width; only a word too long even at about 10px may break (`.brk`).
 - **Kinds of cards** (Tim, 2026-12-09: math, sciences, Battle of the Books, pictures of states and marsupials, the
   periodic table, sports terms by sport): `games/flashcards/kinds.js` (`FCKinds`). A card may carry `n` (a note under the
   answer), `p` (a Wikipedia title or `File:` name, fallbacks split by ` || `; `pictures()` finds the picture and its

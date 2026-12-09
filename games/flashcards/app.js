@@ -278,6 +278,7 @@
     }
     wrap.appendChild(el('div', { class: 'row' }, [
       el('button', { class: 'bb sm', type: 'button', html: ic('pencil') + 'Edit cards', onclick: function () { tap(); openEditor(); } }),
+      el('button', { class: 'bb sm', type: 'button', html: ic('sparkle') + 'Add cards with AI', onclick: function () { tap('sparkle'); openAI(s); } }),
       el('button', { class: 'bb sm', type: 'button', html: ic('download') + 'Add from a list', onclick: function () { tap(); openImport(s); } }),
       el('button', { class: 'bb sm', type: 'button', html: ic('share') + 'Copy as text', onclick: function () { copyOut(); } }),
       el('button', { class: 'bb sm r', type: 'button', html: ic('trash') + 'Delete', onclick: function () {
@@ -923,11 +924,12 @@
     ['Words', 'Spanish words for food, with an easy and a harder tier'],
     ['History', 'US presidents in order, with one fact about each']
   ];
-  function openAI() {
-    var p = pane('Make a set with AI');
+  // target: an existing set to add a new series of cards to (null makes a new set)
+  function openAI(target) {
+    var p = pane(target ? 'Add cards to ' + target.title + ' with AI' : 'Make a set with AI');
     var ta = el('textarea', { class: 'inp', style: { 'font-family': 'var(--font)', 'font-weight': '700', 'font-size': '1.05rem', 'min-height': '110px' },
-      placeholder: 'Create a spelling list for a 5th grader with multiple tiers of difficulty', maxlength: '1500' });
-    var n = 20;
+      placeholder: target ? 'More cards like these, a step harder' : 'Create a spelling list for a 5th grader with multiple tiers of difficulty', maxlength: target ? '700' : '1500' });
+    var n = target ? 10 : 20;
     var counts = el('div', { class: 'seg' }, [10, 20, 30, 50].map(function (k) {
       return el('button', { type: 'button', class: k === n ? 'on' : '', text: String(k), onclick: function (e) { n = k; tap('tick'); [].forEach.call(counts.children, function (b) { b.classList.toggle('on', b === e.currentTarget); }); } });
     }));
@@ -938,10 +940,10 @@
       } }, [el('i', { text: t[0] }), el('span', { text: t[1].replace(/: $/, '…') })]);
     }));
     var form = el('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '16px' } }, [
-      el('div', { class: 'fld' }, [el('label', { text: 'What should the cards be about?' }), ta]),
-      ideas,
-      el('div', { class: 'row' }, [el('span', { style: { 'font-weight': '800' }, text: 'About how many cards' }), counts]),
-      el('div', { class: 'hint', text: 'Ask for pictures, a periodic table, math with the steps shown, Battle of the Books questions, or anything else. Every card is checked before you see it.' })
+      el('div', { class: 'fld' }, [el('label', { text: target ? 'What should the new cards be?' : 'What should the cards be about?' }), ta]),
+      el('div', { class: 'row' }, [el('span', { style: { 'font-weight': '800' }, text: target ? 'About how many new cards' : 'About how many cards' }), counts]),
+      target ? el('div', { class: 'hint', text: 'The new cards go into ' + target.title + ' with a tag of their own, so you can study them alone or with the rest. None of the ' + plural(target.cards.length, 'card') + ' already in the set are repeated.' }) : ideas,
+      target ? null : el('div', { class: 'hint', text: 'Ask for pictures, a periodic table, math with the steps shown, Battle of the Books questions, or anything else. Every card is checked before you see it.' })
     ]);
     p.body.appendChild(form);
     var goB = el('button', { class: 'bb a', type: 'button', html: ic('sparkle') + 'Make the cards' });
@@ -951,16 +953,26 @@
       if (!(window.FGHSync && FGHSync.acctKey && FGHSync.acctKey())) {
         Kit.toast('Sign in on the home screen to make sets with AI'); return;
       }
-      tap('sparkle'); run(q, n);
+      tap('sparkle'); run(target ? addReq(q) : q, n);
     });
+    // the request for more cards in a set: what to make, then the set's name, tags and the cards it has, so none repeat
+    function addReq(q) {
+      var tags = []; target.cards.forEach(function (c) { (c.t || []).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); });
+      var r = q + '\n\nThese cards are being added to an existing set called "' + target.title + '"' + (tags.length ? ' (its tags: ' + tags.slice(0, 12).join(', ') + ')' : '') +
+        '. Match its style and kind of card. Give every new card one tag that names this new group, plus any of the set\'s tags that fit. Do not repeat any card already in the set:';
+      var fronts = target.cards.map(function (c) { return String(c.f || '').replace(/\s+/g, ' ').slice(0, 40); });
+      for (var i = 0; i < fronts.length && r.length + fronts[i].length + 3 < 1490; i++) r += (i ? '; ' : ' ') + fronts[i];
+      return r;
+    }
     setTimeout(function () { try { ta.focus(); } catch (e) {} }, 60);
 
     function run(q, n) {
+      var shown = target ? ta.value.trim() || ta.placeholder : q;
       form.style.display = 'none'; p.dock.innerHTML = '';
       var who = route(q), flip = Math.random() < .5;   // which draft the judge sees as A
       var out = el('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '16px' } });
       var st = el('div', { class: 'st2', text: 'Writing your cards' }), bar = el('i'), first = el('div', { class: 'peekc' });
-      var box = el('div', { class: 'racer one blk' }, [el('h4', null, [el('span', { class: 'who', html: ic('sparkle') }), el('span', { text: q })]),
+      var box = el('div', { class: 'racer one blk' }, [el('h4', null, [el('span', { class: 'who', html: ic('sparkle') }), el('span', { text: shown })]),
         st, el('div', { class: 'bar2' }, [bar]), first]);
       out.appendChild(box);
       p.body.appendChild(out);
@@ -991,7 +1003,7 @@
           finish(drafts.claude.cards.length >= drafts.openai.cards.length ? drafts.claude : drafts.openai);
         });
       });
-      function finish(set) { clearInterval(tick); bar.style.width = '100%'; result(q, set); }
+      function finish(set) { clearInterval(tick); bar.style.width = '100%'; result(shown, set); }
       function fail(msg) {
         box.classList.add('bad'); st.textContent = 'The cards could not be made';
         out.appendChild(el('div', { class: 'err blk', text: msg || 'The AI maker could not make the cards just now. Try again in a minute.' }));
@@ -1002,12 +1014,13 @@
     }
     function result(q, set) {
       p.body.innerHTML = '';
-      p.body.appendChild(el('div', { class: 'ph' }, [el('h3', { text: 'Here is the set' }),
+      p.body.appendChild(el('div', { class: 'ph' }, [el('h3', { text: target ? 'Here are the new cards' : 'Here is the set' }),
         el('button', { class: 'bb sm ic', type: 'button', 'aria-label': 'Close', html: ic('close'), onclick: function () { tap(); p.close(); } })]));
       var title = el('input', { class: 'inp title', value: set.title, maxlength: '80' });
       var gr = null, save = el('button', { class: 'bb a', type: 'button' });
-      p.body.appendChild(el('div', { class: 'fld' }, [el('label', { text: 'Title' }), title]));
-      var list = el('div', { class: 'peek' }), cards = norm(set.cards);
+      if (!target) p.body.appendChild(el('div', { class: 'fld' }, [el('label', { text: 'Title' }), title]));
+      var had = {}; if (target) target.cards.forEach(function (c) { had[String(c.f).trim().toLowerCase()] = 1; });
+      var list = el('div', { class: 'peek' }), cards = norm(set.cards).filter(function (c) { var k = String(c.f).trim().toLowerCase(); if (had[k]) return false; had[k] = 1; return true; });
       function drawList() {
         list.innerHTML = '';
         gr = cards.some(function (c) { return c.k === 'book'; }) ? ['Missed', 'Title only', 'Both'] : null;
@@ -1022,7 +1035,7 @@
             (c.t || []).length ? el('span', { style: { 'font-weight': '800', opacity: '.55', 'font-size': '.74rem' }, text: c.t.join(', ') }) : null
           ]));
         });
-        save.innerHTML = ic('check') + 'Save ' + plural(keep().length, 'card');
+        save.innerHTML = ic('check') + (target ? 'Add ' + plural(keep().length, 'card') + ' to the set' : 'Save ' + plural(keep().length, 'card'));
         var want = cards.filter(function (c) { return c.p && !c.u && !c.nx; });
         if (want.length) K.pictures(want).then(function () { if (list.isConnected) drawList(); });
       }
@@ -1031,6 +1044,14 @@
       p.body.appendChild(list);
       p.dock.innerHTML = '';
       save.addEventListener('click', function () {
+        if (target) {
+          var add = keep(); if (!add.length) { p.close(); return; }
+          add.forEach(function (c) { target.cards.push(c); });
+          if (gr && !target.gr) target.gr = gr;
+          saveSet(target); Kit.sfx('win'); Kit.haptic('success'); Kit.confetti(); p.close();
+          Kit.toast(plural(add.length, 'new card') + ' added to ' + target.title);
+          show('set', target.id); return;
+        }
         var s = newSet(title.value.trim() || set.title, keep(), { src: 'ai', gr: gr || undefined, ai: { q: q.slice(0, 300) } });
         saveSet(s); Kit.sfx('win'); Kit.haptic('success'); Kit.confetti(); p.close(); go('set', s.id);
       });
