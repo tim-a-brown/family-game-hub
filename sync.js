@@ -448,7 +448,7 @@
   // Theme, sound, music, home layout, per-game defaults and game options follow the PIN to every device (cloud
   // `prefs`). Each setting goes by when this device last saw it change (fgh_prefs_at {key: {v, at}}); settings
   // already on a device before they synced count as oldest, so the account's copy wins over them.
-  var PREF_RE = /^(fgh_theme|gn_ini|gn_sound|gn_music|hs_attract|gn_cat_order|gn_cat_off|gn_daily_order|gn_timer|gn_timer_lock|gn_timer_custom|gn_kids|gn_parent_code|gn_usage_[a-z0-9]+|gn_usegame_[a-z0-9]+|gn_setup_.+|gn_home_view|gn_spin|mazes_loupe|pinball_view|pinball_btns|pinball_quality|wordle_hard|sandlot_fast|invaders_auto|invaders_invx|invaders_invy|invaders_sticks|invaders_stick_right|jr_motion|jr_scan|jr_speed|lorc_fast|lorc_hints|lorc_sort|lorc_mat|lorc_dk_filter|fortune_mode|trivia_cats|trivia_levels|wyr_cats|hangman_cat|wordscramble_cat|wordsearch_cat|mahjong_dim|centi_opts|gn_spotify|randomtools_settings|diceroller_table|mysteries_book|gn_console_lib|gn_console_vis|gn_pad_map|casino_pb_[a-z0-9_]+|[a-z0-9]+_sort|[a-z0-9]+_music)$/;
+  var PREF_RE = /^(fgh_theme|gn_accent|gn_ini|gn_sound|gn_music|hs_attract|gn_cat_order|gn_cat_off|gn_daily_order|gn_timer|gn_timer_lock|gn_timer_custom|gn_kids|gn_parent_code|gn_usage_[a-z0-9]+|gn_usegame_[a-z0-9]+|gn_setup_.+|gn_home_view|gn_spin|mazes_loupe|pinball_view|pinball_btns|pinball_quality|wordle_hard|sandlot_fast|invaders_auto|invaders_invx|invaders_invy|invaders_sticks|invaders_stick_right|jr_motion|jr_scan|jr_speed|lorc_fast|lorc_hints|lorc_sort|lorc_mat|lorc_dk_filter|fortune_mode|trivia_cats|trivia_levels|wyr_cats|hangman_cat|wordscramble_cat|wordsearch_cat|mahjong_dim|centi_opts|gn_spotify|randomtools_settings|diceroller_table|mysteries_book|gn_console_lib|gn_console_vis|gn_pad_map|casino_pb_[a-z0-9_]+|[a-z0-9]+_sort|[a-z0-9]+_music)$/;
   var PREFS_AT = 'fgh_prefs_at';
   function stampPrefs(){
     var had = LS.getItem(PREFS_AT) != null, rec = lsJSON(PREFS_AT) || {}, now = had ? Date.now() : 1, changed = !had, seen = {}, i, k, v;
@@ -470,13 +470,13 @@
     return out;
   }
   function applyPrefs(p){
-    var rec = mergePrefs(lsJSON(PREFS_AT), p), theme = LS.getItem('fgh_theme');
+    var rec = mergePrefs(lsJSON(PREFS_AT), p), theme = LS.getItem('fgh_theme'), acc = LS.getItem('gn_accent');
     Object.keys(rec).forEach(function(k){
       var v = rec[k].v;
       try{ if(v === null) LS.removeItem(k); else if(LS.getItem(k) !== v) LS.setItem(k, v); }catch(e){}
     });
     try{ LS.setItem(PREFS_AT, JSON.stringify(rec)); }catch(e){}
-    if(LS.getItem('fgh_theme') !== theme) try{ if(window.Kit && Kit.theme) Kit.theme.set(LS.getItem('fgh_theme') || 'night'); }catch(e){}
+    if(LS.getItem('fgh_theme') !== theme || LS.getItem('gn_accent') !== acc) try{ if(window.Kit && Kit.theme) Kit.theme.set(LS.getItem('fgh_theme') || 'night'); }catch(e){}
   }
 
   // ── Lorcana decks + bookmarks ─────────────────────────────────────────
@@ -2906,7 +2906,7 @@
     // Google sign-in: isGoogle, the Google address, the account's key (PIN or g:<uid>), signing in, moving a PIN account
     isGoogle: isGoogle, gmail: gmail, acctKey: acctKey, signInWithGoogle: signInWithGoogle,
     // a Google sign-in's ID token for our own server (the AI flashcard maker checks who is asking); null for a PIN
-    idToken: function(){ return isGoogle() ? googleReady().then(function(u){ return u.getIdToken(); }) : Promise.resolve(null); },
+    idToken: function(force){ return isGoogle() ? googleReady().then(function(u){ return u.getIdToken(!!force); }) : Promise.resolve(null); },
     googlePending: googlePending, googleResume: googleResume, moveToGoogle: moveToGoogle,
     // Firestore handle for features beyond the PIN doc (Lorcana online tables)
     db: function(){ return ensureFirebase().then(function(f){ return f.db; }); },

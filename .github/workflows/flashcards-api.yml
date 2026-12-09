@@ -7,7 +7,8 @@
 #   2. The project is on the Blaze plan (Cloud Functions need it).
 #   3. The service account in FIREBASE_SERVICE_ACCOUNT can deploy functions: in Google Cloud's IAM give it
 #      Cloud Functions Admin, Cloud Run Admin, Artifact Registry Administrator, Cloud Build Editor,
-#      Service Account User and Firebase Extensions Viewer.
+#      Service Account User and Firebase Extensions Viewer, and these APIs enabled: Cloud Build, Artifact Registry,
+#      Eventarc, Cloud Run, Firebase Extensions, Cloud Billing.
 # Optional repository variables: CLAUDE_MODEL, JUDGE_MODEL, OPENAI_MODEL, AI_DAILY (calls a day per account).
 name: Flashcards AI
 
@@ -55,7 +56,9 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           umask 077
+          trap 'rm -f "$RUNNER_TEMP/sa.json" functions/.env' EXIT
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npx --yes firebase-tools@latest deploy --only functions --project familygames-da3e5 --force --non-interactive
-          rm -f "$RUNNER_TEMP/sa.json" functions/.env
+          rm -f functions/.env
+          node scripts/flashcards-smoke.js
