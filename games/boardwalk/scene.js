@@ -144,21 +144,158 @@ function woodBallTex() {
 }
 
 // ── The marquee and the score display ───────────────────────────────────────
+// The backglass: the lit panel over the board, painted once. A sunburst behind an arched marquee in a chrome
+// bezel, the name lettered along the arch, the score window in the middle and the board's values on plaques
+// under it, with chasing bulbs (meshes, placed from ARCH) round the arch's edge. Panel units are meters, the
+// panel's foot at the board's top edge; only its lower 0.58 m is ever in the picture.
+const PANEL = { w: 0.80, h: 1.13, px: 1280 };            // px: canvas pixels a meter
+const ARCH = { half: 0.34, side: 0.30, ry: 0.26, foot: 0.05 };
+const LED = { w: 0.40, h: 0.125, y: 0.252 };
+function archPath(g, X, Y, inset) {
+  const a = ARCH, hw = a.half - inset, ry = a.ry - inset;
+  g.beginPath();
+  g.moveTo(X(-hw), Y(a.foot + inset));
+  g.lineTo(X(-hw), Y(a.side));
+  g.ellipse(X(0), Y(a.side), hw * PANEL.px, ry * PANEL.px, 0, Math.PI, 2 * Math.PI);
+  g.lineTo(X(hw), Y(a.foot + inset));
+  g.closePath();
+}
+function archBulbs(n, inset) {
+  // points evenly spaced along the arch's outline, from its lower left up and over to its lower right
+  const a = ARCH, hw = a.half - inset, ry = a.ry - inset, pts = [];
+  const seg = [];
+  const lo = a.foot + 0.02;
+  for (let i = 0; i <= 40; i++) seg.push([-hw, lo + (a.side - lo) * i / 40]);
+  for (let i = 1; i <= 120; i++) { const t = Math.PI - Math.PI * i / 120; seg.push([hw * Math.cos(t), a.side + ry * Math.sin(t)]); }
+  for (let i = 39; i >= 0; i--) seg.push([hw, lo + (a.side - lo) * i / 40]);
+  const len = [0]; for (let i = 1; i < seg.length; i++) len.push(len[i - 1] + Math.hypot(seg[i][0] - seg[i - 1][0], seg[i][1] - seg[i - 1][1]));
+  const L = len[len.length - 1];
+  for (let k = 0, j = 0; k < n; k++) {
+    const d = L * k / (n - 1);
+    while (j < len.length - 2 && len[j + 1] < d) j++;
+    const f = (d - len[j]) / ((len[j + 1] - len[j]) || 1);
+    pts.push([seg[j][0] + (seg[j + 1][0] - seg[j][0]) * f, seg[j][1] + (seg[j + 1][1] - seg[j][1]) * f]);
+  }
+  return pts;
+}
+const BULB_N = 34, BULB_IN = 0.014;
 function marqueeTex() {
-  const t = canvasTex(1024, 256, () => {}); t.__draw = (lit) => {
-    const g = t.__g, w = 1024, h = 256;
-    g.clearRect(0, 0, w, h);
-    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#2a0c3d'); bg.addColorStop(1, '#13051f');
-    g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '400 112px "Bungee", "Arial Black", sans-serif';
-    const glow = (txt, x, y, col, blur) => { g.shadowColor = col; g.shadowBlur = blur; g.fillStyle = col; g.fillText(txt, x, y); g.shadowBlur = 0; };
-    glow('SKEE', w / 2, 98, lit ? '#ff4fb8' : '#c23b8c', lit ? 34 : 14);
-    g.font = '400 64px "Bungee", "Arial Black", sans-serif';
-    glow('BALL', w / 2, 192, lit ? '#53e6ff' : '#2f9db3', lit ? 30 : 12);
+  const CW = Math.round(PANEL.w * PANEL.px), CH = Math.round(PANEL.h * PANEL.px);
+  const t = canvasTex(CW, CH, () => {}); t.__draw = (lit) => {
+    const g = t.__g, P = PANEL.px;
+    const X = (m) => CW / 2 + m * P, Y = (m) => CH - m * P, S = (m) => m * P;
+    const cx = X(0), cy = Y(LED.y);
+    g.save(); g.clearRect(0, 0, CW, CH);
+    // the night behind it, warmest round the score
+    let gr = g.createRadialGradient(cx, cy, S(0.05), cx, cy, S(0.9));
+    gr.addColorStop(0, '#4a1460'); gr.addColorStop(0.45, '#22083a'); gr.addColorStop(1, '#090314');
+    g.fillStyle = gr; g.fillRect(0, 0, CW, CH);
+    // the sunburst: rays from the score window
+    const N = 44;
+    for (let i = 0; i < N; i++) {
+      const a0 = (i / N) * Math.PI * 2, a1 = ((i + 0.5) / N) * Math.PI * 2;
+      g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, S(1.4), a0, a1); g.closePath();
+      g.fillStyle = i % 2 ? 'rgba(255,74,168,.20)' : 'rgba(84,220,255,.13)'; g.fill();
+    }
+    gr = g.createRadialGradient(cx, cy, S(0.18), cx, cy, S(0.72));
+    gr.addColorStop(0, 'rgba(9,3,20,0)'); gr.addColorStop(1, 'rgba(9,3,20,.92)');
+    g.fillStyle = gr; g.fillRect(0, 0, CW, CH);
+    // sparkles in the sky round the arch
+    const r = rnd(11);
+    for (let i = 0; i < 46; i++) {
+      const x = (r() - 0.5) * PANEL.w, y = 0.04 + r() * 0.62;
+      const inArch = Math.abs(x) < ARCH.half + 0.03 && y < ARCH.side + ARCH.ry + 0.03;
+      if (inArch) continue;
+      const sz = S(0.004 + r() * 0.010), px = X(x), py = Y(y);
+      g.fillStyle = r() < 0.5 ? 'rgba(255,240,200,.9)' : 'rgba(150,240,255,.85)';
+      g.shadowColor = g.fillStyle; g.shadowBlur = sz * 2;
+      g.beginPath(); g.moveTo(px, py - sz); g.quadraticCurveTo(px, py, px + sz, py); g.quadraticCurveTo(px, py, px, py + sz);
+      g.quadraticCurveTo(px, py, px - sz, py); g.quadraticCurveTo(px, py, px, py - sz); g.fill(); g.shadowBlur = 0;
+    }
+    // neon tubes down both edges of the cabinet's face
+    for (const [x, col] of [[-PANEL.w / 2 + 0.022, '#2ad4ff'], [PANEL.w / 2 - 0.022, '#ff3fa4']]) {
+      g.strokeStyle = col; g.lineWidth = S(0.008); g.lineCap = 'round'; g.shadowColor = col; g.shadowBlur = S(lit ? 0.03 : 0.015);
+      g.beginPath(); g.moveTo(X(x), Y(0.03)); g.lineTo(X(x), Y(1.1)); g.stroke();
+      g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = S(0.0025); g.stroke();
+    }
+    // the arch: its shadow, its chrome bezel, its lacquer with gold rays, and a neon line inside
+    g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = S(0.04); g.shadowOffsetY = S(0.012);
+    archPath(g, X, Y, -0.012); g.fillStyle = '#0b0614'; g.fill(); g.restore();
+    archPath(g, X, Y, -0.012);
+    gr = g.createLinearGradient(0, Y(0.6), 0, Y(0.04));
+    ['#f6f8ff', '#8d93a8', '#ffffff', '#5d6378', '#d9dded', '#7a8096'].forEach((c, i, a) => gr.addColorStop(i / (a.length - 1), c));
+    g.fillStyle = gr; g.fill();
+    archPath(g, X, Y, 0.012);
+    gr = g.createRadialGradient(cx, cy, S(0.02), cx, cy, S(0.5));
+    gr.addColorStop(0, '#a8173f'); gr.addColorStop(0.55, '#6a0b31'); gr.addColorStop(1, '#2b0520');
+    g.fillStyle = gr; g.fill();
+    g.save(); archPath(g, X, Y, 0.012); g.clip();
+    for (let i = 0; i < 28; i++) {
+      const a0 = Math.PI + (i / 28) * Math.PI, a1 = Math.PI + ((i + 0.5) / 28) * Math.PI;
+      g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, S(0.7), a0, a1); g.closePath();
+      g.fillStyle = 'rgba(255,196,64,.13)'; g.fill();
+    }
+    gr = g.createLinearGradient(0, Y(0.56), 0, Y(0.30));
+    gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, Y(0.6), CW, S(0.3));
+    g.restore();
+    // bulb sockets, under the bulbs that chase round the arch
+    archBulbs(BULB_N, BULB_IN).forEach(([x, y]) => {
+      g.fillStyle = '#2a2233'; g.beginPath(); g.arc(X(x), Y(y), S(0.0105), 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#c9cede'; g.lineWidth = S(0.003); g.stroke();
+    });
+    g.save(); archPath(g, X, Y, 0.032);
+    g.strokeStyle = '#ffd23f'; g.lineWidth = S(0.0065); g.shadowColor = '#ffb020'; g.shadowBlur = S(lit ? 0.028 : 0.016); g.stroke();
+    g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,230,.85)'; g.lineWidth = S(0.002); g.stroke(); g.restore();
+    // the name, lettered along the arch
+    const txt = 'SKEE-BALL', fs = S(0.055);
+    g.font = `400 ${fs}px "Bungee", "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const R = 0.32, ccy = 0.462 - R, track = S(0.004);
+    const ws = [...txt].map(ch => g.measureText(ch).width + track), tot = ws.reduce((s, w) => s + w, 0) - track;
+    let at = -tot / 2;
+    const glyphs = [...txt].map((ch, i) => { const mid = at + ws[i] / 2 - track / 2; at += ws[i]; return { ch, ang: mid / S(R) }; });
+    const place = (q, fn) => { g.save(); g.translate(X(Math.sin(q.ang) * R), Y(ccy + Math.cos(q.ang) * R)); g.rotate(q.ang); fn(); g.restore(); };
+    glyphs.forEach(q => place(q, () => { g.shadowColor = lit ? '#ff7a1a' : '#b8430c'; g.shadowBlur = S(lit ? 0.03 : 0.018); g.fillStyle = '#ff8a1a'; g.fillText(q.ch, 0, 0); }));
+    glyphs.forEach(q => place(q, () => { g.lineJoin = 'round'; g.strokeStyle = '#2a0410'; g.lineWidth = S(0.011); g.strokeText(q.ch, 0, 0); }));
+    glyphs.forEach(q => place(q, () => {
+      const lg = g.createLinearGradient(0, -fs * 0.78, 0, 0);
+      lg.addColorStop(0, '#fffbd0'); lg.addColorStop(0.4, '#ffe14a'); lg.addColorStop(0.75, '#ffa318'); lg.addColorStop(1, '#ff5a12');
+      g.fillStyle = lg; g.fillText(q.ch, 0, 0);
+      g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,255,255,.22)'; g.fillText(q.ch, -S(0.0015), -S(0.002)); g.globalCompositeOperation = 'source-over';
+    }));
+    // the score window's chrome bezel, with rivets (the lit LED panel lies in it)
+    const bw = LED.w + 0.036, bh = LED.h + 0.036, rr = (x, y, w, h, k) => { g.beginPath(); g.roundRect(X(x - w / 2), Y(y + h / 2), S(w), S(h), S(k)); };
+    g.save(); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = S(0.03); g.shadowOffsetY = S(0.008);
+    rr(0, LED.y, bw, bh, 0.016); gr = g.createLinearGradient(0, Y(LED.y + bh / 2), 0, Y(LED.y - bh / 2));
+    ['#ffffff', '#9aa0b4', '#e9ecf6', '#535a70'].forEach((c, i, a) => gr.addColorStop(i / (a.length - 1), c));
+    g.fillStyle = gr; g.fill(); g.restore();
+    rr(0, LED.y, LED.w + 0.01, LED.h + 0.01, 0.008); g.fillStyle = '#050307'; g.fill();
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      const x = X(sx * (bw / 2 - 0.009)), y = Y(LED.y + sy * (bh / 2 - 0.009));
+      gr = g.createRadialGradient(x - S(0.001), y - S(0.001), 0, x, y, S(0.0045));
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#5d6378'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, S(0.0045), 0, Math.PI * 2); g.fill();
+    }
+    // what each hole pays, on enamel plaques under the score
+    const vals = [10, 20, 30, 40, 50, 100], pw = 0.082, gap = 0.012, ph = 0.042, py = 0.142;
+    let px0 = -(vals.length * pw + (vals.length - 1) * gap) / 2;
+    g.font = `400 ${S(0.026)}px "Bungee", "Arial Black", sans-serif`; g.textBaseline = 'middle';
+    vals.forEach(v => {
+      const x = px0 + pw / 2; px0 += pw + gap;
+      g.save(); g.shadowColor = RING_COL[v]; g.shadowBlur = S(lit ? 0.02 : 0.012);
+      rr(x, py, pw, ph, 0.012); g.fillStyle = RING_COL[v]; g.fill(); g.restore();
+      rr(x, py, pw, ph, 0.012); gr = g.createLinearGradient(0, Y(py + ph / 2), 0, Y(py - ph / 2));
+      gr.addColorStop(0, 'rgba(255,255,255,.38)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.25)');
+      g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = S(0.0025); g.stroke();
+      g.fillStyle = 'rgba(20,4,20,.55)'; g.fillText(String(v), X(x), Y(py) + S(0.0025));
+      g.fillStyle = '#ffffff'; g.fillText(String(v), X(x), Y(py));
+    });
+    g.restore();
     t.needsUpdate = true;
   };
-  t.__draw(true); return t;
+  t.__draw(true);
+  // drawn again once the lettering's face has arrived, if it wasn't there yet
+  if (document.fonts && document.fonts.load) document.fonts.load('40px "Bungee"').then(() => { t.__draw(true); t.__fresh && t.__fresh(); }).catch(() => {});
+  return t;
 }
 function scoreTex() {
   const t = canvasTex(512, 160, () => {});
@@ -330,22 +467,21 @@ export function create(canvas, opts) {
   }
   // the cabinet's head: a tall box behind the board with the marquee and the score display
   const mqTex = marqueeTex(), scTex = scoreTex();
+  mqTex.__fresh = () => { dirty = 2; };
   const head = new THREE.Group(); scene.add(head);
   const topZ = B.z + B.len * CT, topY = B.y + B.len * ST;
   {
     const box = new THREE.Mesh(new THREE.BoxGeometry(W + 0.2, 1.25, 0.32), M.cab); box.position.set(0, topY + 0.55, topZ + 0.16); head.add(box);
-    const mq = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.12, (W + 0.12) / 4), new THREE.MeshBasicMaterial({ map: mqTex, toneMapped: false }));
-    mq.position.set(0, topY + 0.98, topZ - 0.012); mq.rotation.y = Math.PI; head.add(mq);
-    const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.13), new THREE.MeshBasicMaterial({ map: scTex, toneMapped: false }));
-    sc.position.set(0, topY + 0.32, topZ - 0.012); sc.rotation.y = Math.PI; head.add(sc);
-    // bulbs round the marquee, chasing
-    const w2 = (W + 0.16) / 2, y0 = topY + 0.98, h2 = (W + 0.12) / 8 + 0.03;
-    const pts = [];
-    for (let i = 0; i <= 14; i++) pts.push([-w2 + 2 * w2 * i / 14, y0 + h2]);
-    for (let i = 1; i <= 3; i++) pts.push([w2, y0 + h2 - 2 * h2 * i / 4]);
-    for (let i = 14; i >= 0; i--) pts.push([-w2 + 2 * w2 * i / 14, y0 - h2]);
-    for (let i = 3; i >= 1; i--) pts.push([-w2, y0 + h2 - 2 * h2 * i / 4]);
-    pts.forEach(([x, y], i) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe9a8' })); b.position.set(x, y, topZ - 0.02); head.add(b); bulbs.push({ m: b, z: i * 0.09, ring: 1 }); });
+    const py0 = topY + 0.04;   // the panel's foot, just over the board's top edge
+    const mq = new THREE.Mesh(new THREE.PlaneGeometry(PANEL.w, PANEL.h), new THREE.MeshBasicMaterial({ map: mqTex, toneMapped: false }));
+    mq.position.set(0, py0 + PANEL.h / 2, topZ - 0.004); mq.rotation.y = Math.PI; head.add(mq);
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(LED.w, LED.h), new THREE.MeshBasicMaterial({ map: scTex, toneMapped: false }));
+    sc.position.set(0, py0 + LED.y, topZ - 0.010); sc.rotation.y = Math.PI; head.add(sc);
+    // bulbs round the arch, chasing
+    archBulbs(BULB_N, BULB_IN).forEach(([x, y], i) => {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe9a8', toneMapped: false }));
+      b.position.set(-x, py0 + y, topZ - 0.012); head.add(b); bulbs.push({ m: b, z: i * 0.11, ring: 1 });
+    });
   }
   // the cage: wire mesh over the flight and the board, so a wild ball stays in
   {

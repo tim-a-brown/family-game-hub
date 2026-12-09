@@ -2177,6 +2177,12 @@ Underlying principles for everything:
   landing ring (`C.landing`). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
   `boardwalk_tickets`. Robots measured (the short board): Easy about 230 a game, Normal 350, Hard 395, Expert 485.
+- **The lit backglass** (Tim, 2026-12-09: "a classic Skee-Ball arcade style lit background"): the panel over the board is
+  one canvas painted once (`marqueeTex` in scene.js, again only when the lettering's face arrives): a sunburst from the
+  score window, a chrome-bezeled arch of red lacquer with gold rays and a gold neon line, SKEE-BALL lettered along the
+  arch, the LED score in a riveted chrome frame, and the board's values (10 to 100) on enamel plaques in the rings'
+  colors under it; the chasing bulbs are meshes placed round the arch (`archBulbs`). `PANEL`, `ARCH` and `LED` are in
+  meters from the panel's foot; only its lower 0.58 m is in the picture (the camera frames up to `topY + 0.62`).
 - **Where every ball went** (Tim, the same day: "note where the balls landed, not just what hole they went into", and
   "better design chops"): `C.chart(balls)` in core.js draws the board to scale (the cabinet's lit rails, the bands with
   their pipes, holes and scores, the 100 cups, the gutter, the lane for balls that came up short), a dot where each ball
