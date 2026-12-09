@@ -2162,7 +2162,9 @@ Underlying principles for everything:
   white pipe standing up off the board, nested, each inner one a little taller, its score printed round it (`pipeTex` in
   scene.js); the 50 is the smallest pipe in the middle of the rings (no cup above them); the two 100 cups sit flush in
   the top corners against the side walls and the backboard, so no gap is left for a ball to lodge beside or above them
-  (a ball had stuck beside a 100 cup). A ball only hops a pipe running up the board; one rolling down meets its face. `games/boardwalk.html` (catalog id `boardwalk`, Arcade, 1 to 6), the physics and
+  (a ball had stuck beside a 100 cup). The board is short, as on a real alley (Tim, the same day: "the board is too
+  tall and the 100s are way too far away from the circles"): 0.70 m, the rings' middle at 0.40, the 100s just above and
+  beside the outer ring, every gap between pipes, cups and walls narrower than a ball. A ball only hops a pipe running up the board; one rolling down meets its face. `games/boardwalk.html` (catalog id `boardwalk`, Arcade, 1 to 6), the physics and
   the robots in `games/boardwalk/core.js` (`BoardwalkCore`, deterministic, runs in Node), the three.js alley in
   `games/boardwalk/scene.js` (`BWScene`), history `hist/boardwalk.js`, demo `games/demos/boardwalk.js`,
   `node scripts/boardwalk-sim.js` (every speed up the lane, each skill's average over 400 balls; `--aims` prints the
@@ -2174,7 +2176,13 @@ Underlying principles for everything:
   point from where it starts across the lane, curve from how the path bent (`shotFrom`). Hints draw the aim line and the
   landing ring (`C.landing`). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
-  `boardwalk_tickets`. Robots measured (2026-12-09 board): Easy about 235 a game, Normal 350, Hard 390, Expert 450.
+  `boardwalk_tickets`. Robots measured (the short board): Easy about 230 a game, Normal 350, Hard 395, Expert 485.
+- **Where every ball went** (Tim, the same day: "note where the balls landed, not just what hole they went into", and
+  "better design chops"): `C.chart(balls)` in core.js draws the board to scale (the cabinet's lit rails, the bands with
+  their pipes, holes and scores, the 100 cups, the gutter, the lane for balls that came up short), a dot where each ball
+  first touched the board and a faint line to where it ended, the newest ringed. Each ball's landing is kept as two
+  letters in the player's `l` (`landCode`/`landOf`; '..' never reached the board, '**' not known: an older record draws
+  that ball round its hole). The desk's room and the history view both use it.
 - The camera is placed by `frame()`: the closest spot behind the foot that fits the lane's width and the target with the
   ball 14% up from the bottom. Test hooks `window.__bw` (`start`, `roll`, `rig(hole)` for the demo, `finish`, `scene`).
 

@@ -19,21 +19,22 @@
   var LANE = { len: 1.15, half: 0.30, fric: 0.20, rail: 0.55 };
   var HUMP = { z: 1.15, len: 0.34, h: 0.10, ang: 0.62 };   // the ramp: starts at z, rises h over len, leaves at ang
   var TILT = 0.68;                     // the board's tilt (about 39 degrees)
-  var BOARD = { z: 1.67, y: 0.02, len: 1.06, half: 0.30 };
+  var BOARD = { z: 1.67, y: 0.02, len: 0.70, half: 0.30 };
   var ST = Math.sin(TILT), CT = Math.cos(TILT);
 
   // Rings and cups: c the center (u, v), r the lip radius, h the hole (u, v, radius), pts what it scores.
   // The rings are short lengths of wide pipe standing up off the board, nested one inside the next, each a little taller
   // than the one round it; the 50 is the smallest and tallest, in the middle. The two 100 cups sit flush in the top
-  // corners against the side walls and the backboard, so there is no gap beside or above them for a ball to lodge in.
+  // corners against the side walls and the backboard, just above and beside the outer ring as on a real
+  // alley, so there is no gap beside or above them for a ball to lodge in.
   var RINGS = [
-    { id: 10, pts: 10, c: [0, 0.44], r: 0.274, lip: 0.024, hop: 1.0, h: [0, 0.195, 0.026] },
-    { id: 20, pts: 20, c: [0, 0.44], r: 0.216, lip: 0.031, hop: 1.3, h: [0, 0.253, 0.026] },
-    { id: 30, pts: 30, c: [0, 0.44], r: 0.158, lip: 0.038, hop: 1.55, h: [0, 0.311, 0.026] },
-    { id: 40, pts: 40, c: [0, 0.44], r: 0.100, lip: 0.045, hop: 1.85, h: [0, 0.369, 0.026] },
-    { id: 50, pts: 50, c: [0, 0.44], r: 0.042, lip: 0.052, hop: 2.3, h: [0, 0.44, 0.033], cup: 1 },
-    { id: 'L', pts: 100, c: [-0.252, 1.008], r: 0.046, lip: 0.058, hop: 2.6, h: [-0.252, 1.008, 0.038], cup: 1 },
-    { id: 'R', pts: 100, c: [0.252, 1.008], r: 0.046, lip: 0.058, hop: 2.6, h: [0.252, 1.008, 0.038], cup: 1 }
+    { id: 10, pts: 10, c: [0, 0.40], r: 0.274, lip: 0.024, hop: 1.0, h: [0, 0.155, 0.026] },
+    { id: 20, pts: 20, c: [0, 0.40], r: 0.216, lip: 0.031, hop: 1.3, h: [0, 0.213, 0.026] },
+    { id: 30, pts: 30, c: [0, 0.40], r: 0.158, lip: 0.038, hop: 1.55, h: [0, 0.271, 0.026] },
+    { id: 40, pts: 40, c: [0, 0.40], r: 0.100, lip: 0.045, hop: 1.85, h: [0, 0.329, 0.026] },
+    { id: 50, pts: 50, c: [0, 0.40], r: 0.042, lip: 0.052, hop: 2.3, h: [0, 0.40, 0.033], cup: 1 },
+    { id: 'L', pts: 100, c: [-0.252, 0.652], r: 0.046, lip: 0.058, hop: 2.6, h: [-0.252, 0.652, 0.038], cup: 1 },
+    { id: 'R', pts: 100, c: [0.252, 0.652], r: 0.046, lip: 0.058, hop: 2.6, h: [0.252, 0.652, 0.038], cup: 1 }
   ];
   var WALL = 0.006;                    // half the thickness of a lip
   var CODE = { 0: '0', 10: '1', 20: '2', 30: '3', 40: '4', 50: '5', 100: 'A' };
@@ -252,13 +253,13 @@
     easy: { sx: 0.05, ss: 0.55, sa: 0.040, aim: [30, 40], look: 0 },
     normal: { sx: 0.03, ss: 0.26, sa: 0.020, aim: [30, 40, 50], look: 6 },
     hard: { sx: 0.014, ss: 0.13, sa: 0.011, aim: [40, 50], look: 12 },
-    expert: { sx: 0.010, ss: 0.095, sa: 0.0085, aim: [40, 50, 100], look: 16 }
+    expert: { sx: 0.012, ss: 0.13, sa: 0.016, aim: [40, 50, 100], look: 16 }
   };
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function gauss(r) { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
-  var AIMS = null, AIMS0 = {"10":{"s":2.4466,"a":0},"20":{"s":2.6888,"a":0},"30":{"s":2.9488,"a":0},"40":{"s":3.2431,"a":0},"50":{"s":3.564,"a":0},"L":{"s":7.0824,"a":-0.09541},"R":{"s":7.0824,"a":0.09541}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var AIMS = null, AIMS0 = {"10":{"s":2.295,"a":0},"20":{"s":2.5204,"a":0},"30":{"s":2.7662,"a":0},"40":{"s":3.0504,"a":0},"50":{"s":3.3571,"a":0},"L":{"s":4.825,"a":-0.11386},"R":{"s":4.825,"a":0.11386}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }
@@ -267,7 +268,7 @@
       var best = null;
       var tu = rg.h[0], tv = rg.h[1];
       for (var s = 2.0; s <= 7.0; s += 0.02) {
-        for (var a = -0.08; a <= 0.08001; a += 0.004) {
+        for (var a = -0.14; a <= 0.14001; a += 0.004) {
           var shot = { x: 0, a: a, s: s, w: 0 };
           var L = landing(shot); if (!L) continue;
           var d = Math.hypot(L.u - tu, L.v - tv);
@@ -329,9 +330,107 @@
   function hotRing(seed, ball) { var r = rng((seed >>> 0) + ball * 7919); r(); var list = [20, 30, 40, 50, 100]; return list[Math.floor(r() * list.length)]; }
   function tickets(score) { return Math.max(1, Math.floor(score / 10)); }
 
+
+  // ── Where every ball went: the board drawn to scale ─────────────────────────
+  // A ball's landing (the spot where it first touched the board) kept as two letters, its u and its v.
+  var LC = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+  function landCode(res) {
+    var l = res && res.land; if (!l) return '..';
+    var a = Math.round((l.u + BOARD.half) / (BOARD.half * 2) * 63), b = Math.round(l.v / BOARD.len * 63);
+    return LC.charAt(Math.max(0, Math.min(63, a))) + LC.charAt(Math.max(0, Math.min(63, b)));
+  }
+  function landOf(code) {
+    if (!code || code.length < 2 || code === '..') return null;
+    var a = LC.indexOf(code.charAt(0)), b = LC.indexOf(code.charAt(1)); if (a < 0 || b < 0) return null;
+    return { u: a / 63 * BOARD.half * 2 - BOARD.half, v: b / 63 * BOARD.len };
+  }
+  var BAND = { 10: '#1f4fb0', 20: '#0f8a82', 30: '#c18b10', 40: '#d2541a', 50: '#c4234a', 100: '#8f2fb0' };
+  // balls: [{c: color, k: hole code ('0' nothing, '1' to '5', 'L' or 'R'), l: landing code or '', last: true for the newest}]
+  function chart(balls, opt) {
+    opt = opt || {};
+    var K = 500, Wb = BOARD.half * 2 * K, Hb = BOARD.len * K, M = 14, TOP = 16, GUT = 24, SH = 30;
+    var W = Wb + M * 2, H = TOP + Hb + GUT + SH, id = 'bwc' + (opt.id || Math.floor(Math.random() * 1e6));
+    var X = function (u) { return M + (u + BOARD.half) * K; }, Y = function (v) { return TOP + Hb - v * K; };
+    var f = function (n) { return (Math.round(n * 10) / 10).toString(); };
+    var font = ' font-family="system-ui,-apple-system,sans-serif"';
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The board, with where every ball came down">';
+    s += '<defs><linearGradient id="' + id + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22174a"/><stop offset="1" stop-color="#140d2e"/></linearGradient>' +
+      '<radialGradient id="' + id + 'h"><stop offset="0" stop-color="#000" stop-opacity=".95"/><stop offset=".7" stop-color="#05030c" stop-opacity=".9"/><stop offset="1" stop-color="#05030c" stop-opacity=".55"/></radialGradient>' +
+      '<filter id="' + id + 's" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1" stdDeviation="1.1" flood-color="#000" flood-opacity=".6"/></filter></defs>';
+    // the cabinet: the backboard, the side rails with their lights, the board
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="12" fill="#0c0818"/>';
+    s += '<rect x="' + M + '" y="' + TOP + '" width="' + Wb + '" height="' + Hb + '" fill="url(#' + id + 'b)"/>';
+    s += '<rect x="' + (M - 3) + '" y="' + TOP + '" width="3" height="' + (Hb + GUT) + '" fill="#2ad4ff" opacity=".8"/>';
+    s += '<rect x="' + (M + Wb) + '" y="' + TOP + '" width="3" height="' + (Hb + GUT) + '" fill="#ff3fa4" opacity=".8"/>';
+    s += '<rect x="' + (M - 3) + '" y="' + (TOP - 4) + '" width="' + (Wb + 6) + '" height="4" rx="2" fill="#3a2a66"/>';
+    // the rings: colored bands from the outside in, each edged by its pipe, the hole at the foot of each band
+    var rings = RINGS.filter(function (r) { return r.pts < 100; }), cups = RINGS.filter(function (r) { return r.pts === 100; });
+    rings.forEach(function (rg) {
+      s += '<circle cx="' + f(X(rg.c[0])) + '" cy="' + f(Y(rg.c[1])) + '" r="' + f(rg.r * K) + '" fill="' + BAND[rg.pts] + '"/>';
+    });
+    rings.forEach(function (rg) {
+      var cx = X(rg.c[0]), cy = Y(rg.c[1]), rr = rg.r * K;
+      s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rr) + '" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="5"/>';
+      s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rr) + '" fill="none" stroke="#efeaf7" stroke-width="2.4"/>';
+    });
+    rings.forEach(function (rg, i) {
+      var hr = rg.h[2] * K * (rg.pts === 50 ? 0.82 : 0.62);
+      s += '<ellipse cx="' + f(X(rg.h[0])) + '" cy="' + f(Y(rg.h[1])) + '" rx="' + f(hr) + '" ry="' + f(hr * (rg.pts === 50 ? 1 : 0.72)) + '" fill="url(#' + id + 'h)"/>';
+      // the score painted on the band, at its top
+      var inner = i < rings.length - 1 ? rings[i + 1].r : 0, mid = rg.pts === 50 ? 0 : (rg.r + inner) / 2;
+      var ty = rg.pts === 50 ? Y(rg.c[1]) + 5 : Y(rg.c[1] + mid) + 5;
+      s += '<text x="' + f(X(rg.c[0])) + '" y="' + f(ty) + '" text-anchor="middle" font-size="' + (rg.pts === 50 ? 15 : 13) + '" font-weight="900" fill="#fff" fill-opacity=".92"' + font + '>' + rg.pts + '</text>';
+    });
+    cups.forEach(function (rg) {
+      var cx = X(rg.c[0]), cy = Y(rg.c[1]), rr = rg.r * K;
+      s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rr + 3) + '" fill="' + BAND[100] + '" fill-opacity=".45"/>';
+      s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rr) + '" fill="url(#' + id + 'h)" stroke="#efeaf7" stroke-width="2.4"/>';
+      s += '<text x="' + f(cx) + '" y="' + f(cy + 4.5) + '" text-anchor="middle" font-size="12.5" font-weight="900" fill="#e9b8ff"' + font + '>100</text>';
+    });
+    // the gutter at the foot of the board, and the lane below it for balls that never got up the ramp
+    var gy = TOP + Hb;
+    s += '<rect x="' + M + '" y="' + gy + '" width="' + Wb + '" height="' + GUT + '" fill="#07050f"/>';
+    s += '<text x="' + (M + 8) + '" y="' + (gy + GUT / 2 + 4) + '" font-size="11" font-weight="700" fill="#fff" fill-opacity=".45"' + font + '>Gutter</text>';
+    var sy = TOP + Hb + GUT + SH / 2;
+    s += '<rect x="' + M + '" y="' + (gy + GUT + 3) + '" width="' + Wb + '" height="' + (SH - 9) + '" rx="6" fill="#1b1436"/>';
+    s += '<text x="' + (M + 8) + '" y="' + (sy + 4) + '" font-size="11" font-weight="700" fill="#fff" fill-opacity=".45"' + font + '>Short</text>';
+    // each ball: a line from where it came down to where it ended, then a dot where it came down
+    var lines = '', dots = '', crowd = {}, short = 0, gut = 0;
+    function endOf(b, L) {
+      if (b.k === 'A') b = { k: 'L' };
+      if (b.k === 'L' || b.k === 'R') { var c = cups.filter(function (r) { return r.id === b.k; })[0]; return [X(c.h[0]), Y(c.h[1])]; }
+      var v = UNCODE[b.k];
+      if (v) { var rg = rings.filter(function (r) { return r.pts === v; })[0]; return [X(rg.h[0]), Y(rg.h[1])]; }
+      return [X(L.u), gy + GUT / 2];
+    }
+    balls.forEach(function (b) {
+      var L = landOf(b.l), dot = b.last ? 6.2 : 5;
+      var ring = b.last ? '<circle cx="@x" cy="@y" r="' + (dot + 3.2) + '" fill="none" stroke="#fff" stroke-width="1.6" stroke-opacity=".9"/>' : '';
+      var pt;
+      if (L) {
+        var e = endOf(b, L), lx = X(L.u), ly = Y(L.v);
+        if (Math.hypot(e[0] - lx, e[1] - ly) > 7) lines += '<path d="M' + f(lx) + ' ' + f(ly) + 'L' + f(e[0]) + ' ' + f(e[1]) + '" stroke="' + b.c + '" stroke-width="1.5" stroke-opacity=".4" stroke-linecap="round"/>' +
+          '<circle cx="' + f(e[0]) + '" cy="' + f(e[1]) + '" r="2.2" fill="' + b.c + '" fill-opacity=".8"/>';
+        pt = [lx, ly];
+      } else if (b.k === '0' || !UNCODE[b.k]) {
+        // an older record, or a ball that never reached the board
+        if (b.l === '..') pt = [M + 52 + (short++) * 13, sy];
+        else pt = [M + 62 + (gut++) * 13, gy + GUT / 2];
+      } else {
+        // an older record without the landing: round the hole it went in
+        var key = b.k === 'A' ? 'L' : b.k, n = crowd[key] = (crowd[key] || 0) + 1;
+        var e2 = endOf({ k: key }, null), a = n * 2.4, rr = 4 + Math.sqrt(n) * 5;
+        pt = [e2[0] + Math.cos(a) * rr, e2[1] + Math.sin(a) * rr];
+      }
+      dots += ring.replace('@x', f(pt[0])).replace('@y', f(pt[1])) + '<circle cx="' + f(pt[0]) + '" cy="' + f(pt[1]) + '" r="' + dot + '" fill="' + b.c + '" stroke="#fff" stroke-width="1.5" filter="url(#' + id + 's)"/>';
+    });
+    return s + lines + dots + '</svg>';
+  }
+
   var API = { G: G, R: R, LANE: LANE, HUMP: HUMP, TILT: TILT, BOARD: BOARD, RINGS: RINGS, CODE: CODE, UNCODE: UNCODE,
     world: world, humpY: humpY, roll: roll, landing: landing, lane: lane, regionAt: regionAt, aims: aims,
-    robotShot: robotShot, LEVELS: LEVELS, rng: rng, MODES: MODES, hotRing: hotRing, tickets: tickets };
+    robotShot: robotShot, LEVELS: LEVELS, rng: rng, MODES: MODES, hotRing: hotRing, tickets: tickets,
+    landCode: landCode, landOf: landOf, chart: chart };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.BoardwalkCore = API;
 })(typeof window !== 'undefined' ? window : this);
