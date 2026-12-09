@@ -1680,6 +1680,17 @@ html.bk:not(.ng-x) .g.gr:not(.tl) .lv.y{color:var(--paperi);}
    Demo a round white block */
 html.bk:not(.ng-x) .pick button{--text:var(--paperi);--text-2:var(--paper-2);--text-3:var(--paper-3);--lit-ink:var(--paperi);
   background:var(--paper);color:var(--paperi);border-radius:14px;box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
+/* the Which games? sheet: each kind a paper row like every other sheet's rows, its icon on a block of the kind's color,
+   the tick an ink ring that fills with your color (it was glass with the paper's ink words: dark on dark) */
+html.bk:not(.ng-x) .kpick .kr{background:var(--paper);color:var(--paperi);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
+html.bk:not(.ng-x) .kpick .kr .kt small{color:var(--paper-2);font-weight:650;}
+html.bk:not(.ng-x) .kpick .kr .e{background:var(--kc);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);}
+html.bk:not(.ng-x) .kpick .kr:first-child .e{background:#fff;}
+html.bk:not(.ng-x) .kpick .kr .ck{box-shadow:inset 0 0 0 2px var(--ink);background:#fff;}
+html.bk:not(.ng-x) .kpick .kr.on{background:color-mix(in srgb,var(--acc) 34%,var(--paper));box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
+html.bk:not(.ng-x) .kpick .kr.on .ck{background:var(--acc);color:var(--acci);box-shadow:inset 0 0 0 2px var(--ink);}
+html.bk:not(.ng-x) .kpick .kr:active{transform:translate(2px,2px);box-shadow:inset 0 0 0 var(--bw) var(--ink),1px 1px 0 var(--ink);}
+html.bk:not(.ng-x) .kpick{gap:9px;padding-bottom:10px;}
 html.bk:not(.ng-x) .pick button:active{transform:translate(2px,2px);box-shadow:inset 0 0 0 var(--bw) var(--ink),1px 1px 0 var(--ink);}
 html.bk:not(.ng-x) .pick .e{background:#fff;color:var(--ink);border-radius:10px;box-shadow:inset 0 0 0 2px var(--ink);}
 html.bk:not(.ng-x) .pick button:is(.quick,.resume,.join){background:color-mix(in srgb,var(--acc) 30%,var(--paper));box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}

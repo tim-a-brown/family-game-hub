@@ -983,6 +983,12 @@ Underlying principles for everything:
   inside the kit's own containers (`.setup`, `.k-sheet`, `.k-win`, `.k-startdock`, `.k-scrim`, `.bk-home`): a game's
   own buttons on its table keep the game's look, and tables, felts and printed pieces are unchanged. A home tile is its
   section's color (`--tc: var(--h)`) with a paper label; a new kit part gets its Blocks rule in that section.
+  **Sheets and everything in them are one treatment** (Tim, 2026-12-09: "keep things pretty consistent throughout"): a
+  sheet and the results card are flat `--bk-sheet` (#3e3779, a step lighter than the page, no dots) over a dark shade
+  (`--shade` .64), outlined in ink, with a hard shadow where it stands free; every row, section or note in one is paper
+  with an ink edge (menu rows, Which games?, Daily puzzles, Home screen's rows, the online review, the players sheet,
+  folded setup rows, How to play's goal); switches are the square ink switch lit in your color. A framed setup's page
+  takes the sheet's color (`html.bk.k-insheet`). A new row in a sheet goes in the paper list in kit.css's Blocks section.
 - **What a frame costs to draw in a large window** (Tim, 2026-11-19: "horse race got crazy jittery", then "any other games
   gonna suffer from large scale animations like horse race did?"). Safari draws a 2D canvas on the CPU, so a frame's cost
   grows with the window's pixels: anything that doesn't change from frame to frame is painted once for each size and

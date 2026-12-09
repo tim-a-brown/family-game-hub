@@ -892,6 +892,8 @@ html.k-kblift body{transform:translateY(calc(-1 * var(--kblift,0px)));transition
 html.k-insheet,html.k-insheet body{background:var(--bg-2) !important;min-height:0 !important;height:auto !important;}
 html.k-insheet body::before,html.k-insheet body::after{display:none !important;}
 html.k-insheet .gbar,html.k-insheet .setup-hero{display:none !important;}
+/* (Blocks: the frame's page is the sheet's own color, so the sheet reads as one block) */
+html.bk.k-insheet{--bg-2:var(--bk-sheet);}
 html.k-insheet .setup{padding-top:4px;}
 html.k-insheet .setup .k-startdock{display:none;}
 /* options fold into one row each (name, what it's set to); the open one shows its choices and what they mean */
@@ -2907,12 +2909,12 @@ button.k-dkr:active{transform:scale(.99);}
 html.bk{
   --ink:#0b0a1a; --bw:2px; --bs:3px; --acc:#ffd23f; --acci:#0b0a1a;
   --paper:#fff4c2; --paperi:#17142e; --paper-2:rgba(23,20,46,.66); --paper-3:rgba(23,20,46,.5);
-  --bk-page:#2b2652; --bk-dot:rgba(255,255,255,.085);
+  --bk-page:#2b2652; --bk-dot:rgba(255,255,255,.085); --bk-sheet:#3e3779;
   --bg:#2b2652; --bg-2:#2b2652; --surface:#352f63; --surface-2:#3d3770; --surface-3:#463f7d;
   --text:#ffffff; --text-2:rgba(255,255,255,.76); --text-3:rgba(255,255,255,.58);
   --page-bg:radial-gradient(var(--bk-dot) 1.3px,transparent 1.6px) 0 0 / 22px 22px,var(--bk-page);
-  --glass:#2b2652; --sheet-bg:#2b2652; --sheet-solid:#2b2652; --toast-bg:var(--paper); --well:rgba(11,10,26,.32);
-  --shade:rgba(11,10,26,.42); --win-shade:rgba(11,10,26,.5);
+  --glass:#2b2652; --sheet-bg:#3e3779; --sheet-solid:#3e3779; --toast-bg:var(--paper); --well:rgba(11,10,26,.32);
+  --shade:rgba(11,10,26,.64); --win-shade:rgba(11,10,26,.64);
   --gl:rgba(255,255,255,.08); --gl-2:rgba(255,255,255,.12); --gl-3:rgba(255,255,255,.09); --gl-line:rgba(11,10,26,.85);
   --gold-hi:var(--acc); --gold-lo:var(--acc); --gold-ink:var(--acci); --lit:var(--acc); --lit-ink:var(--acc); --litg:color-mix(in srgb,var(--acc) 45%,transparent);
   --accent:var(--acc); --accent-ink:var(--acci);
@@ -2978,13 +2980,15 @@ html.bk:not(.ng-x) .input{background:#fff;color:var(--ink);border:var(--bk-line)
 html.bk:not(.ng-x) .input::placeholder{color:rgba(11,10,26,.5);}
 html.bk:not(.ng-x) .input:focus{border-color:var(--ink);outline:3px solid var(--acc);outline-offset:1px;}
 
-/* sheets: a block of the page's purple, outlined in ink, lifted off the page by a hard edge */
+/* sheets: a block a step lighter than the page (--bk-sheet), outlined in ink, over a dark shade that dims the page
+   without graying it (Tim, 2026-12-09: the Which games? sheet was the page's own purple and didn't stand out) */
 html.bk:not(.ng-x) .k-scrim{background:var(--shade);-webkit-backdrop-filter:none;backdrop-filter:none;}
-html.bk:not(.ng-x) .k-sheet{background:var(--bk-page);background-image:radial-gradient(var(--bk-dot) 1.3px,transparent 1.6px);background-size:22px 22px;
+html.bk:not(.ng-x) .k-sheet{background:var(--bk-sheet);
   border:var(--bk-line);border-bottom:0;box-shadow:0 calc(-1 * var(--bs)) 0 var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none;}
+@media (min-width:700px){html.bk:not(.ng-x) .k-sheet{border-bottom:var(--bk-line);box-shadow:5px 5px 0 var(--ink);}}
 html.bk:not(.ng-x) .k-sheet .grab{background:var(--ink);opacity:.65;height:6px;}
 html.bk:not(.ng-x) .k-sheet > h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;}
-html.bk:not(.ng-x) .k-sheet .k-acts{background:linear-gradient(rgba(43,38,82,0),var(--bk-page) 14px);}
+html.bk:not(.ng-x) .k-sheet .k-acts{background:linear-gradient(rgba(62,55,121,0),var(--bk-sheet) 14px);}
 html.bk:not(.ng-x) .k-sheet .k-sh-help{width:40px;height:40px;}
 
 /* menus: rows of paper, a group one card with dashed lines between its rows, the icon on a white block */
@@ -2993,6 +2997,23 @@ html.bk:not(.ng-x) .k-list button:active{background:var(--paper);transform:trans
 html.bk:not(.ng-x) .k-list button .ic{width:34px;height:34px;flex:none;border-radius:9px;background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);}
 html.bk:not(.ng-x) .k-list button .ic .ico{width:18px;height:18px;}
 html.bk:not(.ng-x) .k-list button.danger{color:#c4263a;}
+/* one treatment for everything that sits in a sheet (Tim, 2026-12-09: "keep things pretty consistent throughout"):
+   a row, a section or a note is a paper block with an ink edge and a hard shadow, its words ink, on the sheet's purple
+   (Daily puzzles, Home screen's sections, the online review, the players sheet, How to play's goal and demo row) */
+html.bk:not(.ng-x) :is(.dly-row,.k-ord-row,.k-rev-sec,.k-rules-demo,.k-ps-pane,.k-ps-table,.rules .goal){
+  --text:var(--paperi); --text-2:var(--paper-2); --text-3:var(--paper-3); --lit-ink:var(--paperi); --w06:rgba(23,20,46,.06); --line-2:rgba(23,20,46,.25);
+  background:var(--paper);color:var(--paperi);border:0;box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.bk:not(.ng-x) .k-ord-row.fixed{box-shadow:inset 0 0 0 var(--bw) var(--ink);}
+html.bk:not(.ng-x) .k-ord-row.k-ord-hl{box-shadow:inset 0 0 0 var(--bw) var(--ink),0 0 0 3px var(--acc),var(--bk-sh);}
+html.bk:not(.ng-x) .dly-row:active,html.bk:not(.ng-x) .k-rules-demo:active{transform:translate(2px,2px);box-shadow:inset 0 0 0 var(--bw) var(--ink),1px 1px 0 var(--ink);}
+html.bk:not(.ng-x) .dly-row .gi{box-shadow:0 0 0 2px var(--ink);}
+html.bk:not(.ng-x) .dly-st{box-shadow:inset 0 0 0 2px var(--ink);border-radius:10px;color:var(--ink);}
+html.bk:not(.ng-x) .dly-st.new{background:var(--acc);color:var(--acci);}
+html.bk:not(.ng-x) .dly-st.going{background:#fff;}
+html.bk:not(.ng-x) .dly-st.done{background:#c9f5d6;}
+html.bk:not(.ng-x) .dly-st.done .ico{color:#128a3c;}
+/* a sheet's one way out is a white block whatever the page asked for (the profile menu's Done was words alone) */
+html.bk:not(.ng-x) .k-sheet .k-acts .btn-ghost:only-child{--b:#fff;--b-ink:var(--ink);border:var(--bk-line);box-shadow:var(--bk-sh);}
 html.bk:not(.ng-x) .k-list button.danger .ic{color:#c4263a;}
 html.bk:not(.ng-x) .k-list .k-exits .k-exit:first-child{background:var(--acc);color:var(--acci);--text:var(--acci);}
 html.bk:not(.ng-x) .k-list .k-grp{gap:0;border:var(--bk-line);border-radius:var(--r);box-shadow:var(--bk-sh);background:var(--paper);overflow:hidden;}
@@ -3005,8 +3026,12 @@ html.bk:not(.ng-x) .k-list button.tg .sw{width:50px;height:30px;border-radius:9p
 html.bk:not(.ng-x) .k-list button.tg .sw::after{top:2px;left:2px;width:22px;height:22px;box-sizing:border-box;border-radius:6px;background:#fff;border:2px solid var(--ink);box-shadow:none;}
 html.bk:not(.ng-x) .k-list button.tg[aria-checked="true"] .sw::after{transform:translateX(20px);}
 html.bk:not(.ng-x) .k-list button.tg[aria-checked="true"] .sw{background:var(--acc);}
+/* (Home screen's switches are the same switch) */
+html.bk:not(.ng-x) .k-ord-sw .sw{width:50px;height:30px;border-radius:9px;background:rgba(11,10,26,.16);border:2px solid var(--ink);box-sizing:border-box;}
+html.bk:not(.ng-x) .k-ord-sw .sw::after{top:2px;left:2px;width:22px;height:22px;box-sizing:border-box;border-radius:6px;background:#fff;border:2px solid var(--ink);box-shadow:none;}
+html.bk:not(.ng-x) .k-ord-sw[aria-checked="true"] .sw{background:var(--acc);}
+html.bk:not(.ng-x) .k-ord-sw[aria-checked="true"] .sw::after{transform:translateX(20px);}
 html.bk:not(.ng-x) .rules h3{color:var(--acc);}
-html.bk:not(.ng-x) .rules .goal{background:rgba(255,255,255,.06);border:var(--bk-line);box-shadow:var(--bk-sh2);}
 
 /* the setup: the title in the display face, the Players card paper, the option rows outlined */
 html.bk:not(.ng-x) .setup-hero h1{font-family:var(--display);font-weight:800;letter-spacing:-.03em;}
@@ -3031,30 +3056,31 @@ html.bk:not(.ng-x) .k-dl-win::before,html.bk:not(.ng-x) .k-dl-win::after{backgro
 html.bk:not(.ng-x) .k-dl-stop{background:repeating-linear-gradient(45deg,rgba(11,10,26,.3) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px rgba(11,10,26,.4);}
 html.bk:not(.ng-x) .k-chip{background:var(--paper);color:var(--paperi);border:2px solid var(--ink);box-shadow:var(--bk-sh2);border-radius:10px;}
 html.bk:not(.ng-x) .k-chip.who{background:var(--acc);color:var(--acci);}
-html.bk:not(.ng-x) :is(.setup .mode,.k-depth .dl,.k-scrow,.k-rev-sec,.seat-bot,.k-sk-seg){background:rgba(255,255,255,.07);border:var(--bk-line);box-shadow:var(--bk-sh2);}
-html.bk:not(.ng-x) .k-opt .k-scrw{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh2);}
+html.bk:not(.ng-x) :is(.seat-bot,.k-sk-seg){background:rgba(255,255,255,.07);border:var(--bk-line);box-shadow:var(--bk-sh2);}
+/* a setup's folded rows and its cards for the kinds of play are paper, as every row in a sheet is */
+html.bk:not(.ng-x) :is(.setup .mode,.k-depth .dl,.k-scrow,.k-opt .k-scrw,.k-inrow){
+  --text:var(--paperi); --text-2:var(--paper-2); --text-3:var(--paper-3); --lit-ink:var(--paperi);
+  background:var(--paper);color:var(--paperi);border:0;box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh2);}
 html.bk:not(.ng-x) .k-opt .k-scrw > .k-scrow{border:0;box-shadow:none;background:none;}
 /* a setting played on its row: the row a block, its choices a white segmented block with the chosen one in your color, a switch like the menu's */
-html.bk:not(.ng-x) .k-inrow{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh2);}
 html.bk:not(.ng-x) .k-iseg{gap:0;padding:0;overflow:hidden;background:#fff;border:var(--bk-line);border-radius:10px;box-shadow:none;}
 html.bk:not(.ng-x) .k-iseg button{border-radius:0;height:36px;color:var(--ink);font-family:var(--display);font-weight:800;}
 html.bk:not(.ng-x) .k-iseg button + button{border-left:var(--bk-line);}
 html.bk:not(.ng-x) .k-iseg button.on{background:var(--acc);color:var(--acci);box-shadow:none;}
-html.bk:not(.ng-x) .k-isw i{left:4px;right:4px;top:7px;bottom:7px;border-radius:9px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px var(--ink);}
+html.bk:not(.ng-x) .k-isw i{left:4px;right:4px;top:7px;bottom:7px;border-radius:9px;background:rgba(11,10,26,.14);box-shadow:inset 0 0 0 2px var(--ink);}
 html.bk:not(.ng-x) .k-isw i::after{top:2px;left:2px;width:26px;height:26px;border-radius:6px;background:#fff;border:2px solid var(--ink);box-shadow:none;}
 html.bk:not(.ng-x) .k-isw.on i{background:var(--acc);}
 html.bk:not(.ng-x) .k-isw.on i::after{transform:translateX(20px);}
 html.bk:not(.ng-x) .k-iq span{box-shadow:inset 0 0 0 2px currentColor;}
-html.bk:not(.ng-x) :is(.setup .mode.on,.k-depth .dl.on){background:color-mix(in srgb,var(--acc) 22%,var(--bk-page));border-color:var(--ink);}
+html.bk:not(.ng-x) :is(.setup .mode.on,.k-depth .dl.on){background:color-mix(in srgb,var(--acc) 34%,var(--paper));}
 html.bk:not(.ng-x) :is(.setup .mode.on .e,.setup .mode.on .ok,.k-depth .dl.on .ok,.seat-bot.on,.k-sk-seg button.on){background:var(--acc);color:var(--acci);}
-html.bk:not(.ng-x) .k-ps-table{background:rgba(11,10,26,.25);border:var(--bk-line);box-shadow:var(--bk-sh2);-webkit-backdrop-filter:none;backdrop-filter:none;}
 html.bk:not(.ng-x) .k-st.on > .avatar,html.bk:not(.ng-x) .k-st.on > .seat-av > .avatar{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--acc);}
 html.bk:not(.ng-x) :is(.label,.k-scl,.k-rev-h,.k-sk-l){font-family:var(--display);font-weight:800;color:var(--text);}
 
 /* the results card: a purple block outlined in ink, the trophy a tilted sticker, the standings as paper rows, yours in
    your color */
 html.bk:not(.ng-x) .k-win{background:var(--win-shade);-webkit-backdrop-filter:none;backdrop-filter:none;}
-html.bk:not(.ng-x) .k-win .card{background:var(--bk-page);background-image:radial-gradient(var(--bk-dot) 1.3px,transparent 1.6px);background-size:22px 22px;
+html.bk:not(.ng-x) .k-win .card{background:var(--bk-sheet);
   border:var(--bk-line);box-shadow:4px 4px 0 var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:var(--r-xl);}
 html.bk:not(.ng-x) .k-win .trophy{border-radius:22px;background:var(--acc);color:var(--acci);border:var(--bk-line);box-shadow:var(--bk-sh);transform:rotate(-3deg);}
 html.bk:not(.ng-x) .k-win .trophy.lose{background:#fff;color:var(--ink);box-shadow:var(--bk-sh);}
