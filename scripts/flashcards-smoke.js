@@ -10,7 +10,7 @@ const URL = 'https://us-central1-familygames-da3e5.cloudfunctions.net/flashcards
 const UID = 'flashcards-deploy-test';
 
 (async () => {
-  admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId: 'familygames-da3e5' });
+  admin.initializeApp({ credential: admin.credential.cert(require(process.env.GOOGLE_APPLICATION_CREDENTIALS)), projectId: 'familygames-da3e5' });
   const custom = await admin.auth().createCustomToken(UID);
   const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=' + API_KEY, {
     method: 'POST', headers: { 'content-type': 'application/json', referer: 'https://games.timbrown.xyz/' },
