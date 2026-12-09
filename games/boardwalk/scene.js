@@ -87,8 +87,8 @@ function boardTex() {
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     const r = rnd(11);
     for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${r() * 0.18})`; g.fillRect(r() * w, r() * h, 1.4, 1.4); }
-    // the rings, outermost first, each its own color
-    const rings = C.RINGS.slice(0, 4);
+    // the floor of each ring between its pipes, outermost first, each its own color, with the 50 in the middle
+    const rings = C.RINGS.filter(rg => !rg.cup || rg.pts === 50);
     rings.forEach(rg => {
       g.fillStyle = RING_COL[rg.pts];
       g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, 0, Math.PI * 2); g.fill();
@@ -99,28 +99,38 @@ function boardTex() {
         g.beginPath(); g.moveTo(X(rg.c[0]), Y(rg.c[1])); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, a0, a1); g.closePath(); g.fill();
       }
       g.restore();
+      // a soft shadow round the inside of the pipe, where the board meets it
+      const sg = g.createRadialGradient(X(rg.c[0]), Y(rg.c[1]), rg.r * PX * 0.7, X(rg.c[0]), Y(rg.c[1]), rg.r * PX);
+      sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,.35)');
+      g.fillStyle = sg; g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, 0, Math.PI * 2); g.fill();
     });
-    // the cups' collars
-    C.RINGS.slice(4).forEach(rg => {
-      const gr = g.createRadialGradient(X(rg.c[0]), Y(rg.c[1]), rg.r * PX * 0.4, X(rg.c[0]), Y(rg.c[1]), rg.r * PX * 1.9);
+    // a glow round the foot of each 100 cup
+    C.RINGS.filter(rg => rg.pts === 100).forEach(rg => {
+      const gr = g.createRadialGradient(X(rg.c[0]), Y(rg.c[1]), rg.r * PX * 0.9, X(rg.c[0]), Y(rg.c[1]), rg.r * PX * 1.8);
       gr.addColorStop(0, RING_COL[rg.pts]); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX * 1.9, 0, Math.PI * 2); g.fill();
+      g.fillStyle = gr; g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX * 1.8, 0, Math.PI * 2); g.fill();
     });
-    // the numbers beside each hole, in the board's own sign-painter lettering
+  });
+}
+// The printing round a pipe: its score in the ring's color, again and again round the outside, one facing the player.
+// (A cylinder's texture starts at the back of the pipe, so with an even count one label lands square at the front.)
+function pipeTex(pts, r, lip) {
+  const around = 2 * Math.PI * (r + 0.006), n = Math.max(2, Math.round(around / 0.13 / 2) * 2);
+  const H = 128, W = Math.min(4096, Math.round(H * around / lip));
+  return canvasTex(W, H, (g, w, h) => {
+    const pv = g.createLinearGradient(0, 0, 0, h);
+    pv.addColorStop(0, '#b9b4aa'); pv.addColorStop(0.2, '#aaa59b'); pv.addColorStop(0.8, '#8f8a80'); pv.addColorStop(1, '#6e6a62');
+    g.fillStyle = pv; g.fillRect(0, 0, w, h);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    const label = (txt, u, v, size, col) => {
-      g.font = `900 ${size}px "Bungee", "Arial Black", sans-serif`;
-      g.lineWidth = size * 0.16; g.strokeStyle = 'rgba(10,6,30,.85)'; g.strokeText(txt, X(u), Y(v));
-      g.fillStyle = col || '#fff6dc'; g.fillText(txt, X(u), Y(v));
-    };
-    rings.forEach(rg => {
-      const hv = rg.h[1];
-      if (rg.pts === 40) label('40', 0, rg.c[1] + 0.047, 21);
-      else { const dx = rg.h[2] + 0.045; label(String(rg.pts), -dx, hv, 30); label(String(rg.pts), dx, hv, 30); }
-    });
-    const c50 = C.RINGS[4], cL = C.RINGS[5], cR = C.RINGS[6];
-    label('50', c50.c[0], c50.c[1] + c50.r + 0.03, 30, '#ffe0ea');
-    label('100', cL.c[0], cL.c[1] + cL.r + 0.028, 26, '#f6dcff'); label('100', cR.c[0], cR.c[1] + cR.r + 0.028, 26, '#f6dcff');
+    const fs = Math.round(h * 0.86);
+    g.font = `900 ${fs}px "Bungee", "Arial Black", sans-serif`;
+    for (let i = 0; i < n; i++) {
+      const x = (i / n) * w;
+      for (const xx of [x, x + w]) {
+        g.lineWidth = fs * 0.16; g.strokeStyle = 'rgba(12,6,28,.9)'; g.strokeText(String(pts), xx, h * 0.56);
+        g.fillStyle = RING_COL[pts]; g.fillText(String(pts), xx, h * 0.56);
+      }
+    }
   });
 }
 function woodBallTex() {
@@ -143,9 +153,9 @@ function marqueeTex() {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '400 112px "Bungee", "Arial Black", sans-serif';
     const glow = (txt, x, y, col, blur) => { g.shadowColor = col; g.shadowBlur = blur; g.fillStyle = col; g.fillText(txt, x, y); g.shadowBlur = 0; };
-    glow('BOARDWALK', w / 2, 98, lit ? '#ff4fb8' : '#c23b8c', lit ? 34 : 14);
+    glow('SKEE', w / 2, 98, lit ? '#ff4fb8' : '#c23b8c', lit ? 34 : 14);
     g.font = '400 64px "Bungee", "Arial Black", sans-serif';
-    glow('ROLL', w / 2, 192, lit ? '#53e6ff' : '#2f9db3', lit ? 30 : 12);
+    glow('BALL', w / 2, 192, lit ? '#53e6ff' : '#2f9db3', lit ? 30 : 12);
     t.needsUpdate = true;
   };
   t.__draw(true); return t;
@@ -188,6 +198,8 @@ export function create(canvas, opts) {
   scene.add(new THREE.HemisphereLight('#8f7bd6', '#1a0d24', 0.35));
   const key = new THREE.DirectionalLight('#ffe8c8', 0.9); key.position.set(-1.5, 4, -1); scene.add(key);
   const spot = new THREE.SpotLight('#fff4e0', 5, 5, 0.5, 0.6, 1.2); spot.position.set(0, 2.0, 1.3); spot.target.position.set(0, 0.4, 2.6); scene.add(spot, spot.target);
+  // a soft light from the player's side, so the faces of the pipes (and the scores printed on them) read
+  const fill = new THREE.DirectionalLight('#fff1dc', 0.75); fill.position.set(0, 1.1, -0.6); fill.target.position.set(0, 0.35, 2.0); scene.add(fill, fill.target);
   const pinkL = new THREE.PointLight('#ff3fa4', 1.4, 3, 1.6); pinkL.position.copy(V(0.7, 1.0, 1.7)); scene.add(pinkL);
   const cyanL = new THREE.PointLight('#2ad4ff', 1.4, 3, 1.6); cyanL.position.copy(V(-0.7, 1.0, 1.7)); scene.add(cyanL);
   
@@ -288,7 +300,7 @@ export function create(canvas, opts) {
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(B.half * 2, B.len), M.board);
     plane.rotation.set(-Math.PI / 2, 0, Math.PI); plane.position.copy(BL(0, B.len / 2, 0)); bd.add(plane);
   }
-  const lips = {}, holeGlow = {};
+  const lips = {}, lipsAll = {}, holeGlow = {};
   C.RINGS.forEach(rg => {
     const col = new THREE.Color(RING_COL[rg.pts]);
     // the hole: a black disc with a ring of light just inside it that flares when the ball drops
@@ -296,17 +308,17 @@ export function create(canvas, opts) {
     hole.rotation.x = -Math.PI / 2; hole.position.copy(BL(rg.h[0], rg.h[1], 0.0015)); bd.add(hole);
     const gl = new THREE.Mesh(new THREE.RingGeometry(rg.h[2] * 0.82, rg.h[2] * 1.06, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false }));
     gl.rotation.x = -Math.PI / 2; gl.position.copy(BL(rg.h[0], rg.h[1], 0.0025)); bd.add(gl); holeGlow[rg.id] = gl;
-    // the lip: a padded tube for the rings, a chrome cup wall for the 50 and the 100s
-    let m;
-    const mat = new THREE.MeshStandardMaterial({ color: rg.cup ? '#c9ccd6' : '#cfc6b4', roughness: rg.cup ? 0.2 : 0.5, metalness: rg.cup ? 0.95 : 0.1, emissive: col, emissiveIntensity: 0 });
-    if (rg.cup) {
-      m = new THREE.Mesh(new THREE.CylinderGeometry(rg.r, rg.r, rg.lip, 40, 1, true), mat); m.material.side = THREE.DoubleSide;
-      m.position.copy(BL(rg.c[0], rg.c[1], rg.lip / 2));
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(rg.r, 0.006, 8, 40), mat); rim.rotation.x = Math.PI / 2; rim.position.copy(BL(rg.c[0], rg.c[1], rg.lip)); bd.add(rim);
-    } else {
-      m = new THREE.Mesh(new THREE.TorusGeometry(rg.r, rg.lip * 0.5, 10, 72), mat);
-      m.rotation.x = Math.PI / 2; m.position.copy(BL(rg.c[0], rg.c[1], rg.lip * 0.5));
-    }
+    // the pipe: a short length of wide white pipe standing up off the board, its score printed round it, a rounded top
+    const mat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip), roughness: 0.62, metalness: 0.0, emissive: col, emissiveIntensity: 0 });
+    const inMat = new THREE.MeshStandardMaterial({ color: '#7a766e', roughness: 0.7, metalness: 0.0, side: THREE.BackSide, emissive: col, emissiveIntensity: 0 });
+    const T = 0.0075;   // (the pipe's wall: a little thicker on the screen than the physics' lip, so it reads as pipe)
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rg.r + T, rg.r + T, rg.lip, 72, 1, true), mat);
+    m.position.copy(BL(rg.c[0], rg.c[1], rg.lip / 2));
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(rg.r - T, rg.r - T, rg.lip, 72, 1, true), inMat);
+    inner.position.copy(BL(rg.c[0], rg.c[1], rg.lip / 2)); bd.add(inner);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(rg.r, T, 10, 72), inMat.clone()); rim.material.side = THREE.FrontSide; rim.material.color.set('#a9a49a');
+    rim.rotation.x = Math.PI / 2; rim.position.copy(BL(rg.c[0], rg.c[1], rg.lip)); bd.add(rim);
+    lipsAll[rg.id] = [mat, inMat, rim.material];
     bd.add(m); lips[rg.id] = mat;
   });
   // the board's frame and the cabinet round it
@@ -447,7 +459,7 @@ export function create(canvas, opts) {
   function setScore(big, small, col) { scTex.__draw(String(big), small || '', col); dirty = 2; }
   function setHot(id) {
     hot = id;
-    Object.keys(lips).forEach(k => { lips[k].emissiveIntensity = 0; });
+    Object.keys(lipsAll).forEach(k => { lipsAll[k].forEach(m => { m.emissiveIntensity = 0; }); });
     dirty = 2;
   }
   function setFire(on) { fire = !!on; ball.material = fire ? M.fireBall : M.ball; dirty = 2; }
@@ -509,14 +521,14 @@ export function create(canvas, opts) {
     // the hot ring pulses
     if (hot != null) {
       const ids = hot === 100 ? ['L', 'R'] : [hot];
-      ids.forEach(id => { if (lips[id]) lips[id].emissiveIntensity = 0.9 + Math.sin(t * 6) * 0.6; });
+      ids.forEach(id => { if (lipsAll[id]) lipsAll[id].forEach(m => { m.emissiveIntensity = 0.45 + Math.sin(t * 6) * 0.3; }); });
     }
     // holes flare when a ball drops
     Object.keys(holeGlow).forEach(k => {
       const g = holeGlow[k], d = g.userData.t ? (now - g.userData.t) / 1000 : 9;
       const o = d < 1.6 ? Math.max(0, 1 - d / 1.6) : 0;
       g.material.opacity = o; g.scale.setScalar(1 + (1 - o) * (g.userData.big ? 1.4 : 0.6));
-      if (lips[k] && hot !== (k === 'L' || k === 'R' ? 100 : +k)) lips[k].emissiveIntensity = o * 2.2;
+      if (lipsAll[k] && hot !== (k === 'L' || k === 'R' ? 100 : +k)) lipsAll[k].forEach(m => { m.emissiveIntensity = o * 1.1; });
     });
     if (shotRun) {
       const s = shotRun, el = (now - s.start) / 1000;

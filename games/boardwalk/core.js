@@ -4,10 +4,10 @@
    The alley, in meters. x across the lane (0 in the middle), y up, z away from the player.
    A ball is released at z 0, rolls up the lane, climbs the hump and flies onto the target board,
    a plane tilted back at TILT. On the board a point is (u, v): u across (the same as x), v up the
-   slope from the board's bottom edge. The rings are raised lips; each ring's cup has a hole at the
-   lowest point between its lip and the next one in, so a ball that settles anywhere in a ring rolls
-   down to that ring's hole. The 50 cup and the two 100 cups sit above the rings behind taller lips,
-   reached only through the air or by a ball that hops in.
+   slope from the board's bottom edge. The rings are raised pipes; each ring has a hole at the lowest
+   point between its pipe and the next one in, so a ball that settles anywhere in a ring rolls down to
+   that ring's hole. The 50 is the middle of the rings; the two 100 cups sit in the top corners behind
+   taller pipes, reached only through the air or by a ball that hops in.
 
    A shot is {x, a, s, w}: where it leaves the hand across the lane, its angle (radians, + to the
    right), its speed (m/s) and its spin (a curve, -1 to 1). Everything is deterministic: the same shot
@@ -15,7 +15,7 @@
 (function (root) {
   'use strict';
   var G = 9.81;
-  var R = 0.026;                       // ball radius (a wooden ball about 2 inches across)
+  var R = 0.022;                       // ball radius (a wooden ball about 1.7 inches across)
   var LANE = { len: 1.15, half: 0.30, fric: 0.20, rail: 0.55 };
   var HUMP = { z: 1.15, len: 0.34, h: 0.10, ang: 0.62 };   // the ramp: starts at z, rises h over len, leaves at ang
   var TILT = 0.68;                     // the board's tilt (about 39 degrees)
@@ -23,14 +23,17 @@
   var ST = Math.sin(TILT), CT = Math.cos(TILT);
 
   // Rings and cups: c the center (u, v), r the lip radius, h the hole (u, v, radius), pts what it scores.
+  // The rings are short lengths of wide pipe standing up off the board, nested one inside the next, each a little taller
+  // than the one round it; the 50 is the smallest and tallest, in the middle. The two 100 cups sit flush in the top
+  // corners against the side walls and the backboard, so there is no gap beside or above them for a ball to lodge in.
   var RINGS = [
-    { id: 10, pts: 10, c: [0, 0.455], r: 0.262, lip: 0.018, hop: 1.0, h: [0, 0.228, 0.031] },
-    { id: 20, pts: 20, c: [0, 0.455], r: 0.192, lip: 0.018, hop: 1.35, h: [0, 0.297, 0.030] },
-    { id: 30, pts: 30, c: [0, 0.455], r: 0.124, lip: 0.018, hop: 1.55, h: [0, 0.362, 0.030] },
-    { id: 40, pts: 40, c: [0, 0.455], r: 0.062, lip: 0.020, hop: 1.9, h: [0, 0.455, 0.038] },
-    { id: 50, pts: 50, c: [0, 0.795], r: 0.050, lip: 0.045, hop: 2.4, h: [0, 0.795, 0.036], cup: 1 },
-    { id: 'L', pts: 100, c: [-0.205, 0.928], r: 0.042, lip: 0.045, hop: 2.6, h: [-0.205, 0.928, 0.032], cup: 1 },
-    { id: 'R', pts: 100, c: [0.205, 0.928], r: 0.042, lip: 0.045, hop: 2.6, h: [0.205, 0.928, 0.032], cup: 1 }
+    { id: 10, pts: 10, c: [0, 0.44], r: 0.274, lip: 0.024, hop: 1.0, h: [0, 0.195, 0.026] },
+    { id: 20, pts: 20, c: [0, 0.44], r: 0.216, lip: 0.031, hop: 1.3, h: [0, 0.253, 0.026] },
+    { id: 30, pts: 30, c: [0, 0.44], r: 0.158, lip: 0.038, hop: 1.55, h: [0, 0.311, 0.026] },
+    { id: 40, pts: 40, c: [0, 0.44], r: 0.100, lip: 0.045, hop: 1.85, h: [0, 0.369, 0.026] },
+    { id: 50, pts: 50, c: [0, 0.44], r: 0.042, lip: 0.052, hop: 2.3, h: [0, 0.44, 0.033], cup: 1 },
+    { id: 'L', pts: 100, c: [-0.252, 1.008], r: 0.046, lip: 0.058, hop: 2.6, h: [-0.252, 1.008, 0.038], cup: 1 },
+    { id: 'R', pts: 100, c: [0.252, 1.008], r: 0.046, lip: 0.058, hop: 2.6, h: [0.252, 1.008, 0.038], cup: 1 }
   ];
   var WALL = 0.006;                    // half the thickness of a lip
   var CODE = { 0: '0', 10: '1', 20: '2', 30: '3', 40: '4', 50: '5', 100: 'A' };
@@ -143,8 +146,8 @@
         var cp = regionAt(u, v);
         if (cp && cp.cup && vn > 1.2) {
           var cdx = u - cp.c[0], cdy = v - cp.c[1], cd = Math.hypot(cdx, cdy) || 1e-6;
-          if (cd > cp.r * (cp.pts === 100 ? 0.55 : 0.72)) {
-            vu = cdx / cd * 0.9 + vu; vv = cdy / cd * 0.9 + vv; vh = Math.max(vh, 0.9); h = cp.lip + 0.003;
+          if (cd > cp.r * (cp.pts === 100 ? 0.55 : 0.78)) {
+            var kick = cp.pts === 100 ? 0.9 : 0.45; vu = cdx / cd * kick + vu; vv = cdy / cd * kick + vv; vh = Math.max(vh, kick); h = cp.lip + 0.003;
             if (ev) ev.push({ k: 'rim', t: t, u: u, v: v, sp: vn, r: cp.id });
             continue;
           }
@@ -171,7 +174,7 @@
           if (rg.id === 10 && !inside && dy > -rg.r * 0.45) {
             var inR = rg.r - R - WALL - 0.001; u = rg.c[0] + nx * inR; v = rg.c[1] + ny * inR; wallMemo[key] = n; continue;
           }
-          if (vr > rg.hop && wallMemo[key] !== n - 1) {
+          if (vr > rg.hop && vv > 0 && wallMemo[key] !== n - 1) {   // (only a ball running up the board rides a pipe's rounded top; one coming down meets its face)
             // fast enough to ride up the rounded lip and hop over it
             vh = Math.max(vh, Math.min(1.6, vr * 0.55)); h = Math.max(h, rg.lip + 0.002);
             vu *= 0.8; vv *= 0.8; hopped++;
@@ -199,7 +202,8 @@
       if (v < 0.03) return { pts: 0, hole: 'gutter', path: path, ev: ev, t: t, land: land, end: { u: u, v: v }, hop: hopped, why: 'gutter' };
       if (Math.hypot(vu, vv, vh) < 0.02 && !air) {
         // balanced on a lip: a ball never stays there, it tips off to one side
-        if (++still > 30) { if (nudge++ < 4) { vu = (u >= 0 ? 0.25 : -0.25) * (nudge % 2 ? 1 : -1); still = 0; } else break; }
+        // (tipped down the slope and toward the middle, so nothing can rest wedged against a cup or a wall)
+        if (++still > 30) { if (nudge++ < 6) { vu = (u >= 0 ? -0.2 : 0.2) * (nudge % 2 ? 1 : -0.6); vv = -0.3; h = Math.max(h, 0.001); still = 0; } else break; }
       } else still = 0;
     }
     // it came to rest without a hole under it: count the ring it lies in
@@ -254,14 +258,14 @@
   function gauss(r) { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
-  var AIMS = null, AIMS0 = {"10":{"s":2.5726,"a":0},"20":{"s":2.8772,"a":0},"30":{"s":3.187,"a":0},"40":{"s":3.6429,"a":0},"50":{"s":5.6473,"a":0},"L":{"s":6.5996,"a":-0.08423},"R":{"s":6.5996,"a":0.08423}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var AIMS = null, AIMS0 = {"10":{"s":2.4466,"a":0},"20":{"s":2.6888,"a":0},"30":{"s":2.9488,"a":0},"40":{"s":3.2431,"a":0},"50":{"s":3.564,"a":0},"L":{"s":7.0824,"a":-0.09541},"R":{"s":7.0824,"a":0.09541}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }
     AIMS = {};
     RINGS.forEach(function (rg) {
       var best = null;
-      var tu = rg.h[0], tv = rg.id === 10 || rg.id === 20 || rg.id === 30 ? rg.c[1] - rg.r + 0.034 : rg.c[1];
+      var tu = rg.h[0], tv = rg.h[1];
       for (var s = 2.0; s <= 7.0; s += 0.02) {
         for (var a = -0.08; a <= 0.08001; a += 0.004) {
           var shot = { x: 0, a: a, s: s, w: 0 };

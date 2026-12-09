@@ -1,5 +1,5 @@
 'use strict';
-// History view: Boardwalk Roll. The target with a dot in its hole for every ball (in the player's color), the score
+// History view: Skee-ball (boardwalk). The target with a dot in its hole for every ball (in the player's color), the score
 // sheet ball by ball (a hot ring or a fireball's multiplier under its points), and the game's numbers.
 // The detail (games/boardwalk.html end()): {m: 'classic'|'hot'|'ladder', f: fireballs on, p: [{b: a code a ball
 // ('0' nothing, '1'-'5' the 10 to the 50, 'A' a 100), x: each ball's multiplier, h: the hole (L or R for a 100),
@@ -23,7 +23,7 @@
     s += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1340"/><stop offset="1" stop-color="#0d0a24"/></linearGradient></defs>';
     s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="url(#' + id + ')"/>';
     C.RINGS.forEach(function (rg) {
-      s += '<ellipse cx="' + X(rg.c[0]) + '" cy="' + Y(rg.c[1]) + '" rx="' + (rg.r * sx).toFixed(1) + '" ry="' + (rg.r * sy).toFixed(1) + '" fill="' + (rg.cup ? '#0b0718' : COL[rg.pts]) + '" fill-opacity="' + (rg.cup ? 1 : 0.55) + '" stroke="' + (rg.cup ? COL[rg.pts] : '#efe6d2') + '" stroke-width="2"/>';
+      s += '<ellipse cx="' + X(rg.c[0]) + '" cy="' + Y(rg.c[1]) + '" rx="' + (rg.r * sx).toFixed(1) + '" ry="' + (rg.r * sy).toFixed(1) + '" fill="' + (rg.pts === 100 ? '#0b0718' : COL[rg.pts]) + '" fill-opacity="' + (rg.pts === 100 ? 1 : 0.55) + '" stroke="' + (rg.pts === 100 ? COL[rg.pts] : '#efe6d2') + '" stroke-width="2"/>';
     });
     C.RINGS.forEach(function (rg) { s += '<text x="' + X(rg.h[0]) + '" y="' + (Y(rg.h[1]) + 4) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" opacity=".6" font-family="system-ui">' + rg.pts + '</text>'; });
     var spots = {};

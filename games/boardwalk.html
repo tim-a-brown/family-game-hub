@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Boardwalk Roll</title>
+<title>Skee-ball</title>
 <link rel="stylesheet" href="../kit.css">
 <script src="../sync.js"></script>
 <script src="../games.js"></script>
@@ -141,10 +141,10 @@
   function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
 
   var RULES = '<p>Roll the ball up the lane. It climbs the hump at the end, flies into the target and drops into one of the holes. ' +
-    'Every hole is worth what is painted beside it: 10, 20, 30 and 40 in the rings, 50 in the cup above them, and 100 in the two small cups in the top corners.</p>' +
-    '<h3>How to roll</h3><p>Put your finger on the lane and flick it up toward the target. A faster flick rolls the ball harder and farther: a gentle one finds the 10, a quick one the 40, a hard one the 50, and a very hard one the 100s. ' +
+    'Every hole is worth the number printed on the pipe round it: 10, 20, 30 and 40 in the rings, 50 in the small ring in the middle, and 100 in the two cups in the top corners.</p>' +
+    '<h3>How to roll</h3><p>Put your finger on the lane and flick it up toward the target. A faster flick rolls the ball harder and farther: a gentle one finds the 10, a quicker one the 40 and the 50 in the middle, and a very hard one, aimed a little to the side, the 100s. ' +
     'Flick a little to the left or right to aim, and start your flick to one side to roll from there. A flick that curves puts a curve on the ball.</p>' +
-    '<p>A ball that comes down on a ring\'s lip may hop into the next ring, or out of it. A ball that misses every ring rolls down to the gutter and scores nothing. A ball too slow to climb the hump comes back.</p>' +
+    '<p>Each ring is a short length of pipe standing up off the board, the inner ones a little taller. A ball running up the board may hop over a pipe into the next ring; one rolling back down meets the pipe and drops into its ring\'s hole. A ball that misses every ring rolls down to the gutter and scores nothing. A ball too slow to climb the hump comes back.</p>' +
     '<h3>A game</h3><p>Everyone rolls three balls a turn. In Classic and Hot Rings a game is three turns each, nine balls, and the highest total wins.</p>' +
     '<h3>Hot Rings</h3><p>Before each ball one hole lights up. A ball that drops in the lit hole scores three times as much.</p>' +
     '<h3>Ring Climb</h3><p>Drop a ball in the 10, then the 20, the 30, the 40 and the 50, in that order. A ball in any other hole doesn\'t count. ' +
@@ -152,7 +152,7 @@
     '<h3>Fireballs</h3><p>With Fireballs on, three balls in a row of 40 or more set your next ball on fire. A fireball scores double, and you stay on fire for as long as each ball scores 40 or more.</p>' +
     '<h3>Tickets</h3><p>Every game pays tickets: one for every 10 points, and the winner gets 25 more. Your tickets add up from game to game.</p>' +
     '<h3>Hints</h3><p>With Hints on, a dotted line shows your aim as you flick and a ring on the target shows where the ball will come down.</p>' +
-    '<p class="k-dim">Boardwalk Roll is our own take on the classic alley roll game found on boardwalks and in arcades.</p>';
+    '<p class="k-dim">Skee-ball is our own take on the classic alley roll game found on boardwalks and in arcades.</p>';
 
   Kit.init({
     id: KEY,
@@ -160,8 +160,8 @@
     onNew: function () { token++; LOCK = false; clearSave(); showSetup(); },
     undo: false,
     menu: [
-      { icon: 'trophy', label: 'High scores', onClick: function () { ArcadeHi.show(HI, 'Boardwalk Roll'); } },
-      { icon: 'history', label: 'Past games', onClick: function () { Kit.history(KEY, { title: 'Boardwalk Roll: past games' }); } }
+      { icon: 'trophy', label: 'High scores', onClick: function () { ArcadeHi.show(HI, 'Skee-ball'); } },
+      { icon: 'history', label: 'Past games', onClick: function () { Kit.history(KEY, { title: 'Skee-ball: past games' }); } }
     ],
     rules: RULES
   });
@@ -378,7 +378,7 @@
     var X = function (u) { return (u + C.BOARD.half) * sx; }, Y = function (v) { return Hd - v * sy; };
     var s = '<svg viewBox="0 -4 ' + Wd + ' ' + (Hd + 30) + '"><rect x="0" y="0" width="' + Wd + '" height="' + Hd + '" rx="10" fill="#140d2c"/>';
     C.RINGS.forEach(function (rg) {
-      s += '<ellipse cx="' + X(rg.c[0]) + '" cy="' + Y(rg.c[1]) + '" rx="' + rg.r * sx + '" ry="' + rg.r * sy + '" fill="' + (rg.cup ? '#0b0718' : RING_COL[rg.pts]) + '" fill-opacity="' + (rg.cup ? 1 : 0.5) + '" stroke="' + (rg.cup ? RING_COL[rg.pts] : '#f4efe4') + '" stroke-width="2"/>';
+      s += '<ellipse cx="' + X(rg.c[0]) + '" cy="' + Y(rg.c[1]) + '" rx="' + rg.r * sx + '" ry="' + rg.r * sy + '" fill="' + (rg.pts === 100 ? '#0b0718' : RING_COL[rg.pts]) + '" fill-opacity="' + (rg.pts === 100 ? 1 : 0.5) + '" stroke="' + (rg.pts === 100 ? RING_COL[rg.pts] : '#f4efe4') + '" stroke-width="2"/>';
     });
     C.RINGS.forEach(function (rg) { s += '<text x="' + X(rg.h[0]) + '" y="' + (Y(rg.h[1]) + 4) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" opacity=".55" font-family="system-ui">' + rg.pts + '</text>'; });
     var spots = {};
@@ -619,7 +619,7 @@
         show: paid.length ? function () { return ticketPanel(paid); } : null,
         again: function () { start(last.cfg); },
         setup: showSetup,
-        scores: S.mode === 'classic' ? function () { ArcadeHi.show(HI, 'Boardwalk Roll'); } : null
+        scores: S.mode === 'classic' ? function () { ArcadeHi.show(HI, 'Skee-ball'); } : null
       });
     };
     // a Classic game for one person goes on the high-score board
