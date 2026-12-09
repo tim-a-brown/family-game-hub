@@ -103,7 +103,8 @@
   }
   // ── App theme (colours only). Set on <html> before first paint; Kit.theme has the list and picker.
   var THEME_LIST = [
-    { id: 'night', name: 'Night glass', bg: '#0e0f1b', bar: '#171a30', s: '#30355c', t: '#f3f1fb', a: '#ffd34d', light: false },
+    { id: 'night', name: 'Blocks', bg: '#2b2652', bar: '#2b2652', s: '#ffffff', t: '#0b0a1a', a: '#ffd23f', light: false, blocky: true },
+    { id: 'glass', name: 'Night glass', bg: '#0e0f1b', bar: '#171a30', s: '#30355c', t: '#f3f1fb', a: '#ffd34d', light: false },
     { id: 'light', name: 'Light', bg: '#f3f1f9', s: '#dcd8ec', t: '#1b1733', a: '#ff5c9a', light: true },
     { id: 'dark', name: 'Dark', bg: '#0b0b0f', s: '#2f2f39', t: '#f4f4f7', a: '#4da3ff', light: false },
     { id: 'midnight', name: 'Midnight', bg: 'linear-gradient(180deg,#123a7c,#050a18)', bar: '#123a7c', s: '#1f376f', t: '#f1f5ff', a: '#ffc83d', light: false },
@@ -117,6 +118,12 @@
     // Pages with their own fixed backdrop (<html data-theme-fixed>, e.g. Lorcana's night sky) stay on Night
     var t = themeRec(root.hasAttribute('data-theme-fixed') ? 'night' : id);
     if (t.id === 'night') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t.id);
+    // Blocks (Tim, 2026-12-09, from the Flashcards look: ink outlines, hard shadows, flat colors, an accent of your own) is
+    // the default theme's look; Arvela (Gallery stone) and the pages with a fixed backdrop of their own (data-no-bk:
+    // Lorcana) keep theirs. The class goes on <html> before first paint; kit.css's last section hangs off it.
+    var bk = !!t.blocky && !root.classList.contains('k-own-desk') && !root.hasAttribute('data-no-bk');
+    root.classList.toggle('bk', bk);
+    if (bk) accentApply(accentGet());
     root.style.setProperty('--theme-accent', t.a);   // the theme's own accent (games set --accent to their colour)
     meta('theme-color', t.bar || t.bg);
     meta('apple-mobile-web-app-status-bar-style', t.light ? 'default' : 'black');
@@ -131,6 +138,13 @@
     } catch (e) {}
   }
   function themeSet(id) { lsSet('fgh_theme', themeRec(id).id); themeApply(id); }
+  // Your accent in Blocks (gn_accent, follows the PIN): the one sticker color, for the main button, what is chosen and
+  // what is yours; its ink is dark or white by the color's lightness
+  var ACCENTS = ['#ffd23f', '#ff5c9a', '#a78bfa', '#4da3ff', '#22c55e', '#ff7a29', '#00c2c7', '#ffffff'];
+  function accentGet() { var a = lsGet('gn_accent', ''); return /^#[0-9a-f]{6}$/i.test(a) ? a : ACCENTS[0]; }
+  function accentInk(hex) { var n = parseInt(hex.slice(1), 16); return ((n >> 16 & 255) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 150 ? '#0b0a1a' : '#ffffff'; }
+  function accentApply(a) { root.style.setProperty('--acc', a); root.style.setProperty('--acci', accentInk(a)); }
+  function accentSet(a) { lsSet('gn_accent', a); accentApply(a); }
   meta('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
   // Night glass in color became the default on 2026-11-14 and every device's chosen theme went back to it once (Tim:
   // "night glass is default (and reset any set defaults at this point)"); the mark syncs with the account, so a theme
@@ -2484,7 +2498,19 @@
       b._id = t.id;
       grid.appendChild(b);
     });
-    s = sheet({ title: 'Theme', node: grid, actions: [{ label: 'Done', cls: 'btn-soft' }] });
+    // your accent: the sticker color of Blocks, a row of swatches under the themes (shown while Blocks is the theme)
+    var accRow = el('div', { class: 'k-accs' }), accBox = el('div', { class: 'k-accbox' }, [el('h3', { class: 'k-acc-h', text: 'Your color' }), accRow]);
+    function paintAcc() {
+      var a = accentGet(); accBox.hidden = !themeRec(cur).blocky;
+      Array.prototype.forEach.call(accRow.children, function (c) { var on = c._c === a; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+    }
+    ACCENTS.forEach(function (c) {
+      var b = el('button', { type: 'button', class: 'k-acc', 'aria-label': 'Color ' + c, style: { background: c }, onclick: function () { accentSet(c); sfx('tap'); haptic('light'); paintAcc(); } });
+      b._c = c; accRow.appendChild(b);
+    });
+    grid.addEventListener('click', function () { setTimeout(paintAcc, 0); });
+    paintAcc();
+    s = sheet({ title: 'Theme', node: el('div', {}, [grid, accBox]), actions: [{ label: 'Done', cls: 'btn-soft' }] });
     return s;
   }
 

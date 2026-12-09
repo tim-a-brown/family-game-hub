@@ -971,6 +971,18 @@ Underlying principles for everything:
   its oldest cards whole and saying how many. A resize lays the page out again (`deskLay`), gliding when the
   composition changes. Windows under 900 wide that are not upright, and 560 by 620, keep the tablet's layout.
   Scripts: the scratchpad's `big/party/` (`cv-shots.js`, `prep-cv.js`, `proof.sh`, `rz.js`, `demo.js`).
+- **Blocks is the default look** (Tim, 2026-12-09, from the Flashcards style: "toned down slightly", "one page color", every
+  tile in a section the section's color). Theme id `night` is now named Blocks (`blocky: true` in `THEME_LIST`), so every
+  device that had the default gets it; Night glass is kept as the theme `glass`. kit.js sets `html.bk` while the theme is
+  blocky, except on a page with `k-own-desk` (Arvela) or `data-no-bk` (Lorcana), which keep their own look. The rules
+  are the "Blocks" section at the end of kit.css (tokens: `--ink`, `--bw`, `--bk-sh`, `--paper`, `--acc`) and the
+  `==BLOCKS==` block in index.html, all `html.bk:not(.ng-x)`, which outweighs Night glass's `:root:not(.ng-x)`. One page
+  color (`--bk-page` #2b2652, dotted), ink outlines and hard offset shadows, flat colors; paper (cream with ink words,
+  `--text` redefined inside) for rows, the Players card and labels. **Your color** (`gn_accent`, syncs, the Theme sheet's
+  swatches) takes gold's place: `--acc` and its ink `--acci`, and `--gold-hi`, `--lit` follow it. Buttons are blocks only
+  inside the kit's own containers (`.setup`, `.k-sheet`, `.k-win`, `.k-startdock`, `.k-scrim`, `.bk-home`): a game's
+  own buttons on its table keep the game's look, and tables, felts and printed pieces are unchanged. A home tile is its
+  section's color (`--tc: var(--h)`) with a paper label; a new kit part gets its Blocks rule in that section.
 - **What a frame costs to draw in a large window** (Tim, 2026-11-19: "horse race got crazy jittery", then "any other games
   gonna suffer from large scale animations like horse race did?"). Safari draws a 2D canvas on the CPU, so a frame's cost
   grows with the window's pixels: anything that doesn't change from frame to frame is painted once for each size and

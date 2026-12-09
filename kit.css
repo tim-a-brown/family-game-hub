@@ -2893,3 +2893,192 @@ button.k-dkr:active{transform:scale(.99);}
 .k-rules-demo span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
 .k-rules-demo b{font-weight:750;font-size:1.02rem;}
 .k-rules-demo small{opacity:.72;font-size:.84rem;line-height:1.25;}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Blocks (Tim, 2026-12-09, from the Flashcards look: "fun blocky modern style", toned down a step, one lighter purple
+   behind every screen, each home section's tiles one color; the mockups are mockups/blocky.html). The default theme's
+   look on every page but Arvela and Lorcana (kit.js sets html.bk). Ink outlines (--bw), hard offset shadows in ink, flat
+   colors, and one sticker color that is yours (--acc, gn_accent; --acci its ink) in place of the gold. Paper (--paper)
+   is for small things you read and tap: menu rows, the Players card, rank rows, toasts. A sheet or a card that holds
+   anything a game puts in it stays the page's purple, so its words stay light. Game tables (felt, wood, boards, cards,
+   pieces) keep their own look: only the kit's chrome on them (the game bar, sheets, setup, results) is drawn this way.
+   Every rule hangs off html.bk:not(.ng-x), a step heavier than Night glass's :root:not(.ng-x).
+   ═══════════════════════════════════════════════════════════════════════════ */
+html.bk{
+  --ink:#0b0a1a; --bw:2px; --bs:3px; --acc:#ffd23f; --acci:#0b0a1a;
+  --paper:#fff4c2; --paperi:#17142e; --paper-2:rgba(23,20,46,.66); --paper-3:rgba(23,20,46,.5);
+  --bk-page:#2b2652; --bk-dot:rgba(255,255,255,.085);
+  --bg:#2b2652; --bg-2:#2b2652; --surface:#352f63; --surface-2:#3d3770; --surface-3:#463f7d;
+  --text:#ffffff; --text-2:rgba(255,255,255,.76); --text-3:rgba(255,255,255,.58);
+  --page-bg:radial-gradient(var(--bk-dot) 1.3px,transparent 1.6px) 0 0 / 22px 22px,var(--bk-page);
+  --glass:#2b2652; --sheet-bg:#2b2652; --sheet-solid:#2b2652; --toast-bg:var(--paper); --well:rgba(11,10,26,.32);
+  --shade:rgba(11,10,26,.42); --win-shade:rgba(11,10,26,.5);
+  --gl:rgba(255,255,255,.08); --gl-2:rgba(255,255,255,.12); --gl-3:rgba(255,255,255,.09); --gl-line:rgba(11,10,26,.85);
+  --gold-hi:var(--acc); --gold-lo:var(--acc); --gold-ink:var(--acci); --lit:var(--acc); --lit-ink:var(--acc); --litg:color-mix(in srgb,var(--acc) 45%,transparent);
+  --accent:var(--acc); --accent-ink:var(--acci);
+  --r:12px; --r-lg:14px; --r-xl:18px;
+  --bk-sh:var(--bs) var(--bs) 0 var(--ink); --bk-sh2:2px 2px 0 var(--ink); --bk-line:var(--bw) solid var(--ink);
+}
+html.bk{background:var(--page-bg);background-color:var(--bk-page);}
+/* (a felt or a board keeps its own glass and gold: tables stay as they are) */
+html.bk :is(.felt,.wood,.felt-in){--gl-line:rgba(255,255,255,.12); --gold-hi:#ffe486; --gold-lo:#f6b93b; --gold-ink:#2a1c00;}
+
+/* paper: a block of cream with ink words; the tokens inside follow, so a row's small print reads on it */
+html.bk:not(.ng-x) :is(.k-list button,.k-who,.k-join,.k-toast,.k-win .rank div,.k-chip){
+  --text:var(--paperi); --text-2:var(--paper-2); --text-3:var(--paper-3); --lit-ink:var(--paperi); --bad-ink:#c4263a;}
+
+/* buttons the kit draws (the setup, sheets, menus, the results card, the start dock, the game bar, the home screen):
+   white blocks with ink words, the main one in your color; a press pushes the block into its shadow. A game's own
+   buttons on its table keep the game's look. */
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) .btn{
+  --b:#fff; --b-ink:var(--ink); background:var(--b);color:var(--b-ink);border:var(--bk-line);border-radius:var(--r);
+  box-shadow:var(--bk-sh);-webkit-backdrop-filter:none;backdrop-filter:none;font-family:var(--display);font-weight:800;letter-spacing:-.005em;
+  transition:transform .08s,box-shadow .08s,opacity .15s;}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) .btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);filter:none;}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) :is(.btn-primary,.btn-yellow){--b:var(--acc);--b-ink:var(--acci);}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) .btn-green{--b:#22c55e;--b-ink:var(--ink);}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) .btn-blue{--b:#4da3ff;--b-ink:var(--ink);}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) .btn-pink{--b:#ff5c9a;--b-ink:var(--ink);}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) :is(.btn-red,.btn-danger){--b:#ff4d5e;--b-ink:#fff;}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) .btn-soft{--b:#fff;--b-ink:var(--ink);}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) .btn-ghost{--b:transparent;--b-ink:var(--text);border-color:transparent;box-shadow:none;}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) .btn-ghost:active:not(:disabled){transform:scale(.96);box-shadow:none;}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) .btn-sm{box-shadow:var(--bk-sh2);border-radius:10px;}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) .btn:disabled{opacity:.45;}
+/* the start dock's words stay on one line: the display face is wider than the body's, so a narrow phone eases them down */
+html.bk:not(.ng-x) .k-startdock .btn{white-space:nowrap;}
+@media (max-width:359px){html.bk:not(.ng-x) .k-startdock .btn{padding-left:10px;padding-right:10px;font-size:.94em;}}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) :is(.btn-primary,.btn-yellow):disabled{--b:#fff;--b-ink:rgba(11,10,26,.5);opacity:.7;}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-scrim,.bk-home) .icon-btn{background:#fff;color:var(--ink);border:var(--bk-line);border-radius:11px;box-shadow:var(--bk-sh2);-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-scrim,.bk-home) .icon-btn:active{transform:translate(2px,2px);box-shadow:none;background:#fff;}
+
+/* the game bar: white blocks over any table, the title in the display face */
+html.bk:not(.ng-x) .gbar :is(.k-home,.icon-btn,.k-code,.k-aw){background:#fff;color:var(--ink);border:var(--bk-line);box-shadow:var(--bk-sh2);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:12px;}
+html.bk:not(.ng-x) .gbar :is(.k-home,.icon-btn,.k-code,.k-aw):active{transform:translate(2px,2px);box-shadow:none;background:#fff;}
+html.bk:not(.ng-x) .gbar .k-home .k-home-logo{border:2px solid var(--ink);border-radius:7px;}
+html.bk:not(.ng-x) .gbar .k-code :is(small,b,span){color:var(--ink);}
+html.bk:not(.ng-x) .gbar .ttl{font-family:var(--display);font-weight:800;}
+html.bk:not(.ng-x) .gbar .ttl::before{background:var(--acc);box-shadow:none;border:2px solid var(--ink);width:6px;}
+html.bk:not(.ng-x) .gbar .ttl .gi .gicon{border:2px solid var(--ink);border-radius:10px;box-shadow:var(--bk-sh2);}
+html.bk:not(.ng-x) .gbar .ttl .k-chev{background:#fff;color:var(--ink);border:2px solid var(--ink);}
+html.bk:not(.ng-x) :is(.gbar.stuck,.k-stick.stuck){background:var(--bk-page);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 var(--bw) 0 var(--ink);}
+
+/* choices: a segmented block, the chosen one in your color; chips as stickers */
+html.bk:not(.ng-x) .seg{background:#fff;border:var(--bk-line);box-shadow:var(--bk-sh2);border-radius:var(--r);padding:0;gap:0;overflow:hidden;}
+html.bk:not(.ng-x) .seg > button{border-radius:0;color:var(--ink);font-family:var(--display);font-weight:800;box-shadow:none;}
+html.bk:not(.ng-x) .seg > button + button{box-shadow:inset var(--bw) 0 0 var(--ink);}
+html.bk:not(.ng-x) .seg > button small{color:rgba(11,10,26,.62);}
+html.bk:not(.ng-x) .seg > :is(button.on,button[aria-pressed="true"]){background:var(--acc);color:var(--acci);box-shadow:none;}
+html.bk:not(.ng-x) .seg > :is(button.on,button[aria-pressed="true"]) + button,html.bk:not(.ng-x) .seg > button + :is(button.on,button[aria-pressed="true"]){box-shadow:inset var(--bw) 0 0 var(--ink);}
+html.bk:not(.ng-x) .seg > :is(button.on,button[aria-pressed="true"]) small{color:var(--acci);opacity:.72;}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.bk-home) .chip{background:rgba(255,255,255,.1);color:var(--text);border:2px solid rgba(255,255,255,.3);box-shadow:none;border-radius:10px;font-weight:800;}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.bk-home) :is(.chip.on,.chip[aria-pressed="true"],.chip[aria-selected="true"]){background:var(--acc);color:var(--acci);border-color:var(--ink);box-shadow:var(--bk-sh2);}
+html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win) .panel{background:rgba(255,255,255,.06);border:var(--bk-line);box-shadow:var(--bk-sh);-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.bk:not(.ng-x) .input{background:#fff;color:var(--ink);border:var(--bk-line);box-shadow:var(--bk-sh2);border-radius:var(--r);}
+html.bk:not(.ng-x) .input::placeholder{color:rgba(11,10,26,.5);}
+html.bk:not(.ng-x) .input:focus{border-color:var(--ink);outline:3px solid var(--acc);outline-offset:1px;}
+
+/* sheets: a block of the page's purple, outlined in ink, lifted off the page by a hard edge */
+html.bk:not(.ng-x) .k-scrim{background:var(--shade);-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.bk:not(.ng-x) .k-sheet{background:var(--bk-page);background-image:radial-gradient(var(--bk-dot) 1.3px,transparent 1.6px);background-size:22px 22px;
+  border:var(--bk-line);border-bottom:0;box-shadow:0 calc(-1 * var(--bs)) 0 var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.bk:not(.ng-x) .k-sheet .grab{background:var(--ink);opacity:.65;height:6px;}
+html.bk:not(.ng-x) .k-sheet > h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;}
+html.bk:not(.ng-x) .k-sheet .k-acts{background:linear-gradient(rgba(43,38,82,0),var(--bk-page) 14px);}
+html.bk:not(.ng-x) .k-sheet .k-sh-help{width:40px;height:40px;}
+
+/* menus: rows of paper, a group one card with dashed lines between its rows, the icon on a white block */
+html.bk:not(.ng-x) .k-list button{background:var(--paper);color:var(--paperi);border:var(--bk-line);box-shadow:var(--bk-sh2);border-radius:var(--r);font-weight:750;}
+html.bk:not(.ng-x) .k-list button:active{background:var(--paper);transform:translate(2px,2px);box-shadow:none;}
+html.bk:not(.ng-x) .k-list button .ic{width:34px;height:34px;flex:none;border-radius:9px;background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);}
+html.bk:not(.ng-x) .k-list button .ic .ico{width:18px;height:18px;}
+html.bk:not(.ng-x) .k-list button.danger{color:#c4263a;}
+html.bk:not(.ng-x) .k-list button.danger .ic{color:#c4263a;}
+html.bk:not(.ng-x) .k-list .k-exits .k-exit:first-child{background:var(--acc);color:var(--acci);--text:var(--acci);}
+html.bk:not(.ng-x) .k-list .k-grp{gap:0;border:var(--bk-line);border-radius:var(--r);box-shadow:var(--bk-sh);background:var(--paper);overflow:hidden;}
+html.bk:not(.ng-x) .k-list .k-grp h3{margin:0;padding:9px 14px 5px;color:var(--paper-2);background:var(--paper);font-family:var(--display);font-weight:800;font-size:.8rem;}
+html.bk:not(.ng-x) .k-list .k-grp button{border:0;border-radius:0;box-shadow:none;}
+html.bk:not(.ng-x) .k-list .k-grp button + button{border-top:2px dashed rgba(11,10,26,.16);}
+html.bk:not(.ng-x) .k-list .k-grp :is(h3 + button,button:last-child){border-radius:0;}
+html.bk:not(.ng-x) .k-list .k-grp button:active{transform:none;background:rgba(11,10,26,.06);}
+html.bk:not(.ng-x) .k-list button.tg .sw{width:50px;height:30px;border-radius:9px;background:rgba(11,10,26,.16);border:2px solid var(--ink);}
+html.bk:not(.ng-x) .k-list button.tg .sw::after{top:2px;left:2px;width:22px;height:22px;box-sizing:border-box;border-radius:6px;background:#fff;border:2px solid var(--ink);box-shadow:none;}
+html.bk:not(.ng-x) .k-list button.tg[aria-checked="true"] .sw::after{transform:translateX(20px);}
+html.bk:not(.ng-x) .k-list button.tg[aria-checked="true"] .sw{background:var(--acc);}
+html.bk:not(.ng-x) .rules h3{color:var(--acc);}
+html.bk:not(.ng-x) .rules .goal{background:rgba(255,255,255,.06);border:var(--bk-line);box-shadow:var(--bk-sh2);}
+
+/* the setup: the title in the display face, the Players card paper, the option rows outlined */
+html.bk:not(.ng-x) .setup-hero h1{font-family:var(--display);font-weight:800;letter-spacing:-.03em;}
+html.bk:not(.ng-x) .setup-hero .k-hero-ic .gicon{filter:none;border:var(--bk-line);border-radius:22%;box-shadow:var(--bk-sh);animation:none;}
+html.bk:not(.ng-x) .setup-hero .k-cat{color:var(--ink);background:var(--h);border:2px solid var(--ink);box-shadow:var(--bk-sh2);}
+html.bk:not(.ng-x) :is(.k-who,.k-join){background:var(--paper);color:var(--paperi);border:var(--bk-line);box-shadow:var(--bk-sh);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:var(--r-lg);}
+html.bk:not(.ng-x) :is(.k-who,.k-join):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);}
+html.bk:not(.ng-x) .k-join{background:var(--acc);--text:var(--acci);color:var(--acci);}
+html.bk:not(.ng-x) .k-who .k-who-t{font-family:var(--display);font-weight:800;color:var(--paper-2);}
+html.bk:not(.ng-x) :is(.k-who-e,.k-who-go){background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:9px;}
+html.bk:not(.ng-x) :is(.k-side,.qs-side){background:rgba(11,10,26,.06);box-shadow:inset 0 0 0 2px rgba(11,10,26,.22);}
+html.bk:not(.ng-x) .k-who :is(.k-tok,.qs-tok) .avatar:not(.botav){box-shadow:0 0 0 2px var(--ink);}
+html.bk:not(.ng-x) .k-who :is(.k-bank,.qs-bank) b{color:#137a3e;}
+html.bk:not(.ng-x) .k-wn.k-dial{background:#fff;box-shadow:inset 0 0 0 2px var(--ink),2px 2px 0 var(--ink);}
+html.bk:not(.ng-x) .k-dl-f{background:#fff;}
+html.bk:not(.ng-x) .k-dl-n{color:rgba(11,10,26,.45);}
+html.bk:not(.ng-x) .k-dl-f.on .k-dl-n{color:var(--ink);}
+html.bk:not(.ng-x) .k-dial::after{background:linear-gradient(90deg,rgba(11,10,26,.28),transparent 30%,transparent 70%,rgba(11,10,26,.28));}
+html.bk:not(.ng-x) .k-dial.v::after{background:linear-gradient(180deg,rgba(11,10,26,.3),transparent 30%,transparent 70%,rgba(11,10,26,.3));}
+html.bk:not(.ng-x) .k-dl-win{background:color-mix(in srgb,var(--acc) 40%,transparent);box-shadow:inset 0 0 0 2px var(--ink);}
+html.bk:not(.ng-x) .k-dl-win::before,html.bk:not(.ng-x) .k-dl-win::after{background:var(--ink);}
+html.bk:not(.ng-x) .k-dl-stop{background:repeating-linear-gradient(45deg,rgba(11,10,26,.3) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px rgba(11,10,26,.4);}
+html.bk:not(.ng-x) .k-chip{background:var(--paper);color:var(--paperi);border:2px solid var(--ink);box-shadow:var(--bk-sh2);border-radius:10px;}
+html.bk:not(.ng-x) .k-chip.who{background:var(--acc);color:var(--acci);}
+html.bk:not(.ng-x) :is(.setup .mode,.k-depth .dl,.k-scrow,.k-rev-sec,.seat-bot,.k-sk-seg){background:rgba(255,255,255,.07);border:var(--bk-line);box-shadow:var(--bk-sh2);}
+html.bk:not(.ng-x) .k-opt .k-scrw{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh2);}
+html.bk:not(.ng-x) .k-opt .k-scrw > .k-scrow{border:0;box-shadow:none;background:none;}
+/* a setting played on its row: the row a block, its choices a white segmented block with the chosen one in your color, a switch like the menu's */
+html.bk:not(.ng-x) .k-inrow{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh2);}
+html.bk:not(.ng-x) .k-iseg{gap:0;padding:0;overflow:hidden;background:#fff;border:var(--bk-line);border-radius:10px;box-shadow:none;}
+html.bk:not(.ng-x) .k-iseg button{border-radius:0;height:36px;color:var(--ink);font-family:var(--display);font-weight:800;}
+html.bk:not(.ng-x) .k-iseg button + button{border-left:var(--bk-line);}
+html.bk:not(.ng-x) .k-iseg button.on{background:var(--acc);color:var(--acci);box-shadow:none;}
+html.bk:not(.ng-x) .k-isw i{left:4px;right:4px;top:7px;bottom:7px;border-radius:9px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px var(--ink);}
+html.bk:not(.ng-x) .k-isw i::after{top:2px;left:2px;width:26px;height:26px;border-radius:6px;background:#fff;border:2px solid var(--ink);box-shadow:none;}
+html.bk:not(.ng-x) .k-isw.on i{background:var(--acc);}
+html.bk:not(.ng-x) .k-isw.on i::after{transform:translateX(20px);}
+html.bk:not(.ng-x) .k-iq span{box-shadow:inset 0 0 0 2px currentColor;}
+html.bk:not(.ng-x) :is(.setup .mode.on,.k-depth .dl.on){background:color-mix(in srgb,var(--acc) 22%,var(--bk-page));border-color:var(--ink);}
+html.bk:not(.ng-x) :is(.setup .mode.on .e,.setup .mode.on .ok,.k-depth .dl.on .ok,.seat-bot.on,.k-sk-seg button.on){background:var(--acc);color:var(--acci);}
+html.bk:not(.ng-x) .k-ps-table{background:rgba(11,10,26,.25);border:var(--bk-line);box-shadow:var(--bk-sh2);-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.bk:not(.ng-x) .k-st.on > .avatar,html.bk:not(.ng-x) .k-st.on > .seat-av > .avatar{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--acc);}
+html.bk:not(.ng-x) :is(.label,.k-scl,.k-rev-h,.k-sk-l){font-family:var(--display);font-weight:800;color:var(--text);}
+
+/* the results card: a purple block outlined in ink, the trophy a tilted sticker, the standings as paper rows, yours in
+   your color */
+html.bk:not(.ng-x) .k-win{background:var(--win-shade);-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.bk:not(.ng-x) .k-win .card{background:var(--bk-page);background-image:radial-gradient(var(--bk-dot) 1.3px,transparent 1.6px);background-size:22px 22px;
+  border:var(--bk-line);box-shadow:4px 4px 0 var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:var(--r-xl);}
+html.bk:not(.ng-x) .k-win .trophy{border-radius:22px;background:var(--acc);color:var(--acci);border:var(--bk-line);box-shadow:var(--bk-sh);transform:rotate(-3deg);}
+html.bk:not(.ng-x) .k-win .trophy.lose{background:#fff;color:var(--ink);box-shadow:var(--bk-sh);}
+html.bk:not(.ng-x) .k-win h2{font-family:var(--display);font-weight:800;}
+html.bk:not(.ng-x) .k-win .rank div{background:var(--paper);color:var(--paperi);border:var(--bk-line);box-shadow:var(--bk-sh2);border-radius:11px;}
+html.bk:not(.ng-x) .k-win .rank div:first-child{background:var(--paper);box-shadow:var(--bk-sh2);}
+html.bk:not(.ng-x) .k-win .rank div:first-child .place{color:var(--paperi);}
+html.bk:not(.ng-x) .k-win .rank div.me{background:var(--acc);color:var(--acci);--text:var(--acci);--text-2:var(--acci);--text-3:var(--acci);box-shadow:var(--bk-sh2);}
+html.bk:not(.ng-x) .k-win .rank .p{font-family:var(--display);}
+html.bk:not(.ng-x) .k-win-notes{background:rgba(255,255,255,.06);border:var(--bk-line);box-shadow:var(--bk-sh2);}
+
+/* a quick note: a paper sticker with an ink edge */
+html.bk:not(.ng-x) .k-toast{background:var(--paper);color:var(--paperi);border:var(--bk-line);box-shadow:var(--bk-sh);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:12px;font-weight:750;}
+
+/* the theme sheet: the themes outlined, your color as a row of swatches */
+html.bk:not(.ng-x) .k-theme .sw{border:var(--bk-line);box-shadow:var(--bk-sh2);}
+html.bk:not(.ng-x) .k-theme.on .sw{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--ink);}
+.k-accbox{margin-top:20px;}
+.k-accbox[hidden]{display:none;}
+.k-acc-h{margin:0 2px 10px;font-size:1rem;font-weight:800;}
+.k-accs{display:flex;flex-wrap:wrap;gap:12px;}
+.k-acc{width:44px;height:44px;padding:0;border:2px solid var(--ink,#0b0a1a);border-radius:11px;box-shadow:2px 2px 0 var(--ink,#0b0a1a);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.k-acc:active{transform:translate(2px,2px);box-shadow:none;}
+.k-acc.on{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--ink,#0b0a1a);}
+/* the desk's room beside the setup: each panel a block on the page, its title in the display face */
+html.bk:not(.ng-x) .k-dkp{background:rgba(255,255,255,.06);border-radius:14px;box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
+html.bk:not(.ng-x) .k-dkp-t{font-family:var(--display);font-weight:800;color:var(--text);}

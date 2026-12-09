@@ -1579,6 +1579,120 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 
 /* ==/LOOKS== */
 
+/* ==BLOCKS== The home screen in Blocks (Tim, 2026-12-09; kit.css "Blocks" has the tokens and html.bk): ink outlines and
+   hard shadows, each section's heading a sticker in its category's color and every tile in that section the same flat
+   color with faint stripes, the game's art leaning out of the corner over a paper label with the name and how many
+   play. Keep playing's cards are index cards: the color (or the table's picture) over a paper foot. */
+html.bk.look:not(.ng-x) .top .logo{border:var(--bk-line);box-shadow:var(--bk-sh);border-radius:12px;}
+html.bk:not(.ng-x) .top h1{font-weight:800;}
+html.bk:not(.ng-x) .top .hi{color:var(--text-2);font-weight:700;}
+html.bk:not(.ng-x) .top .vbtn{background:#fff;color:var(--ink);border:var(--bk-line);box-shadow:var(--bk-sh2);border-radius:11px;-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.bk:not(.ng-x) .top .vbtn:active{transform:translate(2px,2px);box-shadow:none;background:#fff;}
+html.bk:not(.ng-x) .top .me{background:var(--acc);color:var(--acci);border:var(--bk-line);box-shadow:var(--bk-sh2);border-radius:11px;font-family:var(--display);}
+html.bk:not(.ng-x) .top .me.has-av .av-img{border-radius:9px;clip-path:none;}
+html.bk:not(.ng-x) .bell-n{background:#ff4d5e;color:#fff;border:2px solid var(--ink);box-shadow:none;border-radius:7px;}
+html.bk:not(.ng-x) .filters.stuck{background:var(--bk-page);box-shadow:0 var(--bw) 0 var(--ink);}
+html.bk:not(.ng-x) .search .input{background:var(--paper);color:var(--paperi);border:var(--bk-line);box-shadow:var(--bk-sh);border-radius:13px;font-weight:650;-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.bk:not(.ng-x) .search .input:focus{box-shadow:var(--bk-sh);outline:3px solid var(--acc);outline-offset:1px;}
+html.bk:not(.ng-x) .search .input::placeholder{color:rgba(23,20,46,.55);}
+html.bk:not(.ng-x) .search svg{color:var(--paperi);opacity:.7;}
+html.bk:not(.ng-x) .search .x{background:rgba(23,20,46,.12);color:var(--paperi);}
+html.bk:not(.ng-x) .surprise{border-radius:13px;}
+html.bk:not(.ng-x) .chips .chip{background:rgba(255,255,255,.1);color:var(--text);border:2px solid rgba(255,255,255,.32);box-shadow:none;border-radius:10px;font-weight:800;}
+html.bk:not(.ng-x) .chips .chip .ico{color:var(--text-2);}
+html.bk:not(.ng-x) .filters .dlbtn{background:rgba(255,255,255,.1);color:var(--text);border:2px solid rgba(255,255,255,.32);box-shadow:none;border-radius:10px;backdrop-filter:none;-webkit-backdrop-filter:none;}
+html.bk:not(.ng-x) .filters .dlbtn.on{background:var(--acc);color:var(--acci);border-color:var(--ink);box-shadow:var(--bk-sh2);}
+html.bk:not(.ng-x) :is(.chips .chip.on,.chips .chip.all.on,.chips .chip.set){background:var(--acc);color:var(--acci);border-color:var(--ink);box-shadow:var(--bk-sh2);}
+html.bk:not(.ng-x) :is(.chips .chip.on,.chips .chip.all.on,.chips .chip.set) .ico{color:var(--acci);}
+html.bk:not(.ng-x) .otb{background:#22c55e;color:var(--ink);border:var(--bk-line);box-shadow:var(--bk-sh);--text:var(--ink);--text-2:rgba(11,10,26,.72);}
+html.bk:not(.ng-x) .otb-go{background:#fff;color:var(--ink);border:2px solid var(--ink);}
+html.bk:not(.ng-x) .lk-banner{background:var(--paper);color:var(--paperi);border:var(--bk-line);box-shadow:var(--bk-sh);--text:var(--paperi);--text-2:var(--paper-2);}
+
+/* section headings: the name on a sticker of the category's color; the icon badge and the count as blocks */
+html.bk:not(.ng-x) .sec-h{gap:10px;}
+html.bk:not(.ng-x) .sec-h h2{font-family:var(--display);font-weight:800;font-size:1.2rem;line-height:1.15;padding:3px 11px 5px;border-radius:10px;
+  background:var(--sc,var(--h));color:#fff;border:var(--bk-line);box-shadow:var(--bk-sh2);text-shadow:0 1px 0 rgba(11,10,26,.35);}
+html.bk:not(.ng-x) #cont-sec .sec-h h2{background:hsl(28 92% 52%);}
+html.bk:not(.ng-x) .sec.favs > .sec-h h2{background:var(--acc);color:var(--acci);text-shadow:none;}
+html.bk:not(.ng-x) :is(.sec[style*="--sc"] > .sec-h > span:first-child,.sec-h > .kp-ic,.sec.favs > .sec-h > span:first-child){display:none;}
+html.bk:not(.ng-x) .sec-h .n{background:none;padding:0;color:var(--text-2);font-weight:800;}
+html.bk:not(.ng-x) .sec-h :is(.sec-ed,.hs-link,.cont-edit){background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:var(--bk-sh2);border-radius:10px;}
+html.bk:not(.ng-x) .sec-h :is(.sec-ed,.hs-link,.cont-edit) .ico{color:var(--ink);}
+html.bk:not(.ng-x) .sec.arr .wig-done{background:var(--acc);color:var(--acci);border:2px solid var(--ink);box-shadow:var(--bk-sh2);}
+
+/* the tiles: the section's color, flat with faint stripes, an ink edge and a hard shadow; the name on a paper label */
+html.bk.look:not(.ng-x) .g.gr.tl{--tc:var(--h);border-radius:15px;overflow:visible;
+  background:repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),var(--tc);
+  box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
+html.bk.look:not(.ng-x) .g.gr.tl:hover{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),var(--tc);}
+html.bk.look:not(.ng-x) .g.gr.tl .go{overflow:hidden;border-radius:15px;}
+html.bk.look:not(.ng-x) .g.gr.tl .go:active{transform:translate(2px,2px);}
+html.bk.look:not(.ng-x) .g.gr.tl:has(.go:active){box-shadow:inset 0 0 0 var(--bw) var(--ink),1px 1px 0 var(--ink);}
+html.bk.look:not(.ng-x) .g.gr.tl .emb{display:none;}
+html.bk.look:not(.ng-x) .g.gr.tl .go::before{display:none;}
+html.bk.look:not(.ng-x) .g.gr.tl .gi > svg.gicon{filter:drop-shadow(2px 3px 0 rgba(11,10,26,.35));}
+html.bk.look:not(.ng-x) .g.gr.tl .gi{clip-path:inset(-100vmax -100vmax 4px -100vmax);}
+/* the label: a paper box inset from the tile's edges, the name in ink and how many play under it */
+html.bk.look:not(.ng-x) .g.gr.tl .go::after,html.bk.look:not(.ng-x) .g.gr.tl.gl .go::after{margin:0 7px 7px;border-radius:10px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink);}
+html.bk.look:not(.ng-x) .g.gr.tl .tx b{color:var(--paperi);text-shadow:none;font-family:var(--display);font-weight:800;padding-left:15px;padding-right:15px;}
+html.bk.look:not(.ng-x) .g.gr.tl .ppl,html.bk.look:not(.ng-x) .g.gr.tl .lv.y{padding:0 15px;color:var(--paper-2);font-weight:700;}
+html.bk.look:not(.ng-x) .g.gr.tl .ppl .ico{color:var(--paper-3);}
+html.bk.look:not(.ng-x) .g.gr.tl{--mr:31px;}
+html.bk.look:not(.ng-x) .g.gr.tl .lv.y{color:var(--paperi);}
+html.bk.look:not(.ng-x) .g.gr.tl .lv.y::before{background:var(--acc);box-shadow:0 0 0 2px var(--ink);}
+html.bk.look:not(.ng-x) .g.gr.tl:has(.lv.y){box-shadow:inset 0 0 0 var(--bw) var(--ink),0 0 0 3px var(--acc),4px 4px 0 3px var(--ink);}
+html.bk.look:not(.ng-x) .g.gr.tl .fav{color:#fff;}
+html.bk.look:not(.ng-x) .g.gr.tl .fav .ico{filter:drop-shadow(1.5px 1.5px 0 var(--ink));}
+html.bk.look:not(.ng-x) .g.gr.tl .fav.on{color:var(--acc);opacity:1;}
+html.bk.look:not(.ng-x) .g.gr.tl .fav.on .ico{fill:currentColor;}
+html.bk.look:not(.ng-x) .g.gr.tl.cart{--tc:#25213f;}
+@media (max-width:359px){html.bk.look:not(.ng-x) .g.gr.tl .tx b{padding-left:12px;padding-right:12px;} html.bk.look:not(.ng-x) .g.gr.tl :is(.ppl,.lv.y){padding:0 12px;}
+  html.bk.look:not(.ng-x) .g.gr.tl .go::after{margin:0 5px 5px;}}
+/* at a desk the tile's words step up with the tile (--dk-f), and the paper label's padding with them */
+html.bk.hdk.look:not(.ng-x) .g.gr.tl{--mr:calc(31px * var(--dk-f,1));}
+html.bk.hdk.look:not(.ng-x) .g.gr.tl .tx b{padding-left:calc(15px * var(--dk-f,1));padding-right:calc(15px * var(--dk-f,1));}
+html.bk.hdk.look:not(.ng-x) .g.gr.tl :is(.ppl,.lv.y){padding:0 calc(15px * var(--dk-f,1));}
+html.bk.hdk.look:not(.ng-x) .g.gr.tl .go::after{margin:0 calc(7px * var(--dk-f,1)) calc(7px * var(--dk-f,1));border-radius:calc(10px * var(--dk-f,1));}
+
+/* Keep playing: index cards, the color (or the picture of the table) over a paper foot */
+html.bk.look:not(.ng-x) :is(.sbox,.shelf.two .sbox){border-radius:14px;overflow:hidden;
+  background:repeating-linear-gradient(-45deg,rgba(255,255,255,.06) 0 9px,transparent 9px 18px),var(--h);
+  box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
+html.bk.look:not(.ng-x) .shelf{padding-top:2px;padding-bottom:8px;}
+html.bk.look:not(.ng-x) .sbox.ct{background:#25213f;}
+html.bk.look:not(.ng-x) .sbox .art{border-bottom:var(--bk-line);}
+html.bk.look:not(.ng-x) .sbox .art .emb{display:none;}
+html.bk.look:not(.ng-x) .sbox .art .gicon{filter:drop-shadow(2px 3px 0 rgba(11,10,26,.35));}
+html.bk.look:not(.ng-x) :is(.sbox .nm,.sbox .nm.two,.sbox.gl .nm,.sbox.gl .nm.two){background:var(--paper);color:var(--paperi);box-shadow:none;font-family:var(--display);font-weight:800;margin:0 var(--bw) var(--bw);}
+html.bk.look:not(.ng-x) .sbox .nm .st.ft{color:var(--paper-2);}
+html.bk.look:not(.ng-x) .sbox .art .st{text-shadow:0 1px 0 rgba(11,10,26,.5);}
+html.bk.look:not(.ng-x) .sbox :is(.kbadge){box-shadow:0 0 0 2px var(--ink),2px 2px 0 2px var(--ink);}
+html.bk.look:not(.ng-x) .sbox.snap .art .shot{inset:0;}
+html.bk.look:not(.ng-x) .sbox .ago{text-shadow:0 1px 0 rgba(11,10,26,.55);font-weight:800;}
+
+/* list view: a paper row for each game, the icon in a block */
+html.bk:not(.ng-x) .g.gr:not(.tl){--text:var(--paperi);--text-2:var(--paper-2);--text-3:var(--paper-3);background:var(--paper);color:var(--paperi);border-radius:13px;box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh2);}
+html.bk:not(.ng-x) .g.gr:not(.tl):hover{background:var(--paper);}
+html.bk:not(.ng-x) .g.gr:not(.tl) .gi{box-shadow:0 0 0 2px var(--ink);border-radius:10px;}
+html.bk:not(.ng-x) .g.gr:not(.tl) .fav.on{color:#e39b00;}
+html.bk:not(.ng-x) .g.gr:not(.tl) .lv.y{color:var(--paperi);}
+/* a game's sheet: its rows paper blocks, Quick start and a game to go back to in your color, the Players card paper,
+   Demo a round white block */
+html.bk:not(.ng-x) .pick button{--text:var(--paperi);--text-2:var(--paper-2);--text-3:var(--paper-3);--lit-ink:var(--paperi);
+  background:var(--paper);color:var(--paperi);border-radius:14px;box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
+html.bk:not(.ng-x) .pick button:active{transform:translate(2px,2px);box-shadow:inset 0 0 0 var(--bw) var(--ink),1px 1px 0 var(--ink);}
+html.bk:not(.ng-x) .pick .e{background:#fff;color:var(--ink);border-radius:10px;box-shadow:inset 0 0 0 2px var(--ink);}
+html.bk:not(.ng-x) .pick button:is(.quick,.resume,.join){background:color-mix(in srgb,var(--acc) 30%,var(--paper));box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
+html.bk:not(.ng-x) .pick button:is(.quick,.resume,.join) .e{background:var(--acc);color:var(--acci);}
+html.bk:not(.ng-x) .pick button.alt{background:var(--paper);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
+html.bk:not(.ng-x) .pick.gsheet button.gs-who{background:var(--paper);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
+html.bk:not(.ng-x) .pick.gsheet .gs-who-go{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);}
+html.bk:not(.ng-x) .pick.gsheet button.pk-demo{border-radius:50%;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh2);}
+html.bk:not(.ng-x) .pick.gsheet button.pk-demo.new{background:var(--acc);color:var(--acci);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh2);}
+html.bk:not(.ng-x) .pick.gsheet .pk-dl{color:#fff;}
+html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink));}
+/* ==/BLOCKS== */
+
 /* ==DESK== The home screen in a large window (a computer: html.hdk, set by deskHome() only in a window no phone or tablet
    has, so their pixels never change). The page takes the window's width; a tile is sized from the window (--dk-tw,
    124 to 216px, the columns filling the width exactly) with its words stepping up with it (--dk-f); the sections lie
@@ -1625,7 +1739,7 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 </style>
 </head>
 <body>
-<div class="home">
+<div class="home bk-home">
   <header class="top">
     <button class="logo" id="logo" type="button" aria-label="Game Night"></button>
     <div class="who">
