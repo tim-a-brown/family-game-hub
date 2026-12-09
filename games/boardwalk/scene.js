@@ -247,22 +247,82 @@ function marqueeTex() {
     g.save(); archPath(g, X, Y, 0.032);
     g.strokeStyle = '#ffd23f'; g.lineWidth = S(0.0065); g.shadowColor = '#ffb020'; g.shadowBlur = S(lit ? 0.028 : 0.016); g.stroke();
     g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,230,.85)'; g.lineWidth = S(0.002); g.stroke(); g.restore();
-    // the name, lettered along the arch
-    const txt = 'SKEE-BALL', fs = S(0.055);
-    g.font = `400 ${fs}px "Bungee", "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    const R = 0.32, ccy = 0.462 - R, track = S(0.004);
-    const ws = [...txt].map(ch => g.measureText(ch).width + track), tot = ws.reduce((s, w) => s + w, 0) - track;
+    // the name, drawn the way a cover artist letters a logo: chrome-faced letters swinging up in perspective, a deep
+    // extrusion to a vanishing point under the score, heavy ink with a hairline highlight, hatching in the shadows,
+    // a brush swash behind and a couple of lens glints
+    const bc = { x: 0, y: 0.43 };
+    const lr = rnd(23);
+    g.save(); archPath(g, X, Y, 0.012); g.clip();
+    for (let i = 0; i < 26; i++) {   // inked speed strokes, tapered, sweeping out from behind the name
+      const a = Math.PI + 0.12 + lr() * (Math.PI - 0.24), r0 = S(0.12 + lr() * 0.06), r1 = S(0.34 + lr() * 0.22), w = S(0.0015 + lr() * 0.003);
+      const ox = X(bc.x), oy = Y(bc.y - 0.02), ca = Math.cos(a), sa = Math.sin(a), nx = -sa, ny = ca;
+      g.beginPath(); g.moveTo(ox + ca * r0, oy + sa * r0 * 0.7);
+      g.lineTo(ox + ca * r1 + nx * w, oy + sa * r1 * 0.7 + ny * w); g.lineTo(ox + ca * r1 - nx * w, oy + sa * r1 * 0.7 - ny * w); g.closePath();
+      g.fillStyle = i % 4 ? 'rgba(12,0,8,.45)' : 'rgba(255,214,140,.35)'; g.fill();
+    }
+    g.restore();
+    // the brush swash behind the letters
+    g.save(); g.beginPath();
+    g.moveTo(X(-0.30), Y(0.385)); g.bezierCurveTo(X(-0.12), Y(0.445), X(0.12), Y(0.365), X(0.31), Y(0.47));
+    g.bezierCurveTo(X(0.10), Y(0.40), X(-0.10), Y(0.47), X(-0.30), Y(0.385)); g.closePath();
+    g.fillStyle = '#12000a'; g.fill();
+    g.translate(-S(0.004), -S(0.005)); g.fillStyle = '#ff2f8e'; g.fill(); g.restore();
+    // the letters, each a little larger toward the right and tipped up the arc, as if swinging toward you
+    const txt = 'SKEE-BALL', fs0 = S(0.075);
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const scl = [...txt].map((ch, i) => ch === '-' ? 0.8 : 0.9 + 0.16 * (i / 8));
+    g.font = `400 ${fs0}px "Bungee", "Arial Black", sans-serif`;
+    const ws = [...txt].map((ch, i) => (g.measureText(ch).width + S(0.006)) * scl[i]);
+    const tot = ws.reduce((t, w) => t + w, 0);
     let at = -tot / 2;
-    const glyphs = [...txt].map((ch, i) => { const mid = at + ws[i] / 2 - track / 2; at += ws[i]; return { ch, ang: mid / S(R) }; });
-    const place = (q, fn) => { g.save(); g.translate(X(Math.sin(q.ang) * R), Y(ccy + Math.cos(q.ang) * R)); g.rotate(q.ang); fn(); g.restore(); };
-    glyphs.forEach(q => place(q, () => { g.shadowColor = lit ? '#ff7a1a' : '#b8430c'; g.shadowBlur = S(lit ? 0.03 : 0.018); g.fillStyle = '#ff8a1a'; g.fillText(q.ch, 0, 0); }));
-    glyphs.forEach(q => place(q, () => { g.lineJoin = 'round'; g.strokeStyle = '#2a0410'; g.lineWidth = S(0.011); g.strokeText(q.ch, 0, 0); }));
-    glyphs.forEach(q => place(q, () => {
-      const lg = g.createLinearGradient(0, -fs * 0.78, 0, 0);
-      lg.addColorStop(0, '#fffbd0'); lg.addColorStop(0.4, '#ffe14a'); lg.addColorStop(0.75, '#ffa318'); lg.addColorStop(1, '#ff5a12');
+    const glyphs = [...txt].map((ch, i) => {
+      const mid = (at + ws[i] / 2) / P - 0.01; at += ws[i];
+      return { ch, x: mid, y: 0.385 + 0.035 * (mid / 0.27) + 0.018 * (1 - (mid / 0.27) ** 2), rot: -0.10 * (mid / 0.27), s: scl[i] };
+    });
+    const VP = { x: 0, y: 0.05 };    // where the extrusion runs to
+    const place = (q, dx, dy, fn) => { g.save(); g.translate(X(q.x) + dx, Y(q.y) + dy); g.rotate(q.rot); g.scale(q.s, q.s); fn(); g.restore(); };
+    const dir = (q) => { const vx = X(VP.x) - X(q.x), vy = Y(VP.y) - Y(q.y), d = Math.hypot(vx, vy); return [vx / d, vy / d]; };
+    const deep = 14, step = S(0.0012);
+    // the extrusion: dark layers toward the vanishing point, its far edge inked
+    // a heavy ink silhouette round the whole letter and its drop, as a cut-out sticker, so the name stands off the rays
+    glyphs.forEach(q => { const [ux, uy] = dir(q);
+      for (let k = 0; k <= deep; k += 2) place(q, ux * step * k, uy * step * k, () => { g.lineJoin = 'round'; g.strokeStyle = '#0a0008'; g.lineWidth = S(0.022); g.strokeText(q.ch, 0, 0); });
+    });
+    const mix = (a, b, f) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - f) + parseInt(b.substr(i + 1, 2), 16) * f).toString(16).padStart(2, '0')).join('');
+    glyphs.forEach(q => { const [ux, uy] = dir(q);
+      for (let k = deep; k >= 1; k--) place(q, ux * step * k, uy * step * k, () => { g.fillStyle = mix('#7a2a9c', '#14021c', k / deep); g.fillText(q.ch, 0, 0); });
+    });
+    // the ink round each face
+    glyphs.forEach(q => place(q, 0, 0, () => { g.lineJoin = 'round'; g.strokeStyle = '#0a0008'; g.lineWidth = S(0.0115); g.strokeText(q.ch, 0, 0); }));
+    // the chrome face: sky over a hard horizon over sunset, hatched in its lower part, a hairline highlight up-left
+    glyphs.forEach(q => place(q, 0, 0, () => {
+      const H = fs0 * 0.74;
+      const lg = g.createLinearGradient(0, -H, 0, 0);
+      lg.addColorStop(0, '#e9fbff'); lg.addColorStop(0.30, '#7fd6ff'); lg.addColorStop(0.53, '#2b5fb8'); lg.addColorStop(0.535, '#fff6d6');
+      lg.addColorStop(0.62, '#ffc23a'); lg.addColorStop(0.85, '#ff6a1a'); lg.addColorStop(1, '#a8240f');
       g.fillStyle = lg; g.fillText(q.ch, 0, 0);
-      g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,255,255,.22)'; g.fillText(q.ch, -S(0.0015), -S(0.002)); g.globalCompositeOperation = 'source-over';
+      g.save(); g.globalCompositeOperation = 'source-atop';
+      g.strokeStyle = 'rgba(40,0,20,.5)'; g.lineWidth = S(0.0013);
+      for (let x = -fs0; x < fs0; x += S(0.005)) { g.beginPath(); g.moveTo(x, -H * 0.38); g.lineTo(x + H * 0.4, 0); g.stroke(); }
+      g.restore();
+      g.lineJoin = 'round'; g.lineWidth = S(0.0016); g.strokeStyle = 'rgba(255,255,255,.9)';
+      g.save(); g.beginPath(); g.rect(-fs0, -fs0, fs0 * 2, fs0 * 0.62); g.clip(); g.strokeText(q.ch, -S(0.0012), -S(0.0012)); g.restore();
     }));
+    // lens glints on two letters' corners
+    const glint = (x, y, k) => {
+      const px = X(x), py = Y(y), L = S(k);
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const rg = g.createRadialGradient(px, py, 0, px, py, L * 0.35); rg.addColorStop(0, 'rgba(255,255,255,.95)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(px, py, L * 0.35, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.95)';
+      for (const [a, l] of [[0, L], [Math.PI / 2, L * 0.6]]) for (const sgn of [1, -1]) {
+        const ca = Math.cos(a) * sgn, sa = Math.sin(a) * sgn, w = L * 0.035;
+        g.beginPath(); g.moveTo(px - sa * w, py + ca * w); g.lineTo(px + ca * l, py + sa * l); g.lineTo(px + sa * w, py - ca * w); g.closePath(); g.fill();
+      }
+      g.restore();
+    };
+    const gA = glyphs[1], gB = glyphs[7];
+    glint(gA.x - 0.012, gA.y + 0.040 * gA.s, 0.05); glint(gB.x + 0.016, gB.y + 0.044 * gB.s, 0.065);
     // the score window's chrome bezel, with rivets (the lit LED panel lies in it)
     const bw = LED.w + 0.036, bh = LED.h + 0.036, rr = (x, y, w, h, k) => { g.beginPath(); g.roundRect(X(x - w / 2), Y(y + h / 2), S(w), S(h), S(k)); };
     g.save(); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = S(0.03); g.shadowOffsetY = S(0.008);

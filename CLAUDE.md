@@ -2179,8 +2179,10 @@ Underlying principles for everything:
   `boardwalk_tickets`. Robots measured (the short board): Easy about 230 a game, Normal 350, Hard 395, Expert 485.
 - **The lit backglass** (Tim, 2026-12-09: "a classic Skee-Ball arcade style lit background"): the panel over the board is
   one canvas painted once (`marqueeTex` in scene.js, again only when the lettering's face arrives): a sunburst from the
-  score window, a chrome-bezeled arch of red lacquer with gold rays and a gold neon line, SKEE-BALL lettered along the
-  arch, the LED score in a riveted chrome frame, and the board's values (10 to 100) on enamel plaques in the rings'
+  score window, a chrome-bezeled arch of red lacquer with gold rays and a gold neon line, SKEE-BALL drawn as a cover
+  artist's logo (Tim: "not CLASSIC cliche comic book style, but like a cool drawing style like comic book artists would
+  bring"): chrome-faced letters swinging up in perspective, a deep drop to a vanishing point under the score, a heavy ink
+  silhouette, hatching, a hairline highlight, a brush swash and lens glints, the LED score in a riveted chrome frame, and the board's values (10 to 100) on enamel plaques in the rings'
   colors under it; the chasing bulbs are meshes placed round the arch (`archBulbs`). `PANEL`, `ARCH` and `LED` are in
   meters from the panel's foot; only its lower 0.58 m is in the picture (the camera frames up to `topY + 0.62`).
 - **Where every ball went** (Tim, the same day: "note where the balls landed, not just what hole they went into", and
