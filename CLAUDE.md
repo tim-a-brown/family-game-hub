@@ -1561,6 +1561,15 @@ Underlying principles for everything:
   signed-in account (PIN checked in Firestore, Google by ID token) may call it, `AI_DAILY` (90) calls a day each
   (`aiUse/{acct}_{day}`), and only from the site's own addresses and preview channels. `localStorage.flashcards_ai_url`
   points the page at another address for tests.
+- **Kinds of cards** (Tim, 2026-12-09: math, sciences, Battle of the Books, pictures of states and marsupials, the
+  periodic table, sports terms by sport): `games/flashcards/kinds.js` (`FCKinds`). A card may carry `n` (a note under the
+  answer), `p` (a Wikipedia title or `File:` name, fallbacks split by ` || `; `pictures()` finds the picture and its
+  license through the MediaWiki API in the browser, kept as `u` and `cr`, `nx` when none), `k: 'el'` (an element by
+  symbol, drawn as a periodic-table tile from `ELS`, 118 elements) or `k: 'bk'` with `bk: {a, pg, q}` (a Battle of the
+  Books question: title, author, page, quote; the AI gives a quote and page only when sure, so they want checking).
+  A set with `gr` (three labels: Missed, Title only, Both) is graded three ways in Swipe (keys 1 to 3). Ready-made sets
+  (`PRESETS`: the states and capitals, the periodic table, marsupials) need no AI. The function's prompt asks for these
+  fields and tags a sport, subject or book first, so a set filters by them.
 - The keys: repo secrets `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`; `.github/workflows/flashcards-api.yml` writes them to
   `functions/.env` and deploys the function (on push to main under `functions/`, or by hand). Deploying functions needs
   the Blaze plan and the IAM roles listed at the top of that workflow on the deploy service account.

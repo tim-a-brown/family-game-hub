@@ -35,12 +35,26 @@ const ORIGINS = [
 const SHAPE =
   'Reply with JSON only, no prose and no code fences, in exactly this shape:\n' +
   '{"title": "a short title for the set", "cards": [{"front": "...", "back": "...", "tags": ["..."]}]}\n' +
+  'A card may also have these fields when they help: "note", "pic", "kind", and for a book card "author", "page", "quote".\n' +
   'Rules for the cards:\n' +
-  '- front is what the player sees first (a word, a question, a term); back is the answer, short enough to read at a glance.\n' +
+  '- front is what the player sees first (a word, a question, a term, a problem); back is the answer, short enough to read at a glance.\n' +
+  '- note is one short line under the answer: the worked steps of a math problem, why a science answer is so, a fact, a capital. ' +
+  'Leave it out when the back says enough.\n' +
   '- For a spelling list, front is the word said in a short example sentence with the word itself written as "____", and back is the word.\n' +
   '- tags group the cards so a player can filter them: a topic, or a level. When the request asks for tiers, levels or ' +
-  'difficulty, every card gets exactly one tag "Tier 1", "Tier 2", "Tier 3" (as many tiers as asked, easiest first).\n' +
-  '- Every fact must be correct. No duplicates. Plain text only (no markdown, no emoji).\n';
+  'difficulty, every card gets exactly one tag "Tier 1", "Tier 2", "Tier 3" (as many tiers as asked, easiest first). ' +
+  'When cards come from different sports, subjects or books, the first tag names it ("Baseball", "Soccer"), so the player can study one at a time.\n' +
+  '- Math: every problem has one right answer; work it out before writing it. Put the answer on back and the steps in note.\n' +
+  '- Pictures: when the request is about recognizing something by sight (animals, plants, flags, maps, paintings, landmarks, people), ' +
+  'give the card a pic: the exact title of the English Wikipedia article whose main picture shows that thing ("Koala", "Flag of France", ' +
+  '"Mona Lisa"), or "File:" and an exact Wikimedia Commons file name when you are certain of it. For the shape of a US state use ' +
+  '"File:<State> in United States.svg" (for example "File:Ohio in United States.svg"). The front then asks the question ' +
+  '("Which marsupial is this?", "Which state is this?") and must not name the answer.\n' +
+  '- Elements of the periodic table: "kind": "element", front is the element\'s symbol and back its name (the app draws the tile itself).\n' +
+  '- Battle of the Books: "kind": "book", front is a question in the form "In which book did/does ...?" about a specific moment, ' +
+  'back is the book\'s exact title, author its author. Give page and quote only when you are certain the quote is word for word ' +
+  'from the book; otherwise leave both out. Spread the questions across all the books named, and tag each card with its book\'s title.\n' +
+  '- Every fact must be correct. No duplicates. Plain text only (no markdown, no emoji). American spelling.\n';
 
 function draftPrompt(req, n) {
   return 'Make a set of flashcards for this request:\n"""' + req + '"""\n' +
@@ -53,10 +67,12 @@ function judgePrompt(req, n, a, b) {
     'Draft A:\n' + JSON.stringify(a) + '\n\nDraft B:\n' + JSON.stringify(b) + '\n\n' +
     'Judge them as a careful teacher would: which follows the request more closely (age, level, tiers, topic), ' +
     'and which is more accurate? Then write the final set: start from the better draft, swap in better cards from ' +
-    'the other, correct any card that is wrong, drop duplicates, and keep the tags consistent.\n\n' +
+    'the other, correct any card that is wrong, drop duplicates, and keep the tags consistent. Work every math problem out again ' +
+    'and fix any wrong answer. Keep each card\'s note, pic, kind, author, page and quote; correct a pic that is not an exact ' +
+    'Wikipedia article title, and remove any quote and page from a book card unless you are certain the quote is word for word.\n\n' +
     'Reply with JSON only, no prose and no code fences, in exactly this shape:\n' +
     '{"better": "A" or "B" or "tie", "why": "one or two plain sentences a parent would understand, calling the drafts Draft A and Draft B", ' +
-    '"title": "...", "cards": [{"front": "...", "back": "...", "tags": ["..."], "from": "A" or "B" or "fixed"}]}\n' +
+    '"title": "...", "cards": [{"front": "...", "back": "...", "tags": ["..."], "from": "A" or "B" or "fixed", and any of note, pic, kind, author, page, quote}]}\n' +
     'from says which draft the card came from, or "fixed" when you corrected or wrote it.\n' + SHAPE.replace(/^Reply[^\n]*\n[^\n]*\n/, '');
 }
 
@@ -100,11 +116,19 @@ function parseJSON(text) {
 }
 const clip = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 function cleanSet(o, judged) {
-  const cards = (Array.isArray(o && o.cards) ? o.cards : []).slice(0, 200).map((c) => {
+  const cards = (Array.isArray(o && o.cards) ? o.cards : []).slice(0, 80).map((c) => {
     const card = {
       front: clip(c && c.front, 400), back: clip(c && c.back, 600),
       tags: (Array.isArray(c && c.tags) ? c.tags : []).map((t) => clip(t, 30)).filter(Boolean).slice(0, 6)
     };
+    if (c && c.note) card.note = clip(c.note, 300);
+    if (c && c.pic) card.pic = clip(c.pic, 160).replace(/[<>{}|\[\]]/g, '');
+    if (c && /^(element|book)$/.test(c.kind)) card.kind = c.kind;
+    if (card.kind === 'book') {
+      if (c.author) card.author = clip(c.author, 80);
+      if (c.page) card.page = clip(c.page, 12);
+      if (c.quote) card.quote = clip(c.quote, 400);
+    }
     if (judged) card.from = /^(A|B|fixed)$/.test(c && c.from) ? c.from : 'fixed';
     return card;
   }).filter((c) => c.front && c.back);
