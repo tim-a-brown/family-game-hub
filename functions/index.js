@@ -6,6 +6,9 @@
 //   {op: 'draft', who: 'claude'}   Claude drafts a set from the request
 //   {op: 'draft', who: 'openai'}   OpenAI drafts a set from the same request (both at once)
 //   {op: 'judge', drafts: {...}}   Claude compares the two drafts, fixes what is wrong and returns the better set
+//   {op: 'check'}                  only checks the sign-in (the deploy workflow's test)
+// The page decides which drafts to ask for: a request that is mostly pictures goes to OpenAI alone with no judge,
+// anything else to both, judged once both are back (or the one that came back, if the other failed).
 // Each call carries the account (a PIN, or a Google sign-in's ID token), which must be a real Game Night account,
 // and each account has a daily allowance (AI_DAILY calls).
 //
@@ -16,7 +19,7 @@
 const { onRequest } = require('firebase-functions/v2/https');
 const admin = require('firebase-admin');
 
-admin.initializeApp();
+admin.initializeApp({ projectId: process.env.GCLOUD_PROJECT || 'familygames-da3e5' });
 const db = admin.firestore();
 
 const CLAUDE_MODEL = () => process.env.CLAUDE_MODEL || 'claude-haiku-5-5';
@@ -142,8 +145,17 @@ function cleanSet(o, judged) {
 async function account(body) {
   const acct = String(body.acct || '');
   if (/^g:/.test(acct)) {
-    const t = await admin.auth().verifyIdToken(String(body.idToken || '')).catch(() => null);
-    if (!t || 'g:' + t.uid !== acct) throw Object.assign(new Error('Sign in again to use AI.'), { status: 401 });
+    if (!body.idToken) {
+      console.warn('flashcardsAi: a Google account came without its sign-in token', acct);
+      throw Object.assign(new Error('Sign in again to use AI.'), { status: 401, why: 'no-token' });
+    }
+    let t = null, why = '';
+    try { t = await admin.auth().verifyIdToken(String(body.idToken)); } catch (e) { why = (e && (e.code || e.message)) || 'bad-token'; }
+    if (t && 'g:' + t.uid !== acct) why = 'other-account';
+    if (why) {
+      console.warn('flashcardsAi: sign-in token refused', acct, why);
+      throw Object.assign(new Error('Sign in again to use AI.'), { status: 401, why: String(why).slice(0, 80) });
+    }
     return acct;
   }
   if (!/^[A-Za-z0-9_-]{3,40}$/.test(acct)) throw Object.assign(new Error('Sign in to use AI.'), { status: 401 });
@@ -164,14 +176,15 @@ async function spend(acct) {
   return DAILY() - n;
 }
 
-exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 120, memory: '256MiB', maxInstances: 5, cors: ORIGINS }, async (req, res) => {
+exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 180, memory: '256MiB', maxInstances: 5, cors: ORIGINS }, async (req, res) => {
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   try {
     const body = typeof req.body === 'object' && req.body ? req.body : JSON.parse(req.body || '{}');
+    const acct = await account(body);
+    if (body.op === 'check') { res.json({ ok: true }); return; }   // the sign-in alone, no AI (the deploy's own test)
     const request = clip(body.request, 1500);
     const n = Math.min(60, Math.max(4, Math.round(+body.count || 20)));
     if (!request) throw Object.assign(new Error('Say what the cards should be about.'), { status: 400 });
-    const acct = await account(body);
     const left = await spend(acct);
     if (body.op === 'draft') {
       const p = draftPrompt(request, n);
@@ -189,6 +202,7 @@ exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 120, m
     }
     throw Object.assign(new Error('Unknown request.'), { status: 400 });
   } catch (e) {
-    res.status(e.status || 500).json({ error: e.message || 'Something went wrong.' });
+    if (!e.status) console.error('flashcardsAi:', e);
+    res.status(e.status || 500).json({ error: e.message || 'Something went wrong.', why: e.why || undefined });
   }
 });

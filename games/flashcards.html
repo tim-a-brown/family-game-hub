@@ -239,6 +239,10 @@ textarea.inp{min-height:180px;resize:vertical;line-height:1.4;font-weight:600;fo
 .race{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 .racer{padding:14px;background:#fff;color:var(--blk);display:flex;flex-direction:column;gap:8px;min-height:120px;position:relative;overflow:hidden;}
 .racer.j{grid-column:1 / -1;}
+.racer.one{--rc:#7c4dff;min-height:0;}
+.racer.one .who{background:var(--rc);}
+.racer.one h4 span:last-child{overflow-wrap:anywhere;line-height:1.2;}
+.racer .peekc b{font-weight:800;font-size:.74rem;opacity:.6;}
 .racer h4{margin:0;font-family:var(--display);font-weight:800;font-size:1.1rem;display:flex;align-items:center;gap:8px;}
 .racer .who{width:30px;height:30px;border-radius:8px;border:2px solid var(--blk);display:grid;place-items:center;flex:none;color:#fff;}
 .racer .who .ico{width:18px;height:18px;}

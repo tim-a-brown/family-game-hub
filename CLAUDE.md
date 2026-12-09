@@ -1555,7 +1555,8 @@ Underlying principles for everything:
 - Import reads `#` titles and `##` groups as tags, tab, `::`, `|`, `=`, dashes, `->`, `: `, Markdown tables, Q:/A:
   pairs, two-line blocks and CSV; `#tag` on a line, `___` a blank, `**bold**`.
 - **Make with AI** goes through the Firebase Function `flashcardsAi` (`functions/index.js`, us-central1), never a key in
-  the page: Claude (`CLAUDE_MODEL`, claude-haiku-5-5) and OpenAI (`OPENAI_MODEL`, gpt-5.4-mini) draft at once, then
+  the page. The player sees one progress bar and the set, never which AI wrote what (Tim, 2026-12-09); `route()` in app.js
+  sends a request for pictures to OpenAI alone with no judge. Otherwise Claude (`CLAUDE_MODEL`, claude-haiku-5-5) and OpenAI (`OPENAI_MODEL`, gpt-5.4-mini) draft at once, then
   Claude (`JUDGE_MODEL`, claude-sonnet-5-5) judges the two as Draft A and B (the page shuffles which is which and maps
   the answer back), keeps the better cards and fixes wrong ones, each card marked with where it came from. Only a
   signed-in account (PIN checked in Firestore, Google by ID token) may call it, `AI_DAILY` (90) calls a day each
@@ -1570,6 +1571,9 @@ Underlying principles for everything:
   A set with `gr` (three labels: Missed, Title only, Both) is graded three ways in Swipe (keys 1 to 3). Ready-made sets
   (`PRESETS`: the states and capitals, the periodic table, marsupials) need no AI. The function's prompt asks for these
   fields and tags a sport, subject or book first, so a set filters by them.
+- The deploy workflow ends with `scripts/flashcards-smoke.js`, which signs in a test account with a custom token and asks the
+  function to check it (`op: 'check'`, no AI call). A refused Google sign-in returns `why` and is logged; the page retries
+  once with a fresh token (`FGHSync.idToken(true)`).
 - The keys: repo secrets `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`; `.github/workflows/flashcards-api.yml` writes them to
   `functions/.env` and deploys the function (on push to main under `functions/`, or by hand). Deploying functions needs
   the Blaze plan and the IAM roles listed at the top of that workflow on the deploy service account.
