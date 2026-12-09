@@ -519,10 +519,14 @@
     var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
     var len = tx.textContent.length, fs = Math.min(max, Math.max(14, h * (len < 14 ? .5 : len < 40 ? .3 : .2)));
     box.style.fontSize = fs + 'px';
-    var guard = 40;
-    while (guard-- > 0 && fs > 11 && (tx.offsetHeight > h - 2 || tx.scrollWidth > w + 1 || box.scrollHeight > box.clientHeight + 1)) {
-      fs *= .9; box.style.fontSize = fs + 'px';
-    }
+    box.classList.remove('brk');
+    // words are never split: the type steps down until the longest word fits the width and the lines fit the height
+    var cs = getComputedStyle(box), aw = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    function over() { return tx.offsetHeight > h - 2 || Math.max(tx.scrollWidth, tx.offsetWidth) > aw + 1 || box.scrollHeight > box.clientHeight + 1; }
+    var guard = 50;
+    while (guard-- > 0 && fs > 11 && over()) { fs *= .93; box.style.fontSize = fs + 'px'; }
+    // only a word too long for the card even at the smallest size may break
+    if (over()) box.classList.add('brk');
   }
 
   // ── Studying one at a time ─────────────────────────────────────────────────
