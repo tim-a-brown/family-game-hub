@@ -2220,8 +2220,14 @@ Underlying principles for everything:
   the distance over its drawn radius, and its texture is a worn ball's (nicks, scuffs, scratches, a burned maker's ring,
   a dark band: `woodBallTex`). The camera leans in by the ball's progress up the alley, eased by time, not frames.
 - A flick is the shot (Tim, 2026-12-10: the throw's speed should look like what the ramp gives on a real machine):
-  `s = 1.9 + 3.1 (1 - e^(-(vy - 0.2) / 0.6))`, easing off as the flick gets harder: 0.4 screen heights a second the 10s
-  and 20s, a relaxed 0.6 the 50, 0.8 and up the outer rings, and the hardest flick only reaches the back wall at 5 m/s; the aim and the curve were scaled down so the longer lane bends a ball as far as before): speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
+  `s = 1.9 + 3.3 (1 - e^(-(vy - 0.15) / 1.73))`, set from Tim's own flick (Tim, the same day: "have you tested these based
+  off of the measured flick speed that I'm giving it?"; timed from his recording, the ball crossed the lane in about 0.35 s,
+  9 to 10 m/s, which the old mapping gave only at 1.44 screen heights a second or more): about 1.5 rolls 3.6 m/s, the 50;
+  0.6 the 10s, 1.0 to 1.2 the 30s and 40s, 2 to 3 the outer rings again, and only 3.5 or more the back wall. Every
+  person's flick is kept on the device (`boardwalk_flicks_dev`: finger speed, ball speed, aim, hole; the menu's Your
+  flicks), so the mapping can be set again from real hands. The scratchpad's `bw4/prob.js` gives the trajectory at each
+  finger speed and the odds of each hole for a player as steady as Easy to Expert (finger speed varying 35%, 22%, 13%,
+  7%); the aim and the curve were scaled down so the longer lane bends a ball as far as before): speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
   point from where it starts across the lane, curve from how the path bent (`shotFrom`). Hints draw the aim line and the
   landing ring (`C.landing`). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in

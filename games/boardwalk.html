@@ -19,6 +19,9 @@
 /* ── The table ─────────────────────────────────────────────────────────── */
 .bw{position:fixed;inset:var(--bar) 0 0 0;display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;
   padding:0 0 0 0;background:#07040f;overflow:hidden;}
+.bw-fl table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px;}
+.bw-fl th{text-align:left;font-weight:600;font-size:13px;color:var(--text-dim,#aaa);padding:4px 6px;}
+.bw-fl td{padding:6px;border-top:1px solid var(--gl-line,rgba(255,255,255,.12));}
 .bw-side{display:flex;flex-direction:column;gap:8px;padding:8px 10px 6px;min-width:0;min-height:0;z-index:2;}
 .bw-side > *{flex:none;}
 .bw-side > .bw-room{flex:1 1 auto;}
@@ -161,7 +164,8 @@
     undo: false,
     menu: [
       { icon: 'trophy', label: 'High scores', onClick: function () { ArcadeHi.show(HI, 'Skee-ball'); } },
-      { icon: 'history', label: 'Past games', onClick: function () { Kit.history(KEY, { title: 'Skee-ball: past games' }); } }
+      { icon: 'history', label: 'Past games', onClick: function () { Kit.history(KEY, { title: 'Skee-ball: past games' }); } },
+      { icon: 'chart', label: 'Your flicks', onClick: function () { flickSheet(); } }
     ],
     rules: RULES
   });
@@ -413,9 +417,33 @@
     LOCK = true; S.rolled = 1; T.hint.classList.remove('on');
     var tk = token;
     var res = C.roll(shot, true);
+    if (shot.vy != null) logFlick(shot, res);
     Snd.start();
     SC.play(res, function (k, e) { onBallEvent(k, e, res); }).then(function () { if (tk === token) afterBall(res, shot); });
     SC.setBalls(Math.max(0, per() - S.ball - 1), false);
+  }
+  // Every flick a person makes on this device: the finger's speed, the ball's speed and where it went, so the flick's
+  // mapping can be set from real hands (Your flicks in the menu; boardwalk_flicks_dev stays on this device)
+  var FLK = 'boardwalk_flicks_dev';
+  function flicks() { try { return JSON.parse(localStorage.getItem(FLK)) || []; } catch (e) { return []; } }
+  function logFlick(shot, res) {
+    if (Kit.inDemo && Kit.inDemo()) return;
+    var l = flicks(); l.push({ t: Date.now(), f: +shot.vy.toFixed(2), s: +shot.s.toFixed(2), a: +shot.a.toFixed(3), w: +(shot.w || 0).toFixed(2), h: String(res.hole) });
+    if (l.length > 300) l = l.slice(-300);
+    try { localStorage.setItem(FLK, JSON.stringify(l)); } catch (e) {}
+  }
+  function holeName(h) { return h === 'L' || h === 'R' ? '100' : h === 'short' ? 'Short' : h === 'gutter' ? 'Gutter' : h === 'back' ? 'Back wall' : h; }
+  function flickSheet() {
+    var l = flicks().slice(-40).reverse();
+    var box = document.createElement('div'); box.className = 'bw-fl';
+    if (!l.length) { box.innerHTML = '<p class="k-dim">Roll a few balls and each flick shows up here with how fast your finger moved and where the ball went.</p>'; }
+    else {
+      var fs = l.map(function (x) { return x.f; }).sort(function (a, b) { return a - b; }), mid = fs[Math.floor(fs.length / 2)];
+      box.innerHTML = '<p class="k-dim">Your typical flick moves ' + mid.toFixed(2) + ' screen heights a second. A flick of about 1.5 rolls the ball into the 50.</p>' +
+        '<table><thead><tr><th>Finger</th><th>Ball</th><th>Where it went</th></tr></thead><tbody>' +
+        l.map(function (x) { return '<tr><td>' + x.f.toFixed(2) + '</td><td>' + x.s.toFixed(1) + ' m/s</td><td>' + holeName(x.h) + '</td></tr>'; }).join('') + '</tbody></table>';
+    }
+    Kit.sheet({ title: 'Your flicks', node: box });
   }
   function onBallEvent(k, e, res) {
     if (k === 'roll') Snd.roll(1);
@@ -676,10 +704,11 @@
     var vx = (b[1] - a[1]) / dt / href;
     if (vy < (final ? 0.24 : 0.18)) return null;
     d.up = true;
-    // the speed eases off as the flick gets harder, as an arm does: a gentle 0.3 screen heights a second comes up
-    // short, 0.4 the 10s and 20s, a relaxed 0.6 the 50s, 0.8 and up the outer rings, and the hardest flick only
-    // reaches the back wall (5 m/s), so every shot arcs forward and lands on the board
-    var s = 1.9 + 3.1 * (1 - Math.exp(-Math.max(0, vy - 0.2) / 0.6));
+    // the speed eases off as the flick gets harder, as an arm does. Set from Tim's own flicks (2026-12-10: timed from
+    // his recording, about 1.5 screen heights a second, a ball of 9 to 10 m/s under the old mapping): that flick rolls
+    // about 3.6 m/s, the 50; a gentle 0.6 the 10s, 1.0 the 30s and 40s, a hard 2.5 the 20s past the middle, and only
+    // a flick of 3.5 or more reaches the back wall (5.2 m/s at the most)
+    var s = 1.9 + 3.3 * (1 - Math.exp(-Math.max(0, vy - 0.15) / 1.73));
     var ang = Math.max(-0.075, Math.min(0.075, Math.atan2(vx, vy) * 0.165));
     // the curve: how far the middle of the upward stroke strayed from the straight line between its ends
     var w = 0, upPts = pts.filter(function (p, i) { return i === 0 || p[2] <= pts[0][2]; });
@@ -690,7 +719,7 @@
       w = Math.max(-0.35, Math.min(0.35, -dev / href * 2.2));
       if (Math.abs(w) < 0.04) w = 0;
     }
-    return { x: d.x0, a: ang, s: s, w: w };
+    return { x: d.x0, a: ang, s: s, w: w, vy: vy };
   }
 
   // ── Sound: the roll's rumble, the clack of a lip, the drop and its bell ───
