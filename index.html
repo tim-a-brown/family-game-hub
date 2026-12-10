@@ -391,8 +391,21 @@ html[data-theme="light"] .tiles .g.ct,html[data-theme="parchment"] .tiles .g.ct{
 .sec-h .dl-link i{font-style:normal;}
 @media (max-width:430px){ .sec-h .dl-link i{display:none;} }
 .sec-h .dl-link b{font-weight:900;font-variant-numeric:tabular-nums;color:var(--text-2);}
-.sec-h .arc-x{margin-left:auto;display:flex;align-items:center;gap:8px;}
-@media (max-width:420px){.sec-h:has(.arc-x) > .n{display:none;}.sec-h .arc-x .hs-link span{display:none;}.sec-h .arc-x .hs-link{padding:0 10px;}}
+/* Arcade: the tickets and High scores set as Casino's bankroll is, plain words and icons beside the count, never boxes */
+.sec-h .arc-x{margin-left:auto;display:flex;align-items:center;gap:2px;}
+.sec-h .n:not(:empty) ~ .arc-x{margin-left:0;}
+.sec-h .arc-x .k-tixchip,html.bk:not(.ng-x) .sec-h .arc-x .k-tixchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 4px;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--tix);font:inherit;font-weight:900;font-variant-numeric:tabular-nums;}
+.sec-h .arc-x .k-tixchip-stub,html.bk:not(.ng-x) .sec-h .arc-x .k-tixchip-stub{width:auto;height:auto;border:0;border-radius:0;background:none;color:var(--text-3);transform:none;}
+.sec-h .arc-x .k-tixchip-stub .ico{width:18px;height:18px;}
+.sec-h .arc-x .hs-link,html.bk:not(.ng-x) .sec-h .arc-x .hs-link{min-height:44px;padding:4px 6px;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--text-3);}
+.sec-h .arc-x .hs-link .ico,html.bk:not(.ng-x) .sec-h .arc-x .hs-link .ico{width:19px;height:19px;color:var(--text-3);}
+.sec-h .arc-x .hs-link span{display:none;}
+/* a heading is one line: the label never wraps, and a heading too wide for its row lets the count go, then the words of its links (fitHeads) */
+.sec-h h2{white-space:nowrap;}
+.sec-h.h-tight > .n{display:none;}
+:root:not(.ng-x) .sec-h.h-tight > .n:not(:empty) + *{margin-left:auto;}
+.sec-h.h-tight2 .dl-link > span{display:none;}
+.sec-h.h-tight2 .dl-link{padding:0 10px;}
 .sec-h .bank{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:900;color:var(--green);}
 .sec-h .bank .bank-amt{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--green);font:inherit;font-weight:900;padding:4px 2px;cursor:pointer;}
 .sec-h .bank .bank-amt .ico{width:16px;height:16px;}
@@ -3336,7 +3349,24 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
   // Tiles whose name runs to two lines: the icon steps down and in so the name stays on the shade, clear of the art.
   // (Also fits over-wide names.)
   var FIT = {};   // (each name's fitted size, by its text, width, size and the fonts' state)
+  // Section headings stay one line: one too wide for its row drops its game count, then its links' words.
+  function fitHeads() {
+    var hs = [].slice.call(document.querySelectorAll('.sec-h'));
+    hs.forEach(function (h) { h.classList.remove('h-tight', 'h-tight2'); });
+    var over = function (h) {   // (by the children's boxes: a button's shadow past the edge isn't the heading running over)
+      if (!h.offsetParent) return false;
+      var r = h.getBoundingClientRect().right, m = 0;
+      for (var i = 0; i < h.children.length; i++) {   // (less a negative margin: the pencil is set to hang a little past the edge)
+        var c = h.children[i], b = c.getBoundingClientRect();
+        if (b.width) m = Math.max(m, b.right + Math.min(0, parseFloat(getComputedStyle(c).marginRight) || 0));
+      }
+      return m > r + 1;
+    };
+    var a = hs.filter(over); a.forEach(function (h) { h.classList.add('h-tight'); });
+    a.filter(over).forEach(function (h) { h.classList.add('h-tight2'); });
+  }
   function markWraps() {
+    fitHeads();
     // (game tiles: does any name on the screen need two lines at this width? then every tile keeps room for two)
     // (a long name first eases its size down, to 74% at most, to stay on one line, so one long name doesn't make every tile taller)
     // (Every name is measured together, step by step: all the names are read, then all the sizes that change are written,
