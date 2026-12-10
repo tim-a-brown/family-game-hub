@@ -168,6 +168,37 @@ html.fc-study,html.fc-study body{overflow:hidden;overscroll-behavior:none;}
 .acts .bb{min-height:60px;font-size:1.1rem;}
 .acts .bb.flipb{width:74px;padding:0;}
 .acts .bb.flipb .ico{width:26px;height:26px;}
+/* Hold to spell (the Spelling bee words): the microphone button, and the letters heard against the word */
+.acts .bb.mic{flex-direction:column;gap:2px;min-width:124px;padding:6px 12px;font-size:.92rem;position:relative;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--lv:0;}
+.acts .bb.mic .ico{width:26px;height:26px;}
+.acts .bb.mic.hold{transform:translate(3px,3px);box-shadow:0 0 0 var(--blk);}
+.acts .bb.mic.rec{background:#ff5b6e;color:#fff;}
+.acts .bb.mic.rec::after{content:"";position:absolute;inset:-6px;border-radius:16px;border:4px solid #ff5b6e;pointer-events:none;
+  opacity:calc(.35 + var(--lv) * .65);transform:scale(calc(1 + var(--lv) * .08));transition:transform .06s,opacity .06s;}
+.acts .bb.mic.wait{opacity:.75;}
+.acts .bb.mic.wait .ico{animation:fcmic 1s ease-in-out infinite;}
+@keyframes fcmic{50%{transform:scale(.8);opacity:.5;}}
+@media (max-width:360px){.acts .bb.mic{min-width:104px;padding-left:6px;padding-right:6px;font-size:.84rem;}}
+.bb.nudge{animation:fcnudge .5s ease 2;}
+@keyframes fcnudge{30%{transform:translateY(-6px);}60%{transform:translateY(0);}80%{transform:translateY(-2px);}}
+.spres{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:6;width:min(94%,560px);background:#fff;color:var(--blk);
+  border:var(--bw) solid var(--blk);border-radius:14px;box-shadow:5px 5px 0 var(--blk);padding:10px 12px 12px;display:flex;flex-direction:column;
+  align-items:center;gap:6px;text-align:center;animation:fcres .28s cubic-bezier(.3,1.4,.5,1);}
+.spres b{font-family:var(--display);font-weight:800;font-size:1.05rem;}
+.spres.yes b{color:#118a3c;}.spres.nope b{color:#d42a3a;}
+.spres .sl{font-weight:750;font-size:.9rem;}
+.spres .tl{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;}
+.spres .tl i{font-style:normal;font-family:var(--display);font-weight:800;width:var(--tw,26px);height:calc(var(--tw,26px) * 1.15);display:grid;place-items:center;font-size:calc(var(--tw,26px) * .62);
+  border:2px solid var(--blk);border-radius:6px;background:#fff;animation:fctile .3s both;}
+.spres .tl.said i.ok{background:var(--good);}
+.spres .tl.said i.no{background:var(--bad);color:#fff;}
+.spres .tl.want i.no{background:#ffd23f;}
+@media (max-height:560px){.spres{padding:6px 10px 8px;gap:3px;}.spres b{font-size:.95rem;}.spres .sl{font-size:.82rem;}}
+.spres{cursor:pointer;}
+@keyframes fcres{from{transform:translate(-50%,20px);opacity:0;}}
+@keyframes fctile{from{transform:scale(.4);opacity:0;}}
+@media (prefers-reduced-motion:reduce){.spres,.spres .tl i,.bb.nudge{animation:none;}}
 @media (orientation:landscape) and (max-height:560px){
   .study{grid-template-columns:minmax(0,1fr) 190px;grid-template-rows:auto 1fr;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));}
   .study .bar{grid-column:1 / -1;}

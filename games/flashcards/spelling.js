@@ -465,8 +465,73 @@
     var pr = a.play();
     if (pr && pr.then) pr.then(function () { done('rec'); }, fall); else done('rec');
   }
+  // stop whatever is being said (the player is about to spell)
+  function hush() { if (player) try { player.pause(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
   // say the sentence the word is used in
   function saySentence(w) { if (w) { if (player) try { player.pause(); } catch (e) {} speak(w.x.replace(/_{3,}/g, w.v || w.w)); } }
 
-  window.FCSpell = { ALL: ALL, TIERS: TIERS, of: of, origin: origin, accepts: accepts, cards: cards, front: front, back: back, say: say, saySentence: saySentence, slug: slug };
+  // ── Hearing a speller: the letters in what the listener wrote down, and whether they spell the word ──
+  // The names a letter goes by when it is written out as a word ("bee", "double you"), so "Bee, ee, ay" still reads B-E-A.
+  var NAMES = {
+    a: 'a ay eh', b: 'b be bee', c: 'c see sea cee', d: 'd dee', e: 'e ee', f: 'f ef eff', g: 'g gee', h: 'h aitch haitch',
+    i: 'i eye', j: 'j jay', k: 'k kay', l: 'l el ell', m: 'm em', n: 'n en', o: 'o oh owe', p: 'p pee pea', q: 'q cue queue',
+    r: 'r are ar', s: 's es ess', t: 't tee tea', u: 'u you yu', v: 'v vee', w: 'w dubya', x: 'x ex', y: 'y why wy', z: 'z zee zed'
+  };
+  var LN = {}; Object.keys(NAMES).forEach(function (k) { NAMES[k].split(' ').forEach(function (n) { LN[n] = k; }); });
+  function plainLetters(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
+  // the letters said, in order; a word said whole (the word before and after the spelling) is left out
+  function heard(text) {
+    var t = String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var tok = t.split(/[\s,.;:!?"()\u2013\u2014-]+/).filter(Boolean), out = [], dbl = 0;
+    for (var i = 0; i < tok.length; i++) {
+      var raw = tok[i].replace(/[^A-Za-z']/g, ''), w = raw.toLowerCase().replace(/'/g, '');
+      if (!w) continue;
+      if (w === 'double' || w === 'dbl') {
+        var nx = (tok[i + 1] || '').toLowerCase().replace(/[^a-z]/g, '');
+        if (nx === 'you' || nx === 'u') { out.push('w'); i++; continue; }
+        dbl = 1; continue;
+      }
+      var L = null;
+      if (w.length === 1) L = w;
+      else if (LN[w]) L = LN[w];
+      else if (raw.length > 1 && raw === raw.toUpperCase() && raw.replace(/[^A-Z]/g, '').length === raw.length) {
+        // the letters run together in capitals (INSURECTION): every one of them was said
+        raw.toLowerCase().split('').forEach(function (ch) { out.push(ch); });
+        dbl = 0; continue;
+      }
+      if (!L) continue;
+      out.push(L); if (dbl) out.push(L); dbl = 0;
+    }
+    return out.join('');
+  }
+  // was the word spelled right? (accents, spaces, hyphens and capitals aren't spelled out, so they don't count)
+  function spelledRight(w, letters) {
+    var said = plainLetters(letters);
+    for (var i = 0, a = accepts(w); i < a.length; i++) if (plainLetters(a[i]) === said) return a[i];
+    return null;
+  }
+  // the letters said and the nearest accepted spelling, each letter marked right or wrong (an edit-distance alignment):
+  // {said: [{l, ok}], right: [{l, ok}], word} where a letter of the word is wrong when it was missed or said differently
+  function marks(w, letters) {
+    var said = plainLetters(letters), best = null;
+    accepts(w).forEach(function (sp) {
+      var t = plainLetters(sp), n = said.length, m = t.length, D = [], i, j;
+      for (i = 0; i <= n; i++) { D[i] = [i]; for (j = 1; j <= m; j++) D[i][j] = i ? 0 : j; }
+      for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (said[i - 1] === t[j - 1] ? 0 : 1));
+      var a = [], b = []; i = n; j = m;
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + (said[i - 1] === t[j - 1] ? 0 : 1)) { a[i - 1] = b[j - 1] = said[i - 1] === t[j - 1]; i--; j--; }
+        else if (j > 0 && D[i][j] === D[i][j - 1] + 1) { b[j - 1] = false; j--; }
+        else { a[i - 1] = false; i--; }
+      }
+      if (!best || D[n][m] < best.d) best = { d: D[n][m], a: a, b: b, t: t, word: sp };
+    });
+    return {
+      said: said.split('').map(function (ch, k) { return { l: ch, ok: !!best.a[k] }; }),
+      right: best.t.split('').map(function (ch, k) { return { l: ch, ok: !!best.b[k] }; }), word: best.word
+    };
+  }
+
+  window.FCSpell = { ALL: ALL, TIERS: TIERS, of: of, origin: origin, accepts: accepts, cards: cards, front: front, back: back, say: say, saySentence: saySentence, slug: slug,
+    heard: heard, spelledRight: spelledRight, marks: marks, hush: hush };
 })();

@@ -364,12 +364,45 @@ async function spend(acct) {
   return DAILY() - n;
 }
 
+// ── Listening to a speller (the Spelling bee words' Hold to spell) ──────────
+// The page records the player spelling the word aloud and sends it here; OpenAI's transcriber writes the letters down.
+// The word itself is never sent to the transcriber, so it can't nudge a wrong spelling toward the right one.
+const SPELL_DAILY = () => Math.max(1, +process.env.SPELL_DAILY || 600);
+const TRANSCRIBE_MODEL = () => process.env.TRANSCRIBE_MODEL || 'gpt-4o-transcribe';
+async function hearSpelling(acct, body) {
+  const b64 = String(body.audio || '');
+  if (!b64 || b64.length > 4000000) throw Object.assign(new Error('That recording was too long. Hold the button only while you spell.'), { status: 400 });
+  const day = new Date().toISOString().slice(0, 10);
+  const ref = db.doc('aiUse/' + acct.replace(/[^A-Za-z0-9_:-]/g, '_') + '_' + day + '_spell');
+  const n = await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref), used = (s.exists && s.data().n) || 0;
+    if (used >= SPELL_DAILY()) return -1;
+    tx.set(ref, { n: used + 1, acct, day, ts: Date.now() }, { merge: true });
+    return used + 1;
+  });
+  if (n < 0) throw Object.assign(new Error('That is all the spelling checks for today. Try again tomorrow.'), { status: 429 });
+  const mime = /^audio\/[a-z0-9.+-]+/i.exec(String(body.mime || '')) ? String(body.mime).split(';')[0] : 'audio/webm';
+  const ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : /wav/.test(mime) ? 'wav' : /mpeg|mp3/.test(mime) ? 'mp3' : 'webm';
+  const fd = new FormData();
+  fd.append('file', new Blob([Buffer.from(b64, 'base64')], { type: mime }), 'spelling.' + ext);
+  fd.append('model', TRANSCRIBE_MODEL());
+  fd.append('language', 'en');
+  fd.append('prompt', 'A student at a spelling bee spells a word out loud one letter at a time, and may say the word before ' +
+    'and after it. Write each letter exactly as it was said, as a capital letter, with hyphens between the letters, even when ' +
+    'the letters spell a word wrongly, for example: Insurrection. I-N-S-U-R-R-E-C-T-I-O-N. Insurrection.');
+  const r = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY }, body: fd });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { console.error('flashcardsAi spell:', r.status, JSON.stringify(j).slice(0, 300)); throw new Error('The listener did not answer. Try again.'); }
+  return { text: String(j.text || '').slice(0, 2000) };
+}
+
 exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 540, memory: '256MiB', maxInstances: 5, cors: ORIGINS }, async (req, res) => {
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   try {
     const body = typeof req.body === 'object' && req.body ? req.body : JSON.parse(req.body || '{}');
     const acct = await account(body);
     if (body.op === 'check') { res.json({ ok: true }); return; }   // the sign-in alone, no AI (the deploy's own test)
+    if (body.op === 'spell') { res.json(await hearSpelling(acct, body)); return; }
     const request = clipReq(body.request);
     const n = Math.min(60, Math.max(4, Math.round(+body.count || 20)));
     if (!request) throw Object.assign(new Error('Say what the cards should be about.'), { status: 400 });

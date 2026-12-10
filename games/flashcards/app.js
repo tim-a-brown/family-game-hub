@@ -755,7 +755,11 @@
     var bGot = el('button', { class: 'bb g gr', type: 'button', html: three ? esc(s.gr[2]) : ic('check') + 'Got it' });
     var bPart = three ? el('button', { class: 'bb y gr', type: 'button', text: s.gr[1] }) : null;
     var bShow = three ? el('button', { class: 'bb a show', type: 'button', html: ic('eye') + 'Show the answer' }) : null;
-    var acts = el('div', { class: 'acts' + (three ? ' three' : '') }, three ? [bShow, bAgain, bPart, bGot] : [bAgain, bFlip, bGot]);
+    // a set of spelling bee words can be spelled aloud: hold the button, spell, let go, and the word is checked
+    var canSpell = !three && window.FCSpell && window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia &&
+      s.cards.some(function (c) { return c.k === 'sp'; });
+    var bMic = canSpell ? el('button', { class: 'bb a mic', type: 'button', 'aria-label': 'Hold to spell the word', html: MIC + '<span class="ml">Hold to spell</span>' }) : null;
+    var acts = el('div', { class: 'acts' + (three ? ' three' : '') + (bMic ? ' sp' : '') }, three ? [bShow, bAgain, bPart, bGot] : [bAgain, bMic || bFlip, bGot]);
     var box = el('div', { class: 'study' }, [
       el('div', { class: 'bar' }, [el('button', { class: 'bb sm', type: 'button', html: ic('close') + 'Stop', onclick: function () { tap(); finish(true); } }), prog, cnt]),
       area, acts
@@ -781,7 +785,8 @@
       if (card) card.remove();
       if (!S.q.length) { finish(false); return; }
       var c = S.q[0];
-      acts.classList.remove('shown');
+      acts.classList.remove('shown'); bAgain.classList.remove('nudge');
+      var oldRes = area.querySelector('.spres'); if (oldRes) oldRes.remove();
       card = el('div', { class: 'fcard' }, [sides(s, c), el('div', { class: 'stamp ok', text: 'Got it' }), el('div', { class: 'stamp no', text: 'Again' })]);
       card.style.transform = 'translateY(16px) scale(.96)'; card.style.opacity = '0';
       area.appendChild(card);
@@ -856,6 +861,44 @@
     bAgain.addEventListener('click', function () { decide('m'); });
     bGot.addEventListener('click', function () { decide('k'); });
     bFlip.addEventListener('click', flip);
+    var lis = null;
+    if (bMic) {
+      lis = speller(bMic, function (text) { judged(text); });
+    }
+    // what the listener heard: the letters said against the word, right or wrong
+    function judged(text) {
+      var c = S && S.q[0], n = card; if (!n || !c || c.k !== 'sp') return;
+      var w = FCSpell.of(c); if (!w) return;
+      var h = FCSpell.heard(text);
+      if (!h) { Kit.toast('No letters came through. Hold the button and say each letter of the word.'); Kit.haptic('error'); return; }
+      var right = FCSpell.spelledRight(w, h), m = FCSpell.marks(w, h);
+      var old = area.querySelector('.spres'); if (old) old.remove();
+      function tiles(list, cls) {
+        return el('div', { class: 'tl ' + cls }, list.map(function (x, i) {
+          var t = el('i', { class: x.ok ? 'ok' : 'no', text: x.l.toUpperCase() }); t.style.animationDelay = (i * 45) + 'ms'; return t;
+        }));
+      }
+      var res = el('div', { class: 'spres blk ' + (right ? 'yes' : 'nope') }, right ? [
+        el('b', { text: 'You spelled it right!' }), tiles(m.said, 'said')
+      ] : [
+        el('b', { text: 'Not quite. You spelled' }), tiles(m.said, 'said'),
+        el('span', { class: 'sl', text: 'The word is spelled' }), tiles(m.right, 'want')
+      ]);
+      res.addEventListener('click', function () { res.remove(); });   // a tap puts it away, to see the card under it
+      area.appendChild(res);
+      // the letters stay on one line: each tile as large as the strip allows, 26px at most
+      var most = Math.max(m.said.length, right ? 0 : m.right.length, 1), room = res.clientWidth - 28;
+      res.style.setProperty('--tw', Math.max(14, Math.min(26, Math.floor((room - 3 * (most - 1)) / most))) + 'px');
+      if (right) {
+        Kit.sfx('good'); Kit.haptic('success');
+        n.querySelector('.stamp.ok').style.opacity = 1;
+        setTimeout(function () { if (card === n && !S.busy) decide('k'); }, 1700);
+      } else {
+        Kit.sfx('bad'); Kit.haptic('error');
+        if (!n.classList.contains('flip')) flip();
+        bAgain.classList.add('nudge');
+      }
+    }
     if (three) { bPart.addEventListener('click', function () { decide('p'); }); bShow.addEventListener('click', flip); }
     function key(e) {
       if (panes.length || e.metaKey || e.ctrlKey) return;
@@ -867,7 +910,7 @@
     document.addEventListener('keydown', key);
     var ro = new ResizeObserver(function () { layout(); });
     ro.observe(area);
-    S.off = function () { document.removeEventListener('keydown', key); ro.disconnect(); };
+    S.off = function () { document.removeEventListener('keydown', key); ro.disconnect(); if (lis) lis.off(); };
     function finish(stopped) {
       var sess = S; stopStudy();
       var seen = sess.deck.filter(function (c) { return sess.first[c.id]; });
@@ -877,6 +920,92 @@
       drawDone(s, sess, seen, stopped);
     }
     layout(); next();
+  }
+
+  // ── Hold to spell: the microphone is heard only while the button is held, then the recording goes to the listener ──
+  var MIC = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/>' +
+    '<path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  function speller(btn, done) {
+    var stream = null, rec = null, chunks = [], t0 = 0, holding = false, busy = false, ac = null, an = null, src = null, raf = 0, pid = null;
+    var label = btn.querySelector('.ml');
+    function say(t) { label.textContent = t; }
+    function live() { return stream && stream.getAudioTracks().some(function (t) { return t.readyState === 'live'; }); }
+    function mime() {
+      var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+      for (var i = 0; i < c.length; i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i];
+      return '';
+    }
+    // the button's ring follows the voice
+    function meter() {
+      try {
+        if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state === 'suspended') ac.resume();
+        if (src) src.disconnect();
+        src = ac.createMediaStreamSource(stream); an = ac.createAnalyser(); an.fftSize = 512; src.connect(an);
+        var d = new Uint8Array(an.fftSize);
+        (function loop() {
+          if (!holding) { btn.style.setProperty('--lv', 0); return; }
+          an.getByteTimeDomainData(d);
+          var p = 0; for (var i = 0; i < d.length; i++) p = Math.max(p, Math.abs(d[i] - 128));
+          btn.style.setProperty('--lv', Math.min(1, p / 60).toFixed(2));
+          raf = requestAnimationFrame(loop);
+        })();
+      } catch (e) {}
+    }
+    function begin() {
+      chunks = []; var m = mime();
+      try { rec = m ? new MediaRecorder(stream, { mimeType: m }) : new MediaRecorder(stream); } catch (e) { rec = new MediaRecorder(stream); }
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.start(); t0 = Date.now();
+      btn.classList.add('rec'); say('Listening'); Kit.haptic('light'); meter();
+    }
+    function reset() { btn.classList.remove('hold', 'rec', 'wait'); say('Hold to spell'); }
+    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    btn.addEventListener('pointerdown', function (e) {
+      if (busy || e.button > 0) return;
+      e.preventDefault(); holding = true; pid = e.pointerId;
+      try { btn.setPointerCapture(pid); } catch (er) {}
+      FCSpell.hush(); btn.classList.add('hold');
+      if (live()) { begin(); return; }
+      var first = !stream; say('Getting ready');
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (st) {
+        stream = st;
+        if (holding) begin(); else { reset(); if (first) Kit.toast('The microphone is on. Now hold the button the whole time you spell the word.'); }
+      }, function () {
+        holding = false; reset();
+        Kit.toast('Flashcards needs the microphone to hear you spell. Allow it for this site in your browser\u2019s settings.');
+      });
+    });
+    function up(e) {
+      if (!holding || (e && e.pointerId !== pid)) return;
+      holding = false; cancelAnimationFrame(raf);
+      if (!rec || rec.state === 'inactive') { if (!btn.classList.contains('rec')) reset(); return; }
+      var r = rec, long = Date.now() - t0; rec = null;
+      r.onstop = function () {
+        var type = (r.mimeType || (chunks[0] && chunks[0].type) || 'audio/webm');
+        var blob = new Blob(chunks, { type: type });
+        if (long < 700 || !blob.size) { reset(); Kit.toast('Hold the button the whole time you spell the word, then let go.'); return; }
+        busy = true; btn.classList.remove('rec'); btn.classList.add('wait'); say('Checking');
+        var fr = new FileReader();
+        fr.onload = function () {
+          var b64 = String(fr.result).split(',')[1] || '';
+          call({ op: 'spell', audio: b64, mime: type }).then(function (j) { busy = false; reset(); done(j.text || ''); },
+            function (er) { busy = false; reset(); Kit.toast(er.message || 'The listener did not answer. Try again.'); });
+        };
+        fr.readAsDataURL(blob);
+      };
+      try { r.stop(); } catch (er) { reset(); }
+    }
+    btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
+    return {
+      off: function () {
+        holding = false; cancelAnimationFrame(raf);
+        try { if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); } } catch (e) {}
+        if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+        try { if (ac) ac.close(); } catch (e) {}
+        stream = null;
+      }
+    };
   }
 
   function drawDone(s, sess, seen, stopped) {
@@ -1313,7 +1442,7 @@
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.status === 401 && !again && /^g:/.test(acct)) { console.warn('[flashcards] sign-in refused, trying a fresh token', j.why); return call(body, true); }
-        if (!r.ok || !j.set) {
+        if (!r.ok || (!j.set && typeof j.text !== 'string')) {
           if (r.status === 401) console.warn('[flashcards] sign-in refused', j.why);
           throw new Error(j.error || (r.status === 404 ? 'The AI maker is not set up yet.' : 'The AI maker did not answer (' + r.status + ').'));
         }
@@ -1363,7 +1492,8 @@
       '<h3>Table</h3><ul><li>Every card lies on the table at once. Tap a card to turn it over.</li><li>Hold a card, then drag it to move it. With a mouse, just drag. The table keeps your order.</li><li>Shuffle, Sort and Turn all over are at the top, with S, M and L for the size of the cards.</li></ul>' +
       '<h3>Spelling bee words</h3><ul><li>Ready-made has every word of the 2026-2027 school study list, grouped as One Bee, Two Bee and Three Bee. Each card shows how the word is said, where it came from, what it means and a sentence with the word left out.</li>' +
       '<li>The word is said aloud as each card comes up. Tap the speaker to hear it again.</li>' +
-      '<li>Spell it out loud or on paper, then turn the card over to check.</li></ul>' +
+      '<li>Hold Hold to spell and say each letter, then let go. A spelling that’s right counts as Got it. A wrong one turns the card over and shows the letters that were off. You need to be signed in, since the letters are heard by the AI.</li>' +
+      '<li>You can also spell it on paper and turn the card over to check.</li></ul>' +
       '<h3>Colors</h3><ul><li>Tap the square beside a set’s title to pick its colors, or mix your own.</li></ul>'
   });
 
