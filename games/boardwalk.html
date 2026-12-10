@@ -674,10 +674,11 @@
     var href = Math.max(520, Math.min(1000, T.view.clientHeight));
     var vy = -(b[2] - a[2]) / dt / href;             // screen heights a second, up is positive
     var vx = (b[1] - a[1]) / dt / href;
-    if (vy < (final ? 0.45 : 0.35)) return null;
+    if (vy < (final ? 0.24 : 0.18)) return null;
     d.up = true;
-    var s = Math.max(1.6, Math.min(8.4, 1.35 + 1.62 * vy));
-    var ang = Math.max(-0.12, Math.min(0.12, Math.atan2(vx, vy) * 0.42));
+    // (half the flick it once took: a relaxed flick of about 0.5 screen heights a second reaches the rings, about 1 the 100s)
+    var s = Math.max(1.6, Math.min(8.4, 1.35 + 3.24 * vy));
+    var ang = Math.max(-0.09, Math.min(0.09, Math.atan2(vx, vy) * 0.21));
     // the curve: how far the middle of the upward stroke strayed from the straight line between its ends
     var w = 0, upPts = pts.filter(function (p, i) { return i === 0 || p[2] <= pts[0][2]; });
     if (upPts.length >= 4) {

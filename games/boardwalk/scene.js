@@ -9,6 +9,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const C = window.BoardwalkCore;
+const DZ = C.HUMP.z - 1.15;   // (how much longer the lane is than the first one, whose numbers the room was placed by)
 const R = C.R, B = C.BOARD, ST = Math.sin(C.TILT), CT = Math.cos(C.TILT);
 // the physics has x to the right as the player sees it; the camera looks down +z, where +x is on the left
 const V = (x, y, z) => new THREE.Vector3(-x, y, z);
@@ -394,11 +395,11 @@ export function create(canvas, opts) {
   // lights: a warm wash over the alley, colored spill from the neon
   scene.add(new THREE.HemisphereLight('#8f7bd6', '#1a0d24', 0.35));
   const key = new THREE.DirectionalLight('#ffe8c8', 0.9); key.position.set(-1.5, 4, -1); scene.add(key);
-  const spot = new THREE.SpotLight('#fff4e0', 5, 5, 0.5, 0.6, 1.2); spot.position.set(0, 2.0, 1.3); spot.target.position.set(0, 0.4, 2.6); scene.add(spot, spot.target);
+  const spot = new THREE.SpotLight('#fff4e0', 5, 5, 0.5, 0.6, 1.2); spot.position.set(0, 2.0, 1.3 + DZ); spot.target.position.set(0, 0.4, 2.6 + DZ); scene.add(spot, spot.target);
   // a soft light from the player's side, so the faces of the pipes (and the scores printed on them) read
-  const fill = new THREE.DirectionalLight('#fff1dc', 0.75); fill.position.set(0, 1.1, -0.6); fill.target.position.set(0, 0.35, 2.0); scene.add(fill, fill.target);
-  const pinkL = new THREE.PointLight('#ff3fa4', 1.4, 3, 1.6); pinkL.position.copy(V(0.7, 1.0, 1.7)); scene.add(pinkL);
-  const cyanL = new THREE.PointLight('#2ad4ff', 1.4, 3, 1.6); cyanL.position.copy(V(-0.7, 1.0, 1.7)); scene.add(cyanL);
+  const fill = new THREE.DirectionalLight('#fff1dc', 0.75); fill.position.set(0, 1.1, -0.6); fill.target.position.set(0, 0.35, 2.0 + DZ); scene.add(fill, fill.target);
+  const pinkL = new THREE.PointLight('#ff3fa4', 1.4, 3, 1.6); pinkL.position.copy(V(0.7, 1.0, 1.7 + DZ)); scene.add(pinkL);
+  const cyanL = new THREE.PointLight('#2ad4ff', 1.4, 3, 1.6); cyanL.position.copy(V(-0.7, 1.0, 1.7 + DZ)); scene.add(cyanL);
   
 
   // ── materials
@@ -422,25 +423,25 @@ export function create(canvas, opts) {
 
   // ── the room
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), M.carpet);
-  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.72, 4); scene.add(floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.72, 4 + DZ); scene.add(floor);
   // a back wall with a few signs from the rest of the arcade, glowing in the dark
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(24, 8), new THREE.MeshStandardMaterial({ color: '#0d0820', roughness: 1 }));
-  wall.position.set(0, 2.5, 6.5); wall.rotation.y = Math.PI; scene.add(wall);
+  wall.position.set(0, 2.5, 6.5 + DZ); wall.rotation.y = Math.PI; scene.add(wall);
   const signs = [];
   [['TICKETS', '#ffd23f', -2.6, 2.4], ['PRIZES', '#7bff6a', 2.7, 2.1], ['ARCADE', '#2ad4ff', -0.2, 3.6]].forEach(([txt, col, x, y]) => {
     const t = canvasTex(512, 128, (g, w, h) => { g.font = '400 84px "Bungee", "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = col; g.shadowBlur = 28; g.fillStyle = col; g.fillText(txt, w / 2, h / 2 + 4); g.fillText(txt, w / 2, h / 2 + 4); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({ map: t, transparent: true, color: '#ffffff' }));
-    m.position.copy(V(x, y, 6.4)); m.rotation.y = Math.PI; scene.add(m); signs.push(m);
+    m.position.copy(V(x, y, 6.4 + DZ)); m.rotation.y = Math.PI; scene.add(m); signs.push(m);
   });
   // the next alleys over: dark cabinets with a strip of light along each, so a wide window sees a row of machines
   for (const side of [-1, 1]) for (let k = 1; k <= 2; k++) {
     const g = new THREE.Group();
-    const lane2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.95, 2.4), M.cab); lane2.position.set(0, -0.25, 1.0); g.add(lane2);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(0.84, 2.3, 0.6), M.cab); top.position.set(0, 0.45, 2.6); g.add(top);
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 2.4), new THREE.MeshBasicMaterial({ color: side > 0 ? '#ff3fa4' : '#2ad4ff' }));
-    strip.position.set(side * -0.41, 0.23, 1.0); g.add(strip);
+    const lane2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.95, 2.4 + DZ), M.cab); lane2.position.set(0, -0.25, 1.0 + DZ / 2); g.add(lane2);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(0.84, 2.3, 0.6), M.cab); top.position.set(0, 0.45, 2.6 + DZ); g.add(top);
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 2.4 + DZ), new THREE.MeshBasicMaterial({ color: side > 0 ? '#ff3fa4' : '#2ad4ff' }));
+    strip.position.set(side * -0.41, 0.23, 1.0 + DZ / 2); g.add(strip);
     const mq = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.18), new THREE.MeshBasicMaterial({ color: k === 1 ? '#3a1550' : '#14304a' }));
-    mq.rotation.y = Math.PI; mq.position.set(0, 1.35, 2.29); g.add(mq);
+    mq.rotation.y = Math.PI; mq.position.set(0, 1.35, 2.29 + DZ); g.add(mq);
     g.position.copy(V(side * (0.62 + (k - 1) * 0.95 + 0.42), 0, 0)); scene.add(g);
   }
 
@@ -625,8 +626,8 @@ export function create(canvas, opts) {
   function applyCam() {
     // during a shot the camera eases forward and down toward the board, then comes back
     const k = camShot;
-    const p = camBase.pos.clone().lerp(new THREE.Vector3(0, 0.82, 0.55), k * 0.55);
-    const l = camBase.look.clone().lerp(new THREE.Vector3(0, 0.5, 2.45), k * 0.6);
+    const p = camBase.pos.clone().lerp(new THREE.Vector3(0, 0.82, 0.55 + DZ), k * 0.55);
+    const l = camBase.look.clone().lerp(new THREE.Vector3(0, 0.5, 2.45 + DZ), k * 0.6);
     p.z -= camPull * 0.2;
     camera.position.copy(p); camera.lookAt(l);
     camera.fov = camBase.fov * (1 - k * 0.12); camera.aspect = vw / vh; camera.updateProjectionMatrix();

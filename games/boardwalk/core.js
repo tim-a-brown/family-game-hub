@@ -16,10 +16,10 @@
   'use strict';
   var G = 9.81;
   var R = 0.022;                       // ball radius (a wooden ball about 1.7 inches across)
-  var LANE = { len: 1.15, half: 0.30, fric: 0.20, rail: 0.55 };
-  var HUMP = { z: 1.15, len: 0.34, h: 0.10, ang: 0.62 };   // the ramp: starts at z, rises h over len, leaves at ang
+  var LANE = { len: 2.30, half: 0.30, fric: 0.20, rail: 0.55 };
+  var HUMP = { z: 2.30, len: 0.34, h: 0.10, ang: 0.62 };   // the ramp: starts at z, rises h over len, leaves at ang
   var TILT = 0.68;                     // the board's tilt (about 39 degrees)
-  var BOARD = { z: 1.67, y: 0.02, len: 0.70, half: 0.30 };
+  var BOARD = { z: 2.82, y: 0.02, len: 0.70, half: 0.30 };
   var ST = Math.sin(TILT), CT = Math.cos(TILT);
 
   // Rings and cups: c the center (u, v), r the lip radius, h the hole (u, v, radius), pts what it scores.
@@ -58,7 +58,7 @@
   function lane(shot, out) {
     var dt = 1 / 240, x = shot.x, z = 0.12, s = shot.s, a = shot.a, w = shot.w || 0;
     var vx = Math.sin(a) * s, vz = Math.cos(a) * s, t = 0, path = out ? [] : null, hits = 0;
-    var spin = w * 0.9;
+    var spin = w * 0.33;   // (the long lane gives a spin longer to bend the ball, so it starts gentler)
     while (true) {
       t += dt;
       var sp = Math.hypot(vx, vz);
@@ -250,16 +250,16 @@
   // ── Robots ──────────────────────────────────────────────────────────────────
   // Each skill aims at a hole it rates by its own steadiness, then its hand shakes by that much.
   var LEVELS = {
-    easy: { sx: 0.05, ss: 0.55, sa: 0.040, aim: [30, 40], look: 0 },
-    normal: { sx: 0.03, ss: 0.26, sa: 0.020, aim: [30, 40, 50], look: 6 },
-    hard: { sx: 0.014, ss: 0.13, sa: 0.011, aim: [40, 50], look: 12 },
+    easy: { sx: 0.05, ss: 0.55, sa: 0.020, aim: [30, 40], look: 0 },
+    normal: { sx: 0.03, ss: 0.26, sa: 0.010, aim: [30, 40, 50], look: 6 },
+    hard: { sx: 0.014, ss: 0.13, sa: 0.0055, aim: [40, 50], look: 12 },
     expert: { sx: 0.012, ss: 0.13, sa: 0.016, aim: [40, 50, 100], look: 16 }
   };
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function gauss(r) { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
-  var AIMS = null, AIMS0 = {"10":{"s":2.295,"a":0},"20":{"s":2.5204,"a":0},"30":{"s":2.7662,"a":0},"40":{"s":3.0504,"a":0},"50":{"s":3.3571,"a":0},"L":{"s":4.825,"a":-0.11386},"R":{"s":4.825,"a":0.11386}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var AIMS = null, AIMS0 = {"10":{"s":2.3954,"a":0},"20":{"s":2.6164,"a":0},"30":{"s":2.8654,"a":0},"40":{"s":3.169,"a":0},"50":{"s":3.4279,"a":0},"L":{"s":4.8483,"a":-0.08204},"R":{"s":4.8483,"a":0.08204}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }

@@ -2200,14 +2200,17 @@ Underlying principles for everything:
   `games/boardwalk/scene.js` (`BWScene`), history `hist/boardwalk.js`, demo `games/demos/boardwalk.js`,
   `node scripts/boardwalk-sim.js` (every speed up the lane, each skill's average over 400 balls; `--aims` prints the
   robots' aiming table, `AIMS0` in core.js, to paste in after any change to the lane, hump, board or rings).
-- Physics: a ball rolls up the lane, climbs the hump, flies onto a tilted board and bounces and rolls there; concentric
+- Physics: a ball rolls up the lane (2.3 m to the hump, twice the first one's length: Tim, 2026-12-10, "twice as long";
+  the room's fixed pieces in scene.js are placed by `DZ`, the extra length), climbs the hump, flies onto a tilted board and bounces and rolls there; concentric
   pipes 10 to 50 with a hole at the bottom of each band and the 50 in the middle, two 100 cups in the top corners; lips a
   fast ball can hop over (`hop`), a 10 lip that lets a ball from above fall in, cup rims that kick out an edge landing.
-- A flick is the shot: speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
+- A flick is the shot (half the effort it first took, Tim, 2026-12-10: about 0.5 screen heights a second reaches the
+  rings, 1 the 100s; the aim and the curve were scaled down so the longer lane bends a ball as far as before): speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
   point from where it starts across the lane, curve from how the path bent (`shotFrom`). Hints draw the aim line and the
   landing ring (`C.landing`). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
-  `boardwalk_tickets`. Robots measured (the short board): Easy about 230 a game, Normal 350, Hard 395, Expert 485.
+  `boardwalk_tickets`. Robots measured (the long lane, their aim's wobble halved for it): Easy about 245 a game, Normal 345, Hard 400, Expert
+  500.
 - **The lit backglass** (Tim, 2026-12-09: "a classic Skee-Ball arcade style lit background"): the panel over the board is
   one canvas painted once (`marqueeTex` in scene.js, again only when the lettering's face arrives): a sunburst from the
   score window, a chrome-bezeled arch of red lacquer with gold rays and a gold neon line, SKEE-BALL drawn as a cover
