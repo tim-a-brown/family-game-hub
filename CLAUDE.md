@@ -989,6 +989,12 @@ Underlying principles for everything:
   with an ink edge (menu rows, Which games?, Daily puzzles, Home screen's rows, the online review, the players sheet,
   folded setup rows, How to play's goal); switches are the square ink switch lit in your color. A framed setup's page
   takes the sheet's color (`html.bk.k-insheet`). A new row in a sheet goes in the paper list in kit.css's Blocks section.
+- **The logo is four players round a table** (Tim, 2026-12-10, chosen as "J6"): four rounded color blocks in the
+  corners (#8b7cff, #ffd166, #ff7a8a, #4fd1c5) on ink (#0b0a1a), an ink ring (r 60) round a purple table (#3e3779, r 38),
+  and an ink head (r 16) at each corner of the ring, so the ring reads as shoulders. One inline SVG (viewBox 40 40 176
+  176) in index.html (`$('logo')`), kit.js (`HOME_LOGO`), online.js (`LOGO`), tour.js (`MARK`) and gate.html (the sign-in
+  logo and `hello()`'s intro, built from `MARK_BLOCKS` and `MARK_HEADS`); the icons are icon.svg and the PNGs made from
+  it. The old arcs logo is kept in `archive/logo-arcs-2026/` (not deployed: `archive/**` is in hosting.ignore).
 - **What a frame costs to draw in a large window** (Tim, 2026-11-19: "horse race got crazy jittery", then "any other games
   gonna suffer from large scale animations like horse race did?"). Safari draws a 2D canvas on the CPU, so a frame's cost
   grows with the window's pixels: anything that doesn't change from frame to frame is painted once for each size and

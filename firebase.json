@@ -16,6 +16,7 @@
       "scripts/**",
       "art/**",
       "mockups/**",
+      "archive/**",
       "functions/**"
     ],
     "headers": [

@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="/img/home-icon-180.png">
-<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=489">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/home-icon-180.png?v=490">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=490">
 <title>Game Night</title>
 <link rel="stylesheet" href="kit.css">
 <script src="sync.js"></script>
@@ -21,7 +21,7 @@
 body{display:flex;min-height:100dvh;}
 .gate{margin:auto;width:100%;max-width:400px;padding:calc(var(--safe-t) + 24px) 20px calc(var(--safe-b) + 24px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;}
 .logo{display:grid;place-items:center;width:84px;height:84px;border-radius:26px;margin-bottom:10px;overflow:hidden;
-  background:linear-gradient(180deg,#171530,#0b0a1c);box-shadow:inset 0 0 0 1px var(--w08), 0 14px 30px rgba(20,16,41,.55);transform:rotate(-6deg);animation:float 3.2s ease-in-out infinite;}
+  background:#0b0a1a;padding:0;box-shadow:inset 0 0 0 1px var(--w08), 0 14px 30px rgba(20,16,41,.55);transform:rotate(-6deg);animation:float 3.2s ease-in-out infinite;}
 .logo svg{width:84px;height:84px;display:block;}
 @keyframes float{50%{transform:translateY(-6px) rotate(-2deg);}}
 h1{font-family:var(--display);font-weight:400;font-size:2.6rem;}
@@ -98,16 +98,17 @@ h1{font-family:var(--display);font-weight:400;font-size:2.6rem;}
   .pad{gap:10px;} .g-pad .pin-hint{margin-top:12px;}
   .logo{width:72px;height:72px;} .logo svg{width:72px;height:72px;}
 }
-/* Signed in: the keypad fades away, and the Game Night mark builds itself: the four dots fly in from the corners of
-   the screen, the four arcs swirl in and lock into a ring, the ring flashes, and you pop into the middle of it */
+/* Signed in: the keypad fades away, and the Game Night mark builds itself: the tile drops in, the four color blocks
+   fly in from the corners of the screen, the table spins up, the four people sit down, the mark flashes, and you pop
+   into the middle of the table */
 .gate{transition:opacity .35s ease,transform .45s cubic-bezier(.5,0,.75,0),filter .35s;}
 .gate.out{opacity:0;transform:scale(.94);filter:blur(3px);pointer-events:none;}
 .hello{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;overflow:hidden;transition:opacity .35s ease,transform .45s cubic-bezier(.5,0,.75,0);}
 .hello.bye{opacity:0;transform:scale(1.25);}
 .hello .mk{position:relative;width:min(270px,64vw);aspect-ratio:1;}
 .hello .mk svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
-.hello .mk path,.hello .mk circle{transform-box:view-box;transform-origin:50% 50%;}
-.hello .mk path{filter:drop-shadow(0 0 6px currentColor);}
+.hello .mk rect,.hello .mk circle{transform-box:fill-box;transform-origin:50% 50%;}
+.hello .mk .bl{filter:drop-shadow(0 0 6px currentColor);}
 .hello .flash{position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;margin:-31% 0 0 -31%;border-radius:50%;opacity:0;
   background:radial-gradient(circle,rgba(255,255,255,.95) 0 30%,rgba(255,220,140,.45) 45%,rgba(255,220,140,0) 70%);}
 .hello .hav{position:absolute;left:50%;top:50%;width:40%;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);}
@@ -153,7 +154,7 @@ h1{font-family:var(--display);font-weight:400;font-size:2.6rem;}
   if (m === 'pin' || m === 'guest' || m === 'google') { location.replace('./index.html'); return; }
   if (FGHSync.warm) setTimeout(FGHSync.warm, 0);   // fetch the cloud code while the PIN is typed, not after
   var $ = function (id) { return document.getElementById(id); };
-  $('logo').innerHTML = '<svg viewBox="40 40 176 176" aria-hidden="true"><g fill="none" stroke-width="18" stroke-linecap="round"><path d="M148 72A58 58 0 0 1 184 108" stroke="#ffd166"/><path d="M184 148A58 58 0 0 1 148 184" stroke="#ff7a8a"/><path d="M108 184A58 58 0 0 1 72 148" stroke="#4fd1c5"/><path d="M72 108A58 58 0 0 1 108 72" stroke="#8b7cff"/></g><g fill="#fff"><circle cx="79" cy="79" r="16"/><circle cx="177" cy="79" r="16"/><circle cx="177" cy="177" r="16"/><circle cx="79" cy="177" r="16"/></g></svg>';
+  $('logo').innerHTML = '<svg viewBox="40 40 176 176" aria-hidden="true"><rect x="49" y="49" width="72" height="72" rx="12" fill="#8b7cff"/><rect x="135" y="49" width="72" height="72" rx="12" fill="#ffd166"/><rect x="135" y="135" width="72" height="72" rx="12" fill="#ff7a8a"/><rect x="49" y="135" width="72" height="72" rx="12" fill="#4fd1c5"/><circle cx="128" cy="128" r="60" fill="#0b0a1a"/><circle cx="128" cy="128" r="38" fill="#3e3779"/><g fill="#0b0a1a"><circle cx="80.6" cy="80.6" r="16"/><circle cx="175.4" cy="80.6" r="16"/><circle cx="175.4" cy="175.4" r="16"/><circle cx="80.6" cy="175.4" r="16"/></g></svg>';
 
   var pin = '', busy = false, slots = $('slots').children;
   ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'back'].forEach(function (k) {
@@ -307,9 +308,11 @@ h1{font-family:var(--display);font-weight:400;font-size:2.6rem;}
     });
     setTimeout(function () { inp.focus(); }, 350);
   }
-  // Signed in: fade the keypad away, build the Game Night mark around your avatar, say hello, then home
-  var MARK_ARCS = [['M148 72A58 58 0 0 1 184 108', '#ffd166'], ['M184 148A58 58 0 0 1 148 184', '#ff7a8a'], ['M108 184A58 58 0 0 1 72 148', '#4fd1c5'], ['M72 108A58 58 0 0 1 108 72', '#8b7cff']];
-  var MARK_DOTS = [[79, 79], [177, 79], [177, 177], [79, 177]];
+  // Signed in: fade the keypad away, build the Game Night mark around your avatar, say hello, then home.
+  // The mark (Tim, 2026-12-10): four color blocks, one a seat, round a purple table, each with a person (dark head
+  // and shoulders) sitting at it; MARK_BLOCKS are the blocks, MARK_HEADS the heads, as the logo in index.html draws them.
+  var MARK_BLOCKS = [[49, 49, '#8b7cff'], [135, 49, '#ffd166'], [135, 135, '#ff7a8a'], [49, 135, '#4fd1c5']];
+  var MARK_HEADS = [[80.6, 80.6], [175.4, 80.6], [175.4, 175.4], [80.6, 175.4]];
   function hello(back) {
     var name = '';
     try { name = (localStorage.getItem('my_name') || (FGHSync.label && FGHSync.label()) || '').trim(); } catch (e) {}
@@ -317,8 +320,13 @@ h1{font-family:var(--display);font-weight:400;font-size:2.6rem;}
     document.querySelector('.gate').classList.add('out');
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '40 40 176 176'); svg.setAttribute('aria-hidden', 'true');
-    var arcs = MARK_ARCS.map(function (a) { var p = document.createElementNS(NS, 'path'); p.setAttribute('d', a[0]); p.setAttribute('fill', 'none'); p.setAttribute('stroke', a[1]); p.setAttribute('stroke-width', '18'); p.setAttribute('stroke-linecap', 'round'); p.style.color = a[1]; p.style.opacity = '0'; svg.appendChild(p); return p; });
-    var dots = MARK_DOTS.map(function (d) { var c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', d[0]); c.setAttribute('cy', d[1]); c.setAttribute('r', '16'); c.setAttribute('fill', '#fff'); c.style.opacity = '0'; svg.appendChild(c); return c; });
+    function sv(tag, at) { var n = document.createElementNS(NS, tag); for (var k in at) n.setAttribute(k, at[k]); svg.appendChild(n); return n; }
+    var tile = sv('rect', { x: 40, y: 40, width: 176, height: 176, rx: 44, fill: '#0b0a1a', class: 'tl' });
+    var blocks = MARK_BLOCKS.map(function (b) { var r = sv('rect', { x: b[0], y: b[1], width: 72, height: 72, rx: 12, fill: b[2], class: 'bl' }); r.style.color = b[2]; r.style.opacity = '0'; return r; });
+    sv('circle', { cx: 128, cy: 128, r: 60, fill: '#0b0a1a' });
+    var table = sv('circle', { cx: 128, cy: 128, r: 38, fill: '#3e3779', class: 'tb' });
+    var heads = MARK_HEADS.map(function (d) { var c = sv('circle', { cx: d[0], cy: d[1], r: 16, fill: '#0b0a1a', class: 'hd' }); c.style.transform = 'scale(0)'; return c; });
+    tile.style.opacity = '0'; table.style.transform = 'scale(0)';
     var flash = Kit.el('i', { class: 'flash' });
     var hav = Kit.el('div', { class: 'hav' }, [name ? Kit.avatar.el(name, 'xl') : Kit.el('span', { class: 'avatar xl', html: Kit.icon('dice') })]);
     var mk = Kit.el('div', { class: 'mk' }, [flash, svg, hav]);
@@ -330,21 +338,21 @@ h1{font-family:var(--display);font-weight:400;font-size:2.6rem;}
     var A = function (n, k, o) { return n.animate ? n.animate(k, Object.assign({ fill: 'both' }, o)) : null; };
     setTimeout(function () {
       document.body.appendChild(box);
-      if (still) { arcs.concat(dots, [h2, sub]).forEach(function (n) { n.style.opacity = '1'; }); hav.style.transform = 'translate(-50%,-50%)'; Kit.sfx('good'); return; }
-      // the dots: each flies in from its own corner of the screen, overshoots toward the middle and settles
-      dots.forEach(function (c, k) {
-        var dx = MARK_DOTS[k][0] < 128 ? -1 : 1, dy = MARK_DOTS[k][1] < 128 ? -1 : 1;
-        A(c, [{ opacity: 0, transform: 'translate(' + dx * 330 + 'px,' + dy * 420 + 'px) scale(.5)' },
-              { opacity: 1, transform: 'translate(' + dx * -10 + 'px,' + dy * -10 + 'px) scale(1.25)', offset: .62 },
-              { opacity: 1, transform: 'translate(' + dx * 3 + 'px,' + dy * 3 + 'px) scale(.92)', offset: .82 },
-              { opacity: 1, transform: 'none' }], { duration: 620, delay: k * 80, easing: 'cubic-bezier(.3,.7,.4,1)' });
+      if (still) { [tile].concat(blocks, [h2, sub]).forEach(function (n) { n.style.opacity = '1'; }); [table].concat(heads).forEach(function (n) { n.style.transform = 'none'; }); hav.style.transform = 'translate(-50%,-50%)'; Kit.sfx('good'); return; }
+      // the tile drops into place, then the four seats: each block flies in from its own corner of the screen,
+      // overshoots toward the table and settles
+      A(tile, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.04)', offset: .7 }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,.7,.4,1)' });
+      blocks.forEach(function (r, k) {
+        var dx = MARK_BLOCKS[k][0] < 128 ? -1 : 1, dy = MARK_BLOCKS[k][1] < 128 ? -1 : 1;
+        A(r, [{ opacity: 0, transform: 'translate(' + dx * 330 + 'px,' + dy * 420 + 'px) rotate(' + dx * dy * 40 + 'deg) scale(.5)' },
+              { opacity: 1, transform: 'translate(' + dx * -8 + 'px,' + dy * -8 + 'px) scale(1.08)', offset: .62 },
+              { opacity: 1, transform: 'translate(' + dx * 2 + 'px,' + dy * 2 + 'px) scale(.97)', offset: .82 },
+              { opacity: 1, transform: 'none' }], { duration: 640, delay: 120 + k * 80, easing: 'cubic-bezier(.3,.7,.4,1)' });
       });
-      // the arcs: each swirls in from a wide spin, drawing itself as it closes into the ring
-      arcs.forEach(function (p, k) {
-        var L = p.getTotalLength ? p.getTotalLength() : 60; p.style.strokeDasharray = L;
-        A(p, [{ opacity: 0, strokeDashoffset: L, transform: 'rotate(-' + (240 + k * 30) + 'deg) scale(2.2)' },
-              { opacity: 1, strokeDashoffset: 0, transform: 'rotate(14deg) scale(.94)', offset: .78 },
-              { opacity: 1, strokeDashoffset: 0, transform: 'none' }], { duration: 760, delay: 140 + k * 90, easing: 'cubic-bezier(.22,.8,.3,1)' });
+      // the table spins up in the middle, and the people sit down at it one after another
+      A(table, [{ transform: 'scale(0) rotate(-90deg)' }, { transform: 'scale(1.12)', offset: .65 }, { transform: 'none' }], { duration: 520, delay: 560, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+      heads.forEach(function (c, k) {
+        A(c, [{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: .6 }, { transform: 'none' }], { duration: 380, delay: 760 + k * 70, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
       });
       Kit.sfx('whoosh');
     }, 260);

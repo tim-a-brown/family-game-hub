@@ -827,7 +827,7 @@
     '.olt-side .ol-row.is-host .avatar{box-shadow:0 0 0 2px #ffd36b,0 0 10px rgba(255,211,107,.6);}.olt-side .ol-row.is-host small{color:#ffd36b;}' +
     '.olt-p.coming > svg circle{opacity:.7;}' +
     '.olt-h .olt-ring{position:absolute;inset:-5px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent);animation:olspin .9s linear infinite;}' +
-    '.olt-badge{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:28%;background:linear-gradient(180deg,#171530,#0b0a1c);box-shadow:0 0 0 2px rgba(255,255,255,.15),0 5px 12px rgba(0,0,0,.4);}' +
+    '.olt-badge{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:28%;background:#0b0a1a;box-shadow:0 0 0 2px rgba(255,255,255,.15),0 5px 12px rgba(0,0,0,.4);}' +
     '.olt-badge svg{position:absolute;inset:6%;width:88%;height:88%;opacity:.55;}' +
     '.olt-badge b{position:relative;font-family:var(--display);font-weight:400;font-size:calc(var(--hs) * .38);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);}' +
     '.olt-p.in > svg{animation:oltFade .5s both;}.olt-p.out{opacity:0;}' +
@@ -923,7 +923,7 @@
     // their colour, which fills out to a full arc (and gets a head) when someone sits there. Up to 12 in the circle;
     // more than that, a small Game Night badge with +N takes the 13th place.
     var PAL = ['#ffd166', '#ff7a8a', '#4fd1c5', '#8b7cff', '#5b8cff', '#3fb56b', '#f59e0b', '#ec4899', '#14b8a6', '#a3e635', '#f97316', '#c084fc'];
-    var LOGO = '<svg viewBox="40 40 176 176" aria-hidden="true"><g fill="none" stroke-width="18" stroke-linecap="round"><path d="M148 72A58 58 0 0 1 184 108" stroke="#ffd166"/><path d="M184 148A58 58 0 0 1 148 184" stroke="#ff7a8a"/><path d="M108 184A58 58 0 0 1 72 148" stroke="#4fd1c5"/><path d="M72 108A58 58 0 0 1 108 72" stroke="#8b7cff"/></g><g fill="#fff"><circle cx="79" cy="79" r="16"/><circle cx="177" cy="79" r="16"/><circle cx="177" cy="177" r="16"/><circle cx="79" cy="177" r="16"/></g></svg>';
+    var LOGO = '<svg viewBox="40 40 176 176" aria-hidden="true"><rect x="49" y="49" width="72" height="72" rx="12" fill="#8b7cff"/><rect x="135" y="49" width="72" height="72" rx="12" fill="#ffd166"/><rect x="135" y="135" width="72" height="72" rx="12" fill="#ff7a8a"/><rect x="49" y="135" width="72" height="72" rx="12" fill="#4fd1c5"/><circle cx="128" cy="128" r="60" fill="#0b0a1a"/><circle cx="128" cy="128" r="38" fill="#3e3779"/><g fill="#0b0a1a"><circle cx="80.6" cy="80.6" r="16"/><circle cx="175.4" cy="80.6" r="16"/><circle cx="175.4" cy="175.4" r="16"/><circle cx="80.6" cy="175.4" r="16"/></g></svg>';
     var figs = {}, NS = 'http://www.w3.org/2000/svg', RA = 60, RH = 77;
     function figure(key) {
       if (figs[key]) return figs[key];

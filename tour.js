@@ -28,7 +28,7 @@ var Tour = (function () {
   function kz(box) { var r = box.getBoundingClientRect(); return r.width ? box.offsetWidth / r.width : 1; }
   function av(name, color, cls) { return K.avatar.el(name, cls || null, color); }
   var G_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-  var MARK = '<svg viewBox="40 40 176 176" aria-hidden="true"><g fill="none" stroke-width="18" stroke-linecap="round"><path d="M148 72A58 58 0 0 1 184 108" stroke="#ffd166"/><path d="M184 148A58 58 0 0 1 148 184" stroke="#ff7a8a"/><path d="M108 184A58 58 0 0 1 72 148" stroke="#4fd1c5"/><path d="M72 108A58 58 0 0 1 108 72" stroke="#8b7cff"/></g><g fill="#fff"><circle cx="79" cy="79" r="16"/><circle cx="177" cy="79" r="16"/><circle cx="177" cy="177" r="16"/><circle cx="79" cy="177" r="16"/></g></svg>';
+  var MARK = '<svg viewBox="40 40 176 176" aria-hidden="true"><rect x="49" y="49" width="72" height="72" rx="12" fill="#8b7cff"/><rect x="135" y="49" width="72" height="72" rx="12" fill="#ffd166"/><rect x="135" y="135" width="72" height="72" rx="12" fill="#ff7a8a"/><rect x="49" y="135" width="72" height="72" rx="12" fill="#4fd1c5"/><circle cx="128" cy="128" r="60" fill="#0b0a1a"/><circle cx="128" cy="128" r="38" fill="#3e3779"/><g fill="#0b0a1a"><circle cx="80.6" cy="80.6" r="16"/><circle cx="175.4" cy="80.6" r="16"/><circle cx="175.4" cy="175.4" r="16"/><circle cx="80.6" cy="175.4" r="16"/></g></svg>';
   var PEOPLE = [['Ava', '#ff7a8a'], ['Leo', '#4fd1c5'], ['Mia', '#8b7cff'], ['You', '#ffd166']];
 
   // ── Timelines: each scene runs its own little show and starts it again until it's stopped ──
@@ -311,18 +311,21 @@ var Tour = (function () {
       }
     };
   };
-  // the end of the overview: the Game Night mark builds itself
+  // the end of the overview: the Game Night mark builds itself (the blocks fly in from the corners, the table spins
+  // up, the four people sit down at it, then the whole mark turns once)
   SCENES.mark = function (box) {
     var m = el('div', { class: 'tr-mark', html: MARK });
     box.appendChild(m);
-    var arcs = m.querySelectorAll('path'), dots = m.querySelectorAll('circle');
-    [].forEach.call(arcs, function (p) { p.style.transformBox = 'view-box'; p.style.transformOrigin = '50% 50%'; });
-    [].forEach.call(dots, function (p) { p.style.transformBox = 'view-box'; p.style.transformOrigin = '50% 50%'; });
+    var svg = m.querySelector('svg'), blocks = svg.querySelectorAll('rect'), cs = svg.querySelectorAll('circle');
+    var table = cs[1], heads = [].slice.call(cs, 2);
+    [].forEach.call(svg.querySelectorAll('rect,circle'), function (p) { p.style.transformBox = 'fill-box'; p.style.transformOrigin = '50% 50%'; });
     return {
       len: 6000,
       run: function (T) {
-        [].forEach.call(dots, function (c, k) { var dx = k === 0 || k === 3 ? -1 : 1, dy = k < 2 ? -1 : 1; A(c, [{ opacity: 0, transform: 'translate(' + dx * 160 + 'px,' + dy * 160 + 'px) scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: k * 90, easing: 'cubic-bezier(.3,1.3,.4,1)' }); });
-        [].forEach.call(arcs, function (p, k) { A(p, [{ opacity: 0, transform: 'rotate(-' + (220 + k * 30) + 'deg) scale(1.8)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 200 + k * 90, easing: 'cubic-bezier(.22,.8,.3,1)' }); });
+        A(m, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.04)', offset: .7 }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,.7,.4,1)' });
+        [].forEach.call(blocks, function (r, k) { var dx = k === 0 || k === 3 ? -1 : 1, dy = k < 2 ? -1 : 1; A(r, [{ opacity: 0, transform: 'translate(' + dx * 160 + 'px,' + dy * 160 + 'px) rotate(' + dx * dy * 40 + 'deg) scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: 100 + k * 90, easing: 'cubic-bezier(.3,1.3,.5,1)' }); });
+        A(table, [{ transform: 'scale(0) rotate(-90deg)' }, { transform: 'scale(1.12)', offset: .65 }, { transform: 'none' }], { duration: 520, delay: 520, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+        heads.forEach(function (c, k) { A(c, [{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: .6 }, { transform: 'none' }], { duration: 380, delay: 740 + k * 70, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); });
         T.at(1300, function () { A(m, [{ transform: 'none' }, { transform: 'scale(1.08) rotate(-4deg)' }, { transform: 'none' }], { duration: 500, fill: 'none' }); });
         T.at(2000, function () { A(m, [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 3600, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'none' }); });
       }
@@ -487,8 +490,8 @@ var Tour = (function () {
 '.tr-ghost{position:absolute;z-index:3;box-shadow:0 10px 24px rgba(0,0,0,.5);background:#2b2357;}' +
 '.tr-finger{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 6px rgba(255,255,255,.25);opacity:0;pointer-events:none;z-index:4;}' +
 /* mark */
-'.tr-mark{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;}' +
-'.tr-mark svg{width:100%;height:100%;overflow:visible;}' +
+'.tr-mark{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:38px;overflow:hidden;background:#0b0a1a;box-shadow:0 14px 30px rgba(0,0,0,.45);}' +
+'.tr-mark svg{width:100%;height:100%;display:block;}' +
 /* sideways phone: the scene on the left, the words on the right */
 /* wider than tall: the picture on the left, the words beside it */
 '.tr-wide .tr-slide{flex-direction:row;gap:clamp(24px,4vw,64px);padding:calc(var(--safe-t,0px) + 44px) calc(var(--safe-r,0px) + 40px) 0 calc(var(--safe-l,0px) + 40px);text-align:left;}' +
