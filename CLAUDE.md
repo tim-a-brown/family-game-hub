@@ -1593,6 +1593,13 @@ Underlying principles for everything:
   which the review shows. Grading counts Both in `c.r`, Title only in `c.h`, Missed in `c.w`; `bookStats` gives each book's title
   and author accuracy (the set screen's By book, the round's results), and a shuffled deck is weighted (`weighted`): a card
   missed last time 3 times as likely to come up early, a weaker book up to 3 times again.
+- **Battle of the Books cards are looked up and cross-checked** (Tim, 2026-12-10: "it works great through chat gpt so cross
+  reference between what's generated to confirm"): a request the function's `isBook` matches (the page's `BOOKQ`) has both
+  drafters search the web (OpenAI's `web_search`, Claude's `web_search_20260318` and `web_fetch_20260318`, each falling back to
+  no search if refused) and every address they saw comes back as `seen`; the judge searches too and cross-references the two
+  drafts. `verify` keeps a source only when it is an address really seen, and a quote, page or chapter only when a page showed
+  it (`checked`) or both drafts gave the same quote; such a card says Checked on its source (`bk.vf`). A draft returns `set`
+  (verified, shown if the judge fails) and `draft` (every claim with `seen`, for the judge).
 - **A word on a card is never split** (Tim, 2026-12-09): `.side .txt` wraps only between words, and `fit()` steps the
   type down until the longest word fits the card's width; only a word too long even at about 10px may break (`.brk`).
 - **Kinds of cards** (Tim, 2026-12-09: math, sciences, Battle of the Books, pictures of states and marsupials, the
