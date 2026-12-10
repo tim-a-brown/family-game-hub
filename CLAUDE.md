@@ -2239,7 +2239,13 @@ Underlying principles for everything:
   4.5 (1.5 at the first try), the slowest tenth settles in 2.8 s where it was 4.2, and every hole and skill scores as
   before (AIMS0 unchanged). A knock on a
   pipe, a cup's rim or a wall lights that pipe for 0.4 s and sends a ring of light out from where it struck (`knock`,
-  `lipHit`, `pings` in scene.js), with a louder clack and a light haptic. Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
+  `lipHit`, `pings` in scene.js), with a louder clack and a light haptic. **Nothing floats over the cabinet** (Tim, the same day, of the
+  whose-ball pill and the hot hole's line over the backglass: "feel like we could do a better job with these display
+  items"): whose ball and which round are the player's plate (its nine pips in three groups of three, a round each, the
+  ball now ringed); the hot hole is a small lit chip in the view's top left corner (the hole's number on its color and
+  x3) and the fireball one at the top right (a flame and x2), beside the cabinet; each new hot hole is called out once on
+  a marquee with chasing bulbs across the empty lane under the board, which then flies into its chip (`marquee`,
+  `hotSaid`). A flick rolls 5% faster than the mapping above (Tim: "give the ball 5% more momentum on a flick"). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
   `boardwalk_tickets`. Robots throw as a player does (`aims` looks for each ring among the shots that land on the board, 2.6 to `LOB`, and
   takes the steadiest hit, the one with the most hits round it): Easy about 285 a game, Normal 350, Hard 410 (it tries the
