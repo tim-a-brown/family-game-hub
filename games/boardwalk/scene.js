@@ -91,10 +91,12 @@ function boardTex() {
     // the floor of each ring between its pipes, outermost first, each its own color, with the 50 in the middle
     const rings = C.RINGS.filter(rg => rg.pts < 100);
     rings.forEach(rg => {
+      // (the 10 is the front half of its circle alone: the board above it is plain)
+      const disc = () => { g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, 0, rg.arc ? Math.PI : Math.PI * 2); g.closePath(); };
       g.fillStyle = RING_COL[rg.pts];
-      g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, 0, Math.PI * 2); g.fill();
+      disc(); g.fill();
       // a sunburst inside each band, as the printed boards have
-      g.save(); g.clip(); g.globalAlpha = 0.14; g.fillStyle = '#fff';
+      g.save(); disc(); g.clip(); g.globalAlpha = 0.14; g.fillStyle = '#fff';
       for (let k = 0; k < 24; k += 2) {
         const a0 = k / 24 * Math.PI * 2, a1 = (k + 1) / 24 * Math.PI * 2;
         g.beginPath(); g.moveTo(X(rg.c[0]), Y(rg.c[1])); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, a0, a1); g.closePath(); g.fill();
@@ -103,7 +105,7 @@ function boardTex() {
       // a soft shadow round the inside of the pipe, where the board meets it
       const sg = g.createRadialGradient(X(rg.c[0]), Y(rg.c[1]), rg.r * PX * 0.7, X(rg.c[0]), Y(rg.c[1]), rg.r * PX);
       sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,.35)');
-      g.fillStyle = sg; g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, 0, Math.PI * 2); g.fill();
+      g.fillStyle = sg; disc(); g.fill();
     });
     // a glow round the foot of each 100 cup
     C.RINGS.filter(rg => rg.pts === 100).forEach(rg => {
@@ -119,8 +121,8 @@ function boardTex() {
 // too); the 30, 40 and 50 have theirs inside the cup on its back wall, read over the near rim. A cylinder's texture
 // starts at the back of the pipe, so the middle of the canvas is the front and its two ends are the back; seen from
 // inside, the canvas runs the other way, so a label there is drawn mirrored.
-function pipeTex(pts, r, lip, spots, inside) {
-  const around = 2 * Math.PI * (r + 0.006);
+function pipeTex(pts, r, lip, spots, inside, frac = 1) {
+  const around = 2 * Math.PI * (r + 0.006) * frac;
   const H = 128, W = Math.min(4096, Math.round(H * around / lip));
   return canvasTex(W, H, (g, w, h) => {
     const pv = g.createLinearGradient(0, 0, 0, h);
@@ -535,15 +537,17 @@ export function create(canvas, opts) {
     gl.rotation.x = -Math.PI / 2; gl.position.copy(BL(rg.h[0], rg.h[1], 0.0025)); bd.add(gl); holeGlow[rg.id] = gl;
     const inCup = rg.cup && rg.pts < 100;
     // the pipe: a short length of wide white pipe standing up off the board, its score printed round it, a rounded top
-    const mat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip, inCup ? [] : rg.pts === 10 ? [0.36, 0.5, 0.64] : [0.5]), roughness: 0.62, metalness: 0.0, emissive: col, emissiveIntensity: 0 });
-    const inMat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip, inCup ? [0] : [], true), color: '#ffffff', roughness: 0.7, metalness: 0.0, side: THREE.BackSide, emissive: col, emissiveIntensity: 0 });
+    // (the 10's pipe is its front half: a cylinder's angle 0 is its back, so the front half runs from a quarter turn to three quarters; a torus's arc starts at its side and turns the other way)
+    const fr = rg.arc ? 0.5 : 1, th0 = rg.arc ? Math.PI / 2 : 0, thL = Math.PI * 2 * fr;
+    const mat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip, inCup ? [] : rg.arc ? [0.24, 0.5, 0.76] : [0.5], false, fr), roughness: 0.62, metalness: 0.0, emissive: col, emissiveIntensity: 0 });
+    const inMat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip, inCup ? [0] : [], true, fr), color: '#ffffff', roughness: 0.7, metalness: 0.0, side: THREE.BackSide, emissive: col, emissiveIntensity: 0 });
     const T = 0.0075;   // (the pipe's wall: a little thicker on the screen than the physics' lip, so it reads as pipe)
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(rg.r + T, rg.r + T, rg.lip, 72, 1, true), mat);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rg.r + T, rg.r + T, rg.lip, 72, 1, true, th0, thL), mat);
     m.position.copy(BL(rg.c[0], rg.c[1], rg.lip / 2));
-    const inner = new THREE.Mesh(new THREE.CylinderGeometry(rg.r - T, rg.r - T, rg.lip, 72, 1, true), inMat);
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(rg.r - T, rg.r - T, rg.lip, 72, 1, true, th0, thL), inMat);
     inner.position.copy(BL(rg.c[0], rg.c[1], rg.lip / 2)); bd.add(inner);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(rg.r, T, 10, 72), inMat.clone()); rim.material.side = THREE.FrontSide; rim.material.map = null; rim.material.color.set('#a9a49a');
-    rim.rotation.x = Math.PI / 2; rim.position.copy(BL(rg.c[0], rg.c[1], rg.lip)); bd.add(rim);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(rg.r, T, 10, 72, thL), inMat.clone()); rim.material.side = THREE.FrontSide; rim.material.map = null; rim.material.color.set('#a9a49a');
+    rim.rotation.x = rg.arc ? -Math.PI / 2 : Math.PI / 2; rim.position.copy(BL(rg.c[0], rg.c[1], rg.lip)); bd.add(rim);
     lipsAll[rg.id] = [mat, inMat, rim.material];
     bd.add(m); lips[rg.id] = mat;
   });

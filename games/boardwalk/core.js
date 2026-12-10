@@ -25,19 +25,20 @@
 
   // Rings and cups: c the center (u, v), r the lip radius, h the hole (u, v, radius), pts what it scores, t where its
   // score is painted (v), for the chart.
-  // As on a real alley (Tim, 2026-12-10, with a photo of one: "see how the smaller inner circles line up", then "these
-  // two things don't match"): the 10 a wide ring nearly the board's width, and the 20 inside it set high, their tops
-  // close (a ball's width apart), so the 10 is a deep bowl along the foot of the board with its hole there. Inside the 20, the 30
-  // and the 40 are cups the size of the 50, the 30 low and the 40 against the 20's top edge; the 50 is a cup just above
-  // the rings, a little below the two 100s, which sit flush in the top corners against the side walls and the
-  // backboard. A ball that lands above the rings rolls back down over the 10's low top edge into the 10. Every gap
-  // between two pipes is either wider than a ball or too narrow for one, so nothing lodges.
+  // As on a real alley (Tim, 2026-12-10, with a photo of one, then "the 10 section is not a bowl that a ball that misses
+  // 100 or 50 could drop into. the 30 and 40 circles should touch"). The 10 is the front of the board only: a pipe nearly
+  // the board's width curving round the foot of the 20 (`arc`: its front half alone, no pipe above its middle), so a ball
+  // that misses up top rolls down the plain board, past either side of the 20 and into the 10 along the foot. The 20 is
+  // large, about seven tenths of the board's width, with the 40 cup against the inside of its top and the 30 cup right
+  // under the 40, touching it. The 50 is a cup just above the 20, a little below the two 100s, which sit flush in the top
+  // corners against the side walls and the backboard. Every gap between two pipes is either wider than a ball or too
+  // narrow for one, so nothing lodges, and each hole sits where a ball comes to rest in its band.
   var RINGS = [
-    { id: 10, pts: 10, c: [0, 0.31], r: 0.27, lip: 0.026, hop: 1.0, h: [0, 0.076, 0.028], t: 0.13 },
-    { id: 20, pts: 20, c: [0, 0.34], r: 0.19, lip: 0.032, hop: 1.3, h: [0, 0.184, 0.026], t: 0.225 },
-    { id: 30, pts: 30, c: [0, 0.29], r: 0.058, lip: 0.040, hop: 1.7, h: [0, 0.29, 0.04], cup: 1, t: 0.29 },
-    { id: 40, pts: 40, c: [0, 0.472], r: 0.058, lip: 0.046, hop: 1.9, h: [0, 0.472, 0.04], cup: 1, t: 0.472 },
-    { id: 50, pts: 50, c: [0, 0.637], r: 0.055, lip: 0.052, hop: 2.3, h: [0, 0.637, 0.038], cup: 1, t: 0.637 },
+    { id: 10, pts: 10, c: [0, 0.325], r: 0.29, arc: 1, lip: 0.05, hop: 1.0, h: [0, 0.071, 0.028], t: 0.074 },
+    { id: 20, pts: 20, c: [0, 0.328], r: 0.21, lip: 0.042, hop: 1.3, h: [0, 0.153, 0.026], t: 0.2 },
+    { id: 30, pts: 30, c: [0, 0.334], r: 0.068, lip: 0.044, hop: 1.7, h: [0, 0.316, 0.042], cup: 1, t: 0.334 },
+    { id: 40, pts: 40, c: [0, 0.47], r: 0.068, lip: 0.048, hop: 1.9, h: [0, 0.452, 0.042], cup: 1, t: 0.47 },
+    { id: 50, pts: 50, c: [0, 0.616], r: 0.058, lip: 0.052, hop: 2.3, h: [0, 0.606, 0.038], cup: 1, t: 0.616 },
     { id: 'L', pts: 100, c: [-0.252, 0.652], r: 0.046, lip: 0.058, hop: 2.6, h: [-0.252, 0.652, 0.038], cup: 1 },
     { id: 'R', pts: 100, c: [0.252, 0.652], r: 0.046, lip: 0.058, hop: 2.6, h: [0.252, 0.652, 0.038], cup: 1 }
   ];
@@ -102,7 +103,7 @@
   function regionAt(u, v) {
     // the cups first (they stand inside the rings), then the 20, then the 10
     for (var i = 0; i < RINGS.length; i++) { var c = RINGS[i]; if (c.cup && Math.hypot(u - c.c[0], v - c.c[1]) < c.r) return c; }
-    for (i = RINGS.length - 1; i >= 0; i--) { c = RINGS[i]; if (!c.cup && Math.hypot(u - c.c[0], v - c.c[1]) < c.r) return c; }
+    for (i = RINGS.length - 1; i >= 0; i--) { c = RINGS[i]; if (!c.cup && !(c.arc && v > c.c[1]) && Math.hypot(u - c.c[0], v - c.c[1]) < c.r) return c; }
     return null;
   }
   function board(st, out, rnd) {
@@ -179,6 +180,7 @@
         var rg = RINGS[i];
         if (h > rg.lip) continue;
         var dx = u - rg.c[0], dy = v - rg.c[1], d = Math.hypot(dx, dy) || 1e-6;
+        if (rg.arc && dy > 0) continue;               // (the 10 has no pipe above its middle: the board is open there)
         var gap = Math.abs(d - rg.r);
         if (gap < R + WALL) {
           var nx = dx / d, ny = dy / d, inside = d < rg.r;
@@ -186,10 +188,6 @@
           var vr = (vu * nx + vv * ny) * -sgn;          // speed into the lip
           if (vr <= 0) continue;
           var key = i + (inside ? 'i' : 'o');
-          // the 10's lip is low along its top: a ball coming down from above falls in over it
-          if (rg.id === 10 && !inside && dy > -rg.r * 0.45) {
-            var inR = rg.r - R - WALL - 0.001; u = rg.c[0] + nx * inR; v = rg.c[1] + ny * inR; wallMemo[key] = n; continue;
-          }
           if (vr > rg.hop && vv > 0 && wallMemo[key] !== n - 1) {   // (only a ball running up the board rides a pipe's rounded top; one coming down meets its face)
             // fast enough to ride up the rounded lip and hop over it
             vh = Math.max(vh, Math.min(1.6, vr * 0.55)); h = Math.max(h, rg.lip + 0.002);
@@ -271,7 +269,7 @@
   // Each skill aims at a hole it rates by its own steadiness, then its hand shakes by that much.
   var LEVELS = {
     easy: { sx: 0.05, ss: 0.17, sa: 0.016, aim: [30, 40], look: 0 },
-    normal: { sx: 0.03, ss: 0.09, sa: 0.006, aim: [30, 40, 50], look: 6 },
+    normal: { sx: 0.03, ss: 0.1, sa: 0.008, aim: [30, 40, 50], look: 6 },
     hard: { sx: 0.014, ss: 0.075, sa: 0.036, aim: [40, 50, 100], look: 12 },
     expert: { sx: 0.012, ss: 0.10, sa: 0.025, aim: [40, 50, 100], look: 16 }
   };
@@ -281,7 +279,7 @@
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
   var LOB = 4.6;                       // the fastest roll that still lands on the board itself; faster ones meet the back wall
   var BANK = 5.6;                      // the hardest roll the robots throw: a ball that meets the back drops down its face onto the board's top, where the 100s are
-  var AIMS = null, AIMS0 = {"10":{"s":4.08,"a":-0.024},"20":{"s":3.04,"a":-0.021},"30":{"s":3.2,"a":0},"40":{"s":3.78,"a":0},"50":{"s":4.38,"a":0},"L":{"s":4.58,"a":-0.063},"R":{"s":4.58,"a":0.063}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var AIMS = null, AIMS0 = {"10":{"s":4.14,"a":-0.024},"20":{"s":2.86,"a":-0.012},"30":{"s":3.32,"a":-0.003},"40":{"s":3.78,"a":-0.003},"50":{"s":4.3,"a":0},"L":{"s":4.58,"a":-0.063},"R":{"s":4.58,"a":0.063}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }
@@ -405,13 +403,16 @@
     s += '<rect x="' + (M - 3) + '" y="' + (TOP - 4) + '" width="' + (Wb + 6) + '" height="4" rx="2" fill="#3a2a66"/>';
     // the rings: colored bands from the outside in, each edged by its pipe, the hole at the foot of each band
     var rings = RINGS.filter(function (r) { return r.pts < 100; }), cups = RINGS.filter(function (r) { return r.pts === 100; });
-    rings.forEach(function (rg) {
-      s += '<circle cx="' + f(X(rg.c[0])) + '" cy="' + f(Y(rg.c[1])) + '" r="' + f(rg.r * K) + '" fill="' + BAND[rg.pts] + '"/>';
-    });
-    rings.forEach(function (rg) {
+    // (the 10 is the front half of its circle alone)
+    function shape(rg, attrs, close) {
       var cx = X(rg.c[0]), cy = Y(rg.c[1]), rr = rg.r * K;
-      s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rr) + '" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="5"/>';
-      s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rr) + '" fill="none" stroke="#efeaf7" stroke-width="2.4"/>';
+      if (!rg.arc) return '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rr) + '" ' + attrs + '/>';
+      return '<path d="M' + f(cx - rr) + ' ' + f(cy) + 'A' + f(rr) + ' ' + f(rr) + ' 0 0 0 ' + f(cx + rr) + ' ' + f(cy) + (close ? 'Z' : '') + '" ' + attrs + '/>';
+    }
+    rings.forEach(function (rg) { s += shape(rg, 'fill="' + BAND[rg.pts] + '"', true); });
+    rings.forEach(function (rg) {
+      s += shape(rg, 'fill="none" stroke="#000" stroke-opacity=".35" stroke-width="5"');
+      s += shape(rg, 'fill="none" stroke="#efeaf7" stroke-width="2.4"');
     });
     rings.forEach(function (rg) {
       var hr = rg.h[2] * K * (rg.cup ? 0.82 : 0.62);
