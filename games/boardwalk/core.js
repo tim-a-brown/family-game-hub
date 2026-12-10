@@ -17,7 +17,7 @@
   var G = 9.81;
   var R = 0.022;                       // ball radius (a wooden ball about 1.7 inches across)
   var LANE = { len: 3.22, half: 0.30, fric: 0.20, rail: 0.55 };
-  var HUMP = { z: 3.22, len: 0.46, ang: 0.66 };   // the ramp: starts at z, curves up over len, leaves at ang
+  var HUMP = { z: 3.22, len: 0.36, ang: 1.05 };   // the ramp: starts at z, curves up over len, leaves at ang
   HUMP.S = Math.tan(HUMP.ang); HUMP.h = HUMP.len * HUMP.S * 0.5;   // (its slope grows smoothly from flat to the launch angle, so the ball leaves along it)
   var TILT = 0.68;                     // the board's tilt (about 39 degrees)
   var BOARD = { z: 3.86, y: 0.02, len: 0.70, half: 0.30 };
@@ -110,12 +110,14 @@
       x += vx * dt; y += vy * dt; z += vz * dt; vy -= G * dt; t += dt;
       if (x > BOARD.half - R) { x = BOARD.half - R; vx = -Math.abs(vx) * 0.5; }
       if (x < -BOARD.half + R) { x = -BOARD.half + R; vx = Math.abs(vx) * 0.5; }
-      // the backboard: a ball thrown too hard meets it in the air and drops off it onto the top of the board
-      var vb = (y - BOARD.y) * ST + (z - BOARD.z) * CT;
-      if (vb > BOARD.len - R) {
-        var along = vy * ST + vz * CT;
-        if (along > 0) { vy -= along * ST * 1.38; vz -= along * CT * 1.38; if (ev) ev.push({ k: 'back', t: t, u: x, v: vb, sp: along }); }
+      // the back of the cabinet stands upright over the board's top edge: a ball thrown too hard meets it in
+      // the air and drops nearly straight down onto the top of the board, as it does off a real machine's back
+      if (z > BOARD.z + BOARD.len * CT - R && vz > 0) {
+        if (ev) ev.push({ k: 'back', t: t, u: x, v: (y - BOARD.y) * ST + (z - BOARD.z) * CT, sp: vz });
+        vz = -vz * 0.15; vx *= 0.7; if (vy > 0) vy *= 0.4;
       }
+      // the net over the board stops a lob that would fly over the cabinet
+      if (y > 0.95 && vy > 0) vy = -vy * 0.3;
       if (path) path.push([x, y, z, t]);
       if (y < -0.3) return { pts: 0, hole: 'gutter', path: path, ev: ev, t: t, why: 'short' };
     }
@@ -255,16 +257,16 @@
   // ── Robots ──────────────────────────────────────────────────────────────────
   // Each skill aims at a hole it rates by its own steadiness, then its hand shakes by that much.
   var LEVELS = {
-    easy: { sx: 0.05, ss: 0.33, sa: 0.016, aim: [30, 40], look: 0 },
-    normal: { sx: 0.03, ss: 0.19, sa: 0.008, aim: [30, 40, 50], look: 6 },
-    hard: { sx: 0.014, ss: 0.085, sa: 0.0045, aim: [40, 50], look: 12 },
+    easy: { sx: 0.05, ss: 0.13, sa: 0.016, aim: [30, 40], look: 0 },
+    normal: { sx: 0.03, ss: 0.09, sa: 0.008, aim: [30, 40, 50], look: 6 },
+    hard: { sx: 0.014, ss: 0.09, sa: 0.02, aim: [40, 50, 100], look: 12 },
     expert: { sx: 0.012, ss: 0.10, sa: 0.011, aim: [40, 50, 100], look: 16 }
   };
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function gauss(r) { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
-  var AIMS = null, AIMS0 = {"10":{"s":2.69,"a":-0.012},"20":{"s":2.82,"a":-0.008},"30":{"s":2.96,"a":-0.004},"40":{"s":3.11,"a":0},"50":{"s":3.32,"a":-0.002},"L":{"s":4.16,"a":-0.07},"R":{"s":4.16,"a":0.07}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var AIMS = null, AIMS0 = {"10":{"s":3.42,"a":-0.012},"20":{"s":3.35,"a":0},"30":{"s":3.53,"a":-0.012},"40":{"s":3.65,"a":-0.008},"50":{"s":3.68,"a":-0.002},"L":{"s":4.34,"a":-0.056},"R":{"s":4.34,"a":0.056}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }

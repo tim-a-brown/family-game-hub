@@ -2208,6 +2208,11 @@ Underlying principles for everything:
   from flat to the launch angle (`humpY`, `humpSlope`; `HUMP.h` follows from `len` and `ang`), so the ball leaves along
   it with no kink, and on it the ball keeps its speed along the curve less what the climb takes, a quarter to a third of
   a ring shot's speed. The first landing keeps half the ball's speed along the board (`keep`), so it lands and rolls.
+  **The lob** (Tim, 2026-12-10, with a video of a real machine: the ball leaves the ramp steeply, rises past the top of
+  the rings, hangs about half a second and drops into a ring from above): the ramp leaves at 1.05 rad over 0.36 m, so a
+  ring shot flies 0.42 to 0.50 s and peaks above the board's top edge. The back of the cabinet is an upright wall over
+  the board's top edge (a ball that meets it in the air drops nearly straight onto the top of the board) and a net at
+  0.95 m stops a lob from leaving the cabinet.
   **The ball on the screen** (Tim: "make the ball look bigger and then kind of shrink while it's in midair to where it
   lands", "make it look like the ball is rolling ... with imperfections on the texture"): drawn `BIG` (1.6) times its size
   on the lane, eased to true size through the flight by the moment it lands (the physics keep the true size); it turns by
@@ -2218,8 +2223,8 @@ Underlying principles for everything:
   point from where it starts across the lane, curve from how the path bent (`shotFrom`). Hints draw the aim line and the
   landing ring (`C.landing`). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
-  `boardwalk_tickets`. Robots measured on the 3.22 m lane: Easy about 235 a game, Normal 335, Hard 390, Expert
-  490 (`aims` takes the steadiest hit, the one with the most hits round it).
+  `boardwalk_tickets`. Robots measured with the lob: Easy about 240 a game, Normal 325, Hard 380 (it tries the 100s, with a shakier aim),
+  Expert 510 (`aims` takes the steadiest hit, the one with the most hits round it).
 - **The lit backglass** (Tim, 2026-12-09: "a classic Skee-Ball arcade style lit background"): the panel over the board is
   one canvas painted once (`marqueeTex` in scene.js, again only when the lettering's face arrives): a sunburst from the
   score window, a chrome-bezeled arch of red lacquer with gold rays and a gold neon line, SKEE-BALL drawn as a cover
