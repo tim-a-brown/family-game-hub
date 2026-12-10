@@ -3141,35 +3141,47 @@ html.bk:not(.ng-x) .k-dkp-t{font-family:var(--display);font-weight:800;color:var
 .k-tixpop.show{opacity:1;transform:translate(-50%,0);}
 .k-tixpop .k-tix{margin:0;}
 .k-tixpop .k-tix-row{background:var(--toast-bg,rgba(20,18,44,.92));}
-/* the Tickets sheet */
-.k-tixs h3{margin:18px 0 8px;font-size:.95rem;color:var(--text-2);}
-.k-tixs-none{color:var(--text-2);margin:4px 0 0;}
-.k-tixs-bal,.k-tixs-log,.k-tixs-pay{display:flex;flex-direction:column;gap:6px;}
-.k-tixs-p{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:var(--gl,rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px var(--gl-line,rgba(255,255,255,.14));}
-.k-tixs-p .grow,.k-tixs-l .grow{flex:1;min-width:0;display:flex;flex-direction:column;}
-.k-tixs-p small,.k-tixs-l small{color:var(--text-2);font-size:.8rem;}
-.k-tixs-amt{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:1.1rem;font-variant-numeric:tabular-nums;}
-.k-tixs-amt .ico{width:20px;height:20px;color:var(--tix);}
-.k-tixs-l{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;background:var(--w04,rgba(255,255,255,.04));}
-.k-tixs-l .n{font-weight:900;color:var(--tix-hi);font-variant-numeric:tabular-nums;}
-.k-tixs-l.out .n{color:var(--text-2);}
-.k-tixs-r{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--w04,rgba(255,255,255,.04));}
-.k-tixs-r span{color:var(--text-2);font-size:.86rem;line-height:1.35;}
+/* the Tickets sheet: the same shape as the casino's Bankroll history (casino.js, .cz-hist) */
+.k-tixs .muted{color:var(--text-2);}
+.k-tixs-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px;}
+.k-tixs-big{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-size:2rem;color:var(--tix);font-variant-numeric:tabular-nums;}
+.k-tixs-big .ico{width:28px;height:28px;}
+.k-tixs-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px;}
+.k-tixs-sum div{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px;}
+.k-tixs-sum b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums;}
+.k-tixs-sum small{color:var(--text-2);font-weight:600;font-size:.78rem;}
+.k-tixs h3{margin:14px 2px 2px;font-size:.8rem;font-weight:700;color:var(--text-2);}
+.k-tixs-none{margin:6px 2px;}
+.k-tixs-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line);}
+.k-tixs-row .gicon,.k-tixs-row .avatar,.k-tixs-ic{width:34px;height:34px;flex:none;}
+.k-tixs-ic{display:grid;place-items:center;border-radius:10px;background:rgba(255,122,89,.16);color:var(--tix);}
+.k-tixs-ic .ico{width:20px;height:20px;}
+.k-tixs-row .avatar{font-size:.8rem;}
+.k-tixs-row .tx{flex:1;min-width:0;}
+.k-tixs-row .t{font-weight:800;}
+.k-tixs-row .d{font-size:.78rem;color:var(--text-3);font-weight:700;line-height:1.35;}
+.k-tixs-row .v{font-weight:900;font-variant-numeric:tabular-nums;text-align:right;color:var(--tix-hi);}
+.k-tixs-row .v.out{color:var(--text-2);}
 /* the chip in the Arcade heading */
 .k-tixchip{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px 0 6px;border:0;border-radius:12px;background:rgba(255,122,89,.16);color:var(--text);font:inherit;font-weight:900;font-size:.9rem;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,122,89,.4);}
 .k-tixchip-stub{display:grid;place-items:center;width:26px;height:22px;border-radius:5px;background:var(--tix);color:var(--tix-ink);transform:rotate(-6deg);}
 .k-tixchip-stub .ico{width:16px;height:16px;}
 .k-tixchip:active{transform:scale(.96);}
 /* Blocks: ink outlines, hard shadows, paper rows */
-html.bk:not(.ng-x) .k-tix-row,html.bk:not(.ng-x) .k-tixs-p{background:var(--paper);color:var(--paperi);border:var(--bk-line);box-shadow:var(--bk-sh2);--text:var(--paperi);--text-2:var(--paper-2);}
+html.bk:not(.ng-x) .k-tix-row{background:var(--paper);color:var(--paperi);border:var(--bk-line);box-shadow:var(--bk-sh2);--text:var(--paperi);--text-2:var(--paper-2);}
 html.bk:not(.ng-x) .k-tixpop .k-tix-row{background:var(--paper);box-shadow:var(--bk-sh);}
 html.bk:not(.ng-x) .k-tix-stub{-webkit-mask:none;mask:none;border:var(--bk-line);box-shadow:var(--bk-sh2);background:var(--tix);}
 html.bk:not(.ng-x) .k-tix-n{color:#d9431a;}
-html.bk:not(.ng-x) .k-tixs-l,html.bk:not(.ng-x) .k-tixs-r{background:var(--paper);color:var(--paperi);border:var(--bk-line);--text-2:var(--paper-2);}
-html.bk:not(.ng-x) .k-tixs-l .n{color:#d9431a;}
-html.bk:not(.ng-x) .k-tixs-amt .ico{color:var(--tix-ink);}
-html.bk:not(.ng-x) .k-tixs h3{color:var(--text);}
-html.bk:not(.ng-x) .k-tixs-p.me{background:var(--acc);color:var(--acci);--text-2:var(--acci);}
+/* Blocks: the Tickets sheet and the casino's Bankroll history drawn alike, each row and number a card of paper */
+html.bk:not(.ng-x) :is(.k-tixs,.cz-hist) :is(.k-tixs-row,.cz-row){margin-top:6px;padding:9px 12px;border:var(--bk-line);border-radius:12px;background:var(--paper);color:var(--paperi);--text:var(--paperi);--text-2:var(--paper-2);--text-3:var(--paper-2);}
+html.bk:not(.ng-x) :is(.k-tixs-sum,.cz-hist .cz-sum) div{background:var(--paper);color:var(--paperi);border:var(--bk-line);box-shadow:var(--bk-sh2);--text-2:var(--paper-2);}
+html.bk:not(.ng-x) :is(.k-tixs h3,.cz-hist .cz-fh){margin:16px 2px 2px;font-size:.84rem;font-weight:800;color:var(--text);}
+html.bk:not(.ng-x) .k-tixs-row .v{color:#d9431a;}
+html.bk:not(.ng-x) .k-tixs-row .v.out{color:var(--paper-2);}
+html.bk:not(.ng-x) .cz-hist .cz-row .cz-up,html.bk:not(.ng-x) .cz-hist .cz-sum .cz-up{color:#0e8a4c;}
+html.bk:not(.ng-x) .cz-hist .cz-row .cz-down,html.bk:not(.ng-x) .cz-hist .cz-sum .cz-down{color:#c8312a;}
+html.bk:not(.ng-x) .cz-hist .cz-row .cz-reset,html.bk:not(.ng-x) .cz-hist .cz-sum .cz-reset{color:#a86a00;}
+html.bk:not(.ng-x) .k-tixs-ic{background:var(--tix);color:var(--tix-ink);border:var(--bk-line);}
 html.bk:not(.ng-x) .k-tixchip{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:var(--bk-sh2);border-radius:10px;}
 html.bk:not(.ng-x) .k-tixchip-stub{border:2px solid var(--ink);}
 @media (max-width:360px){

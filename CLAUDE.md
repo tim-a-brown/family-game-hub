@@ -2238,8 +2238,10 @@ Underlying principles for everything:
 - What a player sees: the results card has a strip under its title, a row a person with a ticket stub, their name, how
   many they have in all and the tickets counting up (`tixStrip`); a game with no Kit.win card gets the same strip at the
   top of the screen for a few seconds (`tixPop`, after any initials entry). A tap on the strip opens the Tickets sheet
-  (`tixSheet`: everyone's tickets, the latest payouts, what each game pays). The home screen's Arcade heading has a chip
-  with your tickets beside High scores (`Kit.tickets.chip`).
+  (`tixSheet`, laid out as Casino's Bankroll history is and drawn alike in Blocks: your tickets large, Earned, Spent and
+  Best game, other players' tickets, the history, what each game pays). The home screen's Arcade heading has a button
+  with your tickets and one for High scores, the same button as Casino's bankroll (`Kit.tickets.chip`); no section
+  heading shows a game count (Tim, 2026-12-10).
 - Prizes come later: `Kit.tickets.spend(name, n, what)` takes tickets off (it adds to `s` and logs a negative line) and
   returns false when there aren't enough. `Kit.tickets` also has `balance`, `all`, `log`, `add`, `sheet`, `rules`, `last`.
 

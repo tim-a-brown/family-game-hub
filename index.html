@@ -391,17 +391,23 @@ html[data-theme="light"] .tiles .g.ct,html[data-theme="parchment"] .tiles .g.ct{
 .sec-h .dl-link i{font-style:normal;}
 @media (max-width:430px){ .sec-h .dl-link i{display:none;} }
 .sec-h .dl-link b{font-weight:900;font-variant-numeric:tabular-nums;color:var(--text-2);}
-/* Arcade: the tickets and High scores set as Casino's bankroll is, plain words and icons beside the count, never boxes */
-.sec-h .arc-x{margin-left:auto;display:flex;align-items:center;gap:2px;}
+/* Casino's bankroll and Arcade's tickets and High scores: the same button, an icon and the amount, so each reads as something to tap */
+:root .sec-h .arc-x{margin-left:auto;display:flex;align-items:center;gap:8px;}
+:root .sec-h .bank{gap:8px;}
+:root .sec-h .arc-x .k-tixchip,:root .sec-h .bank .bank-amt,:root .sec-h .arc-x .hs-link{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 11px;border:0;border-radius:12px;background:var(--gl,rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px var(--gl-line,rgba(255,255,255,.16));font:inherit;font-weight:900;font-size:.95rem;font-variant-numeric:tabular-nums;cursor:pointer;}
+:root .sec-h .arc-x .k-tixchip{color:var(--tix-hi);}
+:root .sec-h .arc-x .k-tixchip-stub{width:auto;height:auto;border:0;border-radius:0;background:none;color:var(--tix);transform:none;}
+:root .sec-h .arc-x .k-tixchip-stub .ico,:root .sec-h .bank .bank-amt .ico{width:18px;height:18px;}
+:root .sec-h .arc-x .k-tixchip-stub .ico{color:var(--tix);}
+:root .sec-h .arc-x .hs-link{padding:0 10px;color:var(--lit,var(--yellow));}
+:root .sec-h .arc-x .hs-link span{display:none;}
+:root .sec-h :is(.arc-x .k-tixchip,.bank .bank-amt,.arc-x .hs-link):active{transform:translateY(1px) scale(.97);}
+html.bk:not(.ng-x) .sec-h :is(.arc-x .k-tixchip,.bank .bank-amt,.arc-x .hs-link){background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:var(--bk-sh2);border-radius:10px;}
+html.bk:not(.ng-x) .sec-h .arc-x .k-tixchip-stub,html.bk:not(.ng-x) .sec-h .arc-x .k-tixchip-stub .ico{border:0;color:#e2552e;}
+html.bk:not(.ng-x) .sec-h .bank .bank-amt .ico{color:#0e8a4c;}
+html.bk:not(.ng-x) .sec-h .arc-x .hs-link .ico{color:var(--ink);}
 .sec-h > h2 ~ :is(.sec-ed,.sec-x){margin-left:auto;}
 .sec-h > h2 ~ .sec-x ~ .sec-ed{margin-left:0;}
-.sec-h .n:not(:empty) ~ .arc-x{margin-left:0;}
-.sec-h .arc-x .k-tixchip,html.bk:not(.ng-x) .sec-h .arc-x .k-tixchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 4px;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--tix);font:inherit;font-weight:900;font-variant-numeric:tabular-nums;}
-.sec-h .arc-x .k-tixchip-stub,html.bk:not(.ng-x) .sec-h .arc-x .k-tixchip-stub{width:auto;height:auto;border:0;border-radius:0;background:none;color:var(--text-3);transform:none;}
-.sec-h .arc-x .k-tixchip-stub .ico{width:18px;height:18px;}
-.sec-h .arc-x .hs-link,html.bk:not(.ng-x) .sec-h .arc-x .hs-link{min-height:44px;padding:4px 6px;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--text-3);}
-.sec-h .arc-x .hs-link .ico,html.bk:not(.ng-x) .sec-h .arc-x .hs-link .ico{width:19px;height:19px;color:var(--text-3);}
-.sec-h .arc-x .hs-link span{display:none;}
 /* a heading is one line: the label never wraps, and a heading too wide for its row lets the count go, then the words of its links (fitHeads) */
 .sec-h h2{white-space:nowrap;}
 .sec-h.h-tight > .n{display:none;}
