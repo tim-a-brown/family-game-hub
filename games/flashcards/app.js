@@ -182,7 +182,7 @@
     wrap.appendChild(el('div', { class: 'lib-acts' }, [
       el('button', { class: 'bb y', type: 'button', onclick: function () { tap(); openImport(null); } }, [el('span', { class: 'row', html: ic('plus') + 'New set' }), el('small', { text: 'Type, paste or open a file' })]),
       el('button', { class: 'bb ai', type: 'button', onclick: function () { tap('sparkle'); openAI(); } }, [el('span', { class: 'row', html: ic('sparkle') + 'Make with AI' }), el('small', { text: 'Say what to study' })]),
-      el('button', { class: 'bb rm', type: 'button', onclick: function () { tap(); openReady(); } }, [el('span', { class: 'row', html: ic('cards') + 'Ready-made' }), el('small', { text: 'State maps, elements, marsupials' })])
+      el('button', { class: 'bb rm', type: 'button', onclick: function () { tap(); openReady(); } }, [el('span', { class: 'row', html: ic('cards') + 'Ready-made' }), el('small', { text: 'Spelling bee words, state maps, elements, marsupials' })])
     ]));
     if (!sets.length) {
       wrap.appendChild(el('div', { class: 'empty blk', style: { background: 'rgba(255,255,255,.05)' } }, [
@@ -489,6 +489,12 @@
     sync();
   }
 
+  // say a spelling card's word, the button lit while it plays
+  function sayWord(w, btn) {
+    if (btn) btn.classList.add('on');
+    FCSpell.say(w, function () { if (btn) setTimeout(function () { btn.classList.remove('on'); }, 900); });
+  }
+
   // ── A card's two sides ─────────────────────────────────────────────────────
   function sides(s, c, small) {
     var backFirst = s.side === 'b';
@@ -501,6 +507,15 @@
     var star2 = star.cloneNode(true); star2.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     star2.addEventListener('click', function (e) { star.click(); e.stopPropagation(); });
     var tg = (c.t || []).slice(0, small ? 1 : 3);
+    // a spelling card has a button on each side that says the word aloud
+    var sw = c.k === 'sp' && window.FCSpell ? FCSpell.of(c) : null;
+    function hear() {
+      if (!sw) return null;
+      var b = el('button', { class: 'star hear', type: 'button', 'aria-label': 'Hear the word', title: 'Hear the word', html: ic('sound') });
+      b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      b.addEventListener('click', function (e) { e.stopPropagation(); Kit.haptic('light'); sayWord(sw, b); });
+      return b;
+    }
     // which: 'f' is the side that shows c.f (it carries the picture), 'b' the side that shows c.b (its credit)
     function side(cls, label, which, st) {
       var pic = null, fig = which === 'f' && c.g && K.figure(c.g), hasPic = which === 'f' && (fig || c.p && !c.nx);
@@ -515,8 +530,8 @@
       var cr = which === 'b' && c.u && c.cr ? el('a', { class: 'cred', href: c.cr.h, target: '_blank', rel: 'noopener', text: 'Picture: ' + (c.cr.l || 'Wikimedia Commons') }) : null;
       if (cr) cr.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
       if (cr) cr.addEventListener('click', function (e) { e.stopPropagation(); });
-      return el('div', { class: 'side ' + cls + (hasPic ? ' hp' : '') + (c.k === 'el' && which === 'f' ? ' elf' : '') + (c.k === 'book' && which === 'b' ? ' bkb' : '') }, [
-        el('div', { class: 'top' }, [el('span', { class: 'lbl', text: label }), el('div', { class: 'tg', html: cls === 'f' ? tg.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') : '' }), st]),
+      return el('div', { class: 'side ' + cls + (hasPic ? ' hp' : '') + (c.k === 'el' && which === 'f' ? ' elf' : '') + (c.k === 'book' && which === 'b' ? ' bkb' : '') + (sw ? (which === 'f' ? ' spf' : ' spb') : '') }, [
+        el('div', { class: 'top' }, [el('span', { class: 'lbl', text: label }), el('div', { class: 'tg', html: cls === 'f' ? tg.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') : '' }), sw ? el('div', { class: 'tb' }, [hear(), st]) : st]),
         pic, only ? null : txtBox(words), cr
       ]);
     }
@@ -645,6 +660,8 @@
       requestAnimationFrame(function () { card.style.transition = 'transform .22s ease, opacity .18s'; card.style.transform = ''; card.style.opacity = '1'; });
       setTimeout(function () { if (card) card.style.transition = ''; }, 260);
       drag(card);
+      // a spelling card says its word as it comes up, as a pronouncer would
+      if (c.k === 'sp' && window.FCSpell) { var w = FCSpell.of(c); if (w) setTimeout(function () { if (S && S.q && S.q[0] === c) sayWord(w, card && card.querySelector('.side.f .hear')); }, 320); }
       area.querySelector('.g2').style.display = S.q.length > 2 ? '' : 'none';
       area.querySelector('.g1').style.display = S.q.length > 1 ? '' : 'none';
       paintProg();
@@ -931,7 +948,6 @@
     var p = pane('Ready-made sets');
     var list = el('div', { class: 'ready' });
     var items = K.PRESETS.concat([
-      { id: 'spell', title: 'Spelling, 5th grade', sub: 'Twelve words in three tiers, said in a sentence', icon: 'pencil', sample: 0 },
       { id: 'spanish', title: 'Spanish basics', sub: 'Animals, colors and food', icon: 'globe', sample: 1 }
     ]);
     items.forEach(function (it) {
@@ -1216,6 +1232,9 @@
       '<h3>Swipe</h3><ul><li>Tap the card to turn it over. Swipe right, or tap Got it, when you knew it. Swipe left, or tap Again, when you didn’t.</li>' +
       '<li>With Missed cards come back on, a card you missed comes round again a few cards later until you know it.</li><li>On a keyboard, the arrow keys swipe and the space bar turns the card.</li></ul>' +
       '<h3>Table</h3><ul><li>Every card lies on the table at once. Tap a card to turn it over.</li><li>Hold a card, then drag it to move it. With a mouse, just drag. The table keeps your order.</li><li>Shuffle, Sort and Turn all over are at the top, with S, M and L for the size of the cards.</li></ul>' +
+      '<h3>Spelling bee words</h3><ul><li>Ready-made has every word of the 2026-2027 school study list, grouped as One Bee, Two Bee and Three Bee. Each card shows how the word is said, where it came from, what it means and a sentence with the word left out.</li>' +
+      '<li>The word is said aloud as each card comes up. Tap the speaker to hear it again. Recordings come from Wiktionary (CC BY-SA); where there is none, your device says the word.</li>' +
+      '<li>Spell it out loud or on paper, then turn the card over to check.</li></ul>' +
       '<h3>Colors</h3><ul><li>Tap the square beside a set’s title to pick its colors, or mix your own.</li></ul>'
   });
 
