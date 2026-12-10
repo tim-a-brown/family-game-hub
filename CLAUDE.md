@@ -1574,12 +1574,47 @@ Underlying principles for everything:
   pairs, two-line blocks and CSV; `#tag` on a line, `___` a blank, `**bold**`.
 - **Make with AI** goes through the Firebase Function `flashcardsAi` (`functions/index.js`, us-central1), never a key in
   the page. The player sees one progress bar and the set, never which AI wrote what (Tim, 2026-12-09); `route()` in app.js
-  sends a request for pictures to OpenAI alone with no judge. Otherwise Claude (`CLAUDE_MODEL`, claude-haiku-5-5) and OpenAI (`OPENAI_MODEL`, gpt-5.4-mini) draft at once, then
+  sends a request for pictures to OpenAI alone, then the judge checks every picture. Otherwise Claude (`CLAUDE_MODEL`, claude-haiku-5-5) and OpenAI (`OPENAI_MODEL`, gpt-5.4-mini) draft at once, then
   Claude (`JUDGE_MODEL`, claude-sonnet-5-5) judges the two as Draft A and B (the page shuffles which is which and maps
   the answer back), keeps the better cards and fixes wrong ones, each card marked with where it came from. Only a
   signed-in account (PIN checked in Firestore, Google by ID token) may call it, `AI_DAILY` (90) calls a day each
   (`aiUse/{acct}_{day}`), and only from the site's own addresses and preview channels. `localStorage.flashcards_ai_url`
   points the page at another address for tests.
+- **Adding to a set with AI** (Tim, 2026-12-09): a set's Add cards with AI opens the same maker (`openAI(target)`); the
+  request sent is the player's words plus the set's name, tags and as many of its fronts as fit in 1,500 characters
+  (`addReq`, so the function needs no change), the new cards come back under a tag of their own, and any card whose front
+  the set already has is left out. The card count sits right under the request, above the example ideas.
+- **Battle of the Books cards and a long request** (Tim, 2026-12-10): the request box takes 5,181 characters (`AI_MAX` in app.js:
+  his own Battle of the Books instructions, 4,931 characters, plus 250); the function keeps a request's lines up to `REQ_MAX`
+  (6,200, room for an added set's cards). A book card's back is the title, author, how the author's name is said (`bk.say`),
+  the quote as a block quote (`bk.q`), the scene (`bk.cx`), page, chapter and edition (`bk.pg`, `bk.ch`, `bk.ed`) and a source
+  link (`bk.src`), or with no source a Google Books search for the quote so it can be checked (`backHTML` in kinds.js). The AI
+  can't open books: it keeps a quote, page, chapter or source only when sure, and lists books it doesn't know well in `needs`,
+  which the review shows. Grading counts Both in `c.r`, Title only in `c.h`, Missed in `c.w`; `bookStats` gives each book's title
+  and author accuracy (the set screen's By book, the round's results), and a shuffled deck is weighted (`weighted`): a card
+  missed last time 3 times as likely to come up early, a weaker book up to 3 times again.
+- **Battle of the Books cards are looked up and cross-checked** (Tim, 2026-12-10: "it works great through chat gpt so cross
+  reference between what's generated to confirm"): a request the function's `isBook` matches (the page's `BOOKQ`) has both
+  drafters search the web (OpenAI's `web_search`, Claude's `web_search_20260318` and `web_fetch_20260318`, each falling back to
+  no search if refused) and every address they saw comes back as `seen`; the judge searches too and cross-references the two
+  drafts. `verify` keeps a source only when it is an address really seen, and a quote, page or chapter only when a page showed
+  it (`checked`) or both drafts gave the same quote; such a card says Checked on its source (`bk.vf`). A draft returns `set`
+  (verified, shown if the judge fails) and `draft` (every claim with `seen`, for the judge).
+- **Every set is cross-checked, whatever is on its cards** (Tim, 2026-12-10: "cross check all factual flashcards", then "math
+  drills likely need cross checking too, especially challenging problems or drawings of shapes and stuff. and pictures, like
+  name that celebrity would be verified (fair use) ... the flashcard fronts aren't always words"): every request has its
+  drafters search the web (`SEARCH_FACT`) and goes to the judge, even with one draft (a set of pictures, which OpenAI alone
+  drafts, or a draft that failed; `judgePrompt`'s `one`). The judge cross-references the drafts, solves every math problem
+  itself before looking at the drafts' answers, reads each drawing against its question, and checks each picture against
+  what Wikipedia says it is (`picFacts`: the article a pic leads to after redirects, its short description and its main
+  picture, or a Commons file's description, NOT FOUND or NO PICTURE). After the judge, `checkPics` swaps a pic that still
+  leads to no picture for the card's answer as an article title, or drops the card. `DRILLQ` in app.js only picks the
+  progress bar's words.
+- **Drawn fronts** (the same day): a card may carry `svg` (kept as `g`), a drawing of a shape, angle, graph or number line
+  on a 200 by 200 viewBox, drawn where a picture goes. `cleanSvg` in the function refuses anything but plain SVG, and
+  `FCKinds.figure` keeps only plain shapes and text and their drawing attributes before it is put on the page.
+- **A word on a card is never split** (Tim, 2026-12-09): `.side .txt` wraps only between words, and `fit()` steps the
+  type down until the longest word fits the card's width; only a word too long even at about 10px may break (`.brk`).
 - **Kinds of cards** (Tim, 2026-12-09: math, sciences, Battle of the Books, pictures of states and marsupials, the
   periodic table, sports terms by sport): `games/flashcards/kinds.js` (`FCKinds`). A card may carry `n` (a note under the
   answer), `p` (a Wikipedia title or `File:` name, fallbacks split by ` || `; `pictures()` finds the picture and its

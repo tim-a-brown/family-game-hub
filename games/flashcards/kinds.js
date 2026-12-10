@@ -5,7 +5,8 @@
 //                      found c.u is the picture's address and c.cr its credit {h: the file's page, l: the license}.
 //                      c.nx marks a picture that could not be found.
 //   An element card    c.k 'el', c.f the symbol: the front is a periodic-table tile drawn from ELS, never from the AI.
-//   A book card        c.k 'book', c.f the question, c.b the title, c.bk {a: author, pg: page, q: quote}.
+//   A book card        c.k 'book', c.f the question, c.b the title, c.bk {a: author, say: how the author's name is said,
+//                      q: quote, cx: the scene around it, pg: page, ch: chapter, ed: edition, src: a source address}.
 //   Any card           c.n a note under the answer (a worked step, a fact, a capital).
 // A set may have three grades in place of two: s.gr = ['Missed', 'Title only', 'Both'].
 // Pictures come from Wikipedia and Wikimedia Commons through the MediaWiki API (anonymous CORS, origin=*), so
@@ -109,6 +110,38 @@
     }, function () { return cards; });
   }
 
+  // ── A drawing on a card (the AI's "svg": a shape, an angle, a graph) ─────────
+  // Only plain shapes and words are kept, so nothing in a drawing can run or load anything; '' when there is nothing safe to draw.
+  var FIG_EL = { svg: 1, g: 1, line: 1, polyline: 1, polygon: 1, rect: 1, circle: 1, ellipse: 1, path: 1, text: 1, tspan: 1, defs: 1, marker: 1 };
+  var FIG_AT = /^(viewBox|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|dx|dy|width|height|points|d|fill|stroke|stroke-width|stroke-dasharray|stroke-linecap|stroke-linejoin|fill-opacity|stroke-opacity|opacity|font-size|font-weight|font-style|text-anchor|dominant-baseline|transform|marker-start|marker-mid|marker-end|markerWidth|markerHeight|refX|refY|orient|markerUnits|id)$/;
+  var figMemo = {};
+  function figure(src) {
+    if (!src) return '';
+    if (figMemo[src] != null) return figMemo[src];
+    var out = '';
+    try {
+      var doc = new DOMParser().parseFromString(String(src), 'image/svg+xml'), root = doc.documentElement;
+      if (root && root.nodeName === 'svg' && !doc.getElementsByTagName('parsererror').length) {
+        (function walk(n) {
+          [].slice.call(n.children).forEach(function (k) {
+            if (!FIG_EL[k.nodeName]) { k.remove(); return; }
+            [].slice.call(k.attributes).forEach(function (a) {
+              var v = a.value;
+              if (!FIG_AT.test(a.name) || /javascript:|expression|@import/i.test(v) || /url\(/i.test(v) && !/^url\(#[\w-]+\)$/.test(v.trim())) k.removeAttribute(a.name);
+            });
+            walk(k);
+          });
+        })({ children: [root] });
+        if (!root.getAttribute('viewBox')) root.setAttribute('viewBox', '0 0 200 200');
+        root.setAttribute('width', '100%'); root.setAttribute('height', '100%');
+        root.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        if (!root.getAttribute('font-family')) root.setAttribute('style', 'font-family:inherit');
+        out = new XMLSerializer().serializeToString(root);
+      }
+    } catch (e) { out = ''; }
+    return (figMemo[src] = out);
+  }
+
   // ── What goes on each side ─────────────────────────────────────────────────
   // The front side (the side showing c.f) and the back side (c.b), as HTML for the words box, plus a picture.
   function frontHTML(c, md) {
@@ -128,9 +161,16 @@
       var b = c.bk || {};
       h = '<b class="bn">' + md(c.b) + '</b>';
       if (b.a) h += '<span class="ba">' + esc(b.a) + '</span>';
-      if (b.pg) h += '<span class="bp">Page ' + esc(b.pg) + '</span>';
+      if (b.say) h += '<span class="bs">' + esc(b.say) + '</span>';
       if (b.q) h += '<q class="bq">' + esc(b.q) + '</q>';
+      if (b.cx) h += '<span class="bc">' + esc(b.cx) + '</span>';
+      var at = [b.pg ? 'Page ' + b.pg : '', b.ch ? (/^\d+$/.test(b.ch) ? 'Chapter ' + b.ch : b.ch) : ''].filter(Boolean).join(', ');
+      if (at || b.ed) h += '<span class="bp">' + esc(at ? at + (b.ed ? ', in ' + b.ed : '') : b.ed) + '</span>';
       if (c.n) h += '<span class="nt">' + md(c.n) + '</span>';
+      // the source the AI was sure of, or else a search of the book's text for the quote, so it can be checked
+      var src = /^https:\/\/[^\s"<>]+$/.test(b.src || '') ? b.src : '';
+      if (src) h += '<a class="bl" href="' + esc(src) + '" target="_blank" rel="noopener">' + (b.vf ? 'Checked on ' : 'Source: ') + esc(src.replace(/^https:\/\/(www\.)?/, '').split('/')[0]) + '</a>';
+      else if (b.q) h += '<a class="bl" href="https://www.google.com/search?tbm=bks&q=' + encodeURIComponent('"' + b.q.split(/\s+/).slice(0, 12).join(' ') + '"') + '" target="_blank" rel="noopener">Find this passage in the book</a>';
       return h;
     }
     h = c.n ? '<b class="bn">' + md(c.b) + '</b><span class="nt">' + md(c.n) + '</span>' : md(c.b);
@@ -190,5 +230,5 @@
       make: function () { return MARS.map(function (m) { return { f: 'Which marsupial is this?', b: m[0], n: m[2], t: [m[3]], p: m[1] }; }); } }
   ];
 
-  window.FCKinds = { el: el, EL: EL, CAT: CAT, tile: tile, elWhere: elWhere, pictures: pictures, frontHTML: frontHTML, backHTML: backHTML, plain: plain, PRESETS: PRESETS };
+  window.FCKinds = { el: el, EL: EL, CAT: CAT, tile: tile, elWhere: elWhere, pictures: pictures, figure: figure, frontHTML: frontHTML, backHTML: backHTML, plain: plain, PRESETS: PRESETS };
 })();
