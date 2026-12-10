@@ -662,7 +662,8 @@
       if (e.button != null && e.button !== 0) return;
       try { view.setPointerCapture(e.pointerId); } catch (err) {}
       var pk = SC.pick(e.clientX, e.clientY);
-      drag = { id: e.pointerId, pts: [[performance.now(), e.clientX, e.clientY]], x0: pk ? clampX(pk.x) : 0 };
+      drag = { id: e.pointerId, pts: [[performance.now(), e.clientX, e.clientY]], x0: pk ? clampX(pk.x) : 0, y0: e.clientY, pl: 0, tk: 0 };
+      SC.pullBall(0);
       SC.placeBall(drag.x0);
       Snd.start();
     });
@@ -670,6 +671,7 @@
       if (!drag || e.pointerId !== drag.id) return;
       drag.pts.push([performance.now(), e.clientX, e.clientY]);
       if (drag.pts.length > 40) drag.pts.shift();
+      pullTo(drag, e.clientY);
       var sh = shotFrom(drag, false);
       if (sh) SC.showAim(sh, S.hints);
       else { var pk = SC.pick(e.clientX, e.clientY); if (pk && !drag.up) { drag.x0 = clampX(pk.x); SC.placeBall(drag.x0); } SC.showAim(null); }
@@ -683,12 +685,27 @@
       var sh = shotFrom(drag, true);
       // (the demo: whatever the finger did, the roll is the one the demo set up, so it comes out the same every time)
       if (RIG && Kit.inDemo && Kit.inDemo()) { sh = RIG; RIG = null; }
+      var pulled = drag.pl;
       drag = null;
-      if (!sh) { SC.showAim(null); return; }
+      if (!sh) { SC.showAim(null); SC.pullBall(0, true); if (pulled > 0.25) Snd.twang(pulled); return; }
+      if (pulled > 0.25) Snd.twang(pulled);
       roll(sh);
     };
     view.addEventListener('pointerup', up);
-    view.addEventListener('pointercancel', function () { drag = null; if (SC) SC.showAim(null); });
+    view.addEventListener('pointercancel', function () { drag = null; if (SC) { SC.showAim(null); SC.pullBall(0, true); } });
+  }
+  // drawing the ball back before the throw: the finger below where it came down pulls the ball toward you, harder
+  // the farther it goes, as a rubber band gets stiffer (it never passes PULL in scene.js); a creak every step of the
+  // stretch. Only looks and feel: the throw's speed is still the finger's speed up the screen
+  function pullTo(d, y) {
+    var href = Math.max(520, Math.min(1000, T.view.clientHeight));
+    var dy = Math.max(0, y - d.y0) / href;
+    var p = 1 - Math.exp(-dy / 0.11);
+    d.pl = Math.max(d.pl, p);   // (the deepest pull: the band's twang on the throw)
+    SC.pullBall(p);
+    var step = Math.floor(p * 5);
+    if (step > d.tk) { d.tk = step; Snd.creak(p); Kit.haptic('light'); }
+    else if (step < d.tk - 1) d.tk = step + 1;
   }
   function clampX(x) { return Math.max(-0.2, Math.min(0.2, x)); }
   // the shot a flick makes: its speed from how fast the finger moved up the screen at the end, its aim from which way
@@ -757,7 +774,9 @@
       },
       gutter: function () { tone(150, 0, 0.3, 'sine', 0.14, 70); burst(0, 0.22, 0.05, 260, 0.8); },
       fire: function () { burst(0, 0.5, 0.08, 600, 0.5); tone(220, 0, 0.5, 'sawtooth', 0.04, 440); },
-      ticket: function () { burst(0, 0.025, 0.05, 3200, 3); }
+      ticket: function () { burst(0, 0.025, 0.05, 3200, 3); },
+      creak: function (k) { tone(180 + 260 * k, 0, 0.05, 'triangle', 0.025 + 0.03 * k, 200 + 300 * k); },
+      twang: function (k) { tone(120 + 90 * k, 0, 0.22, 'sawtooth', 0.05 * k, 60); burst(0, 0.05, 0.05 * k, 1400, 1.5); }
     };
   })();
 

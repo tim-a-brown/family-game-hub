@@ -2227,7 +2227,7 @@ Underlying principles for everything:
   person's flick is kept on the device (`boardwalk_flicks_dev`: finger speed, ball speed, aim, hole; the menu's Your
   flicks), so the mapping can be set again from real hands. The scratchpad's `bw4/prob.js` gives the trajectory at each
   finger speed and the odds of each hole for a player as steady as Easy to Expert (finger speed varying 35%, 22%, 13%,
-  7%); the aim and the curve were scaled down so the longer lane bends a ball as far as before): speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
+  7%). **Pulling the ball back** (Tim, the same day: "allow for pullback of the ball before throw a little with some rubber band effect"): a finger dragged down from where it came down draws the ball back toward you on a red rubber band between two small chrome posts (`pullTo` in boardwalk.html, `pullBall`/`drawBand` in scene.js, at most `PULL` 0.2 m, stiffer the farther it goes, a creak and a light haptic every fifth of the stretch); let go without a flick and it springs home with a wobble (`springRun`), flick and it twangs. It is feel only: the throw's speed is still the finger's speed up the screen, so a pull changes no shot; the aim and the curve were scaled down so the longer lane bends a ball as far as before): speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
   point from where it starts across the lane, curve from how the path bent (`shotFrom`). Hints draw the aim line and the
   landing ring (`C.landing`). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in

@@ -661,10 +661,44 @@ export function create(canvas, opts) {
 
   // ── idle state: the ball waits at the foot
   let restX = 0, ballLive = true, shotRun = null, dirty = 3, t0 = performance.now(), fire = false, hot = null, lastFrame = 0, slow = 0;
+  // the pull: 0 at rest to 1 drawn all the way back toward the player, the ball squashed along the lane as if held
+  // back by a rubber band; let go, it springs home with a wobble (springRun)
+  let pull = 0, springRun = null;
+  const PULL = 0.2;
+  // the band: two strands of red rubber from small chrome posts either side of the ball's place to the back of the
+  // ball, shown only while it is drawn back
+  const bandMat = new THREE.MeshStandardMaterial({ color: '#d8322a', roughness: 0.55, metalness: 0 });
+  const postMat = new THREE.MeshStandardMaterial({ color: '#8a9099', roughness: 0.4, metalness: 0.7 });
+  const strands = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 8), bandMat); m.visible = false; scene.add(m); return m; });
+  const posts = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, R * BIG * 1.3, 12), postMat); m.visible = false; scene.add(m); return m; });
+  const UPV = new THREE.Vector3(0, 1, 0);
+  function drawBand(z, show) {
+    const span = R * BIG + 0.05, h = R * BIG;
+    [-1, 1].forEach((sd, i) => {
+      const a = V(restX + sd * span, h * 0.9, 0.12), b = V(restX + sd * R * BIG * 0.55, h * 0.95, z - R * BIG * 0.75);
+      posts[i].visible = show; posts[i].position.copy(V(restX + sd * span, h * 0.65, 0.12));
+      const st = strands[i], d = b.clone().sub(a), L = d.length();
+      st.visible = show && L > 0.005;
+      if (!st.visible) return;
+      const thick = 0.006 * Math.max(0.55, 1 - pull * 0.45);   // (thinner as it stretches)
+      st.scale.set(thick, L, thick); st.position.copy(a).addScaledVector(d, 0.5);
+      st.quaternion.setFromUnitVectors(UPV, d.normalize());
+    });
+  }
   function placeBall(x) {
     restX = Math.max(-C.LANE.half + R, Math.min(C.LANE.half - R, x));
-    if (!shotRun) { ball.visible = ballLive; ball.scale.setScalar(BIG); ball.position.copy(V(restX, R * BIG, 0.12)); shadow.position.copy(V(restX, 0.001, 0.12)); shadow.scale.setScalar(BIG); shadow.visible = ballLive; }
+    if (!shotRun) {
+      const z = 0.12 - pull * PULL, sq = 1 + 0.16 * Math.max(0, pull), st = 1 - 0.1 * Math.max(0, pull);
+      ball.visible = ballLive; ball.scale.set(BIG * sq, BIG * st, BIG * st); ball.position.copy(V(restX, R * BIG * st, z));
+      shadow.position.copy(V(restX, 0.001, z)); shadow.scale.setScalar(BIG); shadow.visible = ballLive;
+      drawBand(z, ballLive && (pull > 0.03 || !!springRun));
+    } else drawBand(0, false);
     dirty = 2;
+  }
+  // p from 0 to 1 while the finger holds; spring: true lets it go
+  function pullBall(p, spring) {
+    if (spring) { springRun = pull > 0.02 ? { p0: pull, start: performance.now() } : null; if (!springRun) { pull = 0; placeBall(restX); } return; }
+    springRun = null; pull = Math.max(0, Math.min(1, p)); placeBall(restX);
   }
   function setBalls(n, live) {
     ballLive = live !== false;
@@ -703,6 +737,7 @@ export function create(canvas, opts) {
   // ── a shot played back. Returns a promise that resolves when the ball has dropped (or come back short).
   // on(kind, info) is called for 'roll', 'hump', 'fly', 'land', 'bounce', 'lip', 'hop', 'back', 'side', 'rim', 'drop', 'short', 'gutter'
   function play(res, on) {
+    pull = 0; springRun = null; drawBand(0, false);
     showAim(null);
     return new Promise(done => {
       const lanePath = res.lane.path || [], bPath = res.path || [];
@@ -814,6 +849,13 @@ export function create(canvas, opts) {
       if (camShot > 0.002) anim = true;
     }
     applyCam();
+    // the ball springs back to rest after a pull that wasn't thrown: a damped wobble past the line and back
+    if (springRun) {
+      const d = (now - springRun.start) / 1000;
+      if (d > 0.7 || shotRun) { springRun = null; pull = 0; drawBand(0, false); }
+      else pull = springRun.p0 * Math.exp(-d / 0.11) * Math.cos(d * Math.PI * 2 / 0.26);
+      placeBall(restX); anim = true;
+    }
     // the ball rattles back along the return channel to the tray
     if (backRun) {
       const d = (now - backRun.start) / 1000;
@@ -861,7 +903,7 @@ export function create(canvas, opts) {
   function shotNow() { return !!shotRun; }
 
   return {
-    resize, placeBall, setBalls, setScore, setHot, setFire, showAim, play, returnBall, flashHole, pick, screenOf, boardScreen, shotNow,
+    resize, placeBall, pullBall, setBalls, setScore, setHot, setFire, showAim, play, returnBall, flashHole, pick, screenOf, boardScreen, shotNow,
     marquee: (lit) => { mqTex.__draw(lit); dirty = 2; },
     debugCam: (pos, look, fov) => { camBase.pos.set(pos[0], pos[1], pos[2]); camBase.look.set(look[0], look[1], look[2]); camBase.fov = fov; dirty = 3; },
     pause: (p) => { running = !p; },
