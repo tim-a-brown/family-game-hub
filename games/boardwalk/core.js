@@ -114,7 +114,7 @@
       // the air and drops nearly straight down onto the top of the board, as it does off a real machine's back
       if (z > BOARD.z + BOARD.len * CT - R && vz > 0) {
         if (ev) ev.push({ k: 'back', t: t, u: x, v: (y - BOARD.y) * ST + (z - BOARD.z) * CT, sp: vz });
-        vz = -vz * 0.15; vx *= 0.7; if (vy > 0) vy *= 0.4;
+        vz = -vz * 0.04; vx *= 0.6; if (vy > 0) vy *= 0.3;   // (it gives up nearly all its way forward, so it drops down the face of the back, onto the top of the board where the 100s are)
       }
       // the net over the board stops a lob that would fly over the cabinet
       if (y > 0.95 && vy > 0) vy = -vy * 0.3;
@@ -154,7 +154,9 @@
         var cp = regionAt(u, v);
         if (cp && cp.cup && vn > 1.2) {
           var cdx = u - cp.c[0], cdy = v - cp.c[1], cd = Math.hypot(cdx, cdy) || 1e-6;
-          if (cd > cp.r * (cp.pts === 100 ? 0.55 : 0.78)) {
+          // a 100 cup sits flush against the backboard and the side wall, so its rim stands only on the sides that face the board
+          var flush = cp.pts === 100 && (cdy > 0 || cdx * cp.c[0] > 0);
+          if (!flush && cd > cp.r * (cp.pts === 100 ? 0.55 : 0.78)) {
             var kick = cp.pts === 100 ? 0.9 : 0.45; vu = cdx / cd * kick + vu; vv = cdy / cd * kick + vv; vh = Math.max(vh, kick); h = cp.lip + 0.003;
             if (ev) ev.push({ k: 'rim', t: t, u: u, v: v, sp: vn, r: cp.id });
             continue;
@@ -264,15 +266,16 @@
   var LEVELS = {
     easy: { sx: 0.05, ss: 0.17, sa: 0.016, aim: [30, 40], look: 0 },
     normal: { sx: 0.03, ss: 0.16, sa: 0.008, aim: [30, 40, 50], look: 6 },
-    hard: { sx: 0.014, ss: 0.075, sa: 0.02, aim: [40, 50, 100], look: 12 },
-    expert: { sx: 0.012, ss: 0.10, sa: 0.011, aim: [40, 50, 100], look: 16 }
+    hard: { sx: 0.014, ss: 0.075, sa: 0.036, aim: [40, 50, 100], look: 12 },
+    expert: { sx: 0.012, ss: 0.10, sa: 0.025, aim: [40, 50, 100], look: 16 }
   };
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function gauss(r) { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
   var LOB = 4.6;                       // the fastest roll that still lands on the board itself; faster ones meet the back wall
-  var AIMS = null, AIMS0 = {"10":{"s":4.4,"a":-0.024},"20":{"s":4.18,"a":-0.012},"30":{"s":3.92,"a":-0.012},"40":{"s":3.4,"a":-0.012},"50":{"s":3.56,"a":0},"L":{"s":4.48,"a":-0.06},"R":{"s":4.48,"a":0.06}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var BANK = 5.6;                      // the hardest roll the robots throw: a ball that meets the back drops down its face onto the board's top, where the 100s are
+  var AIMS = null, AIMS0 = {"10":{"s":4.4,"a":-0.024},"20":{"s":4.18,"a":-0.012},"30":{"s":3.92,"a":-0.012},"40":{"s":3.4,"a":-0.012},"50":{"s":3.56,"a":0},"L":{"s":4.62,"a":-0.066},"R":{"s":4.62,"a":0.063}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }
@@ -280,15 +283,16 @@
     // a real player's ball leaves the low ramp, arcs forward and lands on the board, then rolls in.
     // So every hole is aimed for among the shots that land on the board first (no faster than LOB).
     var grid = {};
-    for (var gs = 2.6; gs <= LOB; gs += 0.02) {
+    for (var gs = 2.6; gs <= BANK; gs += 0.02) {
       for (var ga = -0.12; ga <= 0.12001; ga += 0.003) {
         var gr = roll({ x: 0, a: ga, s: gs, w: 0 }), gk = String(gr.hole);
         (grid[gk] = grid[gk] || []).push([gs, ga]);
       }
     }
     RINGS.forEach(function (rg) {
-      var lob = grid[String(rg.id)];
-      if (lob && lob.length >= 6) { AIMS[rg.id] = steadiest(lob, 0.12, 0.009); return; }
+      // the rings by shots that land on the board; a 100 by a hard roll too, banked off the back of the cabinet
+      var lob = (grid[String(rg.id)] || []).filter(function (h) { return rg.pts === 100 || h[0] <= LOB; });
+      if (lob && lob.length >= 6) { AIMS[rg.id] = steadiest(lob, rg.pts === 100 ? 0.3 : 0.12, 0.009); return; }
       var best = null;
       var tu = rg.h[0], tv = rg.h[1];
       for (var s = 2.0; s <= 7.0; s += 0.02) {

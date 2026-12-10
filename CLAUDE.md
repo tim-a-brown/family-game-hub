@@ -2212,8 +2212,14 @@ Underlying principles for everything:
   rose and hit the back of the cabinet, "seems like it's just going straight up once it hits the ramp and not landed on
   a tilted board"): the ramp is low, 0.115 m, leaving at 0.64 rad over 0.32 m. Every shot a flick can make (2 to 5 m/s)
   arcs forward off it for about a quarter second and lands on the tilted board, then rolls up and into a ring: 2.8 the
-  10s, 3.6 the 50, 4.0 to 4.6 the outer rings and the 100s. Only a roll past 4.6 (`LOB` in core.js) meets the back of
-  the cabinet (an upright wall over the board's top edge) and drops; a net at 0.95 m keeps any ball in the cabinet.
+  10s, 3.6 the 50, 4.0 to 4.6 the outer rings and the 100s. A roll past 4.6 (`LOB` in core.js) meets the back of
+  the cabinet (an upright wall over the board's top edge) and drops down its face onto the board's top, as on a real
+  machine, so a hard roll aimed at a corner banks into a 100 (Tim, 2026-12-10: "is it possible to hit the 100s ... feel
+  like the ball hits a ceiling"; the back used to throw it far down the board). A 100 cup has a rim to kick a ball out
+  only on the sides facing the board, since it sits flush against the backboard and the side wall. Any roll from 4.4 to
+  5.6 aimed about 0.065 rad to a side scores a 100; straight up, a hard roll drops to the 10. The robots aim for the
+  100s up to `BANK` (5.6); Hard and Expert shake more (`sa` 0.036, 0.025) to stay about 425 and 535 a game.
+  A net at 0.95 m keeps any ball in the cabinet.
   **The ball on the screen** (Tim: "make the ball look bigger and then kind of shrink while it's in midair to where it
   lands", "make it look like the ball is rolling ... with imperfections on the texture"): drawn `BIG` (1.6) times its size
   on the lane, eased to true size through the flight by the moment it lands (the physics keep the true size); it turns by
@@ -2248,8 +2254,8 @@ Underlying principles for everything:
   `hotSaid`). A flick rolls 5% faster than the mapping above (Tim: "give the ball 5% more momentum on a flick"). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
   `boardwalk_tickets`. Robots throw as a player does (`aims` looks for each ring among the shots that land on the board, 2.6 to `LOB`, and
-  takes the steadiest hit, the one with the most hits round it): Easy about 285 a game, Normal 350, Hard 410 (it tries the
-  100s, with a shakier aim), Expert 520.
+  takes the steadiest hit, the one with the most hits round it): Easy about 285 a game, Normal 350, Hard 425 (it tries the
+  100s, with a shakier aim), Expert 535.
 - **The lit backglass** (Tim, 2026-12-09: "a classic Skee-Ball arcade style lit background"): the panel over the board is
   one canvas painted once (`marqueeTex` in scene.js, again only when the lettering's face arrives): a sunburst from the
   score window, a chrome-bezeled arch of red lacquer with gold rays and a gold neon line, SKEE-BALL drawn as a cover
