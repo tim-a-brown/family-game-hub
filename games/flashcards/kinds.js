@@ -110,6 +110,38 @@
     }, function () { return cards; });
   }
 
+  // ── A drawing on a card (the AI's "svg": a shape, an angle, a graph) ─────────
+  // Only plain shapes and words are kept, so nothing in a drawing can run or load anything; '' when there is nothing safe to draw.
+  var FIG_EL = { svg: 1, g: 1, line: 1, polyline: 1, polygon: 1, rect: 1, circle: 1, ellipse: 1, path: 1, text: 1, tspan: 1, defs: 1, marker: 1 };
+  var FIG_AT = /^(viewBox|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|dx|dy|width|height|points|d|fill|stroke|stroke-width|stroke-dasharray|stroke-linecap|stroke-linejoin|fill-opacity|stroke-opacity|opacity|font-size|font-weight|font-style|text-anchor|dominant-baseline|transform|marker-start|marker-mid|marker-end|markerWidth|markerHeight|refX|refY|orient|markerUnits|id)$/;
+  var figMemo = {};
+  function figure(src) {
+    if (!src) return '';
+    if (figMemo[src] != null) return figMemo[src];
+    var out = '';
+    try {
+      var doc = new DOMParser().parseFromString(String(src), 'image/svg+xml'), root = doc.documentElement;
+      if (root && root.nodeName === 'svg' && !doc.getElementsByTagName('parsererror').length) {
+        (function walk(n) {
+          [].slice.call(n.children).forEach(function (k) {
+            if (!FIG_EL[k.nodeName]) { k.remove(); return; }
+            [].slice.call(k.attributes).forEach(function (a) {
+              var v = a.value;
+              if (!FIG_AT.test(a.name) || /javascript:|expression|@import/i.test(v) || /url\(/i.test(v) && !/^url\(#[\w-]+\)$/.test(v.trim())) k.removeAttribute(a.name);
+            });
+            walk(k);
+          });
+        })({ children: [root] });
+        if (!root.getAttribute('viewBox')) root.setAttribute('viewBox', '0 0 200 200');
+        root.setAttribute('width', '100%'); root.setAttribute('height', '100%');
+        root.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        if (!root.getAttribute('font-family')) root.setAttribute('style', 'font-family:inherit');
+        out = new XMLSerializer().serializeToString(root);
+      }
+    } catch (e) { out = ''; }
+    return (figMemo[src] = out);
+  }
+
   // ── What goes on each side ─────────────────────────────────────────────────
   // The front side (the side showing c.f) and the back side (c.b), as HTML for the words box, plus a picture.
   function frontHTML(c, md) {
@@ -198,5 +230,5 @@
       make: function () { return MARS.map(function (m) { return { f: 'Which marsupial is this?', b: m[0], n: m[2], t: [m[3]], p: m[1] }; }); } }
   ];
 
-  window.FCKinds = { el: el, EL: EL, CAT: CAT, tile: tile, elWhere: elWhere, pictures: pictures, frontHTML: frontHTML, backHTML: backHTML, plain: plain, PRESETS: PRESETS };
+  window.FCKinds = { el: el, EL: EL, CAT: CAT, tile: tile, elWhere: elWhere, pictures: pictures, figure: figure, frontHTML: frontHTML, backHTML: backHTML, plain: plain, PRESETS: PRESETS };
 })();

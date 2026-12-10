@@ -1574,7 +1574,7 @@ Underlying principles for everything:
   pairs, two-line blocks and CSV; `#tag` on a line, `___` a blank, `**bold**`.
 - **Make with AI** goes through the Firebase Function `flashcardsAi` (`functions/index.js`, us-central1), never a key in
   the page. The player sees one progress bar and the set, never which AI wrote what (Tim, 2026-12-09); `route()` in app.js
-  sends a request for pictures to OpenAI alone with no judge. Otherwise Claude (`CLAUDE_MODEL`, claude-haiku-5-5) and OpenAI (`OPENAI_MODEL`, gpt-5.4-mini) draft at once, then
+  sends a request for pictures to OpenAI alone, then the judge checks every picture. Otherwise Claude (`CLAUDE_MODEL`, claude-haiku-5-5) and OpenAI (`OPENAI_MODEL`, gpt-5.4-mini) draft at once, then
   Claude (`JUDGE_MODEL`, claude-sonnet-5-5) judges the two as Draft A and B (the page shuffles which is which and maps
   the answer back), keeps the better cards and fixes wrong ones, each card marked with where it came from. Only a
   signed-in account (PIN checked in Firestore, Google by ID token) may call it, `AI_DAILY` (90) calls a day each
@@ -1600,10 +1600,19 @@ Underlying principles for everything:
   drafts. `verify` keeps a source only when it is an address really seen, and a quote, page or chapter only when a page showed
   it (`checked`) or both drafts gave the same quote; such a card says Checked on its source (`bk.vf`). A draft returns `set`
   (verified, shown if the judge fails) and `draft` (every claim with `seen`, for the judge).
-- **Every factual set is cross-checked** (Tim, 2026-12-10: "cross check all factual flashcards"): any request but a math or
-  spelling drill (`isDrill` in functions/index.js, `DRILLQ` in app.js) has both drafters search the web (`SEARCH_FACT`) and the
-  judge cross-reference the two drafts, keeping a fact both give the same way or a searched page shows, checking the rest and
-  dropping a card it can't confirm. Drills skip the lookup.
+- **Every set is cross-checked, whatever is on its cards** (Tim, 2026-12-10: "cross check all factual flashcards", then "math
+  drills likely need cross checking too, especially challenging problems or drawings of shapes and stuff. and pictures, like
+  name that celebrity would be verified (fair use) ... the flashcard fronts aren't always words"): every request has its
+  drafters search the web (`SEARCH_FACT`) and goes to the judge, even with one draft (a set of pictures, which OpenAI alone
+  drafts, or a draft that failed; `judgePrompt`'s `one`). The judge cross-references the drafts, solves every math problem
+  itself before looking at the drafts' answers, reads each drawing against its question, and checks each picture against
+  what Wikipedia says it is (`picFacts`: the article a pic leads to after redirects, its short description and its main
+  picture, or a Commons file's description, NOT FOUND or NO PICTURE). After the judge, `checkPics` swaps a pic that still
+  leads to no picture for the card's answer as an article title, or drops the card. `DRILLQ` in app.js only picks the
+  progress bar's words.
+- **Drawn fronts** (the same day): a card may carry `svg` (kept as `g`), a drawing of a shape, angle, graph or number line
+  on a 200 by 200 viewBox, drawn where a picture goes. `cleanSvg` in the function refuses anything but plain SVG, and
+  `FCKinds.figure` keeps only plain shapes and text and their drawing attributes before it is put on the page.
 - **A word on a card is never split** (Tim, 2026-12-09): `.side .txt` wraps only between words, and `fit()` steps the
   type down until the longest word fits the card's width; only a word too long even at about 10px may break (`.brk`).
 - **Kinds of cards** (Tim, 2026-12-09: math, sciences, Battle of the Books, pictures of states and marsupials, the

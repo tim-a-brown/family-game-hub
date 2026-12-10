@@ -108,7 +108,7 @@
   }
   function mkCard(c) {
     var o = { id: uid(), f: String(c.f || c.front || '').trim(), b: String(c.b || c.back || '').trim(), t: (c.t || c.tags || []).slice(0, 8) };
-    ['k', 'p', 'u', 'cr', 'nx', 'n', 'bk'].forEach(function (k) { if (c[k] != null && c[k] !== '') o[k] = c[k]; });
+    ['k', 'p', 'g', 'u', 'cr', 'nx', 'n', 'bk'].forEach(function (k) { if (c[k] != null && c[k] !== '') o[k] = c[k]; });
     return o;
   }
   // pictures a set still needs: found once, saved, and put into any card on the screen
@@ -503,8 +503,9 @@
     var tg = (c.t || []).slice(0, small ? 1 : 3);
     // which: 'f' is the side that shows c.f (it carries the picture), 'b' the side that shows c.b (its credit)
     function side(cls, label, which, st) {
-      var pic = null, hasPic = which === 'f' && c.p && !c.nx;
-      if (hasPic) {
+      var pic = null, fig = which === 'f' && c.g && K.figure(c.g), hasPic = which === 'f' && (fig || c.p && !c.nx);
+      if (fig) pic = el('div', { class: 'pic fig', html: fig });
+      else if (hasPic) {
         pic = el('div', { class: 'pic' + (c.u ? '' : ' wait'), 'data-cid': c.id }, [el('img', { alt: '', draggable: 'false', decoding: 'async', referrerpolicy: 'no-referrer' })]);
         if (c.u) pic.firstChild.src = c.u;
         pic.firstChild.addEventListener('error', function () { pic.classList.add('none'); });
@@ -1038,7 +1039,7 @@
         st, el('div', { class: 'bar2' }, [bar]), first]);
       out.appendChild(box);
       p.body.appendChild(out);
-      var cancelled = false, t0 = Date.now(), steps = BOOKQ.test(q) ? 200 : who.length > 1 && !DRILLQ.test(q) ? 150 : who.length > 1 ? 70 : 35;
+      var cancelled = false, t0 = Date.now(), steps = BOOKQ.test(q) ? 200 : who.length > 1 ? 150 : 110;
       var tick = setInterval(function () { var f = (Date.now() - t0) / 1000 / steps; bar.style.width = (94 * (1 - Math.exp(-2.2 * f))) + '%'; }, 200);
       p.dock.appendChild(el('button', { class: 'bb', type: 'button', html: ic('close') + 'Cancel', onclick: function () { cancelled = true; clearInterval(tick); tap(); p.close(); } }));
       var drafts = {}, raw = {}, errs = [];
@@ -1055,14 +1056,15 @@
         if (cancelled) return;
         var got = who.filter(function (w) { return drafts[w]; });
         if (!got.length) { clearInterval(tick); fail(errs[0]); return; }
-        if (got.length === 1) { finish(drafts[got[0]]); return; }
-        st.textContent = BOOKQ.test(q) ? 'Checking every card against the books' : DRILLQ.test(q) ? 'Checking every card and keeping the best ones' : 'Looking up every fact and keeping the best cards';
-        var a = flip ? raw.openai : raw.claude, b = flip ? raw.claude : raw.openai;
+        st.textContent = BOOKQ.test(q) ? 'Checking every card against the books' : who.length < 2 ? 'Checking that every picture shows the right answer' :
+          DRILLQ.test(q) ? 'Working every problem out again' : 'Looking up every fact and keeping the best cards';
+        // every set is checked by the judge, even when only one draft came back (a set of pictures, or a draft that failed)
+        var a = got.length < 2 ? raw[got[0]] : flip ? raw.openai : raw.claude, b = got.length < 2 ? null : flip ? raw.claude : raw.openai;
         return call({ op: 'judge', request: q, count: n, drafts: { a: a, b: b } }).then(function (r) {
           if (!cancelled) finish(r.set);
         }, function () {
           if (cancelled) return;
-          finish(drafts.claude.cards.length >= drafts.openai.cards.length ? drafts.claude : drafts.openai);
+          finish(got.length < 2 ? drafts[got[0]] : drafts.claude.cards.length >= drafts.openai.cards.length ? drafts.claude : drafts.openai);
         });
       });
       function finish(set) { clearInterval(tick); bar.style.width = '100%'; result(shown, set); }
@@ -1089,7 +1091,7 @@
         cards.forEach(function (c) {
           var e = c.k === 'el' && K.el(c.f);
           list.appendChild(el('div', { class: 'pk' + (c.nx ? ' out' : '') }, [
-            c.p ? el('div', { class: 'pkimg' + (c.u ? '' : c.nx ? ' none' : ' wait'), html: c.u ? '<img alt="" referrerpolicy="no-referrer" src="' + esc(c.u) + '">' : '' }) : null,
+            c.g && K.figure(c.g) ? el('div', { class: 'pkimg fig', html: K.figure(c.g) }) : c.p ? el('div', { class: 'pkimg' + (c.u ? '' : c.nx ? ' none' : ' wait'), html: c.u ? '<img alt="" referrerpolicy="no-referrer" src="' + esc(c.u) + '">' : '' }) : null,
             e ? el('div', { class: 'pkel', html: K.tile(e) }) : el('b', { html: md(c.f) }),
             el('span', { html: md(c.b) + (c.k === 'book' && c.bk && c.bk.a ? ', ' + esc(c.bk.a) : '') }),
             c.n ? el('span', { class: 'pkn', html: md(c.n) }) : null,
@@ -1130,7 +1132,7 @@
   // else goes to both, and the better cards of the two are kept.
   // a Battle of the Books request is looked up on the web and cross-checked, which takes a few minutes (the function's isBook)
   var BOOKQ = /battle of the books|\bin which book\b|\bwhich book\b.*\b(quote|page)/i;
-  // Math and spelling drills skip the web lookup (functions/index.js isDrill).
+  // math and spelling drills, only for what the progress bar says while the judge works them out again
   var DRILLQ = /\b(math|arithmetic|multiplication|addition|subtraction|division|times tables?|fractions?|decimals?|equations?|spelling|spell)\b/i;
   function route(q) {
     return /\b(pictures?|photos?|images?|identify|recogni[sz]e|what (does|do) .* look like|flags?|landmarks?|maps? of)\b/i.test(q) ? ['openai'] : ['claude', 'openai'];
@@ -1142,6 +1144,7 @@
       var o = { f: c.front || '', b: c.back || '', t: c.tags || [], src: c.src };
       if (c.note) o.n = c.note;
       if (c.pic) o.p = c.pic;
+      if (c.svg) o.g = c.svg;   // a drawing of the problem (K.figure cleans it before it is drawn)
       if (c.kind === 'element') {
         var e = K.el(c.front) || K.el(c.back) || K.el(c.el);
         if (e) { o.k = 'el'; o.f = e.sym; o.b = e.name; o.t = o.t.length ? o.t : [K.CAT[e.cat][0]]; delete o.p; }

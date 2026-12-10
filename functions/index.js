@@ -56,6 +56,12 @@ const SHAPE =
   '"Mona Lisa"), or "File:" and an exact Wikimedia Commons file name when you are certain of it. For the shape of a US state use ' +
   '"File:<State> in United States.svg" (for example "File:Ohio in United States.svg"). The front then asks the question ' +
   '("Which marsupial is this?", "Which state is this?") and must not name the answer.\n' +
+  '- Drawings: when a problem is about a shape, an angle, a graph, a number line, a clock, a fraction model or any other figure, ' +
+  'give the card "svg": the drawing as SVG source, <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"> with only line, ' +
+  'polyline, polygon, rect, circle, ellipse, path and text elements: black strokes 2 to 3 wide, no fill or a light fill, labels ' +
+  '(lengths, angles, points, numbers) as text with font-size 12 to 18 placed beside what they name. Draw it to the numbers in the ' +
+  'problem (a side of 8 drawn longer than a side of 4, a right angle marked with a small square, equal sides marked alike), and keep it ' +
+  'inside the viewBox. The front then asks the question and says only what the drawing does not show.\n' +
   '- Elements of the periodic table: "kind": "element", front is the element\'s symbol and back its name (the app draws the tile itself).\n' +
   '- Battle of the Books: "kind": "book". front is only the question, in the form "In which book did/does ...?", about a specific ' +
   'small detail, worded so the answer is the book and its author (never a character, object or event), and it must not give away ' +
@@ -84,27 +90,43 @@ function draftPrompt(req, n, search, book) {
     'Make ' + n + ' cards unless the request says how many.\n\n' + (search ? (book ? SEARCH_BOOK : SEARCH_FACT) + '\n' : '') + shapeFor(search && book);
 }
 
-function judgePrompt(req, n, a, b, search, seen, book) {
-  const cross = !search ? '' : !book ?
-    'Every card must be right. Draft A and Draft B were written separately, so cross-reference them: a fact is confirmed ' +
-    'when both drafts give it the same way, or when a page you search or open shows it. You can search the web; check every ' +
-    'fact the drafts disagree on or only one of them gives, correct what is wrong, and drop a card you cannot confirm.\n\n' :
+function judgePrompt(req, n, a, b, search, seen, book, pics) {
+  const one = !(b && b.cards && b.cards.length);
+  const cross = (book ?
     'This is a Battle of the Books set, and every card must be right. Draft A and Draft B were written separately, so ' +
     'cross-reference them: a card is confirmed when both drafts tie the same detail to the same book, or when a page you ' +
     'search or open shows it. You can search the web; check every card the drafts do not agree on. Drop a card you cannot ' +
     'confirm. Keep a quote, page or chapter only when both drafts give the same one or a page you saw shows it, and then set ' +
     '"checked": true on the card. Keep a source only when it is one of the addresses below or a page you opened yourself.\n' +
-    'Addresses the drafts actually saw:\n' + (seen.length ? seen.join('\n') : '(none)') + '\n\n';
-  return judgeBody(req, n, a, b, search && book, cross);
+    'Addresses the drafts actually saw:\n' + (seen.length ? seen.join('\n') : '(none)') + '\n\n' :
+    one ?
+    'Every card must be right. Only one draft came back, so check every card of it yourself: ' + (search ? 'search the web for ' +
+    'any fact you are not certain of, ' : '') + 'correct what is wrong, and drop a card you cannot confirm.\n\n' :
+    'Every card must be right. Draft A and Draft B were written separately, so cross-reference them: a fact is confirmed ' +
+    'when both drafts give it the same way, or when a page you search or open shows it. ' + (search ? 'You can search the web; ' : '') +
+    'check every fact the drafts disagree on or only one of them gives, correct what is wrong, and drop a card you cannot confirm.\n\n') +
+    'Math: solve every problem yourself from its front (and its drawing) before you look at either draft\'s answer, then compare. ' +
+    'Where your answer and a draft\'s differ, work it again step by step; keep only an answer you have confirmed, and make the note\'s ' +
+    'steps match it.\n' +
+    'Drawings: on a card with an svg, read the drawing\'s shapes, coordinates and labels. It must show exactly what the question ' +
+    'describes (the right shape, every number and label the question relies on, a right angle where there is one), be drawn close ' +
+    'enough to its numbers not to mislead, stay inside its viewBox, and the answer must be right for it. Fix the drawing or the ' +
+    'card, or drop it.\n' +
+    'Pictures: a card\'s pic must show exactly the card\'s answer. The article must be about that very person, animal, place or ' +
+    'thing (not a namesake, a film, a band, a family or a broader topic) and its picture must be of it; a "File:" must be a picture ' +
+    'of it. ' + (pics && pics.length ? 'This is what each pic is on Wikipedia right now:\n' + pics.join('\n') + '\nReplace a pic marked ' +
+    'NOT FOUND or NO PICTURE, or one about something else, with the right article title' + (search ? ' (search to find it)' : '') +
+    ', or drop the card.\n\n' : 'Replace a pic you are not sure of with the right article title, or drop the card.\n\n');
+  return judgeBody(req, n, a, one ? { cards: [] } : b, search && book, cross, one);
 }
-function judgeBody(req, n, a, b, search, cross) {
-  return 'Two assistants each drafted flashcards for this request:\n"""' + req + '"""\n' +
+function judgeBody(req, n, a, b, search, cross, one) {
+  return (one ? 'An assistant drafted flashcards for this request:\n"""' : 'Two assistants each drafted flashcards for this request:\n"""') + req + '"""\n' +
     'The set should have about ' + n + ' cards unless the request says how many.\n\n' +
-    'Draft A:\n' + JSON.stringify(a) + '\n\nDraft B:\n' + JSON.stringify(b) + '\n\n' + cross +
+    'Draft A:\n' + JSON.stringify(a) + '\n\nDraft B:\n' + (one ? '(none)' : JSON.stringify(b)) + '\n\n' + cross +
     'Judge them as a careful teacher would: which follows the request more closely (age, level, tiers, topic), ' +
     'and which is more accurate? Then write the final set: start from the better draft, swap in better cards from ' +
     'the other, correct any card that is wrong, drop duplicates, and keep the tags consistent. Work every math problem out again ' +
-    'and fix any wrong answer. Keep each card\'s note, pic, kind and its book fields (author, say, quote, context, page, chapter, ' +
+    'and fix any wrong answer. Keep each card\'s note, pic, svg, kind and its book fields (author, say, quote, context, page, chapter, ' +
     'edition, source); correct a pic that is not an exact Wikipedia article title. On a book card, check that the question does not give ' +
     'the book away and that it really happens in that book; remove any quote, page, chapter, edition or source you are not certain of, ' +
     'and drop any card about a book you do not know well enough, listing that book in needs.\n\n' +
@@ -180,10 +202,9 @@ async function openai(prompt, search) {
 
 // a request for Battle of the Books questions, which wants every quote, page and source checked against the web
 const isBook = (q) => /battle of the books|\bin which book\b|\bwhich book\b.*\b(quote|page)/i.test(q);
-// every set of facts is looked up and cross-checked (Tim, 2026-12-10: "cross check all factual flashcards"); practice
-// drills with nothing to look up (math, spelling) are not
-const isDrill = (q) => /\b(math|arithmetic|multiplication|addition|subtraction|division|times tables?|fractions?|decimals?|equations?|spelling|spell)\b/i.test(q) && !isBook(q);
-const isFact = (q) => !isDrill(q);
+// Every set is looked up and cross-checked (Tim, 2026-12-10: "cross check all factual flashcards", then "math drills likely
+// need cross checking too ... and pictures ... the flashcard fronts aren't always words"): math is worked out again by the
+// judge, a drawing is read against its question, and a picture is checked against what Wikipedia says it shows (picFacts).
 
 // ── Reading and cleaning what comes back ────────────────────────────────────
 function parseJSON(text) {
@@ -205,6 +226,7 @@ function cleanSet(o, judged) {
     };
     if (c && c.note) card.note = clip(c.note, 300);
     if (c && c.pic) card.pic = clip(c.pic, 160).replace(/[<>{}|\[\]]/g, '');
+    if (c && typeof c.svg === 'string') { const g = cleanSvg(c.svg); if (g) card.svg = g; }
     if (c && /^(element|book)$/.test(c.kind)) card.kind = c.kind;
     if (card.kind === 'book') {
       if (c.author) card.author = clip(c.author, 80);
@@ -228,6 +250,65 @@ function cleanSet(o, judged) {
   if (!judged && Array.isArray(o.seen)) out.seen = o.seen.filter((u) => /^https:\/\/[^\s"<>]+$/.test(u)).map((u) => String(u).slice(0, 300)).slice(0, 120);
   if (judged) { out.better = /^(A|B|tie)$/.test(o.better) ? o.better : 'tie'; out.why = clip(o.why, 400); }
   return out;
+}
+
+// A drawing on a card: SVG source of plain shapes and words only (the page cleans it again before drawing it).
+function cleanSvg(x) {
+  const g = String(x).replace(/\s+/g, ' ').trim();
+  if (!/^<svg[\s>]/i.test(g) || !/<\/svg>$/i.test(g) || g.length > 8000) return '';
+  if (/<\s*(script|foreignObject|iframe|image|use|style|a)\b|\son\w+\s*=|javascript:|href\s*=|@import|url\((?!#)/i.test(g)) return '';
+  return g;
+}
+
+// What each pic is on Wikipedia: the article it leads to (after redirects), the article's short description, and its main
+// picture; or a Commons file's own title. The judge reads this list, and a card whose pic still leads nowhere is dropped.
+// null when Wikipedia could not be reached, so nothing is dropped for that.
+const WIKI = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageimages%7Cdescription%7Cimageinfo' +
+  '&piprop=name&iiprop=extmetadata&iiextmetadatafilter=ObjectName%7CImageDescription&titles=';
+const untag = (h) => String(h || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+async function picFacts(titles) {
+  const want = [...new Set(titles.map((t) => String(t || '').trim()).filter(Boolean))].slice(0, 150), out = {};
+  if (!want.length) return out;
+  try {
+    for (let i = 0; i < want.length; i += 50) {
+      const ch = want.slice(i, i + 50);
+      const r = await fetch(WIKI + encodeURIComponent(ch.join('|')), { headers: { 'user-agent': 'GameNightFlashcards/1.0 (a family flashcards app)' } });
+      if (!r.ok) return null;
+      const q = ((await r.json()) || {}).query || {}, map = {};
+      ch.forEach((t) => { map[t] = t; });
+      [].concat(q.normalized || [], q.redirects || []).forEach((n) => Object.keys(map).forEach((k) => { if (map[k] === n.from) map[k] = n.to; }));
+      const pages = {}; (q.pages || []).forEach((p) => { pages[p.title] = p; });
+      ch.forEach((t) => {
+        const p = pages[map[t]];
+        if (!p || (p.missing && !p.known && !(p.imageinfo && p.imageinfo.length)) || p.invalid) { out[t] = { ok: false, say: t + ' -> NOT FOUND' }; return; }
+        if (p.ns === 6) {
+          const m = (p.imageinfo && p.imageinfo[0] && p.imageinfo[0].extmetadata) || {};
+          const d = clip(untag((m.ObjectName || {}).value) + ' ' + untag((m.ImageDescription || {}).value), 200);
+          out[t] = { ok: !!(p.imageinfo && p.imageinfo.length), say: t + ' -> the file ' + p.title + (d ? ': ' + d : '') };
+          return;
+        }
+        const img = p.pageimage ? 'its picture is File:' + p.pageimage.replace(/_/g, ' ') : 'NO PICTURE';
+        out[t] = { ok: !!p.pageimage, title: p.title, say: t + ' -> the article "' + p.title + '"' + (p.description ? ' (' + clip(p.description, 160) + ')' : '') + ', ' + img };
+      });
+    }
+  } catch (e) { console.warn('flashcardsAi: Wikipedia could not be reached', e && e.message); return null; }
+  return out;
+}
+// After the judge: a pic that leads to no picture is replaced by the card's answer as an article title when that has a
+// picture of its own, and otherwise the card goes, since "Who is this?" with no picture can't be answered.
+async function checkPics(set) {
+  const cards = set.cards.filter((c) => c.pic);
+  if (!cards.length) return set;
+  const f = await picFacts(cards.map((c) => c.pic));
+  if (!f) return set;
+  const miss = cards.filter((c) => !(f[c.pic] && f[c.pic].ok));
+  if (!miss.length) return set;
+  const g = (await picFacts(miss.map((c) => c.back))) || {};
+  const drop = new Set();
+  miss.forEach((c) => { const h = g[c.back]; if (h && h.ok) c.pic = h.title || c.back; else drop.add(c); });
+  set.cards = set.cards.filter((c) => !drop.has(c));
+  if (drop.size) console.warn('flashcardsAi: dropped', drop.size, 'cards whose picture could not be found');
+  return set;
 }
 
 // What a book card may claim after the cross-check: a source only when it is an address one of the services really saw,
@@ -293,7 +374,7 @@ exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 540, m
     const n = Math.min(60, Math.max(4, Math.round(+body.count || 20)));
     if (!request) throw Object.assign(new Error('Say what the cards should be about.'), { status: 400 });
     const left = await spend(acct);
-    const book = isBook(request), search = isFact(request) ? 8 : 0;
+    const book = isBook(request), search = 8;
     if (body.op === 'draft') {
       const p = draftPrompt(request, n, search, book);
       const r = body.who === 'openai' ? await openai(p, search) : await claude(CLAUDE_MODEL(), p, 16000, search);
@@ -308,13 +389,17 @@ exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 540, m
       const d = body.drafts || {};
       const sets = ['a', 'b'].map((k) => { try { return cleanSet(d[k], false); } catch (e) { return null; } });
       if (!sets[0] && !sets[1]) throw Object.assign(new Error('There was no draft to judge.'), { status: 400 });
+      if (!sets[0]) { sets[0] = sets[1]; sets[1] = null; }
       const seen = [];
       sets.forEach((x) => ((x && x.seen) || []).forEach((u) => addSeen(seen, u)));
       sets.forEach((x) => { if (x) delete x.seen; });
-      const r = await claude(JUDGE_MODEL(), judgePrompt(request, n, sets[0] || { cards: [] }, sets[1] || { cards: [] }, search, seen, book), 24000, search ? 10 : 0);
+      const facts = await picFacts([].concat(...sets.map((x) => ((x && x.cards) || []).map((c) => c.pic))));
+      const pics = facts ? Object.keys(facts).map((k) => facts[k].say) : [];
+      const r = await claude(JUDGE_MODEL(), judgePrompt(request, n, sets[0], sets[1] || { cards: [] }, search, seen, book, pics), 24000, search ? 10 : 0);
       const set = cleanSet(parseJSON(r.text), true);
       if (search) r.seen.forEach((u) => addSeen(seen, u));
       if (search) verify(set, seen, sets);
+      await checkPics(set);
       res.json({ set, model: JUDGE_MODEL(), left });
       return;
     }
