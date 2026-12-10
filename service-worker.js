@@ -10,7 +10,7 @@
 // the first visit. Total cache size ~3-5MB.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'v1047-2026-12-10-icon-inset';
+const CACHE_VERSION = 'v1048-2026-12-10-race-caller';
 // Preview channels (familygames-da3e5--name-xyz.web.app) and local testing: pages and code always from the network
 const PREVIEW = self.location.hostname.includes('--') || /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const CACHE_NAME = 'game-night-' + CACHE_VERSION;
@@ -413,6 +413,7 @@ const PRECACHE_URLS = [
   '/games/codebreaker.html',
   '/games/slidepuzzle.html',
   '/games/horserace.html',
+  '/games/horserace/calls.js',
   '/games/dominoes.html',
   '/games/mexicantrain-core.js',
   '/games/mexicantrain.js',
