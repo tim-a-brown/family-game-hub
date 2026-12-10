@@ -490,7 +490,7 @@ var Tour = (function () {
 '.tr-ghost{position:absolute;z-index:3;box-shadow:0 10px 24px rgba(0,0,0,.5);background:#2b2357;}' +
 '.tr-finger{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 6px rgba(255,255,255,.25);opacity:0;pointer-events:none;z-index:4;}' +
 /* mark */
-'.tr-mark{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:38px;overflow:hidden;background:#0b0a1a;box-shadow:0 14px 30px rgba(0,0,0,.45);}' +
+'.tr-mark{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));}' +
 '.tr-mark svg{width:100%;height:100%;display:block;}' +
 /* sideways phone: the scene on the left, the words on the right */
 /* wider than tall: the picture on the left, the words beside it */

@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="/img/home-icon-180.png?v=490">
-<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=490">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/home-icon-180.png?v=491">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=491">
 <title>Game Night</title>
 <link rel="stylesheet" href="kit.css">
 <script src="sync.js"></script>
@@ -20,8 +20,8 @@
 <style>
 body{display:flex;min-height:100dvh;}
 .gate{margin:auto;width:100%;max-width:400px;padding:calc(var(--safe-t) + 24px) 20px calc(var(--safe-b) + 24px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;}
-.logo{display:grid;place-items:center;width:84px;height:84px;border-radius:26px;margin-bottom:10px;overflow:hidden;
-  background:#0b0a1a;padding:0;box-shadow:inset 0 0 0 1px var(--w08), 0 14px 30px rgba(20,16,41,.55);transform:rotate(-6deg);animation:float 3.2s ease-in-out infinite;}
+.logo{display:grid;place-items:center;width:84px;height:84px;border-radius:26px;margin-bottom:10px;overflow:visible;
+  background:none;padding:0;filter:drop-shadow(0 12px 18px rgba(20,16,41,.55));transform:rotate(-6deg);animation:float 3.2s ease-in-out infinite;}
 .logo svg{width:84px;height:84px;display:block;}
 @keyframes float{50%{transform:translateY(-6px) rotate(-2deg);}}
 h1{font-family:var(--display);font-weight:400;font-size:2.6rem;}
@@ -321,7 +321,7 @@ h1{font-family:var(--display);font-weight:400;font-size:2.6rem;}
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '40 40 176 176'); svg.setAttribute('aria-hidden', 'true');
     function sv(tag, at) { var n = document.createElementNS(NS, tag); for (var k in at) n.setAttribute(k, at[k]); svg.appendChild(n); return n; }
-    var tile = sv('rect', { x: 40, y: 40, width: 176, height: 176, rx: 44, fill: '#0b0a1a', class: 'tl' });
+    var tile = sv('rect', { x: 40, y: 40, width: 176, height: 176, rx: 44, fill: 'none', class: 'tl' });
     var blocks = MARK_BLOCKS.map(function (b) { var r = sv('rect', { x: b[0], y: b[1], width: 72, height: 72, rx: 12, fill: b[2], class: 'bl' }); r.style.color = b[2]; r.style.opacity = '0'; return r; });
     sv('circle', { cx: 128, cy: 128, r: 60, fill: '#0b0a1a' });
     var table = sv('circle', { cx: 128, cy: 128, r: 38, fill: '#3e3779', class: 'tb' });

@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 176 176" width="256" height="256">
   <!-- Game Night app icon (2026-12-10): four color blocks, one a seat, round a purple table, each with a person sitting
        at it (dark head and shoulders). The pages draw the same mark inline; the first logo is in archive/logo-arcs-2026. -->
-  <rect x="40" y="40" width="176" height="176" fill="#0b0a1a"/>
   <rect x="49" y="49" width="72" height="72" rx="12" fill="#8b7cff"/>
   <rect x="135" y="49" width="72" height="72" rx="12" fill="#ffd166"/>
   <rect x="135" y="135" width="72" height="72" rx="12" fill="#ff7a8a"/>

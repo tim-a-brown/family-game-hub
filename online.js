@@ -827,7 +827,7 @@
     '.olt-side .ol-row.is-host .avatar{box-shadow:0 0 0 2px #ffd36b,0 0 10px rgba(255,211,107,.6);}.olt-side .ol-row.is-host small{color:#ffd36b;}' +
     '.olt-p.coming > svg circle{opacity:.7;}' +
     '.olt-h .olt-ring{position:absolute;inset:-5px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent);animation:olspin .9s linear infinite;}' +
-    '.olt-badge{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:28%;background:#0b0a1a;box-shadow:0 0 0 2px rgba(255,255,255,.15),0 5px 12px rgba(0,0,0,.4);}' +
+    '.olt-badge{position:relative;display:grid;place-items:center;width:100%;height:100%;background:none;}' +
     '.olt-badge svg{position:absolute;inset:6%;width:88%;height:88%;opacity:.55;}' +
     '.olt-badge b{position:relative;font-family:var(--display);font-weight:400;font-size:calc(var(--hs) * .38);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);}' +
     '.olt-p.in > svg{animation:oltFade .5s both;}.olt-p.out{opacity:0;}' +
