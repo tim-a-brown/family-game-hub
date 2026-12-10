@@ -360,6 +360,7 @@
     kenter: '<path d="M20 5v7a3 3 0 0 1-3 3H5"/><path d="m9 11-4 4 4 4"/>',
     khide: '<rect x="3" y="4" width="18" height="11" rx="2"/><path d="M7 8h.01M11 8h.01M15 8h.01M8 12h8"/><path d="m9 18 3 3 3-3"/>',
     right: '<path d="m9 18 6-6-6-6"/>',
+    ticket: '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 5v2"/><path d="M14 11v2"/><path d="M14 17v2"/>',
     trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22"/><path d="M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8"/><path d="M18 2H6v7a6 6 0 0 0 12 0z"/>',
     bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><path d="M9 13v2"/><path d="M15 13v2"/><path d="M2 13v3"/><path d="M22 13v3"/>',
     phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
@@ -5530,6 +5531,10 @@
     if (fromDaily()) soft('Daily puzzles', toDaily, 'calendar');
     acts.appendChild(el('button', { type: 'button', class: 'btn btn-ghost btn-block', text: o.closeLabel || 'Back to games', onclick: o.onClose ? function () { winPeekClear(); close(); o.onClose(); } : goHome }));
     card.appendChild(acts);
+    // the arcade tickets this game paid (a game that records after the card shows: tixPay adds them then)
+    winCard = card; card._tixO = o;
+    if (o.tix) tixStrip(card, o.tix, true);
+    else if (lastTix && !lastTix.own && !lastTix.shown && Date.now() - lastTix.t < 180000) { lastTix.shown = true; o.tix = lastTix; tixStrip(card, lastTix, !!o.quiet); }
     doc.body.appendChild(ov); pinFixed(ov, true);
     deskWin(ov, card, o);
     requestAnimationFrame(function () { requestAnimationFrame(function () { ov.classList.add('show'); }); });
@@ -5575,8 +5580,249 @@
     if (!DEMO) try { GameHistory.save(key, entry); } catch (e) {}
     lastRec = { e: entry, key: key, t: Date.now() };   // (the results card at a desk shows it: deskWin)
     if (recWait) { try { recWait(lastRec); } catch (e) {} }
+    // arcade tickets (TIX_PAY)
+    if (!DEMO && (Array.isArray(r.tickets) || isArcade(entry.game))) try { tixPay(entry.game, entry, r); } catch (e) {}
     return entry;
   }
+
+  // ── Arcade tickets ────────────────────────────────────────────────────────
+  // (Tim, 2026-12-10: "give arcade its own ticket bankroll. we can work on prizes later. most games lend themselves their
+  // own ticket prizes like crossy road, willy crash, tower stacker and pinball, space invaders, flappy bird".) Every
+  // finished game in the Arcade section pays its people tickets by a rule that suits it (TIX_PAY), into one bankroll a
+  // player shared by every arcade game. Kit.record pays (a game can pay its own way with r.tickets: [{name, n, why}], as
+  // Skee-ball does, or none with r.tickets: false), and Kit.win shows what was paid on a strip of tickets.
+  // Stored as arcade_tickets (follows the PIN): {d: {device: {a: when it last changed, p: {name: {e: earned, s: spent,
+  // g: {game: earned}}}, l: [[when, game, name, n], ...the last 30]}}}. Each device writes only its own part, so two
+  // devices earning at once both count (sync.js merges the parts, the newer copy of each device's part winning:
+  // mergeTickets). A balance is everything earned less everything spent, on every device.
+  // Prizes come later: Kit.tickets.spend(name, n, what) takes tickets out (false when there aren't enough).
+  var TIX_KEY = 'arcade_tickets', lastTix = null, winCard = null;
+  function tixRaw() { var o = null; try { o = JSON.parse(LS.getItem(TIX_KEY)); } catch (e) {} o = o && typeof o === 'object' ? o : {}; if (!o.d || typeof o.d !== 'object') o.d = {}; return o; }
+  // Skee-ball's tickets from before the shared bankroll: one part of their own, the same on every device
+  function tixOld(o) {
+    if (o.d.skee) return;
+    var old = null; try { old = JSON.parse(LS.getItem('boardwalk_tickets')); } catch (e) {}
+    if (!old || typeof old !== 'object') return;
+    var p = {}, any = false;
+    Object.keys(old).forEach(function (n) { var v = Math.max(0, Math.round(Number(old[n]) || 0)); if (v) { p[n] = { e: v, s: 0, g: { boardwalk: v } }; any = true; } });
+    if (any) o.d.skee = { a: 1, p: p, l: [] };
+  }
+  function tixData() { var o = tixRaw(); tixOld(o); return o; }
+  function tixMine(o) { var k = USE_DEV || 'here', m = o.d[k]; if (!m || typeof m !== 'object') m = o.d[k] = { a: 0, p: {}, l: [] }; m.p = m.p || {}; m.l = m.l || []; return m; }
+  function tixSave(o) { var d = {}; Object.keys(o.d).sort().forEach(function (x) { d[x] = o.d[x]; }); try { LS.setItem(TIX_KEY, JSON.stringify({ d: d })); } catch (e) {} try { if (window.FGHSync && FGHSync.noteWrite) FGHSync.noteWrite(TIX_KEY); } catch (e) {} }
+  // every player's totals across the devices: [{name, n: balance, e: earned, g: {game: earned}}], most first
+  function tixAll() {
+    var o = tixData(), by = {};
+    Object.keys(o.d).forEach(function (dv) {
+      var p = (o.d[dv] && o.d[dv].p) || {};
+      Object.keys(p).forEach(function (n) {
+        var k = avKey(n); if (!k) return;
+        var r = by[k] || (by[k] = { name: n, n: 0, e: 0, g: {} }), x = p[n] || {};
+        r.e += Number(x.e) || 0; r.n += (Number(x.e) || 0) - (Number(x.s) || 0);
+        Object.keys(x.g || {}).forEach(function (g) { r.g[g] = (r.g[g] || 0) + (Number(x.g[g]) || 0); });
+      });
+    });
+    return Object.keys(by).map(function (k) { return by[k]; }).filter(function (r) { return r.e > 0; }).sort(function (a, b) { return b.n - a.n || a.name.localeCompare(b.name); });
+  }
+  function tixBal(name) { var k = avKey(name), r = tixAll().filter(function (x) { return avKey(x.name) === k; })[0]; return r ? r.n : 0; }
+  // the newest payouts across devices: [{t, g: game, name, n}]
+  function tixLog(max) {
+    var o = tixData(), all = [];
+    Object.keys(o.d).forEach(function (dv) { ((o.d[dv] && o.d[dv].l) || []).forEach(function (x) { if (Array.isArray(x)) all.push({ t: x[0], g: x[1], name: x[2], n: x[3] }); }); });
+    return all.sort(function (a, b) { return b.t - a.t; }).slice(0, max || 30);
+  }
+  function tixMove(name, n, game, spend) {
+    n = Math.round(Number(n) || 0); name = String(name || '').trim();
+    if (!name || n <= 0 || DEMO) return false;
+    var o = tixData(), m = tixMine(o), have = null;
+    Object.keys(m.p).forEach(function (k) { if (avKey(k) === avKey(name)) have = k; });
+    var r = m.p[have || name] || (m.p[have || name] = { e: 0, s: 0, g: {} });
+    if (spend) r.s = (Number(r.s) || 0) + n;
+    else { r.e = (Number(r.e) || 0) + n; r.g = r.g || {}; if (game) r.g[game] = (Number(r.g[game]) || 0) + n; }
+    m.l.unshift([Date.now(), game || '', have || name, spend ? -n : n]); m.l = m.l.slice(0, 30);
+    m.a = Date.now();
+    tixSave(o);
+    return true;
+  }
+  function tixSpend(name, n, what) { if (tixBal(name) < n) return false; return tixMove(name, n, what || 'prize', true); }
+
+  // ── How each arcade game pays. say: the rule in a sentence (the Tickets sheet lists them); pay(e): a player's tickets
+  // from the record (e: the history entry, its meta copied in; p: the player). bonus: more for the winner of a game of
+  // two or more people (computers aside). Scores the game multiplies big (Pac-Man's 10-point dots) pay by the hundreds.
+  function per(d) { return function (e, p) { return Math.floor((Number(p.score) || 0) / d); }; }
+  var MEDAL_T = { Bronze: 10, Silver: 25, Gold: 50, Platinum: 100 };
+  var MINE_T = { beginner: 10, intermediate: 40, expert: 150 };
+  var DIFF_T = { easy: 0, normal: 10, medium: 10, hard: 20, expert: 40 };
+  var TIX_PAY = {
+    willycrash: { say: 'A ticket for every 50 points, and 100 more for landing on the jackpot.', pay: function (e, p) { return Math.floor((p.score || 0) / 50) + (e.jackpot ? 100 : 0); } },
+    crazytower: { say: 'A ticket for every point, so the 40-block jackpot pays 100 tickets on its own.', pay: function (e, p) { return p.score || 0; }, bonus: 25 },
+    flappybird: { say: 'Two tickets a pipe, and a medal pays 10, 25, 50 or 100 more.', pay: function (e, p) { return (p.score || 0) * 2 + (MEDAL_T[e.medal] || 0); } },
+    crossyroad: { say: 'A ticket for every two rows and for every coin, and 25 more at every 100 rows.', pay: function (e, p) { var r = p.score || 0; return Math.floor(r / 2) + (Number(e.coins) || 0) + Math.floor(r / 100) * 25; } },
+    pinball: { say: 'A ticket for every 10,000 points.', pay: per(10000) },
+    invaders: { say: 'A ticket for every 50 points.', pay: per(50), bonus: 15 },
+    galaga: { say: 'A ticket for every 500 points.', pay: per(500) },
+    pacman: { say: 'A ticket for every 400 points.', pay: per(400) },
+    donkeykong: { say: 'A ticket for every 300 points.', pay: per(300) },
+    tetris: { say: 'A ticket for every line, and 4 more for every Tetris.', pay: function (e) { return (Number(e.lines) || 0) + 4 * (Number(e.tetrises) || 0); } },
+    tetrinet: { say: 'The winner gets 20 tickets and 10 for every player beaten; everyone else 5 for every player they outlast.', pay: function (e) { var n = Number(e.players) || 2, pl = Number(e.place) || n; return pl === 1 ? 20 + 10 * (n - 1) : 5 * (n - pl); } },
+    snake: { say: 'A ticket for every apple, and 4 more for every gold apple.', pay: function (e) { return (Number(e.apples) || 0) + 4 * (Number(e.golds) || 0); } },
+    breakout: { say: 'A ticket for every two bricks, and 100 more for clearing every level.', pay: function (e) { return Math.floor((Number(e.bricks) || 0) / 2) + (e.won ? 100 : 0); } },
+    centipede: { say: 'A ticket for every 500 points.', pay: per(500) },
+    asteroids: { say: 'A ticket for every 250 points.', pay: per(250) },
+    cubehopper: { say: 'A ticket for every 400 points.', pay: per(400) },
+    paddleball: { say: 'A ticket for every point you score; beating the computer pays 20 more, and more again at Hard and Expert. In the Tunnel, a ticket for every point.',
+      pay: function (e, p) { if (e.tunnel) return p.score || 0; var n = p.score || 0; if (e.dt && e.dt.cpu && e.winner === p.name) n += 20 + (DIFF_T[e.diff] || 0); return n; }, bonus: 20 },
+    peggle: { say: 'A ticket for every 5,000 points on a level, 20 more for clearing it, and 300 for clearing all 30 levels in a row.',
+      pay: function (e, p) { if (e.dt && e.dt.run) return e.dt.out ? 0 : 300; return Math.floor((Number(e.levelScore) || p.score || 0) / 5000) + (e.cleared ? 20 : 0); } },
+    candymatch: { say: 'Ten tickets for every level cleared and two for every star.', pay: function (e) { if (e.practice) return e.result === 'win' ? 5 + 2 * (Number(e.stars) || 0) : 0; return 10 * (Number(e.cleared) || 0) + 2 * (Number(e.stars) || 0); } },
+    goblindefenders: { say: 'Saving the village pays 30 tickets and 20 for every star.', pay: function (e) { if (!e.winner) return 0; var st = parseInt(String(e._badge || ''), 10) || 0; return 30 + 20 * st; } },
+    minesweeper: { say: 'Clearing a field pays 10 tickets on Beginner, 40 on Intermediate and 150 on Expert.', pay: function (e) { return e.won ? MINE_T[e.diff] || 0 : 0; } },
+    carmen: { say: 'Every case you crack pays 40 tickets.', pay: function (e) { return e.won ? 40 : 0; } },
+    hotdogstand: { say: 'Up to 40 tickets for how close you come to the season’s goal, and 40 more for reaching it.', pay: function (e) { var g = Number(e.goal) || 0, c = Number(e.cash) || 0; return (g > 0 ? Math.max(0, Math.min(40, Math.round(40 * c / g))) : 0) + (e.won ? 40 : 0); } },
+    oregon: { say: 'Reaching Oregon pays a ticket for every 50 points; a wagon that doesn’t make it, one for every 100 miles.', pay: function (e) { return e.arrived ? Math.floor((Number(e.score) || 0) / 50) : Math.floor((Number(e.miles) || 0) / 100); } },
+    boardwalk: { say: 'A ticket for every 10 points, and 25 more for the winner. In Ring Climb, 20 a ring and 30 for reaching the top.', own: true }
+  };
+  function isArcade(id) { try { var g = typeof findGame === 'function' ? findGame(id) : null; return !!(g && g.cat === 'arcade'); } catch (e) { return false; } }
+  function onlineNow() { try { return !!((window.TurnNet && TurnNet.on && TurnNet.on()) || (window.Online && Online.current && Online.current())); } catch (e) { return false; } }
+  // what a finished record pays: [{name, n, why}]
+  function tixFor(gid, entry, r) {
+    if (r.tickets === false) return [];
+    if (Array.isArray(r.tickets)) return r.tickets.filter(function (x) { return x && x.name && x.n > 0; });
+    var rule = TIX_PAY[gid];
+    if (!rule || rule.own || !rule.pay) return [];
+    var e = Object.assign({}, entry); if (r.detail) e.dt = r.detail;
+    var people = (entry.players || []).filter(function (p) { return !p.cpu && p.name; });
+    // (online every device files its own record: each pays only its own player)
+    if (onlineNow()) { var me = avKey(lsGet('my_name', '')); people = people.filter(function (p) { return avKey(p.name) === me; }); }
+    var many = (entry.players || []).filter(function (p) { return !p.cpu; }).length > 1, out = [];
+    people.forEach(function (p) {
+      var n = 0; try { n = Math.round(Number(rule.pay(e, p)) || 0); } catch (err) {}
+      if (rule.bonus && many && entry.winner && entry.winner === p.name) n += rule.bonus;
+      n = Math.max(0, Math.min(1000, n));
+      if (n) out.push({ name: p.name, n: n });
+    });
+    return out;
+  }
+  function tixPay(gid, entry, r) {
+    var list = tixFor(gid, entry, r);
+    list.forEach(function (x) { tixMove(x.name, x.n, gid); x.all = tixBal(x.name); });
+    lastTix = list.length ? { t: Date.now(), list: list, own: Array.isArray(r.tickets), shown: false } : null;
+    if (lastTix && !lastTix.own) {
+      // (a results card already up: the strip joins it; no results card at all: a strip comes up on its own)
+      if (winCard && winCard.isConnected) { tixStrip(winCard, lastTix, false); lastTix.shown = true; if (winCard._tixO) winCard._tixO.tix = lastTix; }
+      else {
+        // (while the high-score initials are being entered, wait: the results card usually follows)
+        var lt = lastTix, tries = 0;
+        (function later() { setTimeout(function () {
+          if (lt.shown || lastTix !== lt || doc.querySelector('.k-win')) return;
+          if (doc.querySelector('.ahi-overlay') && ++tries < 120) return later();
+          lt.shown = true; tixPop(lt);
+        }, tries ? 1000 : 2600); })();
+      }
+    }
+    return list;
+  }
+
+  // ── The strip of tickets on a results card: a ticket for each person paid, the count rolling up as it prints, and
+  // what they have now. quiet: shown again, no rolling.
+  function tixStrip(card, t, quiet) {
+    var acts = card.querySelector('.k-acts');
+    var box = el('div', { class: 'k-tix' + (quiet ? ' quiet' : '') });
+    t.list.forEach(function (x, i) {
+      var nEl = el('b', { class: 'k-tix-n', text: '+' + (quiet ? x.n.toLocaleString() : '0') });
+      var allEl = el('small', { text: (x.all || 0).toLocaleString() + ' tickets in all' });
+      var row = el('div', { class: 'k-tix-row', style: { '--d': (i * 0.18) + 's' } }, [
+        el('span', { class: 'k-tix-stub', 'aria-hidden': 'true' }, [el('i', { text: 'ADMIT' }), el('i', { text: 'ONE' })]),
+        el('span', { class: 'k-tix-who' }, [el('span', { text: x.name }), allEl]),
+        nEl
+      ]);
+      box.appendChild(row);
+      if (quiet) return;
+      var start = null, dur = Math.min(1800, 400 + x.n * 8), ticks = 0;
+      setTimeout(function () {
+        (function step(ts) {
+          if (!nEl.isConnected) return;
+          if (start == null) start = ts;
+          var k = Math.min(1, (ts - start) / dur), v = Math.round(x.n * (1 - Math.pow(1 - k, 2)));
+          nEl.textContent = '+' + v.toLocaleString();
+          var tk = Math.floor(v / Math.max(1, Math.ceil(x.n / 14)));
+          if (tk > ticks) { ticks = tk; sfx('tick', 0.4); }
+          if (k < 1) requestAnimationFrame(step); else { box.classList.add('done'); haptic('light'); }
+        })(performance.now());
+      }, 450 + i * 180);
+      setTimeout(function () { if (nEl.isConnected) nEl.textContent = '+' + x.n.toLocaleString(); }, 450 + i * 180 + dur + 1500);   // (where frames don't run)
+    });
+    if (!card.classList.contains('k-tixpop')) {
+      box.setAttribute('role', 'button'); box.tabIndex = 0; box.setAttribute('aria-label', 'Arcade tickets');
+      box.onclick = function () { sfx('tap'); tixSheet(); };
+      box.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.onclick(); } };
+    }
+    if (acts && acts.parentNode === card) card.insertBefore(box, acts); else card.appendChild(box);
+    return box;
+  }
+  // no results card (Flappy Bird's own, The Oregon Trail's): the strip comes up at the top of the screen a moment
+  function tixPop(t) {
+    var p = el('div', { class: 'k-tixpop', role: 'status' });
+    tixStrip(p, t, false);
+    doc.body.appendChild(p);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { p.classList.add('show'); }); });
+    setTimeout(function () { p.classList.remove('show'); setTimeout(function () { p.remove(); }, 400); }, 4200);
+  }
+  // ── The Tickets sheet: everyone's tickets, the latest payouts, and how each arcade game pays
+  function tixSheet(focus) {
+    var box = el('div', { class: 'k-tixs' });
+    var all = tixAll(), me = avKey(focus || lsGet('my_name', ''));
+    if (!all.length) box.appendChild(el('p', { class: 'k-tixs-none', text: 'Every arcade game pays tickets when it ends. Play one and they start piling up here.' }));
+    else {
+      var bal = el('div', { class: 'k-tixs-bal' });
+      all.forEach(function (r) {
+        var top = Object.keys(r.g).sort(function (a, b) { return r.g[b] - r.g[a]; })[0], tg = top && typeof findGame === 'function' ? findGame(top) : null;
+        bal.appendChild(el('div', { class: 'k-tixs-p' + (avKey(r.name) === me ? ' me' : '') }, [
+          avEl(r.name, 'sm'),
+          el('span', { class: 'grow' }, [el('b', { text: r.name }), tg ? el('small', { text: 'Most from ' + tg.name }) : null]),
+          el('span', { class: 'k-tixs-amt' }, [el('span', { html: icon('ticket') }), el('span', { text: r.n.toLocaleString() })])
+        ]));
+      });
+      box.appendChild(bal);
+      var log = tixLog(12).filter(function (x) { return x.n; });
+      if (log.length) {
+        box.appendChild(el('h3', { text: 'Latest' }));
+        var lg = el('div', { class: 'k-tixs-log' });
+        log.forEach(function (x) {
+          var g = typeof findGame === 'function' ? findGame(x.g) : null;
+          lg.appendChild(el('div', { class: 'k-tixs-l' + (x.n < 0 ? ' out' : '') }, [
+            el('span', { class: 'grow' }, [el('b', { text: x.name }), el('small', { text: (g ? g.name : x.g === 'prize' ? 'A prize' : 'Arcade') + ', ' + tixWhen(x.t) })]),
+            el('span', { class: 'n', text: (x.n > 0 ? '+' : '−') + Math.abs(x.n).toLocaleString() })
+          ]));
+        });
+        box.appendChild(lg);
+      }
+    }
+    box.appendChild(el('h3', { text: 'What each game pays' }));
+    var pay = el('div', { class: 'k-tixs-pay' });
+    Object.keys(TIX_PAY).map(function (id) { return { id: id, g: typeof findGame === 'function' ? findGame(id) : null, r: TIX_PAY[id] }; })
+      .filter(function (x) { return x.g && !x.g.hidden; })
+      .sort(function (a, b) { return a.g.name.localeCompare(b.g.name); })
+      .forEach(function (x) { pay.appendChild(el('div', { class: 'k-tixs-r' }, [el('b', { text: x.g.name }), el('span', { text: x.r.say })])); });
+    box.appendChild(pay);
+    var r = sheet({ title: 'Arcade tickets', node: box, actions: [{ label: 'Close', cls: 'btn-soft' }] });
+    var sc = box.closest('.k-scrim'); if (sc) sc.classList.add('k-tixs-scrim');   // over a results card too
+    return r;
+  }
+  function tixWhen(t) {
+    var d = Date.now() - t, m = Math.round(d / 60000);
+    if (m < 1) return 'just now'; if (m < 60) return m + (m === 1 ? ' minute ago' : ' minutes ago');
+    var h = Math.round(m / 60); if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
+    return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+  // a chip with someone's tickets (the home screen's Arcade heading)
+  function tixChip(name) {
+    name = name || lsGet('my_name', '');
+    return el('button', { type: 'button', class: 'k-tixchip', 'aria-label': 'Arcade tickets', onclick: function () { sfx('pop'); tixSheet(name); } },
+      [el('span', { class: 'k-tixchip-stub', html: icon('ticket') }), el('span', { text: tixBal(name).toLocaleString() })]);
+  }
+  var tickets = { balance: tixBal, all: tixAll, log: tixLog, add: function (name, n, game) { return tixMove(name, n, game); }, spend: tixSpend,
+    sheet: tixSheet, chip: tixChip, rules: function () { return TIX_PAY; }, last: function () { return lastTix; }, KEY: TIX_KEY };
 
   function fmtDate(ts) {
     var d = new Date(ts);
@@ -7738,7 +7984,7 @@
     theme: { list: THEME_LIST, get: themeGet, set: themeSet, name: function () { return themeRec(themeGet()).name; }, pick: themePick },
     spotifyOwns: spotifyOwns, music: spotifySheet, musicMini: spotifyMini, offline: offlineSheet, offlineTag: offlineTag,
     whoChips: whoChips, whoSaid: whoSaid, countStepper: countStepper, bubbleSwap: bubbleSwap, botFace: botFace,
-    desk: deskShape, facts: facts, factParts: factParts, titleSwitch: titleSwitch, resume: resume, rules: rules, record: record, gameStart: gameStart, history: history, historyDetail: historyDetail, loadHistView: loadHistView, fmtDate: fmtDate, knownNames: knownNames, pickName: pickName, playersSheet: playersSheet, managePlayers: managePlayers, playersPanel: playersPanel, cpuNames: cpuNames, home: goHome, handoff: handoff, game: function () { return game; }
+    desk: deskShape, facts: facts, factParts: factParts, titleSwitch: titleSwitch, resume: resume, rules: rules, record: record, tickets: tickets, gameStart: gameStart, history: history, historyDetail: historyDetail, loadHistView: loadHistView, fmtDate: fmtDate, knownNames: knownNames, pickName: pickName, playersSheet: playersSheet, managePlayers: managePlayers, playersPanel: playersPanel, cpuNames: cpuNames, home: goHome, handoff: handoff, game: function () { return game; }
   };
   window.GN = window.GN || { _loaded: true, haptic: haptic, toast: toast, sheet: sheet, confirm: confirmSheet };
 })();

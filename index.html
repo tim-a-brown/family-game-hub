@@ -391,6 +391,8 @@ html[data-theme="light"] .tiles .g.ct,html[data-theme="parchment"] .tiles .g.ct{
 .sec-h .dl-link i{font-style:normal;}
 @media (max-width:430px){ .sec-h .dl-link i{display:none;} }
 .sec-h .dl-link b{font-weight:900;font-variant-numeric:tabular-nums;color:var(--text-2);}
+.sec-h .arc-x{margin-left:auto;display:flex;align-items:center;gap:8px;}
+@media (max-width:420px){.sec-h:has(.arc-x) > .n{display:none;}.sec-h .arc-x .hs-link span{display:none;}.sec-h .arc-x .hs-link{padding:0 10px;}}
 .sec-h .bank{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:900;color:var(--green);}
 .sec-h .bank .bank-amt{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--green);font:inherit;font-weight:900;padding:4px 2px;cursor:pointer;}
 .sec-h .bank .bank-amt .ico{width:16px;height:16px;}
@@ -2549,7 +2551,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     o[sid] = full; set('gn_game_order', JSON.stringify(o));
   }
   // Arcade: the high scores cabinet (every arcade game's top 50 on one screen)
-  function secExtra(id) { return id === 'casino' ? bankBadge() : id === 'arcade' ? hiLink() : id === 'puzzle' && window.Daily ? dailyLink() : id === 'console' ? consoleLink() : null; }
+  function secExtra(id) { return id === 'casino' ? bankBadge() : id === 'arcade' ? arcadeLinks() : id === 'puzzle' && window.Daily ? dailyLink() : id === 'console' ? consoleLink() : null; }
   // Consoles: Edit turns each of your games' tiles on or off, console by console; each console's shelf (adding,
   // renaming and removing games) is a button beside its name
   // the Consoles header: how the games are sorted (A to Z, or by console, oldest first), and Edit
@@ -2601,6 +2603,13 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
       count();
     });
     Kit.sheet({ title: 'Console games', node: box, onClose: function () { addConsoleGames(); render(); } });
+  }
+  // Arcade: your tickets (the bankroll every arcade game pays into: Kit.tickets) beside High scores
+  function arcadeLinks() {
+    var hs = hiLink();
+    if (!Kit.tickets) return hs;
+    hs.style.marginLeft = '0';
+    return el('span', { class: 'arc-x' }, [Kit.tickets.chip(), hs]);
   }
   function hiLink() {
     return el('button', { type: 'button', class: 'hs-link', html: Kit.icon('trophy') + '<span>High scores</span>', onclick: function () { go('hiscores'); } });
