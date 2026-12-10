@@ -1584,6 +1584,15 @@ Underlying principles for everything:
   request sent is the player's words plus the set's name, tags and as many of its fronts as fit in 1,500 characters
   (`addReq`, so the function needs no change), the new cards come back under a tag of their own, and any card whose front
   the set already has is left out. The card count sits right under the request, above the example ideas.
+- **Battle of the Books cards and a long request** (Tim, 2026-12-10): the request box takes 5,181 characters (`AI_MAX` in app.js:
+  his own Battle of the Books instructions, 4,931 characters, plus 250); the function keeps a request's lines up to `REQ_MAX`
+  (6,200, room for an added set's cards). A book card's back is the title, author, how the author's name is said (`bk.say`),
+  the quote as a block quote (`bk.q`), the scene (`bk.cx`), page, chapter and edition (`bk.pg`, `bk.ch`, `bk.ed`) and a source
+  link (`bk.src`), or with no source a Google Books search for the quote so it can be checked (`backHTML` in kinds.js). The AI
+  can't open books: it keeps a quote, page, chapter or source only when sure, and lists books it doesn't know well in `needs`,
+  which the review shows. Grading counts Both in `c.r`, Title only in `c.h`, Missed in `c.w`; `bookStats` gives each book's title
+  and author accuracy (the set screen's By book, the round's results), and a shuffled deck is weighted (`weighted`): a card
+  missed last time 3 times as likely to come up early, a weaker book up to 3 times again.
 - **A word on a card is never split** (Tim, 2026-12-09): `.side .txt` wraps only between words, and `fit()` steps the
   type down until the longest word fits the card's width; only a word too long even at about 10px may break (`.brk`).
 - **Kinds of cards** (Tim, 2026-12-09: math, sciences, Battle of the Books, pictures of states and marsupials, the

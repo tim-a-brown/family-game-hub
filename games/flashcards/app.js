@@ -225,7 +225,7 @@
       el('button', { class: 'set-sw', type: 'button', 'aria-label': 'Colors', html: ic('palette'), onclick: function () { tap(); openColors(); } }),
       el('div', { class: 'grow' }, [title, sub])
     ]));
-    if (s.src === 'ai' && s.ai && s.ai.q) wrap.appendChild(el('div', { class: 'hint', html: 'AI made this set from <b>' + esc(s.ai.q) + '</b>' }));
+    if (s.src === 'ai' && s.ai && s.ai.q) wrap.appendChild(el('div', { class: 'hint', html: 'AI made this set from <b>' + esc(s.ai.q.length > 160 ? s.ai.q.slice(0, 150).replace(/\s+\S*$/, '') + '…' : s.ai.q) + '</b>' }));
 
     // filters
     var chips = el('div', { class: 'chips' });
@@ -263,7 +263,7 @@
         el('button', { type: 'button', class: s.mode === 'table' ? 'on' : '', html: ic('board') + 'Table', onclick: function () { tap('tick'); s.mode = 'table'; saveSet(s); show('set', s.id); } })
       ]);
       wrap.appendChild(el('h2', { class: 'fc-h', text: 'How to study' }));
-      wrap.appendChild(el('div', { class: 'row' }, [seg, el('div', { class: 'hint grow', text: s.mode === 'table' ? 'Every card is laid out on a table. Tap one to turn it over, and hold one to move it.' : 'One card at a time. Tap to turn it over, swipe right if you knew it and left if you didn’t.' })]));
+      wrap.appendChild(el('div', { class: 'row' }, [seg, el('div', { class: 'hint grow', text: s.mode === 'table' ? 'Every card is laid out on a table. Tap one to turn it over, and hold one to move it.' : (Array.isArray(s.gr) && s.gr.length === 3 ? 'One card at a time. Turn it over, then choose ' + s.gr[0] + ', ' + s.gr[1] + ' or ' + s.gr[2] + '.' : 'One card at a time. Tap to turn it over, swipe right if you knew it and left if you didn’t.') })]));
       function sw(label, key, on) {
         var i = el('input', { type: 'checkbox' }); i.checked = !!on;
         i.addEventListener('change', function () { s[key] = i.checked ? (key === 'side' ? 'b' : 1) : (key === 'side' ? 'f' : 0); tap('tick'); saveSet(s); });
@@ -273,6 +273,8 @@
         sw('Shuffle', 'shuf', s.shuf), sw('Show the back first', 'side', s.side === 'b'), s.mode !== 'table' ? sw('Missed cards come back', 'keep', s.keep) : null
       ]));
       wrap.appendChild(goBtn);
+      var bs = statsEl(s, 'How each book is going');
+      if (bs) { wrap.appendChild(el('h2', { class: 'fc-h', text: 'By book' })); wrap.appendChild(bs); bs.firstChild.remove(); }
     } else {
       wrap.appendChild(el('div', { class: 'empty blk', style: { background: 'rgba(255,255,255,.05)' } }, [el('b', { text: 'This set has no cards yet' }), el('div', { text: 'Add cards one by one, or paste a list.' })]));
     }
@@ -427,9 +429,15 @@
       ];
       if (c.k === 'book') {
         c.bk = c.bk || {};
-        extra.push(line('Author', c.bk.a, 'Kate DiCamillo', function (v) { c.bk.a = v; }),
-          line('Page', c.bk.pg, '6', function (v) { c.bk.pg = v; }),
-          line('Quote', c.bk.q, 'The words on that page', function (v) { c.bk.q = v; }));
+        var bf = function (k) { return function (v) { if (v) c.bk[k] = v; else delete c.bk[k]; }; };
+        extra.push(line('Author', c.bk.a, 'Kate DiCamillo', bf('a')),
+          line('How the author\'s name is said', c.bk.say, 'Kate dih-KAM-ih-loh', bf('say')),
+          line('Quote', c.bk.q, 'The words on that page', bf('q')),
+          line('What is happening there', c.bk.cx, 'The scene around the quote', bf('cx')),
+          line('Page', c.bk.pg, '6', bf('pg')),
+          line('Chapter', c.bk.ch, '3, or the chapter\'s name', bf('ch')),
+          line('Edition', c.bk.ed, 'The paperback from 2016', bf('ed')),
+          line('Source', c.bk.src, 'https://', bf('src')));
       }
       var r = el('div', { class: 'ed blk' }, [el('span', { class: 'n', text: String(i + 1) }),
         el('div', { class: 'fld' }, [el('div', { class: 's', text: c.k === 'el' ? 'Symbol' : 'Front' }), f]),
@@ -508,11 +516,17 @@
       if (cr) cr.addEventListener('click', function (e) { e.stopPropagation(); });
       return el('div', { class: 'side ' + cls + (hasPic ? ' hp' : '') + (c.k === 'el' && which === 'f' ? ' elf' : '') + (c.k === 'book' && which === 'b' ? ' bkb' : '') }, [
         el('div', { class: 'top' }, [el('span', { class: 'lbl', text: label }), el('div', { class: 'tg', html: cls === 'f' ? tg.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') : '' }), st]),
-        pic, only ? null : el('div', { class: 'txt' }, [el('span', { class: 'tx', html: words })]), cr
+        pic, only ? null : txtBox(words), cr
       ]);
     }
     if (c.p && !c.u && !c.nx) needPics(s);
     return el('div', { class: 'in' }, [side('f', backFirst ? 'Back' : 'Front', backFirst ? 'b' : 'f', star), side('b', backFirst ? 'Front' : 'Back', backFirst ? 'f' : 'b', star2)]);
+  }
+  // the words of a side; a link in them (a book card's source) opens without turning or swiping the card
+  function txtBox(words) {
+    var t = el('div', { class: 'txt' }, [el('span', { class: 'tx', html: words })]);
+    ['pointerdown', 'click'].forEach(function (k) { t.addEventListener(k, function (e) { if (e.target.closest && e.target.closest('a')) e.stopPropagation(); }); });
+    return t;
   }
   // the largest type at which the words fit inside the side (never cut off)
   function fit(box, max) {
@@ -536,9 +550,48 @@
     if (S && S.off) S.off();
     S = null;
   }
+  // How each book in a set is going (Battle of the Books): the title is right on Title only and Both, the author on Both.
+  // c.r counts Both (or Got it), c.h Title only, c.w Missed.
+  function bookStats(s) {
+    var by = {}, out = [];
+    s.cards.forEach(function (c) {
+      if (c.k !== 'book') return;
+      var k = String(c.b).trim(), b = by[k] || (by[k] = { t: k, a: (c.bk && c.bk.a) || '', n: 0, ti: 0, au: 0, cards: 0 });
+      b.cards++; b.n += (c.r || 0) + (c.h || 0) + (c.w || 0); b.ti += (c.r || 0) + (c.h || 0); b.au += c.r || 0;
+      if (!b.a && c.bk && c.bk.a) b.a = c.bk.a;
+    });
+    Object.keys(by).forEach(function (k) { out.push(by[k]); });
+    return out;
+  }
+  // the share of points a book has earned (2 for both, 1 for the title), or null before it has been tried
+  function bookScore(b) { return b.n ? (b.ti + b.au) / (2 * b.n) : null; }
+  function statsEl(s, title) {
+    var st = bookStats(s).filter(function (b) { return b.n; });
+    if (!st.length) return null;
+    st.sort(function (a, b) { return bookScore(a) - bookScore(b); });
+    var pc = function (x, n) { return Math.round(100 * x / n) + '%'; };
+    var rows = st.map(function (b) {
+      return '<tr><th>' + esc(b.t) + '</th><td>' + pc(b.ti, b.n) + '</td><td>' + pc(b.au, b.n) + '</td><td>' + b.n + '</td></tr>';
+    }).join('');
+    return el('div', { class: 'bkst' }, [
+      el('div', { style: { 'font-weight': '800', 'margin-bottom': '8px' }, text: title }),
+      el('table', { html: '<thead><tr><th></th><td>Title right</td><td>Author right</td><td>Tries</td></tr></thead><tbody>' + rows + '</tbody>' }),
+      el('div', { class: 'hint', style: { 'margin-top': '8px', color: 'inherit', opacity: '.75' }, text: 'The weakest books are at the top. When the set is shuffled, cards you missed last time and cards from these books come up more often.' })
+    ]);
+  }
+  // Shuffled, but not evenly: a card missed last time is three times as likely to come up early, and in a set of
+  // book questions a book with fewer points so far up to three times as likely again, so the order stays unpredictable.
+  function weighted(s, list) {
+    var sc = {}; bookStats(s).forEach(function (b) { sc[b.t] = bookScore(b); });
+    return list.map(function (c) {
+      var w = c.l === 0 ? 3 : 1, b = c.k === 'book' ? sc[String(c.b).trim()] : null;
+      if (b != null) w *= 1 + 2 * (1 - b);
+      return { c: c, k: Math.pow(Math.random(), 1 / w) };
+    }).sort(function (a, b) { return b.k - a.k; }).map(function (x) { return x.c; });
+  }
   function deckOf(s) {
     var list = picked(s);
-    if (s.shuf) shuffle(list);
+    if (s.shuf) list = weighted(s, list);
     else if (s.ord && s.ord.length) { var pos = {}; s.ord.forEach(function (id, i) { pos[id] = i; }); list.sort(function (a, b) { return (pos[a.id] == null ? 1e9 : pos[a.id]) - (pos[b.id] == null ? 1e9 : pos[b.id]); }); }
     return list;
   }
@@ -610,7 +663,7 @@
       card = null;
       setTimeout(function () { n.remove(); }, 360);
       if (r === 'p') {
-        S.known[c.id] = 1; S.streak = 0; c.w = (c.w || 0) + 1; Kit.sfx('pop'); Kit.haptic('light');
+        S.known[c.id] = 1; S.streak = 0; c.h = (c.h || 0) + 1; Kit.sfx('pop'); Kit.haptic('light');
       } else if (r === 'k') {
         S.known[c.id] = 1; S.streak++; S.best = Math.max(S.best, S.streak);
         c.r = (c.r || 0) + 1; Kit.sfx('good'); Kit.haptic('light');
@@ -697,6 +750,8 @@
         el('div', { class: 'k' }, [el('b', { text: String(k.length) }), el('span', { text: 'Knew the first time' })]),
         el('div', { class: m.length ? 'm' : '' }, [el('b', { text: String(m.length) }), el('span', { text: 'Needed another look' })])
       ]),
+      three ? el('div', { style: { 'font-weight': '750' }, text: 'This round earned ' + plural(2 * k.length + part.length, 'point') + ' of the ' + (2 * seen.length) + ' there were: 2 for the title and author, 1 for the title alone.' }) : null,
+      three ? statsEl(s, 'Every round so far, by book') : null,
       sess.best >= 3 ? el('div', { style: { 'font-weight': '750' }, text: 'Your longest run was ' + sess.best + ' in a row, and the round took ' + (secs < 90 ? secs + ' seconds' : Math.round(secs / 60) + ' minutes') + '.' }) : null,
       m.length ? el('div', null, [el('div', { style: { 'font-weight': '800', 'margin-bottom': '8px' }, text: 'The ones to practice' }),
         el('div', { class: 'missl', html: m.slice(0, 30).map(function (c) { return '<i>' + md(s.side === 'b' || c.p ? c.b : K.plain(c)) + '</i>'; }).join('') })]) : null,
@@ -925,10 +980,17 @@
     ['History', 'US presidents in order, with one fact about each']
   ];
   // target: an existing set to add a new series of cards to (null makes a new set)
+  var AI_MAX = 5181;   // Tim, 2026-12-10: his Battle of the Books instructions (4,931 characters) plus 250
   function openAI(target) {
     var p = pane(target ? 'Add cards to ' + target.title + ' with AI' : 'Make a set with AI');
     var ta = el('textarea', { class: 'inp', style: { 'font-family': 'var(--font)', 'font-weight': '700', 'font-size': '1.05rem', 'min-height': '110px' },
-      placeholder: target ? 'More cards like these, a step harder' : 'Create a spelling list for a 5th grader with multiple tiers of difficulty', maxlength: target ? '700' : '1500' });
+      placeholder: target ? 'More cards like these, a step harder' : 'Create a spelling list for a 5th grader with multiple tiers of difficulty', maxlength: String(AI_MAX) });
+    // how much of the limit is used, shown once a request is long enough for it to matter
+    var used = el('div', { class: 'hint', style: { 'text-align': 'right', 'margin-top': '-6px', display: 'none' } });
+    ta.addEventListener('input', function () {
+      var k = ta.value.length; used.style.display = k > 400 ? '' : 'none';
+      used.textContent = k.toLocaleString() + ' of ' + AI_MAX.toLocaleString() + ' characters';
+    });
     var n = target ? 10 : 20;
     var counts = el('div', { class: 'seg' }, [10, 20, 30, 50].map(function (k) {
       return el('button', { type: 'button', class: k === n ? 'on' : '', text: String(k), onclick: function (e) { n = k; tap('tick'); [].forEach.call(counts.children, function (b) { b.classList.toggle('on', b === e.currentTarget); }); } });
@@ -940,7 +1002,7 @@
       } }, [el('i', { text: t[0] }), el('span', { text: t[1].replace(/: $/, '…') })]);
     }));
     var form = el('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '16px' } }, [
-      el('div', { class: 'fld' }, [el('label', { text: target ? 'What should the new cards be?' : 'What should the cards be about?' }), ta]),
+      el('div', { class: 'fld' }, [el('label', { text: target ? 'What should the new cards be?' : 'What should the cards be about?' }), ta]), used,
       el('div', { class: 'row' }, [el('span', { style: { 'font-weight': '800' }, text: target ? 'About how many new cards' : 'About how many cards' }), counts]),
       target ? el('div', { class: 'hint', text: 'The new cards go into ' + target.title + ' with a tag of their own, so you can study them alone or with the rest. None of the ' + plural(target.cards.length, 'card') + ' already in the set are repeated.' }) : ideas,
       target ? null : el('div', { class: 'hint', text: 'Ask for pictures, a periodic table, math with the steps shown, Battle of the Books questions, or anything else. Every card is checked before you see it.' })
@@ -961,7 +1023,7 @@
       var r = q + '\n\nThese cards are being added to an existing set called "' + target.title + '"' + (tags.length ? ' (its tags: ' + tags.slice(0, 12).join(', ') + ')' : '') +
         '. Match its style and kind of card. Give every new card one tag that names this new group, plus any of the set\'s tags that fit. Do not repeat any card already in the set:';
       var fronts = target.cards.map(function (c) { return String(c.f || '').replace(/\s+/g, ' ').slice(0, 40); });
-      for (var i = 0; i < fronts.length && r.length + fronts[i].length + 3 < 1490; i++) r += (i ? '; ' : ' ') + fronts[i];
+      for (var i = 0; i < fronts.length && r.length + fronts[i].length + 3 < 6190; i++) r += (i ? '; ' : ' ') + fronts[i];
       return r;
     }
     setTimeout(function () { try { ta.focus(); } catch (e) {} }, 60);
@@ -1041,6 +1103,11 @@
       }
       function keep() { return cards.filter(function (c) { return !c.nx; }); }
       drawList();
+      if (set.needs && set.needs.length) p.body.appendChild(el('div', { class: 'err blk', style: { background: '#fff4cf', color: '#1b1636' },
+        text: 'The AI didn’t know ' + listSay(set.needs) + ' well enough to write questions it could stand behind, so there are no cards for ' +
+          (set.needs.length > 1 ? 'them' : 'it') + '. You can add those cards yourself with Edit cards.' }));
+      if (cards.some(function (c) { return c.k === 'book'; })) p.body.appendChild(el('div', { class: 'hint',
+        text: 'The AI can’t open the books, so a quote, page or chapter is only kept when it was sure of it. Each card with a quote has a link to find the passage in the book, so you can check it.' }));
       p.body.appendChild(list);
       p.dock.innerHTML = '';
       save.addEventListener('click', function () {
@@ -1065,6 +1132,7 @@
     return /\b(pictures?|photos?|images?|identify|recogni[sz]e|what (does|do) .* look like|flags?|landmarks?|maps? of)\b/i.test(q) ? ['openai'] : ['claude', 'openai'];
   }
   // the AI's cards ({front, back, tags, note, pic, kind, author, page, quote}) as the app's cards
+  function listSay(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (a.length > 2 ? ',' : '') + ' and ' + a[a.length - 1]; }
   function norm(list) {
     return (list || []).map(function (c) {
       var o = { f: c.front || '', b: c.back || '', t: c.tags || [], src: c.src };
@@ -1074,7 +1142,11 @@
         var e = K.el(c.front) || K.el(c.back) || K.el(c.el);
         if (e) { o.k = 'el'; o.f = e.sym; o.b = e.name; o.t = o.t.length ? o.t : [K.CAT[e.cat][0]]; delete o.p; }
       }
-      if (c.kind === 'book') { o.k = 'book'; o.bk = {}; if (c.author) o.bk.a = c.author; if (c.page) o.bk.pg = String(c.page); if (c.quote) o.bk.q = c.quote; }
+      if (c.kind === 'book') {
+        o.k = 'book'; o.bk = {};
+        [['author', 'a'], ['say', 'say'], ['quote', 'q'], ['context', 'cx'], ['page', 'pg'], ['chapter', 'ch'], ['edition', 'ed'], ['source', 'src']]
+          .forEach(function (x) { if (c[x[0]] != null && c[x[0]] !== '') o.bk[x[1]] = String(c[x[0]]); });
+      }
       var m = mkCard(o); m.src = c.src; return m;
     });
   }

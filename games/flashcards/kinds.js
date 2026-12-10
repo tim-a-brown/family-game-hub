@@ -5,7 +5,8 @@
 //                      found c.u is the picture's address and c.cr its credit {h: the file's page, l: the license}.
 //                      c.nx marks a picture that could not be found.
 //   An element card    c.k 'el', c.f the symbol: the front is a periodic-table tile drawn from ELS, never from the AI.
-//   A book card        c.k 'book', c.f the question, c.b the title, c.bk {a: author, pg: page, q: quote}.
+//   A book card        c.k 'book', c.f the question, c.b the title, c.bk {a: author, say: how the author's name is said,
+//                      q: quote, cx: the scene around it, pg: page, ch: chapter, ed: edition, src: a source address}.
 //   Any card           c.n a note under the answer (a worked step, a fact, a capital).
 // A set may have three grades in place of two: s.gr = ['Missed', 'Title only', 'Both'].
 // Pictures come from Wikipedia and Wikimedia Commons through the MediaWiki API (anonymous CORS, origin=*), so
@@ -128,9 +129,16 @@
       var b = c.bk || {};
       h = '<b class="bn">' + md(c.b) + '</b>';
       if (b.a) h += '<span class="ba">' + esc(b.a) + '</span>';
-      if (b.pg) h += '<span class="bp">Page ' + esc(b.pg) + '</span>';
+      if (b.say) h += '<span class="bs">' + esc(b.say) + '</span>';
       if (b.q) h += '<q class="bq">' + esc(b.q) + '</q>';
+      if (b.cx) h += '<span class="bc">' + esc(b.cx) + '</span>';
+      var at = [b.pg ? 'Page ' + b.pg : '', b.ch ? (/^\d+$/.test(b.ch) ? 'Chapter ' + b.ch : b.ch) : ''].filter(Boolean).join(', ');
+      if (at || b.ed) h += '<span class="bp">' + esc(at ? at + (b.ed ? ', in ' + b.ed : '') : b.ed) + '</span>';
       if (c.n) h += '<span class="nt">' + md(c.n) + '</span>';
+      // the source the AI was sure of, or else a search of the book's text for the quote, so it can be checked
+      var src = /^https:\/\/[^\s"<>]+$/.test(b.src || '') ? b.src : '';
+      if (src) h += '<a class="bl" href="' + esc(src) + '" target="_blank" rel="noopener">Source: ' + esc(src.replace(/^https:\/\/(www\.)?/, '').split('/')[0]) + '</a>';
+      else if (b.q) h += '<a class="bl" href="https://www.google.com/search?tbm=bks&q=' + encodeURIComponent('"' + b.q.split(/\s+/).slice(0, 12).join(' ') + '"') + '" target="_blank" rel="noopener">Find this passage in the book</a>';
       return h;
     }
     h = c.n ? '<b class="bn">' + md(c.b) + '</b><span class="nt">' + md(c.n) + '</span>' : md(c.b);
