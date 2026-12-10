@@ -1600,6 +1600,10 @@ Underlying principles for everything:
   drafts. `verify` keeps a source only when it is an address really seen, and a quote, page or chapter only when a page showed
   it (`checked`) or both drafts gave the same quote; such a card says Checked on its source (`bk.vf`). A draft returns `set`
   (verified, shown if the judge fails) and `draft` (every claim with `seen`, for the judge).
+- **Every factual set is cross-checked** (Tim, 2026-12-10: "cross check all factual flashcards"): any request but a math or
+  spelling drill (`isDrill` in functions/index.js, `DRILLQ` in app.js) has both drafters search the web (`SEARCH_FACT`) and the
+  judge cross-reference the two drafts, keeping a fact both give the same way or a searched page shows, checking the rest and
+  dropping a card it can't confirm. Drills skip the lookup.
 - **A word on a card is never split** (Tim, 2026-12-09): `.side .txt` wraps only between words, and `fit()` steps the
   type down until the longest word fits the card's width; only a word too long even at about 10px may break (`.brk`).
 - **Kinds of cards** (Tim, 2026-12-09: math, sciences, Battle of the Books, pictures of states and marsupials, the

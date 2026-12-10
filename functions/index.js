@@ -76,20 +76,26 @@ const SEARCH_BOOK =
   'shows that the detail happens in that book. Leave out any quote, page or chapter you could not find.\n';
 const shapeFor = (search) => search ? SHAPE.replace(/You cannot open the books or the web, so write ([^.]*)\./, 'Write $1.') + '- A book card may have "checked": true (see above).\n' : SHAPE;
 
-function draftPrompt(req, n, search) {
+const SEARCH_FACT =
+  'You can search the web for this request. Look up any fact you are not certain of before you put it on a card, and ' +
+  'leave out a card you cannot confirm.\n';
+function draftPrompt(req, n, search, book) {
   return 'Make a set of flashcards for this request:\n"""' + req + '"""\n' +
-    'Make ' + n + ' cards unless the request says how many.\n\n' + (search ? SEARCH_BOOK + '\n' : '') + shapeFor(search);
+    'Make ' + n + ' cards unless the request says how many.\n\n' + (search ? (book ? SEARCH_BOOK : SEARCH_FACT) + '\n' : '') + shapeFor(search && book);
 }
 
-function judgePrompt(req, n, a, b, search, seen) {
-  const cross = !search ? '' :
+function judgePrompt(req, n, a, b, search, seen, book) {
+  const cross = !search ? '' : !book ?
+    'Every card must be right. Draft A and Draft B were written separately, so cross-reference them: a fact is confirmed ' +
+    'when both drafts give it the same way, or when a page you search or open shows it. You can search the web; check every ' +
+    'fact the drafts disagree on or only one of them gives, correct what is wrong, and drop a card you cannot confirm.\n\n' :
     'This is a Battle of the Books set, and every card must be right. Draft A and Draft B were written separately, so ' +
     'cross-reference them: a card is confirmed when both drafts tie the same detail to the same book, or when a page you ' +
     'search or open shows it. You can search the web; check every card the drafts do not agree on. Drop a card you cannot ' +
     'confirm. Keep a quote, page or chapter only when both drafts give the same one or a page you saw shows it, and then set ' +
     '"checked": true on the card. Keep a source only when it is one of the addresses below or a page you opened yourself.\n' +
     'Addresses the drafts actually saw:\n' + (seen.length ? seen.join('\n') : '(none)') + '\n\n';
-  return judgeBody(req, n, a, b, search, cross);
+  return judgeBody(req, n, a, b, search && book, cross);
 }
 function judgeBody(req, n, a, b, search, cross) {
   return 'Two assistants each drafted flashcards for this request:\n"""' + req + '"""\n' +
@@ -174,6 +180,10 @@ async function openai(prompt, search) {
 
 // a request for Battle of the Books questions, which wants every quote, page and source checked against the web
 const isBook = (q) => /battle of the books|\bin which book\b|\bwhich book\b.*\b(quote|page)/i.test(q);
+// every set of facts is looked up and cross-checked (Tim, 2026-12-10: "cross check all factual flashcards"); practice
+// drills with nothing to look up (math, spelling) are not
+const isDrill = (q) => /\b(math|arithmetic|multiplication|addition|subtraction|division|times tables?|fractions?|decimals?|equations?|spelling|spell)\b/i.test(q) && !isBook(q);
+const isFact = (q) => !isDrill(q);
 
 // ── Reading and cleaning what comes back ────────────────────────────────────
 function parseJSON(text) {
@@ -283,9 +293,9 @@ exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 540, m
     const n = Math.min(60, Math.max(4, Math.round(+body.count || 20)));
     if (!request) throw Object.assign(new Error('Say what the cards should be about.'), { status: 400 });
     const left = await spend(acct);
-    const search = isBook(request) ? 8 : 0;
+    const book = isBook(request), search = isFact(request) ? 8 : 0;
     if (body.op === 'draft') {
-      const p = draftPrompt(request, n, search);
+      const p = draftPrompt(request, n, search, book);
       const r = body.who === 'openai' ? await openai(p, search) : await claude(CLAUDE_MODEL(), p, 16000, search);
       const set = cleanSet(parseJSON(r.text), false);
       // draft is what the judge cross-checks (every claim, with the addresses seen); set is what may be shown on its own
@@ -301,7 +311,7 @@ exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 540, m
       const seen = [];
       sets.forEach((x) => ((x && x.seen) || []).forEach((u) => addSeen(seen, u)));
       sets.forEach((x) => { if (x) delete x.seen; });
-      const r = await claude(JUDGE_MODEL(), judgePrompt(request, n, sets[0] || { cards: [] }, sets[1] || { cards: [] }, search, seen), 24000, search ? 10 : 0);
+      const r = await claude(JUDGE_MODEL(), judgePrompt(request, n, sets[0] || { cards: [] }, sets[1] || { cards: [] }, search, seen, book), 24000, search ? 10 : 0);
       const set = cleanSet(parseJSON(r.text), true);
       if (search) r.seen.forEach((u) => addSeen(seen, u));
       if (search) verify(set, seen, sets);

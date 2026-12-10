@@ -1038,7 +1038,7 @@
         st, el('div', { class: 'bar2' }, [bar]), first]);
       out.appendChild(box);
       p.body.appendChild(out);
-      var cancelled = false, t0 = Date.now(), steps = BOOKQ.test(q) ? 200 : who.length > 1 ? 70 : 35;
+      var cancelled = false, t0 = Date.now(), steps = BOOKQ.test(q) ? 200 : who.length > 1 && !DRILLQ.test(q) ? 150 : who.length > 1 ? 70 : 35;
       var tick = setInterval(function () { var f = (Date.now() - t0) / 1000 / steps; bar.style.width = (94 * (1 - Math.exp(-2.2 * f))) + '%'; }, 200);
       p.dock.appendChild(el('button', { class: 'bb', type: 'button', html: ic('close') + 'Cancel', onclick: function () { cancelled = true; clearInterval(tick); tap(); p.close(); } }));
       var drafts = {}, raw = {}, errs = [];
@@ -1056,7 +1056,7 @@
         var got = who.filter(function (w) { return drafts[w]; });
         if (!got.length) { clearInterval(tick); fail(errs[0]); return; }
         if (got.length === 1) { finish(drafts[got[0]]); return; }
-        st.textContent = BOOKQ.test(q) ? 'Checking every card against the books' : 'Checking every card and keeping the best ones';
+        st.textContent = BOOKQ.test(q) ? 'Checking every card against the books' : DRILLQ.test(q) ? 'Checking every card and keeping the best ones' : 'Looking up every fact and keeping the best cards';
         var a = flip ? raw.openai : raw.claude, b = flip ? raw.claude : raw.openai;
         return call({ op: 'judge', request: q, count: n, drafts: { a: a, b: b } }).then(function (r) {
           if (!cancelled) finish(r.set);
@@ -1130,6 +1130,8 @@
   // else goes to both, and the better cards of the two are kept.
   // a Battle of the Books request is looked up on the web and cross-checked, which takes a few minutes (the function's isBook)
   var BOOKQ = /battle of the books|\bin which book\b|\bwhich book\b.*\b(quote|page)/i;
+  // Math and spelling drills skip the web lookup (functions/index.js isDrill).
+  var DRILLQ = /\b(math|arithmetic|multiplication|addition|subtraction|division|times tables?|fractions?|decimals?|equations?|spelling|spell)\b/i;
   function route(q) {
     return /\b(pictures?|photos?|images?|identify|recogni[sz]e|what (does|do) .* look like|flags?|landmarks?|maps? of)\b/i.test(q) ? ['openai'] : ['claude', 'openai'];
   }
