@@ -2243,7 +2243,9 @@ Underlying principles for everything:
   A net at 0.95 m keeps any ball in the cabinet.
   **The ball on the screen** (Tim: "make the ball look bigger and then kind of shrink while it's in midair to where it
   lands", "make it look like the ball is rolling ... with imperfections on the texture"): drawn `BIG` (1.6) times its size
-  on the lane, eased to true size through the flight by the moment it lands (the physics keep the true size); it turns by
+  the whole way, up the lane, through the flight and on the board (Tim, 2026-12-10: "the ball looks undersized ... I was
+  wrong about that. Turn that off", of the shrink in the air), lifted along the board's own normal so it rests on it (the
+  physics keep the true size); it turns by
   the distance over its drawn radius, and its texture is a worn ball's (nicks, scuffs, scratches, a burned maker's ring,
   a dark band: `woodBallTex`). The camera leans in by the ball's progress up the alley, eased by time, not frames.
 - A flick is the shot (Tim, 2026-12-10: the throw's speed should look like what the ramp gives on a real machine):

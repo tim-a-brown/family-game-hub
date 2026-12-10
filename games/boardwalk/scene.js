@@ -831,10 +831,8 @@ export function create(canvas, opts) {
       let p = a;
       if (a && b && b[3] > a[3]) { const f = Math.max(0, Math.min(1, (el - a[3]) / (b[3] - a[3]))); p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
       if (p) {
-        // the size: large until it leaves the ramp, eased down to true size by the moment it lands
-        let k = BIG;
-        if (el >= s.tLand) k = 1;
-        else if (el > s.tFly) { const f = (el - s.tFly) / Math.max(0.05, s.tLand - s.tFly), e = f * f * (3 - 2 * f); k = BIG + (1 - BIG) * e; }
+        // the size: the ball keeps its lane size the whole way (Tim, 2026-12-10: no shrink in the air)
+        const k = BIG;
         ball.scale.setScalar(k);
         const sl = p[2] < C.HUMP.z + C.HUMP.len ? C.humpSlope(p[2]) : 0, nc = 1 / Math.sqrt(1 + sl * sl);
         const prev = s.prevP || V(p[0], p[1], p[2]);
@@ -844,7 +842,10 @@ export function create(canvas, opts) {
         if (mv > 0) { const axis = new THREE.Vector3().subVectors(cur, prev).cross(new THREE.Vector3(0, 1, 0)).normalize(); if (axis.lengthSq() > 0) ball.rotateOnWorldAxis(axis, -mv / (R * k)); }
         s.prevP = cur;
         // (the drawn ball sits on the surface: its center lifts by the extra radius, along the ramp's normal)
-        ball.position.copy(V(p[0], p[1] + (k - 1) * R * nc, p[2] - (k - 1) * R * sl * nc));
+        // (on the board the lift is along the board's own normal, so the drawn ball rests on it)
+        const bv = (p[1] - B.y) * ST + (p[2] - B.z) * CT;
+        if (p[2] >= C.HUMP.z + C.HUMP.len && bv > -0.05) { const bh = (p[1] - B.y) * CT - (p[2] - B.z) * ST - R, w = C.world(p[0], bv, bh + (k - 1) * R); ball.position.copy(V(w[0], w[1], w[2])); }
+        else ball.position.copy(V(p[0], p[1] + (k - 1) * R * nc, p[2] - (k - 1) * R * sl * nc));
         shadow.scale.setScalar(k);
         s.prog = Math.max(s.prog, Math.min(1, (p[2] - 0.12) / (B.z + B.len * CT * 0.5 - 0.12)));
         // the shadow lies on whatever is under the ball
@@ -875,8 +876,8 @@ export function create(canvas, opts) {
         const d = (now - s.endT) / 1000;
         if (s.res.hole !== 'short' && s.res.hole !== 'gutter') {
           const rg = s.res.ring, w = C.world(rg.h[0], rg.h[1], -R * Math.min(3, d * 8));
-          ball.position.copy(V(w[0], w[1], w[2])); ball.scale.setScalar(Math.max(0.01, 1 - d * 2.2)); shadow.visible = false;
-        } else ball.scale.setScalar(Math.max(0.01, (s.res.hole === 'short' ? BIG : 1) * (1 - d * 2)));
+          ball.position.copy(V(w[0], w[1], w[2])); ball.scale.setScalar(Math.max(0.01, BIG * (1 - d * 2.2))); shadow.visible = false;
+        } else ball.scale.setScalar(Math.max(0.01, BIG * (1 - d * 2)));
         if (d > 0.55) {
           trail.forEach(tm => { tm.visible = false; });
           ball.scale.setScalar(1); shotRun = null; ball.visible = false; shadow.visible = false;
