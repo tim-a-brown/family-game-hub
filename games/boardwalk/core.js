@@ -16,10 +16,11 @@
   'use strict';
   var G = 9.81;
   var R = 0.022;                       // ball radius (a wooden ball about 1.7 inches across)
-  var LANE = { len: 2.30, half: 0.30, fric: 0.20, rail: 0.55 };
-  var HUMP = { z: 2.30, len: 0.34, h: 0.10, ang: 0.62 };   // the ramp: starts at z, rises h over len, leaves at ang
+  var LANE = { len: 3.22, half: 0.30, fric: 0.20, rail: 0.55 };
+  var HUMP = { z: 3.22, len: 0.46, ang: 0.66 };   // the ramp: starts at z, curves up over len, leaves at ang
+  HUMP.S = Math.tan(HUMP.ang); HUMP.h = HUMP.len * HUMP.S * 0.5;   // (its slope grows smoothly from flat to the launch angle, so the ball leaves along it)
   var TILT = 0.68;                     // the board's tilt (about 39 degrees)
-  var BOARD = { z: 2.82, y: 0.02, len: 0.70, half: 0.30 };
+  var BOARD = { z: 3.86, y: 0.02, len: 0.70, half: 0.30 };
   var ST = Math.sin(TILT), CT = Math.cos(TILT);
 
   // Rings and cups: c the center (u, v), r the lip radius, h the hole (u, v, radius), pts what it scores.
@@ -50,15 +51,19 @@
   function humpY(z) {
     if (z <= HUMP.z) return 0;
     var t = Math.min(1, (z - HUMP.z) / HUMP.len);
-    return HUMP.h * (t * t * (3 - 2 * t) * 0.5 + t * 0.5);
+    return HUMP.len * HUMP.S * (t * t * t - t * t * t * t / 2);
+  }
+  function humpSlope(z) {
+    var t = Math.max(0, Math.min(1, (z - HUMP.z) / HUMP.len));
+    return HUMP.S * t * t * (3 - 2 * t);
   }
 
   // ── The roll down the lane and up the hump ─────────────────────────────────
   // Returns the path (a list of [x, y, z, t]) and the state as it leaves the hump, or a ball that came back.
   function lane(shot, out) {
     var dt = 1 / 240, x = shot.x, z = 0.12, s = shot.s, a = shot.a, w = shot.w || 0;
-    var vx = Math.sin(a) * s, vz = Math.cos(a) * s, t = 0, path = out ? [] : null, hits = 0;
-    var spin = w * 0.33;   // (the long lane gives a spin longer to bend the ball, so it starts gentler)
+    var vx = Math.sin(a) * s, vz = Math.cos(a) * s, t = 0, path = out ? [] : null, hits = 0, q = null;
+    var spin = w * 0.17;   // (the long lane gives a spin longer to bend the ball, so it starts gentler)
     while (true) {
       t += dt;
       var sp = Math.hypot(vx, vz);
@@ -68,21 +73,21 @@
         vx += spin * dt * Math.min(1, sp / 3) * 1.6;      // the spin bends the ball as it slows
         spin *= Math.pow(0.55, dt);
       } else {
-        // on the ramp: gravity along the slope slows it
-        var tt = Math.min(1, (z - HUMP.z) / HUMP.len);
-        var sl = HUMP.h / HUMP.len * (3 * tt * (1 - tt) + 0.5);   // dy/dz
-        var gz = G * sl / (1 + sl * sl);
-        vz -= gz * dt;
+        // on the ramp: the ball keeps its speed along the curve, less what the climb takes (gravity along the slope)
+        if (q == null) q = vz;
+        var sl = humpSlope(z), c = 1 / Math.sqrt(1 + sl * sl);
+        q -= (G * sl * c + LANE.fric) * dt;
+        vz = q * c;
       }
       x += vx * dt; z += vz * dt;
       if (x > LANE.half - R) { x = LANE.half - R; vx = -Math.abs(vx) * LANE.rail; hits++; }
       if (x < -LANE.half + R) { x = -LANE.half + R; vx = Math.abs(vx) * LANE.rail; hits++; }
       if (path) path.push([x, humpY(z) + R, z, t]);
       if (z >= HUMP.z + HUMP.len) {
-        var ang = HUMP.ang, spd = vz;
+        var ang = HUMP.ang, spd = q;
         return { ok: true, path: path, t: t, x: x, vx: vx, vy: Math.sin(ang) * spd, vz: Math.cos(ang) * spd, y: HUMP.h + R, z: z, rail: hits };
       }
-      if (vz <= 0 || t > 6) return { ok: false, path: path, t: t, x: x, z: z, rail: hits };   // came back down: short
+      if (vz <= 0 || (q != null && q <= 0) || t > 6) return { ok: false, path: path, t: t, x: x, z: z, rail: hits };   // came back down: short
     }
   }
 
@@ -139,7 +144,7 @@
         bounces++;
         vh = vn > 0.35 ? vn * 0.30 : 0;
         // the board's felt takes most of a landing: the first one leaves the ball nearly where it came down
-        var keep = bounces === 1 ? 0.22 : 1 - 0.5 * Math.min(1, vn / 2.0);
+        var keep = bounces === 1 ? 0.5 : 1 - 0.5 * Math.min(1, vn / 2.0);
         vu *= keep; vv *= keep;
         // landing over a hole: in it goes, unless it's moving too fast and skips across
         var hz = holeAt(u, v);
@@ -250,16 +255,16 @@
   // ── Robots ──────────────────────────────────────────────────────────────────
   // Each skill aims at a hole it rates by its own steadiness, then its hand shakes by that much.
   var LEVELS = {
-    easy: { sx: 0.05, ss: 0.55, sa: 0.020, aim: [30, 40], look: 0 },
-    normal: { sx: 0.03, ss: 0.26, sa: 0.010, aim: [30, 40, 50], look: 6 },
-    hard: { sx: 0.014, ss: 0.13, sa: 0.0055, aim: [40, 50], look: 12 },
-    expert: { sx: 0.012, ss: 0.13, sa: 0.016, aim: [40, 50, 100], look: 16 }
+    easy: { sx: 0.05, ss: 0.33, sa: 0.016, aim: [30, 40], look: 0 },
+    normal: { sx: 0.03, ss: 0.19, sa: 0.008, aim: [30, 40, 50], look: 6 },
+    hard: { sx: 0.014, ss: 0.085, sa: 0.0045, aim: [40, 50], look: 12 },
+    expert: { sx: 0.012, ss: 0.10, sa: 0.011, aim: [40, 50, 100], look: 16 }
   };
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function gauss(r) { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
-  var AIMS = null, AIMS0 = {"10":{"s":2.3954,"a":0},"20":{"s":2.6164,"a":0},"30":{"s":2.8654,"a":0},"40":{"s":3.169,"a":0},"50":{"s":3.4279,"a":0},"L":{"s":4.8483,"a":-0.08204},"R":{"s":4.8483,"a":0.08204}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var AIMS = null, AIMS0 = {"10":{"s":2.69,"a":-0.012},"20":{"s":2.82,"a":-0.008},"30":{"s":2.96,"a":-0.004},"40":{"s":3.11,"a":0},"50":{"s":3.32,"a":-0.002},"L":{"s":4.16,"a":-0.07},"R":{"s":4.16,"a":0.07}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }
@@ -284,8 +289,13 @@
         }
       }
       if (hits.length) {
-        var ms = 0, ma = 0; hits.forEach(function (h) { ms += h[0]; ma += h[1]; });
-        best = { s: ms / hits.length, a: ma / hits.length, n: hits.length };
+        // the steadiest of them: the hit with the most other hits round it (the middle of a ragged patch can miss)
+        var top = null;
+        hits.forEach(function (h) {
+          var n = 0; hits.forEach(function (o) { if (Math.abs(o[0] - h[0]) <= 0.08 && Math.abs(o[1] - h[1]) <= 0.008) n++; });
+          if (!top || n > top.n) top = { s: h[0], a: h[1], n: n };
+        });
+        best = top;
       }
       AIMS[rg.id] = best;
     });
@@ -428,7 +438,7 @@
   }
 
   var API = { G: G, R: R, LANE: LANE, HUMP: HUMP, TILT: TILT, BOARD: BOARD, RINGS: RINGS, CODE: CODE, UNCODE: UNCODE,
-    world: world, humpY: humpY, roll: roll, landing: landing, lane: lane, regionAt: regionAt, aims: aims,
+    world: world, humpY: humpY, humpSlope: humpSlope, roll: roll, landing: landing, lane: lane, regionAt: regionAt, aims: aims,
     robotShot: robotShot, LEVELS: LEVELS, rng: rng, MODES: MODES, hotRing: hotRing, tickets: tickets,
     landCode: landCode, landOf: landOf, chart: chart };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

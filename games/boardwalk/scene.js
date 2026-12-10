@@ -135,12 +135,27 @@ function pipeTex(pts, r, lip) {
   });
 }
 function woodBallTex() {
-  return canvasTex(256, 128, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6b3a1c'); gr.addColorStop(0.5, '#8a4f26'); gr.addColorStop(1, '#5a2f15');
+  // A well-used alley ball, laid out round the sphere (the canvas wraps it side to side, top to bottom pole to pole):
+  // maple-brown wood with its grain, then the wear that shows it turning: dark nicks and dents, pale scuffs where the
+  // finish has rubbed through, a scorched maker's ring on one side and a dark band on the other.
+  return canvasTex(512, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5f3318'); gr.addColorStop(0.5, '#8a4f26'); gr.addColorStop(1, '#55301a');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const r = rnd(5);
-    for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(40,18,6,${0.15 + r() * 0.25})`; g.lineWidth = 1 + r() * 2; const y = r() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 8 - r() * 16, w * 0.6, y + 8 - r() * 16, w, y); g.stroke(); }
-    g.fillStyle = 'rgba(255,220,170,.18)'; g.fillRect(0, h * 0.46, w, h * 0.08);   // a pale band, so the spin shows
+    for (let i = 0; i < 46; i++) { g.strokeStyle = `rgba(40,18,6,${0.15 + r() * 0.25})`; g.lineWidth = 1 + r() * 3; const y = r() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 14 - r() * 28, w * 0.6, y + 14 - r() * 28, w, y); g.stroke(); }
+    // (a mark near a pole is stretched across the canvas, as the sphere squeezes it back)
+    const spot = (x, y, rx, col) => { const sx = rx / Math.max(0.25, Math.sin(Math.PI * y / h)); g.fillStyle = col; g.beginPath(); g.ellipse(x, y, sx, rx, r() * 0.6, 0, Math.PI * 2); g.fill(); };
+    // pale scuffs where the finish wore through
+    for (let i = 0; i < 16; i++) { const y = h * (0.18 + r() * 0.64), x = r() * w; g.save(); g.globalAlpha = 0.18 + r() * 0.22; spot(x, y, 6 + r() * 14, '#e8c08a'); g.restore(); }
+    // dark nicks and dents
+    for (let i = 0; i < 34; i++) { const y = h * (0.1 + r() * 0.8), x = r() * w; spot(x, y, 1.5 + r() * 4.5, `rgba(25,10,4,${0.55 + r() * 0.4})`); }
+    // short scratches
+    for (let i = 0; i < 22; i++) { const y = h * (0.15 + r() * 0.7), x = r() * w, l = 6 + r() * 18, a = r() * Math.PI; g.strokeStyle = `rgba(${r() < 0.5 ? '240,205,150' : '30,12,4'},${0.35 + r() * 0.3})`; g.lineWidth = 1 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    // the maker's ring, burned in, and a dark band a quarter of the way round from it
+    g.strokeStyle = 'rgba(28,10,3,.8)'; g.lineWidth = 5; g.beginPath(); g.ellipse(w * 0.25, h * 0.5, 26, 26, 0, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = 'rgba(28,10,3,.75)'; g.beginPath(); g.arc(w * 0.25, h * 0.5, 8, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(30,12,4,.55)'; g.fillRect(w * 0.70, 0, w * 0.05, h);
+    g.fillStyle = 'rgba(255,220,170,.16)'; g.fillRect(0, h * 0.47, w, h * 0.06);
   });
 }
 
@@ -474,9 +489,9 @@ export function create(canvas, opts) {
   }
   // the hump: a curved ramp the width of the lane
   {
-    const sh = new THREE.Shape(), N = 24, H = C.HUMP;
+    const sh = new THREE.Shape(), N = 48, H = C.HUMP;
     sh.moveTo(H.z - 0.02, -0.06);
-    for (let i = 0; i <= N; i++) { const z = H.z + H.len * i / N; sh.lineTo(z, C.humpY(z)); }
+    for (let i = 0; i <= N; i++) { const z = H.z + H.len * i / N; sh.lineTo(z, C.humpY(z)); }   // (N: 48, so the curve reads smooth up close)
     sh.lineTo(H.z + H.len, -0.06); sh.lineTo(H.z - 0.02, -0.06);
     const geo = new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false, curveSegments: 4 });
     // the shape is drawn in (z, y): turn it so its x is the lane's z
@@ -572,6 +587,9 @@ export function create(canvas, opts) {
 
   // ── the ball in play, its shadow and its fire
   const ball = new THREE.Mesh(ballGeo, M.ball); scene.add(ball);
+  // The ball is drawn a size up on the lane, so it reads from the foot of a long alley, and comes down to its true
+  // size through the flight, reaching it where it lands on the board (the physics keep the true size throughout).
+  const BIG = 1.6;
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(R * 3, R * 3), M.shadow); shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
   const trail = [];
   const trailMat = new THREE.MeshBasicMaterial({ color: '#ff8a2a', transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -645,7 +663,7 @@ export function create(canvas, opts) {
   let restX = 0, ballLive = true, shotRun = null, dirty = 3, t0 = performance.now(), fire = false, hot = null, lastFrame = 0, slow = 0;
   function placeBall(x) {
     restX = Math.max(-C.LANE.half + R, Math.min(C.LANE.half - R, x));
-    if (!shotRun) { ball.visible = ballLive; ball.position.copy(V(restX, R, 0.12)); shadow.position.copy(V(restX, 0.001, 0.12)); shadow.visible = ballLive; }
+    if (!shotRun) { ball.visible = ballLive; ball.scale.setScalar(BIG); ball.position.copy(V(restX, R * BIG, 0.12)); shadow.position.copy(V(restX, 0.001, 0.12)); shadow.scale.setScalar(BIG); shadow.visible = ballLive; }
     dirty = 2;
   }
   function setBalls(n, live) {
@@ -692,7 +710,8 @@ export function create(canvas, opts) {
       const pts = lanePath.concat(res.hole === 'short' ? [] : bPath);
       const evs = (res.ev || []).slice();
       const T = pts.length ? pts[pts.length - 1][3] : 0.5;
-      shotRun = { pts, evs, T, start: performance.now(), res, on, done, i: 0, endT: null, humped: false, flew: false };
+      const tFly = res.lane && res.lane.ok ? res.lane.t : T, landEv = (res.ev || []).filter(e => e.k === 'land')[0];
+      shotRun = { pts, evs, T, start: performance.now(), res, on, done, i: 0, endT: null, humped: false, flew: false, tFly, tLand: landEv ? landEv.t : tFly + 0.3, prog: 0 };
       trail.forEach(t => { t.visible = false; });
       on && on('roll', { s: res.lane && res.lane.path ? 1 : 0 });
     });
@@ -701,8 +720,10 @@ export function create(canvas, opts) {
   let backRun = null;
   function returnBall(n) { backRun = { start: performance.now(), n }; }
 
+  let lastTick = 0;
   function tick(now) {
-    const t = (now - t0) / 1000;
+    const t = (now - t0) / 1000, tdt = lastTick ? Math.min(0.1, Math.max(0, (now - lastTick) / 1000)) : 1 / 60;
+    lastTick = now;
     let anim = false;
     // the chasing lights: slow when waiting, racing during a shot, all gold on a fireball
     const speed = shotRun ? 9 : 2.2;
@@ -735,10 +756,22 @@ export function create(canvas, opts) {
       let p = a;
       if (a && b && b[3] > a[3]) { const f = Math.max(0, Math.min(1, (el - a[3]) / (b[3] - a[3]))); p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
       if (p) {
-        const prev = ball.position.clone();
-        ball.position.copy(V(p[0], p[1], p[2]));
-        const mv = ball.position.distanceTo(prev);
-        if (mv > 0) { const axis = new THREE.Vector3().subVectors(ball.position, prev).cross(new THREE.Vector3(0, 1, 0)).normalize(); if (axis.lengthSq() > 0) ball.rotateOnWorldAxis(axis, -mv / R); }
+        // the size: large until it leaves the ramp, eased down to true size by the moment it lands
+        let k = BIG;
+        if (el >= s.tLand) k = 1;
+        else if (el > s.tFly) { const f = (el - s.tFly) / Math.max(0.05, s.tLand - s.tFly), e = f * f * (3 - 2 * f); k = BIG + (1 - BIG) * e; }
+        ball.scale.setScalar(k);
+        const sl = p[2] < C.HUMP.z + C.HUMP.len ? C.humpSlope(p[2]) : 0, nc = 1 / Math.sqrt(1 + sl * sl);
+        const prev = s.prevP || V(p[0], p[1], p[2]);
+        const cur = V(p[0], p[1], p[2]);
+        // rolling: the ball turns by the distance it covers over its drawn radius, about the axis across its path
+        const mv = cur.distanceTo(prev);
+        if (mv > 0) { const axis = new THREE.Vector3().subVectors(cur, prev).cross(new THREE.Vector3(0, 1, 0)).normalize(); if (axis.lengthSq() > 0) ball.rotateOnWorldAxis(axis, -mv / (R * k)); }
+        s.prevP = cur;
+        // (the drawn ball sits on the surface: its center lifts by the extra radius, along the ramp's normal)
+        ball.position.copy(V(p[0], p[1] + (k - 1) * R * nc, p[2] - (k - 1) * R * sl * nc));
+        shadow.scale.setScalar(k);
+        s.prog = Math.max(s.prog, Math.min(1, (p[2] - 0.12) / (B.z + B.len * CT * 0.5 - 0.12)));
         // the shadow lies on whatever is under the ball
         if (p[2] < C.HUMP.z + C.HUMP.len) { shadow.position.copy(V(p[0], C.humpY(p[2]) + 0.002, p[2])); shadow.rotation.set(-Math.PI / 2, 0, 0); }
         else {
@@ -752,8 +785,9 @@ export function create(canvas, opts) {
       }
       while (s.evs.length && s.evs[0].t <= el) { const e = s.evs.shift(); s.on && s.on(e.k, e); }
       // the camera leans in while the ball is up the alley
-      const target = el < s.T ? Math.min(1, el / 0.9) : 0;
-      camShot += (target - camShot) * 0.08;
+      // (it follows the ball's progress up the alley, so it slows as the ball slows on the ramp, and eases by time, not frames)
+      const pg = s.prog, target = el < s.T ? pg * pg * (3 - 2 * pg) : 0;
+      camShot += (target - camShot) * (1 - Math.exp(-tdt * 5));
       if (el >= s.T) {
         if (s.endT == null) {
           s.endT = now;
@@ -767,7 +801,7 @@ export function create(canvas, opts) {
         if (s.res.hole !== 'short' && s.res.hole !== 'gutter') {
           const rg = s.res.ring, w = C.world(rg.h[0], rg.h[1], -R * Math.min(3, d * 8));
           ball.position.copy(V(w[0], w[1], w[2])); ball.scale.setScalar(Math.max(0.01, 1 - d * 2.2)); shadow.visible = false;
-        } else ball.scale.setScalar(Math.max(0.01, 1 - d * 2));
+        } else ball.scale.setScalar(Math.max(0.01, (s.res.hole === 'short' ? BIG : 1) * (1 - d * 2)));
         if (d > 0.55) {
           trail.forEach(tm => { tm.visible = false; });
           ball.scale.setScalar(1); shotRun = null; ball.visible = false; shadow.visible = false;
@@ -776,7 +810,7 @@ export function create(canvas, opts) {
       }
       anim = true;
     } else {
-      camShot += (0 - camShot) * 0.08;
+      camShot += (0 - camShot) * (1 - Math.exp(-tdt * 5));
       if (camShot > 0.002) anim = true;
     }
     applyCam();

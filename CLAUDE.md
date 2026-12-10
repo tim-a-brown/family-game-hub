@@ -2200,17 +2200,26 @@ Underlying principles for everything:
   `games/boardwalk/scene.js` (`BWScene`), history `hist/boardwalk.js`, demo `games/demos/boardwalk.js`,
   `node scripts/boardwalk-sim.js` (every speed up the lane, each skill's average over 400 balls; `--aims` prints the
   robots' aiming table, `AIMS0` in core.js, to paste in after any change to the lane, hump, board or rings).
-- Physics: a ball rolls up the lane (2.3 m to the hump, twice the first one's length: Tim, 2026-12-10, "twice as long";
+- Physics: a ball rolls up the lane (3.22 m to the hump: Tim, 2026-12-10, first "twice as long", then "1.4x its current length";
   the room's fixed pieces in scene.js are placed by `DZ`, the extra length), climbs the hump, flies onto a tilted board and bounces and rolls there; concentric
   pipes 10 to 50 with a hole at the bottom of each band and the 50 in the middle, two 100 cups in the top corners; lips a
   fast ball can hop over (`hop`), a 10 lip that lets a ball from above fall in, cup rims that kick out an edge landing.
+  **The ramp** (Tim, the same day: "it's jumpy and doesn't decelerate like it's gone up a ramp"): its slope grows smoothly
+  from flat to the launch angle (`humpY`, `humpSlope`; `HUMP.h` follows from `len` and `ang`), so the ball leaves along
+  it with no kink, and on it the ball keeps its speed along the curve less what the climb takes, a quarter to a third of
+  a ring shot's speed. The first landing keeps half the ball's speed along the board (`keep`), so it lands and rolls.
+  **The ball on the screen** (Tim: "make the ball look bigger and then kind of shrink while it's in midair to where it
+  lands", "make it look like the ball is rolling ... with imperfections on the texture"): drawn `BIG` (1.6) times its size
+  on the lane, eased to true size through the flight by the moment it lands (the physics keep the true size); it turns by
+  the distance over its drawn radius, and its texture is a worn ball's (nicks, scuffs, scratches, a burned maker's ring,
+  a dark band: `woodBallTex`). The camera leans in by the ball's progress up the alley, eased by time, not frames.
 - A flick is the shot (half the effort it first took, Tim, 2026-12-10: about 0.5 screen heights a second reaches the
   rings, 1 the 100s; the aim and the curve were scaled down so the longer lane bends a ball as far as before): speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
   point from where it starts across the lane, curve from how the path bent (`shotFrom`). Hints draw the aim line and the
   landing ring (`C.landing`). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
-  `boardwalk_tickets`. Robots measured (the long lane, their aim's wobble halved for it): Easy about 245 a game, Normal 345, Hard 400, Expert
-  500.
+  `boardwalk_tickets`. Robots measured on the 3.22 m lane: Easy about 235 a game, Normal 335, Hard 390, Expert
+  490 (`aims` takes the steadiest hit, the one with the most hits round it).
 - **The lit backglass** (Tim, 2026-12-09: "a classic Skee-Ball arcade style lit background"): the panel over the board is
   one canvas painted once (`marqueeTex` in scene.js, again only when the lettering's face arrives): a sunburst from the
   score window, a chrome-bezeled arch of red lacquer with gold rays and a gold neon line, SKEE-BALL drawn as a cover
