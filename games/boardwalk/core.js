@@ -26,21 +26,24 @@
   // Rings and cups: c the center (u, v), r the lip radius, h the hole (u, v, radius), pts what it scores, t where its
   // score is painted (v), for the chart.
   // As on a real alley (Tim, 2026-12-10, with a photo of one, then "the 10 section is not a bowl that a ball that misses
-  // 100 or 50 could drop into. the 30 and 40 circles should touch"). The 10 is the front of the board only: a pipe nearly
-  // the board's width curving round the foot of the 20 (`arc`: its front half alone, no pipe above its middle), so a ball
-  // that misses up top rolls down the plain board, past either side of the 20 and into the 10 along the foot. The 20 is
-  // large, about seven tenths of the board's width, with the 40 cup against the inside of its top and the 30 cup right
-  // under the 40, touching it. The 50 is a cup just above the 20, a little below the two 100s, which sit flush in the top
-  // corners against the side walls and the backboard. Every gap between two pipes is either wider than a ball or too
-  // narrow for one, so nothing lodges, and each hole sits where a ball comes to rest in its band.
+  // 100 or 50 could drop into. the 30 and 40 circles should touch", then "10 should be where 20 is and 20 on the outside
+  // bottom of the same ring that 30 is inside of so that they all line up vertically", and "placing the 30 and 40
+  // inside the 20 such that the hole for 20 is proportional to the other two", and "the 10 curve should extend up the
+  // walls so there's no bump for a ball coming down the wall"). Every ring and cup is centered on one line up the middle:
+  // the 40 cup over the 30 cup, the two touching; the 20 ring round both, sharing the 40's top and reaching a hole's
+  // depth below the 30, so the 20 is the crescent under the cups with a hole their size. The 10 is a curve under the 20
+  // (`arc`: its front half only) whose radius is the board's half width, so its inside meets each side wall with no step
+  // and a ball that misses up top rolls down the walls into the 10. The 50 is a cup just above the 20, a little below
+  // the two 100s, which sit flush in the top corners against the side walls and the backboard. The pipes are 6 to 8 cm
+  // tall so their labels read. Each hole sits where a ball comes to rest in its band.
   var RINGS = [
-    { id: 10, pts: 10, c: [0, 0.325], r: 0.29, arc: 1, lip: 0.05, hop: 1.0, h: [0, 0.071, 0.028], t: 0.074 },
-    { id: 20, pts: 20, c: [0, 0.328], r: 0.21, lip: 0.042, hop: 1.3, h: [0, 0.153, 0.026], t: 0.2 },
-    { id: 30, pts: 30, c: [0, 0.334], r: 0.068, lip: 0.044, hop: 1.7, h: [0, 0.316, 0.042], cup: 1, t: 0.334 },
-    { id: 40, pts: 40, c: [0, 0.47], r: 0.068, lip: 0.048, hop: 1.9, h: [0, 0.452, 0.042], cup: 1, t: 0.47 },
-    { id: 50, pts: 50, c: [0, 0.616], r: 0.058, lip: 0.052, hop: 2.3, h: [0, 0.606, 0.038], cup: 1, t: 0.616 },
-    { id: 'L', pts: 100, c: [-0.252, 0.652], r: 0.046, lip: 0.058, hop: 2.6, h: [-0.252, 0.652, 0.038], cup: 1 },
-    { id: 'R', pts: 100, c: [0.252, 0.652], r: 0.046, lip: 0.058, hop: 2.6, h: [0.252, 0.652, 0.038], cup: 1 }
+    { id: 10, pts: 10, c: [0, 0.356], r: 0.306, arc: 1, lip: 0.068, hop: 1.0, h: [0, 0.098, 0.04], t: 0.1 },
+    { id: 20, pts: 20, c: [0, 0.33], r: 0.18, lip: 0.062, hop: 1.3, h: [0, 0.198, 0.04], t: 0.2 },
+    { id: 30, pts: 30, c: [0, 0.315], r: 0.065, lip: 0.062, hop: 1.7, h: [0, 0.297, 0.042], cup: 1, t: 0.315 },
+    { id: 40, pts: 40, c: [0, 0.445], r: 0.065, lip: 0.066, hop: 1.9, h: [0, 0.427, 0.042], cup: 1, t: 0.445 },
+    { id: 50, pts: 50, c: [0, 0.59], r: 0.058, lip: 0.07, hop: 2.3, h: [0, 0.58, 0.04], cup: 1, t: 0.59 },
+    { id: 'L', pts: 100, c: [-0.252, 0.652], r: 0.046, lip: 0.075, hop: 2.6, h: [-0.252, 0.652, 0.038], cup: 1 },
+    { id: 'R', pts: 100, c: [0.252, 0.652], r: 0.046, lip: 0.075, hop: 2.6, h: [0.252, 0.652, 0.038], cup: 1 }
   ];
 
   var WALL = 0.006;                    // half the thickness of a lip
@@ -270,7 +273,7 @@
   var LEVELS = {
     easy: { sx: 0.05, ss: 0.17, sa: 0.016, aim: [30, 40], look: 0 },
     normal: { sx: 0.03, ss: 0.1, sa: 0.008, aim: [30, 40, 50], look: 6 },
-    hard: { sx: 0.014, ss: 0.075, sa: 0.036, aim: [40, 50, 100], look: 12 },
+    hard: { sx: 0.014, ss: 0.075, sa: 0.035, aim: [40, 50, 100], look: 12 },
     expert: { sx: 0.012, ss: 0.10, sa: 0.025, aim: [40, 50, 100], look: 16 }
   };
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -279,7 +282,7 @@
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
   var LOB = 4.6;                       // the fastest roll that still lands on the board itself; faster ones meet the back wall
   var BANK = 5.6;                      // the hardest roll the robots throw: a ball that meets the back drops down its face onto the board's top, where the 100s are
-  var AIMS = null, AIMS0 = {"10":{"s":4.14,"a":-0.024},"20":{"s":2.86,"a":-0.012},"30":{"s":3.32,"a":-0.003},"40":{"s":3.78,"a":-0.003},"50":{"s":4.3,"a":0},"L":{"s":4.58,"a":-0.063},"R":{"s":4.58,"a":0.063}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var AIMS = null, AIMS0 = {"10":{"s":4.02,"a":-0.024},"20":{"s":2.96,"a":-0.012},"30":{"s":3.24,"a":0},"40":{"s":3.66,"a":0},"50":{"s":4.2,"a":0},"L":{"s":4.58,"a":-0.063},"R":{"s":4.58,"a":0.063}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }

@@ -37,7 +37,7 @@
     steps: async function (D) {
       await D.wait(function () { return !!sc(); }, 8000);
       await D.wait(1200);
-      await D.say('This is the target. The curve along the front pays 10, the big ring pays 20, the cup at the top of the 20 pays 40 and the one under it pays 30, the cup above the 20 pays 50, and the two cups in the top corners pay 100.', { at: target });
+      await D.say('This is the target. The top cup in the middle pays 40 and the cup under it pays 30, the ring round those two cups pays 20, the big curve round the 20 pays 10, the cup above them all pays 50, and the two cups in the top corners pay 100.', { at: target });
       B.rig(40);
       await D.you(ball, 'Put your finger on the ball and flick it up the lane.', { allow: function () { return B.view(); }, autoTap: ball, until: function () { return B.busy(); } });
       await D.wait(balls(1), 9000);

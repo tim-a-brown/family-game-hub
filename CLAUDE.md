@@ -2191,20 +2191,23 @@ Underlying principles for everything:
 - An alley roll game, shown to players as **Skee-ball** (Tim, 2026-12-09: "rename the tile Skee-ball"; it was Boardwalk
   Roll). The id, files and keys stay `boardwalk`. **The board** is laid out as a real alley's (Tim, 2026-12-10, with a
   photo of one, then "the 10 section is not a bowl that a ball that misses 100 or 50 could drop into. the 30 and 40
-  circles should touch"): the 10 is the front of the board alone, a pipe nearly the board's width curving round the foot
-  of the 20 (`arc` in `RINGS`: its front half, with no pipe and no 10 above its middle, `regionAt`), so a ball that
-  misses up top rolls down the plain board past either side of the 20 into the 10; the 20 is large, about seven tenths
-  of the board's width; the 40 cup stands against the inside of the 20's top and the 30 cup right under it, touching;
-  the 50 is a cup just above the 20, a little below the two 100s, which sit flush in the top corners against the side
-  walls and the backboard. Every gap between two pipes is wider than a ball or too narrow for one, and each hole sits
-  where a ball comes to rest in its band (a hole above that point left balls rocking beside it until the clock ran
-  out). The pipes are 4 to 6 cm tall, so a label reads about the size of a real alley's 2-inch decals.
+  circles should touch", then "placing the 30 and 40 inside the 20 such that the hole for 20 is proportional to the
+  other two" and "the 10 curve should extend up the walls so there's no bump for a ball coming down the wall"): every
+  ring and cup is centered on one line up the middle, so 10 to 50 read in a column. The 40 cup sits over the 30 cup,
+  touching; the 20 is a ring round both, sharing the 40's top and reaching a hole's depth below the 30, so the 20 is
+  the crescent under the 30 with a hole the cups' size; the 10 is a curve under the 20 that runs into the side walls
+  (`arc` in `RINGS`: its front half only, its radius the board's half width, so its inside meets each wall with no
+  step), so a ball that misses up top rolls down the walls into the 10; the 50 is a cup just above the 20, a little
+  below the two 100s, which sit flush in the top corners against the side walls and the backboard. Every gap between two
+  pipes is wider than a ball or too narrow for one, and each hole sits where a ball comes to rest in its band (a hole
+  above that point left balls rocking beside it until the clock ran out). The pipes are 6 to 8 cm tall, so a label
+  reads clearly.
   **The scores are printed where a real alley has them** (Tim, the same day: "the numbers should be visible on the
   sides of the rings in the correct places"; `pipeTex` in scene.js): a paper label on the front of the 10 (one either
   side of the front too, since its front lies low behind the lane's end), the 20 and each 100, and inside the 30, 40
   and 50 cups on their back walls, read over the near rim. The board is short, 0.70 m
   (Tim, 2026-12-09: "the board is too tall and the 100s are way too far away from the circles"). A wide roll that lands
-  in a bottom corner, outside the 10's curve, goes to the gutter. `regionAt` in core.js checks the cups before the two
+  in a bottom corner, under the 10's curve, goes to the gutter. `regionAt` in core.js checks the cups before the two
   rings, and each entry of `RINGS` says where the chart paints its score (`t`). A ball only hops a pipe running up the board; one rolling down meets its face. `games/boardwalk.html` (catalog id `boardwalk`, Arcade, 1 to 6), the physics and
   the robots in `games/boardwalk/core.js` (`BoardwalkCore`, deterministic, runs in Node), the three.js alley in
   `games/boardwalk/scene.js` (`BWScene`), history `hist/boardwalk.js`, demo `games/demos/boardwalk.js`,

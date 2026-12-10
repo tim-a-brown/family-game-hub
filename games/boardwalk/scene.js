@@ -539,7 +539,7 @@ export function create(canvas, opts) {
     // the pipe: a short length of wide white pipe standing up off the board, its score printed round it, a rounded top
     // (the 10's pipe is its front half: a cylinder's angle 0 is its back, so the front half runs from a quarter turn to three quarters; a torus's arc starts at its side and turns the other way)
     const fr = rg.arc ? 0.5 : 1, th0 = rg.arc ? Math.PI / 2 : 0, thL = Math.PI * 2 * fr;
-    const mat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip, inCup ? [] : rg.arc ? [0.24, 0.5, 0.76] : [0.5], false, fr), roughness: 0.62, metalness: 0.0, emissive: col, emissiveIntensity: 0 });
+    const mat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip, inCup ? [] : rg.arc ? [0.24, 0.5, 0.76] : rg.pts === 10 ? [0.36, 0.5, 0.64] : [0.5], false, fr), roughness: 0.62, metalness: 0.0, emissive: col, emissiveIntensity: 0 });
     const inMat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip, inCup ? [0] : [], true, fr), color: '#ffffff', roughness: 0.7, metalness: 0.0, side: THREE.BackSide, emissive: col, emissiveIntensity: 0 });
     const T = 0.0075;   // (the pipe's wall: a little thicker on the screen than the physics' lip, so it reads as pipe)
     const m = new THREE.Mesh(new THREE.CylinderGeometry(rg.r + T, rg.r + T, rg.lip, 72, 1, true, th0, thL), mat);
