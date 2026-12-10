@@ -4,7 +4,7 @@
 // Uses OpenAI's speech model with the word's own respelling as guidance. Words already recorded are skipped
 // (FORCE=1 records them all again; ONLY=word,word records just those).
 // Runs in the Spelling audio Action (.github/workflows/spelling-audio.yml), which has OPENAI_API_KEY.
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync, spawnSync } = require('child_process');
 global.window = {}; global.document = { createElement: () => ({ canPlayType: () => '' }) };
 require('../games/flashcards/spelling.js');
 const S = window.FCSpell;
@@ -33,7 +33,14 @@ async function one(w) {
       if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 200));
       const buf = Buffer.from(await r.arrayBuffer());
       if (buf.length < 2000 || buf.length > 200000) throw new Error('odd size ' + buf.length);
-      fs.writeFileSync(path.join(OUT, S.slug(w.w) + '.mp3'), buf);
+      // the model now and then returns silence: hear it, then trim the quiet at each end so the word starts at once
+      const raw = path.join(os.tmpdir(), S.slug(w.w) + '-raw.mp3'), out = path.join(OUT, S.slug(w.w) + '.mp3');
+      fs.writeFileSync(raw, buf);
+      const vol = String(spawnSync('ffmpeg', ['-hide_banner', '-i', raw, '-af', 'volumedetect', '-f', 'null', '-']).stderr || '');
+      const max = +((/max_volume: (-?[\d.]+) dB/.exec(vol) || [])[1]);
+      if (!(max > -30)) throw new Error('silent (' + max + ' dB)');
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse',
+        '-ac', '1', '-c:a', 'libmp3lame', '-q:a', '5', out]);
       return;
     } catch (e) { console.log('retry', w.w, t, e.message); await new Promise(z => setTimeout(z, 2000 * t)); }
   }
