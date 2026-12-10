@@ -451,7 +451,7 @@
     else if (k === 'fly') { Snd.roll(0); Snd.whoosh(); }
     else if (k === 'land') { Snd.land(Math.min(1, (e.sp || 2) / 5)); Kit.haptic('light'); Snd.roll(0.5); }
     else if (k === 'bounce') Snd.land(Math.min(1, (e.sp || 1) / 4) * 0.6);
-    else if (k === 'lip' || k === 'side' || k === 'rim') Snd.clack(Math.min(1, (e.sp || 0.5) / 2));
+    else if (k === 'lip' || k === 'side' || k === 'rim') { Snd.clack(Math.min(1, (e.sp || 0.5) / 1.6)); if ((e.sp || 0) > 0.6) Kit.haptic('light'); }
     else if (k === 'hop') { Snd.clack(0.8); }
     else if (k === 'back') Snd.thud(0.8);
     else if (k === 'drop') { Snd.roll(0); Snd.drop(e.pts); }

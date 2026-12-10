@@ -691,6 +691,22 @@ export function create(canvas, opts) {
     dirty = 2;
   }
   function setFire(on) { fire = !!on; ball.material = fire ? M.fireBall : M.ball; dirty = 2; }
+  // a knock against a pipe, a cup's rim or a wall: the pipe lights for a moment and a ring of light
+  // spreads from where the ball struck, so the bounce reads even when the ball is small on the screen
+  const lipHit = {}, pings = [];
+  for (let i = 0; i < 4; i++) {
+    const pm = new THREE.Mesh(new THREE.RingGeometry(0.6, 1, 28), new THREE.MeshBasicMaterial({ color: '#fff4d0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    pm.visible = false; pm.userData.t = 0; scene.add(pm); pings.push(pm);
+  }
+  function knock(e) {
+    const k = Math.min(1, (e.sp || 0.5) / 1.6);
+    if (e.r != null && lipsAll[e.r]) lipHit[e.r] = { t: performance.now(), k: 0.4 + 0.6 * k };
+    if (e.u == null) return;
+    const pm = pings.reduce((a, b) => (a.userData.t < b.userData.t ? a : b));
+    const w = C.world(e.u, e.v, -R + 0.003);
+    pm.position.copy(V(w[0], w[1], w[2])); pm.rotation.set(-Math.PI / 2 + C.TILT, 0, 0);
+    pm.userData.t = performance.now(); pm.userData.k = 0.5 + 0.5 * k; pm.visible = true;
+  }
   function flashHole(id, big) {
     const gl = holeGlow[id]; if (!gl) return;
     gl.userData.t = performance.now(); gl.userData.big = big;
@@ -762,6 +778,21 @@ export function create(canvas, opts) {
       g.material.opacity = o; g.scale.setScalar(1 + (1 - o) * (g.userData.big ? 1.4 : 0.6));
       if (lipsAll[k] && hot !== (k === 'L' || k === 'R' ? 100 : +k)) lipsAll[k].forEach(m => { m.emissiveIntensity = o * 1.1; });
     });
+    // the pipes a ball has just knocked, and the rings of light where it struck
+    Object.keys(lipHit).forEach(k => {
+      const h = lipHit[k], d = (now - h.t) / 1000;
+      if (d > 0.4) { delete lipHit[k]; return; }
+      const o = h.k * Math.pow(1 - d / 0.4, 2) * 1.3;
+      lipsAll[k].forEach(m => { m.emissiveIntensity = Math.max(m.emissiveIntensity, o); });
+      anim = true;
+    });
+    pings.forEach(pm => {
+      if (!pm.visible) return;
+      const d = (now - pm.userData.t) / 1000;
+      if (d > 0.35) { pm.visible = false; return; }
+      const f = d / 0.35; pm.scale.setScalar(R * (1.2 + 2.6 * f) * pm.userData.k); pm.material.opacity = 0.85 * (1 - f) * pm.userData.k;
+      anim = true;
+    });
     if (shotRun) {
       const s = shotRun, el = (now - s.start) / 1000;
       // find the point on the path for this moment
@@ -797,7 +828,7 @@ export function create(canvas, opts) {
         // the fire trail
         if (fire) trail.forEach((tm, i) => { const q = s.pts[Math.max(0, s.i - i * 2)]; if (q) { tm.position.copy(V(q[0], q[1], q[2])); tm.visible = true; tm.material.opacity = 0.55 * (1 - i / trail.length); } });
       }
-      while (s.evs.length && s.evs[0].t <= el) { const e = s.evs.shift(); s.on && s.on(e.k, e); }
+      while (s.evs.length && s.evs[0].t <= el) { const e = s.evs.shift(); if (e.k === 'lip' || e.k === 'hop' || e.k === 'rim' || e.k === 'side' || e.k === 'back') knock(e); s.on && s.on(e.k, e); }
       // the camera leans in while the ball is up the alley
       // (it follows the ball's progress up the alley, so it slows as the ball slows on the ramp, and eases by time, not frames)
       const pg = s.prog, target = el < s.T ? pg * pg * (3 - 2 * pg) : 0;
