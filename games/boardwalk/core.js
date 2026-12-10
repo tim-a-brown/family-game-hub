@@ -17,7 +17,7 @@
   var G = 9.81;
   var R = 0.022;                       // ball radius (a wooden ball about 1.7 inches across)
   var LANE = { len: 3.22, half: 0.30, fric: 0.20, rail: 0.55 };
-  var HUMP = { z: 3.22, len: 0.36, ang: 1.05 };   // the ramp: starts at z, curves up over len, leaves at ang
+  var HUMP = { z: 3.22, len: 0.32, ang: 0.64 };   // the ramp: starts at z, curves up over len, leaves at ang
   HUMP.S = Math.tan(HUMP.ang); HUMP.h = HUMP.len * HUMP.S * 0.5;   // (its slope grows smoothly from flat to the launch angle, so the ball leaves along it)
   var TILT = 0.68;                     // the board's tilt (about 39 degrees)
   var BOARD = { z: 3.86, y: 0.02, len: 0.70, half: 0.30 };
@@ -257,8 +257,8 @@
   // ── Robots ──────────────────────────────────────────────────────────────────
   // Each skill aims at a hole it rates by its own steadiness, then its hand shakes by that much.
   var LEVELS = {
-    easy: { sx: 0.05, ss: 0.13, sa: 0.016, aim: [30, 40], look: 0 },
-    normal: { sx: 0.03, ss: 0.09, sa: 0.008, aim: [30, 40, 50], look: 6 },
+    easy: { sx: 0.05, ss: 0.17, sa: 0.016, aim: [30, 40], look: 0 },
+    normal: { sx: 0.03, ss: 0.11, sa: 0.008, aim: [30, 40, 50], look: 6 },
     hard: { sx: 0.014, ss: 0.09, sa: 0.02, aim: [40, 50, 100], look: 12 },
     expert: { sx: 0.012, ss: 0.10, sa: 0.011, aim: [40, 50, 100], look: 16 }
   };
@@ -266,12 +266,24 @@
   function gauss(r) { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
-  var AIMS = null, AIMS0 = {"10":{"s":3.42,"a":-0.012},"20":{"s":3.35,"a":0},"30":{"s":3.53,"a":-0.012},"40":{"s":3.65,"a":-0.008},"50":{"s":3.68,"a":-0.002},"L":{"s":4.34,"a":-0.056},"R":{"s":4.34,"a":0.056}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var LOB = 4.8;                       // the slowest roll that lobs: up past the rings, onto the back wall and down
+  var AIMS = null, AIMS0 = {"10":{"s":7.42,"a":-0.012},"20":{"s":5,"a":-0.018},"30":{"s":5.3,"a":-0.012},"40":{"s":5.56,"a":-0.003},"50":{"s":5.98,"a":-0.003},"L":{"s":4.45,"a":-0.07},"R":{"s":4.45,"a":0.07}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }
     AIMS = {};
+    // a real player lobs: a hard roll that leaves the low ramp fast, rises over the rings and drops in.
+    // So every hole is aimed for among the lobs first (LOB: the slowest roll that does that).
+    var grid = {};
+    for (var gs = LOB; gs <= 7.6; gs += 0.02) {
+      for (var ga = -0.12; ga <= 0.12001; ga += 0.003) {
+        var gr = roll({ x: 0, a: ga, s: gs, w: 0 }), gk = String(gr.hole);
+        (grid[gk] = grid[gk] || []).push([gs, ga]);
+      }
+    }
     RINGS.forEach(function (rg) {
+      var lob = grid[String(rg.id)];
+      if (lob && lob.length >= 6) { AIMS[rg.id] = steadiest(lob, 0.12, 0.009); return; }
       var best = null;
       var tu = rg.h[0], tv = rg.h[1];
       for (var s = 2.0; s <= 7.0; s += 0.02) {
@@ -290,18 +302,19 @@
           if (String(r2.hole) === String(rg.id)) hits.push([s2, a2]);
         }
       }
-      if (hits.length) {
-        // the steadiest of them: the hit with the most other hits round it (the middle of a ragged patch can miss)
-        var top = null;
-        hits.forEach(function (h) {
-          var n = 0; hits.forEach(function (o) { if (Math.abs(o[0] - h[0]) <= 0.08 && Math.abs(o[1] - h[1]) <= 0.008) n++; });
-          if (!top || n > top.n) top = { s: h[0], a: h[1], n: n };
-        });
-        best = top;
-      }
+      if (hits.length) best = steadiest(hits, 0.08, 0.008);
       AIMS[rg.id] = best;
     });
     return AIMS;
+  }
+  // the steadiest of some hits: the one with the most other hits round it (the middle of a ragged patch can miss)
+  function steadiest(hits, ds, da) {
+    var top = null;
+    hits.forEach(function (h) {
+      var n = 0; hits.forEach(function (o) { if (Math.abs(o[0] - h[0]) <= ds && Math.abs(o[1] - h[1]) <= da) n++; });
+      if (!top || n > top.n) top = { s: +h[0].toFixed(2), a: +h[1].toFixed(3), n: n };
+    });
+    return { s: top.s, a: top.a };
   }
   // The shot a robot of this skill throws. want: a hole to go for (the ladder's next ring), or null to pick.
   // mult: what each hole is worth to it this ball (a hot ring, a fireball), as {10: 1, ...}.

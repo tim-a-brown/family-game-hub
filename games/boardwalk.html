@@ -676,8 +676,9 @@
     var vx = (b[1] - a[1]) / dt / href;
     if (vy < (final ? 0.24 : 0.18)) return null;
     d.up = true;
-    // (half the flick it once took: a relaxed flick of about 0.5 screen heights a second reaches the rings, about 1 the 100s)
-    var s = Math.max(1.6, Math.min(8.4, 2.1 + 3.5 * vy));
+    // a relaxed flick of about 0.5 screen heights a second lobs (4.9 m/s: up past the rings and down), 0.7 is the 50s,
+    // under 0.3 rolls softly straight in off the low ramp, and a hard 1 flies to the top of the board
+    var s = Math.max(1.6, Math.min(9.6, 2.4 + 5.0 * vy));
     var ang = Math.max(-0.075, Math.min(0.075, Math.atan2(vx, vy) * 0.165));
     // the curve: how far the middle of the upward stroke strayed from the straight line between its ends
     var w = 0, upPts = pts.filter(function (p, i) { return i === 0 || p[2] <= pts[0][2]; });
