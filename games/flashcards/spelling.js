@@ -439,7 +439,7 @@
   // ── Hearing the word ───────────────────────────────────────────────────────
   // Every word is recorded once in one natural voice (games/flashcards/say/<slug>.mp3, made by
   // scripts/build-spelling-audio.js), so it sounds the same on every device. Only where a recording can't be played
-  // (offline before it was ever heard) does the device's own voice say it.
+  // (offline before it was ever heard) does the device's own voice say it. The files are trimmed to the word, so it starts at once.
   function slug(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   var BASE = (function () { try { var sc = document.currentScript && document.currentScript.src; return sc ? sc.replace(/[^/]*$/, '') + 'say/' : 'flashcards/say/'; } catch (e) { return 'flashcards/say/'; } })();
   var player = null;
