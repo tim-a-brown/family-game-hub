@@ -2328,7 +2328,7 @@ Underlying principles for everything:
   first touched the board and a faint line to where it ended, the newest ringed. Each ball's landing is kept as two
   letters in the player's `l` (`landCode`/`landOf`; '..' never reached the board, '**' not known: an older record draws
   that ball round its hole). The desk's room and the history view both use it.
-- The camera is placed by `frame()`: the closest spot behind the foot that fits the lane's width and the target with the
+- **One alley a visit** (Tim, 2026-12-10: Play again came up blank): the page keeps one scene and its canvas (`SC`, `CV`), and Play again or a new setup reuses them, since a phone holds only a few WebGL contexts and each game used to make another. The camera is placed by `frame()`: the closest spot behind the foot that fits the lane's width and the target with the
   ball 14% up from the bottom. Test hooks `window.__bw` (`start`, `roll`, `rig(hole)` for the demo, `finish`, `scene`).
 
 ## Wax Pack (2026-11-19; Tim: the Sandlot redesign, named "wax pack", the pitch duel "sure i'll try it", scanning "to log a player's deck")

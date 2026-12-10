@@ -145,7 +145,7 @@
   var KEY = 'boardwalk', SAVE = 'boardwalk_state', TIX = 'boardwalk_tickets', HI = 'boardwalk';
   var C = window.BoardwalkCore;
   var app = document.getElementById('app');
-  var S = null, SC = null, LOCK = false, token = 0, last = null;
+  var S = null, SC = null, CV = null, LOCK = false, token = 0, last = null;
   var RING_COL = { 0: '#5b5870', 10: '#2d6cdf', 20: '#13a89e', 30: '#e3a91b', 40: '#ef6a1f', 50: '#e0315a', 100: '#b93fd6' };
   var LEVELS = [['easy', 'Easy', 'Rolls for the big rings and often comes up short or long.'],
     ['normal', 'Normal', 'Goes for the 40 and the 50 with a fairly steady hand.'],
@@ -252,7 +252,9 @@
     var room = Kit.el('div', { class: 'bw-room' });
     side.appendChild(plates); side.appendChild(sheet); side.appendChild(room);
     var view = Kit.el('main', { class: 'bw-view' });
-    var canvas = Kit.el('canvas', { 'aria-label': 'The alley' });
+    // one alley for the whole visit: Play again and a new setup reuse the scene and its canvas, since a phone holds only
+    // a few WebGL contexts and a second 3D alley drawn beside the old one came up blank on an iPhone
+    var canvas = CV || (CV = Kit.el('canvas', { 'aria-label': 'The alley' }));
     var tags = Kit.el('div', { class: 'bw-tags' }, [Kit.el('div', { class: 'bw-tag hot' }), Kit.el('div', { class: 'bw-tag fire', 'aria-label': 'Fireball: double points', html: Kit.icon('flame') + '<span><i>×</i>2</span>' })]);
     var hint = Kit.el('div', { class: 'bw-hint', html: '<div class="fing"></div><span>Flick the ball up the lane</span>' });
     var load = Kit.el('div', { class: 'bw-load', text: 'Setting up the alley' });
@@ -269,7 +271,8 @@
   }
   function makeScene(canvas, ready) {
     function go() { try { SC = window.BWScene.create(canvas, {}); } catch (e) { console.warn(e); return; } ready(); }
-    if (window.BWScene) go();
+    if (SC) { SC.pause(false); requestAnimationFrame(ready); }
+    else if (window.BWScene) go();
     else {
       window.addEventListener('bw-scene', go, { once: true });
       if (!document.getElementById('bw-mod')) { var s = document.createElement('script'); s.type = 'module'; s.id = 'bw-mod'; s.src = 'boardwalk/scene.js'; document.head.appendChild(s); }
