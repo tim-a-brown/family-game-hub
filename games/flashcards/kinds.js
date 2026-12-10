@@ -137,7 +137,7 @@
       if (c.n) h += '<span class="nt">' + md(c.n) + '</span>';
       // the source the AI was sure of, or else a search of the book's text for the quote, so it can be checked
       var src = /^https:\/\/[^\s"<>]+$/.test(b.src || '') ? b.src : '';
-      if (src) h += '<a class="bl" href="' + esc(src) + '" target="_blank" rel="noopener">Source: ' + esc(src.replace(/^https:\/\/(www\.)?/, '').split('/')[0]) + '</a>';
+      if (src) h += '<a class="bl" href="' + esc(src) + '" target="_blank" rel="noopener">' + (b.vf ? 'Checked on ' : 'Source: ') + esc(src.replace(/^https:\/\/(www\.)?/, '').split('/')[0]) + '</a>';
       else if (b.q) h += '<a class="bl" href="https://www.google.com/search?tbm=bks&q=' + encodeURIComponent('"' + b.q.split(/\s+/).slice(0, 12).join(' ') + '"') + '" target="_blank" rel="noopener">Find this passage in the book</a>';
       return h;
     }
