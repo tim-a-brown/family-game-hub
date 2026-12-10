@@ -94,7 +94,8 @@
     var o = idx();
     if (o.ids.indexOf(s.id) < 0) { o.ids.unshift(s.id); put(IDX, o); }
   }
-  function moveToFront(id) { var o = idx(), i = o.ids.indexOf(id); if (i > 0) { o.ids.splice(i, 1); o.ids.unshift(id); put(IDX, o); } }
+  // the newest set opened comes first, until the sets have been arranged by hand (o.man): then they stay put
+  function moveToFront(id) { var o = idx(), i = o.ids.indexOf(id); if (o.man) return; if (i > 0) { o.ids.splice(i, 1); o.ids.unshift(id); put(IDX, o); } }
   function deleteSet(id) {
     var o = idx(); o.ids = o.ids.filter(function (x) { return x !== id; }); put(IDX, o);
     put(SK + id, { id: id, gone: 1 });
@@ -192,10 +193,11 @@
           el('button', { class: 'bb sm', type: 'button', html: ic('cards') + 'See the ready-made sets', onclick: function () { tap(); openReady(); } })])
       ]));
     } else {
-      wrap.appendChild(el('h2', { class: 'fc-h', text: sets.length === 1 ? 'Your set' : 'Your ' + sets.length + ' sets' }));
+      var done = el('button', { class: 'bb sm y wig-done', type: 'button', html: ic('check') + 'Done' });
+      wrap.appendChild(el('div', { class: 'lib-sh' }, [el('h2', { class: 'fc-h', text: sets.length === 1 ? 'Your set' : 'Your ' + sets.length + ' sets' }), done]));
       var g = el('div', { class: 'sets' });
       sets.forEach(function (s) {
-        var t = el('div', { class: 'st', role: 'button', tabindex: '0', onclick: function () { tap('deal'); moveToFront(s.id); go('set', s.id); } }, [
+        var t = el('div', { class: 'st', role: 'button', tabindex: '0', 'data-id': s.id, onclick: function () { if (g.classList.contains('wig') || g._held) return; tap('deal'); moveToFront(s.id); go('set', s.id); } }, [
           el('div', { class: 'pile', html: '<i></i><i></i>' }),
           el('div', { class: 'face' }, [
             el('div', { class: 'band' }, [s.src === 'ai' ? el('span', { class: 'badge', html: ic('sparkle') + 'AI' }) : null]),
@@ -205,11 +207,138 @@
         ]);
         t.addEventListener('keydown', function (e) { if (e.key === 'Enter') t.click(); });
         paint(t, s);
+        var x = el('button', { class: 'st-x', type: 'button', 'aria-label': 'Remove ' + s.title, html: ic('close') });
+        x.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        x.addEventListener('click', function (e) { e.stopPropagation(); removeTile(g, t, s); });
+        t.appendChild(x);
         g.appendChild(t);
       });
       wrap.appendChild(g);
+      arrange(g, done);
     }
     app.appendChild(wrap);
+  }
+
+  // ── Arranging the sets: hold a set and the sets wiggle; drag one to move it, its X removes it (with Undo) ──
+  function arrange(g, done) {
+    var hold = null, sx = 0, sy = 0, dr = null;
+    function on() { return g.classList.contains('wig'); }
+    function start() {
+      if (on()) return;
+      g.classList.add('wig'); document.querySelector('.lib-sh').classList.add('wig');
+      Kit.haptic('medium');
+      setTimeout(function () { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', esc1); }, 0);
+    }
+    function stop() {
+      if (!on()) return;
+      g.classList.remove('wig'); var h = document.querySelector('.lib-sh'); if (h) h.classList.remove('wig');
+      document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc1);
+      tap();
+    }
+    function outside(e) { if (!g.isConnected) return stop(); if (!e.target.closest('.st, .wig-done, .fc-undo')) stop(); }
+    function esc1(e) { if (e.key === 'Escape') stop(); }
+    done.addEventListener('click', function () { stop(); });
+    g.addEventListener('contextmenu', function (e) { if (e.target.closest('.st')) e.preventDefault(); });
+    g.addEventListener('pointerdown', function (e) {
+      var t = e.target.closest('.st'); if (!t || e.button > 0) return;
+      sx = e.clientX; sy = e.clientY; g._held = false;
+      if (on()) { grab(t, e); return; }
+      clearTimeout(hold);
+      hold = setTimeout(function () { hold = null; g._held = true; start(); grab(t, e); }, 450);
+    });
+    g.addEventListener('pointermove', function (e) {
+      if (hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { clearTimeout(hold); hold = null; }
+      if (dr) move(e);
+    });
+    function up(e) {
+      clearTimeout(hold); hold = null;
+      if (dr) drop();
+      // the click that ends a hold doesn't open the set
+      setTimeout(function () { g._held = false; }, 0);
+    }
+    g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+    document.addEventListener('pointerup', function (e) { if (dr && g.isConnected) up(e); });
+    // a finger that is dragging a set never scrolls the page
+    g.addEventListener('touchmove', function (e) { if (dr || on()) e.preventDefault(); }, { passive: false });
+    function grab(t, e) {
+      var r = t.getBoundingClientRect();
+      dr = { t: t, gx: e.clientX - r.left, gy: e.clientY - r.top, tx: 0, ty: 0, moved: false, px: e.clientX, py: e.clientY };
+      t.classList.add('lift');
+    }
+    function natural(t, tx, ty) { var r = t.getBoundingClientRect(); return { l: r.left - tx, t: r.top - ty, w: r.width, h: r.height }; }
+    function place() { dr.t.style.transform = 'translate(' + dr.tx + 'px,' + dr.ty + 'px)'; }
+    function move(e) {
+      dr.px = e.clientX; dr.py = e.clientY;
+      if (!dr.moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 5) return;
+      dr.moved = true;
+      var n = natural(dr.t, dr.tx, dr.ty);
+      dr.tx = e.clientX - dr.gx - n.l; dr.ty = e.clientY - dr.gy - n.t; place();
+      // the set under the finger gives up its place
+      var tiles = [].slice.call(g.children), at = null;
+      tiles.forEach(function (o) {
+        if (o === dr.t) return;
+        var r = o.getBoundingClientRect();
+        if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) at = o;
+      });
+      if (!at) return;
+      var before = {}; tiles.forEach(function (o) { if (o !== dr.t) before[o.dataset.id] = o.getBoundingClientRect(); });
+      var i = tiles.indexOf(dr.t), j = tiles.indexOf(at);
+      g.insertBefore(dr.t, i < j ? at.nextSibling : at);
+      Kit.sfx('tick'); Kit.haptic('light');
+      // the others glide to their new places
+      [].forEach.call(g.children, function (o) {
+        if (o === dr.t) return;
+        var a = before[o.dataset.id], b = o.getBoundingClientRect(); if (!a) return;
+        var dx = a.left - b.left, dy = a.top - b.top; if (!dx && !dy) return;
+        o.style.transition = 'none'; o.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        o.offsetWidth;
+        o.style.transition = 'transform .22s cubic-bezier(.3,1.3,.5,1)'; o.style.transform = '';
+      });
+      n = natural(dr.t, dr.tx, dr.ty);
+      dr.tx = e.clientX - dr.gx - n.l; dr.ty = e.clientY - dr.gy - n.t; place();
+    }
+    function drop() {
+      var t = dr.t, moved = dr.moved; dr = null;
+      t.style.transition = 'transform .22s cubic-bezier(.3,1.3,.5,1)'; t.style.transform = '';
+      setTimeout(function () { t.classList.remove('lift'); t.style.transition = ''; }, 230);
+      if (!moved) return;
+      var o = idx(), ids = [].map.call(g.children, function (x) { return x.dataset.id; });
+      o.ids = ids.concat(o.ids.filter(function (id) { return ids.indexOf(id) < 0; })); o.man = 1;
+      put(IDX, o);
+    }
+  }
+  function removeTile(g, t, s) {
+    var o = idx(), at = o.ids.indexOf(s.id), keep = readJSON(SK + s.id);
+    Kit.sfx('whoosh'); Kit.haptic('medium');
+    t.classList.add('gone');
+    setTimeout(function () {
+      var before = {}; [].forEach.call(g.children, function (x) { if (x !== t) before[x.dataset.id] = x.getBoundingClientRect(); });
+      t.remove(); deleteSet(s.id);
+      [].forEach.call(g.children, function (x) {
+        var a = before[x.dataset.id], b = x.getBoundingClientRect(); if (!a) return;
+        x.style.transition = 'none'; x.style.transform = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px)';
+        x.offsetWidth; x.style.transition = 'transform .25s ease'; x.style.transform = '';
+      });
+      var h = document.querySelector('.lib-sh .fc-h'), left = g.children.length;
+      if (h) h.textContent = left === 1 ? 'Your set' : 'Your ' + left + ' sets';
+      undoPill(s.title, function () {
+        if (!keep) return;
+        put(SK + s.id, keep);
+        var o2 = idx(); if (o2.ids.indexOf(s.id) < 0) { o2.ids.splice(Math.min(Math.max(at, 0), o2.ids.length), 0, s.id); put(IDX, o2); }
+        Kit.sfx('pop'); show('lib');
+      });
+      if (!left) show('lib');
+    }, 200);
+  }
+  var undoT = null;
+  function undoPill(title, fn) {
+    var old = document.querySelector('.fc-undo'); if (old) old.remove();
+    clearTimeout(undoT);
+    var b = el('button', { class: 'bb sm y', type: 'button', html: ic('undo') + 'Undo' });
+    var pill = el('div', { class: 'fc-undo blk' }, [el('span', { class: 'ut', text: title + ' was removed' }), b]);
+    b.addEventListener('click', function () { pill.remove(); clearTimeout(undoT); fn(); });
+    document.body.appendChild(pill);
+    undoT = setTimeout(function () { pill.classList.add('out'); setTimeout(function () { pill.remove(); }, 300); }, 7000);
   }
 
   // ── A set ──────────────────────────────────────────────────────────────────

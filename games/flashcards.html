@@ -55,6 +55,26 @@ h2.fc-h{font-family:var(--display);font-weight:800;font-size:1.05rem;margin:4px 
 .st .pile i:nth-child(2){transform:translate(5px,5px) rotate(2deg);}
 .st .face{position:absolute;inset:0;background:var(--fc);color:var(--fci);border:var(--bw) solid var(--blk);border-radius:12px;padding:12px;
   display:flex;flex-direction:column;gap:6px;box-shadow:3px 3px 0 var(--blk);transition:transform .15s ease;}
+.lib-sh{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.lib-sh .wig-done{display:none;}
+.lib-sh.wig .wig-done{display:inline-flex;}
+.st{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+.st-x{display:none;position:absolute;top:-10px;right:-10px;z-index:3;width:34px;height:34px;border-radius:50%;border:var(--bw) solid var(--blk);
+  background:#fff;color:var(--blk);padding:0;place-items:center;cursor:pointer;box-shadow:2px 2px 0 var(--blk);}
+.st-x .ico{width:16px;height:16px;}
+.sets.wig .st-x{display:grid;}
+.sets.wig .st{touch-action:none;animation:fcwig .32s ease-in-out infinite alternate;}
+.sets.wig .st:nth-child(2n){animation-delay:-.16s;animation-duration:.36s;}
+.sets.wig .st:active .face{transform:none;}
+.st.lift{z-index:5;animation:none;scale:1.07;filter:drop-shadow(6px 10px 0 rgba(11,10,26,.55));}
+.st.gone{transition:scale .2s ease,opacity .2s ease;scale:.2;opacity:0;}
+@keyframes fcwig{from{rotate:-1.3deg}to{rotate:1.3deg}}
+@media (prefers-reduced-motion:reduce){.sets.wig .st{animation:none;}}
+.fc-undo{position:fixed;left:50%;bottom:max(calc(var(--safe-b,0px) + 10px),18px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;
+  background:#fff;color:var(--blk);border:var(--bw) solid var(--blk);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:4px 4px 0 var(--blk);max-width:calc(100vw - 34px);
+  transition:opacity .3s,transform .3s;}
+.fc-undo .ut{font-weight:750;min-width:0;}
+.fc-undo.out{opacity:0;transform:translate(-50%,12px);}
 .st:active .face{transform:translate(3px,3px) rotate(-1deg);}
 .st .band{height:30%;margin:-12px -12px 2px;border-radius:9px 9px 0 0;background:var(--fa);border-bottom:var(--bw) solid var(--blk);
   background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.12) 0 8px,transparent 8px 16px);display:flex;align-items:flex-start;justify-content:flex-end;padding:7px;}
