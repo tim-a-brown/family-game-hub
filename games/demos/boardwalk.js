@@ -37,18 +37,18 @@
     steps: async function (D) {
       await D.wait(function () { return !!sc(); }, 8000);
       await D.wait(1200);
-      await D.say('This is the target. The rings pay 10, 20, 30 and 40 toward the middle, the small ring in the middle pays 50, and the two cups in the top corners pay 100.', { at: target });
+      await D.say('This is the target. The two big rings pay 10 and 20, the cups stacked up their middle pay 30 and 40, the cup above them pays 50, and the two cups in the top corners pay 100.', { at: target });
       B.rig(40);
       await D.you(ball, 'Put your finger on the ball and flick it up the lane.', { allow: function () { return B.view(); }, autoTap: ball, until: function () { return B.busy(); } });
       await D.wait(balls(1), 9000);
       await D.say('That flick had just the right speed for the 40.', { at: ringAt(40) });
       B.rig(50);
       await D.drag(ball, upLane, { after: 100 });
-      await D.say('A little harder and the ball hops over the 40 into the 50 in the middle.', { at: ringAt(50), wait: false });
+      await D.say('A little harder and the ball rolls past the rings into the 50 at the top.', { at: ringAt(50), wait: false });
       await D.wait(balls(2), 9000);
       await D.wait(400);
       B.rig('R');
-      await D.say('The hardest roll goes for a 100 cup. Aim a little to the side to reach a corner.', { at: ringAt('R') });
+      await D.say('A hard roll aimed a little to the side goes for a 100 cup. Roll it too hard and it drops back to the 10.', { at: ringAt('R') });
       await D.drag(ball, upLane, { after: 100 });
       await D.wait(balls(3), 9000);
       await D.wait(2600);

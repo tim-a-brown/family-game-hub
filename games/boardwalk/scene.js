@@ -89,7 +89,7 @@ function boardTex() {
     const r = rnd(11);
     for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${r() * 0.18})`; g.fillRect(r() * w, r() * h, 1.4, 1.4); }
     // the floor of each ring between its pipes, outermost first, each its own color, with the 50 in the middle
-    const rings = C.RINGS.filter(rg => !rg.cup || rg.pts === 50);
+    const rings = C.RINGS.filter(rg => rg.pts < 100);
     rings.forEach(rg => {
       g.fillStyle = RING_COL[rg.pts];
       g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, 0, Math.PI * 2); g.fill();

@@ -2189,13 +2189,15 @@ Underlying principles for everything:
 ## Skee-ball, built as Boardwalk Roll (2026-12-05; Tim: "add a skee ball game ... be inventive ... maybe even some 3-D models ... really polished")
 
 - An alley roll game, shown to players as **Skee-ball** (Tim, 2026-12-09: "rename the tile Skee-ball"; it was Boardwalk
-  Roll). The id, files and keys stay `boardwalk`. **The board** (Tim, the same day): the rings are short lengths of wide
-  white pipe standing up off the board, nested, each inner one a little taller, its score printed round it (`pipeTex` in
-  scene.js); the 50 is the smallest pipe in the middle of the rings (no cup above them); the two 100 cups sit flush in
-  the top corners against the side walls and the backboard, so no gap is left for a ball to lodge beside or above them
-  (a ball had stuck beside a 100 cup). The board is short, as on a real alley (Tim, the same day: "the board is too
-  tall and the 100s are way too far away from the circles"): 0.70 m, the rings' middle at 0.40, the 100s just above and
-  beside the outer ring, every gap between pipes, cups and walls narrower than a ball. A ball only hops a pipe running up the board; one rolling down meets its face. `games/boardwalk.html` (catalog id `boardwalk`, Arcade, 1 to 6), the physics and
+  Roll). The id, files and keys stay `boardwalk`. **The board** is laid out as a real alley's (Tim, 2026-12-10, with a
+  photo of one: "see how the smaller inner circles line up"): two big rings of short wide white pipe, the 10 round the
+  20, each with its hole at the foot of its band; inside the 20 the 30 and the 40 are cups of their own stacked up the
+  middle, the 30 under the 40; the 50 is a cup above the rings between the two 100s, which sit flush in the top corners
+  against the side walls and the backboard (a ball had stuck beside a 100 cup when there was a gap). Each pipe stands a
+  little taller than the one round it, its score printed round it (`pipeTex` in scene.js). The board is short, 0.70 m
+  (Tim, 2026-12-09: "the board is too tall and the 100s are way too far away from the circles"). A ball that lands above
+  the rings rolls back down over the 10's low top edge into the 10. `regionAt` in core.js checks the cups before the two
+  rings, and each entry of `RINGS` says where the chart paints its score (`t`). A ball only hops a pipe running up the board; one rolling down meets its face. `games/boardwalk.html` (catalog id `boardwalk`, Arcade, 1 to 6), the physics and
   the robots in `games/boardwalk/core.js` (`BoardwalkCore`, deterministic, runs in Node), the three.js alley in
   `games/boardwalk/scene.js` (`BWScene`), history `hist/boardwalk.js`, demo `games/demos/boardwalk.js`,
   `node scripts/boardwalk-sim.js` (every speed up the lane, each skill's average over 400 balls; `--aims` prints the
@@ -2261,8 +2263,8 @@ Underlying principles for everything:
   `hotSaid`). A flick rolls 5% faster than the mapping above (Tim: "give the ball 5% more momentum on a flick"). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
   `boardwalk_tickets`. Robots throw as a player does (`aims` looks for each ring among the shots that land on the board, 2.6 to `LOB`, and
-  takes the steadiest hit, the one with the most hits round it): Easy about 285 a game, Normal 350, Hard 425 (it tries the
-  100s, with a shakier aim), Expert 535.
+  takes the steadiest hit, the one with the most hits round it): Easy about 205 a game, Normal 275, Hard 425 (it tries the
+  100s, with a shakier aim), Expert 535 (the cups of the 30 and 40 are smaller targets than the old rings were).
 - **The lit backglass** (Tim, 2026-12-09: "a classic Skee-Ball arcade style lit background"): the panel over the board is
   one canvas painted once (`marqueeTex` in scene.js, again only when the lettering's face arrives): a sunburst from the
   score window, a chrome-bezeled arch of red lacquer with gold rays and a gold neon line, SKEE-BALL drawn as a cover
