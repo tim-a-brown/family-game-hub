@@ -126,7 +126,7 @@
     var vu = vx, vv = vy * ST + vz * CT, vh = vy * CT - vz * ST;
     var land = { u: u, v: v };
     if (ev) ev.push({ k: 'land', t: t, u: u, v: v, sp: Math.hypot(vu, vv, vh) });
-    var gv = -G * ST, gh = -G * CT, roll = 1.0, still = 0, bounces = 0, hopped = 0, nudge = 0;
+    var gv = -G * ST, gh = -G * CT, roll = 0.6, still = 0, bounces = 0, hopped = 0, nudge = 0;
     var wallMemo = {};
     for (var n = 0; n < 240 * 14; n++) {
       t += dt;
@@ -189,11 +189,11 @@
             if (ev) ev.push({ k: 'hop', t: t, u: u, v: v, sp: vr, r: rg.id });
           } else {
             // a clack off the lip
-            // (the pipe takes some of it: 0.4 of the speed into it comes back, and the scrub along its face slows the rest)
-            var vn2 = vr * (1 + 0.4);
+            // (the pipe takes some of it: 0.48 of the speed into it comes back, and a light scrub along its face, felt over a roll along it)
+            var vn2 = vr * (1 + 0.48);
             vu += nx * vn2 * sgn; vv += ny * vn2 * sgn;
             var tu = -ny, tv = nx, vt = vu * tu + vv * tv, nn = (vu * nx + vv * ny);
-            vt *= 0.8; vu = nn * nx + vt * tu; vv = nn * ny + vt * tv;
+            vt *= 0.997; vu = nn * nx + vt * tu; vv = nn * ny + vt * tv;
             // a hard knock pops the ball up off the board a little, so the bounce reads
             if (vr > 0.6 && !air) { vh = Math.max(vh, Math.min(0.55, vr * 0.3)); h = Math.max(h, 0.001); }
             var push = R + WALL - gap + 0.0005;

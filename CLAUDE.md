@@ -2231,9 +2231,13 @@ Underlying principles for everything:
   point from where it starts across the lane, curve from how the path bent (`shotFrom`). Hints draw the aim line and the
   landing ring (`C.landing`). **Friction and knocks** (Tim, 2026-12-10: "add a little friction to the rings so the ball
   slows down a bit faster going back and forth ... make it clearer somehow that it bounced off something"): on the board
-  a ball rolls against 1.0 m/s2 of friction (`roll` in `board`), a pipe gives back 0.4 of the speed into it and takes a
-  fifth of the speed along its face, and a knock faster than 0.6 m/s pops the ball up off the board a little; a ball
-  swings side to side about a third as often, and every hole and skill scores as before (AIMS0 unchanged). A knock on a
+  a ball rolls against 0.6 m/s2 of friction (`roll` in `board`), a pipe gives back 0.48 of the speed into it and scrubs
+  0.3% of the speed along its face each step the ball rubs it (the scrub adds up fast: 0.93 had nearly stopped all side
+  to side swinging), and a knock faster than 0.6 m/s pops the ball up off the board a little. Tim, the same day, of a
+  first try at 1.0, 0.4 and 0.8: "too much friction now. somewhere in the middle but closer to before". Measured over a
+  sweep of shots (the scratchpad's `bw5/osc2.js`): a ball swings side to side about 3.2 times on the board where it was
+  4.5 (1.5 at the first try), the slowest tenth settles in 2.8 s where it was 4.2, and every hole and skill scores as
+  before (AIMS0 unchanged). A knock on a
   pipe, a cup's rim or a wall lights that pipe for 0.4 s and sends a ring of light out from where it struck (`knock`,
   `lipHit`, `pings` in scene.js), with a louder clack and a light haptic. Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
