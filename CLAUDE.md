@@ -2203,9 +2203,10 @@ Underlying principles for everything:
   above that point left balls rocking beside it until the clock ran out). The pipes are 6 to 8 cm tall, so a label
   reads clearly.
   **The scores are printed where a real alley has them** (Tim, the same day: "the numbers should be visible on the
-  sides of the rings in the correct places"; `pipeTex` in scene.js): a paper label on the front of the 10 (one either
-  side of the front too, since its front lies low behind the lane's end), the 20 and each 100, and inside the 30, 40
-  and 50 cups on their back walls, read over the near rim. The board is short, 0.70 m
+  sides of the rings in the correct places", then "except for 100, all labels are above the hole they score"; `pipeTex`
+  and `OUT_LAB` in scene.js): each score is a paper label on the pipe just above its own hole: the 10 on the front of
+  the 20's pipe, the 20 on the front of the 30 cup, the 30, 40 and 50 inside their cups on the back walls, read over
+  the near rim, and each 100 on the front of its cup. The 10's curve has no label. The board is short, 0.70 m
   (Tim, 2026-12-09: "the board is too tall and the 100s are way too far away from the circles"). A wide roll that lands
   in a bottom corner, under the 10's curve, goes to the gutter. `regionAt` in core.js checks the cups before the two
   rings, and each entry of `RINGS` says where the chart paints its score (`t`). A ball only hops a pipe running up the board; one rolling down meets its face. `games/boardwalk.html` (catalog id `boardwalk`, Arcade, 1 to 6), the physics and

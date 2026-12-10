@@ -536,10 +536,13 @@ export function create(canvas, opts) {
     const gl = new THREE.Mesh(new THREE.RingGeometry(rg.h[2] * 0.82, rg.h[2] * 1.06, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false }));
     gl.rotation.x = -Math.PI / 2; gl.position.copy(BL(rg.h[0], rg.h[1], 0.0025)); bd.add(gl); holeGlow[rg.id] = gl;
     const inCup = rg.cup && rg.pts < 100;
+    // each score is printed just above its own hole, as on a real alley: the 10 on the 20's pipe facing the 10's hole,
+    // the 20 on the 30 cup's front facing the 20's hole, the 30, 40 and 50 inside their cups; the 100s on their cups' fronts
+    const OUT_LAB = { 20: 10, 30: 20 };
     // the pipe: a short length of wide white pipe standing up off the board, its score printed round it, a rounded top
     // (the 10's pipe is its front half: a cylinder's angle 0 is its back, so the front half runs from a quarter turn to three quarters; a torus's arc starts at its side and turns the other way)
     const fr = rg.arc ? 0.5 : 1, th0 = rg.arc ? Math.PI / 2 : 0, thL = Math.PI * 2 * fr;
-    const mat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip, inCup ? [] : rg.arc ? [0.24, 0.5, 0.76] : rg.pts === 10 ? [0.36, 0.5, 0.64] : [0.5], false, fr), roughness: 0.62, metalness: 0.0, emissive: col, emissiveIntensity: 0 });
+    const mat = new THREE.MeshStandardMaterial({ map: pipeTex(OUT_LAB[rg.pts] || rg.pts, rg.r, rg.lip, OUT_LAB[rg.pts] ? [0.5] : inCup || rg.arc ? [] : [0.5], false, fr), roughness: 0.62, metalness: 0.0, emissive: col, emissiveIntensity: 0 });
     const inMat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip, inCup ? [0] : [], true, fr), color: '#ffffff', roughness: 0.7, metalness: 0.0, side: THREE.BackSide, emissive: col, emissiveIntensity: 0 });
     const T = 0.0075;   // (the pipe's wall: a little thicker on the screen than the physics' lip, so it reads as pipe)
     const m = new THREE.Mesh(new THREE.CylinderGeometry(rg.r + T, rg.r + T, rg.lip, 72, 1, true, th0, thL), mat);
