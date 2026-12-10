@@ -38,7 +38,10 @@ const ORIGINS = [
 const SHAPE =
   'Reply with JSON only, no prose and no code fences, in exactly this shape:\n' +
   '{"title": "a short title for the set", "cards": [{"front": "...", "back": "...", "tags": ["..."]}]}\n' +
-  'A card may also have these fields when they help: "note", "pic", "kind", and for a book card "author", "page", "quote".\n' +
+  'A card may also have these fields when they help: "note", "pic", "kind", and for a book card "author", "say", "quote", "context", ' +
+  '"page", "chapter", "edition", "source".\n' +
+  'If the request names books, subjects or things you do not know well enough to write correct cards about, add a top-level ' +
+  '"needs": ["..."] listing them, and write no cards for them rather than guessing.\n' +
   'Rules for the cards:\n' +
   '- front is what the player sees first (a word, a question, a term, a problem); back is the answer, short enough to read at a glance.\n' +
   '- note is one short line under the answer: the worked steps of a math problem, why a science answer is so, a fact, a capital. ' +
@@ -53,61 +56,155 @@ const SHAPE =
   '"Mona Lisa"), or "File:" and an exact Wikimedia Commons file name when you are certain of it. For the shape of a US state use ' +
   '"File:<State> in United States.svg" (for example "File:Ohio in United States.svg"). The front then asks the question ' +
   '("Which marsupial is this?", "Which state is this?") and must not name the answer.\n' +
+  '- Drawings: when a problem is about a shape, an angle, a graph, a number line, a clock, a fraction model or any other figure, ' +
+  'give the card "svg": the drawing as SVG source, <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"> with only line, ' +
+  'polyline, polygon, rect, circle, ellipse, path and text elements: black strokes 2 to 3 wide, no fill or a light fill, labels ' +
+  '(lengths, angles, points, numbers) as text with font-size 12 to 18 placed beside what they name. Draw it to the numbers in the ' +
+  'problem (a side of 8 drawn longer than a side of 4, a right angle marked with a small square, equal sides marked alike), and keep it ' +
+  'inside the viewBox. The front then asks the question and says only what the drawing does not show.\n' +
   '- Elements of the periodic table: "kind": "element", front is the element\'s symbol and back its name (the app draws the tile itself).\n' +
-  '- Battle of the Books: "kind": "book", front is a question in the form "In which book did/does ...?" about a specific moment, ' +
-  'back is the book\'s exact title, author its author. Give page and quote only when you are certain the quote is word for word ' +
-  'from the book; otherwise leave both out. Spread the questions across all the books named, and tag each card with its book\'s title.\n' +
+  '- Battle of the Books: "kind": "book". front is only the question, in the form "In which book did/does ...?", about a specific ' +
+  'small detail, worded so the answer is the book and its author (never a character, object or event), and it must not give away ' +
+  'the title, the author or a word of the title. back is the book\'s exact title, author its author or authors, say how the ' +
+  'author\'s name is said, in plain respelling with the stressed syllables in capitals ("Kate dih-KAM-ih-loh"). context is one ' +
+  'short sentence on the scene around the moment, from the reader\'s side. You cannot open the books or the web, so write ' +
+  'questions only from what you know of each book with confidence. Give quote (word for word from the book, 40 words at most), ' +
+  'page, chapter and edition only when you are certain of them, and source only as the address of a page you are certain exists ' +
+  '(the publisher\'s page for the book or its excerpt); otherwise leave each one out. Never invent a quote, page, chapter or ' +
+  'address. Spread the questions evenly across all the books named, in a mixed order, and tag each card with its book\'s title.\n' +
   '- Every fact must be correct. No duplicates. Plain text only (no markdown, no emoji). American spelling.\n';
 
-function draftPrompt(req, n) {
+// With web search on, a book card is written from pages actually found, not from memory alone.
+const SEARCH_BOOK =
+  'You can search the web for this request. Before you write a book card\'s quote, page, chapter or source, find the passage ' +
+  'on a page you open (the publisher\'s excerpt, a Google Books or Internet Archive preview, a school\'s Battle of the Books ' +
+  'question bank) and give that page\'s exact address as source. Set "checked": true on a card only when a page you saw ' +
+  'shows that the detail happens in that book. Leave out any quote, page or chapter you could not find.\n';
+const shapeFor = (search) => search ? SHAPE.replace(/You cannot open the books or the web, so write ([^.]*)\./, 'Write $1.') + '- A book card may have "checked": true (see above).\n' : SHAPE;
+
+const SEARCH_FACT =
+  'You can search the web for this request. Look up any fact you are not certain of before you put it on a card, and ' +
+  'leave out a card you cannot confirm.\n';
+function draftPrompt(req, n, search, book) {
   return 'Make a set of flashcards for this request:\n"""' + req + '"""\n' +
-    'Make ' + n + ' cards unless the request says how many.\n\n' + SHAPE;
+    'Make ' + n + ' cards unless the request says how many.\n\n' + (search ? (book ? SEARCH_BOOK : SEARCH_FACT) + '\n' : '') + shapeFor(search && book);
 }
 
-function judgePrompt(req, n, a, b) {
-  return 'Two assistants each drafted flashcards for this request:\n"""' + req + '"""\n' +
+function judgePrompt(req, n, a, b, search, seen, book, pics) {
+  const one = !(b && b.cards && b.cards.length);
+  const cross = (book ?
+    'This is a Battle of the Books set, and every card must be right. Draft A and Draft B were written separately, so ' +
+    'cross-reference them: a card is confirmed when both drafts tie the same detail to the same book, or when a page you ' +
+    'search or open shows it. You can search the web; check every card the drafts do not agree on. Drop a card you cannot ' +
+    'confirm. Keep a quote, page or chapter only when both drafts give the same one or a page you saw shows it, and then set ' +
+    '"checked": true on the card. Keep a source only when it is one of the addresses below or a page you opened yourself.\n' +
+    'Addresses the drafts actually saw:\n' + (seen.length ? seen.join('\n') : '(none)') + '\n\n' :
+    one ?
+    'Every card must be right. Only one draft came back, so check every card of it yourself: ' + (search ? 'search the web for ' +
+    'any fact you are not certain of, ' : '') + 'correct what is wrong, and drop a card you cannot confirm.\n\n' :
+    'Every card must be right. Draft A and Draft B were written separately, so cross-reference them: a fact is confirmed ' +
+    'when both drafts give it the same way, or when a page you search or open shows it. ' + (search ? 'You can search the web; ' : '') +
+    'check every fact the drafts disagree on or only one of them gives, correct what is wrong, and drop a card you cannot confirm.\n\n') +
+    'Math: solve every problem yourself from its front (and its drawing) before you look at either draft\'s answer, then compare. ' +
+    'Where your answer and a draft\'s differ, work it again step by step; keep only an answer you have confirmed, and make the note\'s ' +
+    'steps match it.\n' +
+    'Drawings: on a card with an svg, read the drawing\'s shapes, coordinates and labels. It must show exactly what the question ' +
+    'describes (the right shape, every number and label the question relies on, a right angle where there is one), be drawn close ' +
+    'enough to its numbers not to mislead, stay inside its viewBox, and the answer must be right for it. Fix the drawing or the ' +
+    'card, or drop it.\n' +
+    'Pictures: a card\'s pic must show exactly the card\'s answer. The article must be about that very person, animal, place or ' +
+    'thing (not a namesake, a film, a band, a family or a broader topic) and its picture must be of it; a "File:" must be a picture ' +
+    'of it. ' + (pics && pics.length ? 'This is what each pic is on Wikipedia right now:\n' + pics.join('\n') + '\nReplace a pic marked ' +
+    'NOT FOUND or NO PICTURE, or one about something else, with the right article title' + (search ? ' (search to find it)' : '') +
+    ', or drop the card.\n\n' : 'Replace a pic you are not sure of with the right article title, or drop the card.\n\n');
+  return judgeBody(req, n, a, one ? { cards: [] } : b, search && book, cross, one);
+}
+function judgeBody(req, n, a, b, search, cross, one) {
+  return (one ? 'An assistant drafted flashcards for this request:\n"""' : 'Two assistants each drafted flashcards for this request:\n"""') + req + '"""\n' +
     'The set should have about ' + n + ' cards unless the request says how many.\n\n' +
-    'Draft A:\n' + JSON.stringify(a) + '\n\nDraft B:\n' + JSON.stringify(b) + '\n\n' +
+    'Draft A:\n' + JSON.stringify(a) + '\n\nDraft B:\n' + (one ? '(none)' : JSON.stringify(b)) + '\n\n' + cross +
     'Judge them as a careful teacher would: which follows the request more closely (age, level, tiers, topic), ' +
     'and which is more accurate? Then write the final set: start from the better draft, swap in better cards from ' +
     'the other, correct any card that is wrong, drop duplicates, and keep the tags consistent. Work every math problem out again ' +
-    'and fix any wrong answer. Keep each card\'s note, pic, kind, author, page and quote; correct a pic that is not an exact ' +
-    'Wikipedia article title, and remove any quote and page from a book card unless you are certain the quote is word for word.\n\n' +
+    'and fix any wrong answer. Keep each card\'s note, pic, svg, kind and its book fields (author, say, quote, context, page, chapter, ' +
+    'edition, source); correct a pic that is not an exact Wikipedia article title. On a book card, check that the question does not give ' +
+    'the book away and that it really happens in that book; remove any quote, page, chapter, edition or source you are not certain of, ' +
+    'and drop any card about a book you do not know well enough, listing that book in needs.\n\n' +
     'Reply with JSON only, no prose and no code fences, in exactly this shape:\n' +
     '{"better": "A" or "B" or "tie", "why": "one or two plain sentences a parent would understand, calling the drafts Draft A and Draft B", ' +
-    '"title": "...", "cards": [{"front": "...", "back": "...", "tags": ["..."], "from": "A" or "B" or "fixed", and any of note, pic, kind, author, page, quote}]}\n' +
-    'from says which draft the card came from, or "fixed" when you corrected or wrote it.\n' + SHAPE.replace(/^Reply[^\n]*\n[^\n]*\n/, '');
+    '"title": "...", "needs": ["..."], "cards": [{"front": "...", "back": "...", "tags": ["..."], "from": "A" or "B" or "fixed", and any of the card fields below}]}\n' +
+    'from says which draft the card came from, or "fixed" when you corrected or wrote it.\n' + shapeFor(search).replace(/^Reply[^\n]*\n[^\n]*\n/, '');
 }
 
 // ── Calling the two services ────────────────────────────────────────────────
-async function claude(model, prompt, maxTokens) {
+// With search on (a Battle of the Books request) each service may look things up on the web, and every address it
+// actually saw comes back in seen, so a card's source can be kept only when it is one of them. A service that refuses
+// the search tool is asked again without it.
+function urlKey(u) { return String(u || '').trim().replace(/#.*$/, '').replace(/\/+$/, '').replace(/^https?:\/\/(www\.)?/i, '').toLowerCase(); }
+function addSeen(seen, u) { if (/^https:\/\//i.test(u || '') && seen.length < 120 && !seen.includes(u)) seen.push(u); }
+
+async function claude(model, prompt, maxTokens, search) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw Object.assign(new Error('The Claude key is not set up yet.'), { status: 503 });
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model, max_tokens: maxTokens || 8000, messages: [{ role: 'user', content: prompt }] })
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error('Claude: ' + ((j.error && j.error.message) || r.status)), { status: 502 });
-  return (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
+  const messages = [{ role: 'user', content: prompt }], seen = [];
+  const tools = search ? [{ type: 'web_search_20260318', name: 'web_search', max_uses: search },
+    { type: 'web_fetch_20260318', name: 'web_fetch', max_uses: Math.ceil(search / 2) }] : undefined;
+  let text = '';
+  for (let turn = 0; turn < 4; turn++) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model, max_tokens: maxTokens || 16000, messages, tools })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      if (tools && r.status === 400) { console.warn('flashcardsAi: Claude refused web search', j.error && j.error.message); return claude(model, prompt, maxTokens, 0); }
+      throw Object.assign(new Error('Claude: ' + ((j.error && j.error.message) || r.status)), { status: 502 });
+    }
+    (j.content || []).forEach((c) => {
+      if (c.type === 'text') { text += c.text; (c.citations || []).forEach((x) => addSeen(seen, x.url)); }
+      if (c.type === 'web_search_tool_result' && Array.isArray(c.content)) c.content.forEach((x) => addSeen(seen, x.url));
+      if (c.type === 'web_fetch_tool_result' && c.content && c.content.url) addSeen(seen, c.content.url);
+    });
+    if (j.stop_reason !== 'pause_turn') break;
+    messages.push({ role: 'assistant', content: j.content });   // a long search paused: let it carry on
+  }
+  return { text, seen };
 }
 
-async function openai(prompt) {
+async function openai(prompt, search) {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw Object.assign(new Error('The OpenAI key is not set up yet.'), { status: 503 });
+  const body = { model: OPENAI_MODEL(), input: prompt, reasoning: { effort: search ? 'medium' : 'low' } };
+  if (search) { body.tools = [{ type: 'web_search' }]; body.include = ['web_search_call.action.sources']; }
+  else body.text = { format: { type: 'json_object' } };
   const r = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
-    body: JSON.stringify({ model: OPENAI_MODEL(), input: prompt, reasoning: { effort: 'low' }, text: { format: { type: 'json_object' } } })
+    body: JSON.stringify(body)
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error('OpenAI: ' + ((j.error && j.error.message) || r.status)), { status: 502 });
-  if (typeof j.output_text === 'string') return j.output_text;
+  if (!r.ok) {
+    if (search && r.status === 400) { console.warn('flashcardsAi: OpenAI refused web search', j.error && j.error.message); return openai(prompt, false); }
+    throw Object.assign(new Error('OpenAI: ' + ((j.error && j.error.message) || r.status)), { status: 502 });
+  }
+  const seen = [];
   let out = '';
-  (j.output || []).forEach((o) => (o.content || []).forEach((c) => { if (typeof c.text === 'string') out += c.text; }));
-  return out;
+  (j.output || []).forEach((o) => {
+    if (o.type === 'web_search_call' && o.action) (o.action.sources || []).forEach((x) => addSeen(seen, x.url));
+    (o.content || []).forEach((c) => {
+      if (typeof c.text === 'string') out += c.text;
+      (c.annotations || []).forEach((x) => { if (x.type === 'url_citation') addSeen(seen, x.url); });
+    });
+  });
+  return { text: typeof j.output_text === 'string' && j.output_text ? j.output_text : out, seen };
 }
+
+// a request for Battle of the Books questions, which wants every quote, page and source checked against the web
+const isBook = (q) => /battle of the books|\bin which book\b|\bwhich book\b.*\b(quote|page)/i.test(q);
+// Every set is looked up and cross-checked (Tim, 2026-12-10: "cross check all factual flashcards", then "math drills likely
+// need cross checking too ... and pictures ... the flashcard fronts aren't always words"): math is worked out again by the
+// judge, a drawing is read against its question, and a picture is checked against what Wikipedia says it shows (picFacts).
 
 // ── Reading and cleaning what comes back ────────────────────────────────────
 function parseJSON(text) {
@@ -118,6 +215,9 @@ function parseJSON(text) {
   throw Object.assign(new Error('The answer could not be read as a set of cards.'), { status: 502 });
 }
 const clip = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
+// a request keeps its lines (a long one is often a list of rules); REQ_MAX is the page's limit plus room for an added set's cards
+const REQ_MAX = 6200;
+const clipReq = (s) => String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, REQ_MAX);
 function cleanSet(o, judged) {
   const cards = (Array.isArray(o && o.cards) ? o.cards : []).slice(0, 80).map((c) => {
     const card = {
@@ -126,19 +226,107 @@ function cleanSet(o, judged) {
     };
     if (c && c.note) card.note = clip(c.note, 300);
     if (c && c.pic) card.pic = clip(c.pic, 160).replace(/[<>{}|\[\]]/g, '');
+    if (c && typeof c.svg === 'string') { const g = cleanSvg(c.svg); if (g) card.svg = g; }
     if (c && /^(element|book)$/.test(c.kind)) card.kind = c.kind;
     if (card.kind === 'book') {
       if (c.author) card.author = clip(c.author, 80);
+      if (c.say) card.say = clip(c.say, 80);
+      if (c.quote) card.quote = clip(c.quote, 400).replace(/^["\u201c]+|["\u201d]+$/g, '');
+      if (c.context) card.context = clip(c.context, 300);
       if (c.page) card.page = clip(c.page, 12);
-      if (c.quote) card.quote = clip(c.quote, 400);
+      if (c.chapter) card.chapter = clip(c.chapter, 80);
+      if (c.edition) card.edition = clip(c.edition, 120);
+      const src = clip(c.source, 300);
+      if (/^https:\/\/[^\s"<>]+$/.test(src)) card.source = src;
+      if (c.checked === true) card.checked = true;
     }
     if (judged) card.from = /^(A|B|fixed)$/.test(c && c.from) ? c.from : 'fixed';
     return card;
   }).filter((c) => c.front && c.back);
-  if (!cards.length) throw Object.assign(new Error('The answer had no cards in it.'), { status: 502 });
+  if (!cards.length && !(Array.isArray(o && o.needs) && o.needs.length)) throw Object.assign(new Error('The answer had no cards in it.'), { status: 502 });
   const out = { title: clip(o.title, 80) || 'New set', cards };
+  const needs = (Array.isArray(o && o.needs) ? o.needs : []).map((t) => clip(t, 80)).filter(Boolean).slice(0, 12);
+  if (needs.length) out.needs = needs;
+  if (!judged && Array.isArray(o.seen)) out.seen = o.seen.filter((u) => /^https:\/\/[^\s"<>]+$/.test(u)).map((u) => String(u).slice(0, 300)).slice(0, 120);
   if (judged) { out.better = /^(A|B|tie)$/.test(o.better) ? o.better : 'tie'; out.why = clip(o.why, 400); }
   return out;
+}
+
+// A drawing on a card: SVG source of plain shapes and words only (the page cleans it again before drawing it).
+function cleanSvg(x) {
+  const g = String(x).replace(/\s+/g, ' ').trim();
+  if (!/^<svg[\s>]/i.test(g) || !/<\/svg>$/i.test(g) || g.length > 8000) return '';
+  if (/<\s*(script|foreignObject|iframe|image|use|style|a)\b|\son\w+\s*=|javascript:|href\s*=|@import|url\((?!#)/i.test(g)) return '';
+  return g;
+}
+
+// What each pic is on Wikipedia: the article it leads to (after redirects), the article's short description, and its main
+// picture; or a Commons file's own title. The judge reads this list, and a card whose pic still leads nowhere is dropped.
+// null when Wikipedia could not be reached, so nothing is dropped for that.
+const WIKI = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageimages%7Cdescription%7Cimageinfo' +
+  '&piprop=name&iiprop=extmetadata&iiextmetadatafilter=ObjectName%7CImageDescription&titles=';
+const untag = (h) => String(h || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+async function picFacts(titles) {
+  const want = [...new Set(titles.map((t) => String(t || '').trim()).filter(Boolean))].slice(0, 150), out = {};
+  if (!want.length) return out;
+  try {
+    for (let i = 0; i < want.length; i += 50) {
+      const ch = want.slice(i, i + 50);
+      const r = await fetch(WIKI + encodeURIComponent(ch.join('|')), { headers: { 'user-agent': 'GameNightFlashcards/1.0 (a family flashcards app)' } });
+      if (!r.ok) return null;
+      const q = ((await r.json()) || {}).query || {}, map = {};
+      ch.forEach((t) => { map[t] = t; });
+      [].concat(q.normalized || [], q.redirects || []).forEach((n) => Object.keys(map).forEach((k) => { if (map[k] === n.from) map[k] = n.to; }));
+      const pages = {}; (q.pages || []).forEach((p) => { pages[p.title] = p; });
+      ch.forEach((t) => {
+        const p = pages[map[t]];
+        if (!p || (p.missing && !p.known && !(p.imageinfo && p.imageinfo.length)) || p.invalid) { out[t] = { ok: false, say: t + ' -> NOT FOUND' }; return; }
+        if (p.ns === 6) {
+          const m = (p.imageinfo && p.imageinfo[0] && p.imageinfo[0].extmetadata) || {};
+          const d = clip(untag((m.ObjectName || {}).value) + ' ' + untag((m.ImageDescription || {}).value), 200);
+          out[t] = { ok: !!(p.imageinfo && p.imageinfo.length), say: t + ' -> the file ' + p.title + (d ? ': ' + d : '') };
+          return;
+        }
+        const img = p.pageimage ? 'its picture is File:' + p.pageimage.replace(/_/g, ' ') : 'NO PICTURE';
+        out[t] = { ok: !!p.pageimage, title: p.title, say: t + ' -> the article "' + p.title + '"' + (p.description ? ' (' + clip(p.description, 160) + ')' : '') + ', ' + img };
+      });
+    }
+  } catch (e) { console.warn('flashcardsAi: Wikipedia could not be reached', e && e.message); return null; }
+  return out;
+}
+// After the judge: a pic that leads to no picture is replaced by the card's answer as an article title when that has a
+// picture of its own, and otherwise the card goes, since "Who is this?" with no picture can't be answered.
+async function checkPics(set) {
+  const cards = set.cards.filter((c) => c.pic);
+  if (!cards.length) return set;
+  const f = await picFacts(cards.map((c) => c.pic));
+  if (!f) return set;
+  const miss = cards.filter((c) => !(f[c.pic] && f[c.pic].ok));
+  if (!miss.length) return set;
+  const g = (await picFacts(miss.map((c) => c.back))) || {};
+  const drop = new Set();
+  miss.forEach((c) => { const h = g[c.back]; if (h && h.ok) c.pic = h.title || c.back; else drop.add(c); });
+  set.cards = set.cards.filter((c) => !drop.has(c));
+  if (drop.size) console.warn('flashcardsAi: dropped', drop.size, 'cards whose picture could not be found');
+  return set;
+}
+
+// What a book card may claim after the cross-check: a source only when it is an address one of the services really saw,
+// and a quote, page or chapter only when a service found it on a page (checked) or both drafts gave the same quote.
+const quoteKey = (q) => String(q || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function verify(set, seen, drafts) {
+  const keys = new Set(seen.map(urlKey));
+  const count = {};
+  (drafts || []).forEach((d) => new Set(((d && d.cards) || []).map((c) => quoteKey(c.quote)).filter((k) => k.length > 12)).forEach((k) => { count[k] = (count[k] || 0) + 1; }));
+  set.cards.forEach((c) => {
+    if (c.kind !== 'book') return;
+    if (c.source && !keys.has(urlKey(c.source))) delete c.source;
+    const agreed = c.quote && count[quoteKey(c.quote)] >= 2;
+    if (agreed) c.checked = true;
+    if (!c.checked) { delete c.quote; delete c.page; delete c.chapter; delete c.edition; }
+  });
+  delete set.seen;
+  return set;
 }
 
 // ── Who is asking ───────────────────────────────────────────────────────────
@@ -176,28 +364,43 @@ async function spend(acct) {
   return DAILY() - n;
 }
 
-exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 180, memory: '256MiB', maxInstances: 5, cors: ORIGINS }, async (req, res) => {
+exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 540, memory: '256MiB', maxInstances: 5, cors: ORIGINS }, async (req, res) => {
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   try {
     const body = typeof req.body === 'object' && req.body ? req.body : JSON.parse(req.body || '{}');
     const acct = await account(body);
     if (body.op === 'check') { res.json({ ok: true }); return; }   // the sign-in alone, no AI (the deploy's own test)
-    const request = clip(body.request, 1500);
+    const request = clipReq(body.request);
     const n = Math.min(60, Math.max(4, Math.round(+body.count || 20)));
     if (!request) throw Object.assign(new Error('Say what the cards should be about.'), { status: 400 });
     const left = await spend(acct);
+    const book = isBook(request), search = 8;
     if (body.op === 'draft') {
-      const p = draftPrompt(request, n);
-      const text = body.who === 'openai' ? await openai(p) : await claude(CLAUDE_MODEL(), p);
-      res.json({ set: cleanSet(parseJSON(text), false), model: body.who === 'openai' ? OPENAI_MODEL() : CLAUDE_MODEL(), left });
+      const p = draftPrompt(request, n, search, book);
+      const r = body.who === 'openai' ? await openai(p, search) : await claude(CLAUDE_MODEL(), p, 16000, search);
+      const set = cleanSet(parseJSON(r.text), false);
+      // draft is what the judge cross-checks (every claim, with the addresses seen); set is what may be shown on its own
+      const draft = search ? Object.assign(JSON.parse(JSON.stringify(set)), { seen: r.seen }) : undefined;
+      if (search) verify(set, r.seen, null);
+      res.json({ set, draft, model: body.who === 'openai' ? OPENAI_MODEL() : CLAUDE_MODEL(), left });
       return;
     }
     if (body.op === 'judge') {
       const d = body.drafts || {};
       const sets = ['a', 'b'].map((k) => { try { return cleanSet(d[k], false); } catch (e) { return null; } });
       if (!sets[0] && !sets[1]) throw Object.assign(new Error('There was no draft to judge.'), { status: 400 });
-      const text = await claude(JUDGE_MODEL(), judgePrompt(request, n, sets[0] || { cards: [] }, sets[1] || { cards: [] }), 12000);
-      res.json({ set: cleanSet(parseJSON(text), true), model: JUDGE_MODEL(), left });
+      if (!sets[0]) { sets[0] = sets[1]; sets[1] = null; }
+      const seen = [];
+      sets.forEach((x) => ((x && x.seen) || []).forEach((u) => addSeen(seen, u)));
+      sets.forEach((x) => { if (x) delete x.seen; });
+      const facts = await picFacts([].concat(...sets.map((x) => ((x && x.cards) || []).map((c) => c.pic))));
+      const pics = facts ? Object.keys(facts).map((k) => facts[k].say) : [];
+      const r = await claude(JUDGE_MODEL(), judgePrompt(request, n, sets[0], sets[1] || { cards: [] }, search, seen, book, pics), 24000, search ? 10 : 0);
+      const set = cleanSet(parseJSON(r.text), true);
+      if (search) r.seen.forEach((u) => addSeen(seen, u));
+      if (search) verify(set, seen, sets);
+      await checkPics(set);
+      res.json({ set, model: JUDGE_MODEL(), left });
       return;
     }
     throw Object.assign(new Error('Unknown request.'), { status: 400 });
