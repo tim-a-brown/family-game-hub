@@ -393,6 +393,8 @@ html[data-theme="light"] .tiles .g.ct,html[data-theme="parchment"] .tiles .g.ct{
 .sec-h .dl-link b{font-weight:900;font-variant-numeric:tabular-nums;color:var(--text-2);}
 /* Arcade: the tickets and High scores set as Casino's bankroll is, plain words and icons beside the count, never boxes */
 .sec-h .arc-x{margin-left:auto;display:flex;align-items:center;gap:2px;}
+.sec-h > h2 ~ :is(.sec-ed,.sec-x){margin-left:auto;}
+.sec-h > h2 ~ .sec-x ~ .sec-ed{margin-left:0;}
 .sec-h .n:not(:empty) ~ .arc-x{margin-left:0;}
 .sec-h .arc-x .k-tixchip,html.bk:not(.ng-x) .sec-h .arc-x .k-tixchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 4px;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--tix);font:inherit;font-weight:900;font-variant-numeric:tabular-nums;}
 .sec-h .arc-x .k-tixchip-stub,html.bk:not(.ng-x) .sec-h .arc-x .k-tixchip-stub{width:auto;height:auto;border:0;border-radius:0;background:none;color:var(--text-3);transform:none;}
@@ -2314,7 +2316,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     var gl = glassOn();
     hid = hid || [];
     var s = el('section', { class: 'sec sec-' + ic + (favs ? ' favs' : ''), 'data-sid': favs ? 'fav' : ic, style: sc ? { '--sc': 'hsl(' + sc.hue + ' ' + sc.sat + '% 46%)', '--h': 'hsl(' + sc.hue + ' ' + sc.sat + '% 58%)' } : null });
-    var h = el('div', { class: 'sec-h' }, [el('span', { html: Kit.icon(ic) }), el('h2', { text: title }), el('span', { class: 'n', text: gl ? games.length + (games.length === 1 ? ' game' : ' games') : String(games.length) })]);
+    var h = el('div', { class: 'sec-h' }, [el('span', { html: Kit.icon(ic) }), el('h2', { text: title })]);   // (no game count: Tim, 2026-12-10)
     if (extra) { extra.classList.add('sec-x'); h.appendChild(extra); }
     // a quiet pencil at the heading's end: which of this section's games show, or the whole section (Tim, 2026-11-16:
     // "add a discreet edit option to each section to allow hiding games within the section or the section altogether")
