@@ -1492,7 +1492,7 @@
       '<h3>Table</h3><ul><li>Every card lies on the table at once. Tap a card to turn it over.</li><li>Hold a card, then drag it to move it. With a mouse, just drag. The table keeps your order.</li><li>Shuffle, Sort and Turn all over are at the top, with S, M and L for the size of the cards.</li></ul>' +
       '<h3>Spelling bee words</h3><ul><li>Ready-made has every word of the 2026-2027 school study list, grouped as One Bee, Two Bee and Three Bee. Each card shows how the word is said, where it came from, what it means and a sentence with the word left out.</li>' +
       '<li>The word is said aloud as each card comes up. Tap the speaker to hear it again.</li>' +
-      '<li>Hold Hold to spell and say each letter, then let go. A spelling that’s right counts as Got it. A wrong one turns the card over and shows the letters that were off. You need to be signed in, since the letters are heard by the AI.</li>' +
+      '<li>Hold the Hold to spell button and say each letter, then let go. A spelling that’s right counts as Got it. A wrong one turns the card over and shows the letters that were off. You need to be signed in, since the letters are heard by the AI.</li>' +
       '<li>You can also spell it on paper and turn the card over to check.</li></ul>' +
       '<h3>Colors</h3><ul><li>Tap the square beside a set’s title to pick its colors, or mix your own.</li></ul>'
   });
