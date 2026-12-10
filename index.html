@@ -391,6 +391,29 @@ html[data-theme="light"] .tiles .g.ct,html[data-theme="parchment"] .tiles .g.ct{
 .sec-h .dl-link i{font-style:normal;}
 @media (max-width:430px){ .sec-h .dl-link i{display:none;} }
 .sec-h .dl-link b{font-weight:900;font-variant-numeric:tabular-nums;color:var(--text-2);}
+/* Casino's bankroll and Arcade's tickets and High scores: the same button, an icon and the amount, so each reads as something to tap */
+:root .sec-h .arc-x{margin-left:auto;display:flex;align-items:center;gap:8px;}
+:root .sec-h .bank{gap:8px;}
+:root .sec-h .arc-x .k-tixchip,:root .sec-h .bank .bank-amt,:root .sec-h .arc-x .hs-link{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 11px;border:0;border-radius:12px;background:var(--gl,rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px var(--gl-line,rgba(255,255,255,.16));font:inherit;font-weight:900;font-size:.95rem;font-variant-numeric:tabular-nums;cursor:pointer;}
+:root .sec-h .arc-x .k-tixchip{color:var(--tix-hi);}
+:root .sec-h .arc-x .k-tixchip-stub{width:auto;height:auto;border:0;border-radius:0;background:none;color:var(--tix);transform:none;}
+:root .sec-h .arc-x .k-tixchip-stub .ico,:root .sec-h .bank .bank-amt .ico{width:18px;height:18px;}
+:root .sec-h .arc-x .k-tixchip-stub .ico{color:var(--tix);}
+:root .sec-h .arc-x .hs-link{padding:0 10px;color:var(--lit,var(--yellow));}
+:root .sec-h .arc-x .hs-link span{display:none;}
+:root .sec-h :is(.arc-x .k-tixchip,.bank .bank-amt,.arc-x .hs-link):active{transform:translateY(1px) scale(.97);}
+html.bk:not(.ng-x) .sec-h :is(.arc-x .k-tixchip,.bank .bank-amt,.arc-x .hs-link){background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:var(--bk-sh2);border-radius:10px;}
+html.bk:not(.ng-x) .sec-h .arc-x .k-tixchip-stub,html.bk:not(.ng-x) .sec-h .arc-x .k-tixchip-stub .ico{border:0;color:#e2552e;}
+html.bk:not(.ng-x) .sec-h .bank .bank-amt .ico{color:#0e8a4c;}
+html.bk:not(.ng-x) .sec-h .arc-x .hs-link .ico{color:var(--ink);}
+.sec-h > h2 ~ :is(.sec-ed,.sec-x){margin-left:auto;}
+.sec-h > h2 ~ .sec-x ~ .sec-ed{margin-left:0;}
+/* a heading is one line: the label never wraps, and a heading too wide for its row lets the count go, then the words of its links (fitHeads) */
+.sec-h h2{white-space:nowrap;}
+.sec-h.h-tight > .n{display:none;}
+:root:not(.ng-x) .sec-h.h-tight > .n:not(:empty) + *{margin-left:auto;}
+.sec-h.h-tight2 .dl-link > span{display:none;}
+.sec-h.h-tight2 .dl-link{padding:0 10px;}
 .sec-h .bank{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:900;color:var(--green);}
 .sec-h .bank .bank-amt{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--green);font:inherit;font-weight:900;padding:4px 2px;cursor:pointer;}
 .sec-h .bank .bank-amt .ico{width:16px;height:16px;}
@@ -2299,7 +2322,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     var gl = glassOn();
     hid = hid || [];
     var s = el('section', { class: 'sec sec-' + ic + (favs ? ' favs' : ''), 'data-sid': favs ? 'fav' : ic, style: sc ? { '--sc': 'hsl(' + sc.hue + ' ' + sc.sat + '% 46%)', '--h': 'hsl(' + sc.hue + ' ' + sc.sat + '% 58%)' } : null });
-    var h = el('div', { class: 'sec-h' }, [el('span', { html: Kit.icon(ic) }), el('h2', { text: title }), el('span', { class: 'n', text: gl ? games.length + (games.length === 1 ? ' game' : ' games') : String(games.length) })]);
+    var h = el('div', { class: 'sec-h' }, [el('span', { html: Kit.icon(ic) }), el('h2', { text: title })]);   // (no game count: Tim, 2026-12-10)
     if (extra) { extra.classList.add('sec-x'); h.appendChild(extra); }
     // a quiet pencil at the heading's end: which of this section's games show, or the whole section (Tim, 2026-11-16:
     // "add a discreet edit option to each section to allow hiding games within the section or the section altogether")
@@ -2549,7 +2572,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     o[sid] = full; set('gn_game_order', JSON.stringify(o));
   }
   // Arcade: the high scores cabinet (every arcade game's top 50 on one screen)
-  function secExtra(id) { return id === 'casino' ? bankBadge() : id === 'arcade' ? hiLink() : id === 'puzzle' && window.Daily ? dailyLink() : id === 'console' ? consoleLink() : null; }
+  function secExtra(id) { return id === 'casino' ? bankBadge() : id === 'arcade' ? arcadeLinks() : id === 'puzzle' && window.Daily ? dailyLink() : id === 'console' ? consoleLink() : null; }
   // Consoles: Edit turns each of your games' tiles on or off, console by console; each console's shelf (adding,
   // renaming and removing games) is a button beside its name
   // the Consoles header: how the games are sorted (A to Z, or by console, oldest first), and Edit
@@ -2601,6 +2624,13 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
       count();
     });
     Kit.sheet({ title: 'Console games', node: box, onClose: function () { addConsoleGames(); render(); } });
+  }
+  // Arcade: your tickets (the bankroll every arcade game pays into: Kit.tickets) beside High scores
+  function arcadeLinks() {
+    var hs = hiLink();
+    if (!Kit.tickets) return hs;
+    hs.style.marginLeft = '0';
+    return el('span', { class: 'arc-x' }, [Kit.tickets.chip(), hs]);
   }
   function hiLink() {
     return el('button', { type: 'button', class: 'hs-link', html: Kit.icon('trophy') + '<span>High scores</span>', onclick: function () { go('hiscores'); } });
@@ -3327,7 +3357,24 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
   // Tiles whose name runs to two lines: the icon steps down and in so the name stays on the shade, clear of the art.
   // (Also fits over-wide names.)
   var FIT = {};   // (each name's fitted size, by its text, width, size and the fonts' state)
+  // Section headings stay one line: one too wide for its row drops its game count, then its links' words.
+  function fitHeads() {
+    var hs = [].slice.call(document.querySelectorAll('.sec-h'));
+    hs.forEach(function (h) { h.classList.remove('h-tight', 'h-tight2'); });
+    var over = function (h) {   // (by the children's boxes: a button's shadow past the edge isn't the heading running over)
+      if (!h.offsetParent) return false;
+      var r = h.getBoundingClientRect().right, m = 0;
+      for (var i = 0; i < h.children.length; i++) {   // (less a negative margin: the pencil is set to hang a little past the edge)
+        var c = h.children[i], b = c.getBoundingClientRect();
+        if (b.width) m = Math.max(m, b.right + Math.min(0, parseFloat(getComputedStyle(c).marginRight) || 0));
+      }
+      return m > r + 1;
+    };
+    var a = hs.filter(over); a.forEach(function (h) { h.classList.add('h-tight'); });
+    a.filter(over).forEach(function (h) { h.classList.add('h-tight2'); });
+  }
   function markWraps() {
+    fitHeads();
     // (game tiles: does any name on the screen need two lines at this width? then every tile keeps room for two)
     // (a long name first eases its size down, to 74% at most, to stay on one line, so one long name doesn't make every tile taller)
     // (Every name is measured together, step by step: all the names are read, then all the sizes that change are written,

@@ -572,7 +572,7 @@
   // each game file's saved-game keys (the home screen's Keep playing deletes these; sync uses them to tell which device
   // played a game last: stTie)
   var ST_SAVES = {"2048":["2048_state"],"asteroids":["asteroids_state"],"baccarat":["baccarat_state"],"backgammon":["backgammon_state"],"boardwalk":["boardwalk_state"],"battleship":["battleship_state"],"bingo":["bingo_state"],"blackjack":["blackjack_state"],"boggle":["boggle_state"],"breakout":["breakout_state"],"checkers":["checkers_state"],"chess":["chess_state"],"chinesecheckers":["chinesecheckers_state"],"codebreaker":["codebreaker_state"],"connectfour":["c4_state"],"conversation":["conversation_state"],"craps":["cr_state"],"cribbage":["cribbage_state"],"crossword":["crossword_state"],"cubehopper":["cubehopper_state"],"dealornodeal":["dond_state"],"dice-roller":["diceroller_state"],"dotsboxes":["dotsboxes_state"],"euchre-ai":["euchre_state"],"farkle":["farkle_state"],"fivecrownss-ai":["fivecrowns_state"],"flip7-ai":["flip7_state"],"freecell":["freecell_state"],"gin-rummy-ai":["gin_state"],"hangman":["hangman_state"],"hearts-ai":["hearts_state"],"horserace":["horserace_state"],"hotdogstand":["hotdogstand_state"],"oregon":["oregon_state"],"drugwars":["drugwars_state"],"jokerrun":["jokerrun_state"],"lorcana":["lorcana_state"],"lrc":["lrc_state"],"madlibs":["madlibs_state"],"mahjong":["mahjong_state"],"mahjong4":["mj4_state"],"mancala":["mancala_state"],"marbles":["marbles_state"],"mathpuzzles":["mathpuzzles_state"],"memorymatch":["memorymatch_state"],"minesweeper":["minesweeper_state"],"minigolf":["mg_state"],"othello":["othello_state"],"lines-of-action":["loa_state"],"xiangqi":["xiangqi_state"],"shogi":["shogi_state"],"abalone":["abalone_state"],"twixt":["twixt_state"],"blokus":["blokus_state"],"entropy":["entropy_state"],"kamisado":["kamisado_state"],"pacru":["pacru_state"],"boku":["boku_state"],"pacman":["pacman_state"],"paddleball":["paddleball_state"],"paigow":["paigow_state"],"peggle":["peggle_state"],"phase10-ai":["phase10_state"],"plinko":["plinko_state"],"poker":["poker_vp","poker_he_cash","poker_he_tourn","poker_om_cash","poker_om_tourn","poker_circ","poker_circ_om","poker_circ_mx","poker_last"],"pokersquares":["pokersquares_state"],"pyramid":["pyramid_state"],"riddlestories":["riddlestories_state"],"rook-ai":["rook_state"],"roulette":["rl_state"],"scorecard":["scorecard_state"],"shellgame":["shellgame_state"],"slidepuzzle":["slidepuzzle_state"],"slots":["slots_state"],"snake":["snake_state"],"solitaire":["solitaire_state"],"spades-ai":["spades_state"],"spellingbee":["spellingbee_state"],"sudoku":["sdk_state","sudoku_state"],"tetris":["tetris_state"],"threecardpoker":["threecardpoker_state"],"tictactoe":["tictactoe_state"],"trivia":["trivia_state"],"wheeloffortune":["wof_state"],"wizard-ai":["wizard_state"],"wordle":["wordle_state"],"wordscramble":["wordscramble_state"],"wordsearch":["wordsearch_state"],"wouldyourather":["wyr_state"],"yahtzee":["yahtzee_state"],"hearts":["pad_ht"],"flip7":["pad_f7"],"rook":["pad_rk"],"spades":["pad_sp"],"euchre":["pad_eu"],"five-crowns":["pad_fc"],"gin-rummy":["pad_rm"],"phase10":["pad_p10"],"wizard":["pad_wz","wizard_pad_bids"],"carmen":["carmen_case"],"ciphers":["ciphers_state"],"donkeykong":["dk_state"],"go":["go_state"],"invaders":["invaders_state"],"galaga":["galaga_state"],"goblindefenders":["goblin_run"],"junglehunt":["junglehunt_state"],"logicgrid":["logicgrid_state"],"lorcana-play":["lorcana_play_state"],"marblesolitaire":["marblesolitaire_state"],"mazes":["mazes_state"],"mysteries":["mysteries_state"],"pressyourluck":["pyl_state"],"riddles":["riddles_state"],"sandlot":["sandlot_state"],"waxpack":["waxpack_state"],"scrabble":["scrabble_state"],"truthlies":["truthlies_state"],"continuo":["continuo_state"]};
-  var ST_NORELOAD = /^(gn_resume|gn_name_counts|frequent_players|gn_hiscores_sel|gn_snap_.+)$/;   // (gn_snap_: Keep playing's picture of a game, which a page never reloads for)
+  var ST_NORELOAD = /^(gn_resume|arcade_tickets|gn_name_counts|frequent_players|gn_hiscores_sel|gn_snap_.+)$/;   // (gn_snap_: Keep playing's picture of a game, which a page never reloads for)
   function stKey(k){ return !!k && k.length <= 120 && /^[A-Za-z0-9_]+$/.test(k) && !ST_SKIP.test(k) && !PREF_RE.test(k) && !DEVICE_RE.test(k) && !ST_DEVICE.test(k); }
   function stLoad(){
     var o = lsJSON(ST) || {}; o.at = o.at || {}; o.sig = o.sig || {}; o.sent = o.sent || {}; o.ts = Number(o.ts) || 0;
@@ -591,6 +591,19 @@
     });
     var o2 = {}; Object.keys(out).sort().forEach(function(k){ o2[k] = out[k]; });
     return JSON.stringify(o2);
+  }
+  // Arcade tickets (arcade_tickets, kit.js "Arcade tickets") merge device by device: each device writes only its own
+  // part {a: when it last changed, p, l}, so the newer copy of each part wins and tickets earned on two devices at once
+  // both count.
+  function mergeTickets(a, b){
+    var A = resumeObj(a), B = resumeObj(b), da = A.d || {}, db = B.d || {}, d = {};
+    Object.keys(da).concat(Object.keys(db)).forEach(function(k){
+      if(d[k]) return;
+      var x = da[k], y = db[k];
+      d[k] = !x ? y : !y ? x : ((Number(y.a) || 0) > (Number(x.a) || 0) ? y : x);
+    });
+    var d2 = {}; Object.keys(d).sort().forEach(function(k){ if(d[k] && typeof d[k] === 'object') d2[k] = d[k]; });
+    return JSON.stringify({ d: d2 });
   }
   // Saves both devices already had before they synced (both counted oldest): the device that played that game more
   // recently (by Keep playing) wins it. {key: 'r' (take the cloud's) | 'l' (send this device's)}
@@ -735,6 +748,14 @@
         var ts = d.ts || 0; if(ts > o.ts) o.ts = ts;
         if(!stKey(k)) return;
         var mine = Number(o.at[k]) || 0, cur = LS.getItem(k);
+        if(k === 'arcade_tickets' && v !== null && cur !== null){
+          var mt = mergeTickets(cur, v);
+          if(mt !== cur){ try{ LS.setItem(k, mt); took.push(k); }catch(e){ return; } }
+          o.sig[k] = strHash(mt);
+          if(mt === v){ o.at[k] = Math.max(at, mine); o.sent[k] = Math.max(Number(o.sent[k]) || 0, at); }
+          else o.at[k] = Math.max(at, mine) + 1;   // the merged parts go back up
+          return;
+        }
         if(k === 'gn_resume' && v !== null && cur !== null){
           tie = stTie(cur, v);
           var m = mergeResume(cur, v);

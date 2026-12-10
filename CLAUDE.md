@@ -2221,6 +2221,30 @@ Underlying principles for everything:
   The scratchpad's `newgames/continuo/` has `shots.js` (scenes setup, start, mid, peek, bad, nohint, zoom, over, solo,
   five, three at any window), `tune.js` (two skills head to head) and `finddemo.js`.
 
+## Arcade tickets (2026-12-10; Tim: "give arcade its own ticket bankroll. we can work on prizes later")
+
+- One ticket bankroll a person across every arcade game, kept in `arcade_tickets` (follows the PIN; never rename it).
+  Each device writes only its own part: `{d: {<device id>: {a: changed at, p: {<name>: {e: earned, s: spent, g: {<game>:
+  n}}}, l: [[t, game, name, n]] (its last 30)}}}`, so two devices never overwrite each other's tickets; a person's
+  balance is every part's earned less spent, names matched without case. sync.js merges it part by part
+  (`mergeTickets`, the same way as `gn_resume`) and it never reloads a page (`ST_NORELOAD`). The device id is the kit's
+  `fgh_usage_dev`. Skee-ball's old `boardwalk_tickets` is read as a fixed part `skee` (worked out on every read, never
+  written), so it counts once on every device.
+- The block "Arcade tickets" in kit.js: `Kit.record` pays any game whose catalog category is arcade by `TIX_PAY[game]`
+  (a rule from the record, with a `say` sentence that the Tickets sheet's What each game pays button opens in a sheet of its own, kept out of the history); a game may
+  pass `tickets: [{name, n}]` to pay its own way (Skee-ball) or `tickets: false` to pay nothing. Computer players never
+  earn; online only this device's person is paid; a winner's bonus only when two or more people played; at most 1,000 a
+  game. A new arcade game gets a line in `TIX_PAY`.
+- What a player sees: the results card has a strip under its title, a row a person with a ticket stub, their name, how
+  many they have in all and the tickets counting up (`tixStrip`); a game with no Kit.win card gets the same strip at the
+  top of the screen for a few seconds (`tixPop`, after any initials entry). A tap on the strip opens the Tickets sheet
+  (`tixSheet`, laid out as Casino's Bankroll history is and drawn alike in Blocks: your tickets large, Earned, Spent and
+  Best game, other players' tickets, the history, what each game pays). The home screen's Arcade heading has a button
+  with your tickets and one for High scores, the same button as Casino's bankroll (`Kit.tickets.chip`); no section
+  heading shows a game count (Tim, 2026-12-10).
+- Prizes come later: `Kit.tickets.spend(name, n, what)` takes tickets off (it adds to `s` and logs a negative line) and
+  returns false when there aren't enough. `Kit.tickets` also has `balance`, `all`, `log`, `add`, `sheet`, `rules`, `last`.
+
 ## Skee-ball, built as Boardwalk Roll (2026-12-05; Tim: "add a skee ball game ... be inventive ... maybe even some 3-D models ... really polished")
 
 - An alley roll game, shown to players as **Skee-ball** (Tim, 2026-12-09: "rename the tile Skee-ball"; it was Boardwalk

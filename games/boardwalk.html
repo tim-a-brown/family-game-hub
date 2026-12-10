@@ -164,7 +164,7 @@
     '<h3>Ring Climb</h3><p>Drop a ball in the 10, then the 20, the 30, the 40 and the 50, in that order. A ball in any other hole doesn\'t count. ' +
     'Whoever finishes first wins; everyone finishes the round, so a player who finishes in the same round with fewer balls wins, and the same number of balls is a tie. After eight rounds the one who has climbed highest wins.</p>' +
     '<h3>Fireballs</h3><p>With Fireballs on, three balls in a row of 40 or more set your next ball on fire. A fireball scores double, and you stay on fire for as long as each ball scores 40 or more.</p>' +
-    '<h3>Tickets</h3><p>Every game pays tickets: one for every 10 points, and the winner gets 25 more. Your tickets add up from game to game.</p>' +
+    '<h3>Tickets</h3><p>Every game pays tickets: one for every 10 points, and the winner gets 25 more. Your tickets go into your arcade tickets, which every arcade game adds to.</p>' +
     '<h3>Hints</h3><p>With Hints on, a dotted line shows your aim as you flick and a ring on the target shows where the ball will come down.</p>' +
     '<p class="k-dim">Skee-ball is our own take on the classic alley roll game found on boardwalks and in arcades.</p>';
 
@@ -190,7 +190,8 @@
   }
   function clearSave() { try { localStorage.removeItem(SAVE); } catch (e) {} Kit.resume.clear(); }
   function load() { try { var s = JSON.parse(localStorage.getItem(SAVE)); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
-  function tickets() { try { return JSON.parse(localStorage.getItem(TIX)) || {}; } catch (e) { return {}; } }
+  // everyone's arcade tickets (the bankroll every arcade game shares: Kit.tickets), {name: tickets}
+  function tickets() { var o = {}; try { Kit.tickets.all().forEach(function (r) { o[r.name] = r.n; }); } catch (e) {} return o; }
 
   // ── Setup ─────────────────────────────────────────────────────────────────
   function showSetup() {
@@ -615,14 +616,14 @@
     }
     var tie = winners.length > 1, champ = winners[0].p;
     // tickets: one for every 10 points, the winner 25 more (Ring Climb: 20 a ring climbed)
-    var tk = tickets(), paid = [];
+    // (they go into the arcade's ticket bankroll through Kit.record's tickets, below)
+    var paid = [];
     S.players.forEach(function (p) {
       if (p.cpu) return;
       var n = S.mode === 'ladder' ? p.step * 20 + (p.done ? 30 : 0) : C.tickets(p.score);
       if (!tie && p === champ && S.players.length > 1) n += 25;
-      tk[p.name] = (tk[p.name] || 0) + n; paid.push({ p: p, n: n, all: tk[p.name] });
+      if (n > 0) paid.push({ p: p, n: n, all: 0 });
     });
-    try { localStorage.setItem(TIX, JSON.stringify(tk)); } catch (e) {}
     // the history
     var hl = [];
     var evs = S.ev.slice().sort(function (a, b) { return b.p - a.p; }), seen = {};
@@ -641,9 +642,10 @@
       players: S.players.map(function (p) { return { name: p.name, score: S.mode === 'ladder' ? p.step : p.score, cpu: p.cpu }; }),
       winner: tie ? null : champ.name,
       rounds: rnds, highlights: hl.slice(0, 6),
-      summary: modeName,
+      summary: modeName, tickets: paid.map(function (x) { return { name: x.p.name, n: x.n }; }),
       detail: { m: S.mode, f: S.fire ? 1 : 0, p: S.players.map(function (p) { return { b: p.b, x: p.m || '', h: p.h || '', l: p.l || '', s: p.score, st: p.step, d: p.done || 0, hp: p.st.hops, fb: p.st.fire }; }) }
     });
+    paid.forEach(function (x) { try { x.all = Kit.tickets.balance(x.p.name); } catch (e) {} });
     clearSave();
     var humans = S.players.filter(function (p) { return !p.cpu; });
     var solo = S.players.length === 1;
