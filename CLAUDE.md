@@ -2229,7 +2229,13 @@ Underlying principles for everything:
   finger speed and the odds of each hole for a player as steady as Easy to Expert (finger speed varying 35%, 22%, 13%,
   7%). **Pulling the ball back** (Tim, the same day: "allow for pullback of the ball before throw a little with some rubber band effect"): a finger dragged down from where it came down draws the ball back toward you against a resistance you can feel, with nothing drawn to hold it (Tim: "no ACTUAL rubber band--just sort of a resistance effect"; `pullTo` in boardwalk.html, `pullBall` in scene.js, at most `PULL` 0.2 m, stiffer the farther it goes, a creak and a light haptic every fifth of the stretch); let go without a flick and it springs home with a wobble (`springRun`), flick and it twangs. It is feel only: the throw's speed is still the finger's speed up the screen, so a pull changes no shot; the aim and the curve were scaled down so the longer lane bends a ball as far as before): speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
   point from where it starts across the lane, curve from how the path bent (`shotFrom`). Hints draw the aim line and the
-  landing ring (`C.landing`). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
+  landing ring (`C.landing`). **Friction and knocks** (Tim, 2026-12-10: "add a little friction to the rings so the ball
+  slows down a bit faster going back and forth ... make it clearer somehow that it bounced off something"): on the board
+  a ball rolls against 1.0 m/s2 of friction (`roll` in `board`), a pipe gives back 0.4 of the speed into it and takes a
+  fifth of the speed along its face, and a knock faster than 0.6 m/s pops the ball up off the board a little; a ball
+  swings side to side about a third as often, and every hole and skill scores as before (AIMS0 unchanged). A knock on a
+  pipe, a cup's rim or a wall lights that pipe for 0.4 s and sends a ring of light out from where it struck (`knock`,
+  `lipHit`, `pings` in scene.js), with a louder clack and a light haptic. Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
   `boardwalk_tickets`. Robots throw as a player does (`aims` looks for each ring among the shots that land on the board, 2.6 to `LOB`, and
   takes the steadiest hit, the one with the most hits round it): Easy about 285 a game, Normal 350, Hard 410 (it tries the
