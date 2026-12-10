@@ -1,9 +1,10 @@
 'use strict';
-// History view: Boardwalk Roll. The target with a dot in its hole for every ball (in the player's color), the score
+// History view: Skee-ball (boardwalk). The board to scale with where every ball came down (in the player's color), the score
 // sheet ball by ball (a hot ring or a fireball's multiplier under its points), and the game's numbers.
 // The detail (games/boardwalk.html end()): {m: 'classic'|'hot'|'ladder', f: fireballs on, p: [{b: a code a ball
 // ('0' nothing, '1'-'5' the 10 to the 50, 'A' a 100), x: each ball's multiplier, h: the hole (L or R for a 100),
-// s: score, st: rings climbed, d: the ball that finished the climb, hp: balls that hopped in, fb: fireballs that scored}]}
+// l: where each ball first hit the board, two letters a ball (BoardwalkCore.landCode; '..' never reached it, '**' not
+// known), s: score, st: rings climbed, d: the ball that finished the climb, hp: balls that hopped in, fb: fireballs that scored}]}
 (function () {
   if (!window.HistView) return;
   var C = window.BoardwalkCore;
@@ -15,30 +16,15 @@
     '.bwv-t td.b small{display:block;font-size:.62em;font-weight:700;opacity:.85;margin-top:-1px;}'
   ].join(''));
 
+  // the board to scale (BoardwalkCore.chart): a dot where each ball first hit the board, a line to where it ended
   function target(ps, ui) {
-    if (!C) return null;
-    var B = C.BOARD, W = 300, H = Math.round(W * B.len / (B.half * 2) * 0.62), sx = W / (B.half * 2), sy = H / B.len, id = 'bwv' + (++uid);
-    var X = function (u) { return (u + B.half) * sx; }, Y = function (v) { return H - v * sy; };
-    var s = '<svg viewBox="0 -4 ' + W + ' ' + (H + 30) + '" role="img" aria-label="The target with every ball">';
-    s += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1340"/><stop offset="1" stop-color="#0d0a24"/></linearGradient></defs>';
-    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="url(#' + id + ')"/>';
-    C.RINGS.forEach(function (rg) {
-      s += '<ellipse cx="' + X(rg.c[0]) + '" cy="' + Y(rg.c[1]) + '" rx="' + (rg.r * sx).toFixed(1) + '" ry="' + (rg.r * sy).toFixed(1) + '" fill="' + (rg.cup ? '#0b0718' : COL[rg.pts]) + '" fill-opacity="' + (rg.cup ? 1 : 0.55) + '" stroke="' + (rg.cup ? COL[rg.pts] : '#efe6d2') + '" stroke-width="2"/>';
+    if (!C || !C.chart) return null;
+    var balls = [];
+    ps.forEach(function (p, i) {
+      var hs = String(p.h || ''), ls = String(p.l || '');
+      for (var k = 0; k < hs.length; k++) balls.push({ c: ui.color(i), k: hs.charAt(k), l: ls.substr(k * 2, 2) });
     });
-    C.RINGS.forEach(function (rg) { s += '<text x="' + X(rg.h[0]) + '" y="' + (Y(rg.h[1]) + 4) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" opacity=".6" font-family="system-ui">' + rg.pts + '</text>'; });
-    var spots = {};
-    ps.forEach(function (p, i) { String(p.h || '').split('').forEach(function (c) { (spots[c] = spots[c] || []).push(i); }); });
-    Object.keys(spots).forEach(function (k) {
-      var v = VAL[k], rg = k === 'L' || k === 'R' ? C.RINGS.filter(function (r) { return r.id === k; })[0] : v ? C.RINGS.filter(function (r) { return r.pts === v && !(r.pts === 100); })[0] : null;
-      spots[k].forEach(function (pi, n) {
-        var cx, cy;
-        if (!rg) { cx = 14 + (n % 22) * 11; cy = H + 13 + Math.floor(n / 22) * 10; }
-        else { var a = n * 2.4, rr = 5 + Math.sqrt(n) * 4.6; cx = X(rg.h[0]) + Math.cos(a) * rr; cy = Y(rg.h[1]) + Math.sin(a) * rr * 0.8; }
-        s += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4.2" fill="' + ui.color(pi) + '" stroke="#fff" stroke-width="1.2"/>';
-      });
-    });
-    s += '<text x="' + (W - 4) + '" y="' + (H + 18) + '" text-anchor="end" font-size="10.5" fill="#fff" opacity=".5" font-family="system-ui">Gutter and short</text>';
-    return s + '</svg>';
+    return C.chart(balls, { id: 'h' + (++uid) });
   }
 
   HistView.register('boardwalk', function (e, ui) {
@@ -50,7 +36,7 @@
     var fb = ps.reduce(function (a, p) { return a + (p.fb || 0); }, 0), hops = ps.reduce(function (a, p) { return a + (p.hp || 0); }, 0);
     out.push(ui.stats([['Balls rolled', all.length], d.m !== 'ladder' ? ['Best ball', best] : null, ['In the 100s', n100], ['In the 50', n50], fb ? ['Fireballs that scored', fb] : null, hops ? ['Hopped in', hops] : null, ['Gutter or short', gut]].filter(Boolean)));
     var pic = target(ps, ui);
-    if (pic) out.push(ui.section('Where every ball went', [ui.picture(pic, { max: 360 }), ps.length > 1 ? ui.el('p', { class: 'dv-note', text: 'Each dot is a ball, in its player’s color.' }) : null], { icon: 'target' }));
+    if (pic) out.push(ui.section('Where every ball went', [ui.picture(pic, { max: 380 }), ui.el('p', { class: 'dv-note', text: (ps.some(function (p) { return p.l; }) ? 'Each dot is where a ball first hit the board, with a line to where it ended up' : 'Each dot is a ball, by the hole it went in') + (ps.length > 1 ? ', in its player’s color.' : '.') })], { icon: 'target' }));
     // the sheet, ball by ball
     var n = Math.max.apply(null, ps.map(function (p) { return String(p.b || '').length; }).concat([1]));
     var head = ['']; for (var k = 0; k < n; k++) head.push(String(k + 1)); if (d.m !== 'ladder') head.push('Total');

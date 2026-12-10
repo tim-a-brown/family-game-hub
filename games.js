@@ -208,7 +208,7 @@ var GAMES = [
   { id: 'cubehopper',  name: 'Q*bert',       color: '#000', cat: 'arcade', min: 1, max: 1, tag: 'Hop the pyramid, change every cube', play: 'cubehopper', demo: 1 },
   { id: 'paddleball',  name: 'Pong',         color: '#000', cat: 'arcade', min: 1, max: 2, tag: 'Classic two-paddle table tennis', play: 'paddleball', demo: 1 },
   { id: 'pinball',     name: 'Pinball',      color: '#000', cat: 'arcade', min: 1, max: 1, tag: 'Six 3D tables: flip, ramp, lock, multiball', play: 'pinball', demo: 1 },
-  { id: 'boardwalk',   name: 'Boardwalk Roll', color: '#e0315a', cat: 'arcade', min: 1, max: 6, tag: 'Skee-ball style: roll up the lane for the 50 and the 100s', play: 'boardwalk', demo: 1 },
+  { id: 'boardwalk',   name: 'Skee-ball', color: '#e0315a', cat: 'arcade', min: 1, max: 6, tag: 'Roll up the lane for the 50 in the middle and the 100s in the corners', play: 'boardwalk', demo: 1 },
   { id: 'minesweeper', name: 'Minesweeper',  color: '#64748b', cat: 'arcade', min: 1, max: 1, tag: 'Clear the field without a boom', play: 'minesweeper', demo: 1 },
   { id: 'carmen',      name: 'Carmen Sandiego', color: '#c81e24', cat: 'arcade', min: 1, max: 1, tag: 'Track V.I.L.E. thieves around the world and through time', play: 'carmen', demo: 1 },
   { id: 'hotdogstand', name: 'Hot Dog Stand', color: '#d6402f', cat: 'arcade', min: 1, max: 1, tag: 'Run the stadium stand for a season', play: 'hotdogstand', demo: 1 },
