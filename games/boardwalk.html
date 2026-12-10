@@ -676,9 +676,10 @@
     var vx = (b[1] - a[1]) / dt / href;
     if (vy < (final ? 0.24 : 0.18)) return null;
     d.up = true;
-    // a relaxed flick of about 0.5 screen heights a second lobs (4.9 m/s: up past the rings and down), 0.7 is the 50s,
-    // under 0.3 rolls softly straight in off the low ramp, and a hard 1 flies to the top of the board
-    var s = Math.max(1.6, Math.min(9.6, 2.4 + 5.0 * vy));
+    // the speed eases off as the flick gets harder, as an arm does: a gentle 0.3 screen heights a second comes up
+    // short, 0.4 the 10s and 20s, a relaxed 0.6 the 50s, 0.8 and up the outer rings, and the hardest flick only
+    // reaches the back wall (5 m/s), so every shot arcs forward and lands on the board
+    var s = 1.9 + 3.1 * (1 - Math.exp(-Math.max(0, vy - 0.2) / 0.6));
     var ang = Math.max(-0.075, Math.min(0.075, Math.atan2(vx, vy) * 0.165));
     // the curve: how far the middle of the upward stroke strayed from the straight line between its ends
     var w = 0, upPts = pts.filter(function (p, i) { return i === 0 || p[2] <= pts[0][2]; });

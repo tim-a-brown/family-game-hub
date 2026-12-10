@@ -2208,26 +2208,26 @@ Underlying principles for everything:
   from flat to the launch angle (`humpY`, `humpSlope`; `HUMP.h` follows from `len` and `ang`), so the ball leaves along
   it with no kink, and on it the ball keeps its speed along the curve less what the climb takes, a quarter to a third of
   a ring shot's speed. The first landing keeps half the ball's speed along the board (`keep`), so it lands and rolls.
-  **The lob** (Tim, 2026-12-10, with a video of a real machine: the ball rises past the top of the rings, hangs about
-  half a second and drops into a ring from above; then, of a steep ramp, "way too tall", with a photo of a real lane):
-  the ramp is low, 0.115 m, leaving at 0.64 rad over 0.32 m, and the hang time comes from the ball's speed, as on a
-  real machine. A roll of 4.8 m/s or more (`LOB` in core.js) flies 0.42 to 0.6 s, meets the back of the cabinet (an
-  upright wall over the board's top edge) and drops nearly straight onto the top of the board; a soft roll of 2.8 to
-  4.4 jumps straight into the rings in about a quarter second. A net at 0.95 m stops a lob from leaving the cabinet.
+  **The flight** (Tim, 2026-12-10, with videos and photos of a real machine: "way too tall" of a ramp, then of lobs that
+  rose and hit the back of the cabinet, "seems like it's just going straight up once it hits the ramp and not landed on
+  a tilted board"): the ramp is low, 0.115 m, leaving at 0.64 rad over 0.32 m. Every shot a flick can make (2 to 5 m/s)
+  arcs forward off it for about a quarter second and lands on the tilted board, then rolls up and into a ring: 2.8 the
+  10s, 3.6 the 50, 4.0 to 4.6 the outer rings and the 100s. Only a roll past 4.6 (`LOB` in core.js) meets the back of
+  the cabinet (an upright wall over the board's top edge) and drops; a net at 0.95 m keeps any ball in the cabinet.
   **The ball on the screen** (Tim: "make the ball look bigger and then kind of shrink while it's in midair to where it
   lands", "make it look like the ball is rolling ... with imperfections on the texture"): drawn `BIG` (1.6) times its size
   on the lane, eased to true size through the flight by the moment it lands (the physics keep the true size); it turns by
   the distance over its drawn radius, and its texture is a worn ball's (nicks, scuffs, scratches, a burned maker's ring,
   a dark band: `woodBallTex`). The camera leans in by the ball's progress up the alley, eased by time, not frames.
 - A flick is the shot (Tim, 2026-12-10: the throw's speed should look like what the ramp gives on a real machine):
-  `s = 2.4 + 5 vy`, so a relaxed flick of about 0.5 screen heights a second lobs, 0.7 is the 50s, under 0.3 rolls softly
-  straight in, 1 flies to the top of the board; the aim and the curve were scaled down so the longer lane bends a ball as far as before): speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
+  `s = 1.9 + 3.1 (1 - e^(-(vy - 0.2) / 0.6))`, easing off as the flick gets harder: 0.4 screen heights a second the 10s
+  and 20s, a relaxed 0.6 the 50, 0.8 and up the outer rings, and the hardest flick only reaches the back wall at 5 m/s; the aim and the curve were scaled down so the longer lane bends a ball as far as before): speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
   point from where it starts across the lane, curve from how the path bent (`shotFrom`). Hints draw the aim line and the
   landing ring (`C.landing`). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
-  `boardwalk_tickets`. Robots lob as a player does (`aims` looks for each ring among the lobs first and takes the steadiest hit, the one with
-  the most hits round it; the 100s are straight shots at 4.45): Easy about 280 a game, Normal 340, Hard 400 (it tries the
-  100s, with a shakier aim), Expert 510.
+  `boardwalk_tickets`. Robots throw as a player does (`aims` looks for each ring among the shots that land on the board, 2.6 to `LOB`, and
+  takes the steadiest hit, the one with the most hits round it): Easy about 285 a game, Normal 350, Hard 410 (it tries the
+  100s, with a shakier aim), Expert 520.
 - **The lit backglass** (Tim, 2026-12-09: "a classic Skee-Ball arcade style lit background"): the panel over the board is
   one canvas painted once (`marqueeTex` in scene.js, again only when the lettering's face arrives): a sunburst from the
   score window, a chrome-bezeled arch of red lacquer with gold rays and a gold neon line, SKEE-BALL drawn as a cover

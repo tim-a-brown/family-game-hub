@@ -258,24 +258,24 @@
   // Each skill aims at a hole it rates by its own steadiness, then its hand shakes by that much.
   var LEVELS = {
     easy: { sx: 0.05, ss: 0.17, sa: 0.016, aim: [30, 40], look: 0 },
-    normal: { sx: 0.03, ss: 0.11, sa: 0.008, aim: [30, 40, 50], look: 6 },
-    hard: { sx: 0.014, ss: 0.09, sa: 0.02, aim: [40, 50, 100], look: 12 },
+    normal: { sx: 0.03, ss: 0.16, sa: 0.008, aim: [30, 40, 50], look: 6 },
+    hard: { sx: 0.014, ss: 0.075, sa: 0.02, aim: [40, 50, 100], look: 12 },
     expert: { sx: 0.012, ss: 0.10, sa: 0.011, aim: [40, 50, 100], look: 16 }
   };
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function gauss(r) { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
-  var LOB = 4.8;                       // the slowest roll that lobs: up past the rings, onto the back wall and down
-  var AIMS = null, AIMS0 = {"10":{"s":7.42,"a":-0.012},"20":{"s":5,"a":-0.018},"30":{"s":5.3,"a":-0.012},"40":{"s":5.56,"a":-0.003},"50":{"s":5.98,"a":-0.003},"L":{"s":4.45,"a":-0.07},"R":{"s":4.45,"a":0.07}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var LOB = 4.6;                       // the fastest roll that still lands on the board itself; faster ones meet the back wall
+  var AIMS = null, AIMS0 = {"10":{"s":4.4,"a":-0.024},"20":{"s":4.18,"a":-0.012},"30":{"s":3.92,"a":-0.012},"40":{"s":3.4,"a":-0.012},"50":{"s":3.56,"a":0},"L":{"s":4.48,"a":-0.06},"R":{"s":4.48,"a":0.06}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }
     AIMS = {};
-    // a real player lobs: a hard roll that leaves the low ramp fast, rises over the rings and drops in.
-    // So every hole is aimed for among the lobs first (LOB: the slowest roll that does that).
+    // a real player's ball leaves the low ramp, arcs forward and lands on the board, then rolls in.
+    // So every hole is aimed for among the shots that land on the board first (no faster than LOB).
     var grid = {};
-    for (var gs = LOB; gs <= 7.6; gs += 0.02) {
+    for (var gs = 2.6; gs <= LOB; gs += 0.02) {
       for (var ga = -0.12; ga <= 0.12001; ga += 0.003) {
         var gr = roll({ x: 0, a: ga, s: gs, w: 0 }), gk = String(gr.hole);
         (grid[gk] = grid[gk] || []).push([gs, ga]);
