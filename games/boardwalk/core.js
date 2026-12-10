@@ -114,7 +114,7 @@
       // the air and drops nearly straight down onto the top of the board, as it does off a real machine's back
       if (z > BOARD.z + BOARD.len * CT - R && vz > 0) {
         if (ev) ev.push({ k: 'back', t: t, u: x, v: (y - BOARD.y) * ST + (z - BOARD.z) * CT, sp: vz });
-        vz = -vz * 0.04; vx *= 0.6; if (vy > 0) vy *= 0.3;   // (it gives up nearly all its way forward, so it drops down the face of the back, onto the top of the board where the 100s are)
+        vz = -vz * 0.14; vx *= 0.6; if (vy > 0) vy *= 0.3;   // (it gives up most of its way forward and drops down the face of the back; only a roll just past the board's top drops into a 100, a harder one bounces farther down the board)
       }
       // the net over the board stops a lob that would fly over the cabinet
       if (y > 0.95 && vy > 0) vy = -vy * 0.3;
@@ -275,7 +275,7 @@
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
   var LOB = 4.6;                       // the fastest roll that still lands on the board itself; faster ones meet the back wall
   var BANK = 5.6;                      // the hardest roll the robots throw: a ball that meets the back drops down its face onto the board's top, where the 100s are
-  var AIMS = null, AIMS0 = {"10":{"s":4.4,"a":-0.024},"20":{"s":4.18,"a":-0.012},"30":{"s":3.92,"a":-0.012},"40":{"s":3.4,"a":-0.012},"50":{"s":3.56,"a":0},"L":{"s":4.62,"a":-0.066},"R":{"s":4.62,"a":0.063}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var AIMS = null, AIMS0 = {"10":{"s":4.4,"a":-0.024},"20":{"s":4.18,"a":-0.012},"30":{"s":3.92,"a":-0.012},"40":{"s":3.4,"a":-0.012},"50":{"s":3.56,"a":0},"L":{"s":4.58,"a":-0.063},"R":{"s":4.58,"a":0.063}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }

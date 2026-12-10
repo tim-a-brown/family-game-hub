@@ -794,7 +794,17 @@ export function create(canvas, opts) {
       anim = true;
     });
     if (shotRun) {
-      const s = shotRun, el = (now - s.start) / 1000;
+      // the shot's own clock: it runs slower while the ball hangs in the air at the top of its arc, or drops down the
+      // back of the cabinet, so the eye can catch the moment it turns (the path and its events are on this clock too)
+      const s = shotRun;
+      if (s.vt == null) s.vt = 0;
+      { const q = s.pts[s.i], q2 = s.pts[Math.min(s.pts.length - 1, s.i + 3)];
+        const vy = q && q2 && q2[3] > q[3] ? (q2[1] - q[1]) / (q2[3] - q[3]) : 9;
+        const up = s.vt > s.tFly && s.vt < s.tLand;
+        const want = up ? 0.4 + 0.6 * Math.min(1, Math.abs(vy) / 1.4) : 1;
+        s.rate = s.rate == null ? want : s.rate + (want - s.rate) * (1 - Math.exp(-tdt * 14));
+        s.vt += tdt * s.rate; }
+      const el = s.vt;
       // find the point on the path for this moment
       while (s.i < s.pts.length - 1 && s.pts[s.i + 1][3] <= el) s.i++;
       const a = s.pts[s.i], b = s.pts[Math.min(s.pts.length - 1, s.i + 1)];

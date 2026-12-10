@@ -2216,9 +2216,16 @@ Underlying principles for everything:
   the cabinet (an upright wall over the board's top edge) and drops down its face onto the board's top, as on a real
   machine, so a hard roll aimed at a corner banks into a 100 (Tim, 2026-12-10: "is it possible to hit the 100s ... feel
   like the ball hits a ceiling"; the back used to throw it far down the board). A 100 cup has a rim to kick a ball out
-  only on the sides facing the board, since it sits flush against the backboard and the side wall. Any roll from 4.4 to
-  5.6 aimed about 0.065 rad to a side scores a 100; straight up, a hard roll drops to the 10. The robots aim for the
-  100s up to `BANK` (5.6); Hard and Expert shake more (`sa` 0.036, 0.025) to stay about 425 and 535 a game.
+  only on the sides facing the board, since it sits flush against the backboard and the side wall. The back gives
+  back 0.14 of a ball's speed into it (Tim, the same day, after 0.04 made every hard corner roll a 100: "now the 100
+  seems too easy", and "a flick to the back left or right should be able to overshoot the 100s and drop back down to
+  the lowest non-zero number"): a 100 takes a roll of about 4.4 to 4.8 aimed 0.05 to 0.085 rad to a side (15% of the
+  shots from 4.0 to 5.6 and 0.03 to 0.1 rad; 44% at 0.04, 8% before the bank), and a harder corner roll overshoots and
+  drops back down the board to the 10. The robots aim for the 100s up to `BANK` (5.6); Hard and Expert shake more (`sa`
+  0.036, 0.025) to stay about 425 and 535 a game. **The hang at the top** (Tim: "it's hard to see the ball's pause at
+  the top of the launch arc"): the shot plays on its own clock in scene.js (`s.vt`, `s.rate`), which runs down to 0.4
+  of real time while the ball is in the air and moving slowly up or down, so its turn at the top and its drop down the
+  back can be seen; the physics are unchanged.
   A net at 0.95 m keeps any ball in the cabinet.
   **The ball on the screen** (Tim: "make the ball look bigger and then kind of shrink while it's in midair to where it
   lands", "make it look like the ball is rolling ... with imperfections on the texture"): drawn `BIG` (1.6) times its size
