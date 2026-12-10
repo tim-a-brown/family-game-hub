@@ -19,6 +19,9 @@
 /* ── The table ─────────────────────────────────────────────────────────── */
 .bw{position:fixed;inset:var(--bar) 0 0 0;display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;
   padding:0 0 0 0;background:#07040f;overflow:hidden;}
+.bw-fl table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px;}
+.bw-fl th{text-align:left;font-weight:600;font-size:13px;color:var(--text-dim,#aaa);padding:4px 6px;}
+.bw-fl td{padding:6px;border-top:1px solid var(--gl-line,rgba(255,255,255,.12));}
 .bw-side{display:flex;flex-direction:column;gap:8px;padding:8px 10px 6px;min-width:0;min-height:0;z-index:2;}
 .bw-side > *{flex:none;}
 .bw-side > .bw-room{flex:1 1 auto;}
@@ -32,11 +35,10 @@
 .bw-pl .av{overflow:hidden;}
 .bw-pl .av svg{width:20px;height:20px;}
 .bw-pl .av > :not(svg){width:100% !important;height:100% !important;margin:0 !important;}
-.bw-cap .dot{overflow:hidden;}
-.bw-cap .dot > :not(svg){width:100% !important;height:100% !important;margin:0 !important;}
 .bw-pl .nm{color:var(--text);font-weight:750;font-size:.86rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
 .bw-pl .sc{font-family:var(--display);font-weight:800;font-size:1.32rem;line-height:1;font-variant-numeric:tabular-nums;grid-row:span 2;text-align:right;}
-.bw-pl .pips{display:flex;gap:3px;flex-wrap:wrap;min-width:0;}
+.bw-pl .pips{display:flex;gap:3px;flex-wrap:wrap;min-width:0;align-items:center;}
+.bw-pl .pips i:nth-child(3n):not(:last-child){margin-right:5px;}
 .bw-pl .pips i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.14);flex:none;}
 .bw-pl .pips i.on{background:var(--pc);box-shadow:0 0 0 1px rgba(255,255,255,.3) inset;}
 .bw-pl .pips i.now{box-shadow:0 0 0 2px var(--lit);}
@@ -72,21 +74,32 @@
 .bw-pn .row:first-of-type{border-top:0;}
 .bw-pn .row b{font-variant-numeric:tabular-nums;}
 .bw-pn .note{font-size:.76rem;color:var(--text-3);margin-top:4px;}
-/* over the view: whose ball it is, the hot ring, the fireball, the points flying up */
-.bw-cap{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:9px;
-  padding:8px 15px 8px 9px;border-radius:999px;background:rgba(14,9,30,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  color:#fff;font-weight:700;font-size:.9rem;white-space:nowrap;pointer-events:none;max-width:calc(100% - 34px);transition:opacity .25s;}
-.bw-cap .dot{width:24px;height:24px;border-radius:50%;background:var(--c,#888);display:grid;place-items:center;font-size:.72rem;font-weight:800;flex:none;}
-.bw-cap .dot svg{width:17px;height:17px;}
-.bw-cap span{overflow:hidden;text-overflow:ellipsis;}
-.bw-cap small{font-weight:600;color:rgba(255,255,255,.66);font-size:.8rem;}
-.bw-tags{position:absolute;top:56px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;}
-.bw-tag{display:flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border-radius:999px;background:rgba(14,9,30,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
-  color:#fff;font-weight:750;font-size:.84rem;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s var(--spring);}
+/* over the view, kept to the corners beside the cabinet: the hot hole and the fireball as small lit chips,
+   and the hot hole called out once a ball on a marquee across the empty lane, which then folds into its chip */
+.bw-tags{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;}
+.bw-tag{display:flex;align-items:center;gap:5px;padding:4px 9px 4px 4px;border-radius:999px;background:rgba(14,9,30,.78);
+  box-shadow:inset 0 0 0 1.5px var(--rc,rgba(255,255,255,.2)),0 0 14px color-mix(in srgb,var(--rc,#000) 40%,transparent);
+  color:#fff;font-family:var(--display);font-weight:800;font-size:.95rem;line-height:1;font-variant-numeric:tabular-nums;
+  opacity:0;transform:scale(.6);transition:opacity .3s,transform .35s var(--spring);}
 .bw-tag.on{opacity:1;transform:none;}
-.bw-tag .ring{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.62rem;font-weight:900;color:#fff;background:var(--rc);box-shadow:0 0 12px var(--rc);}
-.bw-tag.fire{background:linear-gradient(90deg,rgba(120,30,0,.85),rgba(60,10,0,.8));box-shadow:inset 0 0 0 1px rgba(255,150,60,.5),0 0 18px rgba(255,100,20,.45);}
-.bw-tag.fire svg{width:18px;height:18px;color:#ffb45a;}
+.bw-tag.hot{margin-right:auto;}
+.bw-tag.fire{margin-left:auto;--rc:#ff8a2a;padding-left:6px;}
+.bw-tag .ring{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.6rem;font-weight:900;color:#fff;background:var(--rc);
+  box-shadow:0 0 10px var(--rc),inset 0 0 0 2px rgba(255,255,255,.35);}
+.bw-tag.fire svg{width:19px;height:19px;color:#ffb45a;filter:drop-shadow(0 0 4px #ff7a1a);}
+.bw-tag i{font-style:normal;font-size:.8em;opacity:.8;margin-right:1px;}
+.bw-mq{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);pointer-events:none;display:flex;align-items:center;gap:12px;
+  padding:12px 20px 12px 12px;border-radius:18px;background:rgba(14,9,30,.86);white-space:nowrap;
+  box-shadow:0 0 0 2px var(--rc),0 0 34px color-mix(in srgb,var(--rc) 55%,transparent);}
+.bw-mq::before{content:"";position:absolute;inset:-7px;border-radius:24px;pointer-events:none;
+  background:radial-gradient(circle,#fff6c8 0 1.6px,transparent 2.4px) 0 0/12px 12px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:4px;
+  animation:bwChase .5s steps(2) infinite;opacity:.9;}
+@keyframes bwChase{to{background-position:6px 0;}}
+.bw-mq .ring{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--rc);color:#fff;font-family:var(--display);font-weight:900;font-size:1.05rem;
+  box-shadow:0 0 18px var(--rc),inset 0 0 0 3px rgba(255,255,255,.4);}
+.bw-mq b{display:block;color:#fff;font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1.1;}
+.bw-mq small{display:block;color:rgba(255,255,255,.75);font-weight:650;font-size:.85rem;margin-top:2px;}
 .bw-pop{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-family:"Bungee",var(--display);font-size:2.1rem;color:#fff;pointer-events:none;
   text-shadow:0 0 14px var(--rc),0 0 3px var(--rc),0 2px 0 rgba(0,0,0,.5);animation:bwPop 1.25s cubic-bezier(.2,.8,.3,1) forwards;white-space:nowrap;}
 .bw-pop.big{font-size:3.1rem;}
@@ -118,8 +131,9 @@
 .bw.side .bw-plates{grid-template-columns:1fr;}
 .bw.side .bw-plates.two{grid-template-columns:1fr 1fr;}
 .bw.tall .bw-sheet{margin-top:0;}
-.bw.side .bw-cap{left:12px;transform:none;}
-.bw.side .bw-tags{top:10px;left:auto;justify-content:flex-end;flex-direction:column;align-items:flex-end;}
+.bw.side .bw-mq{top:56%;}
+.bw.side .bw-tags{flex-direction:column;align-items:flex-end;left:auto;}
+.bw.side .bw-tag.hot,.bw.side .bw-tag.fire{margin:0;}
 @media (prefers-reduced-motion: reduce){.bw-hint .fing{animation:none;}}
 </style>
 </head>
@@ -131,7 +145,7 @@
   var KEY = 'boardwalk', SAVE = 'boardwalk_state', TIX = 'boardwalk_tickets', HI = 'boardwalk';
   var C = window.BoardwalkCore;
   var app = document.getElementById('app');
-  var S = null, SC = null, LOCK = false, token = 0, last = null;
+  var S = null, SC = null, CV = null, LOCK = false, token = 0, last = null;
   var RING_COL = { 0: '#5b5870', 10: '#2d6cdf', 20: '#13a89e', 30: '#e3a91b', 40: '#ef6a1f', 50: '#e0315a', 100: '#b93fd6' };
   var LEVELS = [['easy', 'Easy', 'Rolls for the big rings and often comes up short or long.'],
     ['normal', 'Normal', 'Goes for the 40 and the 50 with a fairly steady hand.'],
@@ -141,8 +155,8 @@
   function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
 
   var RULES = '<p>Roll the ball up the lane. It climbs the hump at the end, flies into the target and drops into one of the holes. ' +
-    'Every hole is worth the number printed on the pipe round it: 10, 20, 30 and 40 in the rings, 50 in the small ring in the middle, and 100 in the two cups in the top corners.</p>' +
-    '<h3>How to roll</h3><p>Put your finger on the lane and flick it up toward the target. A faster flick rolls the ball harder and farther: a gentle one finds the 10, a quicker one the 40 and the 50 in the middle, and a very hard one, aimed a little to the side, the 100s. ' +
+    'Every hole is worth the number printed on the pipe round it: 40 in the top cup of the middle column and 30 in the cup under it, 20 in the ring round those two cups, 10 in the big curve round the 20, 50 in the cup above it all, and 100 in the two cups in the top corners. A ball that misses up top rolls back down the board along the side walls into the 10.</p>' +
+    '<h3>How to roll</h3><p>Put your finger on the lane and flick it up toward the target. A faster flick rolls the ball harder and farther: a gentle one finds the 10, a quicker one the 30 and the 40, a quicker one still the 50 at the top, and a hard one aimed a little to the side the 100s. Roll too hard at a 100 and the ball hits the back and drops to the 10. ' +
     'Flick a little to the left or right to aim, and start your flick to one side to roll from there. A flick that curves puts a curve on the ball.</p>' +
     '<p>Each ring is a short length of pipe standing up off the board, the inner ones a little taller. A ball running up the board may hop over a pipe into the next ring; one rolling back down meets the pipe and drops into its ring\'s hole. A ball that misses every ring rolls down to the gutter and scores nothing. A ball too slow to climb the hump comes back.</p>' +
     '<h3>A game</h3><p>Everyone rolls three balls a turn. In Classic and Hot Rings a game is three turns each, nine balls, and the highest total wins.</p>' +
@@ -161,7 +175,8 @@
     undo: false,
     menu: [
       { icon: 'trophy', label: 'High scores', onClick: function () { ArcadeHi.show(HI, 'Skee-ball'); } },
-      { icon: 'history', label: 'Past games', onClick: function () { Kit.history(KEY, { title: 'Skee-ball: past games' }); } }
+      { icon: 'history', label: 'Past games', onClick: function () { Kit.history(KEY, { title: 'Skee-ball: past games' }); } },
+      { icon: 'chart', label: 'Your flicks', onClick: function () { flickSheet(); } }
     ],
     rules: RULES
   });
@@ -227,7 +242,7 @@
   function needNow(p) { return S.mode === 'ladder' ? C.MODES.ladder.steps[(p || P()).step] : null; }
 
   // ── The table ─────────────────────────────────────────────────────────────
-  var T = null;   // {root, side, plates, sheet, room, view, canvas, cap, tags, hint}
+  var T = null;   // {root, side, plates, sheet, room, view, canvas, tags, hint}
   function tearTable() { if (SC) { try { SC.pause(true); } catch (e) {} } if (T && T.ro) T.ro.disconnect(); T = null; }
   function buildTable() {
     app.innerHTML = '';
@@ -238,15 +253,16 @@
     var room = Kit.el('div', { class: 'bw-room' });
     side.appendChild(plates); side.appendChild(sheet); side.appendChild(room);
     var view = Kit.el('main', { class: 'bw-view' });
-    var canvas = Kit.el('canvas', { 'aria-label': 'The alley' });
-    var cap = Kit.el('div', { class: 'bw-cap' });
-    var tags = Kit.el('div', { class: 'bw-tags' }, [Kit.el('div', { class: 'bw-tag hot' }), Kit.el('div', { class: 'bw-tag fire', html: Kit.icon('flame') + '<span>Fireball: double points</span>' })]);
+    // one alley for the whole visit: Play again and a new setup reuse the scene and its canvas, since a phone holds only
+    // a few WebGL contexts and a second 3D alley drawn beside the old one came up blank on an iPhone
+    var canvas = CV || (CV = Kit.el('canvas', { 'aria-label': 'The alley' }));
+    var tags = Kit.el('div', { class: 'bw-tags' }, [Kit.el('div', { class: 'bw-tag hot' }), Kit.el('div', { class: 'bw-tag fire', 'aria-label': 'Fireball: double points', html: Kit.icon('flame') + '<span><i>×</i>2</span>' })]);
     var hint = Kit.el('div', { class: 'bw-hint', html: '<div class="fing"></div><span>Flick the ball up the lane</span>' });
     var load = Kit.el('div', { class: 'bw-load', text: 'Setting up the alley' });
-    view.appendChild(canvas); view.appendChild(tags); view.appendChild(hint); view.appendChild(cap); view.appendChild(load);
+    view.appendChild(canvas); view.appendChild(tags); view.appendChild(hint); view.appendChild(load);
     root.appendChild(side); root.appendChild(view);
     app.appendChild(root);
-    T = { root: root, side: side, plates: plates, sheet: sheet, room: room, view: view, canvas: canvas, cap: cap, tags: tags, hint: hint, load: load };
+    T = { root: root, side: side, plates: plates, sheet: sheet, room: room, view: view, canvas: canvas, tags: tags, hint: hint, load: load };
     layout();
     T.ro = new ResizeObserver(function () { if (SC && T) SC.resize(T.view.clientWidth, T.view.clientHeight, window.devicePixelRatio); });
     T.ro.observe(view);
@@ -256,7 +272,8 @@
   }
   function makeScene(canvas, ready) {
     function go() { try { SC = window.BWScene.create(canvas, {}); } catch (e) { console.warn(e); return; } ready(); }
-    if (window.BWScene) go();
+    if (SC) { SC.pause(false); requestAnimationFrame(ready); }
+    else if (window.BWScene) go();
     else {
       window.addEventListener('bw-scene', go, { once: true });
       if (!document.getElementById('bw-mod')) { var s = document.createElement('script'); s.type = 'module'; s.id = 'bw-mod'; s.src = 'boardwalk/scene.js'; document.head.appendChild(s); }
@@ -294,7 +311,7 @@
     else { layout(); paint(); }
   });
 
-  function paint() { if (!T || !S) return; paintPlates(); paintSheet(); paintCap(); paintTags(); if (SHAPE === 'desk') paintRoom(); }
+  function paint() { if (!T || !S) return; paintPlates(); paintSheet(); paintTags(); if (SHAPE === 'desk') paintRoom(); }
   function avatar(p) { if (p.cpu) { var f = Kit.botFace ? Kit.botFace(p.level, p.color) : null; return f && f.outerHTML ? f.outerHTML : typeof f === 'string' ? f : Kit.icon('bot'); } return Kit.esc((p.name || '?').charAt(0).toUpperCase()); }
   function paintPlates() {
     var h = '';
@@ -338,21 +355,37 @@
   }
   function maxBalls() { return Math.max.apply(null, S.players.map(function (p) { return p.b.length + 1; })); }
   function short(n) { n = String(n || ''); return n.length > 9 ? n.split(' ')[0].slice(0, 9) : n; }
-  function paintCap(txt) {
-    if (!T) return;
-    if (S.over) { T.cap.style.opacity = 0; return; }
-    var p = P(), what;
-    if (S.mode === 'ladder') what = p.done ? 'finished' : 'needs the ' + needNow(p);
-    else what = 'ball ' + (S.ball + 1) + ' of 3';
-    T.cap.style.opacity = 1;
-    T.cap.innerHTML = '<div class="dot" style="background:' + p.color + '">' + avatar(p) + '</div><span>' + Kit.esc(txt || (p.name + ', ' + what)) + '</span>' +
-      (S.mode !== 'ladder' && S.players.length > 1 ? '' : S.mode === 'ladder' ? '<small>Ball ' + (S.ball + 1) + ' of 3</small>' : '<small>Round ' + (S.round + 1) + ' of 3</small>');
-  }
+  var hotSaid = '';
   function paintTags() {
     var hot = hotNow(), ht = T.tags.querySelector('.hot'), ft = T.tags.querySelector('.fire');
-    if (hot != null && !S.over) { ht.innerHTML = '<span class="ring" style="--rc:' + RING_COL[hot] + '">' + hot + '</span><span>' + (hot === 100 ? 'The 100s are hot: three times the points' : 'The ' + hot + ' is hot: three times the points') + '</span>'; ht.classList.add('on'); }
-    else ht.classList.remove('on');
+    if (hot != null && !S.over) {
+      var nm = hot === 100 ? 'The 100s are hot' : 'The ' + hot + ' is hot';
+      ht.style.setProperty('--rc', RING_COL[hot]);
+      ht.setAttribute('aria-label', nm + ': three times the points');
+      ht.innerHTML = '<span class="ring">' + hot + '</span><span><i>×</i>3</span>';
+      // once a ball, the new hot hole is called out on a marquee across the lane, which folds into its chip
+      var key = S.cur + ':' + ballNo() + ':' + hot;
+      if (key !== hotSaid) { hotSaid = key; marquee(hot, nm, ht); }
+      else if (!T.mq) ht.classList.add('on');
+    } else { ht.classList.remove('on'); if (T.mq) { T.mq.remove(); T.mq = null; } }
     ft.classList.toggle('on', !!(S.fire && P().onFire && !S.over));
+  }
+  function marquee(hot, nm, chip) {
+    if (T.load && T.load.isConnected) { setTimeout(function () { if (T && hotSaid === S.cur + ':' + ballNo() + ':' + hot) marquee(hot, nm, chip); }, 300); return; }
+    if (T.mq) T.mq.remove();
+    chip.classList.remove('on');
+    var m = Kit.el('div', { class: 'bw-mq', style: { '--rc': RING_COL[hot] }, html: '<span class="ring">' + hot + '</span><span><b>' + nm + '</b><small>Every point there counts three times</small></span>' });
+    T.view.appendChild(m); T.mq = m;
+    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    m.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.04)', offset: .6 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }], { duration: rm ? 1 : 380, easing: 'ease-out' });
+    setTimeout(function () {
+      if (T && T.mq !== m) return;
+      var a = m.getBoundingClientRect(), b = chip.getBoundingClientRect(), v = T.view.getBoundingClientRect();
+      var dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+      var an = m.animate([{ opacity: 1, transform: 'translate(-50%,-50%)' }, { opacity: 0, transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(.25)' }], { duration: rm ? 1 : 420, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
+      setTimeout(function () { chip.classList.add('on'); }, rm ? 0 : 300);
+      an.onfinish = function () { m.remove(); if (T && T.mq === m) T.mq = null; };
+    }, 1500);
   }
   function refreshScene() {
     if (!SC || !S) return;
@@ -414,9 +447,33 @@
     LOCK = true; S.rolled = 1; T.hint.classList.remove('on');
     var tk = token;
     var res = C.roll(shot, true);
+    if (shot.vy != null) logFlick(shot, res);
     Snd.start();
     SC.play(res, function (k, e) { onBallEvent(k, e, res); }).then(function () { if (tk === token) afterBall(res, shot); });
     SC.setBalls(Math.max(0, per() - S.ball - 1), false);
+  }
+  // Every flick a person makes on this device: the finger's speed, the ball's speed and where it went, so the flick's
+  // mapping can be set from real hands (Your flicks in the menu; boardwalk_flicks_dev stays on this device)
+  var FLK = 'boardwalk_flicks_dev';
+  function flicks() { try { return JSON.parse(localStorage.getItem(FLK)) || []; } catch (e) { return []; } }
+  function logFlick(shot, res) {
+    if (Kit.inDemo && Kit.inDemo()) return;
+    var l = flicks(); l.push({ t: Date.now(), f: +shot.vy.toFixed(2), s: +shot.s.toFixed(2), a: +shot.a.toFixed(3), w: +(shot.w || 0).toFixed(2), h: String(res.hole) });
+    if (l.length > 300) l = l.slice(-300);
+    try { localStorage.setItem(FLK, JSON.stringify(l)); } catch (e) {}
+  }
+  function holeName(h) { return h === 'L' || h === 'R' ? '100' : h === 'short' ? 'Short' : h === 'gutter' ? 'Gutter' : h === 'back' ? 'Back wall' : h; }
+  function flickSheet() {
+    var l = flicks().slice(-40).reverse();
+    var box = document.createElement('div'); box.className = 'bw-fl';
+    if (!l.length) { box.innerHTML = '<p class="k-dim">Roll a few balls and each flick shows up here with how fast your finger moved and where the ball went.</p>'; }
+    else {
+      var fs = l.map(function (x) { return x.f; }).sort(function (a, b) { return a - b; }), mid = fs[Math.floor(fs.length / 2)];
+      box.innerHTML = '<p class="k-dim">Your typical flick moves ' + mid.toFixed(2) + ' screen heights a second. A flick of about 1.5 rolls the ball into the 50.</p>' +
+        '<table><thead><tr><th>Finger</th><th>Ball</th><th>Where it went</th></tr></thead><tbody>' +
+        l.map(function (x) { return '<tr><td>' + x.f.toFixed(2) + '</td><td>' + x.s.toFixed(1) + ' m/s</td><td>' + holeName(x.h) + '</td></tr>'; }).join('') + '</tbody></table>';
+    }
+    Kit.sheet({ title: 'Your flicks', node: box });
   }
   function onBallEvent(k, e, res) {
     if (k === 'roll') Snd.roll(1);
@@ -424,7 +481,7 @@
     else if (k === 'fly') { Snd.roll(0); Snd.whoosh(); }
     else if (k === 'land') { Snd.land(Math.min(1, (e.sp || 2) / 5)); Kit.haptic('light'); Snd.roll(0.5); }
     else if (k === 'bounce') Snd.land(Math.min(1, (e.sp || 1) / 4) * 0.6);
-    else if (k === 'lip' || k === 'side' || k === 'rim') Snd.clack(Math.min(1, (e.sp || 0.5) / 2));
+    else if (k === 'lip' || k === 'side' || k === 'rim') { Snd.clack(Math.min(1, (e.sp || 0.5) / 1.6)); if ((e.sp || 0) > 0.6) Kit.haptic('light'); }
     else if (k === 'hop') { Snd.clack(0.8); }
     else if (k === 'back') Snd.thud(0.8);
     else if (k === 'drop') { Snd.roll(0); Snd.drop(e.pts); }
@@ -636,7 +693,8 @@
       if (e.button != null && e.button !== 0) return;
       try { view.setPointerCapture(e.pointerId); } catch (err) {}
       var pk = SC.pick(e.clientX, e.clientY);
-      drag = { id: e.pointerId, pts: [[performance.now(), e.clientX, e.clientY]], x0: pk ? clampX(pk.x) : 0 };
+      drag = { id: e.pointerId, pts: [[performance.now(), e.clientX, e.clientY]], x0: pk ? clampX(pk.x) : 0, y0: e.clientY, pl: 0, tk: 0 };
+      SC.pullBall(0);
       SC.placeBall(drag.x0);
       Snd.start();
     });
@@ -644,6 +702,7 @@
       if (!drag || e.pointerId !== drag.id) return;
       drag.pts.push([performance.now(), e.clientX, e.clientY]);
       if (drag.pts.length > 40) drag.pts.shift();
+      pullTo(drag, e.clientY);
       var sh = shotFrom(drag, false);
       if (sh) SC.showAim(sh, S.hints);
       else { var pk = SC.pick(e.clientX, e.clientY); if (pk && !drag.up) { drag.x0 = clampX(pk.x); SC.placeBall(drag.x0); } SC.showAim(null); }
@@ -657,12 +716,27 @@
       var sh = shotFrom(drag, true);
       // (the demo: whatever the finger did, the roll is the one the demo set up, so it comes out the same every time)
       if (RIG && Kit.inDemo && Kit.inDemo()) { sh = RIG; RIG = null; }
+      var pulled = drag.pl;
       drag = null;
-      if (!sh) { SC.showAim(null); return; }
+      if (!sh) { SC.showAim(null); SC.pullBall(0, true); if (pulled > 0.25) Snd.twang(pulled); return; }
+      if (pulled > 0.25) Snd.twang(pulled);
       roll(sh);
     };
     view.addEventListener('pointerup', up);
-    view.addEventListener('pointercancel', function () { drag = null; if (SC) SC.showAim(null); });
+    view.addEventListener('pointercancel', function () { drag = null; if (SC) { SC.showAim(null); SC.pullBall(0, true); } });
+  }
+  // drawing the ball back before the throw: the finger below where it came down pulls the ball toward you, harder
+  // the farther it goes, as a rubber band gets stiffer (it never passes PULL in scene.js); a creak every step of the
+  // stretch. Only looks and feel: the throw's speed is still the finger's speed up the screen
+  function pullTo(d, y) {
+    var href = Math.max(520, Math.min(1000, T.view.clientHeight));
+    var dy = Math.max(0, y - d.y0) / href;
+    var p = 1 - Math.exp(-dy / 0.11);
+    d.pl = Math.max(d.pl, p);   // (the deepest pull: the band's twang on the throw)
+    SC.pullBall(p);
+    var step = Math.floor(p * 5);
+    if (step > d.tk) { d.tk = step; Snd.creak(p); Kit.haptic('light'); }
+    else if (step < d.tk - 1) d.tk = step + 1;
   }
   function clampX(x) { return Math.max(-0.2, Math.min(0.2, x)); }
   // the shot a flick makes: its speed from how fast the finger moved up the screen at the end, its aim from which way
@@ -676,10 +750,15 @@
     var href = Math.max(520, Math.min(1000, T.view.clientHeight));
     var vy = -(b[2] - a[2]) / dt / href;             // screen heights a second, up is positive
     var vx = (b[1] - a[1]) / dt / href;
-    if (vy < (final ? 0.45 : 0.35)) return null;
+    if (vy < (final ? 0.24 : 0.18)) return null;
     d.up = true;
-    var s = Math.max(1.6, Math.min(8.4, 1.35 + 1.62 * vy));
-    var ang = Math.max(-0.12, Math.min(0.12, Math.atan2(vx, vy) * 0.42));
+    // the speed eases off as the flick gets harder, as an arm does. Set from Tim's own flicks (2026-12-10: timed from
+    // his recording, about 1.5 screen heights a second, a ball of 9 to 10 m/s under the old mapping): that flick rolls
+    // about 3.6 m/s, the 50; a gentle 0.6 the 10s, 1.0 the 30s and 40s, a hard 2.5 the 20s past the middle, and only
+    // a flick of 3.5 or more reaches the back wall (5.2 m/s at the most)
+    // Tim, the same day: "give the ball 5% more momentum on a flick", so every flick rolls 5% faster than that
+    var s = 1.05 * (1.9 + 3.3 * (1 - Math.exp(-Math.max(0, vy - 0.15) / 1.73)));
+    var ang = Math.max(-0.075, Math.min(0.075, Math.atan2(vx, vy) * 0.165));
     // the curve: how far the middle of the upward stroke strayed from the straight line between its ends
     var w = 0, upPts = pts.filter(function (p, i) { return i === 0 || p[2] <= pts[0][2]; });
     if (upPts.length >= 4) {
@@ -689,7 +768,7 @@
       w = Math.max(-0.35, Math.min(0.35, -dev / href * 2.2));
       if (Math.abs(w) < 0.04) w = 0;
     }
-    return { x: d.x0, a: ang, s: s, w: w };
+    return { x: d.x0, a: ang, s: s, w: w, vy: vy };
   }
 
   // ── Sound: the roll's rumble, the clack of a lip, the drop and its bell ───
@@ -727,7 +806,9 @@
       },
       gutter: function () { tone(150, 0, 0.3, 'sine', 0.14, 70); burst(0, 0.22, 0.05, 260, 0.8); },
       fire: function () { burst(0, 0.5, 0.08, 600, 0.5); tone(220, 0, 0.5, 'sawtooth', 0.04, 440); },
-      ticket: function () { burst(0, 0.025, 0.05, 3200, 3); }
+      ticket: function () { burst(0, 0.025, 0.05, 3200, 3); },
+      creak: function (k) { tone(180 + 260 * k, 0, 0.05, 'triangle', 0.025 + 0.03 * k, 200 + 300 * k); },
+      twang: function (k) { tone(120 + 90 * k, 0, 0.22, 'sawtooth', 0.05 * k, 60); burst(0, 0.05, 0.05 * k, 1400, 1.5); }
     };
   })();
 

@@ -2254,25 +2254,96 @@ Underlying principles for everything:
 ## Skee-ball, built as Boardwalk Roll (2026-12-05; Tim: "add a skee ball game ... be inventive ... maybe even some 3-D models ... really polished")
 
 - An alley roll game, shown to players as **Skee-ball** (Tim, 2026-12-09: "rename the tile Skee-ball"; it was Boardwalk
-  Roll). The id, files and keys stay `boardwalk`. **The board** (Tim, the same day): the rings are short lengths of wide
-  white pipe standing up off the board, nested, each inner one a little taller, its score printed round it (`pipeTex` in
-  scene.js); the 50 is the smallest pipe in the middle of the rings (no cup above them); the two 100 cups sit flush in
-  the top corners against the side walls and the backboard, so no gap is left for a ball to lodge beside or above them
-  (a ball had stuck beside a 100 cup). The board is short, as on a real alley (Tim, the same day: "the board is too
-  tall and the 100s are way too far away from the circles"): 0.70 m, the rings' middle at 0.40, the 100s just above and
-  beside the outer ring, every gap between pipes, cups and walls narrower than a ball. A ball only hops a pipe running up the board; one rolling down meets its face. `games/boardwalk.html` (catalog id `boardwalk`, Arcade, 1 to 6), the physics and
+  Roll). The id, files and keys stay `boardwalk`. **The board** is laid out as a real alley's (Tim, 2026-12-10, with a
+  photo of one, then "the 10 section is not a bowl that a ball that misses 100 or 50 could drop into. the 30 and 40
+  circles should touch", then "placing the 30 and 40 inside the 20 such that the hole for 20 is proportional to the
+  other two" and "the 10 curve should extend up the walls so there's no bump for a ball coming down the wall"): every
+  ring and cup is centered on one line up the middle, so 10 to 50 read in a column. The 40 cup sits over the 30 cup,
+  touching; the 20 is a ring round both, sharing the 40's top and reaching a hole's depth below the 30, so the 20 is
+  the crescent under the 30 with a hole the cups' size; the 10 is a curve under the 20 that runs into the side walls
+  (`arc` in `RINGS`: its front half only, its radius the board's half width, so its inside meets each wall with no
+  step), so a ball that misses up top rolls down the walls into the 10; the 50 is a cup just above the 20, a little
+  below the two 100s, which sit flush in the top corners against the side walls and the backboard. Every gap between two
+  pipes is wider than a ball or too narrow for one, and each hole sits where a ball comes to rest in its band (a hole
+  above that point left balls rocking beside it until the clock ran out). The pipes are 6 to 8 cm tall, so a label
+  reads clearly.
+  **The scores are printed where a real alley has them** (Tim, the same day: "the numbers should be visible on the
+  sides of the rings in the correct places", then "except for 100, all labels are above the hole they score"; `pipeTex`
+  and `OUT_LAB` in scene.js): each score is a paper label on the pipe just above its own hole: the 10 on the front of
+  the 20's pipe, the 20 on the front of the 30 cup, the 30, 40 and 50 inside their cups on the back walls, read over
+  the near rim, and each 100 on the front of its cup. The 10's curve has no label. The board is short, 0.70 m
+  (Tim, 2026-12-09: "the board is too tall and the 100s are way too far away from the circles"). A wide roll that lands
+  in a bottom corner, under the 10's curve, goes to the gutter. `regionAt` in core.js checks the cups before the two
+  rings, and each entry of `RINGS` says where the chart paints its score (`t`). A ball only hops a pipe running up the board; one rolling down meets its face. `games/boardwalk.html` (catalog id `boardwalk`, Arcade, 1 to 6), the physics and
   the robots in `games/boardwalk/core.js` (`BoardwalkCore`, deterministic, runs in Node), the three.js alley in
   `games/boardwalk/scene.js` (`BWScene`), history `hist/boardwalk.js`, demo `games/demos/boardwalk.js`,
   `node scripts/boardwalk-sim.js` (every speed up the lane, each skill's average over 400 balls; `--aims` prints the
   robots' aiming table, `AIMS0` in core.js, to paste in after any change to the lane, hump, board or rings).
-- Physics: a ball rolls up the lane, climbs the hump, flies onto a tilted board and bounces and rolls there; concentric
+- Physics: a ball rolls up the lane (3.22 m to the hump: Tim, 2026-12-10, first "twice as long", then "1.4x its current length";
+  the room's fixed pieces in scene.js are placed by `DZ`, the extra length), climbs the hump, flies onto a tilted board and bounces and rolls there; concentric
   pipes 10 to 50 with a hole at the bottom of each band and the 50 in the middle, two 100 cups in the top corners; lips a
   fast ball can hop over (`hop`), a 10 lip that lets a ball from above fall in, cup rims that kick out an edge landing.
-- A flick is the shot: speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
+  **The ramp** (Tim, the same day: "it's jumpy and doesn't decelerate like it's gone up a ramp"): its slope grows smoothly
+  from flat to the launch angle (`humpY`, `humpSlope`; `HUMP.h` follows from `len` and `ang`), so the ball leaves along
+  it with no kink, and on it the ball keeps its speed along the curve less what the climb takes, a quarter to a third of
+  a ring shot's speed. The first landing keeps half the ball's speed along the board (`keep`), so it lands and rolls.
+  **The flight** (Tim, 2026-12-10, with videos and photos of a real machine: "way too tall" of a ramp, then of lobs that
+  rose and hit the back of the cabinet, "seems like it's just going straight up once it hits the ramp and not landed on
+  a tilted board"): the ramp is low, 0.115 m, leaving at 0.64 rad over 0.32 m. Every shot a flick can make (2 to 5 m/s)
+  arcs forward off it for about a quarter second and lands on the tilted board, then rolls up and into a ring: 2.8 the
+  10s, 3.6 the 50, 4.0 to 4.6 the outer rings and the 100s. A roll past 4.6 (`LOB` in core.js) meets the back of
+  the cabinet (an upright wall over the board's top edge) and drops down its face onto the board's top, as on a real
+  machine, so a hard roll aimed at a corner banks into a 100 (Tim, 2026-12-10: "is it possible to hit the 100s ... feel
+  like the ball hits a ceiling"; the back used to throw it far down the board). A 100 cup has a rim to kick a ball out
+  only on the sides facing the board, since it sits flush against the backboard and the side wall. The back gives
+  back 0.14 of a ball's speed into it (Tim, the same day, after 0.04 made every hard corner roll a 100: "now the 100
+  seems too easy", and "a flick to the back left or right should be able to overshoot the 100s and drop back down to
+  the lowest non-zero number"): a 100 takes a roll of about 4.4 to 4.8 aimed 0.05 to 0.085 rad to a side (15% of the
+  shots from 4.0 to 5.6 and 0.03 to 0.1 rad; 44% at 0.04, 8% before the bank), and a harder corner roll overshoots and
+  drops back down the board to the 10. The robots aim for the 100s up to `BANK` (5.6); Hard and Expert shake more (`sa`
+  0.036, 0.025) to stay about 425 and 535 a game. **The hang at the top** (Tim: "it's hard to see the ball's pause at
+  the top of the launch arc"): the shot plays on its own clock in scene.js (`s.vt`, `s.rate`), which runs down to 0.4
+  of real time while the ball is in the air and moving slowly up or down, so its turn at the top and its drop down the
+  back can be seen; the physics are unchanged.
+  A net at 0.95 m keeps any ball in the cabinet.
+  **The ball on the screen** (Tim: "make the ball look bigger and then kind of shrink while it's in midair to where it
+  lands", "make it look like the ball is rolling ... with imperfections on the texture"): drawn `BIG` (1.6) times its size
+  the whole way, up the lane, through the flight and on the board (Tim, 2026-12-10: "the ball looks undersized ... I was
+  wrong about that. Turn that off", of the shrink in the air), lifted along the board's own normal so it rests on it (the
+  physics keep the true size); it turns by
+  the distance over its drawn radius, and its texture is a worn ball's (nicks, scuffs, scratches, a burned maker's ring,
+  a dark band: `woodBallTex`). The camera leans in by the ball's progress up the alley, eased by time, not frames.
+- A flick is the shot (Tim, 2026-12-10: the throw's speed should look like what the ramp gives on a real machine):
+  `s = 1.9 + 3.3 (1 - e^(-(vy - 0.15) / 1.73))`, set from Tim's own flick (Tim, the same day: "have you tested these based
+  off of the measured flick speed that I'm giving it?"; timed from his recording, the ball crossed the lane in about 0.35 s,
+  9 to 10 m/s, which the old mapping gave only at 1.44 screen heights a second or more): about 1.5 rolls 3.6 m/s, the 50;
+  0.6 the 10s, 1.0 to 1.2 the 30s and 40s, 2 to 3 the outer rings again, and only 3.5 or more the back wall. Every
+  person's flick is kept on the device (`boardwalk_flicks_dev`: finger speed, ball speed, aim, hole; the menu's Your
+  flicks), so the mapping can be set again from real hands. The scratchpad's `bw4/prob.js` gives the trajectory at each
+  finger speed and the odds of each hole for a player as steady as Easy to Expert (finger speed varying 35%, 22%, 13%,
+  7%). **Pulling the ball back** (Tim, the same day: "allow for pullback of the ball before throw a little with some rubber band effect"): a finger dragged down from where it came down draws the ball back toward you against a resistance you can feel, with nothing drawn to hold it (Tim: "no ACTUAL rubber band--just sort of a resistance effect"; `pullTo` in boardwalk.html, `pullBall` in scene.js, at most `PULL` 0.2 m, stiffer the farther it goes, a creak and a light haptic every fifth of the stretch); let go without a flick and it springs home with a wobble (`springRun`), flick and it twangs. It is feel only: the throw's speed is still the finger's speed up the screen, so a pull changes no shot; the aim and the curve were scaled down so the longer lane bends a ball as far as before): speed from the finger's speed up the screen over its last 110 ms, aim from its angle, release
   point from where it starts across the lane, curve from how the path bent (`shotFrom`). Hints draw the aim line and the
-  landing ring (`C.landing`). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
+  landing ring (`C.landing`). **Friction and knocks** (Tim, 2026-12-10: "add a little friction to the rings so the ball
+  slows down a bit faster going back and forth ... make it clearer somehow that it bounced off something"): on the board
+  a ball rolls against 0.6 m/s2 of friction (`roll` in `board`), a pipe gives back 0.48 of the speed into it and scrubs
+  0.3% of the speed along its face each step the ball rubs it (the scrub adds up fast: 0.93 had nearly stopped all side
+  to side swinging), and a knock faster than 0.6 m/s pops the ball up off the board a little. Tim, the same day, of a
+  first try at 1.0, 0.4 and 0.8: "too much friction now. somewhere in the middle but closer to before". Measured over a
+  sweep of shots (the scratchpad's `bw5/osc2.js`): a ball swings side to side about 3.2 times on the board where it was
+  4.5 (1.5 at the first try), the slowest tenth settles in 2.8 s where it was 4.2, and every hole and skill scores as
+  before (AIMS0 unchanged). A knock on a
+  pipe, a cup's rim or a wall lights that pipe for 0.4 s and sends a ring of light out from where it struck (`knock`,
+  `lipHit`, `pings` in scene.js), with a louder clack and a light haptic. **Nothing floats over the cabinet** (Tim, the same day, of the
+  whose-ball pill and the hot hole's line over the backglass: "feel like we could do a better job with these display
+  items"): whose ball and which round are the player's plate (its nine pips in three groups of three, a round each, the
+  ball now ringed); the hot hole is a small lit chip in the view's top left corner (the hole's number on its color and
+  x3) and the fireball one at the top right (a flame and x2), beside the cabinet; each new hot hole is called out once on
+  a marquee with chasing bulbs across the empty lane under the board, which then flies into its chip (`marquee`,
+  `hotSaid`). A flick rolls 5% faster than the mapping above (Tim: "give the ball 5% more momentum on a flick"). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
-  `boardwalk_tickets`. Robots measured (the short board): Easy about 230 a game, Normal 350, Hard 395, Expert 485.
+  `boardwalk_tickets`. Robots throw as a player does (`aims` looks for each ring among the shots that land on the board, 2.6 to `LOB`, and
+  takes the steadiest hit, the one with the most hits round it): Easy about 205 a game, Normal 275, Hard 425 (it tries the
+  100s, with a shakier aim), Expert 535 (the cups of the 30 and 40 are smaller targets than the old rings were).
 - **The lit backglass** (Tim, 2026-12-09: "a classic Skee-Ball arcade style lit background"): the panel over the board is
   one canvas painted once (`marqueeTex` in scene.js, again only when the lettering's face arrives): a sunburst from the
   score window, a chrome-bezeled arch of red lacquer with gold rays and a gold neon line, SKEE-BALL drawn as a cover
@@ -2287,7 +2358,7 @@ Underlying principles for everything:
   first touched the board and a faint line to where it ended, the newest ringed. Each ball's landing is kept as two
   letters in the player's `l` (`landCode`/`landOf`; '..' never reached the board, '**' not known: an older record draws
   that ball round its hole). The desk's room and the history view both use it.
-- The camera is placed by `frame()`: the closest spot behind the foot that fits the lane's width and the target with the
+- **One alley a visit** (Tim, 2026-12-10: Play again came up blank): the page keeps one scene and its canvas (`SC`, `CV`), and Play again or a new setup reuses them, since a phone holds only a few WebGL contexts and each game used to make another. The camera is placed by `frame()`: the closest spot behind the foot that fits the lane's width and the target with the
   ball 14% up from the bottom. Test hooks `window.__bw` (`start`, `roll`, `rig(hole)` for the demo, `finish`, `scene`).
 
 ## Wax Pack (2026-11-19; Tim: the Sandlot redesign, named "wax pack", the pitch duel "sure i'll try it", scanning "to log a player's deck")

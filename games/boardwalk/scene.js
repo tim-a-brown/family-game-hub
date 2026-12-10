@@ -9,6 +9,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const C = window.BoardwalkCore;
+const DZ = C.HUMP.z - 1.15;   // (how much longer the lane is than the first one, whose numbers the room was placed by)
 const R = C.R, B = C.BOARD, ST = Math.sin(C.TILT), CT = Math.cos(C.TILT);
 // the physics has x to the right as the player sees it; the camera looks down +z, where +x is on the left
 const V = (x, y, z) => new THREE.Vector3(-x, y, z);
@@ -88,12 +89,14 @@ function boardTex() {
     const r = rnd(11);
     for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${r() * 0.18})`; g.fillRect(r() * w, r() * h, 1.4, 1.4); }
     // the floor of each ring between its pipes, outermost first, each its own color, with the 50 in the middle
-    const rings = C.RINGS.filter(rg => !rg.cup || rg.pts === 50);
+    const rings = C.RINGS.filter(rg => rg.pts < 100);
     rings.forEach(rg => {
+      // (the 10 is the front half of its circle alone: the board above it is plain)
+      const disc = () => { g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, 0, rg.arc ? Math.PI : Math.PI * 2); g.closePath(); };
       g.fillStyle = RING_COL[rg.pts];
-      g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, 0, Math.PI * 2); g.fill();
+      disc(); g.fill();
       // a sunburst inside each band, as the printed boards have
-      g.save(); g.clip(); g.globalAlpha = 0.14; g.fillStyle = '#fff';
+      g.save(); disc(); g.clip(); g.globalAlpha = 0.14; g.fillStyle = '#fff';
       for (let k = 0; k < 24; k += 2) {
         const a0 = k / 24 * Math.PI * 2, a1 = (k + 1) / 24 * Math.PI * 2;
         g.beginPath(); g.moveTo(X(rg.c[0]), Y(rg.c[1])); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, a0, a1); g.closePath(); g.fill();
@@ -102,7 +105,7 @@ function boardTex() {
       // a soft shadow round the inside of the pipe, where the board meets it
       const sg = g.createRadialGradient(X(rg.c[0]), Y(rg.c[1]), rg.r * PX * 0.7, X(rg.c[0]), Y(rg.c[1]), rg.r * PX);
       sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,.35)');
-      g.fillStyle = sg; g.beginPath(); g.arc(X(rg.c[0]), Y(rg.c[1]), rg.r * PX, 0, Math.PI * 2); g.fill();
+      g.fillStyle = sg; disc(); g.fill();
     });
     // a glow round the foot of each 100 cup
     C.RINGS.filter(rg => rg.pts === 100).forEach(rg => {
@@ -112,34 +115,61 @@ function boardTex() {
     });
   });
 }
-// The printing round a pipe: its score in the ring's color, again and again round the outside, one facing the player.
-// (A cylinder's texture starts at the back of the pipe, so with an even count one label lands square at the front.)
-function pipeTex(pts, r, lip) {
-  const around = 2 * Math.PI * (r + 0.006), n = Math.max(2, Math.round(around / 0.13 / 2) * 2);
+// The printing on a pipe, as on a real alley (Tim, 2026-12-10: "the numbers should be visible on the sides of the
+// rings in the correct places"): a paper label with the score square at the front of the 10, the 20 and the 100s,
+// where the player reads it (the 10's front lies low behind the lane's end, so it has one either side of the front
+// too); the 30, 40 and 50 have theirs inside the cup on its back wall, read over the near rim. A cylinder's texture
+// starts at the back of the pipe, so the middle of the canvas is the front and its two ends are the back; seen from
+// inside, the canvas runs the other way, so a label there is drawn mirrored.
+function pipeTex(pts, r, lip, spots, inside, frac = 1) {
+  const around = 2 * Math.PI * (r + 0.006) * frac;
   const H = 128, W = Math.min(4096, Math.round(H * around / lip));
   return canvasTex(W, H, (g, w, h) => {
     const pv = g.createLinearGradient(0, 0, 0, h);
-    pv.addColorStop(0, '#b9b4aa'); pv.addColorStop(0.2, '#aaa59b'); pv.addColorStop(0.8, '#8f8a80'); pv.addColorStop(1, '#6e6a62');
+    if (inside) { pv.addColorStop(0, '#a8a397'); pv.addColorStop(1, '#6f6b63'); }
+    else { pv.addColorStop(0, '#d6d2c8'); pv.addColorStop(0.2, '#c6c1b6'); pv.addColorStop(0.8, '#a9a49a'); pv.addColorStop(1, '#85817a'); }
     g.fillStyle = pv; g.fillRect(0, 0, w, h);
+    if (!spots.length) return;
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    const fs = Math.round(h * 0.86);
+    const fs = Math.round(h * 0.78);
     g.font = `900 ${fs}px "Bungee", "Arial Black", sans-serif`;
-    for (let i = 0; i < n; i++) {
-      const x = (i / n) * w;
-      for (const xx of [x, x + w]) {
-        g.lineWidth = fs * 0.16; g.strokeStyle = 'rgba(12,6,28,.9)'; g.strokeText(String(pts), xx, h * 0.56);
-        g.fillStyle = RING_COL[pts]; g.fillText(String(pts), xx, h * 0.56);
-      }
+    const tw = g.measureText(String(pts)).width, lw = Math.min(w * 0.4, tw + fs * 0.6), lh = h * 0.92;
+    for (const f of spots) for (const cx of [f * w, f * w + w, f * w - w]) {
+      if (cx + lw / 2 < 0 || cx - lw / 2 > w) continue;
+      g.save(); g.translate(cx, 0); if (inside) g.scale(-1, 1);
+      const x0 = -lw / 2, y0 = (h - lh) / 2;
+      // the label: cream paper with a thin dark edge and a band of the ring's color along its foot
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x0 + 3, y0 + 4, lw, lh);
+      g.fillStyle = '#f6f1e4'; g.fillRect(x0, y0, lw, lh);
+      g.fillStyle = RING_COL[pts]; g.fillRect(x0, y0 + lh * 0.86, lw, lh * 0.14);
+      g.strokeStyle = 'rgba(20,14,30,.55)'; g.lineWidth = 2; g.strokeRect(x0 + 1, y0 + 1, lw - 2, lh - 2);
+      g.fillStyle = '#14101e'; g.fillText(String(pts), 0, h * 0.46, lw - fs * 0.2);
+      g.restore();
     }
   });
 }
 function woodBallTex() {
-  return canvasTex(256, 128, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6b3a1c'); gr.addColorStop(0.5, '#8a4f26'); gr.addColorStop(1, '#5a2f15');
+  // A well-used alley ball, laid out round the sphere (the canvas wraps it side to side, top to bottom pole to pole):
+  // maple-brown wood with its grain, then the wear that shows it turning: dark nicks and dents, pale scuffs where the
+  // finish has rubbed through, a scorched maker's ring on one side and a dark band on the other.
+  return canvasTex(512, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5f3318'); gr.addColorStop(0.5, '#8a4f26'); gr.addColorStop(1, '#55301a');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const r = rnd(5);
-    for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(40,18,6,${0.15 + r() * 0.25})`; g.lineWidth = 1 + r() * 2; const y = r() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 8 - r() * 16, w * 0.6, y + 8 - r() * 16, w, y); g.stroke(); }
-    g.fillStyle = 'rgba(255,220,170,.18)'; g.fillRect(0, h * 0.46, w, h * 0.08);   // a pale band, so the spin shows
+    for (let i = 0; i < 46; i++) { g.strokeStyle = `rgba(40,18,6,${0.15 + r() * 0.25})`; g.lineWidth = 1 + r() * 3; const y = r() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 14 - r() * 28, w * 0.6, y + 14 - r() * 28, w, y); g.stroke(); }
+    // (a mark near a pole is stretched across the canvas, as the sphere squeezes it back)
+    const spot = (x, y, rx, col) => { const sx = rx / Math.max(0.25, Math.sin(Math.PI * y / h)); g.fillStyle = col; g.beginPath(); g.ellipse(x, y, sx, rx, r() * 0.6, 0, Math.PI * 2); g.fill(); };
+    // pale scuffs where the finish wore through
+    for (let i = 0; i < 16; i++) { const y = h * (0.18 + r() * 0.64), x = r() * w; g.save(); g.globalAlpha = 0.18 + r() * 0.22; spot(x, y, 6 + r() * 14, '#e8c08a'); g.restore(); }
+    // dark nicks and dents
+    for (let i = 0; i < 34; i++) { const y = h * (0.1 + r() * 0.8), x = r() * w; spot(x, y, 1.5 + r() * 4.5, `rgba(25,10,4,${0.55 + r() * 0.4})`); }
+    // short scratches
+    for (let i = 0; i < 22; i++) { const y = h * (0.15 + r() * 0.7), x = r() * w, l = 6 + r() * 18, a = r() * Math.PI; g.strokeStyle = `rgba(${r() < 0.5 ? '240,205,150' : '30,12,4'},${0.35 + r() * 0.3})`; g.lineWidth = 1 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    // the maker's ring, burned in, and a dark band a quarter of the way round from it
+    g.strokeStyle = 'rgba(28,10,3,.8)'; g.lineWidth = 5; g.beginPath(); g.ellipse(w * 0.25, h * 0.5, 26, 26, 0, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = 'rgba(28,10,3,.75)'; g.beginPath(); g.arc(w * 0.25, h * 0.5, 8, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(30,12,4,.55)'; g.fillRect(w * 0.70, 0, w * 0.05, h);
+    g.fillStyle = 'rgba(255,220,170,.16)'; g.fillRect(0, h * 0.47, w, h * 0.06);
   });
 }
 
@@ -394,11 +424,11 @@ export function create(canvas, opts) {
   // lights: a warm wash over the alley, colored spill from the neon
   scene.add(new THREE.HemisphereLight('#8f7bd6', '#1a0d24', 0.35));
   const key = new THREE.DirectionalLight('#ffe8c8', 0.9); key.position.set(-1.5, 4, -1); scene.add(key);
-  const spot = new THREE.SpotLight('#fff4e0', 5, 5, 0.5, 0.6, 1.2); spot.position.set(0, 2.0, 1.3); spot.target.position.set(0, 0.4, 2.6); scene.add(spot, spot.target);
+  const spot = new THREE.SpotLight('#fff4e0', 5, 5, 0.5, 0.6, 1.2); spot.position.set(0, 2.0, 1.3 + DZ); spot.target.position.set(0, 0.4, 2.6 + DZ); scene.add(spot, spot.target);
   // a soft light from the player's side, so the faces of the pipes (and the scores printed on them) read
-  const fill = new THREE.DirectionalLight('#fff1dc', 0.75); fill.position.set(0, 1.1, -0.6); fill.target.position.set(0, 0.35, 2.0); scene.add(fill, fill.target);
-  const pinkL = new THREE.PointLight('#ff3fa4', 1.4, 3, 1.6); pinkL.position.copy(V(0.7, 1.0, 1.7)); scene.add(pinkL);
-  const cyanL = new THREE.PointLight('#2ad4ff', 1.4, 3, 1.6); cyanL.position.copy(V(-0.7, 1.0, 1.7)); scene.add(cyanL);
+  const fill = new THREE.DirectionalLight('#fff1dc', 0.75); fill.position.set(0, 1.1, -0.6); fill.target.position.set(0, 0.35, 2.0 + DZ); scene.add(fill, fill.target);
+  const pinkL = new THREE.PointLight('#ff3fa4', 1.4, 3, 1.6); pinkL.position.copy(V(0.7, 1.0, 1.7 + DZ)); scene.add(pinkL);
+  const cyanL = new THREE.PointLight('#2ad4ff', 1.4, 3, 1.6); cyanL.position.copy(V(-0.7, 1.0, 1.7 + DZ)); scene.add(cyanL);
   
 
   // ── materials
@@ -422,25 +452,25 @@ export function create(canvas, opts) {
 
   // ── the room
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), M.carpet);
-  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.72, 4); scene.add(floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.72, 4 + DZ); scene.add(floor);
   // a back wall with a few signs from the rest of the arcade, glowing in the dark
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(24, 8), new THREE.MeshStandardMaterial({ color: '#0d0820', roughness: 1 }));
-  wall.position.set(0, 2.5, 6.5); wall.rotation.y = Math.PI; scene.add(wall);
+  wall.position.set(0, 2.5, 6.5 + DZ); wall.rotation.y = Math.PI; scene.add(wall);
   const signs = [];
   [['TICKETS', '#ffd23f', -2.6, 2.4], ['PRIZES', '#7bff6a', 2.7, 2.1], ['ARCADE', '#2ad4ff', -0.2, 3.6]].forEach(([txt, col, x, y]) => {
     const t = canvasTex(512, 128, (g, w, h) => { g.font = '400 84px "Bungee", "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = col; g.shadowBlur = 28; g.fillStyle = col; g.fillText(txt, w / 2, h / 2 + 4); g.fillText(txt, w / 2, h / 2 + 4); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({ map: t, transparent: true, color: '#ffffff' }));
-    m.position.copy(V(x, y, 6.4)); m.rotation.y = Math.PI; scene.add(m); signs.push(m);
+    m.position.copy(V(x, y, 6.4 + DZ)); m.rotation.y = Math.PI; scene.add(m); signs.push(m);
   });
   // the next alleys over: dark cabinets with a strip of light along each, so a wide window sees a row of machines
   for (const side of [-1, 1]) for (let k = 1; k <= 2; k++) {
     const g = new THREE.Group();
-    const lane2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.95, 2.4), M.cab); lane2.position.set(0, -0.25, 1.0); g.add(lane2);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(0.84, 2.3, 0.6), M.cab); top.position.set(0, 0.45, 2.6); g.add(top);
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 2.4), new THREE.MeshBasicMaterial({ color: side > 0 ? '#ff3fa4' : '#2ad4ff' }));
-    strip.position.set(side * -0.41, 0.23, 1.0); g.add(strip);
+    const lane2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.95, 2.4 + DZ), M.cab); lane2.position.set(0, -0.25, 1.0 + DZ / 2); g.add(lane2);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(0.84, 2.3, 0.6), M.cab); top.position.set(0, 0.45, 2.6 + DZ); g.add(top);
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 2.4 + DZ), new THREE.MeshBasicMaterial({ color: side > 0 ? '#ff3fa4' : '#2ad4ff' }));
+    strip.position.set(side * -0.41, 0.23, 1.0 + DZ / 2); g.add(strip);
     const mq = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.18), new THREE.MeshBasicMaterial({ color: k === 1 ? '#3a1550' : '#14304a' }));
-    mq.rotation.y = Math.PI; mq.position.set(0, 1.35, 2.29); g.add(mq);
+    mq.rotation.y = Math.PI; mq.position.set(0, 1.35, 2.29 + DZ); g.add(mq);
     g.position.copy(V(side * (0.62 + (k - 1) * 0.95 + 0.42), 0, 0)); scene.add(g);
   }
 
@@ -473,9 +503,9 @@ export function create(canvas, opts) {
   }
   // the hump: a curved ramp the width of the lane
   {
-    const sh = new THREE.Shape(), N = 24, H = C.HUMP;
+    const sh = new THREE.Shape(), N = 48, H = C.HUMP;
     sh.moveTo(H.z - 0.02, -0.06);
-    for (let i = 0; i <= N; i++) { const z = H.z + H.len * i / N; sh.lineTo(z, C.humpY(z)); }
+    for (let i = 0; i <= N; i++) { const z = H.z + H.len * i / N; sh.lineTo(z, C.humpY(z)); }   // (N: 48, so the curve reads smooth up close)
     sh.lineTo(H.z + H.len, -0.06); sh.lineTo(H.z - 0.02, -0.06);
     const geo = new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false, curveSegments: 4 });
     // the shape is drawn in (z, y): turn it so its x is the lane's z
@@ -505,16 +535,22 @@ export function create(canvas, opts) {
     hole.rotation.x = -Math.PI / 2; hole.position.copy(BL(rg.h[0], rg.h[1], 0.0015)); bd.add(hole);
     const gl = new THREE.Mesh(new THREE.RingGeometry(rg.h[2] * 0.82, rg.h[2] * 1.06, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false }));
     gl.rotation.x = -Math.PI / 2; gl.position.copy(BL(rg.h[0], rg.h[1], 0.0025)); bd.add(gl); holeGlow[rg.id] = gl;
+    const inCup = rg.cup && rg.pts < 100;
+    // each score is printed just above its own hole, as on a real alley: the 10 on the 20's pipe facing the 10's hole,
+    // the 20 on the 30 cup's front facing the 20's hole, the 30, 40 and 50 inside their cups; the 100s on their cups' fronts
+    const OUT_LAB = { 20: 10, 30: 20 };
     // the pipe: a short length of wide white pipe standing up off the board, its score printed round it, a rounded top
-    const mat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip), roughness: 0.62, metalness: 0.0, emissive: col, emissiveIntensity: 0 });
-    const inMat = new THREE.MeshStandardMaterial({ color: '#7a766e', roughness: 0.7, metalness: 0.0, side: THREE.BackSide, emissive: col, emissiveIntensity: 0 });
+    // (the 10's pipe is its front half: a cylinder's angle 0 is its back, so the front half runs from a quarter turn to three quarters; a torus's arc starts at its side and turns the other way)
+    const fr = rg.arc ? 0.5 : 1, th0 = rg.arc ? Math.PI / 2 : 0, thL = Math.PI * 2 * fr;
+    const mat = new THREE.MeshStandardMaterial({ map: pipeTex(OUT_LAB[rg.pts] || rg.pts, rg.r, rg.lip, OUT_LAB[rg.pts] ? [0.5] : inCup || rg.arc ? [] : [0.5], false, fr), roughness: 0.62, metalness: 0.0, emissive: col, emissiveIntensity: 0 });
+    const inMat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip, inCup ? [0] : [], true, fr), color: '#ffffff', roughness: 0.7, metalness: 0.0, side: THREE.BackSide, emissive: col, emissiveIntensity: 0 });
     const T = 0.0075;   // (the pipe's wall: a little thicker on the screen than the physics' lip, so it reads as pipe)
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(rg.r + T, rg.r + T, rg.lip, 72, 1, true), mat);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rg.r + T, rg.r + T, rg.lip, 72, 1, true, th0, thL), mat);
     m.position.copy(BL(rg.c[0], rg.c[1], rg.lip / 2));
-    const inner = new THREE.Mesh(new THREE.CylinderGeometry(rg.r - T, rg.r - T, rg.lip, 72, 1, true), inMat);
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(rg.r - T, rg.r - T, rg.lip, 72, 1, true, th0, thL), inMat);
     inner.position.copy(BL(rg.c[0], rg.c[1], rg.lip / 2)); bd.add(inner);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(rg.r, T, 10, 72), inMat.clone()); rim.material.side = THREE.FrontSide; rim.material.color.set('#a9a49a');
-    rim.rotation.x = Math.PI / 2; rim.position.copy(BL(rg.c[0], rg.c[1], rg.lip)); bd.add(rim);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(rg.r, T, 10, 72, thL), inMat.clone()); rim.material.side = THREE.FrontSide; rim.material.map = null; rim.material.color.set('#a9a49a');
+    rim.rotation.x = rg.arc ? -Math.PI / 2 : Math.PI / 2; rim.position.copy(BL(rg.c[0], rg.c[1], rg.lip)); bd.add(rim);
     lipsAll[rg.id] = [mat, inMat, rim.material];
     bd.add(m); lips[rg.id] = mat;
   });
@@ -571,6 +607,9 @@ export function create(canvas, opts) {
 
   // ── the ball in play, its shadow and its fire
   const ball = new THREE.Mesh(ballGeo, M.ball); scene.add(ball);
+  // The ball is drawn a size up on the lane, so it reads from the foot of a long alley, and comes down to its true
+  // size through the flight, reaching it where it lands on the board (the physics keep the true size throughout).
+  const BIG = 1.6;
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(R * 3, R * 3), M.shadow); shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
   const trail = [];
   const trailMat = new THREE.MeshBasicMaterial({ color: '#ff8a2a', transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -625,8 +664,8 @@ export function create(canvas, opts) {
   function applyCam() {
     // during a shot the camera eases forward and down toward the board, then comes back
     const k = camShot;
-    const p = camBase.pos.clone().lerp(new THREE.Vector3(0, 0.82, 0.55), k * 0.55);
-    const l = camBase.look.clone().lerp(new THREE.Vector3(0, 0.5, 2.45), k * 0.6);
+    const p = camBase.pos.clone().lerp(new THREE.Vector3(0, 0.82, 0.55 + DZ), k * 0.55);
+    const l = camBase.look.clone().lerp(new THREE.Vector3(0, 0.5, 2.45 + DZ), k * 0.6);
     p.z -= camPull * 0.2;
     camera.position.copy(p); camera.lookAt(l);
     camera.fov = camBase.fov * (1 - k * 0.12); camera.aspect = vw / vh; camera.updateProjectionMatrix();
@@ -642,10 +681,23 @@ export function create(canvas, opts) {
 
   // ── idle state: the ball waits at the foot
   let restX = 0, ballLive = true, shotRun = null, dirty = 3, t0 = performance.now(), fire = false, hot = null, lastFrame = 0, slow = 0;
+  // the pull: 0 at rest to 1 drawn all the way back toward the player, the ball squashed along the lane as if held
+  // back against a spring; let go, it springs home with a wobble (springRun)
+  let pull = 0, springRun = null;
+  const PULL = 0.2;
   function placeBall(x) {
     restX = Math.max(-C.LANE.half + R, Math.min(C.LANE.half - R, x));
-    if (!shotRun) { ball.visible = ballLive; ball.position.copy(V(restX, R, 0.12)); shadow.position.copy(V(restX, 0.001, 0.12)); shadow.visible = ballLive; }
+    if (!shotRun) {
+      const z = 0.12 - pull * PULL, sq = 1 + 0.16 * Math.max(0, pull), st = 1 - 0.1 * Math.max(0, pull);
+      ball.visible = ballLive; ball.scale.set(BIG * sq, BIG * st, BIG * st); ball.position.copy(V(restX, R * BIG * st, z));
+      shadow.position.copy(V(restX, 0.001, z)); shadow.scale.setScalar(BIG); shadow.visible = ballLive;
+    }
     dirty = 2;
+  }
+  // p from 0 to 1 while the finger holds; spring: true lets it go
+  function pullBall(p, spring) {
+    if (spring) { springRun = pull > 0.02 ? { p0: pull, start: performance.now() } : null; if (!springRun) { pull = 0; placeBall(restX); } return; }
+    springRun = null; pull = Math.max(0, Math.min(1, p)); placeBall(restX);
   }
   function setBalls(n, live) {
     ballLive = live !== false;
@@ -659,6 +711,22 @@ export function create(canvas, opts) {
     dirty = 2;
   }
   function setFire(on) { fire = !!on; ball.material = fire ? M.fireBall : M.ball; dirty = 2; }
+  // a knock against a pipe, a cup's rim or a wall: the pipe lights for a moment and a ring of light
+  // spreads from where the ball struck, so the bounce reads even when the ball is small on the screen
+  const lipHit = {}, pings = [];
+  for (let i = 0; i < 4; i++) {
+    const pm = new THREE.Mesh(new THREE.RingGeometry(0.6, 1, 28), new THREE.MeshBasicMaterial({ color: '#fff4d0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    pm.visible = false; pm.userData.t = 0; scene.add(pm); pings.push(pm);
+  }
+  function knock(e) {
+    const k = Math.min(1, (e.sp || 0.5) / 1.6);
+    if (e.r != null && lipsAll[e.r]) lipHit[e.r] = { t: performance.now(), k: 0.4 + 0.6 * k };
+    if (e.u == null) return;
+    const pm = pings.reduce((a, b) => (a.userData.t < b.userData.t ? a : b));
+    const w = C.world(e.u, e.v, -R + 0.003);
+    pm.position.copy(V(w[0], w[1], w[2])); pm.rotation.set(-Math.PI / 2 + C.TILT, 0, 0);
+    pm.userData.t = performance.now(); pm.userData.k = 0.5 + 0.5 * k; pm.visible = true;
+  }
   function flashHole(id, big) {
     const gl = holeGlow[id]; if (!gl) return;
     gl.userData.t = performance.now(); gl.userData.big = big;
@@ -684,6 +752,7 @@ export function create(canvas, opts) {
   // ── a shot played back. Returns a promise that resolves when the ball has dropped (or come back short).
   // on(kind, info) is called for 'roll', 'hump', 'fly', 'land', 'bounce', 'lip', 'hop', 'back', 'side', 'rim', 'drop', 'short', 'gutter'
   function play(res, on) {
+    pull = 0; springRun = null;
     showAim(null);
     return new Promise(done => {
       const lanePath = res.lane.path || [], bPath = res.path || [];
@@ -691,7 +760,8 @@ export function create(canvas, opts) {
       const pts = lanePath.concat(res.hole === 'short' ? [] : bPath);
       const evs = (res.ev || []).slice();
       const T = pts.length ? pts[pts.length - 1][3] : 0.5;
-      shotRun = { pts, evs, T, start: performance.now(), res, on, done, i: 0, endT: null, humped: false, flew: false };
+      const tFly = res.lane && res.lane.ok ? res.lane.t : T, landEv = (res.ev || []).filter(e => e.k === 'land')[0];
+      shotRun = { pts, evs, T, start: performance.now(), res, on, done, i: 0, endT: null, humped: false, flew: false, tFly, tLand: landEv ? landEv.t : tFly + 0.3, prog: 0 };
       trail.forEach(t => { t.visible = false; });
       on && on('roll', { s: res.lane && res.lane.path ? 1 : 0 });
     });
@@ -700,8 +770,10 @@ export function create(canvas, opts) {
   let backRun = null;
   function returnBall(n) { backRun = { start: performance.now(), n }; }
 
+  let lastTick = 0;
   function tick(now) {
-    const t = (now - t0) / 1000;
+    const t = (now - t0) / 1000, tdt = lastTick ? Math.min(0.1, Math.max(0, (now - lastTick) / 1000)) : 1 / 60;
+    lastTick = now;
     let anim = false;
     // the chasing lights: slow when waiting, racing during a shot, all gold on a fireball
     const speed = shotRun ? 9 : 2.2;
@@ -726,18 +798,56 @@ export function create(canvas, opts) {
       g.material.opacity = o; g.scale.setScalar(1 + (1 - o) * (g.userData.big ? 1.4 : 0.6));
       if (lipsAll[k] && hot !== (k === 'L' || k === 'R' ? 100 : +k)) lipsAll[k].forEach(m => { m.emissiveIntensity = o * 1.1; });
     });
+    // the pipes a ball has just knocked, and the rings of light where it struck
+    Object.keys(lipHit).forEach(k => {
+      const h = lipHit[k], d = (now - h.t) / 1000;
+      if (d > 0.4) { delete lipHit[k]; return; }
+      const o = h.k * Math.pow(1 - d / 0.4, 2) * 1.3;
+      lipsAll[k].forEach(m => { m.emissiveIntensity = Math.max(m.emissiveIntensity, o); });
+      anim = true;
+    });
+    pings.forEach(pm => {
+      if (!pm.visible) return;
+      const d = (now - pm.userData.t) / 1000;
+      if (d > 0.35) { pm.visible = false; return; }
+      const f = d / 0.35; pm.scale.setScalar(R * (1.2 + 2.6 * f) * pm.userData.k); pm.material.opacity = 0.85 * (1 - f) * pm.userData.k;
+      anim = true;
+    });
     if (shotRun) {
-      const s = shotRun, el = (now - s.start) / 1000;
+      // the shot's own clock: it runs slower while the ball hangs in the air at the top of its arc, or drops down the
+      // back of the cabinet, so the eye can catch the moment it turns (the path and its events are on this clock too)
+      const s = shotRun;
+      if (s.vt == null) s.vt = 0;
+      { const q = s.pts[s.i], q2 = s.pts[Math.min(s.pts.length - 1, s.i + 3)];
+        const vy = q && q2 && q2[3] > q[3] ? (q2[1] - q[1]) / (q2[3] - q[3]) : 9;
+        const up = s.vt > s.tFly && s.vt < s.tLand;
+        const want = up ? 0.4 + 0.6 * Math.min(1, Math.abs(vy) / 1.4) : 1;
+        s.rate = s.rate == null ? want : s.rate + (want - s.rate) * (1 - Math.exp(-tdt * 14));
+        s.vt += tdt * s.rate; }
+      const el = s.vt;
       // find the point on the path for this moment
       while (s.i < s.pts.length - 1 && s.pts[s.i + 1][3] <= el) s.i++;
       const a = s.pts[s.i], b = s.pts[Math.min(s.pts.length - 1, s.i + 1)];
       let p = a;
       if (a && b && b[3] > a[3]) { const f = Math.max(0, Math.min(1, (el - a[3]) / (b[3] - a[3]))); p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
       if (p) {
-        const prev = ball.position.clone();
-        ball.position.copy(V(p[0], p[1], p[2]));
-        const mv = ball.position.distanceTo(prev);
-        if (mv > 0) { const axis = new THREE.Vector3().subVectors(ball.position, prev).cross(new THREE.Vector3(0, 1, 0)).normalize(); if (axis.lengthSq() > 0) ball.rotateOnWorldAxis(axis, -mv / R); }
+        // the size: the ball keeps its lane size the whole way (Tim, 2026-12-10: no shrink in the air)
+        const k = BIG;
+        ball.scale.setScalar(k);
+        const sl = p[2] < C.HUMP.z + C.HUMP.len ? C.humpSlope(p[2]) : 0, nc = 1 / Math.sqrt(1 + sl * sl);
+        const prev = s.prevP || V(p[0], p[1], p[2]);
+        const cur = V(p[0], p[1], p[2]);
+        // rolling: the ball turns by the distance it covers over its drawn radius, about the axis across its path
+        const mv = cur.distanceTo(prev);
+        if (mv > 0) { const axis = new THREE.Vector3().subVectors(cur, prev).cross(new THREE.Vector3(0, 1, 0)).normalize(); if (axis.lengthSq() > 0) ball.rotateOnWorldAxis(axis, -mv / (R * k)); }
+        s.prevP = cur;
+        // (the drawn ball sits on the surface: its center lifts by the extra radius, along the ramp's normal)
+        // (on the board the lift is along the board's own normal, so the drawn ball rests on it)
+        const bv = (p[1] - B.y) * ST + (p[2] - B.z) * CT;
+        if (p[2] >= C.HUMP.z + C.HUMP.len && bv > -0.05) { const bh = (p[1] - B.y) * CT - (p[2] - B.z) * ST - R, w = C.world(p[0], bv, bh + (k - 1) * R); ball.position.copy(V(w[0], w[1], w[2])); }
+        else ball.position.copy(V(p[0], p[1] + (k - 1) * R * nc, p[2] - (k - 1) * R * sl * nc));
+        shadow.scale.setScalar(k);
+        s.prog = Math.max(s.prog, Math.min(1, (p[2] - 0.12) / (B.z + B.len * CT * 0.5 - 0.12)));
         // the shadow lies on whatever is under the ball
         if (p[2] < C.HUMP.z + C.HUMP.len) { shadow.position.copy(V(p[0], C.humpY(p[2]) + 0.002, p[2])); shadow.rotation.set(-Math.PI / 2, 0, 0); }
         else {
@@ -749,10 +859,11 @@ export function create(canvas, opts) {
         // the fire trail
         if (fire) trail.forEach((tm, i) => { const q = s.pts[Math.max(0, s.i - i * 2)]; if (q) { tm.position.copy(V(q[0], q[1], q[2])); tm.visible = true; tm.material.opacity = 0.55 * (1 - i / trail.length); } });
       }
-      while (s.evs.length && s.evs[0].t <= el) { const e = s.evs.shift(); s.on && s.on(e.k, e); }
+      while (s.evs.length && s.evs[0].t <= el) { const e = s.evs.shift(); if (e.k === 'lip' || e.k === 'hop' || e.k === 'rim' || e.k === 'side' || e.k === 'back') knock(e); s.on && s.on(e.k, e); }
       // the camera leans in while the ball is up the alley
-      const target = el < s.T ? Math.min(1, el / 0.9) : 0;
-      camShot += (target - camShot) * 0.08;
+      // (it follows the ball's progress up the alley, so it slows as the ball slows on the ramp, and eases by time, not frames)
+      const pg = s.prog, target = el < s.T ? pg * pg * (3 - 2 * pg) : 0;
+      camShot += (target - camShot) * (1 - Math.exp(-tdt * 5));
       if (el >= s.T) {
         if (s.endT == null) {
           s.endT = now;
@@ -765,8 +876,8 @@ export function create(canvas, opts) {
         const d = (now - s.endT) / 1000;
         if (s.res.hole !== 'short' && s.res.hole !== 'gutter') {
           const rg = s.res.ring, w = C.world(rg.h[0], rg.h[1], -R * Math.min(3, d * 8));
-          ball.position.copy(V(w[0], w[1], w[2])); ball.scale.setScalar(Math.max(0.01, 1 - d * 2.2)); shadow.visible = false;
-        } else ball.scale.setScalar(Math.max(0.01, 1 - d * 2));
+          ball.position.copy(V(w[0], w[1], w[2])); ball.scale.setScalar(Math.max(0.01, BIG * (1 - d * 2.2))); shadow.visible = false;
+        } else ball.scale.setScalar(Math.max(0.01, BIG * (1 - d * 2)));
         if (d > 0.55) {
           trail.forEach(tm => { tm.visible = false; });
           ball.scale.setScalar(1); shotRun = null; ball.visible = false; shadow.visible = false;
@@ -775,10 +886,17 @@ export function create(canvas, opts) {
       }
       anim = true;
     } else {
-      camShot += (0 - camShot) * 0.08;
+      camShot += (0 - camShot) * (1 - Math.exp(-tdt * 5));
       if (camShot > 0.002) anim = true;
     }
     applyCam();
+    // the ball springs back to rest after a pull that wasn't thrown: a damped wobble past the line and back
+    if (springRun) {
+      const d = (now - springRun.start) / 1000;
+      if (d > 0.7 || shotRun) { springRun = null; pull = 0; }
+      else pull = springRun.p0 * Math.exp(-d / 0.11) * Math.cos(d * Math.PI * 2 / 0.26);
+      placeBall(restX); anim = true;
+    }
     // the ball rattles back along the return channel to the tray
     if (backRun) {
       const d = (now - backRun.start) / 1000;
@@ -826,7 +944,7 @@ export function create(canvas, opts) {
   function shotNow() { return !!shotRun; }
 
   return {
-    resize, placeBall, setBalls, setScore, setHot, setFire, showAim, play, returnBall, flashHole, pick, screenOf, boardScreen, shotNow,
+    resize, placeBall, pullBall, setBalls, setScore, setHot, setFire, showAim, play, returnBall, flashHole, pick, screenOf, boardScreen, shotNow,
     marquee: (lit) => { mqTex.__draw(lit); dirty = 2; },
     debugCam: (pos, look, fov) => { camBase.pos.set(pos[0], pos[1], pos[2]); camBase.look.set(look[0], look[1], look[2]); camBase.fov = fov; dirty = 3; },
     pause: (p) => { running = !p; },

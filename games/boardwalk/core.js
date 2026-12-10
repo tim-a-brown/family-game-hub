@@ -16,26 +16,36 @@
   'use strict';
   var G = 9.81;
   var R = 0.022;                       // ball radius (a wooden ball about 1.7 inches across)
-  var LANE = { len: 1.15, half: 0.30, fric: 0.20, rail: 0.55 };
-  var HUMP = { z: 1.15, len: 0.34, h: 0.10, ang: 0.62 };   // the ramp: starts at z, rises h over len, leaves at ang
+  var LANE = { len: 3.22, half: 0.30, fric: 0.20, rail: 0.55 };
+  var HUMP = { z: 3.22, len: 0.32, ang: 0.64 };   // the ramp: starts at z, curves up over len, leaves at ang
+  HUMP.S = Math.tan(HUMP.ang); HUMP.h = HUMP.len * HUMP.S * 0.5;   // (its slope grows smoothly from flat to the launch angle, so the ball leaves along it)
   var TILT = 0.68;                     // the board's tilt (about 39 degrees)
-  var BOARD = { z: 1.67, y: 0.02, len: 0.70, half: 0.30 };
+  var BOARD = { z: 3.86, y: 0.02, len: 0.70, half: 0.30 };
   var ST = Math.sin(TILT), CT = Math.cos(TILT);
 
-  // Rings and cups: c the center (u, v), r the lip radius, h the hole (u, v, radius), pts what it scores.
-  // The rings are short lengths of wide pipe standing up off the board, nested one inside the next, each a little taller
-  // than the one round it; the 50 is the smallest and tallest, in the middle. The two 100 cups sit flush in the top
-  // corners against the side walls and the backboard, just above and beside the outer ring as on a real
-  // alley, so there is no gap beside or above them for a ball to lodge in.
+  // Rings and cups: c the center (u, v), r the lip radius, h the hole (u, v, radius), pts what it scores, t where its
+  // score is painted (v), for the chart.
+  // As on a real alley (Tim, 2026-12-10, with a photo of one, then "the 10 section is not a bowl that a ball that misses
+  // 100 or 50 could drop into. the 30 and 40 circles should touch", then "10 should be where 20 is and 20 on the outside
+  // bottom of the same ring that 30 is inside of so that they all line up vertically", and "placing the 30 and 40
+  // inside the 20 such that the hole for 20 is proportional to the other two", and "the 10 curve should extend up the
+  // walls so there's no bump for a ball coming down the wall"). Every ring and cup is centered on one line up the middle:
+  // the 40 cup over the 30 cup, the two touching; the 20 ring round both, sharing the 40's top and reaching a hole's
+  // depth below the 30, so the 20 is the crescent under the cups with a hole their size. The 10 is a curve under the 20
+  // (`arc`: its front half only) whose radius is the board's half width, so its inside meets each side wall with no step
+  // and a ball that misses up top rolls down the walls into the 10. The 50 is a cup just above the 20, a little below
+  // the two 100s, which sit flush in the top corners against the side walls and the backboard. The pipes are 6 to 8 cm
+  // tall so their labels read. Each hole sits where a ball comes to rest in its band.
   var RINGS = [
-    { id: 10, pts: 10, c: [0, 0.40], r: 0.274, lip: 0.024, hop: 1.0, h: [0, 0.155, 0.026] },
-    { id: 20, pts: 20, c: [0, 0.40], r: 0.216, lip: 0.031, hop: 1.3, h: [0, 0.213, 0.026] },
-    { id: 30, pts: 30, c: [0, 0.40], r: 0.158, lip: 0.038, hop: 1.55, h: [0, 0.271, 0.026] },
-    { id: 40, pts: 40, c: [0, 0.40], r: 0.100, lip: 0.045, hop: 1.85, h: [0, 0.329, 0.026] },
-    { id: 50, pts: 50, c: [0, 0.40], r: 0.042, lip: 0.052, hop: 2.3, h: [0, 0.40, 0.033], cup: 1 },
-    { id: 'L', pts: 100, c: [-0.252, 0.652], r: 0.046, lip: 0.058, hop: 2.6, h: [-0.252, 0.652, 0.038], cup: 1 },
-    { id: 'R', pts: 100, c: [0.252, 0.652], r: 0.046, lip: 0.058, hop: 2.6, h: [0.252, 0.652, 0.038], cup: 1 }
+    { id: 10, pts: 10, c: [0, 0.356], r: 0.306, arc: 1, lip: 0.068, hop: 1.0, h: [0, 0.098, 0.04], t: 0.1 },
+    { id: 20, pts: 20, c: [0, 0.33], r: 0.18, lip: 0.062, hop: 1.3, h: [0, 0.198, 0.04], t: 0.2 },
+    { id: 30, pts: 30, c: [0, 0.315], r: 0.065, lip: 0.062, hop: 1.7, h: [0, 0.297, 0.042], cup: 1, t: 0.315 },
+    { id: 40, pts: 40, c: [0, 0.445], r: 0.065, lip: 0.066, hop: 1.9, h: [0, 0.427, 0.042], cup: 1, t: 0.445 },
+    { id: 50, pts: 50, c: [0, 0.59], r: 0.058, lip: 0.07, hop: 2.3, h: [0, 0.58, 0.04], cup: 1, t: 0.59 },
+    { id: 'L', pts: 100, c: [-0.252, 0.652], r: 0.046, lip: 0.075, hop: 2.6, h: [-0.252, 0.652, 0.038], cup: 1 },
+    { id: 'R', pts: 100, c: [0.252, 0.652], r: 0.046, lip: 0.075, hop: 2.6, h: [0.252, 0.652, 0.038], cup: 1 }
   ];
+
   var WALL = 0.006;                    // half the thickness of a lip
   var CODE = { 0: '0', 10: '1', 20: '2', 30: '3', 40: '4', 50: '5', 100: 'A' };
   var UNCODE = { '0': 0, '1': 10, '2': 20, '3': 30, '4': 40, '5': 50, 'A': 100, 'L': 100, 'R': 100 };
@@ -50,15 +60,19 @@
   function humpY(z) {
     if (z <= HUMP.z) return 0;
     var t = Math.min(1, (z - HUMP.z) / HUMP.len);
-    return HUMP.h * (t * t * (3 - 2 * t) * 0.5 + t * 0.5);
+    return HUMP.len * HUMP.S * (t * t * t - t * t * t * t / 2);
+  }
+  function humpSlope(z) {
+    var t = Math.max(0, Math.min(1, (z - HUMP.z) / HUMP.len));
+    return HUMP.S * t * t * (3 - 2 * t);
   }
 
   // ── The roll down the lane and up the hump ─────────────────────────────────
   // Returns the path (a list of [x, y, z, t]) and the state as it leaves the hump, or a ball that came back.
   function lane(shot, out) {
     var dt = 1 / 240, x = shot.x, z = 0.12, s = shot.s, a = shot.a, w = shot.w || 0;
-    var vx = Math.sin(a) * s, vz = Math.cos(a) * s, t = 0, path = out ? [] : null, hits = 0;
-    var spin = w * 0.9;
+    var vx = Math.sin(a) * s, vz = Math.cos(a) * s, t = 0, path = out ? [] : null, hits = 0, q = null;
+    var spin = w * 0.17;   // (the long lane gives a spin longer to bend the ball, so it starts gentler)
     while (true) {
       t += dt;
       var sp = Math.hypot(vx, vz);
@@ -68,21 +82,21 @@
         vx += spin * dt * Math.min(1, sp / 3) * 1.6;      // the spin bends the ball as it slows
         spin *= Math.pow(0.55, dt);
       } else {
-        // on the ramp: gravity along the slope slows it
-        var tt = Math.min(1, (z - HUMP.z) / HUMP.len);
-        var sl = HUMP.h / HUMP.len * (3 * tt * (1 - tt) + 0.5);   // dy/dz
-        var gz = G * sl / (1 + sl * sl);
-        vz -= gz * dt;
+        // on the ramp: the ball keeps its speed along the curve, less what the climb takes (gravity along the slope)
+        if (q == null) q = vz;
+        var sl = humpSlope(z), c = 1 / Math.sqrt(1 + sl * sl);
+        q -= (G * sl * c + LANE.fric) * dt;
+        vz = q * c;
       }
       x += vx * dt; z += vz * dt;
       if (x > LANE.half - R) { x = LANE.half - R; vx = -Math.abs(vx) * LANE.rail; hits++; }
       if (x < -LANE.half + R) { x = -LANE.half + R; vx = Math.abs(vx) * LANE.rail; hits++; }
       if (path) path.push([x, humpY(z) + R, z, t]);
       if (z >= HUMP.z + HUMP.len) {
-        var ang = HUMP.ang, spd = vz;
+        var ang = HUMP.ang, spd = q;
         return { ok: true, path: path, t: t, x: x, vx: vx, vy: Math.sin(ang) * spd, vz: Math.cos(ang) * spd, y: HUMP.h + R, z: z, rail: hits };
       }
-      if (vz <= 0 || t > 6) return { ok: false, path: path, t: t, x: x, z: z, rail: hits };   // came back down: short
+      if (vz <= 0 || (q != null && q <= 0) || t > 6) return { ok: false, path: path, t: t, x: x, z: z, rail: hits };   // came back down: short
     }
   }
 
@@ -90,8 +104,9 @@
   // The flight from the hump to the board, then bounces and rolls on it until the ball drops in a hole,
   // leaves through the gutter or stops (a ball that stops sits in a ring and is counted there).
   function regionAt(u, v) {
-    for (var i = 4; i < RINGS.length; i++) { var c = RINGS[i]; if (Math.hypot(u - c.c[0], v - c.c[1]) < c.r) return c; }
-    for (i = 3; i >= 0; i--) { c = RINGS[i]; if (Math.hypot(u - c.c[0], v - c.c[1]) < c.r) return c; }
+    // the cups first (they stand inside the rings), then the 20, then the 10
+    for (var i = 0; i < RINGS.length; i++) { var c = RINGS[i]; if (c.cup && Math.hypot(u - c.c[0], v - c.c[1]) < c.r) return c; }
+    for (i = RINGS.length - 1; i >= 0; i--) { c = RINGS[i]; if (!c.cup && !(c.arc && v > c.c[1]) && Math.hypot(u - c.c[0], v - c.c[1]) < c.r) return c; }
     return null;
   }
   function board(st, out, rnd) {
@@ -105,12 +120,14 @@
       x += vx * dt; y += vy * dt; z += vz * dt; vy -= G * dt; t += dt;
       if (x > BOARD.half - R) { x = BOARD.half - R; vx = -Math.abs(vx) * 0.5; }
       if (x < -BOARD.half + R) { x = -BOARD.half + R; vx = Math.abs(vx) * 0.5; }
-      // the backboard: a ball thrown too hard meets it in the air and drops off it onto the top of the board
-      var vb = (y - BOARD.y) * ST + (z - BOARD.z) * CT;
-      if (vb > BOARD.len - R) {
-        var along = vy * ST + vz * CT;
-        if (along > 0) { vy -= along * ST * 1.38; vz -= along * CT * 1.38; if (ev) ev.push({ k: 'back', t: t, u: x, v: vb, sp: along }); }
+      // the back of the cabinet stands upright over the board's top edge: a ball thrown too hard meets it in
+      // the air and drops nearly straight down onto the top of the board, as it does off a real machine's back
+      if (z > BOARD.z + BOARD.len * CT - R && vz > 0) {
+        if (ev) ev.push({ k: 'back', t: t, u: x, v: (y - BOARD.y) * ST + (z - BOARD.z) * CT, sp: vz });
+        vz = -vz * 0.14; vx *= 0.6; if (vy > 0) vy *= 0.3;   // (it gives up most of its way forward and drops down the face of the back; only a roll just past the board's top drops into a 100, a harder one bounces farther down the board)
       }
+      // the net over the board stops a lob that would fly over the cabinet
+      if (y > 0.95 && vy > 0) vy = -vy * 0.3;
       if (path) path.push([x, y, z, t]);
       if (y < -0.3) return { pts: 0, hole: 'gutter', path: path, ev: ev, t: t, why: 'short' };
     }
@@ -119,7 +136,7 @@
     var vu = vx, vv = vy * ST + vz * CT, vh = vy * CT - vz * ST;
     var land = { u: u, v: v };
     if (ev) ev.push({ k: 'land', t: t, u: u, v: v, sp: Math.hypot(vu, vv, vh) });
-    var gv = -G * ST, gh = -G * CT, roll = 0.5, still = 0, bounces = 0, hopped = 0, nudge = 0;
+    var gv = -G * ST, gh = -G * CT, roll = 0.6, still = 0, bounces = 0, hopped = 0, nudge = 0;
     var wallMemo = {};
     for (var n = 0; n < 240 * 14; n++) {
       t += dt;
@@ -139,7 +156,7 @@
         bounces++;
         vh = vn > 0.35 ? vn * 0.30 : 0;
         // the board's felt takes most of a landing: the first one leaves the ball nearly where it came down
-        var keep = bounces === 1 ? 0.22 : 1 - 0.5 * Math.min(1, vn / 2.0);
+        var keep = bounces === 1 ? 0.5 : 1 - 0.5 * Math.min(1, vn / 2.0);
         vu *= keep; vv *= keep;
         // landing over a hole: in it goes, unless it's moving too fast and skips across
         var hz = holeAt(u, v);
@@ -147,7 +164,9 @@
         var cp = regionAt(u, v);
         if (cp && cp.cup && vn > 1.2) {
           var cdx = u - cp.c[0], cdy = v - cp.c[1], cd = Math.hypot(cdx, cdy) || 1e-6;
-          if (cd > cp.r * (cp.pts === 100 ? 0.55 : 0.78)) {
+          // a 100 cup sits flush against the backboard and the side wall, so its rim stands only on the sides that face the board
+          var flush = cp.pts === 100 && (cdy > 0 || cdx * cp.c[0] > 0);
+          if (!flush && cd > cp.r * (cp.pts === 100 ? 0.55 : 0.78)) {
             var kick = cp.pts === 100 ? 0.9 : 0.45; vu = cdx / cd * kick + vu; vv = cdy / cd * kick + vv; vh = Math.max(vh, kick); h = cp.lip + 0.003;
             if (ev) ev.push({ k: 'rim', t: t, u: u, v: v, sp: vn, r: cp.id });
             continue;
@@ -164,6 +183,7 @@
         var rg = RINGS[i];
         if (h > rg.lip) continue;
         var dx = u - rg.c[0], dy = v - rg.c[1], d = Math.hypot(dx, dy) || 1e-6;
+        if (rg.arc && dy > 0) continue;               // (the 10 has no pipe above its middle: the board is open there)
         var gap = Math.abs(d - rg.r);
         if (gap < R + WALL) {
           var nx = dx / d, ny = dy / d, inside = d < rg.r;
@@ -171,10 +191,6 @@
           var vr = (vu * nx + vv * ny) * -sgn;          // speed into the lip
           if (vr <= 0) continue;
           var key = i + (inside ? 'i' : 'o');
-          // the 10's lip is low along its top: a ball coming down from above falls in over it
-          if (rg.id === 10 && !inside && dy > -rg.r * 0.45) {
-            var inR = rg.r - R - WALL - 0.001; u = rg.c[0] + nx * inR; v = rg.c[1] + ny * inR; wallMemo[key] = n; continue;
-          }
           if (vr > rg.hop && vv > 0 && wallMemo[key] !== n - 1) {   // (only a ball running up the board rides a pipe's rounded top; one coming down meets its face)
             // fast enough to ride up the rounded lip and hop over it
             vh = Math.max(vh, Math.min(1.6, vr * 0.55)); h = Math.max(h, rg.lip + 0.002);
@@ -182,8 +198,13 @@
             if (ev) ev.push({ k: 'hop', t: t, u: u, v: v, sp: vr, r: rg.id });
           } else {
             // a clack off the lip
-            var vn2 = vr * (1 + 0.5);
+            // (the pipe takes some of it: 0.48 of the speed into it comes back, and a light scrub along its face, felt over a roll along it)
+            var vn2 = vr * (1 + 0.48);
             vu += nx * vn2 * sgn; vv += ny * vn2 * sgn;
+            var tu = -ny, tv = nx, vt = vu * tu + vv * tv, nn = (vu * nx + vv * ny);
+            vt *= 0.997; vu = nn * nx + vt * tu; vv = nn * ny + vt * tv;
+            // a hard knock pops the ball up off the board a little, so the bounce reads
+            if (vr > 0.6 && !air) { vh = Math.max(vh, Math.min(0.55, vr * 0.3)); h = Math.max(h, 0.001); }
             var push = R + WALL - gap + 0.0005;
             u += nx * push * sgn; v += ny * push * sgn;
             // a ball that lands square on top of a round lip rolls off one side of it
@@ -250,21 +271,35 @@
   // ── Robots ──────────────────────────────────────────────────────────────────
   // Each skill aims at a hole it rates by its own steadiness, then its hand shakes by that much.
   var LEVELS = {
-    easy: { sx: 0.05, ss: 0.55, sa: 0.040, aim: [30, 40], look: 0 },
-    normal: { sx: 0.03, ss: 0.26, sa: 0.020, aim: [30, 40, 50], look: 6 },
-    hard: { sx: 0.014, ss: 0.13, sa: 0.011, aim: [40, 50], look: 12 },
-    expert: { sx: 0.012, ss: 0.13, sa: 0.016, aim: [40, 50, 100], look: 16 }
+    easy: { sx: 0.05, ss: 0.17, sa: 0.016, aim: [30, 40], look: 0 },
+    normal: { sx: 0.03, ss: 0.1, sa: 0.008, aim: [30, 40, 50], look: 6 },
+    hard: { sx: 0.014, ss: 0.075, sa: 0.035, aim: [40, 50, 100], look: 12 },
+    expert: { sx: 0.012, ss: 0.10, sa: 0.025, aim: [40, 50, 100], look: 16 }
   };
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function gauss(r) { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
-  var AIMS = null, AIMS0 = {"10":{"s":2.295,"a":0},"20":{"s":2.5204,"a":0},"30":{"s":2.7662,"a":0},"40":{"s":3.0504,"a":0},"50":{"s":3.3571,"a":0},"L":{"s":4.825,"a":-0.11386},"R":{"s":4.825,"a":0.11386}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var LOB = 4.6;                       // the fastest roll that still lands on the board itself; faster ones meet the back wall
+  var BANK = 5.6;                      // the hardest roll the robots throw: a ball that meets the back drops down its face onto the board's top, where the 100s are
+  var AIMS = null, AIMS0 = {"10":{"s":4.02,"a":-0.024},"20":{"s":2.96,"a":-0.012},"30":{"s":3.24,"a":0},"40":{"s":3.66,"a":0},"50":{"s":4.2,"a":0},"L":{"s":4.58,"a":-0.063},"R":{"s":4.58,"a":0.063}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }
     AIMS = {};
+    // a real player's ball leaves the low ramp, arcs forward and lands on the board, then rolls in.
+    // So every hole is aimed for among the shots that land on the board first (no faster than LOB).
+    var grid = {};
+    for (var gs = 2.6; gs <= BANK; gs += 0.02) {
+      for (var ga = -0.12; ga <= 0.12001; ga += 0.003) {
+        var gr = roll({ x: 0, a: ga, s: gs, w: 0 }), gk = String(gr.hole);
+        (grid[gk] = grid[gk] || []).push([gs, ga]);
+      }
+    }
     RINGS.forEach(function (rg) {
+      // the rings by shots that land on the board; a 100 by a hard roll too, banked off the back of the cabinet
+      var lob = (grid[String(rg.id)] || []).filter(function (h) { return rg.pts === 100 || h[0] <= LOB; });
+      if (lob && lob.length >= 6) { AIMS[rg.id] = steadiest(lob, rg.pts === 100 ? 0.3 : 0.12, 0.009); return; }
       var best = null;
       var tu = rg.h[0], tv = rg.h[1];
       for (var s = 2.0; s <= 7.0; s += 0.02) {
@@ -283,13 +318,19 @@
           if (String(r2.hole) === String(rg.id)) hits.push([s2, a2]);
         }
       }
-      if (hits.length) {
-        var ms = 0, ma = 0; hits.forEach(function (h) { ms += h[0]; ma += h[1]; });
-        best = { s: ms / hits.length, a: ma / hits.length, n: hits.length };
-      }
+      if (hits.length) best = steadiest(hits, 0.08, 0.008);
       AIMS[rg.id] = best;
     });
     return AIMS;
+  }
+  // the steadiest of some hits: the one with the most other hits round it (the middle of a ragged patch can miss)
+  function steadiest(hits, ds, da) {
+    var top = null;
+    hits.forEach(function (h) {
+      var n = 0; hits.forEach(function (o) { if (Math.abs(o[0] - h[0]) <= ds && Math.abs(o[1] - h[1]) <= da) n++; });
+      if (!top || n > top.n) top = { s: +h[0].toFixed(2), a: +h[1].toFixed(3), n: n };
+    });
+    return { s: top.s, a: top.a };
   }
   // The shot a robot of this skill throws. want: a hole to go for (the ladder's next ring), or null to pick.
   // mult: what each hole is worth to it this ball (a hot ring, a fireball), as {10: 1, ...}.
@@ -365,21 +406,22 @@
     s += '<rect x="' + (M - 3) + '" y="' + (TOP - 4) + '" width="' + (Wb + 6) + '" height="4" rx="2" fill="#3a2a66"/>';
     // the rings: colored bands from the outside in, each edged by its pipe, the hole at the foot of each band
     var rings = RINGS.filter(function (r) { return r.pts < 100; }), cups = RINGS.filter(function (r) { return r.pts === 100; });
-    rings.forEach(function (rg) {
-      s += '<circle cx="' + f(X(rg.c[0])) + '" cy="' + f(Y(rg.c[1])) + '" r="' + f(rg.r * K) + '" fill="' + BAND[rg.pts] + '"/>';
-    });
-    rings.forEach(function (rg) {
+    // (the 10 is the front half of its circle alone)
+    function shape(rg, attrs, close) {
       var cx = X(rg.c[0]), cy = Y(rg.c[1]), rr = rg.r * K;
-      s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rr) + '" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="5"/>';
-      s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rr) + '" fill="none" stroke="#efeaf7" stroke-width="2.4"/>';
+      if (!rg.arc) return '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rr) + '" ' + attrs + '/>';
+      return '<path d="M' + f(cx - rr) + ' ' + f(cy) + 'A' + f(rr) + ' ' + f(rr) + ' 0 0 0 ' + f(cx + rr) + ' ' + f(cy) + (close ? 'Z' : '') + '" ' + attrs + '/>';
+    }
+    rings.forEach(function (rg) { s += shape(rg, 'fill="' + BAND[rg.pts] + '"', true); });
+    rings.forEach(function (rg) {
+      s += shape(rg, 'fill="none" stroke="#000" stroke-opacity=".35" stroke-width="5"');
+      s += shape(rg, 'fill="none" stroke="#efeaf7" stroke-width="2.4"');
     });
-    rings.forEach(function (rg, i) {
-      var hr = rg.h[2] * K * (rg.pts === 50 ? 0.82 : 0.62);
-      s += '<ellipse cx="' + f(X(rg.h[0])) + '" cy="' + f(Y(rg.h[1])) + '" rx="' + f(hr) + '" ry="' + f(hr * (rg.pts === 50 ? 1 : 0.72)) + '" fill="url(#' + id + 'h)"/>';
-      // the score painted on the band, at its top
-      var inner = i < rings.length - 1 ? rings[i + 1].r : 0, mid = rg.pts === 50 ? 0 : (rg.r + inner) / 2;
-      var ty = rg.pts === 50 ? Y(rg.c[1]) + 5 : Y(rg.c[1] + mid) + 5;
-      s += '<text x="' + f(X(rg.c[0])) + '" y="' + f(ty) + '" text-anchor="middle" font-size="' + (rg.pts === 50 ? 15 : 13) + '" font-weight="900" fill="#fff" fill-opacity=".92"' + font + '>' + rg.pts + '</text>';
+    rings.forEach(function (rg) {
+      var hr = rg.h[2] * K * (rg.cup ? 0.82 : 0.62);
+      s += '<ellipse cx="' + f(X(rg.h[0])) + '" cy="' + f(Y(rg.h[1])) + '" rx="' + f(hr) + '" ry="' + f(hr * (rg.cup ? 1 : 0.72)) + '" fill="url(#' + id + 'h)"/>';
+      // the score painted on the band at its top, or over a cup's hole
+      s += '<text x="' + f(X(rg.c[0])) + '" y="' + f(Y(rg.t) + 5) + '" text-anchor="middle" font-size="' + (rg.cup ? 14 : 13) + '" font-weight="900" fill="#fff" fill-opacity=".92"' + font + '>' + rg.pts + '</text>';
     });
     cups.forEach(function (rg) {
       var cx = X(rg.c[0]), cy = Y(rg.c[1]), rr = rg.r * K;
@@ -428,7 +470,7 @@
   }
 
   var API = { G: G, R: R, LANE: LANE, HUMP: HUMP, TILT: TILT, BOARD: BOARD, RINGS: RINGS, CODE: CODE, UNCODE: UNCODE,
-    world: world, humpY: humpY, roll: roll, landing: landing, lane: lane, regionAt: regionAt, aims: aims,
+    world: world, humpY: humpY, humpSlope: humpSlope, roll: roll, landing: landing, lane: lane, regionAt: regionAt, aims: aims,
     robotShot: robotShot, LEVELS: LEVELS, rng: rng, MODES: MODES, hotRing: hotRing, tickets: tickets,
     landCode: landCode, landOf: landOf, chart: chart };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
