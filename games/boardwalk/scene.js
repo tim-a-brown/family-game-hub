@@ -113,24 +113,36 @@ function boardTex() {
     });
   });
 }
-// The printing round a pipe: its score in the ring's color, again and again round the outside, one facing the player.
-// (A cylinder's texture starts at the back of the pipe, so with an even count one label lands square at the front.)
-function pipeTex(pts, r, lip) {
-  const around = 2 * Math.PI * (r + 0.006), n = Math.max(2, Math.round(around / 0.13 / 2) * 2);
+// The printing on a pipe, as on a real alley (Tim, 2026-12-10: "the numbers should be visible on the sides of the
+// rings in the correct places"): a paper label with the score square at the front of the 10, the 20 and the 100s,
+// where the player reads it (the 10's front lies low behind the lane's end, so it has one either side of the front
+// too); the 30, 40 and 50 have theirs inside the cup on its back wall, read over the near rim. A cylinder's texture
+// starts at the back of the pipe, so the middle of the canvas is the front and its two ends are the back; seen from
+// inside, the canvas runs the other way, so a label there is drawn mirrored.
+function pipeTex(pts, r, lip, spots, inside) {
+  const around = 2 * Math.PI * (r + 0.006);
   const H = 128, W = Math.min(4096, Math.round(H * around / lip));
   return canvasTex(W, H, (g, w, h) => {
     const pv = g.createLinearGradient(0, 0, 0, h);
-    pv.addColorStop(0, '#b9b4aa'); pv.addColorStop(0.2, '#aaa59b'); pv.addColorStop(0.8, '#8f8a80'); pv.addColorStop(1, '#6e6a62');
+    if (inside) { pv.addColorStop(0, '#a8a397'); pv.addColorStop(1, '#6f6b63'); }
+    else { pv.addColorStop(0, '#d6d2c8'); pv.addColorStop(0.2, '#c6c1b6'); pv.addColorStop(0.8, '#a9a49a'); pv.addColorStop(1, '#85817a'); }
     g.fillStyle = pv; g.fillRect(0, 0, w, h);
+    if (!spots.length) return;
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    const fs = Math.round(h * 0.86);
+    const fs = Math.round(h * 0.78);
     g.font = `900 ${fs}px "Bungee", "Arial Black", sans-serif`;
-    for (let i = 0; i < n; i++) {
-      const x = (i / n) * w;
-      for (const xx of [x, x + w]) {
-        g.lineWidth = fs * 0.16; g.strokeStyle = 'rgba(12,6,28,.9)'; g.strokeText(String(pts), xx, h * 0.56);
-        g.fillStyle = RING_COL[pts]; g.fillText(String(pts), xx, h * 0.56);
-      }
+    const tw = g.measureText(String(pts)).width, lw = Math.min(w * 0.4, tw + fs * 0.6), lh = h * 0.92;
+    for (const f of spots) for (const cx of [f * w, f * w + w, f * w - w]) {
+      if (cx + lw / 2 < 0 || cx - lw / 2 > w) continue;
+      g.save(); g.translate(cx, 0); if (inside) g.scale(-1, 1);
+      const x0 = -lw / 2, y0 = (h - lh) / 2;
+      // the label: cream paper with a thin dark edge and a band of the ring's color along its foot
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x0 + 3, y0 + 4, lw, lh);
+      g.fillStyle = '#f6f1e4'; g.fillRect(x0, y0, lw, lh);
+      g.fillStyle = RING_COL[pts]; g.fillRect(x0, y0 + lh * 0.86, lw, lh * 0.14);
+      g.strokeStyle = 'rgba(20,14,30,.55)'; g.lineWidth = 2; g.strokeRect(x0 + 1, y0 + 1, lw - 2, lh - 2);
+      g.fillStyle = '#14101e'; g.fillText(String(pts), 0, h * 0.46, lw - fs * 0.2);
+      g.restore();
     }
   });
 }
@@ -521,15 +533,16 @@ export function create(canvas, opts) {
     hole.rotation.x = -Math.PI / 2; hole.position.copy(BL(rg.h[0], rg.h[1], 0.0015)); bd.add(hole);
     const gl = new THREE.Mesh(new THREE.RingGeometry(rg.h[2] * 0.82, rg.h[2] * 1.06, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false }));
     gl.rotation.x = -Math.PI / 2; gl.position.copy(BL(rg.h[0], rg.h[1], 0.0025)); bd.add(gl); holeGlow[rg.id] = gl;
+    const inCup = rg.cup && rg.pts < 100;
     // the pipe: a short length of wide white pipe standing up off the board, its score printed round it, a rounded top
-    const mat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip), roughness: 0.62, metalness: 0.0, emissive: col, emissiveIntensity: 0 });
-    const inMat = new THREE.MeshStandardMaterial({ color: '#7a766e', roughness: 0.7, metalness: 0.0, side: THREE.BackSide, emissive: col, emissiveIntensity: 0 });
+    const mat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip, inCup ? [] : rg.pts === 10 ? [0.36, 0.5, 0.64] : [0.5]), roughness: 0.62, metalness: 0.0, emissive: col, emissiveIntensity: 0 });
+    const inMat = new THREE.MeshStandardMaterial({ map: pipeTex(rg.pts, rg.r, rg.lip, inCup ? [0] : [], true), color: '#ffffff', roughness: 0.7, metalness: 0.0, side: THREE.BackSide, emissive: col, emissiveIntensity: 0 });
     const T = 0.0075;   // (the pipe's wall: a little thicker on the screen than the physics' lip, so it reads as pipe)
     const m = new THREE.Mesh(new THREE.CylinderGeometry(rg.r + T, rg.r + T, rg.lip, 72, 1, true), mat);
     m.position.copy(BL(rg.c[0], rg.c[1], rg.lip / 2));
     const inner = new THREE.Mesh(new THREE.CylinderGeometry(rg.r - T, rg.r - T, rg.lip, 72, 1, true), inMat);
     inner.position.copy(BL(rg.c[0], rg.c[1], rg.lip / 2)); bd.add(inner);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(rg.r, T, 10, 72), inMat.clone()); rim.material.side = THREE.FrontSide; rim.material.color.set('#a9a49a');
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(rg.r, T, 10, 72), inMat.clone()); rim.material.side = THREE.FrontSide; rim.material.map = null; rim.material.color.set('#a9a49a');
     rim.rotation.x = Math.PI / 2; rim.position.copy(BL(rg.c[0], rg.c[1], rg.lip)); bd.add(rim);
     lipsAll[rg.id] = [mat, inMat, rim.material];
     bd.add(m); lips[rg.id] = mat;

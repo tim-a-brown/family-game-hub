@@ -25,20 +25,23 @@
 
   // Rings and cups: c the center (u, v), r the lip radius, h the hole (u, v, radius), pts what it scores, t where its
   // score is painted (v), for the chart.
-  // As on a real alley (Tim, 2026-12-10, with a photo of one: "see how the smaller inner circles line up"): two big
-  // rings of short wide pipe, the 10 round the 20, each with its hole at the foot of its band; inside the 20, the 30 and
-  // the 40 are cups of their own stacked up the middle, the 30 under the 40; the 50 is a cup above the rings between the
-  // two 100s, which sit flush in the top corners against the side walls and the backboard. A ball that lands on the
-  // board above the rings (past the 50 and the 100s) rolls back down over the 10's low top edge into the 10.
+  // As on a real alley (Tim, 2026-12-10, with a photo of one: "see how the smaller inner circles line up", then "these
+  // two things don't match"): the 10 a wide ring nearly the board's width, and the 20 inside it set high, their tops
+  // close (a ball's width apart), so the 10 is a deep bowl along the foot of the board with its hole there. Inside the 20, the 30
+  // and the 40 are cups the size of the 50, the 30 low and the 40 against the 20's top edge; the 50 is a cup just above
+  // the rings, a little below the two 100s, which sit flush in the top corners against the side walls and the
+  // backboard. A ball that lands above the rings rolls back down over the 10's low top edge into the 10. Every gap
+  // between two pipes is either wider than a ball or too narrow for one, so nothing lodges.
   var RINGS = [
-    { id: 10, pts: 10, c: [0, 0.325], r: 0.265, lip: 0.024, hop: 1.0, h: [0, 0.09, 0.026], t: 0.545 },
-    { id: 20, pts: 20, c: [0, 0.30], r: 0.18, lip: 0.031, hop: 1.3, h: [0, 0.15, 0.026], t: 0.458 },
-    { id: 30, pts: 30, c: [0, 0.245], r: 0.06, lip: 0.040, hop: 1.7, h: [0, 0.245, 0.042], cup: 1, t: 0.245 },
-    { id: 40, pts: 40, c: [0, 0.375], r: 0.06, lip: 0.046, hop: 1.9, h: [0, 0.375, 0.042], cup: 1, t: 0.375 },
-    { id: 50, pts: 50, c: [0, 0.635], r: 0.042, lip: 0.052, hop: 2.3, h: [0, 0.635, 0.033], cup: 1, t: 0.635 },
+    { id: 10, pts: 10, c: [0, 0.31], r: 0.27, lip: 0.026, hop: 1.0, h: [0, 0.076, 0.028], t: 0.13 },
+    { id: 20, pts: 20, c: [0, 0.34], r: 0.19, lip: 0.032, hop: 1.3, h: [0, 0.184, 0.026], t: 0.225 },
+    { id: 30, pts: 30, c: [0, 0.29], r: 0.058, lip: 0.040, hop: 1.7, h: [0, 0.29, 0.04], cup: 1, t: 0.29 },
+    { id: 40, pts: 40, c: [0, 0.472], r: 0.058, lip: 0.046, hop: 1.9, h: [0, 0.472, 0.04], cup: 1, t: 0.472 },
+    { id: 50, pts: 50, c: [0, 0.637], r: 0.055, lip: 0.052, hop: 2.3, h: [0, 0.637, 0.038], cup: 1, t: 0.637 },
     { id: 'L', pts: 100, c: [-0.252, 0.652], r: 0.046, lip: 0.058, hop: 2.6, h: [-0.252, 0.652, 0.038], cup: 1 },
     { id: 'R', pts: 100, c: [0.252, 0.652], r: 0.046, lip: 0.058, hop: 2.6, h: [0.252, 0.652, 0.038], cup: 1 }
   ];
+
   var WALL = 0.006;                    // half the thickness of a lip
   var CODE = { 0: '0', 10: '1', 20: '2', 30: '3', 40: '4', 50: '5', 100: 'A' };
   var UNCODE = { '0': 0, '1': 10, '2': 20, '3': 30, '4': 40, '5': 50, 'A': 100, 'L': 100, 'R': 100 };
@@ -278,7 +281,7 @@
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
   var LOB = 4.6;                       // the fastest roll that still lands on the board itself; faster ones meet the back wall
   var BANK = 5.6;                      // the hardest roll the robots throw: a ball that meets the back drops down its face onto the board's top, where the 100s are
-  var AIMS = null, AIMS0 = {"10":{"s":4,"a":-0.024},"20":{"s":3,"a":-0.024},"30":{"s":3.06,"a":0},"40":{"s":3.46,"a":0},"50":{"s":4.36,"a":0},"L":{"s":4.58,"a":-0.063},"R":{"s":4.58,"a":0.063}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var AIMS = null, AIMS0 = {"10":{"s":4.08,"a":-0.024},"20":{"s":3.04,"a":-0.021},"30":{"s":3.2,"a":0},"40":{"s":3.78,"a":0},"50":{"s":4.38,"a":0},"L":{"s":4.58,"a":-0.063},"R":{"s":4.58,"a":0.063}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }

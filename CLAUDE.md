@@ -2190,11 +2190,17 @@ Underlying principles for everything:
 
 - An alley roll game, shown to players as **Skee-ball** (Tim, 2026-12-09: "rename the tile Skee-ball"; it was Boardwalk
   Roll). The id, files and keys stay `boardwalk`. **The board** is laid out as a real alley's (Tim, 2026-12-10, with a
-  photo of one: "see how the smaller inner circles line up"): two big rings of short wide white pipe, the 10 round the
-  20, each with its hole at the foot of its band; inside the 20 the 30 and the 40 are cups of their own stacked up the
-  middle, the 30 under the 40; the 50 is a cup above the rings between the two 100s, which sit flush in the top corners
-  against the side walls and the backboard (a ball had stuck beside a 100 cup when there was a gap). Each pipe stands a
-  little taller than the one round it, its score printed round it (`pipeTex` in scene.js). The board is short, 0.70 m
+  photo of one: "see how the smaller inner circles line up", then "these two things don't match"): the 10 a ring
+  nearly the board's width and the 20 set high inside it, their tops a ball's width apart, so the 10 is a deep bowl along
+  the foot with its hole there; inside the 20 the 30 (low) and the 40 (against the 20's top) are cups the size of the
+  50; the 50 is a cup just above the rings, a little below the two 100s, which sit flush in the top corners against the
+  side walls and the backboard (a ball had stuck beside a 100 cup when there was a gap). Every gap between two pipes is
+  wider than a ball or too narrow for one, and each hole sits where a ball comes to rest in its band (a hole above that
+  point left balls rocking beside it until the clock ran out). Each pipe stands a little taller than the one round it.
+  **The scores are printed where a real alley has them** (Tim, the same day: "the numbers should be visible on the
+  sides of the rings in the correct places"; `pipeTex` in scene.js): a paper label on the front of the 10 (one either
+  side of the front too, since its front lies low behind the lane's end), the 20 and each 100, and inside the 30, 40
+  and 50 cups on their back walls, read over the near rim. The board is short, 0.70 m
   (Tim, 2026-12-09: "the board is too tall and the 100s are way too far away from the circles"). A ball that lands above
   the rings rolls back down over the 10's low top edge into the 10. `regionAt` in core.js checks the cups before the two
   rings, and each entry of `RINGS` says where the chart paints its score (`t`). A ball only hops a pipe running up the board; one rolling down meets its face. `games/boardwalk.html` (catalog id `boardwalk`, Arcade, 1 to 6), the physics and
