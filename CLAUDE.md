@@ -2231,7 +2231,7 @@ Underlying principles for everything:
   `fgh_usage_dev`. Skee-ball's old `boardwalk_tickets` is read as a fixed part `skee` (worked out on every read, never
   written), so it counts once on every device.
 - The block "Arcade tickets" in kit.js: `Kit.record` pays any game whose catalog category is arcade by `TIX_PAY[game]`
-  (a rule from the record, with a `say` sentence that the Tickets sheet shows under "What each game pays"); a game may
+  (a rule from the record, with a `say` sentence that the Tickets sheet's What each game pays button opens in a sheet of its own, kept out of the history); a game may
   pass `tickets: [{name, n}]` to pay its own way (Skee-ball) or `tickets: false` to pay nothing. Computer players never
   earn; online only this device's person is paid; a winner's bonus only when two or more people played; at most 1,000 a
   game. A new arcade game gets a line in `TIX_PAY`.

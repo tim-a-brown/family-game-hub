@@ -5776,7 +5776,6 @@
     var mine = all.filter(function (r) { return avKey(r.name) === me; })[0] || (me ? null : all[0]);
     var log = tixLog(30).filter(function (x) { return x.n; });
     var myLog = mine ? log.filter(function (x) { return avKey(x.name) === avKey(mine.name); }) : [];
-    var gIcon = function (id) { return typeof GameIcon === 'function' && typeof findGame === 'function' && findGame(id) ? GameIcon(id) : ''; };
     box.appendChild(el('div', { class: 'k-tixs-top' }, [el('span', { class: 'muted', text: mine && avKey(mine.name) !== me ? (typeof poss === 'function' ? poss(mine.name) : mine.name + '’s') + ' tickets' : 'Your tickets now' }),
       el('span', { class: 'k-tixs-big' }, [el('span', { html: icon('ticket') }), el('span', { text: (mine ? mine.n : 0).toLocaleString() })])]));
     var best = myLog.reduce(function (m, x) { return Math.max(m, x.n); }, 0);
@@ -5799,7 +5798,7 @@
     var rows = others.length ? log : myLog;
     if (!rows.length) box.appendChild(el('p', { class: 'muted k-tixs-none', text: 'No arcade games yet. Every arcade game you finish adds a line here.' }));
     rows.forEach(function (x) {
-      var g = typeof findGame === 'function' ? findGame(x.g) : null, ic = gIcon(x.g);
+      var g = typeof findGame === 'function' ? findGame(x.g) : null, ic = tixGIcon(x.g);
       var t = g ? g.name : x.g === 'prize' ? 'A prize' : 'Arcade';
       box.appendChild(el('div', { class: 'k-tixs-row' }, [
         ic ? el('span', { html: ic, style: { display: 'contents' } }) : el('span', { class: 'k-tixs-ic', html: icon('ticket') }),
@@ -5807,13 +5806,20 @@
         el('span', { class: 'v' + (x.n < 0 ? ' out' : '') }, [el('span', { text: (x.n > 0 ? '+' : '−') + Math.abs(x.n).toLocaleString() })])
       ]));
     });
-    box.appendChild(el('h3', { text: 'What each game pays' }));
+    var r = sheet({ title: 'Arcade tickets', node: box, actions: [{ label: 'What each game pays', cls: 'btn-soft', keep: true, onClick: tixPaySheet }, { label: 'Close', cls: 'btn-soft' }] });
+    var sc = box.closest('.k-scrim'); if (sc) sc.classList.add('k-tixs-scrim');   // over a results card too
+    return r;
+  }
+  // what each arcade game pays, a sheet of its own (Tim, 2026-12-10: it made the history long and hard to read)
+  function tixGIcon(id) { return typeof GameIcon === 'function' && typeof findGame === 'function' && findGame(id) ? GameIcon(id) : ''; }
+  function tixPaySheet() {
+    var box = el('div', { class: 'k-tixs' });
     Object.keys(TIX_PAY).map(function (id) { return { id: id, g: typeof findGame === 'function' ? findGame(id) : null, r: TIX_PAY[id] }; })
       .filter(function (x) { return x.g && !x.g.hidden; })
       .sort(function (a, b) { return a.g.name.localeCompare(b.g.name); })
-      .forEach(function (x) { box.appendChild(el('div', { class: 'k-tixs-row' }, [el('span', { html: gIcon(x.id), style: { display: 'contents' } }), el('span', { class: 'tx' }, [el('div', { class: 't', text: x.g.name }), el('div', { class: 'd', text: x.r.say })])])); });
-    var r = sheet({ title: 'Arcade tickets', node: box, actions: [{ label: 'Close', cls: 'btn-soft' }] });
-    var sc = box.closest('.k-scrim'); if (sc) sc.classList.add('k-tixs-scrim');   // over a results card too
+      .forEach(function (x) { box.appendChild(el('div', { class: 'k-tixs-row' }, [el('span', { html: tixGIcon(x.id), style: { display: 'contents' } }), el('span', { class: 'tx' }, [el('div', { class: 't', text: x.g.name }), el('div', { class: 'd', text: x.r.say })])])); });
+    var r = sheet({ title: 'What each game pays', node: box, actions: [{ label: 'Close', cls: 'btn-soft' }] });
+    var sc = box.closest('.k-scrim'); if (sc) sc.classList.add('k-tixs-scrim', 'k-tixs-pay');
     return r;
   }
   function tixWhen(t) {

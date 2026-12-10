@@ -3190,3 +3190,4 @@ html.bk:not(.ng-x) .k-tixchip-stub{border:2px solid var(--ink);}
   .k-tix-n{font-size:1.25rem;}
   .k-tix-who small{font-size:.74rem;}
 }
+.k-tixs-scrim.k-tixs-pay{z-index:470;}
