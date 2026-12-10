@@ -1,0 +1,42 @@
+# Records the Spelling bee set's words (scripts/build-spelling-audio.js) with OPENAI_API_KEY and commits the MP3s
+# (games/flashcards/say/) back to the branch. Runs when the word list or the script changes on a branch, and by hand.
+name: Spelling audio
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['games/flashcards/spelling.js', 'scripts/build-spelling-audio.js', '.github/workflows/spelling-audio.yml']
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Words to record again, comma separated (blank: any not yet recorded)'
+        required: false
+
+concurrency:
+  group: spelling-audio-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Record
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ONLY: ${{ github.event.inputs.only }}
+        run: node scripts/build-spelling-audio.js
+      - name: Commit
+        run: |
+          git add games/flashcards/say
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Spelling audio: record the words"
+          git push

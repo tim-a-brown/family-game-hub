@@ -1233,7 +1233,7 @@
       '<li>With Missed cards come back on, a card you missed comes round again a few cards later until you know it.</li><li>On a keyboard, the arrow keys swipe and the space bar turns the card.</li></ul>' +
       '<h3>Table</h3><ul><li>Every card lies on the table at once. Tap a card to turn it over.</li><li>Hold a card, then drag it to move it. With a mouse, just drag. The table keeps your order.</li><li>Shuffle, Sort and Turn all over are at the top, with S, M and L for the size of the cards.</li></ul>' +
       '<h3>Spelling bee words</h3><ul><li>Ready-made has every word of the 2026-2027 school study list, grouped as One Bee, Two Bee and Three Bee. Each card shows how the word is said, where it came from, what it means and a sentence with the word left out.</li>' +
-      '<li>The word is said aloud as each card comes up. Tap the speaker to hear it again. Recordings come from Wiktionary (CC BY-SA); where there is none, your device says the word.</li>' +
+      '<li>The word is said aloud as each card comes up. Tap the speaker to hear it again.</li>' +
       '<li>Spell it out loud or on paper, then turn the card over to check.</li></ul>' +
       '<h3>Colors</h3><ul><li>Tap the square beside a set’s title to pick its colors, or mix your own.</li></ul>'
   });

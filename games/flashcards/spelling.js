@@ -8,7 +8,7 @@
 //   origin: 'Latin>French' a path of languages ("Originally Latin, this word went through French before becoming
 //   English."), 'Greek+' or 'Greek+Latin' a word made from parts of those languages, '!' a sentence of its own.
 //   The sentence's ____ is where the word goes. The voice's words are for the device's own voice, where it would say
-//   the word wrongly (lead, sharpei); a recording from Wiktionary is played first where there is one.
+//   the word wrongly (lead, sharpei); each word's recording (say/) is played first, and guided by the same words.
 // A card in a set keeps only the word (c.k 'sp', c.b), and its words come from here, so a set stays small.
 // ═══════════════════════════════════════════════════════════════════════════
 (function () {
@@ -437,38 +437,11 @@
   }
 
   // ── Hearing the word ───────────────────────────────────────────────────────
-  // A recording of a person saying the word, from Wiktionary (Wikimedia Commons, CC BY-SA), played as the MP3 copy
-  // Commons makes of it, since Safari can't play the Ogg originals; where there is none, or the network is out, the
-  // device's own voice says it (with the row's own words where it would say the word wrongly).
-  var WIKT = 'https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1';
-  var COMM = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*';
-  var REC = {};
-  function squash(t) { return String(t).toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); }
-  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  var canOgg = (function () { try { return !!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"'); } catch (e) { return false; } })();
-  function recording(w) {
-    if (REC[w.w] !== undefined) return REC[w.w];
-    var key = squash(w.w);
-    REC[w.w] = getJSON(WIKT + '&prop=images&imlimit=100&titles=' + encodeURIComponent(w.w)).then(function (j) {
-      var pg = (j.query && j.query.pages || [])[0] || {};
-      var files = (pg.images || []).map(function (i) { return i.title; }).filter(function (t) {
-        // a recording of this very word, in English
-        return /\.(ogg|oga|mp3|wav|flac|opus)$/i.test(t) && /^File:(en-|LL-Q1860)/i.test(t) && squash(t.replace(/^File:(LL-Q1860 \([^)]*\)-[^-]*-|en-[a-z]+-)/i, '').replace(/\.[a-z0-9]+$/i, '')) === key;
-      });
-      if (!files.length) return null;
-      function rank(t) { return /^File:en-us-/i.test(t) ? 0 : /^File:LL-Q1860/i.test(t) ? 1 : 2; }
-      files.sort(function (a, b) { return rank(a) - rank(b); });
-      var f = files[0];
-      return getJSON(COMM + '&prop=videoinfo&viprop=url|derivatives&titles=' + encodeURIComponent(f)).then(function (k) {
-        var p = (k.query && k.query.pages || [])[0] || {}, vi = (p.videoinfo || [])[0];
-        if (!vi) return null;
-        var mp3 = (vi.derivatives || []).filter(function (d) { return /mpeg|mp3/i.test(d.type || ''); })[0];
-        var src = mp3 ? mp3.src : (/\.mp3$/i.test(vi.url) || canOgg ? vi.url : null);
-        return src ? { u: src, page: vi.descriptionurl || 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(f) } : null;
-      });
-    }).catch(function () { REC[w.w] = undefined; return null; });
-    return REC[w.w];
-  }
+  // Every word is recorded once in one natural voice (games/flashcards/say/<slug>.mp3, made by
+  // scripts/build-spelling-audio.js), so it sounds the same on every device. Only where a recording can't be played
+  // (offline before it was ever heard) does the device's own voice say it.
+  function slug(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  var BASE = (function () { try { var sc = document.currentScript && document.currentScript.src; return sc ? sc.replace(/[^/]*$/, '') + 'say/' : 'flashcards/say/'; } catch (e) { return 'flashcards/say/'; } })();
   var player = null;
   function speak(text) {
     try {
@@ -476,30 +449,24 @@
       sy.cancel();
       var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = .85;
       var vs = sy.getVoices().filter(function (v) { return /^en[-_]US/i.test(v.lang); });
-      if (vs.length) u.voice = vs.filter(function (v) { return v.localService; })[0] || vs[0];
+      if (vs.length) u.voice = vs.filter(function (v) { return /premium|enhanced|natural/i.test(v.name); })[0] || vs.filter(function (v) { return v.localService; })[0] || vs[0];
       sy.speak(u); return true;
     } catch (e) { return false; }
   }
-  // say a word (w from of()); done(how) is told 'rec' or 'voice' or ''
+  // say a word (w from of()); done() is told when it has started, or failed
   function say(w, done) {
     done = done || function () {};
     if (!w) return done('');
     if (player) { try { player.pause(); } catch (e) {} }
-    if (w.v || !navigator.onLine) return done(speak(w.v || w.w) ? 'voice' : '');
-    var settled = false;
-    // a slow network shouldn't leave the player waiting: the device's voice steps in after a moment
-    var late = setTimeout(function () { if (!settled) { settled = true; done(speak(w.w) ? 'voice' : ''); } }, 2200);
-    recording(w).then(function (r) {
-      if (settled) return; settled = true; clearTimeout(late);
-      if (!r) return done(speak(w.w) ? 'voice' : '');
-      player = new Audio(r.u);
-      var pr = player.play();
-      if (pr && pr.catch) pr.catch(function () { done(speak(w.w) ? 'voice' : ''); });
-      done('rec', r);
-    });
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    var a = player = new Audio(BASE + slug(w.w) + '.mp3'), fell = false;
+    function fall() { if (fell || player !== a) return; fell = true; done(speak(w.v || w.w) ? 'voice' : ''); }
+    a.addEventListener('error', fall);
+    var pr = a.play();
+    if (pr && pr.then) pr.then(function () { done('rec'); }, fall); else done('rec');
   }
   // say the sentence the word is used in
   function saySentence(w) { if (w) { if (player) try { player.pause(); } catch (e) {} speak(w.x.replace(/_{3,}/g, w.v || w.w)); } }
 
-  window.FCSpell = { ALL: ALL, TIERS: TIERS, of: of, origin: origin, accepts: accepts, cards: cards, front: front, back: back, say: say, saySentence: saySentence, recording: recording };
+  window.FCSpell = { ALL: ALL, TIERS: TIERS, of: of, origin: origin, accepts: accepts, cards: cards, front: front, back: back, say: say, saySentence: saySentence, slug: slug };
 })();
