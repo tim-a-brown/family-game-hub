@@ -465,7 +465,7 @@
     return ac;
   }
   // every tap or key wakes the context while it is still a tap (iPhone allows resuming audio only then)
-  ['pointerdown', 'touchend', 'keydown'].forEach(function (k) {
+  if (typeof window !== 'undefined' && window.addEventListener) ['pointerdown', 'touchend', 'keydown'].forEach(function (k) {
     window.addEventListener(k, function () { if (ac && ac.state !== 'running') { try { ac.resume(); } catch (e) {} } }, true);
   });
   // the word's recording, fetched and decoded (a promise of an AudioBuffer)
