@@ -13,6 +13,7 @@
 <script src="flashcards/parse.js"></script>
 <script src="flashcards/kinds.js"></script>
 <script src="flashcards/spelling.js"></script>
+<script src="flashcards/botb.js"></script>
 <style>
 /* ═════════════════════════════════════════════════════════════════════════
    Flashcards: chunky blocks, thick ink outlines, hard offset shadows. Each set
@@ -349,15 +350,15 @@ textarea.inp{min-height:180px;resize:vertical;line-height:1.4;font-weight:600;fo
 .tc .side.spf .tg,.tc .side.spf .tx .sph,.tc .side.spf .tx .spk,.tc .side.spf .tx .spt,.tc .side.spf .tx .spd{display:none;}
 .tc .side.spf .txt{padding:2px 10px 8px;text-align:center;justify-content:center;}
 .tc .side.spf .tx .sps{font-size:1em;}
-.side .tx .nt{display:block;font-family:var(--font);font-weight:700;font-size:.44em;line-height:1.3;opacity:.86;margin-top:.55em;white-space:normal;}
+.side .tx .nt{display:block;font-family:var(--font);font-weight:700;font-size:max(9.5px,.44em);line-height:1.3;opacity:.86;margin-top:.55em;white-space:normal;}
 .side .tx .ba{display:block;font-family:var(--font);font-weight:750;font-size:.56em;margin-top:.25em;}
-.side .tx .bp{display:block;font-family:var(--font);font-weight:700;font-size:.36em;opacity:.75;margin-top:.6em;white-space:normal;}
-.side .tx .bs{display:block;font-family:var(--font);font-weight:650;font-size:.38em;letter-spacing:.02em;opacity:.7;margin-top:.15em;}
-.side .tx .bq{display:block;font-family:var(--font);font-style:italic;font-weight:600;font-size:.42em;line-height:1.38;margin-top:.8em;white-space:normal;
+.side .tx .bp{display:block;font-family:var(--font);font-weight:700;font-size:max(9.5px,.36em);opacity:.75;margin-top:.6em;white-space:normal;}
+.side .tx .bs{display:block;font-family:var(--font);font-weight:650;font-size:max(9.5px,.38em);letter-spacing:.02em;opacity:.7;margin-top:.15em;}
+.side .tx .bq{display:block;font-family:var(--font);font-style:italic;font-weight:600;font-size:max(9.5px,.42em);line-height:1.38;margin-top:.8em;white-space:normal;
   padding:.45em .7em;border-left:.32em solid currentColor;background:rgba(0,0,0,.07);border-radius:0 .5em .5em 0;}
 .side .tx .bq::before{content:"\201C";}.side .tx .bq::after{content:"\201D";}
-.side .tx .bc{display:block;font-family:var(--font);font-weight:650;font-size:.38em;line-height:1.35;opacity:.86;margin-top:.6em;white-space:normal;}
-.side .tx .bl{display:inline-block;font-family:var(--font);font-weight:800;font-size:.36em;margin-top:.8em;color:inherit;text-decoration:underline;text-underline-offset:.18em;
+.side .tx .bc{display:block;font-family:var(--font);font-weight:650;font-size:max(9.5px,.38em);line-height:1.35;opacity:.86;margin-top:.6em;white-space:normal;}
+.side .tx .bl{display:inline-block;font-family:var(--font);font-weight:800;font-size:max(9.5px,.36em);margin-top:.8em;color:inherit;text-decoration:underline;text-underline-offset:.18em;
   padding:.35em .6em;margin-left:-.6em;border-radius:.5em;}
 .side .tx .bl:hover{background:rgba(0,0,0,.08);}
 .bkst table{width:100%;border-collapse:collapse;font-weight:750;font-size:.92rem;}
@@ -366,6 +367,9 @@ textarea.inp{min-height:180px;resize:vertical;line-height:1.4;font-weight:600;fo
 .bkst thead td{font-size:.74rem;opacity:.7;vertical-align:bottom;white-space:normal;}
 .fc-app > .bkst{background:rgba(255,255,255,.06);border:var(--bw,3px) solid var(--blk,#111);border-radius:12px;padding:10px 12px;}
 .side.bkb .txt{text-align:left;justify-content:flex-start;}
+/* on the table a book card's back is the title and author alone; turn it over in Swipe to read the passage */
+.tc .side.bkb .tx .bs,.tc .side.bkb .tx .bq,.tc .side.bkb .tx .bc,.tc .side.bkb .tx .bp,.tc .side.bkb .tx .bl,.tc .side.bkb .tx .nt{display:none;}
+.tc .side.bkb .txt{justify-content:center;}
 .side .cred{position:absolute;right:10px;bottom:6px;font-size:.66rem;font-weight:700;color:inherit;opacity:.7;text-decoration:underline;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tc .side .cred{display:none;}
 .elt{display:inline-grid;grid-template-rows:auto 1fr auto;width:3.4em;height:3.7em;padding:.16em .2em;box-sizing:border-box;background:var(--ec);color:#17142e;

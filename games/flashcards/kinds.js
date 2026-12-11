@@ -228,6 +228,9 @@
   var PRESETS = [
     { id: 'spelling', title: 'Spelling bee words', sub: 'All 374 words of the 2026-2027 school study list, in One, Two and Three Bee, with each word said aloud', icon: 'pencil', col: { p: 'sky' },
       make: function () { return window.FCSpell ? window.FCSpell.cards() : []; } },
+    { id: 'botb', title: 'Battle of the Books', sub: 'Questions checked word for word against the books, scored as Missed, Title only or Both', icon: 'book', col: { p: 'cherry' }, gr: ['Missed', 'Title only', 'Both'],
+      need: function () { return window.FCBotb ? window.FCBotb.need : []; },
+      make: function () { return window.FCBotb ? window.FCBotb.cards() : []; } },
     { id: 'states', title: 'US states and capitals', sub: 'A map of each state, with its capital on the back', icon: 'flag', col: { p: 'ocean' }, gr: ['Missed', 'State only', 'Both'],
       make: states },
     { id: 'elements', title: 'The periodic table', sub: 'All 118 elements, filterable by family and period', icon: 'bolt', col: { p: 'lime' },

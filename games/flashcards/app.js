@@ -7,7 +7,8 @@
 //   col: {p: palette id, a: the set's color, c: the card's color},
 //   cards: [{id, f, b, t: [tags], s: starred 0/1, r: times known, w: times missed, l: last result 1|0|undefined}],
 //   fl: {tags: [..], star: 0/1, miss: 0/1} the filters, mode: 'swipe'|'table', side: 'f'|'b', shuf: 0/1, keep: 0/1,
-//   ord: [card ids] the table's order, tsz: 'S'|'M'|'L', up: {id: 1} cards turned face up on the table}
+//   ord: [card ids] the table's order, tsz: 'S'|'M'|'L', up: {id: 1} cards turned face up on the table,
+//   need: [[title, author]] books a ready-made set has no questions for yet (Battle of the Books)}
 // A deleted set leaves {id, gone: 1} so the deletion follows the PIN too.
 //
 // The AI maker calls functions/index.js (flashcardsAi), where the keys live. A request for pictures goes to OpenAI
@@ -183,7 +184,7 @@
     wrap.appendChild(el('div', { class: 'lib-acts' }, [
       el('button', { class: 'bb y', type: 'button', onclick: function () { tap(); openImport(null); } }, [el('span', { class: 'row', html: ic('plus') + 'New set' }), el('small', { text: 'Type, paste or open a file' })]),
       el('button', { class: 'bb ai', type: 'button', onclick: function () { tap('sparkle'); openAI(); } }, [el('span', { class: 'row', html: ic('sparkle') + 'Make with AI' }), el('small', { text: 'Say what to study' })]),
-      el('button', { class: 'bb rm', type: 'button', onclick: function () { tap(); openReady(); } }, [el('span', { class: 'row', html: ic('cards') + 'Ready-made' }), el('small', { text: 'Spelling bee words, state maps, elements, marsupials' })])
+      el('button', { class: 'bb rm', type: 'button', onclick: function () { tap(); openReady(); } }, [el('span', { class: 'row', html: ic('cards') + 'Ready-made' }), el('small', { text: 'Spelling bee words, Battle of the Books, state maps, elements, marsupials' })])
     ]));
     if (!sets.length) {
       wrap.appendChild(el('div', { class: 'empty blk', style: { background: 'rgba(255,255,255,.05)' } }, [
@@ -404,6 +405,16 @@
       wrap.appendChild(goBtn);
       var bs = statsEl(s, 'How each book is going');
       if (bs) { wrap.appendChild(el('h2', { class: 'fc-h', text: 'By book' })); wrap.appendChild(bs); bs.firstChild.remove(); }
+      // books a ready-made set has no questions for yet, because their text couldn't be read to check them
+      var have = {}; s.cards.forEach(function (c) { have[String(c.b).trim()] = 1; });
+      var need = (s.need || []).filter(function (n) { return !have[n[0]]; });
+      if (need.length) {
+        wrap.appendChild(el('h2', { class: 'fc-h', text: 'Books still to come' }));
+        wrap.appendChild(el('div', { class: 'bkst' }, [
+          el('div', { style: { 'margin-bottom': '8px', 'font-weight': '700' }, text: 'These books have no questions yet. Every question is checked against the book’s own words, and their text couldn’t be read yet.' }),
+          el('table', { html: '<tbody>' + need.map(function (n) { return '<tr><th>' + esc(n[0]) + '</th><td>' + esc(n[1]) + '</td></tr>'; }).join('') + '</tbody>' })
+        ]));
+      }
     } else {
       wrap.appendChild(el('div', { class: 'empty blk', style: { background: 'rgba(255,255,255,.05)' } }, [el('b', { text: 'This set has no cards yet' }), el('div', { text: 'Add cards one by one, or paste a list.' })]));
     }
@@ -635,7 +646,8 @@
     });
     var star2 = star.cloneNode(true); star2.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     star2.addEventListener('click', function (e) { star.click(); e.stopPropagation(); });
-    var tg = (c.t || []).slice(0, small ? 1 : 3);
+    // a Battle of the Books card shows no tags: its tag is the book, which is the answer
+    var tg = c.k === 'book' ? [] : (c.t || []).slice(0, small ? 1 : 3);
     // a spelling card has a button on each side that says the word aloud
     var sw = c.k === 'sp' && window.FCSpell ? FCSpell.of(c) : null;
     function hear() {
@@ -769,7 +781,8 @@
     function layout() {
       var r = area.getBoundingClientRect(), W = r.width - 52, H = r.height - 46;
       if (W < 50 || H < 50) return;
-      var ratio = Math.max(.72, Math.min(1.6, W / H));
+      // a short, wide window (a phone on its side) lets the card grow wider, so a long answer keeps readable type
+      var ratio = Math.max(.72, Math.min(H < 340 ? 2.3 : 1.6, W / H));
       cw = Math.min(W, H * ratio, 820); ch = cw / ratio;
       box.style.setProperty('--cw', cw + 'px'); box.style.setProperty('--ch', ch + 'px');
       if (card) fitCard(card);
@@ -1277,7 +1290,7 @@
         if (b.disabled) return;
         tap('deal');
         if (it.sample != null) { var made = samples(it.sample); p.close(); go('set', made.id); return; }
-        var ex = { src: 'ready' }; if (it.col) ex.col = it.col; if (it.gr) ex.gr = it.gr;
+        var ex = { src: 'ready' }; if (it.col) ex.col = it.col; if (it.gr) ex.gr = it.gr; if (it.need) ex.need = it.need();
         var set = newSet(it.title, it.make(), ex), cards = set.cards;
         var hasPics = cards.some(function (c) { return c.p; });
         if (!hasPics) { saveSet(set); p.close(); Kit.sfx('sparkle'); go('set', set.id); return; }
