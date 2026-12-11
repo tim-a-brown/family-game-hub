@@ -14,6 +14,7 @@
 <script src="../casino.js"></script>
 <script src="../online.js"></script>
 <script src="../turnnet.js"></script>
+<script src="horserace/calls.js"></script>
 <style>
 /* ── Casino chips (same as roulette/craps; candidates for the kit) ───────
    Standard colors: 1 white, 5 red, 25 green, 100 black, 500 purple. */
@@ -300,6 +301,7 @@ html[data-theme="light"] .pk:not(:is(.felt,.wood,.felt-in) *) .pay,html[data-the
 }
 .vo-tip{margin:0 0 12px;font-size:.88rem;line-height:1.45;color:var(--text-2);}
 .vo-tip b{color:var(--text);}
+.vo-list .vo-dev{margin:10px 2px 2px;}
 .vo-list{display:flex;flex-direction:column;gap:6px;}
 .vo-row{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:7px 12px 7px 8px;border:0;border-radius:14px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);color:var(--text);font:inherit;font-weight:700;text-align:left;cursor:pointer;}
 .vo-row .vo-p{flex:none;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--gl-3);color:var(--text);cursor:pointer;transition:transform .12s,background .2s;}
@@ -695,15 +697,7 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
   // ═════════════════════════════════════════════════════════════════════════
 
   // ── Data ─────────────────────────────────────────────────────────────────
-  var NAMES = ['Copper Kettle', 'Mudpie Express', 'Sir Trots-a-Lot', 'Biscuit Bandit', 'Thunder Pants', 'Lucky Pickle', 'Moonbeam Molly', 'Hay Fever',
-    'Oatmeal Rocket', 'Dandelion Dash', 'Mister Whiskers', 'Captain Cornflake', 'Velvet Hammer', 'Pepper Pot', 'Starlight Sally', 'Rhubarb Pie',
-    'Sneaky Pete', 'Jellybean Jet', 'Buttercup Blitz', 'Noodle Doodle', 'Rocket Sauce', 'Pancake Parade', 'Tumbleweed Tom', 'Marshmallow Moon',
-    'Hot Cocoa', 'Banjo Billy', 'Paper Kite', 'Clover Patch', 'Haystack Hero', 'Puddle Jumper', 'Midnight Muffin', 'Zippity Zoom', 'Gingersnap',
-    'Thimble Thunder', 'Chocolate Chip', 'Fiddlesticks', 'Mighty Meatball', 'Whirlwind Wendy', 'Saddle Up Sam', 'Tater Tot', 'Popcorn Party',
-    'Waffle Iron', 'Lemon Drop', 'Cinnamon Swirl', 'Rumble Strip', 'Kettle Corn', 'Doodlebug', 'Pinwheel', 'Firefly Fling', 'Snickerdoodle',
-    'Bumblebee Boogie', 'Gumdrop Gallop', 'Sunday Funday', 'Bubble Trouble', 'Applesauce', 'Hayride Harry', 'Pocket Rocket', 'Cookie Jar',
-    'Wobbly Wizard', 'Polka Dot Pony', 'Thunderclap', 'Maple Syrup', 'Penny Whistle', 'Crumpet', 'Sockhop Sue', 'Turbo Turnip', 'Breezy Bea',
-    'Sir Neighs-a-Lot', 'Pickle Juice', 'Dust Bunny', 'Lollygagger', 'Hush Puppy', 'Butterscotch', 'Rattlesnake Rita', 'Biscuits And Gravy'];
+  var NAMES = HRCalls.NAMES;   // (in horserace/calls.js, with every line the race caller says)
   var JOCKEYS = ['P. Lindqvist', 'A. Moreau', 'D. Kowalski', 'S. Abernathy', 'N. Tanaka', 'E. Quintero', 'B. Okonkwo', 'R. Delacroix', 'J. Halvorsen',
     'M. Fairweather', 'C. Bellamy', 'T. Marchetti', 'L. Okada', 'G. Featherstone', 'V. Ashby', 'H. Calloway', 'I. Brannigan', 'O. Sandoval', 'K. Whitlock', 'F. Duquesne'];
   var SILK = ['#d62839', '#1f4fbf', '#f2c230', '#1d8a4b', '#ffffff', '#1a1a1a', '#f07c22', '#e85a9a', '#6a3aa2', '#2fb5c9', '#8a1c2b', '#9acd32', '#0d2f6b'];
@@ -811,9 +805,10 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
   function clothSpan(post) { return '<span class="cl" style="' + clothStyle(post) + '">' + post + '</span>'; }
 
   // ── Sound: crowd roar, gate bell, hoofbeats (own WebAudio graph) ────────
-  // ── Announcer: the race calls, spoken with the device's own voice ─────
+  // ── Announcer: the race calls, said by a recorded English race caller (horserace/calls.js, horserace/call/*.mp3),
+  //    or by one of the device's own voices if the player chooses one, or while a clip hasn't arrived ─────────────────
   var VO = (function () {
-    var ok = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined', voice = null, VKEY = 'hr_voice';
+    var ok = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined', voice = null, VKEY = 'hr_caller';
     // Best first: the downloadable Enhanced / Premium voices, then the good standard ones; never the novelty voices
     function score(v) { var n = v.name; return (/en[-_]US/i.test(v.lang) ? 4 : /en[-_](GB|AU|IE)/i.test(v.lang) ? 2 : 0) + (/premium/i.test(n) ? 8 : /enhanced|natural|neural/i.test(n) ? 6 : 0) + (/Evan|Nathan|Alex|Aaron|Tom|Daniel|Arthur|Samantha|Zoe|Ava|Google US/i.test(n) ? 2 : 0) + (v.localService ? 1 : 0) - (/Novelty|Bells|Bubbles|Whisper|Zarvox|Trinoids|Bahh|Boing|Jester|Organ|Cellos|Bad News|Good News|Albert|Fred|Junior|Ralph|Kathy|Superstar|Wobble|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley/i.test(n) ? 20 : 0); }
     // (iPhone lists some voices twice under different ids: one row each)
@@ -825,7 +820,8 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
     }
     var ACCENT = { US: 'American', GB: 'British', AU: 'Australian', IE: 'Irish', IN: 'Indian', ZA: 'South African', NZ: 'New Zealand', CA: 'Canadian', SC: 'Scottish' };
     function accent(v) { var c = (v.lang.split(/[-_]/)[1] || '').toUpperCase(); return ACCENT[c] || v.lang; }
-    var SAMPLE = ["And they're off! # breaks on top!", 'Down the stretch they come, and # is flying on the outside!', '# digs in, # giving chase. # wins it by a length!'];
+    var SAMPLE = ["And they're off!", '# is flying on the outside!', '# wins it!'];
+    // the chosen announcer: '' is the recorded race caller, anything else a device voice's id
     function chosen() { try { return localStorage.getItem(VKEY) || ''; } catch (e) { return ''; } }
     function pick() {
       if (!ok || voice) return;
@@ -844,67 +840,161 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
     function speak(t, heat, v, done) {
       var u = new SpeechSynthesisUtterance(clean(t));
       if (done) { u.onend = done; u.onerror = done; }
-      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
       heat = Math.max(0, Math.min(1, heat || 0));
       u.rate = 1 + heat * 0.24; u.pitch = 1 + heat * 0.16; u.volume = 1;
       speechSynthesis.speak(u);
     }
+
+    // The recorded caller: each clip fetched and decoded once, a call's clip played on the page's own clock
+    var ac = null, out = null, bufs = {}, wait = {}, live = [], endT = 0;
+    function ctx() {
+      if (ac) return ac;
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      try { ac = new C(); out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination); } catch (e) { ac = null; }
+      return ac;
+    }
+    function idOf(p) { return p.length > 1 ? HRCalls.id(p[0], p[1]) : p[0]; }
+    function load(id) {
+      if (bufs[id] !== undefined) return Promise.resolve(bufs[id]);
+      if (wait[id]) return wait[id];
+      var a = ctx(); if (!a) return Promise.resolve(false);
+      wait[id] = fetch('horserace/call/' + id + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(function (b) { return new Promise(function (res, rej) { a.decodeAudioData(b, res, rej); }); })
+        .then(function (b) { bufs[id] = b; return b; }, function () { bufs[id] = false; return false; })
+        .then(function (b) { delete wait[id]; return b; });
+      return wait[id];
+    }
+    // every clip this field's races can need: the calls without a name, the margins, and each horse's own lines
+    function warm(names) {
+      if (!ctx()) return;
+      var ids = Object.keys(HRCalls.FIXED);
+      (names || []).forEach(function (n) { Object.keys(HRCalls.PER).forEach(function (k) { ids.push(HRCalls.id(n, k)); }); });
+      ids.forEach(function (id) { load(id); });
+    }
+    // A call never talks over another (Tim: each call finishes with room before the next). A call that arrives while
+    // one is playing waits for it and a breath; the newest waiting call replaces an older one, and a small call that
+    // would wait too long is dropped, since the race has moved on. A big call (the stretch, the finish) waits too,
+    // and only the finish cuts in, when the call playing still has a long way to go.
+    var pend = null, pendTm = 0, BREATH = 0.22, CUT = 0.9, STALE = 1.3;
+    function quiet() { clearTimeout(pendTm); pend = null; live.forEach(function (s) { try { s.stop(); } catch (e) {} }); live = []; endT = 0; }
+    function busy() { return ac && (pend || ac.currentTime < endT - 0.05); }
+    function startBufs(a, bs) {
+      if (ok) try { speechSynthesis.cancel(); } catch (e) {}
+      if (a.state === 'suspended') try { a.resume(); } catch (e) {}
+      var t0 = a.currentTime + 0.02, t = t0;
+      bs.forEach(function (b) {
+        var s = a.createBufferSource(); s.buffer = b; s.connect(out); s.start(t); live.push(s);
+        s.onended = function () { live = live.filter(function (x) { return x !== s; }); };
+        t += b.duration;
+      });
+      endT = t;
+    }
+    // plays the clips (now or once the call playing has finished); false if any of them isn't here, so the device's
+    // voice says it instead
+    function playRec(clip, big, fin) {
+      var a = ctx(); if (!a) return false;
+      var bs = clip.map(function (p) { return bufs[idOf(p)]; });
+      if (bs.some(function (b) { return !b; })) { clip.forEach(function (p) { load(idOf(p)); }); return false; }
+      var now = a.currentTime, left = endT + BREATH - now;
+      if (fin && endT - now > CUT) { quiet(); left = 0; }
+      if (left <= 0 && !pend) { startBufs(a, bs); return true; }
+      if (!big && (left > STALE || (pend && pend.big))) return true;
+      clearTimeout(pendTm);
+      pend = { bs: bs, big: big };
+      pendTm = setTimeout(function () { var p = pend; pend = null; if (p) startBufs(a, p.bs); }, Math.max(0, left) * 1000);
+      return true;
+    }
+    function rec() { return !chosen() && !!ctx(); }
+
     // Big moments (the start, the stretch, the finish) cut in; small ones wait their turn or are dropped
-    function say(t, big, heat) {
-      if (!ok || !on()) return;
-      pick();
+    function say(t, big, heat, clip) {
+      if (!on()) return;
+      if (rec() && clip && playRec(clip, big, /wins it|gets up|Photo finish/.test(t))) return;
+      if (!ok) return;
+      if (rec() && busy()) { if (!big) return; quiet(); }
+      if (!chosen()) voice = null; else pick();
       var ss = window.speechSynthesis;
       if (ss.speaking || ss.pending) { if (!big) return; ss.cancel(); }
-      speak(t, heat, voice);
+      speak(t, heat, chosen() ? voice : null);
     }
-    // Choose the announcer: every English voice on this device, best first, each one tried out as you tap it
+    // Choose the announcer: the race caller first, then every English voice on this device, best first, each one tried
+    // out as you tap it
     function chooser() {
-      var vs = voices(), cur = (pick(), voice), box = document.createElement('div');
+      var vs = voices(), cur = chosen(), box = document.createElement('div');
       var good = vs.some(function (v) { return /premium|enhanced|natural|neural/i.test(v.name); });
       var tip = document.createElement('p'); tip.className = 'vo-tip';
-      tip.innerHTML = (good ? 'Play a voice to hear it, tap it to make it the announcer. To add more voices, on iPhone:' : 'Play a voice to hear it, tap it to make it the announcer. <b>For a much better announcer</b>, download an Enhanced or Premium voice. On iPhone:') +
-        ' <b>Settings › Accessibility › Spoken Content › Voices › English</b>, then pick one like Evan (Enhanced), Nathan (Enhanced) or Zoe (Premium). Come back here and it shows up in this list.';
+      tip.textContent = 'Play a voice to hear it, tap it to make it the announcer.';
       box.appendChild(tip);
       var list = document.createElement('div'); list.className = 'vo-list'; box.appendChild(list);
-      if (!vs.length) { var none = document.createElement('p'); none.className = 'vo-tip'; none.textContent = ok ? 'No English voices found on this device yet.' : 'This browser can’t speak out loud.'; list.appendChild(none); }
-      // each voice: its play button (hear it, the button shows it talking), its name, quality and accent; tap the row
-      // to make it the announcer (it plays too); the announcer's row has a check
-      var playing = null, sn = 0;
-      function sample() { var t = SAMPLE[sn++ % SAMPLE.length]; return t.replace(/#/g, function () { return NAMES[Math.floor(Math.random() * NAMES.length)]; }); }
-      function stopPlay() { if (playing) { playing.classList.remove('talk'); playing.querySelector('.vo-p').innerHTML = Kit.icon('play'); playing = null; } }
+      // three horses for the samples (this race's field when there is one), their clips fetched now
+      var pool = (S && S.field ? S.field.horses.map(function (h) { return h.name; }) : NAMES.slice()).sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+      warm(pool);
+      var playing = null, sn = 0, tm = null;
+      function sample() { var t = SAMPLE[sn % SAMPLE.length], k = 0; return t.replace(/#/g, function () { return pool[k++ % pool.length]; }); }
+      function sampleClip() {
+        var n = sn % SAMPLE.length;
+        return n === 0 ? [['off']] : n === 1 ? [[pool[0], 'fly']] : [[pool[0], 'wins']];
+      }
+      function stopPlay() { clearTimeout(tm); if (playing) { playing.classList.remove('talk'); playing.querySelector('.vo-p').innerHTML = Kit.icon('play'); playing = null; } }
+      function hush() { try { if (ok) speechSynthesis.cancel(); } catch (e) {} quiet(); }
       function play(row, v) {
         var again = playing === row;
-        try { speechSynthesis.cancel(); } catch (e) {}
-        stopPlay();
+        hush(); stopPlay();
         if (again) return;
         playing = row; row.classList.add('talk'); row.querySelector('.vo-p').innerHTML = Kit.icon('pause');
-        speak(sample(), 0.6, v, function () { if (playing === row) stopPlay(); });
+        var done = function () { if (playing === row) stopPlay(); };
+        if (v) { speak(sample(), 0.6, v, done); sn++; return; }
+        var c = sampleClip(); sn++;
+        ctx(); if (ac && ac.state === 'suspended') try { ac.resume(); } catch (e) {}
+        Promise.all(c.map(function (p) { return load(idOf(p)); })).then(function () {
+          if (playing !== row) return;
+          var d = playRec(c, true);
+          if (d) tm = setTimeout(done, d * 1000 + 150); else if (ok) speak(sample(), 0.6, null, done); else done();
+        });
       }
-      vs.forEach(function (v, i) {
-        var b = document.createElement('div'); b.className = 'vo-row' + (cur && v.voiceURI === cur.voiceURI ? ' on' : ''); b.setAttribute('role', 'button'); b.tabIndex = 0;
-        var q = /premium/i.test(v.name) ? 'Premium' : /enhanced|natural|neural/i.test(v.name) ? 'Enhanced' : '';
+      function row(v, name, sub, badge) {
+        var b = document.createElement('div'); b.className = 'vo-row' + ((v ? cur && (v.voiceURI === cur || v.name === cur) : !cur) ? ' on' : ''); b.setAttribute('role', 'button'); b.tabIndex = 0;
         b.innerHTML = '<button type="button" class="vo-p" aria-label="Hear this voice">' + Kit.icon('play') + '</button><span class="vo-t"><span class="vo-n"></span><small></small></span>' +
-          (q ? '<span class="vo-q">' + q + '</span>' : '') + (i === 0 ? '<span class="vo-q best">Best</span>' : '') + '<span class="vo-c">' + Kit.icon('check') + '</span>';
-        b.querySelector('.vo-n').textContent = v.name.replace(/\s*\((Enhanced|Premium)\)/i, '');
-        b.querySelector('small').textContent = accent(v);
+          (badge || '') + '<span class="vo-c">' + Kit.icon('check') + '</span>';
+        b.querySelector('.vo-n').textContent = name;
+        b.querySelector('small').textContent = sub;
         b.querySelector('.vo-p').addEventListener('click', function (e) { e.stopPropagation(); play(b, v); Kit.haptic('light'); });
         b.addEventListener('click', function () {
-          try { localStorage.setItem(VKEY, v.voiceURI || v.name); } catch (e) {}
-          voice = v;
-          [].forEach.call(list.children, function (x) { x.classList.toggle('on', x === b); });
+          try { if (v) localStorage.setItem(VKEY, v.voiceURI || v.name); else localStorage.removeItem(VKEY); } catch (e) {}
+          cur = chosen(); voice = v || null;
+          [].forEach.call(box.querySelectorAll('.vo-row'), function (x) { x.classList.toggle('on', x === b); });
           if (playing !== b) play(b, v);
           Kit.haptic('light');
         });
-        list.appendChild(b);
+        return b;
+      }
+      if (ctx()) list.appendChild(row(null, 'Race caller', 'English, recorded', '<span class="vo-q best">Best</span>'));
+      if (vs.length) {
+        var dt = document.createElement('p'); dt.className = 'vo-tip vo-dev';
+        dt.innerHTML = 'Or one of this device’s own voices' + (good ? '.' : '. For a better one, download an Enhanced or Premium voice: on iPhone, <b>Settings › Accessibility › Spoken Content › Voices › English</b>.');
+        list.appendChild(dt);
+      }
+      vs.forEach(function (v) {
+        var q = /premium/i.test(v.name) ? 'Premium' : /enhanced|natural|neural/i.test(v.name) ? 'Enhanced' : '';
+        list.appendChild(row(v, v.name.replace(/\s*\((Enhanced|Premium)\)/i, ''), accent(v), q ? '<span class="vo-q">' + q + '</span>' : ''));
       });
-      Kit.sheet({ title: 'Announcer voice', node: box, actions: [{ label: 'Done', primary: true }], onClose: function () { try { speechSynthesis.cancel(); } catch (e) {} } });
+      if (!ac && !vs.length) { var none = document.createElement('p'); none.className = 'vo-tip'; none.textContent = ok ? 'No English voices found on this device yet.' : 'This browser can’t speak out loud.'; list.appendChild(none); }
+      Kit.sheet({ title: 'Announcer voice', node: box, actions: [{ label: 'Done', primary: true }], onClose: function () { stopPlay(); hush(); } });
     }
-    // iPhone only lets a page talk after a tap; call this from one
-    function prime() { if (!ok || !on()) return; pick(); try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
-    function stop() { if (ok) try { speechSynthesis.cancel(); } catch (e) {} }
+    // iPhone only lets a page make sound after a tap; call this from one (it fetches this field's calls too)
+    function prime() {
+      if (!on()) return;
+      var a = ctx();
+      if (a) { try { if (a.state === 'suspended') a.resume(); var s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(out); s.start(0); } catch (e) {} }
+      if (S && S.field) warm(S.field.horses.map(function (h) { return h.name; }));
+      if (!ok) return;
+      pick(); try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+    }
+    function stop() { quiet(); if (ok) try { speechSynthesis.cancel(); } catch (e) {} }
     window.addEventListener('pagehide', stop);
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
-    return { say: say, prime: prime, stop: stop, ok: ok, chooser: chooser };
+    return { say: say, prime: prime, stop: stop, ok: ok, chooser: chooser, warm: warm };
   })();
   var AU = (function () {
     var a = null, roar = null, roarG = null, nb = null, hb = null;
@@ -1499,7 +1589,9 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
       }
     }
     function nm(i) { return F.horses[i].name; }
-    function say(txt, force) { if (!force && t - lastCall < 1.1) return false; lastCall = t; if (callFn) callFn(txt, !!force, race && race.Tw ? t / race.Tw : 0); return true; }
+    // (clip: the recorded race caller's clips for this line, [[horse, line] or [fixed id]...]: HRCalls)
+    function say(txt, force, clip) { if (!force && t - lastCall < 1.1) return false; lastCall = t; if (callFn) callFn(txt, !!force, race && race.Tw ? t / race.Tw : 0, clip); return true; }
+    function clp(i, k) { return [nm(i), k]; }
     function calls(xs) {
       if (!race || t <= 0) return;
       var o = xs.map(function (x, i) { return i; }).sort(function (a, b) { return xs[b] - xs[a]; });
@@ -1507,25 +1599,28 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
       // Lead changes need a clear advantage before they count
       if (L !== leaderNow && (leaderNow < 0 || xs[L] - xs[leaderNow] > 0.35)) { var prev = leaderNow; leaderNow = L; leaderSince = t;
         if (prev >= 0 && said.brk && xl < D) {
-          var line = xl > OV.L && xl < OV.L + 350 ? nm(L) + ' takes the lead on the turn!' : xl >= OV.L + 350 ? nm(L) + ' surges to the front!' : nm(L) + ' goes to the front.';
-          if (say(line)) { AU.level(xl > 800 ? 0.3 : 0.16, 0.2); setTimeout(function () { AU.level(xl > 800 ? 0.24 : 0.08, 0.8); }, 600); }
+          var lk = xl > OV.L && xl < OV.L + 350 ? 'ontu' : xl >= OV.L + 350 ? 'surge' : 'front';
+          var line = nm(L) + (lk === 'ontu' ? ' takes the lead on the turn!' : lk === 'surge' ? ' surges to the front!' : ' goes to the front.');
+          if (say(line, false, [clp(L, lk)])) { AU.level(xl > 800 ? 0.3 : 0.16, 0.2); setTimeout(function () { AU.level(xl > 800 ? 0.24 : 0.08, 0.8); }, 600); }
         }
       }
-      if (!said.off) { if (say("And they're off!", true)) said.off = 1; }
-      if (!said.brk && t > race.Tw * 0.11) { if (say(nm(L) + ' breaks on top' + (gap < 0.7 ? ', ' + nm(o[1]) + ' right alongside.' : '.'))) said.brk = 1; }
-      if (!said.back && xl > 250) { if (say(nm(L) + ' leads by ' + lengthsText(gap) + ' down the backstretch.')) said.back = 1; }
-      if (!said.turn && xl > OV.L + 20) { if (say('Into the far turn, ' + nm(L) + ' still in front.')) said.turn = 1; }
-      if (!said.str && xl > OV.L + 350) { if (say('Down the stretch they come!', true)) { said.str = 1; rankAt800 = o.slice(); AU.level(0.24, 0.6); } }
+      if (!said.off) { if (say("And they're off!", true, [['off']])) said.off = 1; }
+      if (!said.brk && t > race.Tw * 0.11) { if (say(nm(L) + ' breaks on top' + (gap < 0.7 ? ', ' + nm(o[1]) + ' right alongside.' : '.'), false, [clp(L, 'brk')])) said.brk = 1; }
+      if (!said.back && xl > 250) { if (say(nm(L) + ' leads by ' + lengthsText(gap) + ' down the backstretch.', false, [clp(L, 'leads')])) said.back = 1; }
+      if (!said.turn && xl > OV.L + 20) { if (say('Into the far turn, ' + nm(L) + ' still in front.', false, [clp(L, 'turn')])) said.turn = 1; }
+      if (!said.str && xl > OV.L + 350) { if (say('Down the stretch they come!', true, [['stretch']])) { said.str = 1; rankAt800 = o.slice(); AU.level(0.24, 0.6); } }
       if (!said.fur && xl > D - 190) {
         var mover = -1, best = 1;
         if (rankAt800) o.slice(0, 3).forEach(function (i, r) { if (i !== L) { var g2 = rankAt800.indexOf(i) - r; if (g2 > best) { best = g2; mover = i; } } });
-        if (say(mover >= 0 ? nm(mover) + ' flying on the outside!' : gap > 2 ? nm(L) + ' is drawing clear!' : nm(L) + ' digs in, ' + nm(o[1]) + ' giving chase!')) { said.fur = 1; AU.level(0.32, 0.5); }
+        if (say(mover >= 0 ? nm(mover) + ' flying on the outside!' : gap > 2 ? nm(L) + ' is drawing clear!' : nm(L) + ' digs in, ' + nm(o[1]) + ' giving chase!', false,
+          mover >= 0 ? [clp(mover, 'fly')] : gap > 2 ? [clp(L, 'clear')] : [clp(L, 'digs')])) { said.fur = 1; AU.level(0.32, 0.5); }
       }
     }
     function finishCall() {
       var w = race.order[0], m = race.gaps[0];
       var t2 = race.photo ? nm(w) + ' gets up by ' + lengthsText(m) + '!' : nm(w) + ' wins it by ' + lengthsText(m) + '!';
-      say(t2, true);
+      // (a close finish that wasn't a photo: the caller says the winner only just held on)
+      say(t2, true, [clp(w, race.photo ? 'gets' : m < 0.6 ? 'hold' : 'wins')]);
     }
 
     // ── Loop ───────────────────────────────────────────────────────────
@@ -1541,7 +1636,7 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
           if (t0 <= 0 && t > 0) { AU.bell(); Kit.haptic('medium'); }
           if (race && t0 < race.Tw && t >= race.Tw && !photoDone) {
             photoDone = true;
-            if (race.photo) { t = race.Tw; frozen = 2.1; flash = 0.9; say('Photo finish!', true); AU.level(0.34, 0.15); Kit.haptic('heavy'); }
+            if (race.photo) { t = race.Tw; frozen = 2.1; flash = 0.9; say('Photo finish!', true, [['photo']]); AU.level(0.34, 0.15); Kit.haptic('heavy'); }
             else { finishCall(); AU.level(0.34, 0.2); }
           }
         }
@@ -1572,7 +1667,7 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
       onDone = cb; onTick = tick; callFn = call; mode = 'race'; t = -preT; frozen = 0; flash = 0; leaderNow = -1; lastCall = -9; said = {}; rankAt800 = null; photoDone = false; doneFired = false; skipped = false; parts = [];
       updateCam([], 0, true);
       AU.start(); AU.level(0.05, 0.4);
-      say('The horses are in the gate...', true);
+      say('The horses are in the gate...', true, [['gate']]);
       loop();
     }
     function skip() {
@@ -1638,7 +1733,7 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
       '<li><b>Exacta and Quinella</b> come from the chance of that pair finishing 1-2, less 12%. <b>Trifecta</b> from the chance of that exact 1-2-3, less 15%.</li>' +
       '<li>Prices are rounded down a little and capped at 5,000 to 1. Payouts are rounded to the nearest dollar.</li></ul>' +
       '<p>The results board shows <b>$2 payouts</b>, like the board at a real track: "Win $9.00" means a $2 Win ticket brings back $9.</p>' +
-      '<h3>The race</h3><p>The gate bell rings and they\'re off. Follow the leaders on the big screen, the running order on the strip below it, and the little map of the oval. On a phone, turn it sideways to watch the whole field at once. If it\'s too close to call, it goes to a <b>photo finish</b>. Tap <b>Skip</b> to jump to the result.</p><p>The announcer calls the race out loud (turn it off in setup, or tap the call box during a race). It stays quiet when the game sound is off. Choose its voice from <b>Announcer voice</b> in the menu; on iPhone, downloading an Enhanced or Premium voice makes it sound much better.</p>' +
+      '<h3>The race</h3><p>The gate bell rings and they\'re off. Follow the leaders on the big screen, the running order on the strip below it, and the little map of the oval. On a phone, turn it sideways to watch the whole field at once. If it\'s too close to call, it goes to a <b>photo finish</b>. Tap <b>Skip</b> to jump to the result.</p><p>The announcer calls the race out loud (turn it off in setup, or tap the call box during a race). It stays quiet when the game sound is off. The announcer is an English race caller; to hear one of your device’s own voices instead, choose it under <b>Announcer voice</b> in the menu.</p>' +
       '<h3>Solo or pass and play</h3><p><b>Solo</b> bets come from the casino bankroll you share with the other casino games. <b>Cash out</b> in the menu saves your session to Past races. Your bankroll is yours. Frequent players each have their own, and players linked to their own profile play from theirs. Anyone else, or a seat without a name, gets $1,000 in play money.</p>' +
       '<p><b>Pass and play</b>: everyone starts with the same <b>table money</b> (pick $100, $250 or $500 in setup). Nobody\'s casino bankroll changes. Players bet one at a time, pass the phone, then everyone watches the race together. Whoever has the most money after the last race wins.</p>' +
       '<p><b>Play online</b>: everyone bets on the same races from their own phone or tablet. The host chooses the money. With <b>Bankrolls</b>, everyone buys in from their own casino bankroll, and what they win or lose goes back to it when the session ends or they leave. With <b>Table money</b>, everyone starts with the same amount, and nobody’s bankroll changes. Anyone who runs out sits out until they buy back in for the same amount; with Bankrolls, someone whose bankroll can’t cover that can reset it to $1,000 first. You all bet at the same time, and the horses go to the gate when the last bets are in; everyone watches the race on their own screen. Whoever has the most money after the last race wins, less anything they bought back in for.</p>'
@@ -1709,7 +1804,7 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
           choices: [['6', '6', 'A smaller field, so picking the winner is a bit easier.'], ['8', '8', 'A full field, with bigger prices on Exacta and Trifecta bets.'], ['mix', '6 to 8', 'A different number of horses in every race.']] },
         { id: 'pace', label: 'Race length', value: 'full', help: 'How long each race takes to watch. You can always skip to the finish.',
           choices: [['quick', 'Quick', 'About 15 seconds a race.'], ['full', 'Full', 'About 22 seconds a race, with more time for lead changes.']] },
-        { id: 'voice', label: 'Announcer', value: 'on', help: 'Calls the race out loud: the start, lead changes, the stretch and the winner. Uses your device’s voice: pick which one under Announcer voice in the menu. Tap the call box during a race to turn it on or off.',
+        { id: 'voice', label: 'Announcer', value: 'on', help: 'Calls the race out loud: the start, lead changes, the stretch and the winner. An English race caller calls it, or one of your device’s voices if you choose one under Announcer voice in the menu. Tap the call box during a race to turn it on or off.',
           choices: [['on', 'On', 'The race is called out loud.'], ['off', 'Off', 'Calls show on screen only.']] },
         { id: 'races', label: 'Races', value: 5, when: function (m) { return m === 'pass' || m === 'online'; }, help: 'How many races the session lasts. The richest player after the last race wins.',
           choices: [[3, '3'], [5, '5'], [8, '8']] },
@@ -1745,6 +1840,7 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
   function nextRace() {
     S.raceNo++;
     S.field = genField(fieldSize());
+    if (S.opt.voice !== 'off') VO.warm(S.field.horses.map(function (h) { return h.name; }));
     S.phase = 'bet'; S.tickets = []; S.undo = []; S.pick = { type: 'W', sel: [] }; S.focus = null; S.race = null;
     S.turn = solo() ? 0 : Math.max(0, liveBettor(0));
     save(); render();
@@ -2195,10 +2291,10 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
     R.calls = [];
     RV.run(function () { onRaceDone(); }, function (xs) { paintStrip(RV.ranksAt(xs)); if (R.big) tickBig(xs); }, setCall);
   }
-  function setCall(txt, big, prog) {
+  function setCall(txt, big, prog, clip) {
     // how worked up the caller is: calm in the gate, building down the backstretch, flat out in the stretch and at the wire
     var heat = /in the gate/.test(txt) ? 0 : /wins it|gets up|Photo finish/.test(txt) ? 1 : /stretch they come|flying|drawing clear|digs in/.test(txt) ? 0.85 : /they're off/.test(txt) ? 0.55 : 0.25 + Math.min(1, prog || 0) * 0.5;
-    VO.say(txt, big || /wins it|gets up/.test(txt), heat);
+    VO.say(txt, big || /wins it|gets up/.test(txt), heat, clip);
     if (!R.callP) return;
     if (R.calls && S && S.race) { R.calls.push({ c: clockText(Math.min(1, Math.max(0, prog || 0)) * S.race.clock), t: txt }); if (R.big) paintCalls(); }
     R.callP.textContent = txt; R.callP.classList.remove('new'); void R.callP.offsetWidth; R.callP.classList.add('new');
