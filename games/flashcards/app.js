@@ -115,7 +115,7 @@
   // pictures a set still needs: found once, saved, and put into any card on the screen
   var picBusy = {};
   function needPics(s) {
-    if (!s || picBusy[s.id] || !s.cards.some(function (c) { return c.p && !c.u && !c.nx; })) return;
+    if (!s || picBusy[s.id] || !s.cards.some(function (c) { return c.p && !c.u && !c.nx && !K.stateOf(c); })) return;
     if (!navigator.onLine) return;
     picBusy[s.id] = 1;
     K.pictures(s.cards).then(function () {
@@ -635,7 +635,7 @@
     });
     var star2 = star.cloneNode(true); star2.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     star2.addEventListener('click', function (e) { star.click(); e.stopPropagation(); });
-    var tg = (c.t || []).slice(0, small ? 1 : 3);
+    // a card's tags are only for choosing which cards to study (Tim, 2026-12-11): none on the card itself
     // a spelling card has a button on each side that says the word aloud
     var sw = c.k === 'sp' && window.FCSpell ? FCSpell.of(c) : null;
     function hear() {
@@ -647,8 +647,8 @@
     }
     // which: 'f' is the side that shows c.f (it carries the picture), 'b' the side that shows c.b (its credit)
     function side(cls, label, which, st) {
-      var pic = null, fig = which === 'f' && c.g && K.figure(c.g), hasPic = which === 'f' && (fig || c.p && !c.nx);
-      if (fig) pic = el('div', { class: 'pic fig', html: fig });
+      var stn = which === 'f' && K.stateOf(c), pic = null, fig = which === 'f' && (stn ? K.stateMap(stn) : c.g && K.figure(c.g)), hasPic = which === 'f' && (fig || c.p && !c.nx);
+      if (fig) pic = el('div', { class: 'pic fig' + (stn ? ' map' : ''), html: fig });
       else if (hasPic) {
         pic = el('div', { class: 'pic' + (c.u ? '' : ' wait'), 'data-cid': c.id }, [el('img', { alt: '', draggable: 'false', decoding: 'async', referrerpolicy: 'no-referrer' })]);
         if (c.u) pic.firstChild.src = c.u;
@@ -660,11 +660,11 @@
       if (cr) cr.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
       if (cr) cr.addEventListener('click', function (e) { e.stopPropagation(); });
       return el('div', { class: 'side ' + cls + (hasPic ? ' hp' : '') + (c.k === 'el' && which === 'f' ? ' elf' : '') + (c.k === 'book' && which === 'b' ? ' bkb' : '') + (sw ? (which === 'f' ? ' spf' : ' spb') : '') }, [
-        el('div', { class: 'top' }, [el('span', { class: 'lbl', text: label }), el('div', { class: 'tg', html: cls === 'f' ? tg.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') : '' }), sw ? el('div', { class: 'tb' }, [hear(), st]) : st]),
+        el('div', { class: 'top' }, [el('span', { class: 'lbl', text: label }), el('div', { class: 'tg' }), sw ? el('div', { class: 'tb' }, [hear(), st]) : st]),
         pic, only ? null : txtBox(words), cr
       ]);
     }
-    if (c.p && !c.u && !c.nx) needPics(s);
+    if (c.p && !c.u && !c.nx && !K.stateOf(c)) needPics(s);
     return el('div', { class: 'in' }, [side('f', backFirst ? 'Back' : 'Front', backFirst ? 'b' : 'f', star), side('b', backFirst ? 'Front' : 'Back', backFirst ? 'f' : 'b', star2)]);
   }
   // the words of a side; a link in them (a book card's source) opens without turning or swiping the card
@@ -770,17 +770,25 @@
       var r = area.getBoundingClientRect(), W = r.width - 52, H = r.height - 46;
       if (W < 50 || H < 50) return;
       var ratio = Math.max(.72, Math.min(1.6, W / H));
-      cw = Math.min(W, H * ratio, 820); ch = cw / ratio;
+      // a computer's large window gets a larger card
+      cw = Math.min(W, H * ratio, 1100); ch = cw / ratio;
       box.style.setProperty('--cw', cw + 'px'); box.style.setProperty('--ch', ch + 'px');
       if (card) fitCard(card);
     }
     function fitCard(n) {
       // a large card keeps a spelling card's words at a reading size, in the middle of the card, and lets the word on the back be large
       var big = cw >= 560 && ch >= 380; n.classList.toggle('big', big);
+      // a card wider than tall puts a picture beside its words
+      n.classList.toggle('wide', cw / ch >= 1.2);
       [].forEach.call(n.querySelectorAll('.txt'), function (t) {
         var sp = t.parentNode.classList;
-        var m = Math.min(72, ch * .22, t.textContent.length > 14 ? Math.max(30, cw * .13) : 999);
-        if (big && sp.contains('spf')) m = Math.min(60, Math.max(34, cw * .085));
+        var m = Math.min(72 * Math.max(1, cw / 820), ch * .22, t.textContent.length > 14 ? Math.max(30, cw * .13) : 999);
+        // on a large card (an iPad, a computer) the words stay at a reading size, not as large as the card would allow
+        var gr = Math.max(1, cw / 820);
+        if (big) m = Math.min(m, (t.querySelector('.bn') || t).textContent.length <= 30 ? Math.min(64 * gr, cw * .09) : Math.min(48 * gr, Math.max(32, cw * .062)));
+        // a card with a picture keeps the picture the largest thing on it
+        if (big && sp.contains('hp')) m = Math.min(m, Math.max(30, cw * .055));
+        if (big && sp.contains('spf')) m = Math.min(60 * gr, Math.max(34, cw * .085));
         if (big && sp.contains('spb')) m = Math.min(124, cw * .15, ch * .2);
         fit(t, m);
       });
@@ -1106,7 +1114,7 @@
       three ? statsEl(s, 'Every round so far, by book') : null,
       sess.best >= 3 ? el('div', { style: { 'font-weight': '750' }, text: 'Your longest run was ' + sess.best + ' in a row, and the round took ' + (secs < 90 ? secs + ' seconds' : Math.round(secs / 60) + ' minutes') + '.' }) : null,
       m.length ? el('div', null, [el('div', { style: { 'font-weight': '800', 'margin-bottom': '8px' }, text: 'The ones to practice' }),
-        el('div', { class: 'missl', html: m.slice(0, 30).map(function (c) { return '<i>' + md(s.side === 'b' || c.p ? c.b : K.plain(c)) + '</i>'; }).join('') })]) : null,
+        el('div', { class: 'missl', html: m.slice(0, 30).map(function (c) { return '<i>' + md(s.side === 'b' || c.p || c.k === 'st' ? c.b : K.plain(c)) + '</i>'; }).join('') })]) : null,
       el('div', { class: 'row' }, [
         m.length ? el('button', { class: 'bb r', type: 'button', html: ic('undo') + 'Practice those ' + m.length, onclick: function () { tap('deal'); s.fl = { tags: [], star: 0, miss: 1 }; saveSet(s); go('swipe', s.id, true); } }) : null,
         el('button', { class: 'bb a', type: 'button', html: ic('cards') + 'Go again', onclick: function () { tap('deal'); go('swipe', s.id, true); } }),
@@ -1121,7 +1129,7 @@
         summary: 'Knew ' + k.length + ' of ' + seen.length + ' in ' + s.title,
         highlights: [perfect ? 'A perfect round of ' + seen.length + ' cards in ' + s.title + '.' : null, sess.best >= 10 ? sess.best + ' cards in a row.' : null],
         detail: { t: s.title.slice(0, 60), n: seen.length, k: k.length, b: sess.best, s: secs, ai: s.src === 'ai' ? 1 : 0,
-          ms: m.slice(0, 12).map(function (c) { return String(s.side === 'b' || c.p ? c.b : K.plain(c)).slice(0, 48); }), p: three ? part.length : undefined }
+          ms: m.slice(0, 12).map(function (c) { return String(s.side === 'b' || c.p || c.k === 'st' ? c.b : K.plain(c)).slice(0, 48); }), p: three ? part.length : undefined }
       });
     } catch (e) {}
   }

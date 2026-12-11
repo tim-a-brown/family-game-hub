@@ -11,6 +11,7 @@
 <script src="../kit.js"></script>
 <script src="../hist.js"></script>
 <script src="flashcards/parse.js"></script>
+<script src="flashcards/usmap.js"></script>
 <script src="flashcards/kinds.js"></script>
 <script src="flashcards/spelling.js"></script>
 <style>
@@ -331,8 +332,23 @@ textarea.inp{min-height:180px;resize:vertical;line-height:1.4;font-weight:600;fo
 .side .pic.none{display:none;}
 .side .pic.fig{padding:6px;color:#1b1636;}
 .side .pic.fig svg{display:block;width:100%;height:100%;}
+.side .pic.map{padding:8px;background:#f4f8fb;}
+.usm .so path{fill:#d9e3ec;stroke:#7d8ea3;stroke-width:1.2;stroke-linejoin:round;}
+.usm .sm{fill:var(--fa);stroke:var(--blk);stroke-width:2.4;stroke-linejoin:round;}
+.usm .sr{fill:none;stroke:var(--blk);stroke-width:4;}
 @keyframes fcwait{to{background-position:-34px 0;}}
 .side.hp .txt{flex:0 0 auto;height:30%;padding:4px 14px 10px;}
+.fcard.wide .side.hp{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);}
+.fcard.wide .side.hp .top{grid-column:1 / -1;}
+.fcard.wide .side.hp .pic{grid-column:1;grid-row:2;margin:4px 0 14px 14px;}
+.fcard.wide .side.hp .txt{grid-column:2;grid-row:2;height:auto;padding:8px 18px 18px;}
+.fcard.wide .side.hp .pic:last-child{grid-column:1 / -1;margin-right:14px;}
+.side.hp .pic.map{flex:0 1 auto;aspect-ratio:983 / 618;}
+.fcard:not(.wide) .side.hp:has(.pic.map){justify-content:center;}
+.fcard:not(.wide) .side.hp:has(.pic.map) > .top{position:absolute;top:0;left:0;right:0;}
+.fcard:not(.wide) .side.hp:has(.pic.map) .txt{flex:0 1 auto;height:auto;min-height:22%;max-height:46%;padding-top:18px;}
+.fcard.wide .side.hp .pic.map{align-self:center;width:calc(100% - 14px);}
+.fcard.wide .side.hp:has(.pic.map){grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);}
 .tc .side.hp .txt{height:34%;padding:2px 8px 6px;}
 .tc .side .pic{margin:2px 8px 0;border-radius:7px;}
 .side .tx .bn{display:block;}

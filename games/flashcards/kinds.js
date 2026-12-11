@@ -35,6 +35,9 @@
     else e.grp = k < 2 ? k + 1 : k < 17 ? 0 : k - 13;
     EL.push(e); BY[e.sym.toLowerCase()] = e; BY[e.name.toLowerCase()] = e; BY[String(z)] = e;
   });
+  // how each name is said, the stressed part in capitals, as American dictionaries give it (Tim, 2026-12-11)
+  var SAY = 'HY-dro-jen|HEE-lee-um|LITH-ee-um|bur-IL-ee-um|BOR-on|KAR-bon|NY-tro-jen|OK-sih-jen|FLOOR-een|NEE-on|SO-dee-um|mag-NEE-zee-um|uh-LOO-mih-num|SIL-ih-kon|FOSS-for-us|SUL-fur|KLOR-een|AR-gon|po-TASS-ee-um|KAL-see-um|SKAN-dee-um|ty-TAY-nee-um|vuh-NAY-dee-um|KRO-mee-um|MANG-guh-neez|EYE-urn|KO-balt|NIK-ul|KOP-ur|ZINK|GAL-ee-um|jur-MAY-nee-um|AR-sih-nik|suh-LEE-nee-um|BRO-meen|KRIP-ton|ruh-BID-ee-um|STRON-shee-um|IT-ree-um|zur-KO-nee-um|ny-O-bee-um|muh-LIB-dih-num|tek-NEE-shee-um|roo-THEE-nee-um|RO-dee-um|puh-LAY-dee-um|SIL-vur|KAD-mee-um|IN-dee-um|TIN|AN-tih-mo-nee|tuh-LOO-ree-um|EYE-uh-dine|ZEE-non|SEE-zee-um|BAIR-ee-um|LAN-thuh-num|SEE-ree-um|pray-zee-o-DIM-ee-um|nee-o-DIM-ee-um|pro-MEE-thee-um|suh-MAIR-ee-um|yoo-RO-pee-um|gad-uh-LIN-ee-um|TUR-bee-um|dis-PRO-zee-um|HOL-mee-um|UR-bee-um|THOO-lee-um|ih-TUR-bee-um|loo-TEE-shee-um|HAF-nee-um|TAN-tuh-lum|TUNG-stun|REE-nee-um|OZ-mee-um|ih-RID-ee-um|PLAT-ih-num|GOLD|MUR-kyuh-ree|THAL-ee-um|LED|BIZ-muth|puh-LO-nee-um|AS-tuh-teen|RAY-don|FRAN-see-um|RAY-dee-um|ak-TIN-ee-um|THOR-ee-um|pro-tak-TIN-ee-um|yoo-RAY-nee-um|nep-TOO-nee-um|ploo-TOE-nee-um|am-uh-RISH-ee-um|KYUR-ee-um|bur-KEE-lee-um|kal-ih-FOR-nee-um|eye-in-STY-nee-um|FUR-mee-um|men-duh-LEE-vee-um|no-BEE-lee-um|law-REN-shee-um|ruh-thur-FOR-dee-um|DOOB-nee-um|see-BOR-ghee-um|BOR-ee-um|HASS-ee-um|myt-NEER-ee-um|darm-STAHT-ee-um|rent-JEN-ee-um|ko-pur-NISH-ee-um|nee-HO-nee-um|fluh-RO-vee-um|mos-KO-vee-um|liv-ur-MOR-ee-um|TEN-uh-seen|o-guh-NESS-on'.split('|');
+  EL.forEach(function (e, i) { e.say = SAY[i]; });
   BY.aluminium = BY.aluminum; BY.sulphur = BY.sulfur; BY.caesium = BY.cesium;
   function el(x) { return x == null ? null : BY[String(x).trim().toLowerCase()] || null; }
   function catOf(e) { return CAT[e.cat]; }
@@ -90,7 +93,7 @@
   }
   // Finds the picture for every card that has c.p and no c.u yet; tries each fallback in turn.
   function pictures(cards) {
-    var todo = cards.filter(function (c) { return c.p && !c.u && !c.nx; });
+    var todo = cards.filter(function (c) { return c.p && !c.u && !c.nx && !stateOf(c); });
     if (!todo.length) return Promise.resolve(cards);
     var alts = todo.map(function (c) { return String(c.p).split(/\s*\|\|\s*/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3); });
     function round(r) {
@@ -157,6 +160,8 @@
     if (c.k === 'el') {
       var e = el(c.f) || el(c.b);
       h = '<b class="bn">' + md(c.b) + '</b>';
+      // how the name is said, unless it is said just as it is spelled (Tin, Gold)
+      if (e && e.say && e.say.toLowerCase() !== e.name.toLowerCase()) h += '<span class="bs">' + esc(e.say) + '</span>';
       if (e) h += '<span class="nt">' + esc(c.n || elWhere(e)) + '</span>';
       else if (c.n) h += '<span class="nt">' + md(c.n) + '</span>';
       return h;
@@ -182,6 +187,27 @@
   }
   function plain(c) { return c.k === 'sp' ? c.b : c.k === 'el' ? (el(c.f) ? el(c.f).sym : c.f) : c.f; }
 
+  // ── A state on the map of the US (usmap.js), drawn on the device ───────────
+  // A US states card is k 'st' with the state's name on its back; a card made before 2026-12-11 named its map as a Commons
+  // file ("File:Ohio in United States.svg"), which many phones never loaded, so it is read the same way.
+  function stateOf(c) {
+    var M = window.FCUSMap; if (!M || !c) return null;
+    if (c.k === 'st' && M[c.b]) return c.b;
+    var m = /^File:(.+?) in United States\.svg/.exec(c.p || '');
+    return m && M[m[1]] ? m[1] : null;
+  }
+  var stMemo = {};
+  function stateMap(name) {
+    var M = window.FCUSMap; if (!M || !M[name]) return '';
+    if (stMemo[name]) return stMemo[name];
+    var me = M[name], o = '';
+    for (var k in M) if (k !== name) o += '<path d="' + M[k][0] + '"/>';
+    // a small state also gets a ring round it, so it can be found at a glance
+    var ring = me[3] < 50 ? '<circle class="sr" cx="' + me[1] + '" cy="' + me[2] + '" r="' + Math.max(26, me[3] * .9) + '"/>' : '';
+    return (stMemo[name] = '<svg class="usm" viewBox="-4 -4 983 618" role="img" aria-label="A state highlighted on a map of the United States">' +
+      '<g class="so">' + o + '</g><path class="sm" d="' + me[0] + '"/>' + ring + '</svg>');
+  }
+
   // ── Ready-made sets (no AI needed) ─────────────────────────────────────────
   var STATES = 'Northeast:Connecticut/Hartford,Maine/Augusta,Massachusetts/Boston,New Hampshire/Concord,Rhode Island/Providence,Vermont/Montpelier,New Jersey/Trenton,New York/Albany,Pennsylvania/Harrisburg;' +
     'Midwest:Illinois/Springfield,Indiana/Indianapolis,Michigan/Lansing,Ohio/Columbus,Wisconsin/Madison,Iowa/Des Moines,Kansas/Topeka,Minnesota/Saint Paul,Missouri/Jefferson City,Nebraska/Lincoln,North Dakota/Bismarck,South Dakota/Pierre;' +
@@ -193,8 +219,7 @@
       var reg = g.split(':')[0];
       g.split(':')[1].split(',').forEach(function (x) {
         var s = x.split('/')[0], cap = x.split('/')[1];
-        out.push({ f: 'Name the state and its capital', b: s, n: 'Capital: ' + cap, t: [reg],
-          p: 'File:' + s + ' in United States.svg || File:Map of USA highlighting ' + s + '.png || File:Map of USA ' + s + '.svg' });
+        out.push({ k: 'st', f: 'Name the state and its capital', b: s, n: 'Capital: ' + cap, t: [reg] });
       });
     });
     return out;
@@ -236,5 +261,5 @@
       make: function () { return MARS.map(function (m) { return { f: 'Which marsupial is this?', b: m[0], n: m[2], t: [m[3]], p: m[1] }; }); } }
   ];
 
-  window.FCKinds = { el: el, EL: EL, CAT: CAT, tile: tile, elWhere: elWhere, pictures: pictures, figure: figure, frontHTML: frontHTML, backHTML: backHTML, plain: plain, PRESETS: PRESETS };
+  window.FCKinds = { el: el, EL: EL, CAT: CAT, tile: tile, elWhere: elWhere, pictures: pictures, figure: figure, stateOf: stateOf, stateMap: stateMap, frontHTML: frontHTML, backHTML: backHTML, plain: plain, PRESETS: PRESETS };
 })();
