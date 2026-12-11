@@ -820,7 +820,7 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
     }
     var ACCENT = { US: 'American', GB: 'British', AU: 'Australian', IE: 'Irish', IN: 'Indian', ZA: 'South African', NZ: 'New Zealand', CA: 'Canadian', SC: 'Scottish' };
     function accent(v) { var c = (v.lang.split(/[-_]/)[1] || '').toUpperCase(); return ACCENT[c] || v.lang; }
-    var SAMPLE = ["And they're off! # breaks on top!", 'Down the stretch they come, and # is flying on the outside!', '# digs in, # giving chase. # wins it by a length!'];
+    var SAMPLE = ["And they're off!", '# is flying on the outside!', '# wins it!'];
     // the chosen announcer: '' is the recorded race caller, anything else a device voice's id
     function chosen() { try { return localStorage.getItem(VKEY) || ''; } catch (e) { return ''; } }
     function pick() {
@@ -846,7 +846,7 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
       speechSynthesis.speak(u);
     }
 
-    // The recorded caller: each clip fetched and decoded once, a call's clips played back to back on one clock
+    // The recorded caller: each clip fetched and decoded once, a call's clip played on the page's own clock
     var ac = null, out = null, bufs = {}, wait = {}, live = [], endT = 0;
     function ctx() {
       if (ac) return ac;
@@ -869,7 +869,6 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
     function warm(names) {
       if (!ctx()) return;
       var ids = Object.keys(HRCalls.FIXED);
-      HRCalls.LENS.forEach(function (l, i) { ids.push('back-' + i, 'by-' + i); });
       (names || []).forEach(function (n) { Object.keys(HRCalls.PER).forEach(function (k) { ids.push(HRCalls.id(n, k)); }); });
       ids.forEach(function (id) { load(id); });
     }
@@ -921,7 +920,7 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
       function sample() { var t = SAMPLE[sn % SAMPLE.length], k = 0; return t.replace(/#/g, function () { return pool[k++ % pool.length]; }); }
       function sampleClip() {
         var n = sn % SAMPLE.length;
-        return n === 0 ? [['off'], [pool[0], 'brk']] : n === 1 ? [['stretch'], [pool[0], 'fly']] : [[pool[0], 'digs'], [pool[1], 'chase'], [pool[2], 'wins'], ['by-5']];
+        return n === 0 ? [['off']] : n === 1 ? [[pool[0], 'fly']] : [[pool[0], 'wins']];
       }
       function stopPlay() { clearTimeout(tm); if (playing) { playing.classList.remove('talk'); playing.querySelector('.vo-p').innerHTML = Kit.icon('play'); playing = null; } }
       function hush() { try { if (ok) speechSynthesis.cancel(); } catch (e) {} quiet(); }
@@ -1592,21 +1591,21 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
         }
       }
       if (!said.off) { if (say("And they're off!", true, [['off']])) said.off = 1; }
-      if (!said.brk && t > race.Tw * 0.11) { if (say(nm(L) + ' breaks on top' + (gap < 0.7 ? ', ' + nm(o[1]) + ' right alongside.' : '.'), false, gap < 0.7 ? [clp(L, 'brk'), clp(o[1], 'along')] : [clp(L, 'brk')])) said.brk = 1; }
-      if (!said.back && xl > 250) { if (say(nm(L) + ' leads by ' + lengthsText(gap) + ' down the backstretch.', false, [clp(L, 'leads'), ['back-' + HRCalls.lenIdx(gap)]])) said.back = 1; }
+      if (!said.brk && t > race.Tw * 0.11) { if (say(nm(L) + ' breaks on top' + (gap < 0.7 ? ', ' + nm(o[1]) + ' right alongside.' : '.'), false, [clp(L, 'brk')])) said.brk = 1; }
+      if (!said.back && xl > 250) { if (say(nm(L) + ' leads by ' + lengthsText(gap) + ' down the backstretch.', false, [clp(L, 'leads')])) said.back = 1; }
       if (!said.turn && xl > OV.L + 20) { if (say('Into the far turn, ' + nm(L) + ' still in front.', false, [clp(L, 'turn')])) said.turn = 1; }
       if (!said.str && xl > OV.L + 350) { if (say('Down the stretch they come!', true, [['stretch']])) { said.str = 1; rankAt800 = o.slice(); AU.level(0.24, 0.6); } }
       if (!said.fur && xl > D - 190) {
         var mover = -1, best = 1;
         if (rankAt800) o.slice(0, 3).forEach(function (i, r) { if (i !== L) { var g2 = rankAt800.indexOf(i) - r; if (g2 > best) { best = g2; mover = i; } } });
         if (say(mover >= 0 ? nm(mover) + ' flying on the outside!' : gap > 2 ? nm(L) + ' is drawing clear!' : nm(L) + ' digs in, ' + nm(o[1]) + ' giving chase!', false,
-          mover >= 0 ? [clp(mover, 'fly')] : gap > 2 ? [clp(L, 'clear')] : [clp(L, 'digs'), clp(o[1], 'chase')])) { said.fur = 1; AU.level(0.32, 0.5); }
+          mover >= 0 ? [clp(mover, 'fly')] : gap > 2 ? [clp(L, 'clear')] : [clp(L, 'digs')])) { said.fur = 1; AU.level(0.32, 0.5); }
       }
     }
     function finishCall() {
       var w = race.order[0], m = race.gaps[0];
       var t2 = race.photo ? nm(w) + ' gets up by ' + lengthsText(m) + '!' : nm(w) + ' wins it by ' + lengthsText(m) + '!';
-      say(t2, true, [clp(w, race.photo ? 'gets' : 'wins'), ['by-' + HRCalls.lenIdx(m)]]);
+      say(t2, true, [clp(w, race.photo ? 'gets' : 'wins')]);
     }
 
     // ── Loop ───────────────────────────────────────────────────────────

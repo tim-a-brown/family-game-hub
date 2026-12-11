@@ -1,7 +1,7 @@
 // Horse Race's race caller: the horses' names and every line the caller says, shared by the page (games/horserace.html)
 // and the script that records them (scripts/build-horserace-calls.js). Each line is a recorded clip in one excited
-// English voice: games/horserace/call/<id>.mp3. A call is one clip or two played back to back ("Lucky Pickle breaks
-// on top!" then "Hay Fever right alongside!"), so a line with a name in it is recorded once for every horse.
+// English voice: games/horserace/call/<id>.mp3. Every call is one whole sentence in one clip (the screen's line can
+// say more, such as the margin or the horse giving chase), so a line with a name in it is recorded for every horse.
 // Renaming a horse or rewording a line needs its clips recorded again (the Horse Race calls Action does it).
 (function (root) {
   var NAMES = ['Copper Kettle', 'Mudpie Express', 'Sir Trots-a-Lot', 'Biscuit Bandit', 'Thunder Pants', 'Lucky Pickle', 'Moonbeam Molly', 'Hay Fever',
@@ -13,12 +13,12 @@
     'Bumblebee Boogie', 'Gumdrop Gallop', 'Sunday Funday', 'Bubble Trouble', 'Applesauce', 'Hayride Harry', 'Pocket Rocket', 'Cookie Jar',
     'Wobbly Wizard', 'Polka Dot Pony', 'Thunderclap', 'Maple Syrup', 'Penny Whistle', 'Crumpet', 'Sockhop Sue', 'Turbo Turnip', 'Breezy Bea',
     'Sir Neighs-a-Lot', 'Pickle Juice', 'Dust Bunny', 'Lollygagger', 'Hush Puppy', 'Butterscotch', 'Rattlesnake Rita', 'Biscuits And Gravy'];
-  // A line for every horse (# is the name). One that runs on into another clip ends without a full stop.
+  // A whole sentence for every horse (# is the name), each its own clip, so every call is said in one breath
   var PER = {
-    brk: '# breaks on top!', along: '# right alongside!', leads: '# leads by', turn: 'Into the far turn, # still in front!',
+    brk: '# breaks on top!', leads: '# leads them down the backstretch!', turn: "Into the far turn, and it's # still in front!",
     ontu: '# takes the lead on the turn!', surge: '# surges to the front!', front: '# goes to the front.',
-    fly: '# flying on the outside!', clear: '# is drawing clear!', digs: '# digs in,', chase: '# giving chase!',
-    wins: '# wins it by', gets: '# gets up by'
+    fly: '# is flying on the outside!', clear: '# is drawing clear!', digs: '# digs in down the stretch!',
+    wins: '# wins it!', gets: '# gets up on the line!'
   };
   var FIXED = { gate: 'The horses are in the gate.', off: "And they're off!", stretch: 'Down the stretch they come!', photo: 'Photo finish!' };
   // Margins, as written on the screen and as said
@@ -42,17 +42,12 @@
     return w + (h - w ? '½' : '') + ' lengths';
   }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-  // Every clip: id, the words to say, and how worked up the caller is (0 calm in the gate, 1 at the wire)
+  // Every clip: id and the words to say
   function all() {
     var out = [];
-    Object.keys(FIXED).forEach(function (k) { out.push({ id: k, t: FIXED[k], heat: k === 'gate' ? 0 : k === 'off' ? 0.6 : 0.9 }); });
-    LENS.forEach(function (l, i) {
-      out.push({ id: 'back-' + i, t: l[1] + ' down the backstretch.', heat: 0.45, tail: 1 });
-      out.push({ id: 'by-' + i, t: l[1] + '!', heat: 1, tail: 1 });
-    });
-    var HEAT = { brk: 0.6, along: 0.6, leads: 0.45, turn: 0.55, ontu: 0.75, surge: 0.85, front: 0.5, fly: 0.9, clear: 0.9, digs: 0.9, chase: 0.9, wins: 1, gets: 1 };
+    Object.keys(FIXED).forEach(function (k) { out.push({ id: k, t: FIXED[k] }); });
     NAMES.forEach(function (n) {
-      Object.keys(PER).forEach(function (k) { out.push({ id: slug(n) + '-' + k, t: PER[k].replace('#', n), heat: HEAT[k], name: n, runs: /[a-z,]$/.test(PER[k]) }); });
+      Object.keys(PER).forEach(function (k) { out.push({ id: slug(n) + '-' + k, t: PER[k].replace('#', n), name: n }); });
     });
     return out;
   }
