@@ -15,7 +15,7 @@
     'Sir Neighs-a-Lot', 'Pickle Juice', 'Dust Bunny', 'Lollygagger', 'Hush Puppy', 'Butterscotch', 'Rattlesnake Rita', 'Biscuits And Gravy'];
   // A whole sentence for every horse (# is the name), each its own clip, so every call is said in one breath
   var PER = {
-    brk: '# breaks on top!', leads: '# leads them down the backstretch!', turn: "Into the far turn, and it's # still in front!",
+    brk: '# breaks on top!', leads: '# leads down the backstretch!', turn: '# still in front on the turn!',
     ontu: '# takes the lead on the turn!', surge: '# surges to the front!', front: '# goes to the front.',
     fly: '# is flying on the outside!', clear: '# is drawing clear!', digs: '# digs in down the stretch!',
     wins: '# wins it!', hold: '# just holds on! What a finish!', gets: '# gets up on the line!'

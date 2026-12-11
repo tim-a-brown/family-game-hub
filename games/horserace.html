@@ -872,14 +872,14 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
       (names || []).forEach(function (n) { Object.keys(HRCalls.PER).forEach(function (k) { ids.push(HRCalls.id(n, k)); }); });
       ids.forEach(function (id) { load(id); });
     }
-    function quiet() { live.forEach(function (s) { try { s.stop(); } catch (e) {} }); live = []; endT = 0; }
-    function busy() { return ac && ac.currentTime < endT - 0.05; }
-    // plays the clips now; false if any of them isn't here, so the device's voice says it instead
-    function playRec(clip, big) {
-      var a = ctx(); if (!a) return false;
-      var bs = clip.map(function (p) { return bufs[idOf(p)]; });
-      if (bs.some(function (b) { return !b; })) { clip.forEach(function (p) { load(idOf(p)); }); return false; }
-      if (busy()) { if (!big) return true; quiet(); }
+    // A call never talks over another (Tim: each call finishes with room before the next). A call that arrives while
+    // one is playing waits for it and a breath; the newest waiting call replaces an older one, and a small call that
+    // would wait too long is dropped, since the race has moved on. A big call (the stretch, the finish) waits too,
+    // and only the finish cuts in, when the call playing still has a long way to go.
+    var pend = null, pendTm = 0, BREATH = 0.22, CUT = 0.9, STALE = 1.3;
+    function quiet() { clearTimeout(pendTm); pend = null; live.forEach(function (s) { try { s.stop(); } catch (e) {} }); live = []; endT = 0; }
+    function busy() { return ac && (pend || ac.currentTime < endT - 0.05); }
+    function startBufs(a, bs) {
       if (ok) try { speechSynthesis.cancel(); } catch (e) {}
       if (a.state === 'suspended') try { a.resume(); } catch (e) {}
       var t0 = a.currentTime + 0.02, t = t0;
@@ -889,14 +889,28 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
         t += b.duration;
       });
       endT = t;
-      return t - t0;
+    }
+    // plays the clips (now or once the call playing has finished); false if any of them isn't here, so the device's
+    // voice says it instead
+    function playRec(clip, big, fin) {
+      var a = ctx(); if (!a) return false;
+      var bs = clip.map(function (p) { return bufs[idOf(p)]; });
+      if (bs.some(function (b) { return !b; })) { clip.forEach(function (p) { load(idOf(p)); }); return false; }
+      var now = a.currentTime, left = endT + BREATH - now;
+      if (fin && endT - now > CUT) { quiet(); left = 0; }
+      if (left <= 0 && !pend) { startBufs(a, bs); return true; }
+      if (!big && (left > STALE || (pend && pend.big))) return true;
+      clearTimeout(pendTm);
+      pend = { bs: bs, big: big };
+      pendTm = setTimeout(function () { var p = pend; pend = null; if (p) startBufs(a, p.bs); }, Math.max(0, left) * 1000);
+      return true;
     }
     function rec() { return !chosen() && !!ctx(); }
 
     // Big moments (the start, the stretch, the finish) cut in; small ones wait their turn or are dropped
     function say(t, big, heat, clip) {
       if (!on()) return;
-      if (rec() && clip && playRec(clip, big)) return;
+      if (rec() && clip && playRec(clip, big, /wins it|gets up|Photo finish/.test(t))) return;
       if (!ok) return;
       if (rec() && busy()) { if (!big) return; quiet(); }
       if (!chosen()) voice = null; else pick();
