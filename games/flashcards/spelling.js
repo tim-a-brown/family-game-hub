@@ -424,7 +424,7 @@
   // the back of a card: the word, any other spelling the bee accepts, and the sentence with the word in it
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function front(w) {
-    return '<span class="sph">' + esc(w.pos) + ' <i>|</i> /' + esc(w.say) + '/</span>' +
+    return '<span class="sph"><em>' + esc(w.pos) + '</em><span>/' + esc(w.say) + '/</span></span>' +
       '<span class="spk">Origin</span><span class="spt">' + esc(origin(w.o)) + '</span>' +
       '<span class="spk">Definition</span><span class="spt">' + esc(w.d) + '</span>' +
       '<span class="spd"></span><span class="sps">' + esc(w.x).replace(/_{3,}/g, '<span class="blank"></span>') + '</span>';
