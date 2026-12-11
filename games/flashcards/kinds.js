@@ -7,6 +7,7 @@
 //   An element card    c.k 'el', c.f the symbol: the front is a periodic-table tile drawn from ELS, never from the AI.
 //   A book card        c.k 'book', c.f the question, c.b the title, c.bk {a: author, say: how the author's name is said,
 //                      q: quote, cx: the scene around it, pg: page, ch: chapter, ed: edition, src: a source address}.
+//   A spelling card    c.k 'sp', c.b the word: both sides are drawn from FCSpell (spelling.js), a bee's study card.
 //   Any card           c.n a note under the answer (a worked step, a fact, a capital).
 // A set may have three grades in place of two: s.gr = ['Missed', 'Title only', 'Both'].
 // Pictures come from Wikipedia and Wikimedia Commons through the MediaWiki API (anonymous CORS, origin=*), so
@@ -144,12 +145,15 @@
 
   // ── What goes on each side ─────────────────────────────────────────────────
   // The front side (the side showing c.f) and the back side (c.b), as HTML for the words box, plus a picture.
+  function spw(c) { return c.k === 'sp' && window.FCSpell ? window.FCSpell.of(c) : null; }
   function frontHTML(c, md) {
     if (c.k === 'el') { var e = el(c.f); if (e) return tile(e); }
+    var w = spw(c); if (w) return window.FCSpell.front(w);
     return md(c.f);
   }
   function backHTML(c, md) {
-    var h = '';
+    var h = '', w = spw(c);
+    if (w) return window.FCSpell.back(w);
     if (c.k === 'el') {
       var e = el(c.f) || el(c.b);
       h = '<b class="bn">' + md(c.b) + '</b>';
@@ -176,7 +180,7 @@
     h = c.n ? '<b class="bn">' + md(c.b) + '</b><span class="nt">' + md(c.n) + '</span>' : md(c.b);
     return h;
   }
-  function plain(c) { return c.k === 'el' ? (el(c.f) ? el(c.f).sym : c.f) : c.f; }
+  function plain(c) { return c.k === 'sp' ? c.b : c.k === 'el' ? (el(c.f) ? el(c.f).sym : c.f) : c.f; }
 
   // ── Ready-made sets (no AI needed) ─────────────────────────────────────────
   var STATES = 'Northeast:Connecticut/Hartford,Maine/Augusta,Massachusetts/Boston,New Hampshire/Concord,Rhode Island/Providence,Vermont/Montpelier,New Jersey/Trenton,New York/Albany,Pennsylvania/Harrisburg;' +
@@ -222,6 +226,8 @@
     ['Red-legged pademelon', 'Red-legged pademelon', 'A small forest wallaby of Queensland and New Guinea.', 'Australia and New Guinea']
   ];
   var PRESETS = [
+    { id: 'spelling', title: 'Spelling bee words', sub: 'All 374 words of the 2026-2027 school study list, in One, Two and Three Bee, with each word said aloud', icon: 'pencil', col: { p: 'sky' },
+      make: function () { return window.FCSpell ? window.FCSpell.cards() : []; } },
     { id: 'states', title: 'US states and capitals', sub: 'A map of each state, with its capital on the back', icon: 'flag', col: { p: 'ocean' }, gr: ['Missed', 'State only', 'Both'],
       make: states },
     { id: 'elements', title: 'The periodic table', sub: 'All 118 elements, filterable by family and period', icon: 'bolt', col: { p: 'lime' },

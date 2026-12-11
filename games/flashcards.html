@@ -12,6 +12,7 @@
 <script src="../hist.js"></script>
 <script src="flashcards/parse.js"></script>
 <script src="flashcards/kinds.js"></script>
+<script src="flashcards/spelling.js"></script>
 <style>
 /* ═════════════════════════════════════════════════════════════════════════
    Flashcards: chunky blocks, thick ink outlines, hard offset shadows. Each set
@@ -54,6 +55,26 @@ h2.fc-h{font-family:var(--display);font-weight:800;font-size:1.05rem;margin:4px 
 .st .pile i:nth-child(2){transform:translate(5px,5px) rotate(2deg);}
 .st .face{position:absolute;inset:0;background:var(--fc);color:var(--fci);border:var(--bw) solid var(--blk);border-radius:12px;padding:12px;
   display:flex;flex-direction:column;gap:6px;box-shadow:3px 3px 0 var(--blk);transition:transform .15s ease;}
+.lib-sh{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.lib-sh .wig-done{display:none;}
+.lib-sh.wig .wig-done{display:inline-flex;}
+.st{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+.st-x{display:none;position:absolute;top:-10px;right:-10px;z-index:3;width:34px;height:34px;border-radius:50%;border:var(--bw) solid var(--blk);
+  background:#fff;color:var(--blk);padding:0;place-items:center;cursor:pointer;box-shadow:2px 2px 0 var(--blk);}
+.st-x .ico{width:16px;height:16px;}
+.sets.wig .st-x{display:grid;}
+.sets.wig .st{touch-action:none;animation:fcwig .32s ease-in-out infinite alternate;}
+.sets.wig .st:nth-child(2n){animation-delay:-.16s;animation-duration:.36s;}
+.sets.wig .st:active .face{transform:none;}
+.st.lift{z-index:5;animation:none;scale:1.07;filter:drop-shadow(6px 10px 0 rgba(11,10,26,.55));}
+.st.gone{transition:scale .2s ease,opacity .2s ease;scale:.2;opacity:0;}
+@keyframes fcwig{from{rotate:-1.3deg}to{rotate:1.3deg}}
+@media (prefers-reduced-motion:reduce){.sets.wig .st{animation:none;}}
+.fc-undo{position:fixed;left:50%;bottom:max(calc(var(--safe-b,0px) + 10px),18px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;
+  background:#fff;color:var(--blk);border:var(--bw) solid var(--blk);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:4px 4px 0 var(--blk);max-width:calc(100vw - 34px);
+  transition:opacity .3s,transform .3s;}
+.fc-undo .ut{font-weight:750;min-width:0;}
+.fc-undo.out{opacity:0;transform:translate(-50%,12px);}
 .st:active .face{transform:translate(3px,3px) rotate(-1deg);}
 .st .band{height:30%;margin:-12px -12px 2px;border-radius:9px 9px 0 0;background:var(--fa);border-bottom:var(--bw) solid var(--blk);
   background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.12) 0 8px,transparent 8px 16px);display:flex;align-items:flex-start;justify-content:flex-end;padding:7px;}
@@ -147,6 +168,37 @@ html.fc-study,html.fc-study body{overflow:hidden;overscroll-behavior:none;}
 .acts .bb{min-height:60px;font-size:1.1rem;}
 .acts .bb.flipb{width:74px;padding:0;}
 .acts .bb.flipb .ico{width:26px;height:26px;}
+/* Hold to spell (the Spelling bee words): the microphone button, and the letters heard against the word */
+.acts .bb.mic{flex-direction:column;gap:2px;min-width:124px;padding:6px 12px;font-size:.92rem;position:relative;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--lv:0;}
+.acts .bb.mic .ico{width:26px;height:26px;}
+.acts .bb.mic.hold{transform:translate(3px,3px);box-shadow:0 0 0 var(--blk);}
+.acts .bb.mic.rec{background:#ff5b6e;color:#fff;}
+.acts .bb.mic.rec::after{content:"";position:absolute;inset:-6px;border-radius:16px;border:4px solid #ff5b6e;pointer-events:none;
+  opacity:calc(.35 + var(--lv) * .65);transform:scale(calc(1 + var(--lv) * .08));transition:transform .06s,opacity .06s;}
+.acts .bb.mic.wait{opacity:.75;}
+.acts .bb.mic.wait .ico{animation:fcmic 1s ease-in-out infinite;}
+@keyframes fcmic{50%{transform:scale(.8);opacity:.5;}}
+@media (max-width:360px){.acts .bb.mic{min-width:104px;padding-left:6px;padding-right:6px;font-size:.84rem;}}
+.bb.nudge{animation:fcnudge .5s ease 2;}
+@keyframes fcnudge{30%{transform:translateY(-6px);}60%{transform:translateY(0);}80%{transform:translateY(-2px);}}
+.spres{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:6;width:min(94%,560px);background:#fff;color:var(--blk);
+  border:var(--bw) solid var(--blk);border-radius:14px;box-shadow:5px 5px 0 var(--blk);padding:10px 12px 12px;display:flex;flex-direction:column;
+  align-items:center;gap:6px;text-align:center;animation:fcres .28s cubic-bezier(.3,1.4,.5,1);}
+.spres b{font-family:var(--display);font-weight:800;font-size:1.05rem;}
+.spres.yes b{color:#118a3c;}.spres.nope b{color:#d42a3a;}
+.spres .sl{font-weight:750;font-size:.9rem;}
+.spres .tl{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;}
+.spres .tl i{font-style:normal;font-family:var(--display);font-weight:800;width:var(--tw,26px);height:calc(var(--tw,26px) * 1.15);display:grid;place-items:center;font-size:calc(var(--tw,26px) * .62);
+  border:2px solid var(--blk);border-radius:6px;background:#fff;animation:fctile .3s both;}
+.spres .tl.said i.ok{background:var(--good);}
+.spres .tl.said i.no{background:var(--bad);color:#fff;}
+.spres .tl.want i.no{background:#ffd23f;}
+@media (max-height:560px){.spres{padding:6px 10px 8px;gap:3px;}.spres b{font-size:.95rem;}.spres .sl{font-size:.82rem;}}
+.spres{cursor:pointer;}
+@keyframes fcres{from{transform:translate(-50%,20px);opacity:0;}}
+@keyframes fctile{from{transform:scale(.4);opacity:0;}}
+@media (prefers-reduced-motion:reduce){.spres,.spres .tl i,.bb.nudge{animation:none;}}
 @media (orientation:landscape) and (max-height:560px){
   .study{grid-template-columns:minmax(0,1fr) 190px;grid-template-rows:auto 1fr;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));}
   .study .bar{grid-column:1 / -1;}
@@ -278,6 +330,22 @@ textarea.inp{min-height:180px;resize:vertical;line-height:1.4;font-weight:600;fo
 .tc .side.hp .txt{height:34%;padding:2px 8px 6px;}
 .tc .side .pic{margin:2px 8px 0;border-radius:7px;}
 .side .tx .bn{display:block;}
+/* A spelling card, laid out like a bee's study card: how the word is said, where it came from, what it means, a sentence */
+.side .tb{display:flex;gap:6px;flex:none;}
+.star.hear{opacity:.85;}
+.star.hear.on{opacity:1;background:var(--blk);color:#fff;border-color:var(--blk);}
+.side.spf .txt{text-align:left;justify-content:flex-start;padding:4px 18px 16px;}
+.side.spf .tx{display:block;width:100%;}
+.side.spf .tx .sph{display:block;font-family:var(--font);font-weight:700;font-size:.66em;line-height:1.25;margin-bottom:.5em;}
+.side.spf .tx .sph i{font-style:normal;opacity:.45;padding:0 .2em;}
+.side.spf .tx .spk{display:inline-block;font-family:var(--display);font-weight:800;font-size:max(.46em,9px);line-height:1.2;padding:.18em .5em;border-radius:.4em;background:var(--blk);color:#fff;margin-top:.35em;}
+.side.spf .tx .spt{display:block;font-family:var(--font);font-weight:600;font-size:.6em;line-height:1.3;margin:.25em 0 .45em;}
+.side.spf .tx .spd{display:block;border-top:.08em dashed currentColor;opacity:.45;margin:.5em 0 .55em;}
+.side.spf .tx .sps{display:block;font-family:var(--font);font-weight:800;font-size:.72em;line-height:1.3;}
+.side.spb .tx .spx{font-size:.4em;margin-top:.8em;}
+.tc .side.spf .tg,.tc .side.spf .tx .sph,.tc .side.spf .tx .spk,.tc .side.spf .tx .spt,.tc .side.spf .tx .spd{display:none;}
+.tc .side.spf .txt{padding:2px 10px 8px;text-align:center;justify-content:center;}
+.tc .side.spf .tx .sps{font-size:1em;}
 .side .tx .nt{display:block;font-family:var(--font);font-weight:700;font-size:.44em;line-height:1.3;opacity:.86;margin-top:.55em;white-space:normal;}
 .side .tx .ba{display:block;font-family:var(--font);font-weight:750;font-size:.56em;margin-top:.25em;}
 .side .tx .bp{display:block;font-family:var(--font);font-weight:700;font-size:.36em;opacity:.75;margin-top:.6em;white-space:normal;}
