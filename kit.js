@@ -5649,29 +5649,35 @@
   // ── How each arcade game pays. say: the rule in a sentence (the Tickets sheet lists them); pay(e): a player's tickets
   // from the record (e: the history entry, its meta copied in; p: the player). bonus: more for the winner of a game of
   // two or more people (computers aside). Scores the game multiplies big (Pac-Man's 10-point dots) pay by the hundreds.
+  // Balanced (Tim, 2026-12-11: "balance the amount of tickets they give out for comparable feats") on one ladder, from
+  // runs played or simulated in each game: a quick game of a minute or two (Flappy Bird, Crossy Road, Crazy Tower, Willy
+  // Crash, Skee-ball) pays about 10 for an ordinary run, 25 for a good one and 60 for a great one; a full arcade game of a
+  // few minutes (Pac-Man, Galaga, Tetris, Pinball...) about 20, 50 and 120; the long games (Oregon Trail, Carmen, Goblin
+  // Defenders, Hot Dog Stand) pay for finishing. CLAUDE.md, Arcade tickets, says how it was measured.
   function per(d) { return function (e, p) { return Math.floor((Number(p.score) || 0) / d); }; }
-  var MEDAL_T = { Bronze: 10, Silver: 25, Gold: 50, Platinum: 100 };
+  var MEDAL_T = { Bronze: 5, Silver: 10, Gold: 15, Platinum: 20 };
   var MINE_T = { beginner: 10, intermediate: 40, expert: 150 };
   var DIFF_T = { easy: 0, normal: 10, medium: 10, hard: 20, expert: 40 };
+  var TUN_T = { easy: 5, normal: 10, hard: 15, expert: 20 };
   var TIX_PAY = {
-    willycrash: { say: 'A ticket for every 50 points, and 100 more for landing on the jackpot.', pay: function (e, p) { return Math.floor((p.score || 0) / 50) + (e.jackpot ? 100 : 0); } },
-    crazytower: { say: 'A ticket for every point, so the 40-block jackpot pays 100 tickets on its own.', pay: function (e, p) { return p.score || 0; }, bonus: 25 },
-    flappybird: { say: 'Two tickets a pipe, and a medal pays 10, 25, 50 or 100 more.', pay: function (e, p) { return (p.score || 0) * 2 + (MEDAL_T[e.medal] || 0); } },
-    crossyroad: { say: 'A ticket for every two rows and for every coin, and 25 more at every 100 rows.', pay: function (e, p) { var r = p.score || 0; return Math.floor(r / 2) + (Number(e.coins) || 0) + Math.floor(r / 100) * 25; } },
-    pinball: { say: 'A ticket for every 10,000 points.', pay: per(10000) },
-    invaders: { say: 'A ticket for every 50 points.', pay: per(50), bonus: 15 },
-    galaga: { say: 'A ticket for every 500 points.', pay: per(500) },
+    willycrash: { say: 'A ticket for every 400 points, so the 5,000-point jackpot pays 12 on its own.', pay: per(400) },
+    crazytower: { say: 'A ticket for every 3 points, and 20 more for topping the tower at the jackpot.', pay: function (e, p) { return Math.floor((p.score || 0) / 3) + (e.jackpot ? 20 : 0); }, bonus: 10 },
+    flappybird: { say: 'A ticket a pipe, and a medal pays 5, 10, 15 or 20 more.', pay: function (e, p) { return (p.score || 0) + (MEDAL_T[e.medal] || 0); } },
+    crossyroad: { say: 'A ticket for every 5 rows and every 2 coins, and 10 more at every 100 rows.', pay: function (e, p) { var r = p.score || 0; return Math.floor(r / 5) + Math.floor((Number(e.coins) || 0) / 2) + Math.floor(r / 100) * 10; } },
+    pinball: { say: 'Tickets grow with the score, more slowly as it climbs: 10 for 22,500 points, 20 for 90,000, 50 for 562,500 and 100 for 2.25 million.', pay: function (e, p) { return Math.floor(Math.sqrt(Math.max(0, Number(p.score) || 0)) / 15); } },
+    invaders: { say: 'A ticket for every 500 points.', pay: per(500), bonus: 15 },
+    galaga: { say: 'A ticket for every 1,000 points.', pay: per(1000) },
     pacman: { say: 'A ticket for every 400 points.', pay: per(400) },
-    donkeykong: { say: 'A ticket for every 300 points.', pay: per(300) },
-    tetris: { say: 'A ticket for every line, and 4 more for every Tetris.', pay: function (e) { return (Number(e.lines) || 0) + 4 * (Number(e.tetrises) || 0); } },
+    donkeykong: { say: 'A ticket for every 500 points.', pay: per(500) },
+    tetris: { say: 'A ticket for every 2 lines, and 1 more for every Tetris.', pay: function (e) { return Math.floor((Number(e.lines) || 0) / 2) + (Number(e.tetrises) || 0); } },
     tetrinet: { say: 'The winner gets 20 tickets and 10 for every player beaten; everyone else 5 for every player they outlast.', pay: function (e) { var n = Number(e.players) || 2, pl = Number(e.place) || n; return pl === 1 ? 20 + 10 * (n - 1) : 5 * (n - pl); } },
     snake: { say: 'A ticket for every apple, and 4 more for every gold apple.', pay: function (e) { return (Number(e.apples) || 0) + 4 * (Number(e.golds) || 0); } },
-    breakout: { say: 'A ticket for every two bricks, and 100 more for clearing every level.', pay: function (e) { return Math.floor((Number(e.bricks) || 0) / 2) + (e.won ? 100 : 0); } },
-    centipede: { say: 'A ticket for every 500 points.', pay: per(500) },
-    asteroids: { say: 'A ticket for every 250 points.', pay: per(250) },
-    cubehopper: { say: 'A ticket for every 400 points.', pay: per(400) },
-    paddleball: { say: 'A ticket for every point you score; beating the computer pays 20 more, and more again at Hard and Expert. In the Tunnel, a ticket for every point.',
-      pay: function (e, p) { if (e.tunnel) return p.score || 0; var n = p.score || 0; if (e.dt && e.dt.cpu && e.winner === p.name) n += 20 + (DIFF_T[e.diff] || 0); return n; }, bonus: 20 },
+    breakout: { say: 'A ticket for every 6 bricks, and 100 more for clearing every level.', pay: function (e) { return Math.floor((Number(e.bricks) || 0) / 6) + (e.won ? 100 : 0); } },
+    centipede: { say: 'A ticket for every 750 points.', pay: per(750) },
+    asteroids: { say: 'A ticket for every 500 points.', pay: per(500) },
+    cubehopper: { say: 'A ticket for every 500 points.', pay: per(500) },
+    paddleball: { say: 'A ticket for every point you score; beating the computer pays 20 more, and more again at Hard and Expert. In the Tunnel, 10 tickets for every level cleared (5 at Easy, 15 at Hard, 20 at Expert).',
+      pay: function (e, p) { if (e.tunnel) return Math.max(0, (Number(e.level) || 1) - 1) * (TUN_T[e.diff] || 10); var n = p.score || 0; if (e.dt && e.dt.cpu && e.winner === p.name) n += 20 + (DIFF_T[e.diff] || 0); return n; }, bonus: 20 },
     peggle: { say: 'A ticket for every 5,000 points on a level, 20 more for clearing it, and 300 for clearing all 30 levels in a row.',
       pay: function (e, p) { if (e.dt && e.dt.run) return e.dt.out ? 0 : 300; return Math.floor((Number(e.levelScore) || p.score || 0) / 5000) + (e.cleared ? 20 : 0); } },
     candymatch: { say: 'Ten tickets for every level cleared and two for every star.', pay: function (e) { if (e.practice) return e.result === 'win' ? 5 + 2 * (Number(e.stars) || 0) : 0; return 10 * (Number(e.cleared) || 0) + 2 * (Number(e.stars) || 0); } },

@@ -10,7 +10,7 @@
 // the first visit. Total cache size ~3-5MB.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'v1053-2026-12-11-race-caller-uk';
+const CACHE_VERSION = 'v1054-2026-12-11-race-caller-uk';
 // Preview channels (familygames-da3e5--name-xyz.web.app) and local testing: pages and code always from the network
 const PREVIEW = self.location.hostname.includes('--') || /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const CACHE_NAME = 'game-night-' + CACHE_VERSION;
@@ -897,8 +897,9 @@ self.addEventListener('fetch', (event) => {
   // Sounds, pictures, fonts and bundled libraries: from the device once saved. Each release starts a fresh cache,
   // so a changed file still arrives with the next release (no re-checking ~40 sound files on every page).
   if (url.origin === self.location.origin && (/^\/(sounds|img|vendor)\//.test(url.pathname) || /\.(mp3|ogg|wav|png|jpe?g|webp|gif|svg|woff2?|glb|gltf|ktx2|hdr)$/i.test(url.pathname))) {
-    event.respondWith(caches.open(CACHE_NAME).then((cache) => cache.match(req).then((hit) => hit || offlineHit(req)).then((hit) => hit || fetch(req).then((resp) => {
-      if (resp && resp.status === 200) caches.open(CACHE_NAME).then((cache) => cache.put(req, resp.clone())).catch(() => {});
+    // (a media player asks for byte ranges: a saved file is cut to the range asked for, or Safari won't play it)
+    event.respondWith(caches.open(CACHE_NAME).then((cache) => cache.match(req).then((hit) => hit || offlineHit(req)).then((hit) => hit ? withRange(hit, req) : fetch(req).then((resp) => {
+      if (resp && resp.status === 200 && !req.headers.get('range')) { const c = resp.clone(); caches.open(CACHE_NAME).then((cache) => cache.put(req, c)).catch(() => {}); }
       return resp;
     }))));
     return;
