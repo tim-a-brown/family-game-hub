@@ -1605,7 +1605,8 @@ html.hr-big .tw.low .tw-in .call{font-size:.86rem;top:6px;padding:.3em .8em .3em
     function finishCall() {
       var w = race.order[0], m = race.gaps[0];
       var t2 = race.photo ? nm(w) + ' gets up by ' + lengthsText(m) + '!' : nm(w) + ' wins it by ' + lengthsText(m) + '!';
-      say(t2, true, [clp(w, race.photo ? 'gets' : 'wins')]);
+      // (a close finish that wasn't a photo: the caller says the winner only just held on)
+      say(t2, true, [clp(w, race.photo ? 'gets' : m < 0.6 ? 'hold' : 'wins')]);
     }
 
     // ── Loop ───────────────────────────────────────────────────────────

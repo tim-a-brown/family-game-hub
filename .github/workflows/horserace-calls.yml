@@ -1,15 +1,15 @@
-# Records Horse Race's race calls (scripts/build-horserace-calls.js) with OPENAI_API_KEY and commits the MP3s
-# (games/horserace/call/) back to the branch. Runs when the lines or the script change on a branch, and by hand.
+# Records Horse Race's race calls (scripts/build-horserace-calls.js) with ELEVENLABS_API_KEY and commits the MP3s
+# (games/horserace/call/) back to the branch. Run by hand: a few clips first (only), then the rest.
 name: Horse Race calls
 
 on:
-  push:
-    branches-ignore: [main]
-    paths: ['games/horserace/calls.js', 'scripts/build-horserace-calls.js', '.github/workflows/horserace-calls.yml']
   workflow_dispatch:
     inputs:
       only:
         description: 'Clips to record again: ids, horse names, or "fixed" (blank: any not yet recorded)'
+        required: false
+      voice:
+        description: 'ElevenLabs voice id (blank: Daniel)'
         required: false
       force:
         description: 'Record every clip again (yes to do it)'
@@ -34,7 +34,8 @@ jobs:
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Record
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          EL_VOICE: ${{ github.event.inputs.voice }}
           ONLY: ${{ github.event.inputs.only }}
           FORCE: ${{ github.event.inputs.force == 'yes' && '1' || '' }}
         run: node scripts/build-horserace-calls.js

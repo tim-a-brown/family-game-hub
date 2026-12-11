@@ -18,8 +18,11 @@
     brk: '# breaks on top!', leads: '# leads them down the backstretch!', turn: "Into the far turn, and it's # still in front!",
     ontu: '# takes the lead on the turn!', surge: '# surges to the front!', front: '# goes to the front.',
     fly: '# is flying on the outside!', clear: '# is drawing clear!', digs: '# digs in down the stretch!',
-    wins: '# wins it!', gets: '# gets up on the line!'
+    wins: '# wins it!', hold: '# just holds on! What a finish!', gets: '# gets up on the line!'
   };
+  // How worked up the caller is on each line, so the call builds from the gate to the wire: 0 the gate, 4 the finish
+  var TIER = { gate: 0, off: 1, brk: 1, leads: 1, front: 1, turn: 2, ontu: 2, surge: 3, stretch: 3, fly: 3, clear: 3, digs: 3,
+    photo: 4, wins: 4, hold: 4, gets: 4 };
   var FIXED = { gate: 'The horses are in the gate.', off: "And they're off!", stretch: 'Down the stretch they come!', photo: 'Photo finish!' };
   // Margins, as written on the screen and as said
   var LENS = [['a nose', 'a nose'], ['a head', 'a head'], ['a neck', 'a neck'], ['half a length', 'half a length'],
@@ -45,12 +48,12 @@
   // Every clip: id and the words to say
   function all() {
     var out = [];
-    Object.keys(FIXED).forEach(function (k) { out.push({ id: k, t: FIXED[k] }); });
+    Object.keys(FIXED).forEach(function (k) { out.push({ id: k, t: FIXED[k], tier: TIER[k] }); });
     NAMES.forEach(function (n) {
-      Object.keys(PER).forEach(function (k) { out.push({ id: slug(n) + '-' + k, t: PER[k].replace('#', n), name: n }); });
+      Object.keys(PER).forEach(function (k) { out.push({ id: slug(n) + '-' + k, t: PER[k].replace('#', n), name: n, tier: TIER[k] }); });
     });
     return out;
   }
-  root.HRCalls = { NAMES: NAMES, PER: PER, FIXED: FIXED, LENS: LENS, lenIdx: lenIdx, lenText: lenText, slug: slug, all: all,
+  root.HRCalls = { NAMES: NAMES, PER: PER, FIXED: FIXED, TIER: TIER, LENS: LENS, lenIdx: lenIdx, lenText: lenText, slug: slug, all: all,
     id: function (name, k) { return slug(name) + '-' + k; } };
 })(typeof window !== 'undefined' ? window : globalThis);
