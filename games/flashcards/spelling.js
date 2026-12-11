@@ -495,6 +495,27 @@
   }
   // the ring/silent switch mutes Web Audio on an iPhone; a word asked for should still be heard
   function loudSession() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }
+  // the judge's answer as a sound: a bright rising chime for a word spelled right, a single low bell's ding for a miss.
+  // Drawn here on the same context as the words, which the page keeps awake, since the kit's own sounds can come back
+  // silent on an iPhone just after the microphone lets go.
+  function bell(a, f, t, len, vol) {
+    var g = a.createGain(); g.connect(a.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    [[1, 1], [2.76, 0.28], [5.4, 0.1]].forEach(function (p) {   // a bell's partials, which aren't whole multiples
+      var o = a.createOscillator(), og = a.createGain(); o.type = 'sine'; o.frequency.value = f * p[0]; og.gain.value = p[1];
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + len + 0.05);
+    });
+  }
+  function cue(ok) {
+    var a = ctx(); if (!a) return;
+    loudSession();
+    function go() {
+      var t = a.currentTime + 0.02;
+      if (ok) [1046.5, 1318.5, 1568, 2093].forEach(function (f, i) { bell(a, f, t + i * 0.085, 0.9 - i * 0.1, i === 3 ? 0.32 : 0.24); });
+      else { bell(a, 523.25, t, 1.3, 0.34); bell(a, 392, t + 0.2, 1.4, 0.3); }
+    }
+    if (a.state === 'running') go(); else { var q = a.resume(); if (q && q.then) q.then(go, go); else go(); }
+  }
   // say a word (w from of()); done() is told when it has started, or failed
   function say(w, done) {
     done = done || function () {};
@@ -593,5 +614,5 @@
   }
 
   window.FCSpell = { ALL: ALL, TIERS: TIERS, of: of, origin: origin, accepts: accepts, cards: cards, front: front, back: back, say: say, saySentence: saySentence, slug: slug,
-    heard: heard, spelledRight: spelledRight, marks: marks, hush: hush, prime: prime };
+    heard: heard, spelledRight: spelledRight, marks: marks, hush: hush, prime: prime, cue: cue };
 })();

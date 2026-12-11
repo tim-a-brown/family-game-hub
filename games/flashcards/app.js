@@ -893,11 +893,11 @@
       var most = Math.max(m.said.length, right ? 0 : m.right.length, 1), room = res.clientWidth - 28;
       res.style.setProperty('--tw', Math.max(14, Math.min(26, Math.floor((room - 3 * (most - 1)) / most))) + 'px');
       if (right) {
-        Kit.sfx('good'); Kit.haptic('success');
+        FCSpell.cue(true); Kit.haptic('success');
         n.querySelector('.stamp.ok').style.opacity = 1;
         setTimeout(function () { if (card === n && !S.busy) decide('k'); }, 1700);
       } else {
-        Kit.sfx('bad'); Kit.haptic('error');
+        FCSpell.cue(false); Kit.haptic('error');
         if (!n.classList.contains('flip')) flip();
         bAgain.classList.add('nudge');
       }
@@ -993,10 +993,29 @@
     }
     function reset() { btn.classList.remove('hold', 'rec', 'wait'); say('Hold to spell'); }
     btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    // A finger is followed by touch events, not pointer events: iPhone sends pointercancel in the middle of a long hold
+    // (the system taking the touch for a gesture of its own), which let go of the recording while the finger was still down.
+    // touchstart's preventDefault keeps the system's gestures off the button, and only the finger leaving the glass ends it.
+    var tid = null;
+    btn.addEventListener('touchstart', function (e) {
+      e.preventDefault();
+      if (tid != null) return;
+      var t = e.changedTouches[0]; tid = t.identifier; down('t');
+    }, { passive: false });
+    function tEnd(e) {
+      if (tid == null) return;
+      for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === tid) { tid = null; up(); return; }
+    }
+    window.addEventListener('touchend', tEnd, true); window.addEventListener('touchcancel', tEnd, true);
     btn.addEventListener('pointerdown', function (e) {
-      if (busy || e.button > 0) return;
-      e.preventDefault(); holding = true; pid = e.pointerId;
+      if (e.pointerType === 'touch' || busy || e.button > 0) return;
+      e.preventDefault(); pid = e.pointerId;
       try { btn.setPointerCapture(pid); } catch (er) {}
+      down(e.pointerId);
+    });
+    function down(id) {
+      if (busy || holding) return;
+      holding = true; pid = id;
       FCSpell.hush(); btn.classList.add('hold');
       try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (er) {}
       if (live()) { begin(); return; }
@@ -1008,9 +1027,9 @@
         holding = false; reset();
         Kit.toast('Flashcards needs the microphone to hear you spell. Allow it for this site in your browser\u2019s settings.');
       });
-    });
+    }
     function up(e) {
-      if (!holding || (e && e.pointerId !== pid)) return;
+      if (!holding || (e && (e.pointerType === 'touch' || e.pointerId !== pid))) return;
       holding = false; cancelAnimationFrame(raf);
       if (!rec || rec.state === 'inactive') { if (!btn.classList.contains('rec')) reset(); return; }
       var r = rec, long = Date.now() - t0; rec = null;
@@ -1039,7 +1058,8 @@
     btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
     return {
       off: function () {
-        holding = false; cancelAnimationFrame(raf);
+        holding = false; tid = null; cancelAnimationFrame(raf);
+        window.removeEventListener('touchend', tEnd, true); window.removeEventListener('touchcancel', tEnd, true);
         try { if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); } } catch (e) {}
         if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
         try { if (ac) ac.close(); } catch (e) {}
