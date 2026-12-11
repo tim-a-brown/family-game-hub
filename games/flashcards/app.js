@@ -786,7 +786,7 @@
       if (!S.q.length) { finish(false); return; }
       var c = S.q[0];
       acts.classList.remove('shown'); bAgain.classList.remove('nudge');
-      var oldRes = area.querySelector('.spres'); if (oldRes) oldRes.remove();
+      mine.stop(); var oldRes = area.querySelector('.spres'); if (oldRes) oldRes.remove();
       card = el('div', { class: 'fcard' }, [sides(s, c), el('div', { class: 'stamp ok', text: 'Got it' }), el('div', { class: 'stamp no', text: 'Again' })]);
       card.style.transform = 'translateY(16px) scale(.96)'; card.style.opacity = '0';
       area.appendChild(card);
@@ -865,16 +865,16 @@
     bFlip.addEventListener('click', flip);
     var lis = null;
     if (bMic) {
-      lis = speller(bMic, function (text) { judged(text); });
+      lis = speller(bMic, function (text, clip) { judged(text, clip); });
     }
     // what the listener heard: the letters said against the word, right or wrong
-    function judged(text) {
-      var c = S && S.q[0], n = card; if (!n || !c || c.k !== 'sp') return;
+    function judged(text, clip) {
+      var c = S && S.q[0], n = card; if (!n || !c || c.k !== 'sp') { return; }
       var w = FCSpell.of(c); if (!w) return;
       var h = FCSpell.heard(text);
       if (!h) { Kit.toast('No letters came through. Hold the button and say each letter of the word.'); Kit.haptic('error'); return; }
       var right = FCSpell.spelledRight(w, h), m = FCSpell.marks(w, h);
-      var old = area.querySelector('.spres'); if (old) old.remove();
+      mine.stop(); var old = area.querySelector('.spres'); if (old) old.remove();
       function tiles(list, cls) {
         return el('div', { class: 'tl ' + cls }, list.map(function (x, i) {
           var t = el('i', { class: x.ok ? 'ok' : 'no', text: x.l.toUpperCase() }); t.style.animationDelay = (i * 45) + 'ms'; return t;
@@ -884,9 +884,10 @@
         el('b', { text: 'You spelled it right!' }), tiles(m.said, 'said')
       ] : [
         el('b', { text: 'Not quite. You spelled' }), tiles(m.said, 'said'),
+        clip ? mine.button(clip) : null,
         el('span', { class: 'sl', text: 'The word is spelled' }), tiles(m.right, 'want')
       ]);
-      res.addEventListener('click', function () { res.remove(); });   // a tap puts it away, to see the card under it
+      res.addEventListener('click', function () { mine.stop(); res.remove(); });   // a tap puts it away, to see the card under it
       area.appendChild(res);
       // the letters stay on one line: each tile as large as the strip allows, 26px at most
       var most = Math.max(m.said.length, right ? 0 : m.right.length, 1), room = res.clientWidth - 28;
@@ -912,7 +913,7 @@
     document.addEventListener('keydown', key);
     var ro = new ResizeObserver(function () { layout(); });
     ro.observe(area);
-    S.off = function () { document.removeEventListener('keydown', key); ro.disconnect(); if (lis) lis.off(); };
+    S.off = function () { document.removeEventListener('keydown', key); ro.disconnect(); if (lis) lis.off(); mine.stop(); };
     function finish(stopped) {
       var sess = S; stopStudy();
       var seen = sess.deck.filter(function (c) { return sess.first[c.id]; });
@@ -923,6 +924,35 @@
     }
     layout(); next();
   }
+
+  // ── Your own spelling played back, from the recording the listener heard ──
+  var PLAY = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';
+  var STOP = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+  var mine = (function () {
+    var au = null, url = '', btn = null;
+    function stop() {
+      if (au) { try { au.pause(); } catch (e) {} au = null; }
+      if (url) { URL.revokeObjectURL(url); url = ''; }
+      if (btn) { btn.classList.remove('on'); btn.innerHTML = PLAY + '<span>Hear yourself</span>'; }
+      btn = null;
+    }
+    function play(clip, b) {
+      if (btn === b && au) { stop(); return; }   // a second tap stops it
+      stop(); FCSpell.hush();
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      url = URL.createObjectURL(clip); au = new Audio(url); btn = b;
+      b.classList.add('on'); b.innerHTML = STOP + '<span>Hear yourself</span>';
+      var me = au;
+      au.onended = au.onerror = function () { if (au === me) stop(); };
+      var p = au.play(); if (p && p.catch) p.catch(function () { if (au === me) { stop(); Kit.toast('Your recording could not be played on this device.'); } });
+    }
+    function button(clip) {
+      var b = el('button', { class: 'bb me', type: 'button', html: PLAY + '<span>Hear yourself</span>', 'aria-label': 'Hear your own spelling' });
+      b.addEventListener('click', function (e) { e.stopPropagation(); tap(); play(clip, b); });
+      return b;
+    }
+    return { button: button, stop: stop };
+  })();
 
   // ── Hold to spell: the microphone is heard only while the button is held, then the recording goes to the listener ──
   var MIC = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/>' +
@@ -993,7 +1023,7 @@
         var fr = new FileReader();
         fr.onload = function () {
           var b64 = String(fr.result).split(',')[1] || '';
-          call({ op: 'spell', audio: b64, mime: type }).then(function (j) { busy = false; reset(); done(j.text || ''); },
+          call({ op: 'spell', audio: b64, mime: type }).then(function (j) { busy = false; reset(); done(j.text || '', blob); },
             function (er) { busy = false; reset(); Kit.toast(er.message || 'The listener did not answer. Try again.'); });
         };
         fr.readAsDataURL(blob);
