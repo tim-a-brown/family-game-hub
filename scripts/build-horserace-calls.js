@@ -11,6 +11,8 @@ require('../games/horserace/calls.js');
 const C = globalThis.HRCalls;
 const OUT = path.join(__dirname, '..', 'games', 'horserace', 'call');
 const KEY = process.env.ELEVENLABS_API_KEY;
+// TEMPO speeds every clip up without changing the pitch (Tim: the caller must keep up with the race).
+const TEMPO = +(process.env.TEMPO || 1.3);
 const VOICE = process.env.EL_VOICE || 'onwK4e9ZLuTAKqWW03F9', MODEL = process.env.EL_MODEL || 'eleven_v3';
 if (!KEY) { console.error('ELEVENLABS_API_KEY is not set'); process.exit(1); }
 fs.mkdirSync(OUT, { recursive: true });
@@ -46,7 +48,7 @@ async function one(c) {
       const vol = String(spawnSync('ffmpeg', ['-hide_banner', '-i', raw, '-af', 'volumedetect', '-f', 'null', '-']).stderr || '');
       const max = +((/max_volume: (-?[\d.]+) dB/.exec(vol) || [])[1]);
       if (!(max > -30)) throw new Error('silent (' + max + ' dB)');
-      execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,loudnorm=I=-16:TP=-1.5',
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse,atempo=' + TEMPO + ',loudnorm=I=-16:TP=-1.5',
         '-ar', '44100', '-ac', '1', '-c:a', 'libmp3lame', '-q:a', '5', out]);
       return;
     } catch (e) { console.log('retry', c.id, t, e.message); await new Promise(z => setTimeout(z, 3000 * t)); }
