@@ -335,7 +335,7 @@ html.ar-on .ar-cab{view-transition-name:ar-cab;} html.ar-on .ar-hud{view-transit
   function plate(label, cls) { var b = el('b', { text: '0' }); var p = el('div', { class: 'ar-plate ' + (cls || '') }, [el('small', { text: label }), b]); p._b = b; return p; }
   function buildView() {
     shown = { s: -1, l: -1, b: -1 };   // a fresh scoreboard: paint every number again
-    sideEl = null;   // a fresh side panel for the fresh scoreboard (the old one still holds the last game's)
+    sideEl = sideR = null;   // fresh side columns for the fresh scoreboard and d-pad (the old ones still hold the last game's)
     app.className = 'stage'; app.innerHTML = '';
     root.classList.add('ar-on');
     lenEl = plate('Length'); scoreEl = plate('Score', 'sc'); bestEl = plate('Best');
