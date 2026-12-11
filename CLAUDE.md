@@ -2241,6 +2241,13 @@ Underlying principles for everything:
   pass `tickets: [{name, n}]` to pay its own way (Skee-ball) or `tickets: false` to pay nothing. Computer players never
   earn; online only this device's person is paid; a winner's bonus only when two or more people played; at most 1,000 a
   game. A new arcade game gets a line in `TIX_PAY`.
+- **Payouts are balanced on one ladder** (Tim, 2026-12-11: "balance the amount of tickets they give out for comparable
+  feats"): a quick game of a minute or two pays about 10 for an ordinary run, 25 for a good one, 60 for a great one; a
+  full arcade game of a few minutes about 20, 50 and 120; long games pay for finishing. Set from measured runs (Crazy
+  Tower and Willy Crash simulated with human timing error, Pinball's autopilot at three skills, Space Invaders and
+  Centipede bots for points per stage, Peggle levels; the rest from each game's point economy). Pinball pays by the
+  square root of the score (`sqrt / 15`), since its scores run from tens of thousands to millions. A new arcade game
+  is placed on the same ladder.
 - What a player sees: the results card has a strip under its title, a row a person with a ticket stub, their name, how
   many they have in all and the tickets counting up (`tixStrip`); a game with no Kit.win card gets the same strip at the
   top of the screen for a few seconds (`tixPop`, after any initials entry). A tap on the strip opens the Tickets sheet
