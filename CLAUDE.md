@@ -1634,7 +1634,7 @@ Underlying principles for everything:
   (`FCBotb`, loadable in Node with `window = {}`), offered in `PRESETS` (kinds.js). Every quote on a card was matched word for
   word against the publisher's own excerpt, which is the card's source, so the questions come from the books' first chapters
   and carry no page numbers. A book whose text couldn't be read has no questions and is listed in the set's `need`, shown as
-  Books still to come; questions for it are added only from its real text (a photo of the pages, a legitimate excerpt). Lunch Money and Garlic & the Vampire come from their Google Books previews (Lunch Money with page numbers); Charlotte's Web, Inspector Flytrap and Sea Legs have no preview or excerpt anywhere that could be read.
+  Books still to come; questions for it are added only from its real text (a photo of the pages, a legitimate excerpt). Lunch Money and Garlic & the Vampire come from their Google Books previews (Lunch Money with page numbers), Charlotte's Web from NPR's licensed excerpt, and Inspector Flytrap from the short quotes and page numbers in its educator's guide (Tara Bardeen; those cards say Source, not Checked: `nv` on the book). Sea Legs has no text anywhere that could be read.
   **A book card never shows its tags on its front** (Tim: the book's name at the top gives the answer away), and on the Table
   its back is the title and author alone.
 - The deploy workflow ends with `scripts/flashcards-smoke.js`, which signs in a test account with a custom token and asks the

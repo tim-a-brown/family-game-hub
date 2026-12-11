@@ -3,7 +3,9 @@
 // Tim's rules (2026-12-11): every question asks "In which book", the answer is the title and author, and every card is
 // checked against the book's own words. Accuracy comes before the number of cards: a book whose text could not be read
 // gets no questions and is listed in FCBotb.need instead. Each card's quote was read word for word in the publisher's
-// own excerpt (its address is the card's source), so the questions come from the books' first chapters only. Page
+// own excerpt (its address is the card's source), so the questions come from the books' first chapters only, except
+// Charlotte's Web (NPR's licensed excerpt of the TERRIFIC chapter) and Inspector Flytrap (the book's words as its
+// educator's guide quotes them, with the guide's page numbers; those cards say Source, not Checked). Page
 // numbers are given only where the excerpt shows them (Lunch Money's Google Books preview of the Aladdin paperback);
 // Garlic & the Vampire, a graphic novel, prints none. Pronunciations: Dahl from Wikipedia's note, DiCamillo and Choldenko
 // from their own TeachingBooks recordings, Kadono from the Japanese reading (no stressed syllable). Stays loadable in
@@ -25,7 +27,14 @@
     lm: { t: 'Lunch Money', a: 'Andrew Clements', ed: 'Aladdin paperback (Simon & Schuster)',
       src: 'https://books.google.com/books?id=7oZAjnnWOmkC&pg=PA1', ch: 'Chapter 1, Talent' },
     gv: { t: 'Garlic & the Vampire', a: 'Bree Paulsen', ed: 'HarperAlley, 2021 (a graphic novel with no printed page numbers)',
-      src: 'https://books.google.com/books?id=2ksREAAAQBAJ', ch: 'Chapter one' }
+      src: 'https://books.google.com/books?id=2ksREAAAQBAJ', ch: 'Chapter one' },
+    cw: { t: 'Charlotte’s Web', a: 'E. B. White',
+      src: 'https://www.npr.org/2011/07/05/93100398/excerpt-charlottes-web' },
+    // no excerpt of the book itself could be read: these quotes are the book's words as an educator's guide quotes them,
+    // with its page numbers, so the card says Source, not Checked (nv)
+    fl: { t: 'Inspector Flytrap', a: 'Tom Angleberger', nv: 1,
+      ed: 'Pages as given in the Inspector Flytrap Educator’s Guide (Tara Bardeen, 2018)',
+      src: 'https://media.btsb.com/TitleLessonPlans/3052.pdf' }
   };
   // [book, question, quote (word for word), what is happening there, chapter if not the book's own]
   var Q = [
@@ -163,17 +172,60 @@
       'The friend explains knocking, shouting and shaking her, and getting only a mutter back.'],
     ['gv', 'In which book does a witch greet a latecomer with “I see you have joined us”?',
       'I see you have joined us.',
-      'The latecomer had just hoped the witch hadn’t noticed she was late for market.']
+      'The latecomer had just hoped the witch hadn’t noticed she was late for market.'],
+
+    ['cw', 'In which book does a spider write a message in dry thread, because sticky thread would catch every bug and spoil the effect?',
+      'If I write the word ‘Terrific’ with sticky thread, every bug that comes along will get stuck in it and spoil the effect.',
+      'She is working far into the night, ripping out a few lines of her web to make room for a new word.'],
+    ['cw', 'In which book does someone go over every line twice, saying it will show up better with double lines?',
+      'It will show up better if I make the whole thing with double lines.',
+      'She has just made the upright part of the letter T and is not satisfied with a single line.'],
+    ['cw', 'In which book does a spider cheer herself on with “Up we go! Attach! Descend! Pay out line!”?',
+      'Now for the R! Up we go! Attach! Descend! Pay out line! Whoa! Attach! Good!',
+      'Anyone sitting quietly in the barn cellar that evening would have heard her talking to herself as she worked.'],
+    ['cw', 'In which book does a spider finish a hard night’s work by eating a small bug she had been saving?',
+      'When it was completed, she felt hungry. She ate a small bug that she had been saving. Then she slept.',
+      'She has just finished spelling out a whole word in her web.'],
+    ['cw', 'In which book does the hired man bring breakfast and find a word woven in block letters over the pig?',
+      'there was the handsome pig, and over him, woven neatly in block letters, was the word TERRIFIC. Another miracle.',
+      'Drops of dew, catching the morning sun, make the web stand out clearly.'],
+    ['cw', 'In which book does news spread from the hired man to the farmer, to his wife, and by telephone to the neighbors, who hurry over in their truck?',
+      'Mrs. Zuckerman ran to the phone and called the Arables. The Arables climbed into their truck and hurried over.',
+      'Everyone wants to see the new word in the web.'],
+
+    ['fl', 'In which book does an art museum show a statue of an elephant covered in zebra stripes, called “Enigma II”?',
+      'Enigma II',
+      'The educator’s guide points readers to the artwork shown on pages 12 and 13.', null, '12'],
+    ['fl', 'In which book does someone say “Big deal,” and the detective is about to say it was a big deal when the phone rings?',
+      'I was about to tell her that it was a big deal when the phone rang.',
+      'The guide notes that the word “was” is printed in italics.', null, '52'],
+    ['fl', 'In which book does a detective find a tiny clump of black stuff on the floor that turns out to be a clue?',
+      'tiny clump of black stuff on the floor',
+      'The guide asks what the clump turns out to be.', null, '72'],
+    ['fl', 'In which book does a lumpy metal thing found on a sidewalk turn out to be an important clue?',
+      'sort of lumpy metal thing that was on the sidewalk',
+      'The guide links it to a metal pickle mentioned earlier in the book.', null, '78'],
+    ['fl', 'In which book does a detective call someone “it,” and she answers, “I am a ‘she’”?',
+      'I am a ‘she.’',
+      'At first the detective calls Wanda “it.”', null, '80'],
+    ['fl', 'In which book does a detective feel gravity take over, pulling him down, down, down, faster and faster?',
+      'felt gravity take over, pulling us down, down, down. Faster and faster!',
+      'The guide quotes this line in a lesson about gravity.', null, '92'],
+    ['fl', 'In which book does someone look for a phone in a goat-proof phone aisle?',
+      'goat-proof phone aisle',
+      'The guide asks how the detective describes the phones he finds there.'],
+    ['fl', 'In which book does the detective end the story with “And we lived happily ever after”?',
+      'And we lived happily ever after.',
+      'It is the book’s last line.']
   ];
   // the books whose text could not be read: no questions until their text is in hand
   var NEED = [
-    ['Charlotte’s Web', 'E. B. White'],
-    ['Inspector Flytrap', 'Tom Angleberger'],
     ['Sea Legs', 'Jules Bakes']
   ];
   function cards() {
     return Q.map(function (r) {
-      var b = BOOKS[r[0]], bk = { a: b.a, q: r[2], cx: r[3], src: b.src, vf: 1 };
+      var b = BOOKS[r[0]], bk = { a: b.a, q: r[2], cx: r[3], src: b.src };
+      if (!b.nv) bk.vf = 1;
       if (b.say) bk.say = b.say;
       if (r[4] || b.ch) bk.ch = r[4] || b.ch;
       if (b.ed) bk.ed = b.ed;
