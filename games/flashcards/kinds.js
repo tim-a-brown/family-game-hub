@@ -168,7 +168,7 @@
       if (b.say) h += '<span class="bs">' + esc(b.say) + '</span>';
       if (b.q) h += '<q class="bq">' + esc(b.q) + '</q>';
       if (b.cx) h += '<span class="bc">' + esc(b.cx) + '</span>';
-      var at = [b.pg ? 'Page ' + b.pg : '', b.ch ? (/^\d+$/.test(b.ch) ? 'Chapter ' + b.ch : b.ch) : ''].filter(Boolean).join(', ');
+      var at = [b.pg ? (/[–-]/.test(b.pg) ? 'Pages ' : 'Page ') + b.pg : '', b.ch ? (/^\d+$/.test(b.ch) ? 'Chapter ' + b.ch : b.ch) : ''].filter(Boolean).join(', ');
       if (at || b.ed) h += '<span class="bp">' + esc(at ? at + (b.ed ? ', in ' + b.ed : '') : b.ed) + '</span>';
       if (c.n) h += '<span class="nt">' + md(c.n) + '</span>';
       // the source the AI was sure of, or else a search of the book's text for the quote, so it can be checked

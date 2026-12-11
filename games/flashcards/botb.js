@@ -3,8 +3,9 @@
 // Tim's rules (2026-12-11): every question asks "In which book", the answer is the title and author, and every card is
 // checked against the book's own words. Accuracy comes before the number of cards: a book whose text could not be read
 // gets no questions and is listed in FCBotb.need instead. Each card's quote was read word for word in the publisher's
-// own excerpt (its address is the card's source), so the questions come from the books' first chapters only. No page
-// numbers are given: the excerpts don't show them. Pronunciations: Dahl from Wikipedia's note, DiCamillo and Choldenko
+// own excerpt (its address is the card's source), so the questions come from the books' first chapters only. Page
+// numbers are given only where the excerpt shows them (Lunch Money's Google Books preview of the Aladdin paperback);
+// Garlic & the Vampire, a graphic novel, prints none. Pronunciations: Dahl from Wikipedia's note, DiCamillo and Choldenko
 // from their own TeachingBooks recordings, Kadono from the Japanese reading (no stressed syllable). Stays loadable in
 // Node with window = {}.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -20,7 +21,11 @@
     rh: { t: 'The Rhino in Right Field', a: 'Stacy DeKeyser',
       src: 'https://www.simonandschuster.com/books/The-Rhino-in-Right-Field/Stacy-DeKeyser/Washington-Park-Stories/9781534406278', ch: 'Chapter 1' },
     dt: { t: 'Dogtown', a: 'Katherine Applegate and Gennifer Choldenko', say: 'Choldenko: “Chol” rhymes with mole, “den” with hen, “ko” with dough',
-      src: 'https://us.macmillan.com/books/9781250811608/dogtown/' }
+      src: 'https://us.macmillan.com/books/9781250811608/dogtown/' },
+    lm: { t: 'Lunch Money', a: 'Andrew Clements', ed: 'Aladdin paperback (Simon & Schuster)',
+      src: 'https://books.google.com/books?id=7oZAjnnWOmkC&pg=PA1', ch: 'Chapter 1, Talent' },
+    gv: { t: 'Garlic & the Vampire', a: 'Bree Paulsen', ed: 'HarperAlley, 2021 (a graphic novel with no printed page numbers)',
+      src: 'https://books.google.com/books?id=2ksREAAAQBAJ', ch: 'Chapter one' }
   };
   // [book, question, quote (word for word), what is happening there, chapter if not the book's own]
   var Q = [
@@ -126,14 +131,44 @@
       'The narrator explains why a lucky number is worth having.', 'Chapter 2, Chance'],
     ['dt', 'In which book does the narrator ask if you have ever petted a stapler, hugged a toaster or cuddled a bag of doorknobs?',
       'Ever petted a stapler? Hugged a toaster? Cuddled a bag of doorknobs?',
-      'This is what it is like, she says, to have a pet made entirely of metal.', 'Chapter 3, A Place for Homeless Dogs']
+      'This is what it is like, she says, to have a pet made entirely of metal.', 'Chapter 3, A Place for Homeless Dogs'],
+
+    ['lm', 'In which book does a boy’s greatest talent turn out to be money?',
+      'But as good as he was at all these things, Greg’s greatest talent had always been money.',
+      'The book opens by listing the many things the boy is good at.', null, '1'],
+    ['lm', 'In which book does a little boy in a grocery cart watch his mother drop a metal disk into a red machine and get a handful of M&M’s?',
+      'Then she’d turned the crank, and a handful of M&M’s had rattled out into her hand.',
+      'This is his earliest memory of money: a coin goes in, and candy comes out.', null, '2'],
+    ['lm', 'In which book is a boy paid ten cents for making a bed and three cents for each used towel he hangs up?',
+      'making a bed, ten cents; putting dirty clothes in the laundry, five cents; putting clean clothes away, two cents; and hanging up used towels, three cents each.',
+      'His parents pay for chores, and he makes more than two hundred dollars between the ages of four and six.', null, '2–3'],
+    ['lm', 'In which book does a boy shine his parents’ dress shoes for fifty cents a pair?',
+      'He shined his dad’s and mom’s dress shoes for fifty cents a pair.',
+      'It is one of the many small jobs he does around the house for money.', null, '4'],
+    ['lm', 'In which book does a boy dig up dandelions at four for a nickel and pick Japanese beetles off the shrubs for a penny a bug?',
+      'He dug dandelions out of the lawn at the rate of four for a nickel. And he picked Japanese beetles off the shrubs for a penny a bug.',
+      'He finds jobs in the yard as well as in the house.', null, '4'],
+    ['lm', 'In which book does a boy keep twenty-seven dollar coins hidden in a sock in the bottom drawer of his dresser?',
+      'He had collected twenty-seven of them, which he kept hidden in a sock in the bottom drawer of his dresser.',
+      'He loves to look at money closely, and the coins are his favorite.', null, '5'],
+
+    ['gv', 'In which book does a roommate leave a note saying “I tried to wake you so it’s your fault if you’re late today”?',
+      'I tried to wake you so it’s your fault if you’re late today.',
+      'The note is beside the bed when the main character finally wakes up, late again.'],
+    ['gv', 'In which book does someone oversleep and cry “Market day. It’s always on market day!”?',
+      'Market day. It’s always on market day!',
+      'Running late, she spills her basket on the path and worries about hearing the end of it from her friend.'],
+    ['gv', 'In which book does a friend admit, “To be honest, I thought you’d died”?',
+      'To be honest, I thought you’d died.',
+      'The friend explains knocking, shouting and shaking her, and getting only a mutter back.'],
+    ['gv', 'In which book does a witch greet a latecomer with “I see you have joined us”?',
+      'I see you have joined us.',
+      'The latecomer had just hoped the witch hadn’t noticed she was late for market.']
   ];
   // the books whose text could not be read: no questions until their text is in hand
   var NEED = [
     ['Charlotte’s Web', 'E. B. White'],
     ['Inspector Flytrap', 'Tom Angleberger'],
-    ['Lunch Money', 'Andrew Clements'],
-    ['Garlic & the Vampire', 'Bree Paulsen'],
     ['Sea Legs', 'Jules Bakes']
   ];
   function cards() {
@@ -142,6 +177,7 @@
       if (b.say) bk.say = b.say;
       if (r[4] || b.ch) bk.ch = r[4] || b.ch;
       if (b.ed) bk.ed = b.ed;
+      if (r[5]) bk.pg = r[5];
       return { k: 'book', f: r[1], b: b.t, t: [b.t], bk: bk };
     });
   }
