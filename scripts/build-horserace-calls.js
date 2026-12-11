@@ -57,7 +57,7 @@ async function one(c) {
 }
 (async () => {
   let i = 0, bad = [];
-  await Promise.all([0, 1, 2].map(async () => {
+  await Promise.all([0, 1].map(async () => {
     while (i < todo.length) { const c = todo[i++]; try { await one(c); } catch (e) { bad.push(c.id); } }
   }));
   console.log('recorded ' + (todo.length - bad.length) + (bad.length ? ', failed: ' + bad.join(', ') : ''));
