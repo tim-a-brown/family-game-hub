@@ -361,7 +361,7 @@
     ["gv2", "In which book do vegetable villagers send a timid neighbor to deal with a monster in the castle on the hill?", "", "The neighbor is chosen because the monster is supposed to be afraid of her.", null, null, 80],
     ["gv2", "In which book does a friend go along on a brave mission but turn back for home at the castle door?", "", "A review describes her friend leaving her at the castle door.", null, null, 65],
     ["sl", "In which book does a family leave home to live on a sailboat?", "", "From reviews of the book.", null, null, 55],
-    ["sl", "In which book is the main character’s father a welder?", "her father is a welder", "A review describes the family.", null, null, 55],
+    ["sl", "In which book is the main character’s father a welder?", "", "A review describes the family.", null, null, 55],
     ["sl", "In which book does a worried girl fret that she will get tetanus and that she is dehydrated?", "", "A review describes how much she worries.", null, null, 50],
     ["sl", "In which book are two girls nearly trapped in an underground cistern?", "", "A review describes this scene.", null, null, 55],
     ["sl", "In which book does a family move away from Indian Harbor Beach?", "", "A review names the town they leave.", null, null, 55],
