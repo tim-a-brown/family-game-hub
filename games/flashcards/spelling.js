@@ -453,22 +453,82 @@
       sy.speak(u); return true;
     } catch (e) { return false; }
   }
+  // The recordings are played through Web Audio, not an <audio> element: Safari lets a page play an <audio> element
+  // only straight from a tap, so the word said as a card comes up (a moment after the swipe) was often refused, and
+  // Safari's media player asks for byte ranges, which saved copies of the files didn't answer. Here each file is fetched
+  // whole and decoded once (the next cards' ahead of time), and played on a context that every tap wakes up.
+  var AC = window.AudioContext || window.webkitAudioContext, ac = null, bufs = {}, order = [], src = null;
+  function ctx() {
+    if (!AC) return null;
+    if (!ac) { try { ac = new AC(); } catch (e) { AC = null; return null; } }
+    if (ac.state !== 'running') { try { ac.resume(); } catch (e) {} }
+    return ac;
+  }
+  // every tap or key wakes the context while it is still a tap (iPhone allows resuming audio only then)
+  ['pointerdown', 'touchend', 'keydown'].forEach(function (k) {
+    window.addEventListener(k, function () { if (ac && ac.state !== 'running') { try { ac.resume(); } catch (e) {} } }, true);
+  });
+  // the word's recording, fetched and decoded (a promise of an AudioBuffer)
+  function load(w) {
+    var k = slug(w.w);
+    if (bufs[k]) return bufs[k];
+    var a = ctx(); if (!a || !window.fetch) return Promise.reject(new Error('no audio'));
+    var p = bufs[k] = fetch(BASE + k + '.mp3').then(function (r) {
+      if (!r.ok) throw new Error('missing ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (ab) {
+      return new Promise(function (res, rej) { var q = a.decodeAudioData(ab, res, rej); if (q && q.then) q.then(res, rej); });
+    });
+    p.catch(function () { if (bufs[k] === p) delete bufs[k]; });
+    order.push(k);
+    while (order.length > 40) { var old = order.shift(); if (old !== k) delete bufs[old]; }
+    return p;
+  }
+  // fetch a word's recording ahead of time, so it starts the moment its card comes up
+  function prime(w) { if (w) load(w).catch(function () {}); }
+  var ticket = 0;
+  function stopNow() {
+    ticket++;
+    if (src) { try { src.stop(); } catch (e) {} src = null; }
+    if (player) { try { player.pause(); } catch (e) {} player = null; }
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  // the ring/silent switch mutes Web Audio on an iPhone; a word asked for should still be heard
+  function loudSession() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }
   // say a word (w from of()); done() is told when it has started, or failed
   function say(w, done) {
     done = done || function () {};
     if (!w) return done('');
-    if (player) { try { player.pause(); } catch (e) {} }
-    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
-    var a = player = new Audio(BASE + slug(w.w) + '.mp3'), fell = false;
-    function fall() { if (fell || player !== a) return; fell = true; done(speak(w.v || w.w) ? 'voice' : ''); }
-    a.addEventListener('error', fall);
-    var pr = a.play();
-    if (pr && pr.then) pr.then(function () { done('rec'); }, fall); else done('rec');
+    stopNow();
+    var my = ticket, a = ctx();
+    function fall() { if (my !== ticket) return; ticket++; done(speak(w.v || w.w) ? 'voice' : ''); }
+    if (!a) {
+      // no Web Audio at all: the plain <audio> element
+      var el = player = new Audio(BASE + slug(w.w) + '.mp3');
+      el.addEventListener('error', fall);
+      var pr = el.play(); if (pr && pr.then) pr.then(function () { done('rec'); }, fall); else done('rec');
+      return;
+    }
+    load(w).then(function (b) {
+      if (my !== ticket) return;
+      loudSession();
+      function go() {
+        if (my !== ticket) return;
+        var s = a.createBufferSource(); s.buffer = b; s.connect(a.destination);
+        s.onended = function () { if (src === s) src = null; };
+        src = s; s.start(); done('rec');
+      }
+      if (a.state === 'running') go();
+      else {
+        var t = setTimeout(fall, 900);   // the context couldn't be woken (no tap yet): the device's own voice
+        Promise.resolve(a.resume()).then(function () { if (a.state === 'running') { clearTimeout(t); go(); } }, function () {});
+      }
+    }, fall);
   }
   // stop whatever is being said (the player is about to spell)
-  function hush() { if (player) try { player.pause(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
+  function hush() { stopNow(); }
   // say the sentence the word is used in
-  function saySentence(w) { if (w) { if (player) try { player.pause(); } catch (e) {} speak(w.x.replace(/_{3,}/g, w.v || w.w)); } }
+  function saySentence(w) { if (w) { stopNow(); speak(w.x.replace(/_{3,}/g, w.v || w.w)); } }
 
   // ── Hearing a speller: the letters in what the listener wrote down, and whether they spell the word ──
   // The names a letter goes by when it is written out as a word ("bee", "double you"), so "Bee, ee, ay" still reads B-E-A.
@@ -533,5 +593,5 @@
   }
 
   window.FCSpell = { ALL: ALL, TIERS: TIERS, of: of, origin: origin, accepts: accepts, cards: cards, front: front, back: back, say: say, saySentence: saySentence, slug: slug,
-    heard: heard, spelledRight: spelledRight, marks: marks, hush: hush };
+    heard: heard, spelledRight: spelledRight, marks: marks, hush: hush, prime: prime };
 })();

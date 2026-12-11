@@ -795,6 +795,8 @@
       setTimeout(function () { if (card) card.style.transition = ''; }, 260);
       drag(card);
       // a spelling card says its word as it comes up, as a pronouncer would
+      // (and the next two cards' recordings are fetched now, so they start at once too)
+      if (window.FCSpell && FCSpell.prime) S.q.slice(1, 3).forEach(function (x) { if (x.k === 'sp') FCSpell.prime(FCSpell.of(x)); });
       if (c.k === 'sp' && window.FCSpell) { var w = FCSpell.of(c); if (w) setTimeout(function () { if (S && S.q && S.q[0] === c) sayWord(w, card && card.querySelector('.side.f .hear')); }, 320); }
       area.querySelector('.g2').style.display = S.q.length > 2 ? '' : 'none';
       area.querySelector('.g1').style.display = S.q.length > 1 ? '' : 'none';
@@ -926,7 +928,7 @@
   var MIC = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/>' +
     '<path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   function speller(btn, done) {
-    var stream = null, rec = null, chunks = [], t0 = 0, holding = false, busy = false, ac = null, an = null, src = null, raf = 0, pid = null;
+    var stream = null, rec = null, chunks = [], t0 = 0, holding = false, busy = false, ac = null, an = null, src = null, raf = 0, pid = null, asked = false;
     var label = btn.querySelector('.ml');
     function say(t) { label.textContent = t; }
     function live() { return stream && stream.getAudioTracks().some(function (t) { return t.readyState === 'live'; }); }
@@ -966,11 +968,12 @@
       e.preventDefault(); holding = true; pid = e.pointerId;
       try { btn.setPointerCapture(pid); } catch (er) {}
       FCSpell.hush(); btn.classList.add('hold');
+      try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (er) {}
       if (live()) { begin(); return; }
-      var first = !stream; say('Getting ready');
+      var first = !asked; asked = true; say('Getting ready');
       navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (st) {
         stream = st;
-        if (holding) begin(); else { reset(); if (first) Kit.toast('The microphone is on. Now hold the button the whole time you spell the word.'); }
+        if (holding) begin(); else { release(); reset(); if (first) Kit.toast('The microphone is ready. Now hold the button the whole time you spell the word.'); }
       }, function () {
         holding = false; reset();
         Kit.toast('Flashcards needs the microphone to hear you spell. Allow it for this site in your browser\u2019s settings.');
@@ -982,6 +985,7 @@
       if (!rec || rec.state === 'inactive') { if (!btn.classList.contains('rec')) reset(); return; }
       var r = rec, long = Date.now() - t0; rec = null;
       r.onstop = function () {
+        release();   // the microphone is let go after each word, so the phone's speaker plays the next word at full volume
         var type = (r.mimeType || (chunks[0] && chunks[0].type) || 'audio/webm');
         var blob = new Blob(chunks, { type: type });
         if (long < 700 || !blob.size) { reset(); Kit.toast('Hold the button the whole time you spell the word, then let go.'); return; }
@@ -995,6 +999,12 @@
         fr.readAsDataURL(blob);
       };
       try { r.stop(); } catch (er) { reset(); }
+    }
+    function release() {
+      if (holding) return;
+      if (src) { try { src.disconnect(); } catch (e) {} src = null; }
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      stream = null;
     }
     btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
     return {
