@@ -179,6 +179,9 @@ html.fc-study,html.fc-study body{overflow:hidden;overscroll-behavior:none;}
 .acts .bb.mic.wait{opacity:.75;}
 .acts .bb.mic.wait .ico{animation:fcmic 1s ease-in-out infinite;}
 @keyframes fcmic{50%{transform:scale(.8);opacity:.5;}}
+/* an iPad or a computer: Hold to spell is as large as the buttons either side, the microphone beside the words */
+@media (min-width:700px) and (min-height:600px){.acts.sp{grid-template-columns:1fr 1fr 1fr;}.acts.sp .bb.mic{flex-direction:row;gap:10px;font-size:1.1rem;min-height:72px;}
+  .acts.sp .bb{min-height:72px;font-size:1.2rem;}.acts .bb.mic .ico{width:30px;height:30px;}}
 @media (max-width:360px){.acts .bb.mic{min-width:104px;padding-left:6px;padding-right:6px;font-size:.84rem;}}
 .bb.nudge{animation:fcnudge .5s ease 2;}
 @keyframes fcnudge{30%{transform:translateY(-6px);}60%{transform:translateY(0);}80%{transform:translateY(-2px);}}
@@ -337,15 +340,26 @@ textarea.inp{min-height:180px;resize:vertical;line-height:1.4;font-weight:600;fo
 .side .tb{display:flex;gap:6px;flex:none;}
 .star.hear{opacity:.85;}
 .star.hear.on{opacity:1;background:var(--blk);color:#fff;border-color:var(--blk);}
-.side.spf .txt{text-align:left;justify-content:flex-start;padding:4px 18px 16px;}
+.side.spf .txt{text-align:left;justify-content:flex-start;padding:10px 18px 16px;}
 .side.spf .tx{display:block;width:100%;}
-.side.spf .tx .sph{display:block;font-family:var(--font);font-weight:700;font-size:.66em;line-height:1.25;margin-bottom:.5em;}
+.side.spf .tx .sph{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1em .4em;font-family:var(--font);font-weight:700;font-size:.66em;line-height:1.25;margin-bottom:.45em;}
+.side.spf .tx .sph em{font-style:normal;font-family:var(--display);font-weight:800;font-size:.72em;padding:.12em .55em;border:.12em solid currentColor;border-radius:.5em;align-self:center;}
 .side.spf .tx .sph i{font-style:normal;opacity:.45;padding:0 .2em;}
 .side.spf .tx .spk{display:inline-block;font-family:var(--display);font-weight:800;font-size:max(.46em,9px);line-height:1.2;padding:.18em .5em;border-radius:.4em;background:var(--blk);color:#fff;margin-top:.35em;}
 .side.spf .tx .spt{display:block;font-family:var(--font);font-weight:600;font-size:.6em;line-height:1.3;margin:.25em 0 .45em;}
-.side.spf .tx .spd{display:block;border-top:.08em dashed currentColor;opacity:.45;margin:.5em 0 .55em;}
-.side.spf .tx .sps{display:block;font-family:var(--font);font-weight:800;font-size:.72em;line-height:1.3;}
+.side.spf .tx .spd{display:none;}
+.side.spf .tx .sps{display:block;font-family:var(--font);font-weight:800;font-size:.68em;line-height:1.3;margin-top:.55em;padding:.5em .65em;border:.08em solid currentColor;border-radius:.45em;
+  background:color-mix(in srgb,currentColor 7%,transparent);}
 .side.spb .tx .spx{font-size:.4em;margin-top:.8em;}
+/* a large card (an iPad, a computer): the type stays a reading size and the card's words sit in its middle with room round them */
+/* with the judge's letters over the foot of a large card, the word and its sentence move up above them */
+.fcard.big.withres .side .txt{padding-bottom:calc(var(--resh,0px) + 12px);}
+.fcard.big .side .top{padding:16px 18px 0;min-height:58px;}
+.fcard.big .side .lbl{font-size:.95rem;padding:4px 10px;}
+.fcard.big .side .tg i{font-size:.9rem;padding:3px 10px;}
+.fcard.big .star{width:48px;height:42px;border-radius:10px;}.fcard.big .star .ico{width:24px;height:24px;}
+.fcard.big .side.spf .txt{padding:10px clamp(22px,5%,48px) 26px;}
+.fcard.big .side.spb .tx .spx{font-size:.34em;max-width:30em;margin-left:auto;margin-right:auto;}
 .tc .side.spf .tg,.tc .side.spf .tx .sph,.tc .side.spf .tx .spk,.tc .side.spf .tx .spt,.tc .side.spf .tx .spd{display:none;}
 .tc .side.spf .txt{padding:2px 10px 8px;text-align:center;justify-content:center;}
 .tc .side.spf .tx .sps{font-size:1em;}

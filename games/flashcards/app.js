@@ -774,7 +774,17 @@
       box.style.setProperty('--cw', cw + 'px'); box.style.setProperty('--ch', ch + 'px');
       if (card) fitCard(card);
     }
-    function fitCard(n) { [].forEach.call(n.querySelectorAll('.txt'), function (t) { fit(t, Math.min(72, ch * .22, t.textContent.length > 14 ? Math.max(30, cw * .13) : 999)); }); }
+    function fitCard(n) {
+      // a large card keeps a spelling card's words at a reading size, in the middle of the card, and lets the word on the back be large
+      var big = cw >= 560 && ch >= 380; n.classList.toggle('big', big);
+      [].forEach.call(n.querySelectorAll('.txt'), function (t) {
+        var sp = t.parentNode.classList;
+        var m = Math.min(72, ch * .22, t.textContent.length > 14 ? Math.max(30, cw * .13) : 999);
+        if (big && sp.contains('spf')) m = Math.min(60, Math.max(34, cw * .085));
+        if (big && sp.contains('spb')) m = Math.min(124, cw * .15, ch * .2);
+        fit(t, m);
+      });
+    }
     function paintProg() {
       var done = 0;
       S.deck.forEach(function (c, i) { var k = S.known[c.id], f = S.first[c.id]; prog.children[i].className = k ? (f === 'k' ? 'k' : f === 'p' ? 'p' : 'n') : f === 'm' ? 'm' : ''; if (k) done++; });
@@ -887,11 +897,17 @@
         clip ? mine.button(clip) : null,
         el('span', { class: 'sl', text: 'The word is spelled' }), tiles(m.right, 'want')
       ]);
-      res.addEventListener('click', function () { mine.stop(); res.remove(); });   // a tap puts it away, to see the card under it
+      function lift() {   // a large card moves its words up above the strip (the strip covers the card's foot)
+        if (!n.classList.contains('big')) return;
+        var cr = n.getBoundingClientRect(), rr = res.getBoundingClientRect(), cover = res.isConnected ? Math.max(0, cr.bottom - rr.top) : 0;
+        n.classList.toggle('withres', cover > 0); n.style.setProperty('--resh', cover + 'px'); fitCard(n);
+      }
+      res.addEventListener('click', function () { mine.stop(); res.remove(); lift(); });   // a tap puts it away, to see the card under it
       area.appendChild(res);
       // the letters stay on one line: each tile as large as the strip allows, 26px at most
       var most = Math.max(m.said.length, right ? 0 : m.right.length, 1), room = res.clientWidth - 28;
       res.style.setProperty('--tw', Math.max(14, Math.min(26, Math.floor((room - 3 * (most - 1)) / most))) + 'px');
+      if (!right) setTimeout(lift, 320);   // once the card has turned and the strip has risen
       if (right) {
         FCSpell.cue(true); Kit.haptic('success');
         n.querySelector('.stamp.ok').style.opacity = 1;
