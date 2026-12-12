@@ -1888,9 +1888,10 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     });
     refreshLive();   // (Night: each row's line at the right)
   }
-  // tiles for everyone, once (Tim, 2026-11-17: "Tile view is default for everyone"); a list chosen since stays chosen
-  if (!get('gn_tiles_once', '')) { set('gn_home_view', 'tiles'); set('gn_tiles_once', '1'); }
-  var tiles = get('gn_home_view', 'tiles') !== 'list';
+  // tiles for everyone, always (Tim, 2026-12-12: "remove 'show games as a list' option"); a list chosen before goes
+  // back to tiles on every device (gn_home_view syncs)
+  if (get('gn_home_view', 'tiles') !== 'tiles') set('gn_home_view', 'tiles');
+  var tiles = true;
   // Console games: the tile is the cartridge itself, in its console's plastic, with the game's label (box art and
   // logo), and its name underneath like a game library. List view: the label as the icon.
   function cartLabel(g) {
@@ -3554,7 +3555,6 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
   $('hedit').innerHTML = Kit.icon('pencil');
   $('hedit').addEventListener('click', function () { Kit.sfx('tap'); Kit.haptic('light'); if (Kit.homeSheet) Kit.homeSheet(); });
   // the list view lives in the profile menu now
-  function toggleView() { tiles = !tiles; set('gn_home_view', tiles ? 'tiles' : 'list'); Kit.sfx('tap'); Kit.haptic('light'); render(); }
   var q = $('q');
   q.addEventListener('input', function () { state.q = q.value.trim(); $('search').classList.toggle('has-q', !!state.q); render(); });
   q.addEventListener('keydown', function (e) {
@@ -3967,7 +3967,6 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     }
     group('Home & games');
     if (Kit.homeSheet) item('tiles', 'Home screen', function () { Kit.homeSheet(); }, '', tag(Kit.homeStatus()));
-    item(tiles ? 'rows' : 'tiles', tiles ? 'Show games as a list' : 'Show games as tiles', toggleView);
     item('sliders', 'Game defaults', function () { Kit.prefs(); });
     if (Kit.inbox) item('bell', 'Notifications', function () { Kit.inbox(); }, '', Kit.inboxNew() ? el('span', { class: 'k-st bell-st', text: Kit.inboxNew() + ' new' }) : null);
     group('Look & sound');
