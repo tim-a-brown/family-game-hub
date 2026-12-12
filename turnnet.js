@@ -550,6 +550,26 @@
     if (!ready()) { Kit.toast('Sign in with your PIN to play online'); return false; }
     return true;
   }
+  // How many seats a game has for n people. A game with its own seats() says; a game the computer can play that has
+  // none seats the robots the host chose in the setup (d.bn) beside the people who sit down, up to the game's most
+  // players (Tim, 2026-12-12: "games ... that allow more than 2 players should allow for multiple humans+AI even in
+  // online games"). People come first: a robot gives up its seat to a person who joins a full table.
+  function seatsFor(n, o, d) {
+    if (G.seats) return G.seats(n, o || {});
+    if (!G.bot) return n;
+    var bn = (d && d.bn || []).filter(function (x) { return typeof x === 'string' && x; }).length;
+    return Math.max(n, Math.min(G.max || 2, n + bn));
+  }
+  // The computer players seated in a game's setup (gn_setup_<id>), in seat order, each with its skill: what a game's
+  // opts() sends to the table so that its robots play at the skill the host chose ([] when nobody seated one).
+  // lvId: the setup's robot option (its default skill), dflt: the skill when the setup has none.
+  function setupBots(id, lvId, dflt) {
+    var g = {}; try { g = JSON.parse(localStorage.getItem('gn_setup_' + id) || '{}') || {}; } catch (e) {}
+    var n = +g.count || 0, rb = (g.robots || []).filter(function (i) { return i > 0 && i < n; }), b = g.who && +g.who.b || 0;
+    if (!rb.length && b && b === n - 1) for (var i = 1; i < n; i++) rb.push(i);   // (vs Computer: every seat but yours)
+    var def = (g.options && lvId && g.options[lvId]) || dflt || null, lv = g.levels || {};
+    return rb.map(function (i) { return lv[i] != null ? lv[i] : def; });
+  }
   function host(me, bots) {
     if (!need()) return Promise.resolve();
     if (!me.name) { Kit.toast('Pick your name first'); return Promise.resolve(); }
@@ -618,7 +638,7 @@
       if (!d || d.status !== 'open') return null;
       var hs = humans(d), o0 = {}; try { o0 = JSON.parse(d.opts || '{}'); } catch (e) {}
       if (hs.length < (d.min || 2)) throw new Error('Waiting for more players');
-      var n = G.seats ? G.seats(hs.length, o0) : hs.length, seats = hs.slice(), names = hs.map(function (s) { return s.name; });
+      var n = seatsFor(hs.length, o0, d), seats = hs.slice(), names = hs.map(function (s) { return s.name; });
       (d.bn || []).forEach(function (nm) { if (seats.length < n && typeof nm === 'string' && nm && names.indexOf(nm) < 0) { seats.push({ name: nm, bot: true }); names.push(nm); } });
       if (n > seats.length) (Kit.cpuNames ? Kit.cpuNames(n - seats.length, names, n >= 4 ? 8 : 0) : []).forEach(function (nm) { seats.push({ name: nm, bot: true }); });
       while (seats.length < n) seats.push({ name: 'Robot ' + seats.length, bot: true });
@@ -847,7 +867,7 @@
     T.lobbyAlive = null;
     var players = d.seats.map(function (s, i) { return { name: s.name, me: i === T.seat, host: i === 0 }; });
     var o0 = {}; try { o0 = JSON.parse(d.opts || '{}'); } catch (e) {}
-    var bots = (G.seats ? G.seats(players.length, o0) : players.length) - players.length;
+    var bots = seatsFor(players.length, o0, d) - players.length;
     var note = (bots > 0 ? (bots === 1 ? 'One seat goes' : bots + ' seats go') + ' to the computer. ' : '') + 'Everyone takes their turn whenever they like: the home screen shows when it’s yours.';
     var o = { host: T.seat === 0, code: T.code, hostName: d.seats[0].name, max: d.max || 2, min: d.min || 2, players: players, note: note,
       onStart: start, onLeave: function () { return leave(); } };
@@ -924,7 +944,8 @@
   window.TurnNet = {
     host: hostNow, ready: function () { return !!G; },
     // what the setup's review says about a table of this game: people at it, and the seats the computer fills
-    info: function () { return G ? { title: G.title, min: G.min || 2, max: G.max || 2, bots: !!G.bot, seats: function (n, opts) { try { return G.seats ? G.seats(n, opts || (G.opts ? G.opts() : {}) || {}) : n; } catch (e) { return n; } } } : null; },
+    setupBots: setupBots,
+    info: function () { return G ? { title: G.title, min: G.min || 2, max: G.max || 2, bots: !!G.bot, own: !!G.seats, seats: function (n, opts) { try { return G.seats ? G.seats(n, opts || (G.opts ? G.opts() : {}) || {}) : n; } catch (e) { return n; } } } : null; },
     setup: setup, open: lobby, menu: menu, chips: chips, leave: leave, away: detach, again: again, poke: poke,
     on: function () { return !!T.code && !!T.d && T.d.status !== 'open'; }, net: net,
     _t: T, _store: store, _acct: acctTag

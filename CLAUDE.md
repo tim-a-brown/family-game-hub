@@ -2786,6 +2786,14 @@ Underlying principles for everything:
   from gd (`gdPull` after each full sync: only what arrived since its last look, `fgh_gd`). `fitDoc` stays as the
   fallback. Rules in firestore.rules (`/gd/{id}`, 300,000 characters a detail). The scratchpad's `gdtest/t.js` runs two
   devices on one PIN against the Firestore emulator.
+- **People and computer players together online** (Tim, 2026-12-12: "games like tic tac toe that allow more than 2
+  players should allow for multiple humans+AI even in online games"). The robots seated in the setup come to the table
+  (the review shows them; `TurnNet.host` sends their names as `bn`). A TurnNet game with `bot()` and no `seats()` seats
+  them beside the people who join, up to its most players (`seatsFor` in turnnet.js; a person who joins a full table
+  takes a robot's seat); `TurnNet.setupBots(id, levelOption, default)` gives each robot's skill from the setup for the
+  game's `opts()`. Tic-Tac-Toe (pass and play mixes robots too; `multiMove` plays the multi-board and three-board games)
+  and Scrabble use it; Hive Mind's host seats the setup's robots (`setupBots`, `onlineBots`). Boggle, Memory Match and
+  Word Scramble have no computer player, and Horse Race's online table is people only by design.
 - Real-time games (arcade, consoles) use `online.js` (WebRTC); consoles add lockstep in `games/console-net.js`.
 - **A link that goes quiet is lost, not left** (Tim, 2026-12-12: he switched to another app while Cam's Wheel of Fortune
   show reached the Bonus Round, and coming back failed). A peer that closes a link it gave up on (`timeout`, `lost`,
