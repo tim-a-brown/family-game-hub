@@ -25,7 +25,9 @@
 .board .nums,.board .lets{display:grid;font-size:.6rem;font-weight:900;color:#2f353b;text-shadow:0 1px 0 rgba(255,255,255,.35);}
 .board .nums{grid-template-columns:repeat(10,1fr);text-align:center;align-items:center;}
 .board .lets{grid-template-rows:repeat(10,1fr);align-items:center;justify-items:center;}
-.sea{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;touch-action:manipulation;
+/* (square by its padding, not aspect-ratio: Safari sized an aspect-ratio item in the board's grid from a stale width,
+   so the grids came out a different size from one turn to the next) */
+.sea{position:relative;height:0;padding-bottom:100%;border-radius:6px;overflow:hidden;touch-action:manipulation;
   background:linear-gradient(160deg,#2f86cf,#1d64a8 60%,#17558f);
   box-shadow:inset 0 2px 6px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.35);}
 .sea.tgt{background:linear-gradient(160deg,#1c4f80,#143c64 60%,#10314f);}
@@ -685,12 +687,18 @@
     var big = app.querySelector(':scope > .case');
     if (!big || !(app.classList.contains('bs-place') || app.classList.contains('bs-battle'))) { app.classList.remove('bsx', 'bs-land', 'bs-low', 'bs-short'); return; }
     var W = window.innerWidth, Hh = window.innerHeight, land = W > Hh, low = land && Hh < 560;
+    if (W < 200 || Hh < 200) return;   // (a page Safari is putting away can report a window of nothing: keep the layout, it is laid out again on return)
     app.classList.add('bsx'); app.classList.toggle('bs-land', land); app.classList.toggle('bs-low', low); app.classList.toggle('bs-short', !land && Hh < 700);
     var top = app.getBoundingClientRect().top + (window.scrollY || 0);
     app.style.setProperty('--avh', Math.max(300, Hh - top) + 'px');
     var cs = getComputedStyle(app), iw = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ih = app.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    big.style.width = '300px'; var h1 = big.offsetHeight; big.style.width = '400px'; var h2 = big.offsetHeight; big.style.width = '';
-    var k = (h2 - h1) / 100, a = h1 - k * 300, tw, battle = app.classList.contains('bs-battle');
+    // (the case's height is its width plus a fixed amount: the sea is square, and everything else is its chrome; worked out
+    // from the parts' own sizes rather than by laying the case out at trial widths, which Safari answered differently
+    // from one turn to the next)
+    var bc = getComputedStyle(big), engr = big.querySelector('.engr'), nums = big.querySelector('.board .nums'), lets = big.querySelector('.board .lets');
+    var vpad = parseFloat(bc.paddingTop) + parseFloat(bc.paddingBottom) + parseFloat(bc.borderTopWidth) + parseFloat(bc.borderBottomWidth);
+    var hpad = parseFloat(bc.paddingLeft) + parseFloat(bc.paddingRight) + parseFloat(bc.borderLeftWidth) + parseFloat(bc.borderRightWidth);
+    var k = 1, a = vpad + (engr ? engr.offsetHeight : 0) + (nums ? nums.offsetHeight : 15) - hpad - (lets ? lets.offsetWidth : 15), tw, battle = app.classList.contains('bs-battle');
     if (land) {
       var cg = low ? 20 : 32;
       tw = Math.min((ih - a) / k, 900);
@@ -782,6 +790,10 @@
     if (!drag && document.startViewTransition && !reduce && !document.hidden && app.classList.contains('bsx')) { try { vtGo(fit); return; } catch (e) {} }
     fit();
   });
+  // (back from another app, or the fonts arriving: the sizes are worked out again)
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { lastWH = window.innerWidth + 'x' + window.innerHeight; fit(); } });
+  window.addEventListener('pageshow', function () { fit(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); });
   window.addEventListener('resize', function () {
     dockCell();
     // a ship being dragged takes the ocean's new square size

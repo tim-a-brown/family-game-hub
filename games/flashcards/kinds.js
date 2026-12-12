@@ -254,7 +254,7 @@
   var PRESETS = [
     { id: 'spelling', title: 'Spelling bee words', sub: 'All 374 words of the 2026-2027 school study list, in One, Two and Three Bee, with each word said aloud', icon: 'pencil', col: { p: 'sky' },
       make: function () { return window.FCSpell ? window.FCSpell.cards() : []; } },
-    { id: 'botb', title: 'Battle of the Books', sub: '202 questions on ten books, scored as Missed, Title only or Both', icon: 'book', col: { p: 'cherry' }, gr: ['Missed', 'Title only', 'Both'],
+    { id: 'botb', title: 'Battle of the Books', sub: '223 questions, 20 or more on each of ten books, scored as Missed, Title only or Both', icon: 'book', col: { p: 'cherry' }, gr: ['Missed', 'Title only', 'Both'],
       need: function () { return window.FCBotb ? window.FCBotb.need : []; },
       make: function () { return window.FCBotb ? window.FCBotb.cards() : []; } },
     { id: 'states', title: 'US states and capitals', sub: 'A map of each state, with its capital on the back', icon: 'flag', col: { p: 'ocean' }, gr: ['Missed', 'State only', 'Both'],
