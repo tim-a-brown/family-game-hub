@@ -1475,6 +1475,14 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 :root.look:not(.ng-x) .sbox.ct .art::after{display:block;}
 :root.look:not(.ng-x) .shelf-more{top:0;bottom:6px;}
 @media (min-width:560px){:root.look:not(.ng-x) .sbox,:root.look:not(.ng-x) .shelf.two .sbox{width:148px;}}
+/* (Tim, 2026-12-12: "allow them to stack 2 high once they're wider than the screen, and then scroll from there ... make
+   sure that the stacked keep playing tiles are even on top and bottom"): one row while the cards fit across; past that two
+   even rows (kp2, --kpc columns: four are two and two, five three and two); and only when two rows can't hold them all,
+   two rows that scroll sideways, filled a column at a time so the newest stay in view (kp2s). kpLayout decides. */
+:root.look:not(.ng-x) .shelf.kp2,:root.look:not(.ng-x) .shelf.kp2s{display:grid;gap:9px;grid-template-rows:repeat(2,auto);}
+:root.look:not(.ng-x) .shelf.kp2{grid-template-columns:repeat(var(--kpc,2),var(--kpw,148px));grid-auto-flow:row;}
+:root.look:not(.ng-x) .shelf.kp2s{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:var(--kpw,148px);}
+:root.look:not(.ng-x) .shelf:is(.kp2,.kp2s) .sbox{width:auto;}
 
 /* ═══ Look 3. The art up close: the art drawn large and tilted, running off the tile's top right corner, and the name at
    the lower left on the color, with how many play under it. A cartridge leans out of the corner with its label showing. ═══ */
@@ -1514,6 +1522,8 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 :root.look:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct.ct-genesis{width:92cqw;height:74cqw;margin:-10cqw -12cqw 0 0;}
 :root.look:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct.ct-snes{width:86cqw;height:86cqw;margin-top:-12cqw;}
 :root.look:not(.ng-x) .sbox .art .gicon{left:auto;top:auto;right:-30cqw;top:-36cqw;width:156cqw;height:156cqw;transform:rotate(-12deg);}
+/* (the art strip is shorter since 2026-12-12, so the icon is drawn smaller and higher, its picture in view) */
+:root.look:not(.ng-x) .sbox .art .gicon{right:-16cqw;top:-26cqw;width:98cqw;height:98cqw;}
 :root.look:not(.ng-x) .sbox:active .art .gicon{transform:rotate(-16deg) scale(.95);}
 :root.look:not(.ng-x) .sbox.ct .art .gicon.mini-ct{left:auto;right:-14cqw;top:-18cqw;width:86cqw;height:112cqw;transform:rotate(-12deg);}
 :root.look:not(.ng-x) .sbox.ct .art .gicon.mini-ct.ct-genesis{width:106cqw;height:86cqw;right:-24cqw;}
@@ -1539,13 +1549,13 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 :root.look:not(.ng-x) .sbox .nm .st > span{white-space:nowrap;}
 :root.look:not(.ng-x) .sbox .nm .bn{display:block;}
 :root.look:not(.ng-x) .sbox .nm,:root.look:not(.ng-x) .sbox .nm.two{justify-content:flex-start;padding-top:9px;}
-:root.look:not(.ng-x) .sbox .art{aspect-ratio:1/.66;}
+:root.look:not(.ng-x) .sbox .art{aspect-ratio:1/.38;}
 :root.look:not(.ng-x) .sbox .art::after{display:none;}
 :root.look:not(.ng-x) .sbox.old .art,:root.look:not(.ng-x) .sbox.old .art .gicon{filter:none;}
 /* (Tim, 2026-11-16: "adjust the bottom part of keep playing tiles to fit game names up to two lines long. move the
    details into the bottom left of the colorful top part"): the glass foot holds the name alone, always two lines tall so
    every card's foot is the same, and where you are stands at the lower left of the card's color, over the stamped art */
-:root.look:not(.ng-x) .sbox .art{aspect-ratio:1/.66;justify-content:flex-end;padding:0 10px 5px;}
+:root.look:not(.ng-x) .sbox .art{aspect-ratio:1/.38;justify-content:flex-end;padding:0 10px 5px;}
 :root.look:not(.ng-x) .sbox .art::after,:root.look:not(.ng-x) .sbox.ct .art::after{display:block;z-index:1;inset:auto 0 0 0;height:62%;background:linear-gradient(to top,rgba(8,6,24,.58),rgba(8,6,24,.3) 45%,transparent);}
 :root.look:not(.ng-x) .sbox .nm,:root.look:not(.ng-x) .sbox .nm.two{flex:none;height:calc(.86rem * 2.3 + 18px);justify-content:center;padding:9px 10px;}
 :root.look:not(.ng-x) .sbox .art .st,:root.look:not(.ng-x) .sbox.ct .art .st{position:relative;z-index:2;display:flex;flex-direction:column;align-self:stretch;margin:0;padding:0;color:#fff;font-size:.76rem;font-weight:650;line-height:1.22;text-shadow:0 1px 2px rgba(0,0,0,.4);}
@@ -1559,8 +1569,8 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 /* ── Keep playing: the foot is two lines on every card, the name and where you are (Tim, 2026-11-21: "should always be
    one line for the game name, one line for the 'where you are'"; fitFoot fits them, .n3 is a row with a name on two
    lines). Sized in the name's em, so a desk's larger cards (--dk-kf) step it all up together. ── */
-:root.look:not(.ng-x) .sbox .nm,:root.look:not(.ng-x) .sbox .nm.two{flex:none;display:flex;flex-direction:column;justify-content:center;gap:0;height:calc(2.29em + 20px);padding:10px 10px;}
-:root.look:not(.ng-x) .shelf.n3 .sbox .nm{height:calc(3.47em + 20px);}
+:root.look:not(.ng-x) .sbox .nm,:root.look:not(.ng-x) .sbox .nm.two{flex:none;display:flex;flex-direction:column;justify-content:center;gap:0;height:calc(2.29em + 12px);padding:6px 10px;}
+:root.look:not(.ng-x) .shelf.n3 .sbox .nm{height:calc(3.47em + 12px);}
 :root.look:not(.ng-x) .sbox .nm .bn{display:block;white-space:nowrap;overflow:hidden;line-height:1.18;}
 :root.look:not(.ng-x) .sbox .nm .bn.w2{white-space:normal;max-height:2.36em;}
 :root.look:not(.ng-x) .sbox .nm .st.ft{display:block;flex:none;margin:1px 0 0;padding:0;white-space:nowrap;overflow:hidden;font-family:var(--font);font-size:.884em;font-weight:650;line-height:1.25;letter-spacing:0;color:color-mix(in srgb,var(--text) 80%,var(--text-2));text-shadow:none;}
@@ -1764,7 +1774,9 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
 :root.hdk.look:not(.ng-x) .shelf,:root.hdk.look:not(.ng-x) .shelf.two{display:grid;grid-template-columns:repeat(var(--dk-kc,4),var(--dk-kw,150px));grid-template-rows:none;grid-auto-flow:row;grid-auto-columns:auto;gap:var(--dk-g,10px);overflow:visible;scroll-snap-type:none;}
 :root.hdk.look:not(.ng-x) .sbox,:root.hdk.look:not(.ng-x) .shelf.two .sbox{width:auto;border-radius:calc(20px * var(--dk-r,1));}
 :root.hdk.look:not(.ng-x) .shelf-more{display:none;}
-:root.hdk.look:not(.ng-x) .sbox .nm,:root.hdk.look:not(.ng-x) .sbox .nm.two{font-size:calc(.86rem * var(--dk-kf,1));height:calc(2.29em + 20px);padding-left:calc(10px * var(--dk-kf,1));padding-right:calc(10px * var(--dk-kf,1));}
+:root.hdk.look:not(.ng-x) .shelf.kp2s{grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:var(--dk-kw,150px);overflow-x:auto;scroll-snap-type:x proximity;}
+:root.hdk.look:not(.ng-x) .shelf-w:has(> .shelf.kp2s) .shelf-more{display:grid;}
+:root.hdk.look:not(.ng-x) .sbox .nm,:root.hdk.look:not(.ng-x) .sbox .nm.two{font-size:calc(.86rem * var(--dk-kf,1));height:calc(2.29em + 12px);padding-left:calc(10px * var(--dk-kf,1));padding-right:calc(10px * var(--dk-kf,1));}
 :root.hdk.look:not(.ng-x) .sbox .art{padding-left:calc(10px * var(--dk-kf,1));padding-right:calc(10px * var(--dk-kf,1));}
 :root.hdk.look:not(.ng-x) .sbox .art .st{font-size:calc(.74rem * var(--dk-kf,1));}
 :root.hdk.look:not(.ng-x) .sbox .ago{font-size:calc(.72rem * var(--dk-kf,1));}
@@ -3206,7 +3218,22 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
   // view on a phone and the shelf scrolls sideways for the rest
   function kpLayout(shelf) {
     shelf = shelf || document.querySelector('#rail .shelf'); if (!shelf) return;
-    var n = shelf.querySelectorAll('.sbox').length, w = innerWidth, cols = w >= 1180 ? 5 : w >= 900 ? 4 : w >= 560 ? 3 : w >= 360 ? 2 : 1;   // (a 320-wide phone: one column, the next peeking in)
+    var root = document.documentElement, n = shelf.querySelectorAll('.sbox').length;
+    if (root.classList.contains('look')) {
+      // (the tile look: one row while it fits, then two even rows, then two rows that scroll; Tim, 2026-12-12)
+      shelf.classList.remove('two', 'peek', 'kp2', 'kp2s');
+      if (root.classList.contains('hdk')) { deskKp(); return; }
+      var b = shelf.querySelector('.sbox'); if (!b) return;
+      var cs = getComputedStyle(shelf), w = b.offsetWidth, g = 9;   // (offsetWidth: a card still sliding in is scaled)
+      var avail = shelf.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (!w || avail <= 0) { if (!shelf._kpT && (shelf._kpN = (shelf._kpN || 0) + 1) < 30) shelf._kpT = requestAnimationFrame(function () { shelf._kpT = 0; if (shelf.isConnected) kpLayout(shelf); }); return; }   // (not on the screen yet: laid out on the next frame)
+      var fits = function (c) { return c * w + (c - 1) * g <= avail + 0.5; }, c2 = Math.ceil(n / 2);
+      var mode = fits(n) ? '' : fits(c2) ? 'kp2' : 'kp2s';
+      if (mode) shelf.classList.add(mode);
+      shelf.style.setProperty('--kpc', c2); shelf.style.setProperty('--kpw', w + 'px');
+      return;
+    }
+    var w0 = innerWidth, cols = w0 >= 1180 ? 5 : w0 >= 900 ? 4 : w0 >= 560 ? 3 : w0 >= 360 ? 2 : 1;   // (a 320-wide phone: one column, the next peeking in)
     var two = glassOn() && n > cols;
     shelf.classList.toggle('two', two);
     shelf.classList.toggle('peek', two && n > cols * 2);   // (the next column peeks in only when there is one)
@@ -3526,8 +3553,12 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     if (!DK || !root.classList.contains('hdk')) return;
     var n = document.querySelectorAll('#rail .sbox').length, avail = DK.avail, g = DK.g;
     var kmin = Math.max(1, Math.floor((avail + g) / (Math.max(150, Math.min(280, DK.tw * 1.25)) + g))), kmax = Math.max(kmin, DK.cols);
-    var kc = n <= kmin ? kmin : Math.min(kmax, Math.max(kmin, Math.ceil(n / Math.ceil(n / kmax))));
-    var kw = Math.floor((avail - (kc - 1) * g) / kc * 100) / 100;
+    // (one row while they fit, then two even rows, then two rows that scroll sideways: kpLayout's rule at a desk's sizes)
+    var mode = n <= kmax ? '' : n <= 2 * kmax ? 'kp2' : 'kp2s';
+    var kc = n <= kmin ? kmin : n <= kmax ? n : mode === 'kp2' ? Math.ceil(n / 2) : kmax, kcw = Math.max(kc, kmin);
+    var kw = Math.floor((avail - (kcw - 1) * g) / kcw * 100) / 100;
+    var shelf = document.querySelector('#rail .shelf');
+    if (shelf) { shelf.classList.remove('two', 'peek', 'kp2', 'kp2s'); if (mode) shelf.classList.add(mode); }
     root.style.setProperty('--dk-kc', kc); root.style.setProperty('--dk-kw', kw + 'px'); root.style.setProperty('--dk-kf', Math.min(1.5, Math.max(1, kw / 148)).toFixed(3));
   }
   // (a window dragged to another size keeps the section you were looking at where it was)

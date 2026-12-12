@@ -1174,6 +1174,13 @@ Underlying principles for everything:
   dialog: the table without it; the hand-over: none; a game turned upright: the picture it had), `deal.js <size> <pages>`
   (a picture asked for every 250 ms through the deal), `ciph.js` (the wheels), `emucost.js` (an emulator's start), `webgl.js` (the canvas games), `arvela.js` (Arvela mid-turn),
   `prof.js <page> <size> <cpu>` (each step's time and the long tasks), `perf.js <base|wt>` (layers and scrolling at 4x).
+- **Keep playing's cards are short and stack two high** (Tim, 2026-12-12: "update the keep playing tiles to be about 2/3 of
+  their current height and allow them to stack 2 high once they're wider than the screen, and then scroll from there ...
+  make sure that the stacked keep playing tiles are even on top and bottom"). The color or picture part is 1 : .38 (it was
+  .66) and the foot's padding 6px, so a card is about two thirds as tall. `kpLayout` in index.html (and `deskKp` at a
+  desk): one row while every card fits across at its own width; past that two even rows (`.shelf.kp2`, `--kpc` columns,
+  the newest first along the top: four are two and two, five three and two); only when two rows can't hold them all, two
+  rows that scroll sideways filled a column at a time (`.kp2s`), with the arrow at the right edge.
 - **What keeps the home screen smooth** (Tim, 2026-11-16: "lagginess, scrolling up and down on the iPad mini in
   landscape"; measured with the CPU slowed 4x at 1024x768). Scrolling: **no `backdrop-filter` on anything repeated per
   tile or card**. A tile's glass band and a Keep playing card's name panel are painted glass, with the art clipped at the
