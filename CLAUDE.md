@@ -1630,6 +1630,13 @@ Underlying principles for everything:
   A set with `gr` (three labels: Missed, Title only, Both) is graded three ways in Swipe (keys 1 to 3). Ready-made sets
   (`PRESETS`: the states and capitals, the periodic table, marsupials) need no AI. The function's prompt asks for these
   fields and tags a sport, subject or book first, so a set filters by them.
+- **The ready-made Battle of the Books set** (Tim, 2026-12-11, with his full brief for book questions): `games/flashcards/botb.js`
+  (`FCBotb`, loadable in Node with `window = {}`), offered in `PRESETS` (kinds.js). Every quote on a card was matched word for
+  word against the publisher's own excerpt, which is the card's source, so the questions come from the books' first chapters
+  and carry no page numbers. A book whose text couldn't be read has no questions and is listed in the set's `need`, shown as
+  Books still to come; questions for it are added only from its real text (a photo of the pages, a legitimate excerpt). Lunch Money and Garlic & the Vampire come from their Google Books previews (Lunch Money with page numbers), Charlotte's Web from NPR's licensed excerpt, and Inspector Flytrap from the short quotes and page numbers in its educator's guide (Tara Bardeen; those cards say Source, not Checked: `nv` on the book). Since Tim asked for many more ("score them as confidence percentage if it can't be fully confirmed"), Charlotte's Web (70 more) and Charlie (30 more) are matched against the whole book on archive.org with chapters and pages where the scan shows them, and every card not matched against a book's text carries `cf` (its last row field, `bk.cf`), drawn on the back as "Not checked against the book yet. Confidence N%" in place of Checked; Sea Legs has only such cards, from reviews. 202 cards.
+  **A book card never shows its tags on its front** (Tim: the book's name at the top gives the answer away), and on the Table
+  its back is the title and author alone.
 - The deploy workflow ends with `scripts/flashcards-smoke.js`, which signs in a test account with a custom token and asks the
   function to check it (`op: 'check'`, no AI call). A refused Google sign-in returns `why` and is logged; the page retries
   once with a fresh token (`FGHSync.idToken(true)`).

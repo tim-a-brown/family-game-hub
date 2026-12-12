@@ -173,8 +173,9 @@
       if (b.say) h += '<span class="bs">' + esc(b.say) + '</span>';
       if (b.q) h += '<q class="bq">' + esc(b.q) + '</q>';
       if (b.cx) h += '<span class="bc">' + esc(b.cx) + '</span>';
-      var at = [b.pg ? 'Page ' + b.pg : '', b.ch ? (/^\d+$/.test(b.ch) ? 'Chapter ' + b.ch : b.ch) : ''].filter(Boolean).join(', ');
+      var at = [b.pg ? (/[–-]/.test(b.pg) ? 'Pages ' : 'Page ') + b.pg : '', b.ch ? (/^\d+$/.test(b.ch) ? 'Chapter ' + b.ch : b.ch) : ''].filter(Boolean).join(', ');
       if (at || b.ed) h += '<span class="bp">' + esc(at ? at + (b.ed ? ', in ' + b.ed : '') : b.ed) + '</span>';
+      if (b.cf) h += '<span class="bp">Not checked against the book yet. Confidence ' + (+b.cf || 0) + '%</span>';
       if (c.n) h += '<span class="nt">' + md(c.n) + '</span>';
       // the source the AI was sure of, or else a search of the book's text for the quote, so it can be checked
       var src = /^https:\/\/[^\s"<>]+$/.test(b.src || '') ? b.src : '';
@@ -253,6 +254,9 @@
   var PRESETS = [
     { id: 'spelling', title: 'Spelling bee words', sub: 'All 374 words of the 2026-2027 school study list, in One, Two and Three Bee, with each word said aloud', icon: 'pencil', col: { p: 'sky' },
       make: function () { return window.FCSpell ? window.FCSpell.cards() : []; } },
+    { id: 'botb', title: 'Battle of the Books', sub: '223 questions, 20 or more on each of ten books, scored as Missed, Title only or Both', icon: 'book', col: { p: 'cherry' }, gr: ['Missed', 'Title only', 'Both'],
+      need: function () { return window.FCBotb ? window.FCBotb.need : []; },
+      make: function () { return window.FCBotb ? window.FCBotb.cards() : []; } },
     { id: 'states', title: 'US states and capitals', sub: 'A map of each state, with its capital on the back', icon: 'flag', col: { p: 'ocean' }, gr: ['Missed', 'State only', 'Both'],
       make: states },
     { id: 'elements', title: 'The periodic table', sub: 'All 118 elements, filterable by family and period', icon: 'bolt', col: { p: 'lime' },
