@@ -639,6 +639,7 @@
   var LEVELS = [['easy', 'Easy', 'Plays short, modest words for small scores and misses a lot.'], ['normal', 'Normal', 'Finds good words, but not always the best one.'], ['hard', 'Hard', 'Checks every possible play and keeps its best tiles for next turn. Tough to beat.'],
     ['expert', 'Expert', 'Also counts the tiles it can’t see, and stays away from plays that open a big score for you.']];
   var LEVEL_NAME = { easy: 'Easy', normal: 'Normal', hard: 'Hard', expert: 'Expert' };
+  function LV_OK(v) { return LEVEL_NAME[v] ? v : null; }
 
   // ── Word list: loaded once, then words are checked straight from the trie ──
   var dictP = null;
@@ -783,7 +784,7 @@
   function hintsOn(X) { X = X || S; return !X || X.hints !== false; }
   function netOpts() {
     var o = {}; try { o = (JSON.parse(localStorage.getItem('gn_setup_scrabble') || '{}') || {}).options || {}; } catch (e) {}
-    return { hints: o.hints === 'off' ? 'off' : 'on' };
+    return { hints: o.hints === 'off' ? 'off' : 'on', lv: TurnNet.setupBots('scrabble', 'level', 'normal') };
   }
   function showSetup() {
     teardownView(); S = null;
@@ -1911,7 +1912,8 @@
     p.rack = known.concat(p.rack.filter(function (t) { return pos[t.id] == null; }));
   }
   function netStart(players, opts) {
-    return freshState({ mode: 'online', hints: !(opts && opts.hints === 'off'), players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.bot ? 'normal' : null }; }) });
+    var lv = opts && opts.lv || [], k = 0;   // (each robot plays at the skill it had in the host's setup)
+    return freshState({ mode: 'online', hints: !(opts && opts.hints === 'off'), players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.bot ? (LV_OK(lv[k++]) || 'normal') : null }; }) });
   }
   // a move on a table's state: m = {k:'play', tiles} | {k:'swap', ids} | {k:'pass'}; n0: the turn it was made on
   function netApply(st, seat, m, n0) {
