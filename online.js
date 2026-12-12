@@ -200,6 +200,11 @@
     return transport;
   }
 
+  // The other end closed the link. It says why: one that gave up on a link gone quiet (this device was asleep, its
+  // app in the background) tells this end the link was lost, not that its player left, so a game can offer to
+  // join again rather than end the game here
+  function byeWhy(m) { return /^(timeout|lost|failed|disconnected)$/.test(m && m.w || '') ? 'lost' : 'left'; }
+
   // ── Peer: one WebRTC connection with a reliable and an unreliable channel ─
   function Peer(pc, id, name) {
     var p = this, ls = { msg: [], close: [], open: [] };
@@ -211,7 +216,7 @@
       var m; try { m = JSON.parse(e.data); } catch (er) { return; }
       if (m._ === 'p') { p.sendRaw(p.r, { _: 'q', t: m.t }); return; }
       if (m._ === 'q') { p.rtt = Date.now() - m.t; return; }
-      if (m._ === 'bye') { p.close('left'); return; }
+      if (m._ === 'bye') { p.close(byeWhy(m)); return; }
       ls.msg.forEach(function (f) { try { f(m); } catch (er) { console.error(er); } });
     }
     p.r.onmessage = onMsg; p.u.onmessage = onMsg;
@@ -242,7 +247,7 @@
   };
   Peer.prototype.close = function (why) {
     if (this.closed) return; this.closed = true; clearInterval(this.beat);
-    if (why !== 'closed' && why !== 'left') this.sendRaw(this.r, { _: 'bye' });
+    if (why !== 'closed' && why !== 'left') this.sendRaw(this.r, { _: 'bye', w: why || '' });
     var pc = this.pc; setTimeout(function () { try { pc.close(); } catch (e) {} }, 60);
     this._fire('close', why || 'closed');
   };
@@ -455,7 +460,7 @@
       p.heard = Date.now();
       var m; try { m = JSON.parse(s); } catch (er) { return; }
       if (m._ === 'p' || m._ === 'q') return;   // a ping: hearing it is all it's for
-      if (m._ === 'bye') { p.close('left'); return; }
+      if (m._ === 'bye') { p.close(byeWhy(m)); return; }
       p._fire('msg', m);
     };
     p.beat = setInterval(function () {
@@ -504,7 +509,7 @@
   RelayPeer.prototype.sendRaw = function (ch, obj) { return this._raw(obj, true); };
   RelayPeer.prototype.close = function (why) {
     if (this.closed) return;
-    if (why !== 'left') this._raw({ _: 'bye' }, true);
+    if (why !== 'left') this._raw({ _: 'bye', w: why || '' }, true);
     this.closed = true; clearInterval(this.beat); clearTimeout(this._uT);
     if (this._off) try { this._off(); } catch (e) {}
     this._fire('close', why || 'closed');
