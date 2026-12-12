@@ -2793,7 +2793,25 @@ Underlying principles for everything:
   from gd (`gdPull` after each full sync: only what arrived since its last look, `fgh_gd`). `fitDoc` stays as the
   fallback. Rules in firestore.rules (`/gd/{id}`, 300,000 characters a detail). The scratchpad's `gdtest/t.js` runs two
   devices on one PIN against the Firestore emulator.
+- **People and computer players together online** (Tim, 2026-12-12: "games like tic tac toe that allow more than 2
+  players should allow for multiple humans+AI even in online games"). The robots seated in the setup come to the table
+  (the review shows them; `TurnNet.host` sends their names as `bn`). A TurnNet game with `bot()` and no `seats()` seats
+  them beside the people who join, up to its most players (`seatsFor` in turnnet.js; a person who joins a full table
+  takes a robot's seat); `TurnNet.setupBots(id, levelOption, default)` gives each robot's skill from the setup for the
+  game's `opts()`. Tic-Tac-Toe (pass and play mixes robots too; `multiMove` plays the multi-board and three-board games)
+  and Scrabble use it; Hive Mind's host seats the setup's robots (`setupBots`, `onlineBots`). Boggle, Memory Match and
+  Word Scramble have no computer player, and Horse Race's online table is people only by design.
 - Real-time games (arcade, consoles) use `online.js` (WebRTC); consoles add lockstep in `games/console-net.js`.
+- **A link that goes quiet is lost, not left** (Tim, 2026-12-12: he switched to another app while Cam's Wheel of Fortune
+  show reached the Bonus Round, and coming back failed). A peer that closes a link it gave up on (`timeout`, `lost`,
+  `failed`) says so in its goodbye (`{_: 'bye', w}`), and the other end closes with `'lost'`, not `'left'` (`byeWhy` in
+  online.js): before, a phone back from the background heard the host's goodbye and ended the show as if the host had
+  closed the table. **A live show's guest gets back by itself** (liveshow.js, Wheel of Fortune and Press Your Luck): a
+  dropped link joins the table again at once (retrying for 25 s while the phone's network wakes and the host notices
+  the old link gone), and the game hears `ended('lost', code, err)` only if that fails, to offer Join again. The show it
+  is in is kept on the device as `online_show_back` (device-only), so a page the browser reloaded takes its podium back
+  when opened within 20 minutes (`show.comeBack()` at boot); leaving, the host ending the show and Back to the table
+  clear it. The scratchpad's `t/rj.js <freezeMs> <main|bonus> [reload]` pauses a guest's page (as iOS does) and checks it.
 - **A device that joins its live table again takes back its own seat** (Tim, 2026-11-28: he lost his connection mid-game
   and came back as a new player beside his old one marked left). A TurnNet table already reseats by device or account.
   On an `online.js` table the host knows a joiner by `peer.id`, the joining device's id (`Online.dev()`), and keeps it on

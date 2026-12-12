@@ -941,7 +941,7 @@ html.pyl-big .buzzers{--bz:calc(118px * var(--pu,1));}
     '<li>A Whammy takes your bonus money (your game winnings are safe). <b>Four Whammies</b> end the bonus round with nothing.</li>' +
     '<li>Get the bonus bank to <b>$500,000</b> and your total becomes <b>$1,000,000</b>.</li></ul>' +
     '<p>(Turn the bonus round off in setup if you like.)</p>' +
-    '<h3>Playing online</h3><p>Tap <b>Play online</b> beside Start the show. One of you opens a table and the others join it, each on their own phone or tablet, and each plays their own podium: buzz in, answer, spin and stop the board, and pass. The computer plays any podium nobody takes. The host\'s device runs the show, and everyone sees the questions and the Big Board at the same moment. A buzz, or a stop of the board, counts from the moment you pressed on your own device, even when your link is slower. Picks from three stay secret on each device. If your device drops out, the computer stands in at your podium until you join the table again.</p>';
+    '<h3>Playing online</h3><p>Tap <b>Play online</b> beside Start the show. One of you opens a table and the others join it, each on their own phone or tablet, and each plays their own podium: buzz in, answer, spin and stop the board, and pass. The computer plays any podium nobody takes. The host\'s device runs the show, and everyone sees the questions and the Big Board at the same moment. A buzz, or a stop of the board, counts from the moment you pressed on your own device, even when your link is slower. Picks from three stay secret on each device. If your device drops out (say you switch to another app for a while), the computer stands in at your podium, and when you come back your device joins the table again by itself.</p>';
 
   Kit.init({
     id: 'pressyourluck', title: 'Press Your Luck',
@@ -2762,12 +2762,13 @@ html.pyl-big .buzzers{--bz:calc(118px * var(--pu,1));}
       case 'res': showResults(); break;
     }
   }
-  function netEnded(why, code) {
+  // why 'lost': joining the table again by itself didn't work (err says why); 'host': the show is over
+  function netEnded(why, code, err) {
     var hn = NET.hostName || 'The host', onCard = !!document.querySelector('.k-win');
     if (why === 'lost') {
       stopView();
       var done = false;
-      Kit.sheet({ title: 'The link to the show dropped', html: '<p>The computer stands in at your podium until you join ' + esc(Kit.poss(hn)) + ' table again.</p>',
+      Kit.sheet({ title: 'Couldn’t get back to the show', html: (err ? '<p>' + esc(err) + '</p>' : '') + '<p>The computer stands in at your podium until you join ' + esc(Kit.poss(hn)) + ' table again.</p>',
         actions: [{ label: 'Join again', primary: true, onClick: function () { done = true; NET.rejoin(code); } }, { label: 'Leave the show', cls: 'btn-soft', onClick: function () { done = true; showSetup(); } }],
         onCancel: function () { if (!done) showSetup(); } });
       return;
@@ -2814,6 +2815,8 @@ html.pyl-big .buzzers{--bz:calc(118px * var(--pu,1));}
     S = saved; loadQuestions(); resume();
   } else showSetup();
   if (/[?&]online=1/.test(location.search)) NET.lobby();
+  // this device was a contestant when its page went away (the app in the background a while): back to the podium
+  else if (NET.comeBackTo()) { stopView(); NET.comeBack(); }
 
   // ── Test hooks ────────────────────────────────────────────────────────────
   window.__pyl = {

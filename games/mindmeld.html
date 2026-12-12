@@ -1693,7 +1693,7 @@ html.mm-dk #app.t-col .fin.dk-fin{grid-template-columns:minmax(0,1fr);}
     Kit.setup(app, {
       modes: Kit.modes([{ id: 'solo' }, { id: 'cpu' }, { id: 'pass', kind: 'local' }, { id: 'online', desc: 'Everyone on their own device, up to 24' }]),
       players: { min: 1, max: 24, count: 1, cpu: function (m) { return m === 'cpu' ? 'seats' : m === 'pass' ? 'mix' : false; },
-        range: function (m) { return m === 'solo' ? [1, 1] : m === 'cpu' ? [3, 24] : m === 'pass' ? [3, 24] : [1, 1]; } },
+        range: function (m) { return m === 'solo' ? [1, 1] : m === 'cpu' ? [3, 24] : m === 'pass' ? [3, 24] : [1, 1]; }, onlineBots: true },
       options: [
         { id: 'levels', label: 'Board', value: '6', choices: [['6', '6 levels', 'The board’s 6-level side, for a speedier game.'], ['8', '8 levels', 'The board’s 8-level side, for a longer game.']] },
         { id: 'timer', label: 'Timer', value: '120', choices: [['120', '2 minutes', 'Everyone has 2 minutes to write, as in the box. When the time runs out, whatever is on your paper goes in.'], ['60', '1 minute', 'Everyone has 1 minute to write, for a quicker game. When the time runs out, whatever is on your paper goes in.'], ['0', 'Off', 'No timer: the responses are turned over once everyone has handed theirs in.']] }
@@ -1715,7 +1715,7 @@ html.mm-dk #app.t-col .fin.dk-fin{grid-template-columns:minmax(0,1fr);}
       var nm = (cfg.players[0] && cfg.players[0].name) || '';
       if (/^(Player \d+|You)$/.test(nm)) nm = (function () { try { return localStorage.getItem('my_name') || ''; } catch (e) { return ''; } })();
       if (nm) { var m = lsGet(NETME, {}) || {}; m.name = nm; lsSet(NETME, m); }
-      net.cfg = opt; goLobby(); return;
+      opt.bots = setupBots(); net.cfg = opt; goLobby(); return;
     }
     var players = cfg.players.map(function (p) { return { name: p.name, color: p.color, cpu: !!p.cpu }; }), mode = cfg.mode;
     // Just me: robots fill the other seats
@@ -1726,6 +1726,13 @@ html.mm-dk #app.t-col .fin.dk-fin{grid-template-columns:minmax(0,1fr);}
     if (mode === 'pass' && people === 1) mode = 'cpu';
     if (mode === 'cpu' && people > 1) mode = 'pass';
     startLocal(Object.assign({ mode: mode, players: players }, opt));
+  }
+  // The computer players seated in the setup, by name: online they sit at the table beside the people (Tim,
+  // 2026-12-12: "allow for multiple humans+AI even in online games"); the host's device plays them
+  function setupBots() {
+    var s = lsGet('gn_setup_' + KEY, null) || {}, out = [];
+    (s.robots || []).forEach(function (i) { if (i > 0 && i < (s.count || 0)) { var n = String((s.bots || [])[i - 1] || '').trim(); out.push(n || 'Computer ' + (out.length + 1)); } });
+    return out;
   }
   function startLocal(cfg) {
     if (!DATA.length) { Kit.toast('Couldn’t load the cards'); return; }
@@ -1839,16 +1846,22 @@ html.mm-dk #app.t-col .fin.dk-fin{grid-template-columns:minmax(0,1fr);}
     if (net.mode === 'host') {
       net.table.setStatus('open', '');
       net.wait = Online.waitRoom(app, { code: net.table.code, host: true, max: MAXP, min: 2, table: net.table, players: waitPlayers(net.roster, 0), onStart: hostStart, onLeave: function () { leaveOnline(false); goLobby(); },
-        note: 'Two or more players: with two, a computer player joins you. People can join while you play.' });
+        note: waitNote() });
     } else if (net.mode === 'guest') {
       net.wait = Online.waitRoom(app, { code: null, host: false, hostName: net.hostName, max: MAXP, min: 2, players: waitPlayers(net.roster, net.myPid), onLeave: function () { leaveOnline(false); goLobby(); } });
     }
+  }
+  function waitNote() {
+    var b = ((net.cfg && net.cfg.bots) || []).length;
+    return b ? 'Two or more people, and the ' + (b === 1 ? 'computer player' : b + ' computer players') + ' you seated. People can join while you play.' : 'Two or more players: with two, a computer player joins you. People can join while you play.';
   }
   function hostStart() {
     var n = net.roster.length;
     if (n < 2) { Kit.toast('You need at least 2 players'); return Promise.resolve(); }
     net.wait = null;
     var players = net.roster.map(function (r, i) { return { name: r.name, color: Kit.color(i), cpu: false, pid: r.pid, dev: r.dev }; });
+    var taken = players.map(function (p) { return p.name.toLowerCase(); });
+    ((net.cfg && net.cfg.bots) || []).forEach(function (b) { if (players.length < MAXP && taken.indexOf(b.toLowerCase()) < 0) { taken.push(b.toLowerCase()); players.push({ name: b, color: Kit.color(players.length), cpu: true, pid: -1 }); } });
     if (players.length < 3) Kit.cpuNames(1, players.map(function (p) { return p.name; }), 8).forEach(function (b) { players.push({ name: b, color: Kit.color(players.length), cpu: true, pid: -1 }); });
     lastCfg = { mode: 'online', timer: net.cfg.timer, levels: net.cfg.levels || 6, players: players };
     G = newGame(lastCfg); screen = 'game'; finished = false; resetUi(); ui.paperRound = ''; draft = [];

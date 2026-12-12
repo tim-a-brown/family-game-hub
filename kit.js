@@ -5094,6 +5094,8 @@
           lines.push(info.min === info.max ? 'This table seats ' + info.max + ' people.' : 'A game can start with ' + info.min + ' ' + (info.min === 1 ? 'person' : 'people') + ', and the table seats up to ' + info.max + '.');
           var filled = info.bots ? info.seats(info.min) - info.min : 0;
           if (filled > 0) lines.push('The computer plays any seat that nobody takes.');
+          // (a game that seats the setup's robots beside the people: they come too, while there is room for them)
+          else if (info.bots && !info.own && botsHere) lines.push((botsHere === 1 ? 'The computer player you seated plays too' : 'The computer players you seated play too') + ', unless people take every seat first.');
         } else if (botsHere) lines.push((botsHere === 1 ? 'The computer player you seated comes' : 'The computer players you seated come') + ' to the table too, and your device plays ' + (botsHere === 1 ? 'it.' : 'them.'));
         else if (robotsHere && P && modeCpu(om)) lines.push('Computer players are chosen at the table.');
         lines.forEach(function (t) { who.appendChild(el('p', { class: 'k-rev-p', text: t })); });

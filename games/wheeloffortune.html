@@ -885,7 +885,7 @@ html.wf-big .wfi{font-size:calc(16px * var(--ks,1));display:flex;flex-direction:
     '<h3>Winning a round</h3><p>Only the player who solves keeps their money from that round, and always at least $1,000. Everyone else\'s round money is lost. When only vowels are left the wheel is off: buy a vowel or solve (vowels are free if you can\'t afford one).</p>' +
     '<h3>Toss-ups</h3><p>Letters pop up one at a time. Buzz in when you know it. Right: you win the cash and start the round. Wrong: you\'re out of that toss-up.</p>' +
     '<h3>Bonus Round</h3><p>The player with the most money spins for a secret prize envelope. R, S, T, L, N and E are shown free. Pick 3 more consonants and 1 vowel, then you have 10 seconds. Tap <b>Solve</b> the moment you know it (the clock stops) and fill it in. If it\'s wrong the clock keeps going.</p>' +
-    '<h3>Playing online</h3><p>Tap <b>Play online</b> beside Start the show. One of you opens a table and the others join it, each on their own phone or tablet, and each plays their own podium: spin, call letters, buy vowels and solve right there. The computer plays any podium nobody takes. The host\'s device runs the show, and everyone sees it at the same moment. A toss-up buzz goes to whoever pressed first on their own device, even when their link is slower. If your device drops out, the computer stands in at your podium until you join the table again.</p>';
+    '<h3>Playing online</h3><p>Tap <b>Play online</b> beside Start the show. One of you opens a table and the others join it, each on their own phone or tablet, and each plays their own podium: spin, call letters, buy vowels and solve right there. The computer plays any podium nobody takes. The host\'s device runs the show, and everyone sees it at the same moment. A toss-up buzz goes to whoever pressed first on their own device, even when their link is slower. If your device drops out (say you switch to another app for a while), the computer stands in at your podium, and when you come back your device joins the table again by itself.</p>';
 
   Kit.init({
     id: 'wheeloffortune',
@@ -2625,12 +2625,13 @@ html.wf-big .wfi{font-size:calc(16px * var(--ks,1));display:flex;flex-direction:
       case 'res': showResults(); break;
     }
   }
-  function netEnded(why, code) {
+  // why 'lost': joining the table again by itself didn't work (err says why); 'host': the show is over
+  function netEnded(why, code, err) {
     var hn = NET.hostName || 'The host', onCard = !!document.querySelector('.k-win');
     if (why === 'lost') {
       stopView();
       var done = false;
-      Kit.sheet({ title: 'The link to the show dropped', html: '<p>The computer stands in at your podium until you join ' + esc(Kit.poss(hn)) + ' table again.</p>',
+      Kit.sheet({ title: 'Couldn’t get back to the show', html: (err ? '<p>' + esc(err) + '</p>' : '') + '<p>The computer stands in at your podium until you join ' + esc(Kit.poss(hn)) + ' table again.</p>',
         actions: [{ label: 'Join again', primary: true, onClick: function () { done = true; NET.rejoin(code); } }, { label: 'Leave the show', cls: 'btn-soft', onClick: function () { done = true; showSetup(); } }],
         onCancel: function () { if (!done) showSetup(); } });
       return;
@@ -2662,6 +2663,8 @@ html.wf-big .wfi{font-size:calc(16px * var(--ks,1));display:flex;flex-direction:
     proceed();
   } else showSetup();
   if (/[?&]online=1/.test(location.search)) NET.lobby();
+  // this device was a contestant when its page went away (the app in the background a while): back to the podium
+  else if (NET.comeBackTo()) { stopView(); NET.comeBack(); }
 
   // Test hook: run one spin headlessly with the same physics the wheel uses
   window.__wofSim = function (o) {
@@ -2684,7 +2687,7 @@ html.wf-big .wfi{font-size:calc(16px * var(--ks,1));display:flex;flex-direction:
     startClock: function () { var b = shell && Array.prototype.filter.call(shell.acts.querySelectorAll('button'), function (x) { return /Start the clock/.test(x.textContent); })[0]; if (b && !b.disabled) b.click(); return !!b; },
     answer: function () { return GUEST() ? null : S && S.pz && S.pz.text; }, judged: function () { return lastJudge; },
     // a demo: start a show, the letter the solve's cursor is on, and whether every blank is filled in
-    start: function (cfg) { start(cfg); }, nextBlank: function () { return ui.solve && ui.solve.cur != null && !ui.solve.fill[ui.solve.cur] ? S.pz.text[ui.solve.cur] : null; },
+    start: function (cfg) { start(cfg); }, toBonus: function (who) { beginBonus(who || 0); }, nextBlank: function () { return ui.solve && ui.solve.cur != null && !ui.solve.fill[ui.solve.cur] ? S.pz.text[ui.solve.cur] : null; },
     filled: function () { return !!ui.solve && blankIdx().every(function (i) { return ui.solve.fill[i]; }); } };
 })();
 </script>
