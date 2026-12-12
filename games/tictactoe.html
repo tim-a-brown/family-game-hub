@@ -107,6 +107,8 @@ html[data-o=land] #app.stage.ipl{max-width:none;display:grid;grid-template-colum
   padding:2px max(18px,env(safe-area-inset-right)) calc(var(--safe-b) + 10px) max(18px,env(safe-area-inset-left));}
 html[data-o=land] #app.ipl>.frame{grid-column:2;grid-row:1 / span 4;align-self:center;max-width:none;margin:0;
   width:min(680px,calc(100dvh - var(--bar) - 22px - var(--safe-b)),calc(100vw - 36px - 200px - clamp(20px,4vw,40px)));}
+/* (three or four boards stand in two rows, so the slate is taller than wide: it takes the height less its labels) */
+html[data-o=land] #app.ipl>.frame:has(.boards.n3, .boards.n4){width:min(680px,calc(100dvh - var(--bar) - 22px - var(--safe-b) - 84px),calc(100vw - 36px - 200px - clamp(20px,4vw,40px)));}
 html[data-o=land] #app.ipl>.scores{grid-column:1;flex-direction:column;margin-top:4px;overflow:visible;}
 html[data-o=land] #app.ipl>.scores .score{flex:none !important;}
 html[data-o=land] #app.ipl>.scores .score .nm{max-width:220px;font-size:.9rem;}
@@ -189,7 +191,7 @@ html[data-o=land] .slate{padding:12px 12px 22px;}
       '<li>Win more than half of the boards to win the match.</li></ul>' +
       '<h3>Three players</h3><ul><li>X, O and △ share three boards. Play on any open board.</li>' +
       '<li>First to win <b>two boards</b> wins. If all boards finish first, most boards wins.</li></ul>' +
-      '<h3>Online</h3><ul><li><b>Play online</b> opens a table for two or three people, each on their own device, with the board chosen in the setup. Three people play the three-board game. Take your turn whenever you like: the home screen shows when it’s your move.</li></ul>' +
+      '<h3>Online</h3><ul><li><b>Play online</b> opens a table with the board chosen in the setup. People join from their own devices, and any computer player you seated in the setup takes a seat too, so two people and a computer can play the three-board game. A person who joins a full table takes the computer’s seat. Take your turn whenever you like: the home screen shows when it’s your move.</li></ul>' +
       '<h3>Tips</h3><ul><li>The middle square is part of four lines. Corners are part of three.</li>' +
       '<li>Make two threats at once (a "fork") so your opponent can only block one.</li></ul>'
   });
@@ -221,13 +223,13 @@ html[data-o=land] .slate{padding:12px 12px 22px;}
           if (m === '2p') [2, 3, 4, 5].forEach(function (k) { c.push(['m' + k, k + ' boards', k + ' boards at once. Win the most boards to win.']); });
           return c;
         } },
-        { id: 'level', robot: true, label: 'Computer skill', value: 'med', choices: [['easy', 'Easy', 'Misses lots of wins and blocks. Good for little kids.'], ['med', 'Medium', 'Always wins or blocks when it can, but sometimes slips up.'], ['hard', 'Hard', 'Nearly perfect on the classic board, with the odd lapse you can catch.'], ['expert', 'Expert', 'Plays perfectly and sets traps. On the classic board the best you can do is a tie.']], when: function (m) { return m === 'cpu'; } },
+        { id: 'level', robot: true, label: 'Computer skill', value: 'med', choices: [['easy', 'Easy', 'Misses lots of wins and blocks. Good for little kids.'], ['med', 'Medium', 'Always wins or blocks when it can, but sometimes slips up.'], ['hard', 'Hard', 'Nearly perfect on the classic board, with the odd lapse you can catch.'], ['expert', 'Expert', 'Plays perfectly and sets traps. On the classic board the best you can do is a tie.']] },
         { id: 'hints', label: 'Hints', value: 'on', choices: [['on', 'On', 'A move that makes two ways to win at once, so the other player can block only one, is called out as a fork.'], ['off', 'Off', 'No call when someone sets up two ways to win: spot the fork yourself.']] }
       ],
       players: {
         min: 2, max: 3,
         range: function (m) { return m === '2p' ? [2, 3] : [2, 2]; },
-        cpu: function (m) { return m === 'cpu' ? 'seats' : false; }
+        cpu: function (m) { return m === 'cpu' ? 'seats' : m === '2p' ? 'mix' : false; }
       },
       onStart: function (cfg) {
         var m = cfg.mode, v = cfg.options.variant || 'classic', multi = /^m\d$/.test(v);
@@ -235,7 +237,7 @@ html[data-o=land] .slate{padding:12px 12px 22px;}
         S = {
           mode: m, variant: v,
           level: cfg.options.level || 'med', nboards: v === 'multi' ? (+cfg.options.variant[1] || 3) : v === '3p' ? 3 : 1,
-          players: cfg.players.map(function (p, i) { return { name: p.name, cpu: p.cpu, sym: ['X', 'O', 'T'][i] }; }),
+          players: cfg.players.map(function (p, i) { var q = { name: p.name, cpu: p.cpu, sym: ['X', 'O', 'T'][i] }; if (p.cpu && p.level) q.level = p.level; return q; }),
           wins: cfg.players.map(function () { return 0; }), draws: 0, first: 0
         };
         if (cfg.options.hints === 'off') S.hints = false;   // (an older save without it plays with hints on)
@@ -372,14 +374,61 @@ html[data-o=land] .slate{padding:12px 12px 22px;}
     paintTurn();
     setTimeout(function () {
       if (t !== token || !S || S.G !== G || G.over) return;
-      var mv = S.variant === 'ultimate' ? ultMove(G) : classicMove(G.boards[0]);
+      var mv = cpuMoveFor(G);
       play(mv.b, mv.i, true);
     }, 520 + Math.random() * 380);
   }
   function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
+  // The skill of the computer whose turn it is: its own seat's, or the table's
+  function curLv() { var p = S.players[S.G.cur]; return p && p.level || S.level || 'med'; }
+  function cpuMoveFor(G) { return S.variant === 'ultimate' ? ultMove(G) : S.nboards > 1 ? multiMove(G) : classicMove(G.boards[0]); }
+  // Several boards at once (two people's 2 to 5 boards, or three players' three boards): every open square weighed by
+  // what it does on its own board and what that board is worth to the game. Winning a board comes first, then stopping
+  // someone else winning one (the player who moves next most of all, and a board that would win them the game), then
+  // two ways to win at once, then squares on lines nobody else is on.
+  function multiMove(G) {
+    var lv = curLv(), cur = G.cur, me = S.players[cur].sym, n = S.players.length;
+    var need = S.variant === '3p' ? 2 : Math.floor(S.nboards / 2) + 1, cands = [];
+    G.boards.forEach(function (bd, b) { if (!G.meta[b]) for (var i = 0; i < 9; i++) if (!bd[i]) cands.push({ b: b, i: i }); });
+    if (!cands.length) return null;
+    if (lv === 'easy') {
+      var w0 = cands.filter(function (m) { return threats(G.boards[m.b], me).indexOf(m.i) >= 0; });
+      if (w0.length && Math.random() < 0.45) return rnd(w0);
+      return rnd(cands);
+    }
+    var POS = [3, 2, 3, 2, 4, 2, 3, 2, 3];
+    var scored = cands.map(function (m) {
+      var bd = G.boards[m.b], s = POS[m.i];
+      if (threats(bd, me).indexOf(m.i) >= 0) s += 1000 + (boardsWon(G, me) + 1 >= need ? 600 : 0);
+      for (var k = 1; k < n; k++) {
+        var q = S.players[(cur + k) % n].sym;
+        if (threats(bd, q).indexOf(m.i) >= 0) s += (k === 1 ? 520 : 440) + (boardsWon(G, q) + 1 >= need ? 400 : 0);
+      }
+      bd[m.i] = me;
+      var mine = threats(bd, me).length;
+      if (mine >= 2) s += lv === 'med' ? 120 : 220; else if (mine === 1) s += 25;
+      LINES.forEach(function (L) {
+        if (L.indexOf(m.i) < 0) return;
+        var own = 0, other = 0; L.forEach(function (j) { if (bd[j] === me) own++; else if (bd[j]) other++; });
+        if (!other) s += own * 4;
+      });
+      // (a square that hands the player after you a fork is worth less)
+      if (lv === 'hard' || lv === 'expert') {
+        var q1 = S.players[(cur + 1) % n].sym;
+        empties(bd).forEach(function (j) { bd[j] = q1; if (threats(bd, q1).length >= 2 && !threats(bd, me).length) s -= 30; bd[j] = ''; });
+      }
+      bd[m.i] = '';
+      // a board you are closer to winning, or one that decides the game, counts a little more
+      s += boardsWon(G, me) * 3;
+      return { m: m, s: s + Math.random() * (lv === 'med' ? 40 : lv === 'hard' ? 8 : 0.5) };
+    });
+    scored.sort(function (a, b) { return b.s - a.s; });
+    if (lv === 'med' && Math.random() < 0.2) return rnd(scored.slice(0, 4)).m;
+    return scored[0].m;
+  }
   function empties(bd) { var e = []; for (var i = 0; i < 9; i++) if (!bd[i]) e.push(i); return e; }
   function classicMove(bd) {
-    var me = S.players[S.G.cur].sym, opp = me === 'X' ? 'O' : 'X', em = empties(bd), lv = S.level;
+    var me = S.players[S.G.cur].sym, opp = me === 'X' ? 'O' : 'X', em = empties(bd), lv = curLv();
     var win = threats(bd, me), block = threats(bd, opp);
     if (lv === 'easy') {
       if (win.length && Math.random() < 0.45) return { b: 0, i: win[0] };
@@ -485,19 +534,19 @@ html[data-o=land] .slate{padding:12px 12px 22px;}
   function ultMove(G) {
     var me = S.players[G.cur].sym, opp = me === 'X' ? 'O' : 'X';
     var P = { boards: G.boards.map(function (x) { return x.slice(); }), meta: G.meta.slice(), next: G.next, turn: me };
-    var moves = ultLegal(P);
-    if (S.level === 'easy') {
+    var moves = ultLegal(P), lv = curLv();
+    if (lv === 'easy') {
       var wins = moves.filter(function (m) { return threats(P.boards[m.b], me).indexOf(m.i) >= 0; });
       if (wins.length && Math.random() < 0.45) return rnd(wins);
       return rnd(moves);
     }
-    if (S.level === 'expert') return ultExpert(P, moves, me, opp);
-    var depth = S.level === 'hard' ? (moves.length > 20 ? 3 : 4) : 2;
+    if (lv === 'expert') return ultExpert(P, moves, me, opp);
+    var depth = lv === 'hard' ? (moves.length > 20 ? 3 : 4) : 2;
     nodes = 0;
     var best = -Infinity, picks = [];
     moves.forEach(function (m) {
       var u = ultApply(P, m, me); P.turn = opp;
-      var v = -negamax(P, depth - 1, -Infinity, Infinity, opp, me) + Math.random() * (S.level === 'med' ? 6 : 1.5);
+      var v = -negamax(P, depth - 1, -Infinity, Infinity, opp, me) + Math.random() * (lv === 'med' ? 6 : 1.5);
       ultUndo(P, u);
       if (v > best + 1e-9) { best = v; picks = [m]; }
     });
@@ -682,7 +731,7 @@ html[data-o=land] .slate{padding:12px 12px 22px;}
 
   // ── End of a game ─────────────────────────────────────────────────────────
   function endGame() {
-    var G = S.G, w = G.winner >= 0 ? S.players[G.winner] : null, vsCpu = S.mode === 'cpu', hl = [];
+    var G = S.G, w = G.winner >= 0 ? S.players[G.winner] : null, vsCpu = S.players.some(function (p) { return p.cpu; }), hl = [];
     var moveCount = G.moves.filter(function (m) { return w && m.p === G.winner; }).length;
     if (S.variant === 'classic') {
       if (w) hl.push(w.name + ' got three in a row ' + LINE_NAME[G.lines[0]] + ' in ' + moveCount + ' moves');
@@ -704,7 +753,8 @@ html[data-o=land] .slate{padding:12px 12px 22px;}
       Kit.sfx('sparkle'); Kit.haptic('success');
       Kit.moment({ title: streak + ' wins in a row', line: (w.name === 'You' ? 'You have' : w.name + ' has') + ' won the last ' + streak + ' games of the series.', icon: 'trophy', color: COL[w.sym] });
     }
-    if (vsCpu) hl.push('Computer skill: ' + LEVEL_NAME[S.level]);
+    var botLv = vsCpu ? (S.players.filter(function (p) { return p.cpu; })[0].level || S.level) : '';
+    if (vsCpu) hl.push('Computer skill: ' + LEVEL_NAME[botLv]);
     if (gameNo() > 2) hl.push('Series so far: ' + S.players.map(function (p, i) { return p.name + ' ' + S.wins[i]; }).join(' – ') + (S.draws ? ', ' + S.draws + ' draws' : ''));
     var modeName = (VARIANT_NAME[S.variant] && S.mode !== S.variant ? VARIANT_NAME[S.variant] + ', ' : '') + MODE_NAME[S.mode] + (S.variant === 'multi' ? ' (' + S.nboards + ' boards)' : '');
     if (NET) { hl.push('Played online at table ' + NET.code); var nk = NET.code + ':' + S.started, seen = NETREC[nk]; try { seen = seen || (JSON.parse(localStorage.getItem('tictactoe_net_rec')) || []).indexOf(nk) >= 0; } catch (e) {} NETREC[nk] = 1; if (!seen) try { var rl = JSON.parse(localStorage.getItem('tictactoe_net_rec')) || []; rl.push(nk); localStorage.setItem('tictactoe_net_rec', JSON.stringify(rl.slice(-30))); } catch (e) {} }
@@ -719,7 +769,7 @@ html[data-o=land] .slate{padding:12px 12px 22px;}
         m: G.meta.map(function (x) { return x || '.'; }).join(''),
         l: G.boards.map(function (bd, i) { return G.lines[i] != null ? String(G.lines[i]) : '-'; }).join(''),
         ml: G.metaLine != null ? G.metaLine : -1, sy: S.players.map(function (p) { return p.sym; }).join(''),
-        mv: G.moves.map(function (m) { return '' + m.b + m.i + m.p; }).join(''), w: G.winner, lv: vsCpu ? S.level : ''
+        mv: G.moves.map(function (m) { return '' + m.b + m.i + m.p; }).join(''), w: G.winner, lv: botLv
       }
     });
     save();
@@ -758,13 +808,13 @@ html[data-o=land] .slate{padding:12px 12px 22px;}
   function netOpts() {
     var v = 'classic'; try { var g = JSON.parse(localStorage.getItem('gn_setup_tictactoe')); if (g && g.options && g.options.variant) v = String(g.options.variant); } catch (e) {}
     var h = true; try { var g2 = JSON.parse(localStorage.getItem('gn_setup_tictactoe')); if (g2 && g2.options && g2.options.hints === 'off') h = false; } catch (e) {}
-    return { variant: /^(classic|ultimate|m[2-5])$/.test(v) ? v : 'classic', hints: h };
+    return { variant: /^(classic|ultimate|m[2-5])$/.test(v) ? v : 'classic', hints: h, lv: TurnNet.setupBots('tictactoe', 'level', 'med') };
   }
   function netStart(players, opts, last) {
     var o = opts && opts.variant || 'classic', v = players.length === 3 ? '3p' : /^m\d$/.test(o) ? 'multi' : o === 'ultimate' ? 'ultimate' : 'classic';
-    var keep = last && last.players && last.players.length === players.length;
+    var keep = last && last.players && last.players.length === players.length, lv = opts && opts.lv || [], k = 0;
     var st = { mode: 'online', variant: v, level: 'med', nboards: v === 'multi' ? (+o[1] || 3) : v === '3p' ? 3 : v === 'ultimate' ? 9 : 1,
-      players: players.map(function (p, i) { return { name: p.name, cpu: false, sym: ['X', 'O', 'T'][i] }; }),
+      players: players.map(function (p, i) { var q = { name: p.name, cpu: !!p.bot, sym: ['X', 'O', 'T'][i] }; if (p.bot) q.level = LEVEL_NAME[lv[k]] ? lv[k] : 'med', k++; return q; }),
       wins: keep ? last.wins.slice() : players.map(function () { return 0; }), draws: keep ? last.draws : 0, first: keep ? last.first : 0, started: Date.now(), hints: !(opts && opts.hints === false) };
     var boards = [], meta = [];
     for (var b = 0; b < st.nboards; b++) { boards.push(['', '', '', '', '', '', '', '', '']); meta.push(''); }
@@ -794,6 +844,14 @@ html[data-o=land] .slate{padding:12px 12px 22px;}
       } else G.cur = (G.cur + 1) % st.players.length;
       return { state: st, mv: { b: b, i: i, p: who, won: won } };
     } finally { S = keep; }
+  }
+  // A computer seat's move at an online table, made by whichever person's device is looking (the same choice as at home)
+  function netBot(st, seat) {
+    if (!st || !st.G || st.G.over || st.G.cur !== seat) return null;
+    var keep = S; S = st;
+    var mv;
+    try { mv = cpuMoveFor(st.G); } finally { S = keep; }
+    return mv ? netApply(st, mv.b, mv.i) : null;
   }
   function netPlay(b, i) {
     if (!S || !S.G || S.G.over || LEFT) return;
@@ -844,8 +902,8 @@ html[data-o=land] .slate{padding:12px 12px 22px;}
   else showSetup();
 
   TurnNet.setup({
-    game: 'tictactoe', title: 'Tic-Tac-Toe', min: 2, max: 3,
-    opts: netOpts, start: netStart,
+    game: 'tictactoe', title: 'Tic-Tac-Toe', min: 2, max: 3, botMs: 650,
+    opts: netOpts, start: netStart, bot: netBot,
     turn: function (st) { return st.G.over ? [] : [st.G.cur]; },
     over: function (st) {
       if (!st.G.over) return null;
