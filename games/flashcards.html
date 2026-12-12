@@ -186,7 +186,7 @@ html.fc-study,html.fc-study body{overflow:hidden;overscroll-behavior:none;}
 @media (max-width:360px){.acts .bb.mic{min-width:104px;padding-left:6px;padding-right:6px;font-size:.84rem;}}
 .bb.nudge{animation:fcnudge .5s ease 2;}
 @keyframes fcnudge{30%{transform:translateY(-6px);}60%{transform:translateY(0);}80%{transform:translateY(-2px);}}
-.spres{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:6;width:min(94%,560px);background:#fff;color:var(--blk);
+.spres{position:absolute;left:50%;bottom:max(4px,calc((100% - var(--ch,100%)) / 2 + 12px));transform:translateX(-50%);z-index:6;width:min(94%,calc(var(--cw,100%) - 28px),560px);max-height:calc(var(--ch,100%) - 70px);overflow:hidden;background:#fff;color:var(--blk);
   border:var(--bw) solid var(--blk);border-radius:14px;box-shadow:5px 5px 0 var(--blk);padding:10px 12px 12px;display:flex;flex-direction:column;
   align-items:center;gap:6px;text-align:center;animation:fcres .28s cubic-bezier(.3,1.4,.5,1);}
 .spres b{font-family:var(--display);font-weight:800;font-size:1.05rem;}
@@ -206,6 +206,14 @@ html.fc-study,html.fc-study body{overflow:hidden;overscroll-behavior:none;}
 @keyframes fcres{from{transform:translate(-50%,20px);opacity:0;}}
 @keyframes fctile{from{transform:scale(.4);opacity:0;}}
 @media (prefers-reduced-motion:reduce){.spres,.spres .tl i,.bb.nudge{animation:none;}}
+/* a tablet or a window held sideways and not tall (an iPad mini at 1133 by 744): the buttons stand in a column at the right, so the card has the height */
+@media (orientation:landscape) and (min-height:561px) and (max-height:860px) and (min-aspect-ratio:13/10){
+  .study{grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto 1fr;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));}
+  .study .bar{grid-column:1 / -1;}
+  .acts,.acts.sp{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(76px,128px));align-content:center;gap:14px;}
+  .acts .bb.flipb{width:auto;}
+  .acts .bb,.acts.sp .bb{min-height:0;}
+}
 @media (orientation:landscape) and (max-height:560px){
   .study{grid-template-columns:minmax(0,1fr) 190px;grid-template-rows:auto 1fr;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));}
   .study .bar{grid-column:1 / -1;}
