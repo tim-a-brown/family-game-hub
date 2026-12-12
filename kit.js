@@ -159,10 +159,10 @@
     var mf = doc.createElement('link'); mf.rel = 'manifest'; mf.href = '/manifest.json'; doc.head.appendChild(mf);
   }
   if (!doc.querySelector('link[rel="icon"]')) {
-    var ic = doc.createElement('link'); ic.rel = 'icon'; ic.type = 'image/png'; ic.href = '/favicon.png?v=492'; doc.head.appendChild(ic);
+    var ic = doc.createElement('link'); ic.rel = 'icon'; ic.type = 'image/png'; ic.href = '/favicon.png?v=493'; doc.head.appendChild(ic);
   }
   if (!doc.querySelector('link[rel="apple-touch-icon"]')) {
-    var at = doc.createElement('link'); at.rel = 'apple-touch-icon'; at.setAttribute('sizes', '180x180'); at.href = '/img/home-icon-180.png?v=492'; doc.head.appendChild(at);
+    var at = doc.createElement('link'); at.rel = 'apple-touch-icon'; at.setAttribute('sizes', '180x180'); at.href = '/img/home-icon-180.png?v=493'; doc.head.appendChild(at);
   }
   ['gesturestart', 'gesturechange'].forEach(function (t) {
     doc.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
@@ -3112,7 +3112,7 @@
   }
 
   // the Game Night mark (the home screen's logo), on the bar's home pill
-  var HOME_LOGO = '<svg viewBox="40 40 176 176" aria-hidden="true"><rect x="49" y="49" width="72" height="72" rx="12" fill="#8b7cff"/><rect x="135" y="49" width="72" height="72" rx="12" fill="#ffd166"/><rect x="135" y="135" width="72" height="72" rx="12" fill="#ff7a8a"/><rect x="49" y="135" width="72" height="72" rx="12" fill="#4fd1c5"/><circle cx="128" cy="128" r="60" fill="#0b0a1a"/><circle cx="128" cy="128" r="38" fill="#3e3779"/><g fill="#0b0a1a"><circle cx="80.6" cy="80.6" r="16"/><circle cx="175.4" cy="80.6" r="16"/><circle cx="175.4" cy="175.4" r="16"/><circle cx="80.6" cy="175.4" r="16"/></g></svg>';
+  var HOME_LOGO = '<svg viewBox="40 40 176 176" aria-hidden="true"><path d="M89 49H109A12 12 0 0 1 121 61V109A12 12 0 0 1 109 121H61A12 12 0 0 1 49 109V89A40 40 0 0 1 89 49Z" fill="#8b7cff"/><path d="M147 49H167A40 40 0 0 1 207 89V109A12 12 0 0 1 195 121H147A12 12 0 0 1 135 109V61A12 12 0 0 1 147 49Z" fill="#ffd166"/><path d="M147 135H195A12 12 0 0 1 207 147V167A40 40 0 0 1 167 207H147A12 12 0 0 1 135 195V147A12 12 0 0 1 147 135Z" fill="#ff7a8a"/><path d="M61 135H109A12 12 0 0 1 121 147V195A12 12 0 0 1 109 207H89A40 40 0 0 1 49 167V147A12 12 0 0 1 61 135Z" fill="#4fd1c5"/><circle cx="128" cy="128" r="60" fill="#0b0a1a"/><circle cx="128" cy="128" r="38" fill="#3e3779"/><g fill="#0b0a1a"><circle cx="80.6" cy="80.6" r="16"/><circle cx="175.4" cy="80.6" r="16"/><circle cx="175.4" cy="175.4" r="16"/><circle cx="80.6" cy="175.4" r="16"/></g></svg>';
   function init(o) {
     // opened as "#new" (home: New game while one is going): start over once the page has restored its saved game
     if (location.hash === '#new' && o && o.onNew) {

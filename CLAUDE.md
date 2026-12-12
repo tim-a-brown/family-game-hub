@@ -989,7 +989,7 @@ Underlying principles for everything:
   with an ink edge (menu rows, Which games?, Daily puzzles, Home screen's rows, the online review, the players sheet,
   folded setup rows, How to play's goal); switches are the square ink switch lit in your color. A framed setup's page
   takes the sheet's color (`html.bk.k-insheet`). A new row in a sheet goes in the paper list in kit.css's Blocks section.
-- **The logo is four players round a table** (Tim, 2026-12-10, chosen as "J6"): four rounded color blocks in the
+- **The logo is four players round a table** (Tim, 2026-12-10, chosen as "J6"): four color blocks (corners rounded 12, the outer corner of each 40: Tim chose "C", 2026-12-12) in the
   corners (#8b7cff, #ffd166, #ff7a8a, #4fd1c5), an ink (#0b0a1a) ring (r 60) round a purple table (#3e3779, r 38),
   and an ink head (r 16) at each corner of the ring, so the ring reads as shoulders. Nothing else is ink: the gaps between the blocks and round them are clear (Tim, the same day), so no container draws a dark tile behind it; only the home-screen icons (iPhones fill a clear icon with black) sit on the page's purple #2b2652. One inline SVG (viewBox 40 40 176
   176) in index.html (`$('logo')`), kit.js (`HOME_LOGO`), online.js (`LOGO`), tour.js (`MARK`) and gate.html (the sign-in
