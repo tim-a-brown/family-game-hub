@@ -2787,6 +2787,16 @@ Underlying principles for everything:
   fallback. Rules in firestore.rules (`/gd/{id}`, 300,000 characters a detail). The scratchpad's `gdtest/t.js` runs two
   devices on one PIN against the Firestore emulator.
 - Real-time games (arcade, consoles) use `online.js` (WebRTC); consoles add lockstep in `games/console-net.js`.
+- **A link that goes quiet is lost, not left** (Tim, 2026-12-12: he switched to another app while Cam's Wheel of Fortune
+  show reached the Bonus Round, and coming back failed). A peer that closes a link it gave up on (`timeout`, `lost`,
+  `failed`) says so in its goodbye (`{_: 'bye', w}`), and the other end closes with `'lost'`, not `'left'` (`byeWhy` in
+  online.js): before, a phone back from the background heard the host's goodbye and ended the show as if the host had
+  closed the table. **A live show's guest gets back by itself** (liveshow.js, Wheel of Fortune and Press Your Luck): a
+  dropped link joins the table again at once (retrying for 25 s while the phone's network wakes and the host notices
+  the old link gone), and the game hears `ended('lost', code, err)` only if that fails, to offer Join again. The show it
+  is in is kept on the device as `online_show_back` (device-only), so a page the browser reloaded takes its podium back
+  when opened within 20 minutes (`show.comeBack()` at boot); leaving, the host ending the show and Back to the table
+  clear it. The scratchpad's `t/rj.js <freezeMs> <main|bonus> [reload]` pauses a guest's page (as iOS does) and checks it.
 - **A device that joins its live table again takes back its own seat** (Tim, 2026-11-28: he lost his connection mid-game
   and came back as a new player beside his old one marked left). A TurnNet table already reseats by device or account.
   On an `online.js` table the host knows a joiner by `peer.id`, the joining device's id (`Online.dev()`), and keeps it on

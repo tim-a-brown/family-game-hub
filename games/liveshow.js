@@ -26,6 +26,10 @@
 //   show.send(m, reliable) guest to host; show.cast(m, reliable) host to every guest; show.to(seat, m)
 //   show.judge({eligible(seat), decide(press)}) -> {press(seat, at, x), remote(seat, at, x), open, reset()}
 //   show.live: a show is under way; show.peerOf(seat): a guest's link (host)
+//   show.comeBack(): this device was a contestant in a show when its page went away (the phone put the app in the
+//       background and the browser let the page go): takes its podium back. False when there is nothing to go back to.
+//   Coming back: a guest whose link drops (its app was in the background, the Wi-Fi changed) joins again by itself;
+//   o.ended('lost', code, err) comes only when that didn't work, with the reason, for the game to offer Join again.
 //   LiveShow.morph(live, fresh): brings an element in line with a new copy without remaking what's the same
 // ═══════════════════════════════════════════════════════════════════════════
 (function () {
@@ -57,6 +61,17 @@
       off: 0, smp: [], rtt: 0, pingT: 0, rt: {}, lag: 0, leaving: false, note: '' };
 
     function myName() { try { return (localStorage.getItem('my_name') || '').trim(); } catch (e) { return ''; } }
+    // The show this device is a contestant in, kept on the device (online_*: never synced), so a page the browser
+    // let go while the app was in the background can take its podium back when it is opened again
+    var BACK = 'online_show_back';
+    function backSet() {
+      if (L.mode !== 'guest' || !L.code) return;
+      try { localStorage.setItem(BACK, JSON.stringify({ g: o.game, c: L.code, n: L.me, h: L.hostName, at: Date.now() })); } catch (e) {}
+    }
+    function backGet() {
+      try { var b = JSON.parse(localStorage.getItem(BACK) || 'null'); return b && b.g === o.game && Date.now() - (b.at || 0) < 20 * 60000 ? b : null; } catch (e) { return null; }
+    }
+    function backClear() { try { var b = JSON.parse(localStorage.getItem(BACK) || 'null'); if (b && b.g === o.game) localStorage.removeItem(BACK); } catch (e) {} }
     function col(i) { return (o.colors && o.colors[i]) || (Kit.color ? Kit.color(i) : '#888'); }
 
     // ── The host's clock, on a guest ──
@@ -73,7 +88,8 @@
     function startPings() {
       clearInterval(L.pingT); L.smp = []; var k = 0;
       (function burst() { if (!L.peer || L.peer.closed || k++ >= 10) return; ping(); setTimeout(burst, 70); })();
-      L.pingT = setInterval(ping, 1500);
+      var n = 0;
+      L.pingT = setInterval(function () { ping(); if (L.live && ++n % 20 === 0) backSet(); }, 1500);
     }
     function now() { return L.mode === 'guest' ? pnow() + L.off : pnow(); }
     function ow(s) { return L.mode === 'host' ? (L.rt[s] || 80) / 2 : L.rtt / 2; }
@@ -237,10 +253,20 @@
         startPings();
         waitRoom();
       }, function (e) {
-        if (back && e && /full/i.test(e.message || '') && Date.now() - back < 16000) {
-          return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return join(code, L.me, back); });
+        var msg = (e && e.message) || '', cancelled = msg === 'Cancelled';
+        if (back) {
+          // the table is gone: the show is over
+          if (/closed|No open table|own table/i.test(msg)) { backClear(); o.ended('host', code); return; }
+          if (cancelled) { backClear(); o.toSetup(); return; }
+          // the phone just came back: its network can take a moment, and the host counts the table full until it
+          // notices the old link has dropped (up to ten seconds), so keep trying for a while
+          if (Date.now() - back < (/full/i.test(msg) ? 16000 : 25000)) {
+            return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return join(code, L.me, back); });
+          }
+          o.ended('lost', code, e && e.nat ? LINKMSG : Online.errText(e));
+          return;
         }
-        if (!(e && e.message === 'Cancelled')) { if (e && e.nat) Kit.sheet({ title: 'Couldn’t connect', html: '<p>' + Kit.esc(LINKMSG) + '</p>' }); else Kit.toast(Online.errText(e)); }
+        if (!cancelled) { if (e && e.nat) Kit.sheet({ title: 'Couldn’t connect', html: '<p>' + Kit.esc(LINKMSG) + '</p>' }); else Kit.toast(Online.errText(e)); }
         lobby();
       });
     }
@@ -253,19 +279,30 @@
         if (L.wait) L.wait.update(waitPlayers());
         return;
       }
-      if (m.t === '_go') { L.live = true; if (L.wait) { L.wait.close(); L.wait = null; } return; }
-      if (m.t === 'init') { L.live = true; if (L.wait) { L.wait.close(); L.wait = null; } }   // (the show itself, or back into it)
-      if (m.t === '_end') { L.leaving = true; var p = L.peer; stopNet(); if (p) p.close('left'); o.ended('host'); return; }
-      if (m.t === '_back') { L.live = false; waitRoom(); return; }
+      if (m.t === '_go') { L.live = true; backSet(); if (L.wait) { L.wait.close(); L.wait = null; } return; }
+      if (m.t === 'init') { L.live = true; backSet(); if (L.wait) { L.wait.close(); L.wait = null; } }   // (the show itself, or back into it)
+      if (m.t === '_end') { L.leaving = true; backClear(); var p = L.peer; stopNet(); if (p) p.close('left'); o.ended('host'); return; }
+      if (m.t === '_back') { L.live = false; backClear(); waitRoom(); return; }
       o.hostMsg(m);
     }
     function guestLost(peer, why) {
       if (peer !== L.peer || L.leaving) return;
-      var live = L.live, code = L.code;
+      var live = L.live, code = L.code, gone = why === 'left' || why === 'host' || !live;
       stopNet();
-      o.ended(why === 'left' || !live ? 'host' : 'lost', code);
+      if (gone) { backClear(); o.ended('host', code); return; }
+      // the link dropped mid-show (this phone's app was in the background a while): join again straight away,
+      // and only if that fails does the game hear of it (o.ended 'lost')
+      if (o.stopView) o.stopView();
+      Kit.toast('Joining ' + Kit.poss(L.hostName || 'the host') + ' table again');
+      rejoin(code);
     }
-    function rejoin(code) { return join(code, L.me, Date.now()); }
+    function rejoin(code) { return join(code || L.code, L.me, Date.now()); }
+    function comeBack() {
+      var b = backGet(); if (!b || L.mode) return false;
+      L.me = b.n || L.me; L.hostName = b.h || ''; L.code = b.c;
+      rejoin(b.c);
+      return true;
+    }
     // a page closed or reloaded says goodbye at once, so the others aren't left waiting (the host's closes the show)
     window.addEventListener('pagehide', function (e) { if (L.mode && !e.persisted) stopNet(); });
 
@@ -285,8 +322,9 @@
       if (ask) {
         var host = L.mode === 'host';
         return Kit.confirm(L.live ? 'Leave the show?' : 'Leave the table?', { ok: 'Leave', body: host ? 'Your table closes, and the show ends for everyone.' : 'You can join ' + (L.hostName || 'the host') + '’s table again to take your podium back.' })
-          .then(function (ok) { if (ok) { stopNet(); if (o.stopView) o.stopView(); o.toSetup(); } return ok; });
+          .then(function (ok) { if (ok) { backClear(); stopNet(); if (o.stopView) o.stopView(); o.toSetup(); } return ok; });
       }
+      backClear();
       stopNet();
       return Promise.resolve(true);
     }
@@ -301,7 +339,7 @@
       get mode() { return L.mode; }, get seat() { return L.seat; }, get seats() { return L.seats; }, get hostName() { return L.hostName; },
       get live() { return L.live; }, get code() { return L.table ? L.table.code : L.code; }, get rtt() { return L.rtt; }, get off() { return L.off; },
       set lag(v) { L.lag = +v || 0; }, get lag() { return L.lag; },
-      lobby: lobby, host: host, join: join, rejoin: rejoin, leave: leave, backToTable: backToTable, waitRoom: waitRoom, start: hostStart,
+      lobby: lobby, host: host, join: join, rejoin: rejoin, comeBack: comeBack, comeBackTo: function () { return !!backGet(); }, leave: leave, backToTable: backToTable, waitRoom: waitRoom, start: hostStart,
       now: now, lead: lead, ow: ow, at: at, send: send, cast: cast, to: to, judge: judge,
       peerOf: function (s) { return L.peers[s] || null; }, linkMsg: LINKMSG,
       _peer: function () { return L.peer; }   // (tests: a guest's link, to cut it)
