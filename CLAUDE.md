@@ -1181,6 +1181,9 @@ Underlying principles for everything:
   desk): one row while every card fits across at its own width; past that two even rows (`.shelf.kp2`, `--kpc` columns,
   the newest first along the top: four are two and two, five three and two); only when two rows can't hold them all, two
   rows that scroll sideways filled a column at a time (`.kp2s`), with the arrow at the right edge.
+- **Keep playing stands in an alley of its own** (Tim, 2026-12-13: "its own gutter/alley with a bit darker bgcolor"):
+  `#cont-sec` is a band edge to edge of the window a shade darker than the page (`--alley`; in Blocks #211d44 ruled in ink
+  top and bottom), painted by `border-image`'s outset so it changes no width `kpLayout` measures and never scrolls sideways.
 - **What keeps the home screen smooth** (Tim, 2026-11-16: "lagginess, scrolling up and down on the iPad mini in
   landscape"; measured with the CPU slowed 4x at 1024x768). Scrolling: **no `backdrop-filter` on anything repeated per
   tile or card**. A tile's glass band and a Keep playing card's name panel are painted glass, with the art clipped at the

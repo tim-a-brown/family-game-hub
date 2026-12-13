@@ -1698,6 +1698,15 @@ html.bk.look:not(.ng-x) .sbox .art .emb{display:none;}
 html.bk.look:not(.ng-x) .sbox .art .gicon{filter:drop-shadow(2px 3px 0 rgba(11,10,26,.35));}
 html.bk.look:not(.ng-x) :is(.sbox .nm,.sbox .nm.two,.sbox.gl .nm,.sbox.gl .nm.two){background:var(--paper);color:var(--paperi);box-shadow:none;font-family:var(--display);font-weight:800;margin:0 var(--bw) var(--bw);}
 html.bk.look:not(.ng-x) .sbox .nm .st.ft{color:var(--paper-2);}
+/* Keep playing stands in an alley of its own (Tim, 2026-12-13: "its own gutter/alley with a bit darker bgcolor"): a band a
+   shade darker than the page, edge to edge of the window, ruled in ink top and bottom. The band is painted by border-image's
+   outset, so it changes no width the cards are laid out by (kpLayout) and never makes the page scroll sideways. */
+#cont-sec{--alley:rgba(11,10,26,.22);--alley-line:transparent;position:relative;padding:14px 0 12px;
+  border-image:linear-gradient(var(--alley-line) 0 var(--alley-lw,0px),var(--alley) var(--alley-lw,0px) calc(100% - var(--alley-lw,0px)),var(--alley-line) 0) fill 0 / 0 / 0 100vmax;}
+html.bk:not(.ng-x) #cont-sec{--alley:#211d44;--alley-line:var(--ink);--alley-lw:var(--bw,3px);padding:16px 0 12px;}
+#cont-sec:not([hidden]) + #list > .sec:first-child{margin-top:26px;}
+:root:not(.ng-x) #cont-sec .shelf-more{background:linear-gradient(90deg,transparent,var(--alley) 60%);}
+html.bk:not(.ng-x) #cont-sec .shelf-more{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--alley) 85%,transparent) 60%);}
 html.bk.look:not(.ng-x) .sbox .art .st{text-shadow:0 1px 0 rgba(11,10,26,.5);}
 html.bk.look:not(.ng-x) .sbox :is(.kbadge){box-shadow:0 0 0 2px var(--ink),2px 2px 0 2px var(--ink);}
 html.bk.look:not(.ng-x) .sbox.snap .art .shot{inset:0;}
