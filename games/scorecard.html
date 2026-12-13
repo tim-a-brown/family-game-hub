@@ -260,7 +260,8 @@ table.sct{width:100%;border-collapse:collapse;table-layout:fixed;}
   // ── Setup ──────────────────────────────────────────────────────────────
   function showSetup() {
     S = null; undoStack = [];
-    var cfg = Object.assign({ name: '', low: false, end: 'target', target: 100, rounds: 10 }, lsGet(PREF) || {});
+    var cfg = Object.assign({ name: '', low: false, end: 'target', target: 100, rounds: 10 }, lsGet(PREF) || {}, Kit.sheetTake('cfg') || {});   // (what was set on the home screen's sheet, whose frame can't save)
+    Kit.sheetCarry('cfg', function () { return { name: cfg.name, low: cfg.low, end: cfg.end, target: cfg.target, rounds: cfg.rounds }; });
     var su = Kit.setup(app, {
       players: { min: 1, max: 8, count: 2 },
       intro: 'Keep score for any game you play at the table',

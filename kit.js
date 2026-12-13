@@ -58,9 +58,15 @@
   if (EDIT_DEFAULTS) (function () {
     var SP = Storage.prototype, get = SP.getItem, set = SP.setItem, del = SP.removeItem;
     var KEEP = /^(gn_|fgh_|hi_|gh_|lorcana_(?!play_state)|my_name$|frequent_players$|casino_bank$|rklists$|fav_games$)/;   // (Lorcana's decks and cards read normally; its game in progress doesn't)
-    SP.getItem = function (k) { return this === window.localStorage && !KEEP.test(String(k)) ? null : get.call(this, k); };
-    SP.setItem = function (k, v) { if (this === window.localStorage && !/^gn_setup_/.test(String(k))) return; return set.call(this, k, v); };
-    SP.removeItem = function (k) { if (this === window.localStorage) return; return del.call(this, k); };
+    // A choice a game draws in its own setup and keeps under a key of its own (a word list, a deck, a table, a course)
+    // is part of that game's setup like gn_setup_*: it reads, saves and clears here too, or the choice made on the home
+    // screen's sheet was lost when Play opened the game (Tim, 2026-12-13: "check other games too", after Peggle's level).
+    var PREFS = /^(a2a_packs|a2a_cah_packs|a2a_rules|a2a_cah|a2a_cah_on|hangman_cat|memorymatch_deck|wordscramble_cat|wordsearch_cat|wyr_cats|trivia_cats|pinball_sel|logicgrid_opts|sudoku_opts|ciphers_ui|mg_last_course|mg_courses|axisallies_seats)$/;
+    // what a setup shows but never changes: the levels reached, so its level picker isn't all locked here
+    var SHOWN = /^(peggle_progress|candymatch_progress|scorecard_setup|scorecard_presets)$/;
+    SP.getItem = function (k) { k = String(k); return this === window.localStorage && !KEEP.test(k) && !PREFS.test(k) && !SHOWN.test(k) ? null : get.call(this, k); };
+    SP.setItem = function (k, v) { if (this === window.localStorage && !/^gn_setup_/.test(String(k)) && !PREFS.test(String(k))) return; return set.call(this, k, v); };
+    SP.removeItem = function (k) { if (this === window.localStorage && !PREFS.test(String(k))) return; return del.call(this, k); };
   })();
   if (window.Kit) return;
   var doc = document, root = doc.documentElement;
@@ -76,6 +82,12 @@
   var GO = null;
   try { GO = JSON.parse(sessionStorage.getItem('kit_go') || 'null'); sessionStorage.removeItem('kit_go'); } catch (e) {}
   if (GO && (IN_SHEET || EDIT_DEFAULTS || GO.page !== location.pathname.replace(/^.*\//, '').replace(/\.html$/, '') || !(Date.now() - GO.t < 30000))) GO = null;
+  // What a game's own setup holds only in memory (Peggle's level, the scorecard's game) comes over from the sheet's
+  // frame the same way: Kit.sheetCarry(name, fn) there is asked for its value as Play is pressed, and the game's own
+  // page, opened by that Play, reads it once with Kit.sheetTake(name)
+  var CARRY = {}, CARRIED = null;
+  try { CARRIED = JSON.parse(sessionStorage.getItem('kit_carry') || 'null'); if (!IN_SHEET) sessionStorage.removeItem('kit_carry'); } catch (e) {}
+  if (!GO || !CARRIED || CARRIED.page !== GO.page || !(Date.now() - CARRIED.t < 30000)) CARRIED = null;
   if (GO) { GO.at = Date.now(); root.classList.add('k-going'); setTimeout(function () { root.classList.remove('k-going'); }, 6000); }
   // A demo (games/<page>.html?demo=1): sync.js has already made the page a sandbox (window.__KIT_DEMO); the table stays
   // hidden until the demo has set it, then demo.js and the game's script (games/demos/<page>.js) are loaded and run
@@ -4487,7 +4499,9 @@
     var P = o.players || null;
     var saved = {};
     try { saved = JSON.parse(lsGet('gn_setup_' + (game ? game.id : pageKey()), '{}')) || {}; } catch (e) {}
-    if (saved.mode && !o.modeLocked && o.modes && o.modes.some(function (m) { return m.id === saved.mode; })) state.mode = saved.mode;
+    // (opened by the home screen's sheet's Play, kit_go: the kind of play just chosen there, even on a page that otherwise
+    // always opens on one, modeLocked: Candy Match's Pick a level started a run)
+    if (saved.mode && (!o.modeLocked || GO) && o.modes && o.modes.some(function (m) { return m.id === saved.mode; })) state.mode = saved.mode;
     (o.options || []).forEach(function (op) { state.options[op.id] = saved.options && saved.options[op.id] != null ? saved.options[op.id] : op.value; });
     var names = (saved.names || []).map(function (n) { return isPersonName(n) ? n : ''; });
     // The first seat starts as whoever is signed in on this device, rather than an empty "Player 1" (unless that
@@ -4965,6 +4979,9 @@
         }
         if (how === 'online') state.mode = MK.online; else if (merged && how === 'start') state.mode = resolved();
         saveSetup(); sfx('pop'); haptic('medium');
+        var cv = {}, any = false;
+        Object.keys(CARRY).forEach(function (k) { try { var v = CARRY[k](); if (v != null) { cv[k] = v; any = true; } } catch (e) {} });
+        try { if (any) sessionStorage.setItem('kit_carry', JSON.stringify({ page: pageKey(), t: Date.now(), v: cv })); else sessionStorage.removeItem('kit_carry'); } catch (e) {}
         try { parent.postMessage({ kitSheet: 'go', how: how, page: pageKey() }, location.origin); } catch (e) {}
       };
       var sDock = [el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block k-start', text: o.start || "Let's play!", onclick: function () { sheetGo('start'); } })];
@@ -7999,7 +8016,9 @@
     defaults: { sheet: defaultsSheet, get: setupSaved }, setupPage: function (g) { return g && g.play && SETUP_PAGES.indexOf(g.play) >= 0 ? g.play : null; }, prefs: function () { defaultsSheet(); }, homeSheet: homeSheet, sortCat: sortCat, timerSheet: timerSheet, timerStatus: timerStatus, homeStatus: homeStatus, playTime: playTimeSheet, playToday: playToday, playing: playing, cats: catsOrdered, catOn: catOn, timer: { get: timerGet, set: timerSet }, dragGrip: dragGrip, gameOn: gameOn, family: familySheet, familyStatus: famStatus, kids: { open: kidSheet, setup: parentSetup, request: parentReqSheet },
     initials: { of: iniOf, set: iniSet }, player: function () { return curPlayers.length === 1 ? curPlayers[0] : ''; }, players: function () { return curPlayers.slice(); },
     snap: { now: function () { snapS.id = snapS.id || (game && game.id); snapS.dirty = true; return snapTake(); }, target: function () { return snapTarget(); }, crop: function () { return snapCrop(snapTarget()); }, hide: function () { var l = snapHideOn(); l.forEach(function (e) { e.removeAttribute('data-ksh'); }); return l; }, busy: function () { return snapBusy(); }, moving: function () { return snapMoving(); } },
-    tour: tour, demo: demo, demoScript: demoScript, hasDemo: hasDemo, demoSeen: demoSeen, demoHref: demoHref, inDemo: function () { return DEMO; }, links: { link: linkSheet, profile: profileSheet, review: reviewSheet, fromUrl: linkFromUrl, request: requestSheet, on: linksOn, initials: initialsSheet, panel: linkedPanel, list: linkedList, remove: unlinkAsk }, histGame: histGameId, histSkip: GH_SKIP, fmtDur: fmtDur, cpuNameList: function () { return CPU_NAMES.slice(); },
+    tour: tour, demo: demo, demoScript: demoScript, hasDemo: hasDemo, demoSeen: demoSeen, demoHref: demoHref, inDemo: function () { return DEMO; }, inSheet: function () { return IN_SHEET; },
+    sheetCarry: function (name, fn) { if (IN_SHEET) CARRY[name] = fn; },
+    sheetTake: function (name) { if (!CARRIED || !CARRIED.v || !(name in CARRIED.v)) return null; var v = CARRIED.v[name]; delete CARRIED.v[name]; return v; }, links: { link: linkSheet, profile: profileSheet, review: reviewSheet, fromUrl: linkFromUrl, request: requestSheet, on: linksOn, initials: initialsSheet, panel: linkedPanel, list: linkedList, remove: unlinkAsk }, histGame: histGameId, histSkip: GH_SKIP, fmtDur: fmtDur, cpuNameList: function () { return CPU_NAMES.slice(); },
     orientOk: function () { return orientOk; },
     orient: function (want, tablets) { orientGate(want, tablets); },
     theme: { list: THEME_LIST, get: themeGet, set: themeSet, name: function () { return themeRec(themeGet()).name; }, pick: themePick },

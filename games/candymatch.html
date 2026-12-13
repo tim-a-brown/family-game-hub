@@ -2052,6 +2052,7 @@ html.cm-land.cm-short .cm-goal .gi svg{width:22px;height:22px;}
   function showSetup() {
     leaveGame();
     var prog = loadProg(), saved = loadSave(), sel2 = clamp(prog.sel || prog.unlocked, 1, prog.unlocked);
+    var shLv = Kit.sheetTake('lv') | 0; if (shLv) sel2 = clamp(shLv, 1, prog.unlocked);   // (picked on the home screen's sheet)
     app.className = 'stage cm-setup';
     var modes = [];
     if (saved) modes.push({ id: 'cont', icon: 'play', title: saved.mode === 'run' ? 'Continue your run' : 'Continue level ' + saved.n,
@@ -2076,6 +2077,7 @@ html.cm-land.cm-short .cm-goal .gi svg{width:22px;height:22px;}
       }
     });
     var startBtn = s.el.querySelector('.k-start'), modesBox = s.el.querySelector('.modes');
+    Kit.sheetCarry('lv', function () { return sel2; });
     var maxN = Math.max(LEVELS.length, Math.ceil((prog.unlocked + 6) / 6) * 6), tiles = [];
     var cleared = Object.keys(prog.stars).length, starSum = 0; Object.keys(prog.stars).forEach(function (k) { starSum += prog.stars[k]; });
     var grid = el('div', { class: 'cm-levels' });

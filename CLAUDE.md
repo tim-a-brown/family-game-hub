@@ -1362,7 +1362,14 @@ Underlying principles for everything:
   `data-sheet-go="<name>"`: on the home screen's sheet the kit catches it and starts the game on its own page as the start
   button does, and there presses it (`el:<name>` in `kit_go`; Tim, 2026-11-16: "The maze game never breaks out of the game
   setup panel"). Without it the game plays inside the sheet's small frame; the scratchpad's `kp/sheetscan.js` lists every
-  game's own buttons in its framed setup. Pass & play hands the device over
+  game's own buttons in its framed setup. **A choice a game draws in its own setup must survive the sheet's Play** (Tim,
+  2026-12-13, after Peggle's level: "check other games too"): the sheet's frame (`?defaults=1&sheet=1`) saves nothing but
+  `gn_setup_*`, so a choice kept under a key of the game's own goes in `PREFS` at the top of kit.js (it reads, saves and
+  clears there: word lists, decks, packs, Pinball's table, Mini Golf's course, Axis & Allies' countries), progress the
+  setup shows (the levels reached, so a level picker isn't all locked) in `SHOWN` (read only), and a choice held only in
+  memory comes over as Play is pressed with `Kit.sheetCarry(name, fn)` in the setup and `Kit.sheetTake(name)` on the
+  game's own page (Peggle's and Candy Match's level, Pinball's table, the scorecard's game). A page opened by the sheet's
+  Play also takes the kind of play chosen there over `modeLocked`. Pass & play hands the device over
   with `Kit.handoff` between people only. The start button
   stays in view (the kit's `.k-startdock`; insert game extras before the dock, not before `.k-start`), 18px off the
   bottom and at least 17px in from each side of the screen whatever the page's own padding (`dockInset`).

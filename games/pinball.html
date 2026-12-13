@@ -286,7 +286,8 @@ function queueThumbs(list) {
 }
 function showSetup() {
   leaveGame();
-  let sel = selTable();
+  let sel = Kit.sheetTake('table'); if (!TABLES[sel]) sel = selTable();   // (the table picked on the home screen's sheet, whose frame can't save)
+  Kit.sheetCarry('table', () => sel);
   app.className = 'stage pb-setup';
   try { const k = 'gn_setup_pinball', sv = JSON.parse(lsGet(k, '{}')) || {}; sv.options = Object.assign({}, sv.options, { view: viewMode() }); lsSet(k, JSON.stringify(sv)); } catch (e) {}
   const s = Kit.setup(app, {
