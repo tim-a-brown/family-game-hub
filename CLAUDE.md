@@ -1095,9 +1095,9 @@ Underlying principles for everything:
   `glideRender` draws meanwhile): on Tim's iPhone the sync echoing a hide rebuilt the tiles under a held finger, and no
   tile would lift again. The pencil took the list and
   tiles button's place (Tim, 2026-11-17: "relegate the list view option to the app menu and put the added pencil in its
-  place. Period. Tile view is default for everyone"): Show games as a list is in the profile menu under Home screen
-  (`toggleView`, `gn_home_view`), and every device went to tiles once (`gn_tiles_once`, which syncs, so a list chosen
-  since stays chosen). The top bar holds three buttons: the pencil, the bell and you. **The greeting stays on one line**
+  place. Period. Tile view is default for everyone"); since 2026-12-12 there is no list view to choose (Tim: "remove
+  'show games as a list' option"): the home screen is always tiles, and a device that had chosen the list has
+  `gn_home_view` set back to tiles. The list view's code is still in index.html, unused. The top bar holds three buttons: the pencil, the bell and you. **The greeting stays on one line**
   (Tim, the same day: "what happens for long user names?"; it wrapped to four lines and pushed the screen down):
   `fitHi` in index.html tries the whole name, the first name, "Hi" for the time of day, a household's name without
   "The" and "Family", then a step smaller, and only then cuts the name short with an ellipsis (user-typed text).
