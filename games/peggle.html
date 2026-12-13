@@ -1120,11 +1120,19 @@ html.pg-on #app.side.short{padding-left:max(17px,env(safe-area-inset-left));padd
 
   // ═══ Setup: level select + power choice ══════════════════════════════════
   var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  // The home screen's sheet shows this setup in a frame that can't save to localStorage, and its Play opens this page,
+  // which presses Play on its own setup (kit_go). The level picked in the frame comes over in sessionStorage (shared
+  // with the frame), written as its Play is pressed and read once here at boot (Tim, 2026-12-13: the level picked on
+  // the sheet was ignored, and the full game's next level or the last level played started instead).
+  var SHEET_LV = 'peggle_sheet_lv', sheetLv = 0;
+  try { var sl = JSON.parse(sessionStorage.getItem(SHEET_LV) || 'null'); sessionStorage.removeItem(SHEET_LV); if (sl && Date.now() - sl.t < 30000) sheetLv = sl.n | 0; } catch (e) {}
+  if (/[?&]sheet=1(&|$)/.test(location.search)) sheetLv = 0;
   function showSetup() {
     leaveGame();
     var prog = loadProg(), sel = clamp(run ? run.cur : prog.sel || prog.unlocked, 1, prog.unlocked);
     // last time ended on a cleared level and the next one has never been played (new levels added): offer that one
     if (!run && prog.cleared[sel] && sel < prog.unlocked && !prog.cleared[sel + 1] && !prog.best[sel + 1]) sel++;
+    if (sheetLv) { sel = clamp(sheetLv, 1, prog.unlocked); sheetLv = 0; }
     app.className = 'stage pg-setup';
     var s = Kit.setup(app, {
       intro: 'Aim, bounce and clear the orange pegs',
@@ -1140,6 +1148,10 @@ html.pg-on #app.side.short{padding-left:max(17px,env(safe-area-inset-left));padd
       }
     });
     var startBtn = s.el.querySelector('.btn-primary.btn-lg');
+    // (in the home screen's sheet: hand the chosen level to the game's own page as Play is pressed)
+    if (/[?&]sheet=1(&|$)/.test(location.search)) s.el.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.k-start')) try { sessionStorage.setItem(SHEET_LV, JSON.stringify({ n: sel, t: Date.now() })); } catch (er) {}
+    }, true);
     var grid = el('div', { class: 'pg-levels' });
     var head = el('div', { class: 'pg-lvh' }, [el('div', { class: 'label', text: 'Choose a level' }), el('small', { text: Object.keys(prog.cleared).length + ' of ' + NL + ' cleared' })]);
     var tiles = [];
