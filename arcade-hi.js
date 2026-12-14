@@ -23,6 +23,8 @@
  * shows tabs only for the boards with scores, plus any marked pin: 1; a board with tabIf() is a tab only while it says so.
  *   ArcadeHi.check(key, score, onDone, { also: [{ key, score }] })
  *     - one initials entry files the score on several boards (Peggle's last level: the full game and the level)
+ *   ArcadeHi.check(key, score, onDone, { who, quiet: true })
+ *     - who: the player (default Kit.player()); quiet: file a known player's score with no moment
  */
 const ArcadeHi = (function(){
   const MAX = 50;
@@ -675,6 +677,9 @@ html.k-kb .ahi-box{max-height:calc(var(--vvh,100vh) - 24px);}
         if(!also.length){ onDone && onDone(); return; }
         const a = also.shift(); k = a.key; sc = a.score;
       }
+      // quiet: a known player's score goes on the boards with no moment (Peggle's levels inside a full game,
+      // where a card after every level was in the way); someone with no initials yet still types them once
+      if(ini && opts && opts.quiet){ insert(k, ini, sc, who); also.forEach(a=>insert(a.key, ini, a.score, who)); onDone && onDone(); return; }
       if(ini) showFiled(k, sc, ini, who, also, ()=>{ onDone && onDone(); });
       else showEntry(k, sc, ()=>{ onDone && onDone(); }, also, who);
     },

@@ -6953,6 +6953,14 @@
     if (g.score && SETUP_PAGES.indexOf(g.score) >= 0) return g.score;
     return SETUP_PAGES.indexOf(g.id) >= 0 ? g.id : null;
   }
+  // The one person playing. Set when the setup starts a game; a game resumed from a save (a page reload, Keep
+  // playing) never went through the setup, so the last setup's one person stands in, or a high score in a
+  // resumed game asks for initials every time (Tim, 2026-12-14: Peggle asked after every level).
+  function curPlayer() {
+    if (curPlayers.length) return curPlayers.length === 1 ? curPlayers[0] : '';
+    var s = setupSaved(game ? game.id : pageKey()), n = s && s.names && String(s.names[0] || '').trim();
+    return s && n && isPersonName(n) && (s.count === 1 || s.mode === 'cpu' || s.mode === 'solo') ? n : '';
+  }
   function setupSaved(id) { try { return JSON.parse(lsGet('gn_setup_' + id, 'null')); } catch (e) { return null; } }
   function rootPath() { return /\/games\//.test(location.pathname) ? '../' : ''; }
   function defaultsSheet(part, focus, openId) {
@@ -8014,7 +8022,7 @@
     marquee: marquee, glide: glide, init: init, keepAwake: keepAwake, setup: setup, cashOut: cashOutBtn, fitText: fitText, modes: modes, depth: depth, win: win, winClear: winPeekClear, sheet: sheet, confirm: confirmSheet, toast: toast, callout: callout, moment: moment,
     confetti: confetti, sfx: sfx, _sounds: soundsLoaded, haptic: haptic, card: card, joker: joker, cardFace: cardFace, die: die, color: playerColor, el: el, esc: esc, poss: poss, icon: icon, catName: catName, avatar: { el: avEl, fill: avFill, html: avHTML, color: avColor, edit: avatarEdit, has: function (n) { return !!avRec(n); } },
     defaults: { sheet: defaultsSheet, get: setupSaved }, setupPage: function (g) { return g && g.play && SETUP_PAGES.indexOf(g.play) >= 0 ? g.play : null; }, prefs: function () { defaultsSheet(); }, homeSheet: homeSheet, sortCat: sortCat, timerSheet: timerSheet, timerStatus: timerStatus, homeStatus: homeStatus, playTime: playTimeSheet, playToday: playToday, playing: playing, cats: catsOrdered, catOn: catOn, timer: { get: timerGet, set: timerSet }, dragGrip: dragGrip, gameOn: gameOn, family: familySheet, familyStatus: famStatus, kids: { open: kidSheet, setup: parentSetup, request: parentReqSheet },
-    initials: { of: iniOf, set: iniSet }, player: function () { return curPlayers.length === 1 ? curPlayers[0] : ''; }, players: function () { return curPlayers.slice(); },
+    initials: { of: iniOf, set: iniSet }, player: curPlayer, players: function () { return curPlayers.slice(); },
     snap: { now: function () { snapS.id = snapS.id || (game && game.id); snapS.dirty = true; return snapTake(); }, target: function () { return snapTarget(); }, crop: function () { return snapCrop(snapTarget()); }, hide: function () { var l = snapHideOn(); l.forEach(function (e) { e.removeAttribute('data-ksh'); }); return l; }, busy: function () { return snapBusy(); }, moving: function () { return snapMoving(); } },
     tour: tour, demo: demo, demoScript: demoScript, hasDemo: hasDemo, demoSeen: demoSeen, demoHref: demoHref, inDemo: function () { return DEMO; }, inSheet: function () { return IN_SHEET; },
     sheetCarry: function (name, fn) { if (IN_SHEET) CARRY[name] = fn; },

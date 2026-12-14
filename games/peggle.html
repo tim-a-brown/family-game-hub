@@ -1814,10 +1814,11 @@ html.pg-on #app.side.short{padding-left:max(17px,env(safe-area-inset-left));padd
             again: function () { startLevel(1, cfg); }, againLabel: 'New full game',
             extra: [{ label: 'High scores', onClick: function () { ArcadeHi.show(RUNB, 'Peggle: full game'); } }, { label: 'Choose level', onClick: showSetup }]
           });
-        }, { also: [{ key: lvKey(n), score: sc }] });
+        }, { who: L.who, also: [{ key: lvKey(n), score: sc }] });
       }, 1100);
       return;
     }
+    // inside a full game the level's score files quietly; the full game's own moment comes at its end
     ArcadeHi.check(lvKey(n), sc, function () {
       Kit.win({
         title: 'Level ' + n + ' cleared!',
@@ -1828,7 +1829,7 @@ html.pg-on #app.side.short{padding-left:max(17px,env(safe-area-inset-left));padd
         againLabel: n < NL ? 'Next level' : 'Play again',
         extra: [{ label: 'Replay level ' + n + (inR ? (n === 1 ? ' (full game starts over)' : ' (ends the full game)') : ''), onClick: function () { startLevel(n, cfg); } }, { label: 'Choose level', onClick: showSetup }]
       });
-    });
+    }, { who: L.who, quiet: inR });
   }
   function levelLost() {
     L.done = true; clearSave();
@@ -1851,7 +1852,7 @@ html.pg-on #app.side.short{padding-left:max(17px,env(safe-area-inset-left));padd
           extra: [{ label: 'Try level ' + n + ' again (level board only)', onClick: function () { startLevel(n, cfg); } },
             { label: 'High scores', onClick: function () { ArcadeHi.show(RUNB, 'Peggle: full game'); } }, { label: 'Choose level', onClick: showSetup }]
         });
-      }, { also: [{ key: lvKey(n), score: sc }] });
+      }, { who: L.who, also: [{ key: lvKey(n), score: sc }] });
       return;
     }
     ArcadeHi.check(lvKey(n), L.score, function () {
@@ -1861,7 +1862,7 @@ html.pg-on #app.side.short{padding-left:max(17px,env(safe-area-inset-left));padd
         again: function () { startLevel(n, cfg); }, againLabel: 'Try level ' + n + ' again',
         extra: [{ label: 'Choose level', onClick: showSetup }]
       });
-    });
+    }, { who: L.who });
   }
 
   // ═══ Effects bookkeeping ═════════════════════════════════════════════════
