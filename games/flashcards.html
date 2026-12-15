@@ -138,6 +138,8 @@ h2.fc-h{font-family:var(--display);font-weight:800;font-size:1.05rem;margin:4px 
 .side .txt{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 18px 20px;
   font-family:var(--display);font-weight:800;line-height:1.15;overflow-wrap:normal;word-break:normal;hyphens:manual;white-space:pre-line;}
 .side .txt.brk{overflow-wrap:anywhere;}
+/* words taller than the card start at its top, never pushed up past it */
+.side .txt{align-items:safe center;}
 .side .txt code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:rgba(0,0,0,.1);padding:0 .2em;border-radius:4px;}
 .side .txt em{font-style:italic;}
 .blank{display:inline-block;min-width:3.2em;border-bottom:.12em solid currentColor;vertical-align:baseline;}
@@ -421,6 +423,11 @@ textarea.inp{min-height:180px;resize:vertical;line-height:1.4;font-weight:600;fo
 .acts.three:not(.shown) .gr{display:none;}
 .acts.three.shown .show{display:none;}
 .acts.three .bb{font-size:1.02rem;padding-left:6px;padding-right:6px;}
+/* sideways tablet: the three grades stand one over another in the column at the right, as large as the two-button sets' */
+@media (orientation:landscape) and (min-height:561px) and (max-height:860px) and (min-aspect-ratio:13/10){
+  .acts.three{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:minmax(84px,120px);align-content:center;}
+  .acts.three .bb{font-size:1.15rem;padding-left:12px;padding-right:12px;}
+}
 @media (orientation:landscape) and (max-height:560px){.acts.three{grid-template-columns:1fr;grid-template-rows:none;align-content:center;}.acts.three .bb{min-height:54px;}}
 .prog i.p{background:#ffd23f;}
 .big3.g3{grid-template-columns:1fr 1fr 1fr;}
