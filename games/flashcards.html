@@ -203,6 +203,8 @@ html.fc-study,html.fc-study body{overflow:hidden;overscroll-behavior:none;}
 .spres .tl.want i.no{background:#ffd23f;}
 @media (max-height:560px){.spres{padding:6px 10px 8px;gap:3px;}.spres b{font-size:.95rem;}.spres .sl{font-size:.82rem;}}
 .spres{cursor:pointer;}
+.spres.lg{width:min(90%,calc(var(--cw,100%) - 40px),640px);padding:16px 20px 18px;gap:10px;border-radius:18px;}
+.spres.lg b{font-size:1.4rem;}.spres.lg .sl{font-size:1.1rem;}.spres.lg .tl{gap:5px;}.spres.lg .tl i{border-radius:8px;}.spres.lg .bb.me{font-size:1rem;padding:7px 16px;}
 .spres .bb.me{font-size:.86rem;padding:5px 12px;min-height:0;gap:6px;margin:2px 0;}
 .spres .bb.me .ico{width:15px;height:15px;}
 .spres .bb.me.on{background:#ffd23f;}
@@ -375,12 +377,13 @@ textarea.inp{min-height:180px;resize:vertical;line-height:1.4;font-weight:600;fo
 .side.spf .tx .spk{display:inline-block;font-family:var(--display);font-weight:800;font-size:max(.46em,9px);line-height:1.2;padding:.18em .5em;border-radius:.4em;background:var(--blk);color:#fff;margin-top:.35em;}
 .side.spf .tx .spt{display:block;font-family:var(--font);font-weight:600;font-size:.6em;line-height:1.3;margin:.25em 0 .45em;}
 .side.spf .tx .spd{display:none;}
+.nosay .side.spf .tx .sph > span{display:none;}
 .side.spf .tx .sps{display:block;font-family:var(--font);font-weight:800;font-size:.68em;line-height:1.3;margin-top:.55em;padding:.5em .65em;border:.08em solid currentColor;border-radius:.45em;
   background:color-mix(in srgb,currentColor 7%,transparent);}
 .side.spb .tx .spx{font-size:.4em;margin-top:.8em;}
 /* a large card (an iPad, a computer): the type stays a reading size and the card's words sit in its middle with room round them */
 /* with the judge's letters over the foot of a large card, the word and its sentence move up above them */
-.fcard.big.withres .side .txt{padding-bottom:calc(var(--resh,0px) + 12px);}
+.fcard.withres .side .txt{padding-bottom:calc(var(--resh,0px) + 12px);}
 .fcard.big .side .top{padding:16px 18px 0;min-height:58px;}
 .fcard.big .side .lbl{font-size:.95rem;padding:4px 10px;}
 .fcard.big .side .tg i{font-size:.9rem;padding:3px 10px;}
