@@ -51,8 +51,30 @@
   88%{transform:translateY(calc(var(--bs) * -.12));}
   100%{transform:none;}
 }
-.recent{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 18px;}
-.recent span{min-width:38px;height:32px;padding:0 10px;border-radius:11px;display:grid;place-items:center;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);font-weight:700;color:var(--text-2);font-variant-numeric:tabular-nums;}
+.recent{display:flex;flex-wrap:wrap;gap:6px;}
+.recent > span{min-width:38px;height:32px;padding:0 10px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);font-weight:700;color:var(--text-2);font-variant-numeric:tabular-nums;}
+.recent > span:first-child{color:var(--text);box-shadow:inset 0 0 0 1.5px var(--lit,var(--gold-hi));}
+
+/* History: what came up while the options stayed the same */
+.hist{margin:-4px 0 18px;}
+.hist[hidden]{display:none!important;}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;margin-bottom:6px;}
+.hhead .label{margin:0;}
+.hhead .btn-ghost{min-height:34px;padding:0 8px;font-size:.85rem;flex:none;}
+.wins{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.wins > span{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px 0 5px;border-radius:13px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);font-weight:700;}
+.wins i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:.78rem;background:var(--c);color:var(--k,#fff);}
+.wins b{font-family:var(--display);font-weight:400;font-size:1.15rem;font-variant-numeric:tabular-nums;color:var(--text);margin-left:2px;}
+.wins > span.top{box-shadow:inset 0 0 0 1.5px var(--lit,var(--gold-hi));}
+.hrows{display:flex;flex-direction:column;gap:6px;}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;padding:7px 9px;border:0;border-radius:14px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);color:var(--text);font:inherit;text-align:left;cursor:pointer;}
+.hrow.on{box-shadow:inset 0 0 0 1.5px var(--lit,var(--gold-hi));}
+.hteam{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 9px;border-radius:9px;background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent);font-weight:650;font-size:.9rem;line-height:1.2;}
+.hteam::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);}
+.hord{display:inline-flex;align-items:baseline;gap:4px;min-height:24px;padding:0 4px;font-weight:650;font-size:.92rem;}
+.hord b{font-family:var(--display);font-weight:400;color:var(--text-3);font-size:.85rem;}
+.hrow .hord:first-child b{color:var(--lit,var(--gold-hi));}
+.hmore{margin-top:6px;color:var(--text-3);font-weight:600;font-size:.84rem;}
 
 /* Coin */
 .coinwrap{position:relative;width:170px;height:240px;display:flex;align-items:flex-end;justify-content:center;perspective:900px;}
@@ -167,6 +189,9 @@
   .winner{font-size:1.2rem;min-height:1.5rem;margin:0 0 6px;}
   .coinwrap{transform:scale(.76);margin:-30px 0;}
   .ball{--bs:56px;}
+  .order{padding:8px 14px;}
+  .order .slip{min-height:34px;font-size:1.15rem;margin-top:4px;}
+  .order .slip .n{font-size:1rem;}
   .prow{min-height:50px;}
   .panel{margin-bottom:8px;}
 }
@@ -186,7 +211,7 @@
   <section class="pane" data-p="number">
     <div class="tray wood"><div class="felt-in" id="nBox"><div class="balls" id="balls"></div><div class="empty" id="nEmpty">Pick a range,<br>then tap Pick</div></div></div>
     <button class="btn btn-primary btn-lg btn-block act" id="nGo" type="button"></button>
-    <div class="recent" id="nRecent"></div>
+    <div class="hist" id="nHist" hidden><div class="hhead"><div class="label" id="nHistL"></div><button class="btn btn-ghost" data-clear="number" type="button">Clear</button></div><div class="recent" id="nRecent"></div></div>
     <div class="panel">
       <div class="prow"><span>From</span><input class="input" id="nMin" type="number" inputmode="numeric" data-osk="neg" enterkeyhint="next"></div>
       <div class="prow"><span>To</span><input class="input" id="nMax" type="number" inputmode="numeric" data-osk="neg"></div>
@@ -223,6 +248,7 @@
       <div class="empty" id="sEmpty" hidden>Pick at least two<br>players to spin for</div>
     </div></div>
     <button class="btn btn-primary btn-lg btn-block act" id="sGo" type="button"></button>
+    <div class="hist" id="sHist" hidden><div class="hhead"><div class="label" id="sHistL"></div><button class="btn btn-ghost" data-clear="spin" type="button">Clear</button></div><div class="wins" id="sWins"></div><div class="recent" id="sRecent"></div></div>
     <div class="names-slot"></div>
   </section>
 
@@ -231,6 +257,7 @@
     <div class="tray wood"><div class="felt-in" id="tBox"><div class="teams" id="teams"></div><div class="empty" id="tEmpty">Pick the players,<br>then tap Make teams</div></div></div>
     <button class="btn btn-primary btn-lg btn-block act" id="tGo" type="button"></button>
     <div class="panel"><div class="prow"><span>Teams</span><div class="seg" id="tCount"><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button><button type="button">6</button></div></div></div>
+    <div class="hist" id="tHist" hidden><div class="hhead"><div class="label" id="tHistL"></div><button class="btn btn-ghost" data-clear="teams" type="button">Clear</button></div><div class="hrows" id="tRows"></div></div>
     <div class="names-slot"></div>
   </section>
 
@@ -238,6 +265,7 @@
   <section class="pane" data-p="order" hidden>
     <div class="tray wood"><div class="felt-in" id="oBox"><div class="order" id="order"></div><div class="empty" id="oEmpty">Pick the players,<br>then tap Shuffle</div></div></div>
     <button class="btn btn-primary btn-lg btn-block act" id="oGo" type="button"></button>
+    <div class="hist" id="oHist" hidden><div class="hhead"><div class="label" id="oHistL"></div><button class="btn btn-ghost" data-clear="order" type="button">Clear</button></div><div class="hrows" id="oRows"></div></div>
     <div class="names-slot"></div>
   </section>
 
@@ -269,6 +297,7 @@
       '<h3>Spinner</h3><p>Tap the people playing, then spin. Whoever the pointer lands on goes first. Everyone gets an equal slice.</p>' +
       '<h3>Teams</h3><p>Pick the players and the number of teams. Names are shuffled and dealt out one at a time, so teams are as even as they can be.</p>' +
       '<h3>Order</h3><p>Shuffles everyone into a random turn order, 1st to last.</p>' +
+      '<h3>History</h3><p>Each one keeps everything that came up for as long as its choices stay the same: the numbers picked, who the spinner landed on and how often, every set of teams and every order. Change the range or who\'s playing and a fresh list starts. Change them back and the earlier list comes back. Tap a past set of teams or an order to put it back on the table.</p>' +
       '<h3>Names</h3><p>Names come from your <b>Frequent players</b> (in the menu). Add a guest with <b>Add a name</b>.</p>'
   });
 
@@ -283,6 +312,77 @@
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rint(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
+  // ── History: every result, kept for as long as the options that made it stay the same ──
+  // cfg.hist[tab] is a list of {k: the options, l: results newest first}, the latest options first. Going back to
+  // options used a moment ago (a name turned off and on again) brings their history back; only the last few are kept.
+  var HMAX = { number: 60, spin: 150, teams: 30, order: 30 }, HSETS = 6;
+  if (!cfg.hist || typeof cfg.hist !== 'object' || Array.isArray(cfg.hist)) cfg.hist = {};
+  function lowSorted() { return selected().map(function (n) { return n.toLowerCase(); }).sort().join('\n'); }
+  function sigOf(t) {
+    if (t === 'number') return [Math.min(cfg.min, cfg.max), Math.max(cfg.min, cfg.max), cfg.count, cfg.unique ? 1 : 0].join('|');
+    if (t === 'teams') return cfg.teams + '|' + lowSorted();
+    return lowSorted();
+  }
+  function histSet(t) { var sets = cfg.hist[t] || [], k = sigOf(t); for (var i = 0; i < sets.length; i++) if (sets[i] && sets[i].k === k) return sets[i]; return null; }
+  function histOf(t) { var h = histSet(t); return h ? h.l : []; }
+  function histAdd(t, item) {
+    var sets = Array.isArray(cfg.hist[t]) ? cfg.hist[t] : (cfg.hist[t] = []), h = histSet(t);
+    if (h) sets.splice(sets.indexOf(h), 1); else h = { k: sigOf(t), l: [] };
+    sets.unshift(h); h.l.unshift(item);
+    if (h.l.length > HMAX[t]) h.l.length = HMAX[t];
+    if (sets.length > HSETS) sets.length = HSETS;
+    save();
+  }
+  function histClear(t) { var h = histSet(t); if (h) cfg.hist[t].splice(cfg.hist[t].indexOf(h), 1); save(); paintHist(t); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function paintHist(t) {
+    var l = histOf(t);
+    if (t === 'number') {
+      $('nHist').hidden = !l.length;
+      $('nHistL').textContent = plural(l.length, 'pick', 'picks') + ' so far';
+      $('nRecent').innerHTML = l.map(function (p) { return '<span>' + p.map(function (v) { return '<em style="font-style:normal">' + v + '</em>'; }).join('') + '</span>'; }).join('');
+    } else if (t === 'spin') {
+      $('sHist').hidden = !l.length;
+      $('sHistL').textContent = plural(l.length, 'spin', 'spins') + ' so far';
+      var names = selected(), cnt = {};
+      l.forEach(function (w) { var k = w.toLowerCase(); cnt[k] = (cnt[k] || 0) + 1; });
+      var best = 0; for (var k in cnt) best = Math.max(best, cnt[k]);
+      var rows = names.map(function (n, i) { return { n: n, i: i, c: cnt[n.toLowerCase()] || 0 }; }).sort(function (a, b) { return b.c - a.c || a.i - b.i; });
+      $('sWins').innerHTML = rows.map(function (r) {
+        var c = colorAt(r.i, names.length);
+        return '<span class="' + (r.c && r.c === best ? 'top' : '') + '"><i style="--c:' + c + '">' + esc(r.n.charAt(0).toUpperCase()) + '</i>' + esc(r.n) + '<b>' + r.c + '</b></span>';
+      }).join('');
+      $('sRecent').innerHTML = l.slice(0, 40).map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('');
+    } else if (t === 'teams') {
+      $('tHist').hidden = !l.length;
+      $('tHistL').textContent = plural(l.length, 'draw', 'draws') + ' so far';
+      paintRows('tRows', l, function (teams) {
+        return teams.map(function (tm, ti) { return '<span class="hteam" style="--c:' + TEAM[ti][1] + '">' + tm.map(esc).join(', ') + '</span>'; }).join('');
+      }, cfg.lastTeams, function (teams) { cfg.lastTeams = teams; save(); paintTeams(teams, true); Kit.sfx('whoosh'); });
+    } else if (t === 'order') {
+      $('oHist').hidden = !l.length;
+      $('oHistL').textContent = plural(l.length, 'shuffle', 'shuffles') + ' so far';
+      paintRows('oRows', l, function (list) {
+        return list.map(function (n, i) { return '<span class="hord"><b>' + (i + 1) + '</b>' + esc(n) + '</span>'; }).join('');
+      }, cfg.lastOrder, function (list) { cfg.lastOrder = list; save(); paintOrder(list, true); Kit.sfx('whoosh'); });
+    }
+  }
+  // Past teams and orders: the newest first, the one on the table lit; a tap puts that one back on the table
+  function paintRows(id, l, html, cur, put) {
+    var box = $(id), SHOW = 8, curJ = cur ? JSON.stringify(cur) : '';
+    box.innerHTML = '';
+    l.slice(0, SHOW).forEach(function (r) {
+      box.appendChild(el('button', { type: 'button', class: 'hrow' + (JSON.stringify(r) === curJ ? ' on' : ''), html: html(r), onclick: function () {
+        Kit.sfx('tap'); Kit.haptic('light'); put(r); paintHist(tab);
+      } }));
+    });
+    if (l.length > SHOW) box.appendChild(el('div', { class: 'hmore', text: (l.length - SHOW) + ' older ' + (l.length - SHOW === 1 ? 'one is' : 'ones are') + ' kept too.' }));
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-clear]'); if (!b) return;
+    Kit.sfx('tap'); histClear(b.getAttribute('data-clear'));
+  });
+
   // ── Tabs (the hash picks the tab: randomtools.html#teams) ────────────────
   var tab = null;
   function tabFromHash() { var h = location.hash.replace('#', '').toLowerCase(); h = ALIAS[h] || h; return TABS.indexOf(h) >= 0 ? h : null; }
@@ -296,6 +396,7 @@
     if (slot) { slot.appendChild(np); np.hidden = false; } else np.hidden = true;
     if (fromUser) { try { history.replaceState(null, '', '#' + t); } catch (e) {} }
     if (t === 'spin') drawWheel();
+    if (t !== 'coin') paintHist(t);
   }
   document.querySelectorAll('#tabs button').forEach(function (b) {
     b.addEventListener('click', function () { Kit.sfx('tap'); Kit.haptic('light'); show(b.getAttribute('data-t'), true); });
@@ -312,9 +413,8 @@
 
   // ── Number picker ────────────────────────────────────────────────────────
   var BALL = ['#e5484d', '#3b82f6', '#f5a623', '#10b981', '#8b5cf6', '#ec4899', '#0ea5e9', '#f97316'];
-  var nRecent = [];
   $('nMin').value = cfg.min; $('nMax').value = cfg.max; $('nUnique').checked = !!cfg.unique;
-  segPick('nCount', [1, 2, 3, 5, 10], function () { return cfg.count; }, function (v) { cfg.count = v; setBtns(); });
+  segPick('nCount', [1, 2, 3, 5, 10], function () { return cfg.count; }, function (v) { cfg.count = v; setBtns(); paintHist('number'); });
   function readRange() {
     var a = parseInt($('nMin').value, 10), b = parseInt($('nMax').value, 10);
     if (isNaN(a)) a = 1; if (isNaN(b)) b = 100;
@@ -322,10 +422,10 @@
     return [a, b];
   }
   ['nMin', 'nMax'].forEach(function (id) {
-    $(id).addEventListener('change', function () { var r = readRange(); cfg.min = r[0]; cfg.max = r[1]; save(); setBtns(); });
+    $(id).addEventListener('change', function () { var r = readRange(); cfg.min = r[0]; cfg.max = r[1]; save(); setBtns(); paintHist('number'); });
     $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.target.blur(); } });
   });
-  $('nUnique').addEventListener('change', function () { cfg.unique = $('nUnique').checked; Kit.sfx('tap'); save(); });
+  $('nUnique').addEventListener('change', function () { cfg.unique = $('nUnique').checked; Kit.sfx('tap'); save(); paintHist('number'); });
   function pickNumbers() {
     var r = readRange(), lo = Math.min(r[0], r[1]), hi = Math.max(r[0], r[1]), span = hi - lo + 1, n = cfg.count;
     $('nMin').value = lo; $('nMax').value = hi; cfg.min = lo; cfg.max = hi; save();
@@ -344,14 +444,14 @@
     });
     Kit.sfx('whoosh');
     setTimeout(function () { Kit.sfx('pop'); Kit.haptic('light'); }, (n - 1) * 140 + 700);
-    nRecent = out.concat(nRecent).slice(0, 24);
-    setTimeout(paintRecent, (n - 1) * 140 + 700);
+    histAdd('number', out);
+    setTimeout(function () { paintHist('number'); }, (n - 1) * 140 + 700);
   }
-  function paintRecent() { $('nRecent').innerHTML = nRecent.map(function (v) { return '<span>' + v + '</span>'; }).join(''); }
   $('nGo').addEventListener('click', pickNumbers);
 
   // ── Coin ─────────────────────────────────────────────────────────────────
-  var coin = $('coin'), rx = 0, flipping = false, tally = { h: 0, t: 0, streak: 0, best: 0, lastSide: null, list: [] };
+  var coin = $('coin'), rx = 0, flipping = false, tally = cfg.coin && Array.isArray(cfg.coin.list) ? cfg.coin : { h: 0, t: 0, streak: 0, best: 0, lastSide: null, list: [] };
+  function saveCoin() { if (tally.list.length > 200) tally.list.length = 200; cfg.coin = tally; save(); }
   (function buildCoin() {
     var html = '';
     for (var i = -5; i <= 5; i++) html += '<div class="edge" style="transform:translateZ(' + i + 'px);filter:brightness(' + (0.75 + Math.abs(i) * 0.03) + ')"></div>';
@@ -383,7 +483,7 @@
       var side = heads ? 'H' : 'T';
       if (heads) tally.h++; else tally.t++;
       tally.streak = tally.lastSide === side ? tally.streak + 1 : 1; tally.lastSide = side;
-      tally.list.unshift(side);
+      tally.list.unshift(side); saveCoin();
       $('cRes').textContent = heads ? 'Heads!' : 'Tails!'; $('cRes').classList.add('show');
       Kit.sfx('good');
       if (tally.streak >= 5) Kit.callout(tally.streak + ' ' + (heads ? 'heads' : 'tails') + ' in a row!');
@@ -392,7 +492,7 @@
   }
   $('cGo').addEventListener('click', flip);
   $('cBox').addEventListener('click', function (e) { flip(); });
-  $('cReset').addEventListener('click', function () { tally = { h: 0, t: 0, streak: 0, best: 0, lastSide: null, list: [] }; Kit.sfx('tap'); paintTally(); $('cRes').classList.remove('show'); });
+  $('cReset').addEventListener('click', function () { tally = { h: 0, t: 0, streak: 0, best: 0, lastSide: null, list: [] }; saveCoin(); Kit.sfx('tap'); paintTally(); $('cRes').classList.remove('show'); });
 
   // ── Names (shared by Spinner, Teams, Order) ──────────────────────────────
   function allNames() {
@@ -567,6 +667,7 @@
   function landed() {
     spinning = false; setBtns();
     var who = wheelNames[wedgeAt()];
+    histAdd('spin', who); paintHist('spin');
     $('winner').textContent = who + (who === 'You' ? ' go first!' : ' goes first!'); $('winner').classList.add('show');
     Kit.callout(who + '!'); Kit.sfx('win'); Kit.haptic('success'); Kit.confetti();
   }
@@ -614,7 +715,7 @@
 
   // ── Teams ────────────────────────────────────────────────────────────────
   var TEAM = [['Red', '#ff4d5e'], ['Blue', '#4da3ff'], ['Green', '#3ddc84'], ['Gold', '#ffc83d'], ['Purple', '#9b7bff'], ['Orange', '#ff8a3d']];
-  var paintTeamSeg = segPick('tCount', [2, 3, 4, 5, 6], function () { return cfg.teams; }, function (v) { cfg.teams = v; setBtns(); });
+  var paintTeamSeg = segPick('tCount', [2, 3, 4, 5, 6], function () { return cfg.teams; }, function (v) { cfg.teams = v; setBtns(); paintHist('teams'); });
   function makeTeams() {
     var names = selected(), k = cfg.teams;
     if (names.length < 2) { Kit.toast('Pick at least two players'); Kit.haptic('error'); return; }
@@ -622,8 +723,8 @@
     var order = shuffle(names), firstTeam = rint(k), teams = [];
     for (var i = 0; i < k; i++) teams.push([]);
     order.forEach(function (n, i) { teams[(firstTeam + i) % k].push(n); });
-    cfg.lastTeams = teams; save();
-    paintTeams(teams, true);
+    cfg.lastTeams = teams; histAdd('teams', teams);
+    paintTeams(teams, true); paintHist('teams');
     Kit.sfx('whoosh');
   }
   function paintTeams(teams, animate) {
@@ -660,8 +761,8 @@
   function makeOrder() {
     var names = selected();
     if (names.length < 2) { Kit.toast('Pick at least two players'); Kit.haptic('error'); return; }
-    cfg.lastOrder = shuffle(names); save();
-    paintOrder(cfg.lastOrder, true);
+    cfg.lastOrder = shuffle(names); histAdd('order', cfg.lastOrder);
+    paintOrder(cfg.lastOrder, true); paintHist('order');
     Kit.sfx('whoosh');
   }
   function paintOrder(list, animate) {
@@ -692,6 +793,7 @@
     var c = selected().length;
     // Old results no longer match the picked names: keep them, they are still what was drawn
     $('tGo').disabled = c < 2; $('oGo').disabled = c < 2; $('sGo').disabled = spinning || c < 2;
+    if (tab && tab !== 'coin') paintHist(tab);
   }
 
   // ── Start ────────────────────────────────────────────────────────────────
