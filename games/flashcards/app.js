@@ -101,6 +101,27 @@
     var o = idx(); o.ids = o.ids.filter(function (x) { return x !== id; }); put(IDX, o);
     put(SK + id, { id: id, gone: 1 });
   }
+  // a ready-made or sample set is added once: rid names the set it came from (older copies go by title)
+  function readyKey(s) { return s.src === 'ready' || s.src === 'sample' ? (s.rid || s.title) : null; }
+  function readyHave(it) {
+    var key = it.sample != null ? (it.sample === 1 ? 'Spanish basics' : 'Spelling, 5th grade') : it.id;
+    return allSets().filter(function (s) { var k = readyKey(s); return k && (k === key || k === it.title); })[0] || null;
+  }
+  // copies made before that rule: the copy that has been studied most stays, the others go
+  function dropReadyCopies() {
+    var seen = {}, gone = 0;
+    allSets().forEach(function (s) {
+      var k = readyKey(s); if (!k) return;
+      var kk = K.PRESETS.filter(function (it) { return it.id === k || it.title === k; })[0]; kk = kk ? kk.id : k;
+      var n = s.cards.reduce(function (a, c) { return a + (c.r || 0) + (c.h || 0) + (c.w || 0); }, 0);
+      var o = seen[kk];
+      if (!o) { seen[kk] = { s: s, n: n }; return; }
+      var keep = n > o.n || (n === o.n && (s.ed || 0) > (o.s.ed || 0)) ? s : o.s;
+      deleteSet(keep === s ? o.s.id : s.id); gone++;
+      if (keep === s) seen[kk] = { s: s, n: n };
+    });
+    return gone;
+  }
   function newSet(title, cards, extra) {
     var p = PALS[Math.floor(Math.random() * PALS.length)];
     var s = { id: uid(), title: title || 'New set', made: Date.now(), ed: Date.now(), src: 'mine', col: { p: p.id },
@@ -178,6 +199,7 @@
 
   // ── The library ────────────────────────────────────────────────────────────
   function drawLib() {
+    dropReadyCopies();
     var sets = allSets();
     var wrap = el('div', { class: 'fc-app' });
     wrap.appendChild(el('div', { class: 'lib-head' }, [el('h1', { class: 'lib-title', html: 'Flash<span>cards</span>' })]));
@@ -1337,15 +1359,17 @@
       { id: 'spanish', title: 'Spanish basics', sub: 'Animals, colors and food', icon: 'globe', sample: 1 }
     ]);
     items.forEach(function (it) {
-      var pc = pal((it.col || {}).p) || PALS[it.sample === 1 ? 1 : 0];
-      var b = el('button', { class: 'rd blk', type: 'button', style: { '--ra': pc.a, '--rai': inkOn(pc.a) } }, [
-        el('span', { class: 'ri', html: ic(it.icon) }), el('span', { class: 'rt' }, [el('b', { text: it.title }), el('small', { text: it.sub })]),
-        el('span', { class: 'rn', html: ic('plus') })]);
+      var pc = pal((it.col || {}).p) || PALS[it.sample === 1 ? 1 : 0], have = readyHave(it);
+      var b = el('button', { class: 'rd blk' + (have ? ' have' : ''), type: 'button', style: { '--ra': pc.a, '--rai': inkOn(pc.a) } }, [
+        el('span', { class: 'ri', html: ic(it.icon) }), el('span', { class: 'rt' }, [el('b', { text: it.title }), el('small', { text: have ? 'Already in your sets. Tap to open it.' : it.sub })]),
+        el('span', { class: 'rn', html: ic(have ? 'right' : 'plus') })]);
       b.addEventListener('click', function () {
         if (b.disabled) return;
+        var got = readyHave(it);
+        if (got) { tap(); p.close(); go('set', got.id); return; }
         tap('deal');
         if (it.sample != null) { var made = samples(it.sample); p.close(); go('set', made.id); return; }
-        var ex = { src: 'ready' }; if (it.col) ex.col = it.col; if (it.gr) ex.gr = it.gr; if (it.need) ex.need = it.need();
+        var ex = { src: 'ready', rid: it.id }; if (it.col) ex.col = it.col; if (it.gr) ex.gr = it.gr; if (it.need) ex.need = it.need();
         var set = newSet(it.title, it.make(), ex), cards = set.cards;
         var hasPics = cards.some(function (c) { return c.p; });
         if (!hasPics) { saveSet(set); p.close(); Kit.sfx('sparkle'); go('set', set.id); return; }
@@ -1596,8 +1620,8 @@
       ['red', 'rojo', 'Colors'], ['blue', 'azul', 'Colors'], ['green', 'verde', 'Colors'], ['yellow', 'amarillo', 'Colors'],
       ['bread', 'pan', 'Food'], ['cheese', 'queso', 'Food'], ['apple', 'manzana', 'Food'], ['water', 'agua', 'Food']];
     var made = which === 1
-      ? newSet('Spanish basics', es.map(function (x) { return { f: x[0], b: x[1], t: [x[2]] }; }), { src: 'sample', col: { p: 'tomato' }, shuf: 1 })
-      : newSet('Spelling, 5th grade', sp.map(function (x) { return { f: x[0], b: x[1], t: [x[2]] }; }), { src: 'sample', col: { p: 'grape' } });
+      ? newSet('Spanish basics', es.map(function (x) { return { f: x[0], b: x[1], t: [x[2]] }; }), { src: 'sample', rid: 'Spanish basics', col: { p: 'tomato' }, shuf: 1 })
+      : newSet('Spelling, 5th grade', sp.map(function (x) { return { f: x[0], b: x[1], t: [x[2]] }; }), { src: 'sample', rid: 'Spelling, 5th grade', col: { p: 'grape' } });
     saveSet(made); return made;
   }
 
