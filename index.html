@@ -1402,6 +1402,7 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 :root.look:not(.ng-x) .g.gr.tl,:root.look:not(.ng-x) .sbox{--gc1:color-mix(in srgb,var(--gc) 84%,#fff);--gc2:color-mix(in srgb,var(--gc) 78%,#000);--gcg:linear-gradient(172deg,var(--gc1),var(--gc2));}
 :root.look:not(.ng-x) .g.gr.tl .tx b{display:flex;flex-direction:column;justify-content:flex-end;}
 :root.look:not(.ng-x) .g.gr.tl .tx b > .bn,:root.look:not(.ng-x) .sbox .nm > .bn{display:block;}
+:root.look:not(.ng-x) .g.gr.tl:not(.cart) .tx b > .bn{align-self:flex-start;white-space:nowrap;max-width:none;}
 :root.look:not(.ng-x) .g.gr.tl .lv.y .lvs,:root.look:not(.ng-x) .sbox .lvs{display:inline;font-style:normal;}
 
 /* ── the vertical looks (1 to 5): a tile with the art up top and the name in its lower part ── */
@@ -1667,8 +1668,8 @@ html.bk.look:not(.ng-x) .g.gr.tl .gi > svg.gicon{filter:drop-shadow(2px 3px 0 rg
 html.bk.look:not(.ng-x) .g.gr.tl .gi{clip-path:inset(-100vmax -100vmax 4px -100vmax);}
 /* the label: a paper box inset from the tile's edges, the name in ink and how many play under it */
 html.bk.look:not(.ng-x) .g.gr.tl .go::after,html.bk.look:not(.ng-x) .g.gr.tl.gl .go::after{margin:0 7px 7px;border-radius:10px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink);}
-html.bk.look:not(.ng-x) .g.gr.tl .tx b{color:var(--paperi);text-shadow:none;font-family:var(--display);font-weight:800;padding-left:15px;padding-right:15px;}
-html.bk.look:not(.ng-x) .g.gr.tl .ppl,html.bk.look:not(.ng-x) .g.gr.tl .lv.y{padding:0 15px;color:var(--paper-2);font-weight:700;}
+html.bk.look:not(.ng-x) .g.gr.tl .tx b{color:var(--paperi);text-shadow:none;font-family:var(--display);font-weight:800;padding-left:13px;padding-right:12px;}
+html.bk.look:not(.ng-x) .g.gr.tl .ppl,html.bk.look:not(.ng-x) .g.gr.tl .lv.y{padding:0 13px;color:var(--paper-2);font-weight:700;}
 html.bk.look:not(.ng-x) .g.gr.tl .ppl .ico{color:var(--paper-3);}
 html.bk.look:not(.ng-x) .g.gr.tl{--mr:31px;}
 html.bk.look:not(.ng-x) .g.gr.tl .lv.y{color:var(--paperi);}
@@ -1679,12 +1680,12 @@ html.bk.look:not(.ng-x) .g.gr.tl .fav .ico{filter:drop-shadow(1.5px 1.5px 0 var(
 html.bk.look:not(.ng-x) .g.gr.tl .fav.on{color:var(--acc);opacity:1;}
 html.bk.look:not(.ng-x) .g.gr.tl .fav.on .ico{fill:currentColor;}
 html.bk.look:not(.ng-x) .g.gr.tl.cart{--tc:#25213f;}
-@media (max-width:359px){html.bk.look:not(.ng-x) .g.gr.tl .tx b{padding-left:12px;padding-right:12px;} html.bk.look:not(.ng-x) .g.gr.tl :is(.ppl,.lv.y){padding:0 12px;}
+@media (max-width:359px){html.bk.look:not(.ng-x) .g.gr.tl .tx b{padding-left:10px;padding-right:9px;} html.bk.look:not(.ng-x) .g.gr.tl :is(.ppl,.lv.y){padding:0 10px;}
   html.bk.look:not(.ng-x) .g.gr.tl .go::after{margin:0 5px 5px;}}
 /* at a desk the tile's words step up with the tile (--dk-f), and the paper label's padding with them */
 html.bk.hdk.look:not(.ng-x) .g.gr.tl{--mr:calc(31px * var(--dk-f,1));}
-html.bk.hdk.look:not(.ng-x) .g.gr.tl .tx b{padding-left:calc(15px * var(--dk-f,1));padding-right:calc(15px * var(--dk-f,1));}
-html.bk.hdk.look:not(.ng-x) .g.gr.tl :is(.ppl,.lv.y){padding:0 calc(15px * var(--dk-f,1));}
+html.bk.hdk.look:not(.ng-x) .g.gr.tl .tx b{padding-left:calc(13px * var(--dk-f,1));padding-right:calc(12px * var(--dk-f,1));}
+html.bk.hdk.look:not(.ng-x) .g.gr.tl :is(.ppl,.lv.y){padding:0 calc(13px * var(--dk-f,1));}
 html.bk.hdk.look:not(.ng-x) .g.gr.tl .go::after{margin:0 calc(7px * var(--dk-f,1)) calc(7px * var(--dk-f,1));border-radius:calc(10px * var(--dk-f,1));}
 
 /* Keep playing: index cards, the color (or the picture of the table) over a paper foot */
@@ -3439,7 +3440,18 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
       }
     }
     function jobFor(b, k, go) { var f = parseFloat(getComputedStyle(b).fontSize); return { b: b, fs0: f, fs: f, min: f * k, go: go }; }
-    var names = [].slice.call(document.querySelectorAll('.g.gr .tx b'));
+    // (the tile look's names: one line always, eased down only as far as that name needs to fit its label, and never
+    // wrapped: Tim, 2026-12-15, "words like conversations don't need to be made that small compared to the others" and
+    // "wrapping onto 2 lines doesn't make it look much better". Each name's width on one line is read, then each size is
+    // written once: its own size times the room over that width, a hair under so the last letter never touches the edge.)
+    var one = look ? [].slice.call(document.querySelectorAll('.g.gr.tl:not(.cart) .tx b')) : [];
+    one.forEach(function (b) { if (b.style.fontSize) b.style.fontSize = ''; });
+    one = one.filter(function (b) { return b.offsetWidth && b.querySelector('.bn'); }).map(function (b) {
+      var cs = getComputedStyle(b), bn = b.querySelector('.bn');
+      return { b: b, fs: parseFloat(cs.fontSize), need: bn.getBoundingClientRect().width, room: b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) };
+    });
+    one.forEach(function (x) { if (x.need > x.room && x.room > 0) x.b.style.fontSize = Math.max(x.fs * .5, Math.floor(x.fs * x.room / x.need * 4 - .5) / 4) + 'px'; });
+    var names = [].slice.call(document.querySelectorAll('.g.gr .tx b')).filter(function (b) { return !(look && b.closest('.tl') && !b.closest('.cart')); });
     names.forEach(function (b) { if (b.style.fontSize) b.style.fontSize = ''; });
     // (a name measured before at this width, size and font state takes the size it found then, with nothing measured:
     // a redraw for a search letter, a favorite or a sync costs one layout)
