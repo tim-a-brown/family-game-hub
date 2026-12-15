@@ -140,10 +140,17 @@ function judgeBody(req, n, a, b, search, cross, one) {
 // With search on (a Battle of the Books request) each service may look things up on the web, and every address it
 // actually saw comes back in seen, so a card's source can be kept only when it is one of them. A service that refuses
 // the search tool is asked again without it.
+// Every call to a service has a deadline, so a slow answer ends as an error the page can read (and a draft can be written
+// by the other service) instead of running past the function's own limit, which drops the connection without a word.
+const timeLeft = (until) => AbortSignal.timeout(Math.max(15000, (until || Date.now() + 280000) - Date.now()));
+const slow = (who) => (e) => {
+  const late = e && /abort|timeout/i.test((e.name || '') + ' ' + (e.message || ''));
+  throw Object.assign(new Error(late ? who + ' took too long to answer.' : who + ' could not be reached.'), { status: 504 });
+};
 function urlKey(u) { return String(u || '').trim().replace(/#.*$/, '').replace(/\/+$/, '').replace(/^https?:\/\/(www\.)?/i, '').toLowerCase(); }
 function addSeen(seen, u) { if (/^https:\/\//i.test(u || '') && seen.length < 120 && !seen.includes(u)) seen.push(u); }
 
-async function claude(model, prompt, maxTokens, search) {
+async function claude(model, prompt, maxTokens, search, until) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw Object.assign(new Error('The Claude key is not set up yet.'), { status: 503 });
   const messages = [{ role: 'user', content: prompt }], seen = [];
@@ -152,13 +159,13 @@ async function claude(model, prompt, maxTokens, search) {
   let text = '';
   for (let turn = 0; turn < 4; turn++) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
+      method: 'POST', signal: timeLeft(until),
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model, max_tokens: maxTokens || 16000, messages, tools })
-    });
+    }).catch(slow('Claude'));
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
-      if (tools && r.status === 400) { console.warn('flashcardsAi: Claude refused web search', j.error && j.error.message); return claude(model, prompt, maxTokens, 0); }
+      if (tools && r.status === 400) { console.warn('flashcardsAi: Claude refused web search', j.error && j.error.message); return claude(model, prompt, maxTokens, 0, until); }
       throw Object.assign(new Error('Claude: ' + ((j.error && j.error.message) || r.status)), { status: 502 });
     }
     (j.content || []).forEach((c) => {
@@ -167,25 +174,26 @@ async function claude(model, prompt, maxTokens, search) {
       if (c.type === 'web_fetch_tool_result' && c.content && c.content.url) addSeen(seen, c.content.url);
     });
     if (j.stop_reason !== 'pause_turn') break;
+    if (until && until - Date.now() < 45000) break;   // no time left for another round of searching: keep what it has
     messages.push({ role: 'assistant', content: j.content });   // a long search paused: let it carry on
   }
   return { text, seen };
 }
 
-async function openai(prompt, search) {
+async function openai(prompt, search, until) {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw Object.assign(new Error('The OpenAI key is not set up yet.'), { status: 503 });
   const body = { model: OPENAI_MODEL(), input: prompt, reasoning: { effort: search ? 'medium' : 'low' } };
   if (search) { body.tools = [{ type: 'web_search' }]; body.include = ['web_search_call.action.sources']; }
   else body.text = { format: { type: 'json_object' } };
   const r = await fetch('https://api.openai.com/v1/responses', {
-    method: 'POST',
+    method: 'POST', signal: timeLeft(until),
     headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
     body: JSON.stringify(body)
-  });
+  }).catch(slow('OpenAI'));
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
-    if (search && r.status === 400) { console.warn('flashcardsAi: OpenAI refused web search', j.error && j.error.message); return openai(prompt, false); }
+    if (search && r.status === 400) { console.warn('flashcardsAi: OpenAI refused web search', j.error && j.error.message); return openai(prompt, false, until); }
     throw Object.assign(new Error('OpenAI: ' + ((j.error && j.error.message) || r.status)), { status: 502 });
   }
   const seen = [];
@@ -272,7 +280,7 @@ async function picFacts(titles) {
   try {
     for (let i = 0; i < want.length; i += 50) {
       const ch = want.slice(i, i + 50);
-      const r = await fetch(WIKI + encodeURIComponent(ch.join('|')), { headers: { 'user-agent': 'GameNightFlashcards/1.0 (a family flashcards app)' } });
+      const r = await fetch(WIKI + encodeURIComponent(ch.join('|')), { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'GameNightFlashcards/1.0 (a family flashcards app)' } });
       if (!r.ok) return null;
       const q = ((await r.json()) || {}).query || {}, map = {};
       ch.forEach((t) => { map[t] = t; });
@@ -406,39 +414,87 @@ exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 540, m
     const request = clipReq(body.request);
     const n = Math.min(60, Math.max(4, Math.round(+body.count || 20)));
     if (!request) throw Object.assign(new Error('Say what the cards should be about.'), { status: 400 });
-    const left = await spend(acct);
-    const book = isBook(request), search = 8;
-    if (body.op === 'draft') {
-      const p = draftPrompt(request, n, search, book);
-      const r = body.who === 'openai' ? await openai(p, search) : await claude(CLAUDE_MODEL(), p, 16000, search);
-      const set = cleanSet(parseJSON(r.text), false);
-      // draft is what the judge cross-checks (every claim, with the addresses seen); set is what may be shown on its own
-      const draft = search ? Object.assign(JSON.parse(JSON.stringify(set)), { seen: r.seen }) : undefined;
-      if (search) verify(set, r.seen, null);
-      res.json({ set, draft, model: body.who === 'openai' ? OPENAI_MODEL() : CLAUDE_MODEL(), left });
-      return;
+    if (body.op !== 'draft' && body.op !== 'judge') throw Object.assign(new Error('Unknown request.'), { status: 400 });
+    // A job the page asked for before (its connection dropped: the iPad slept, the app was put away, the network blinked)
+    // is answered from where it is kept, waiting for it if it is still being written, and is never paid for twice.
+    const job = /^[A-Za-z0-9]{8,40}$/.test(String(body.job || '')) ? String(body.job) : '';
+    const jref = job ? db.doc('aiJobs/' + acct.replace(/[^A-Za-z0-9_:-]/g, '_') + '_' + job + '_' + body.op + (body.op === 'draft' ? '_' + (body.who === 'openai' ? 'openai' : 'claude') : '')) : null;
+    if (jref && await claimed(jref)) { const end = stream(res); end(await waitJob(jref)); return; }
+    let left;
+    try { left = await spend(acct); } catch (e) { if (jref) await jref.delete().catch(() => {}); throw e; }
+    const end = stream(res);   // from here the answer is 200 with a space every few seconds, so no idle connection is cut
+    let out;
+    try { out = Object.assign(await work(body, request, n), { left }); }
+    catch (e) {
+      if (!e.status) console.error('flashcardsAi:', e);
+      out = { error: e.message || 'Something went wrong.', status: e.status || 500 };
     }
-    if (body.op === 'judge') {
-      const d = body.drafts || {};
-      const sets = ['a', 'b'].map((k) => { try { return cleanSet(d[k], false); } catch (e) { return null; } });
-      if (!sets[0] && !sets[1]) throw Object.assign(new Error('There was no draft to judge.'), { status: 400 });
-      if (!sets[0]) { sets[0] = sets[1]; sets[1] = null; }
-      const seen = [];
-      sets.forEach((x) => ((x && x.seen) || []).forEach((u) => addSeen(seen, u)));
-      sets.forEach((x) => { if (x) delete x.seen; });
-      const facts = await picFacts([].concat(...sets.map((x) => ((x && x.cards) || []).map((c) => c.pic))));
-      const pics = facts ? Object.keys(facts).map((k) => facts[k].say) : [];
-      const r = await claude(JUDGE_MODEL(), judgePrompt(request, n, sets[0], sets[1] || { cards: [] }, search, seen, book, pics), 24000, search ? 10 : 0);
-      const set = cleanSet(parseJSON(r.text), true);
-      if (search) r.seen.forEach((u) => addSeen(seen, u));
-      if (search) verify(set, seen, sets);
-      await checkPics(set);
-      res.json({ set, model: JUDGE_MODEL(), left });
-      return;
-    }
-    throw Object.assign(new Error('Unknown request.'), { status: 400 });
+    if (jref) await jref.set({ state: out.error ? 'err' : 'done', out: JSON.stringify(out), ts: Date.now() }).catch((e) => console.warn('flashcardsAi: job not kept', e && e.message));
+    end(out);
+    return;
   } catch (e) {
     if (!e.status) console.error('flashcardsAi:', e);
+    if (res.headersSent) { try { res.end(JSON.stringify({ error: e.message || 'Something went wrong.', status: e.status || 500 })); } catch (x) {} return; }
     res.status(e.status || 500).json({ error: e.message || 'Something went wrong.', why: e.why || undefined });
   }
 });
+
+// The answer is held open with a space every 10 s while the AIs work (minutes, with web searches and a judge): Safari and
+// the networks between drop a connection that sends nothing for a while. JSON allows the spaces before the object.
+function stream(res) {
+  res.status(200);
+  res.set('content-type', 'application/json; charset=utf-8');
+  res.set('cache-control', 'no-store');
+  res.write(' ');
+  const t = setInterval(() => { try { res.write(' '); } catch (e) {} }, 10000);
+  return (obj) => { clearInterval(t); try { res.end(JSON.stringify(obj)); } catch (e) {} };
+}
+// true when this job was already started (by an earlier connection); otherwise marks it started
+async function claimed(ref) {
+  try { await ref.create({ state: 'run', ts: Date.now() }); return false; }
+  catch (e) { if (e && (e.code === 6 || /already exists/i.test(e.message || ''))) return true; throw e; }
+}
+async function waitJob(ref) {
+  const stop = Date.now() + 500000;
+  while (Date.now() < stop) {
+    const d = await ref.get(), v = d.exists ? d.data() : null;
+    if (v && v.state !== 'run' && v.out) { try { return JSON.parse(v.out); } catch (e) { break; } }
+    if (v && v.state === 'run' && Date.now() - (v.ts || 0) > 560000) break;   // the first try never finished
+    await new Promise((r) => setTimeout(r, 2500));
+  }
+  return { error: 'The cards could not be made just now. Try again in a minute.', status: 504 };
+}
+
+async function work(body, request, n) {
+  const book = isBook(request), search = 8, t0 = Date.now();
+  if (body.op === 'draft') {
+    const p = draftPrompt(request, n, search, book);
+    let r, model;
+    if (body.who === 'openai') {
+      // pictures go to OpenAI; if it fails or runs long, Claude writes the draft so the set still comes (the judge checks it)
+      try { r = await openai(p, search, t0 + 230000); model = OPENAI_MODEL(); }
+      catch (e) { console.warn('flashcardsAi: OpenAI draft failed, Claude writes it', e && e.message); r = await claude(CLAUDE_MODEL(), p, 16000, search, t0 + 440000); model = CLAUDE_MODEL(); }
+    } else { r = await claude(CLAUDE_MODEL(), p, 16000, search, t0 + 400000); model = CLAUDE_MODEL(); }
+    const set = cleanSet(parseJSON(r.text), false);
+    // draft is what the judge cross-checks (every claim, with the addresses seen); set is what may be shown on its own
+    const draft = search ? Object.assign(JSON.parse(JSON.stringify(set)), { seen: r.seen }) : undefined;
+    if (search) verify(set, r.seen, null);
+    return { set, draft, model };
+  }
+  const d = body.drafts || {};
+  const sets = ['a', 'b'].map((k) => { try { return cleanSet(d[k], false); } catch (e) { return null; } });
+  if (!sets[0] && !sets[1]) throw Object.assign(new Error('There was no draft to judge.'), { status: 400 });
+  if (!sets[0]) { sets[0] = sets[1]; sets[1] = null; }
+  const seen = [];
+  sets.forEach((x) => ((x && x.seen) || []).forEach((u) => addSeen(seen, u)));
+  sets.forEach((x) => { if (x) delete x.seen; });
+  const facts = await picFacts([].concat(...sets.map((x) => ((x && x.cards) || []).map((c) => c.pic))));
+  const pics = facts ? Object.keys(facts).map((k) => facts[k].say) : [];
+  const r = await claude(JUDGE_MODEL(), judgePrompt(request, n, sets[0], sets[1] || { cards: [] }, search, seen, book, pics), 24000, search ? 10 : 0, t0 + 450000);
+  const set = cleanSet(parseJSON(r.text), true);
+  if (search) r.seen.forEach((u) => addSeen(seen, u));
+  if (search) verify(set, seen, sets);
+  await checkPics(set);
+  return { set, model: JUDGE_MODEL() };
+}
+
