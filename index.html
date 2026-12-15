@@ -3420,8 +3420,17 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     // so each name comes out exactly as it would on its own.)
     var two = false, rg = document.createRange(), look = document.documentElement.classList.contains('look');
     function lines(b) { rg.selectNodeContents(b.querySelector('.bn') || b); var ys = {}; [].forEach.call(rg.getClientRects(), function (r) { if (r.width > 1) ys[Math.round(r.top)] = 1; }); return Object.keys(ys).length; }
-    function over(b) { return lines(b) > 1 || b.scrollWidth > b.clientWidth; }
-    function past2(b) { return lines(b) > 2 || b.scrollWidth > b.clientWidth; }
+    // (a name that runs past its own padding is too wide too: Safari and Chrome leave a name that only runs into the end
+    // padding out of scrollWidth, and in Blocks that padding is where the paper label ends, so "Conversations" ran over
+    // the label's edge on an iPad: Tim, 2026-12-15. The words' own boxes are measured against the content box.)
+    function wide(b) {
+      if (b.scrollWidth > b.clientWidth) return true;
+      rg.selectNodeContents(b.querySelector('.bn') || b);
+      var cs = getComputedStyle(b), br = b.getBoundingClientRect(), L = br.left + parseFloat(cs.paddingLeft) + (parseFloat(cs.borderLeftWidth) || 0) - .5, R = br.right - parseFloat(cs.paddingRight) - (parseFloat(cs.borderRightWidth) || 0) + .5;
+      return [].some.call(rg.getClientRects(), function (r) { return r.width > 1 && (r.right > R || r.left < L); });
+    }
+    function over(b) { return lines(b) > 1 || wide(b); }
+    function past2(b) { return lines(b) > 2 || wide(b); }
     // (each job: a name easing down half a pixel at a time while go(name) holds and it is above its least size)
     function shrinkAll(jobs) {
       while (jobs.length) {
@@ -3468,6 +3477,9 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
       up = up.filter(function (j) { return back.indexOf(j) < 0 && j.fs < j.fs0; });
       back.forEach(function (j) { j.fs -= .5; j.b.style.fontSize = j.fs + 'px'; });
     }
+    // (one word too long for the tile even at its least size, as "Conversations" on a 320-wide phone, can't take two lines:
+    // it eases on down, to 60%, until it fits)
+    shrinkAll(jobs.filter(function (j) { return lines(j.b) === 1 && wide(j.b); }).map(function (j) { j.min = j.fs0 * .6; j.go = wide; return j; }));
     var twoJobs = [];
     jobs.filter(function (j) { return lines(j.b) > 1; }).forEach(function (j) {
       var b = j.b;
