@@ -3889,6 +3889,8 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
   // ticking off as it happens, ending on your Google account. resume: back from Google's page (the home-screen app)
   function moveSheet(resume) {
     var p = resume ? resume.pin : FGHSync.pin(), kids = FGHSync.kids && Object.keys(FGHSync.kids.list()).length;
+    // a child's account: the PIN stays as the link their parents reach, so the parent controls carry on
+    var kid = !!(FGHSync.parents && FGHSync.parents.isKid && FGHSync.parents.isKid());
     var ok = el('i', { class: 'ok', html: Kit.icon('check') });
     var box = el('div', { class: 'mv-box' }), msg = el('p', { class: 'mv-msg', role: 'status' });
     box.appendChild(el('div', { class: 'mv-flow' }, [
@@ -3900,10 +3902,11 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     var what = el('div', { class: 'mv-what' }, [
       row('check', 'Everything comes with you', 'Scores, history, saved games, settings, decks and linked players'),
       row('phone', 'Your other devices', 'They ask you to sign in with Google the next time they open'),
-      row('key', 'PIN ' + p + ' is given up', 'Someone else can use it after 30 days'),
+      kid ? row('shield', 'Your parents still look after this account', 'PIN ' + p + ' stays as their link to it, so your play time, games and timer work as they do now')
+        : row('key', 'PIN ' + p + ' is given up', 'Someone else can use it after 30 days'),
       kids ? row('shield', 'Your child’s lock screen', 'Still opens with ' + p) : null
     ]);
-    var STEPS = [['sync', 'Syncing your account'], ['google', 'Signing in with Google'], ['copy', 'Copying scores and settings'], ['games', 'Copying saved games'], ['tables', 'Moving your online tables'], ['free', 'Giving up PIN ' + p]];
+    var STEPS = [['sync', 'Syncing your account'], ['google', 'Signing in with Google'], ['copy', 'Copying scores and settings'], ['games', 'Copying saved games'], ['tables', 'Moving your online tables'], ['free', kid ? 'Keeping PIN ' + p + ' for your parents' : 'Giving up PIN ' + p]];
     var stepEls = {}, steps = el('div', { class: 'mv-steps', hidden: true }, STEPS.map(function (x) {
       return (stepEls[x[0]] = el('div', { class: 'mv-step' }, [el('span', { class: 'dot', html: Kit.icon('check') }), el('span', { text: x[1] })]));
     }));

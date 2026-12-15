@@ -2763,7 +2763,13 @@ Underlying principles for everything:
 - Profile menu, Move to Google sign-in (`FGHSync.moveToGoogle`): copies everything, retags the account's online tables,
   then the PIN keeps only `{moved: true, to: 'google'}`. Devices still on it are signed out and told to use Google; after
   30 days anyone can take the PIN (a fresh doc with `reborn`; devices from before see a different `fgh_acct_gen` and
-  sign out). Child accounts (a parent looks after them) can't move. A parent who moves keeps their old PIN as the code
+  sign out). **A child's account moves too and keeps its parent controls** (Tim, 2026-12-15: "allow my child account to
+  sign in to google unless i lose parental controls"): its PIN is never given up but kept as the family's link
+  (`{moved, to: 'google', kid: true, pc, links: {own}, label, prefs}`, `kidDoc` in sync.js; firestore.rules lets only
+  `pc`, `label` and `prefs` change on it and never frees it). Parents read and change the controls on that PIN as
+  before; the child's Google account knows it by the synced setting `gn_pc_pin` (`pcPin`), pulls its controls from it
+  on every sync (`takePc`), answers requests and takes a parent's PIN on the lock screen there, and copies its name
+  and play time to it (`kidMirror`, at most every 2 minutes a page). A parent who moves keeps their old PIN as the code
   for their child's lock screen (`gn_parent_code`).
 - Google sign-in uses the page's own address as `authDomain` (Firebase Hosting's `/__/auth/handler`), so every address
   that offers it (games.timbrown.xyz, each preview channel) must be in Firebase Auth's Authorized domains and its
