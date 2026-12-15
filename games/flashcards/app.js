@@ -1468,9 +1468,10 @@
       var cancelled = false, t0 = Date.now(), steps = BOOKQ.test(q) ? 200 : who.length > 1 ? 150 : 110;
       var tick = setInterval(function () { var f = (Date.now() - t0) / 1000 / steps; bar.style.width = (94 * (1 - Math.exp(-2.2 * f))) + '%'; }, 200);
       p.dock.appendChild(el('button', { class: 'bb', type: 'button', html: ic('close') + 'Cancel', onclick: function () { cancelled = true; clearInterval(tick); tap(); p.close(); } }));
-      var drafts = {}, raw = {}, errs = [];
+      var drafts = {}, raw = {}, errs = [], job = (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).replace(/[^a-z0-9]/g, '');
+      var opt = { stop: function () { return cancelled; } };
       Promise.all(who.map(function (w) {
-        return call({ op: 'draft', who: w, request: q, count: n }).then(function (r) {
+        return call({ op: 'draft', who: w, request: q, count: n, job: job }, false, opt).then(function (r) {
           drafts[w] = r.set; raw[w] = r.draft || r.set;
           if (!first.children.length && !cancelled) {
             first.appendChild(el('b', { text: 'First cards' }));
@@ -1486,7 +1487,7 @@
           DRILLQ.test(q) ? 'Working every problem out again' : 'Looking up every fact and keeping the best cards';
         // every set is checked by the judge, even when only one draft came back (a set of pictures, or a draft that failed)
         var a = got.length < 2 ? raw[got[0]] : flip ? raw.openai : raw.claude, b = got.length < 2 ? null : flip ? raw.claude : raw.openai;
-        return call({ op: 'judge', request: q, count: n, drafts: { a: a, b: b } }).then(function (r) {
+        return call({ op: 'judge', request: q, count: n, drafts: { a: a, b: b }, job: job }, false, opt).then(function (r) {
           if (!cancelled) finish(r.set);
         }, function () {
           if (cancelled) return;
@@ -1584,8 +1585,12 @@
       var m = mkCard(o); m.src = c.src; return m;
     });
   }
-  function call(body, again) {
-    var acct = FGHSync.acctKey();
+  // A request to make cards can take minutes. If the connection drops on the way (the iPad sleeps, the app is put away,
+  // the network blinks) the same request is sent again with the same job, and the AI maker answers it from where it kept
+  // the work it went on doing, so nothing is lost or paid for twice. opt.stop() says the player cancelled.
+  function call(body, again, opt) {
+    opt = opt || {};
+    var acct = FGHSync.acctKey(), tries = opt.tries || 0;
     return (FGHSync.idToken ? FGHSync.idToken(!!again) : Promise.resolve(null)).catch(function (e) {
       console.warn('[flashcards] no Google sign-in token', e); return null;
     }).then(function (tok) {
@@ -1593,16 +1598,32 @@
       return fetch(localStorage.getItem('flashcards_ai_url') || AI_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (r.status === 401 && !again && /^g:/.test(acct)) { console.warn('[flashcards] sign-in refused, trying a fresh token', j.why); return call(body, true); }
-        if (!r.ok || (!j.set && typeof j.text !== 'string')) {
-          if (r.status === 401) console.warn('[flashcards] sign-in refused', j.why);
-          throw new Error(j.error || (r.status === 404 ? 'The AI maker is not set up yet.' : 'The AI maker did not answer (' + r.status + ').'));
+        var code = j.status || r.status;   // a long answer is sent as 200 from the start, with its own status inside
+        if (code === 401 && !again && /^g:/.test(acct)) { console.warn('[flashcards] sign-in refused, trying a fresh token', j.why); return call(body, true, opt); }
+        if (!r.ok || j.error || (!j.set && typeof j.text !== 'string')) {
+          if (code === 401) console.warn('[flashcards] sign-in refused', j.why);
+          throw new Error(j.error || (code === 404 ? 'The AI maker is not set up yet.' : 'The AI maker did not answer (' + code + ').'));
         }
         return j;
       });
     }, function (e) {
       if (e && e.message && !/fetch|network|load/i.test(e.message)) throw e;
-      throw new Error('The AI maker could not be reached. It may not be set up yet, or this device is offline.');
+      if (body.job && tries < 5 && !(opt.stop && opt.stop())) {
+        console.warn('[flashcards] the connection dropped, asking again', e && e.message);
+        return backOn(tries).then(function () {
+          if (opt.stop && opt.stop()) throw new Error('Cancelled');
+          return call(body, again, { stop: opt.stop, tries: tries + 1 });
+        });
+      }
+      throw new Error('The AI maker could not be reached. Check that this device is online, then try again.');
+    });
+  }
+  // wait a moment, and while the page is put away wait for it to come back first
+  function backOn(n) {
+    return new Promise(function (res) {
+      function go() { setTimeout(res, [1500, 3000, 5000, 8000, 12000][n] || 12000); }
+      if (!document.hidden) { go(); return; }
+      document.addEventListener('visibilitychange', function v() { if (!document.hidden) { document.removeEventListener('visibilitychange', v); go(); } });
     });
   }
 

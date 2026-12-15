@@ -1603,6 +1603,14 @@ Underlying principles for everything:
   signed-in account (PIN checked in Firestore, Google by ID token) may call it, `AI_DAILY` (90) calls a day each
   (`aiUse/{acct}_{day}`), and only from the site's own addresses and preview channels. `localStorage.flashcards_ai_url`
   points the page at another address for tests.
+- **A long request never drops** (Tim, 2026-12-15: "The AI maker could not be reached" on a set of singers with pictures).
+  It was never a token limit (a cut-off answer says "could not be read"): the browser lost the connection during a run of
+  minutes. The function now answers 200 at once and sends a space every 10 s until the JSON (`stream`; an error goes in
+  the body as `{error, status}`); every call to a service has a deadline (`timeLeft`, `slow`), and an OpenAI draft that
+  fails or runs long is written by Claude instead. Each run of the page has a `job`; the function keeps each step's
+  answer in `aiJobs/{acct}_{job}_{op}[_{who}]` (`claimed`, `waitJob`), and the page sends a step again with the same job
+  when its connection drops (up to 5 times, waiting for the page to be in view: `backOn`), so the work carries on while
+  the iPad sleeps and is never paid for twice.
 - **Adding to a set with AI** (Tim, 2026-12-09): a set's Add cards with AI opens the same maker (`openAI(target)`); the
   request sent is the player's words plus the set's name, tags and as many of its fronts as fit in 1,500 characters
   (`addReq`, so the function needs no change), the new cards come back under a tag of their own, and any card whose front
