@@ -400,7 +400,8 @@
         return el('label', { class: 'sw' }, [i, el('span', { text: label })]);
       }
       wrap.appendChild(el('div', { class: 'opts' }, [
-        sw('Shuffle', 'shuf', s.shuf), sw('Show the back first', 'side', s.side === 'b'), s.mode !== 'table' ? sw('Missed cards come back', 'keep', s.keep) : null
+        sw('Shuffle', 'shuf', s.shuf), sw('Show the back first', 'side', s.side === 'b'), s.mode !== 'table' ? sw('Missed cards come back', 'keep', s.keep) : null,
+        s.cards.some(function (c) { return c.k === 'sp'; }) ? sw('Show how to say the word', 'say', s.say !== 0) : null
       ]));
       wrap.appendChild(goBtn);
       var bs = statsEl(s, 'How each book is going');
@@ -778,7 +779,7 @@
       s.cards.some(function (c) { return c.k === 'sp'; });
     var bMic = canSpell ? el('button', { class: 'bb a mic', type: 'button', 'aria-label': 'Hold to spell the word', html: MIC + '<span class="ml">Hold to spell</span>' }) : null;
     var acts = el('div', { class: 'acts' + (three ? ' three' : '') + (bMic ? ' sp' : '') }, three ? [bShow, bAgain, bPart, bGot] : [bAgain, bMic || bFlip, bGot]);
-    var box = el('div', { class: 'study' }, [
+    var box = el('div', { class: 'study' + (s.say === 0 ? ' nosay' : '') }, [
       el('div', { class: 'bar' }, [el('button', { class: 'bb sm', type: 'button', html: ic('close') + 'Stop', onclick: function () { tap(); finish(true); } }), prog, cnt]),
       area, acts
     ]);
@@ -788,7 +789,7 @@
       var r = area.getBoundingClientRect(), W = r.width - 52, H = r.height - 46;
       if (W < 50 || H < 50) return;
       // a short, wide window (a phone on its side) lets the card grow wider, so a long answer keeps readable type
-      var ratio = Math.max(.72, Math.min(H < 340 ? 2.3 : 1.6, W / H));
+      var ratio = Math.max(.62, Math.min(H < 340 ? 2.3 : 1.6, W / H));
       // a computer's large window gets a larger card
       cw = Math.min(W, H * ratio, 1100); ch = cw / ratio;
       box.style.setProperty('--cw', cw + 'px'); box.style.setProperty('--ch', ch + 'px');
@@ -799,8 +800,23 @@
       var big = cw >= 560 && ch >= 380; n.classList.toggle('big', big);
       // a card wider than tall puts a picture beside its words
       n.classList.toggle('wide', cw / ch >= 1.2);
-      [].forEach.call(n.querySelectorAll('.txt'), function (t) {
-        var sp = t.parentNode.classList;
+      // the words are fitted on a flat copy of the card off the screen: inside the card's 3D turn Safari on an iPad measured
+      // the words wrong, and they came out tiny or ran off the card. The copy has the card's size and classes, and no turn.
+      var pr = n.cloneNode(false);
+      pr.classList.remove('flip');
+      pr.style.cssText = n.style.cssText + ';transform:none;transition:none;opacity:1;visibility:hidden;pointer-events:none;left:-20000px;top:0;margin:0;';
+      n.parentNode.appendChild(pr);
+      [].forEach.call(n.querySelectorAll('.side'), function (side) {
+        var t = side.querySelector('.txt'); if (!t) return;
+        var cp = side.cloneNode(true); cp.style.transform = 'none'; cp.style.transition = 'none';
+        pr.appendChild(cp);
+        var pt = cp.querySelector('.txt');
+        fitOne(pt, side.classList);
+        t.style.fontSize = pt.style.fontSize; t.classList.toggle('brk', pt.classList.contains('brk'));
+        cp.remove();
+      });
+      pr.remove();
+      function fitOne(t, sp) {
         var m = Math.min(72 * Math.max(1, cw / 820), ch * .22, t.textContent.length > 14 ? Math.max(30, cw * .13) : 999);
         // on a large card (an iPad, a computer) the words stay at a reading size, not as large as the card would allow
         var gr = Math.max(1, cw / 820);
@@ -810,7 +826,7 @@
         if (big && sp.contains('spf')) m = Math.min(60 * gr, Math.max(34, cw * .085));
         if (big && sp.contains('spb')) m = Math.min(124, cw * .15, ch * .2);
         fit(t, m);
-      });
+      }
     }
     function paintProg() {
       var done = 0;
@@ -904,6 +920,7 @@
     if (bMic) {
       lis = speller(bMic, function (text, clip) { judged(text, clip); });
     }
+    window.__fcHeard = function (t) { judged(t); };   // test hook: as if the listener heard t
     // what the listener heard: the letters said against the word, right or wrong
     function judged(text, clip) {
       var c = S && S.q[0], n = card; if (!n || !c || c.k !== 'sp') { return; }
@@ -925,15 +942,17 @@
         el('span', { class: 'sl', text: 'The word is spelled' }), tiles(m.right, 'want')
       ]);
       function lift() {   // a large card moves its words up above the strip (the strip covers the card's foot)
-        if (!n.classList.contains('big')) return;
         var cr = n.getBoundingClientRect(), rr = res.getBoundingClientRect(), cover = res.isConnected ? Math.max(0, cr.bottom - rr.top) : 0;
+        if (cover > cr.height * .6) cover = 0;   // a card too short for both (a phone on its side) leaves its words under the strip
         n.classList.toggle('withres', cover > 0); n.style.setProperty('--resh', cover + 'px'); fitCard(n);
       }
       res.addEventListener('click', function () { mine.stop(); res.remove(); lift(); });   // a tap puts it away, to see the card under it
       area.appendChild(res);
       // the letters stay on one line: each tile as large as the strip allows, 26px at most
-      var most = Math.max(m.said.length, right ? 0 : m.right.length, 1), room = res.clientWidth - 28;
-      res.style.setProperty('--tw', Math.max(14, Math.min(26, Math.floor((room - 3 * (most - 1)) / most))) + 'px');
+      // (a large card, an iPad's or a computer's, has a larger strip: words and tiles to 40px, in proportion to the card)
+      var lg = n.classList.contains('big'); res.classList.toggle('lg', lg);
+      var most = Math.max(m.said.length, right ? 0 : m.right.length, 1), room = res.clientWidth - (lg ? 44 : 28);
+      res.style.setProperty('--tw', Math.max(14, Math.min(lg ? 40 : 26, Math.floor((room - (lg ? 5 : 3) * (most - 1)) / most))) + 'px');
       if (!right) setTimeout(lift, 320);   // once the card has turned and the strip has risen
       if (right) {
         FCSpell.cue(true); Kit.haptic('success');
