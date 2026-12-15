@@ -693,7 +693,14 @@
     box.classList.remove('brk');
     // words are never split: the type steps down until the longest word fits the width and the lines fit the height
     var cs = getComputedStyle(box), aw = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    function over() { return tx.offsetHeight > h - 2 || Math.max(tx.scrollWidth, tx.offsetWidth) > aw + 1 || box.scrollHeight > box.clientHeight + 1; }
+    var ah = h - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    // a spelling card's front is a column of short lines: only its height can run over. It is measured by the words' own box,
+    // never by the card's scroll size, which Safari on an iPad reported as over at every size (the words came out tiny)
+    var col = box.parentNode.classList.contains('spf');
+    function over() {
+      if (col) return tx.offsetHeight > ah + 1;
+      return tx.offsetHeight > h - 2 || Math.max(tx.scrollWidth, tx.offsetWidth) > aw + 1 || box.scrollHeight > box.clientHeight + 1;
+    }
     var guard = 50;
     while (guard-- > 0 && fs > 11 && over()) { fs *= .93; box.style.fontSize = fs + 'px'; }
     // only a word too long for the card even at the smallest size may break
@@ -948,8 +955,14 @@
     }
     document.addEventListener('keydown', key);
     var ro = new ResizeObserver(function () { layout(); });
+    // an iPad turned on its side settles its size in steps, and the words' face can arrive after the first card: fit again then
+    var relay = 0;
+    function later() { clearTimeout(relay); relay = setTimeout(layout, 350); setTimeout(layout, 900); }
+    addEventListener('orientationchange', later); addEventListener('resize', later);
+    var mySess = S;
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (S === mySess) layout(); });
     ro.observe(area);
-    S.off = function () { document.removeEventListener('keydown', key); ro.disconnect(); if (lis) lis.off(); mine.stop(); };
+    S.off = function () { document.removeEventListener('keydown', key); ro.disconnect(); clearTimeout(relay); removeEventListener('orientationchange', later); removeEventListener('resize', later); if (lis) lis.off(); mine.stop(); };
     function finish(stopped) {
       var sess = S; stopStudy();
       var seen = sess.deck.filter(function (c) { return sess.first[c.id]; });
