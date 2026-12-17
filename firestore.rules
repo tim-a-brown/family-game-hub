@@ -33,9 +33,14 @@ service cloud.firestore {
       // A PIN whose account moved (Change PIN, or Move to Google) holds only {moved, to, updatedAt} and takes no more
       // writes, so a device still signed in with the old PIN can't fill it up again. One given up for a Google
       // sign-in (to: 'google') is free again after 30 days: a new account takes it whole (a fresh doc, no moved mark).
+      // A child's account that moved to Google keeps its PIN as the family's link (kid: true): never free again, and its
+      // parent controls (pc), name and play time (label, prefs) still change there; nothing else does.
       allow write: if pinId.matches('^[0-9]{4}$')
         && (resource == null || resource.data.get('moved', false) != true
-            || (resource.data.get('to', '') == 'google'
+            || (resource.data.get('to', '') == 'google' && resource.data.get('kid', false) == true
+                && request.resource.data.get('moved', false) == true && request.resource.data.get('kid', false) == true
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pc', 'label', 'prefs', 'updatedAt']))
+            || (resource.data.get('to', '') == 'google' && resource.data.get('kid', false) != true
                 && resource.data.updatedAt < request.time - duration.value(30, 'd')
                 && !('moved' in request.resource.data)))
         && request.resource.data.keys().hasOnly([
@@ -58,7 +63,8 @@ service cloud.firestore {
           'pc',         // parent controls (parents, sections and games off, game timer), written only by parents
           'moved',      // set (with updatedAt only) on the old PIN when an account changes its PIN or moves to Google
           'to',         // where a moved account went: 'google' (Move to Google sign-in)
-          'reborn'      // when a new account took a PIN that was given up (devices from before sign out)
+          'reborn',     // when a new account took a PIN that was given up (devices from before sign out)
+          'kid'         // a child's PIN kept as the family's link after the child moved to Google sign-in
         ]);
     }
 

@@ -448,7 +448,7 @@
   // Theme, sound, music, home layout, per-game defaults and game options follow the PIN to every device (cloud
   // `prefs`). Each setting goes by when this device last saw it change (fgh_prefs_at {key: {v, at}}); settings
   // already on a device before they synced count as oldest, so the account's copy wins over them.
-  var PREF_RE = /^(fgh_theme|gn_accent|gn_ini|gn_sound|gn_music|hs_attract|gn_cat_order|gn_cat_off|gn_daily_order|gn_timer|gn_timer_lock|gn_timer_custom|gn_kids|gn_parent_code|gn_usage_[a-z0-9]+|gn_usegame_[a-z0-9]+|gn_setup_.+|gn_home_view|gn_spin|mazes_loupe|pinball_view|pinball_btns|pinball_quality|wordle_hard|sandlot_fast|invaders_auto|invaders_invx|invaders_invy|invaders_sticks|invaders_stick_right|jr_motion|jr_scan|jr_speed|lorc_fast|lorc_hints|lorc_sort|lorc_mat|lorc_dk_filter|fortune_mode|trivia_cats|trivia_levels|wyr_cats|hangman_cat|wordscramble_cat|wordsearch_cat|mahjong_dim|centi_opts|gn_spotify|randomtools_settings|diceroller_table|mysteries_book|gn_console_lib|gn_console_vis|gn_pad_map|casino_pb_[a-z0-9_]+|[a-z0-9]+_sort|[a-z0-9]+_music)$/;
+  var PREF_RE = /^(fgh_theme|gn_accent|gn_ini|gn_sound|gn_music|hs_attract|gn_cat_order|gn_cat_off|gn_daily_order|gn_timer|gn_timer_lock|gn_timer_custom|gn_kids|gn_parent_code|gn_pc_pin|gn_usage_[a-z0-9]+|gn_usegame_[a-z0-9]+|gn_setup_.+|gn_home_view|gn_spin|mazes_loupe|pinball_view|pinball_btns|pinball_quality|wordle_hard|sandlot_fast|invaders_auto|invaders_invx|invaders_invy|invaders_sticks|invaders_stick_right|jr_motion|jr_scan|jr_speed|lorc_fast|lorc_hints|lorc_sort|lorc_mat|lorc_dk_filter|fortune_mode|trivia_cats|trivia_levels|wyr_cats|hangman_cat|wordscramble_cat|wordsearch_cat|mahjong_dim|centi_opts|gn_spotify|randomtools_settings|diceroller_table|mysteries_book|gn_console_lib|gn_console_vis|gn_pad_map|casino_pb_[a-z0-9_]+|[a-z0-9]+_sort|[a-z0-9]+_music)$/;
   var PREFS_AT = 'fgh_prefs_at';
   function stampPrefs(){
     var had = LS.getItem(PREFS_AT) != null, rec = lsJSON(PREFS_AT) || {}, now = had ? Date.now() : 1, changed = !had, seen = {}, i, k, v;
@@ -1198,7 +1198,7 @@
         return {hi:{}, gh:{}, label:null, bank:null, rklists:null, favs:null, favsAt:null, lorc:null, avatars:null, ghDel:null, links:null, isNew:true};
       }
       var d = doc.data() || {};
-      var result = { hi: hiFromFirestore(d.hi||{}), gh: d.gh||{}, label: d.label||null, labelAt: d.labelAt||null, bank: typeof d.bank === 'number' && isFinite(d.bank) ? d.bank : null, rklists: d.rklists||null, favs: d.favs||null, favsAt: d.favsAt||null, lorc: d.lorcana||null, avatars: d.avatars||null, ghDel: d.ghDel||null, links: d.links||null, players: d.players||null, prefs: d.prefs||null, prog: d.prog||null, pc: d.pc||null, isNew:false, moved: !!d.moved, to: d.to || null, movedAt: tsMs(d.updatedAt), reborn: tsMs(d.reborn) };
+      var result = { hi: hiFromFirestore(d.hi||{}), gh: d.gh||{}, label: d.label||null, labelAt: d.labelAt||null, bank: typeof d.bank === 'number' && isFinite(d.bank) ? d.bank : null, rklists: d.rklists||null, favs: d.favs||null, favsAt: d.favsAt||null, lorc: d.lorcana||null, avatars: d.avatars||null, ghDel: d.ghDel||null, links: d.links||null, players: d.players||null, prefs: d.prefs||null, prog: d.prog||null, pc: d.pc||null, isNew:false, moved: !!d.moved, kid: d.kid === true, to: d.to || null, movedAt: tsMs(d.updatedAt), reborn: tsMs(d.reborn) };
       console.log('[sync] pull', {
         rklists_count: result.rklists && result.rklists.lists ? asArray(result.rklists.lists).length : 0,
         favs_count: Array.isArray(result.favs) ? result.favs.length : 'absent',
@@ -1550,7 +1550,7 @@
       .then(function(remote){
         if(remote.moved){
           // given up for a Google sign-in over 30 days ago: the PIN is free, and this is a new account on it
-          if(remote.to === 'google' && remote.movedAt && Date.now() - remote.movedAt > HOLD_MS) return claimPin();
+          if(remote.to === 'google' && !remote.kid && remote.movedAt && Date.now() - remote.movedAt > HOLD_MS) return claimPin();
           signOut(); LS.removeItem(STASH + spaceOf(p));
           var me = remote.to === 'google' ? new Error('That PIN’s account moved to Google. Sign in with Google.') : new Error('That PIN was changed. Sign in with the new one.');
           me.code = remote.to === 'google' ? 'google' : 'moved'; throw me;
@@ -2682,7 +2682,32 @@
     try{ document.dispatchEvent(new CustomEvent('fghpc')); }catch(e){}
     setTimeout(pendWatch, 0);
   }
-  function takePc(remote){ if(remote && !remote.moved) pcStore(cleanPc(remote.pc)); }
+  function takePc(remote){
+    // a child on Google: the controls live on the PIN kept for them (looked at once this sync's settings are on the device)
+    if(isGoogle()){ setTimeout(function(){ if(pcPin()){ pcPull(); kidMirror(); } }, 0); return; }
+    if(remote && !remote.moved) pcStore(cleanPc(remote.pc));
+  }
+  // A child's account that moved to Google sign-in keeps its PIN as the family's link to it: the PIN's doc holds
+  // {moved, to: 'google', kid: true, pc, links: {own}, label, prefs (play time only)}, is never given up, and takes
+  // writes to pc (from parents and the child, as before) and to label and prefs (the child's devices, so a parent still
+  // sees their play time). The Google account knows that PIN by the synced setting gn_pc_pin.
+  function kidDoc(x){ return !!x && (!x.moved || (x.to === 'google' && x.kid === true)); }
+  function pcPin(){ if(isPinAcct()) return pin(); var p = LS.getItem('gn_pc_pin'); return isGoogle() && /^[0-9]{4}$/.test(p || '') ? p : null; }
+  function playPrefs(){
+    var r = lsJSON(PREFS_AT) || {}, o = {};
+    Object.keys(r).forEach(function(k){ if(/^gn_(usage|usegame)_/.test(k) && r[k] && typeof r[k] === 'object') o[k] = { v: typeof r[k].v === 'string' ? r[k].v : null, at: Number(r[k].at) || 0 }; });
+    return o;
+  }
+  var _kidMir = 0, _kidMirSig = '';
+  function kidMirror(){
+    var p = pcPin(); if(!p || !isGoogle() || Date.now() - _kidMir < 120000) return;
+    stampPrefs();
+    var body = { label: label() || null, prefs: playPrefs() }, sig = JSON.stringify(body); if(sig === _kidMirSig) return;
+    _kidMir = Date.now();
+    ensureFirebase().then(function(){
+      return pinRef(p).update({ label: body.label, prefs: body.prefs, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    }).then(function(){ _kidMirSig = sig; }, function(e){ console.warn('[parents] play time', e && (e.code || e.message)); });
+  }
   function pcHash(code, p){
     try{
       return crypto.subtle.digest('SHA-256', new TextEncoder().encode('fgh-parent|' + code + '|' + p)).then(function(h){
@@ -2700,7 +2725,7 @@
       return _fb.db.runTransaction(function(t){
         return t.get(ref).then(function(d){
           var x = d.exists ? d.data() || {} : null;
-          if(!x || x.moved) throw Object.assign(new Error('That account moved to a new PIN.'), { code: 'moved' });
+          if(!kidDoc(x)) throw Object.assign(new Error('That account moved to a new PIN.'), { code: 'moved' });
           var pc = cleanPc(x.pc) || { parents: {}, ask: {}, cats: [], games: [], timer: null, at: 0 };
           if(fn(pc, x) === false) return cleanPc(pc);
           pc.at = Date.now();
@@ -2716,15 +2741,17 @@
   function pcPull(){
     if(!isPin()) return Promise.resolve(null);
     if(_pcPulling) return _pcPulling;
-    _pcPulling = ensureFirebase().then(function(){ return cloudRef().get(); }).then(function(d){
-      var x = d.exists ? d.data() || {} : {}; if(!x.moved) pcStore(cleanPc(x.pc)); return pcLocal();
+    var p = pcPin(); if(isGoogle() && !p) return Promise.resolve(pcLocal());
+    _pcPulling = ensureFirebase().then(function(){ return isGoogle() ? pinRef(p).get() : cloudRef().get(); }).then(function(d){
+      var x = d.exists ? d.data() || {} : {}; if(kidDoc(x)) pcStore(cleanPc(x.pc)); return pcLocal();
     }).catch(function(e){ console.warn('[parents] pull', e); return pcLocal(); }).then(function(r){ _pcPulling = null; return r; });
     return _pcPulling;
   }
   // the child answers a parent's request (any of the child's devices)
   function parentAnswer(code, yes){
-    var own = linksGet().own;
-    return pcEdit(pin(), function(pc){
+    var own = linksGet().own, p = pcPin();
+    if(!p) return Promise.reject(new Error('Sign in first.'));
+    return pcEdit(p, function(pc){
       var a = pc.ask[code]; if(!a) { if(yes) throw new Error('That request was taken back.'); return false; }
       delete pc.ask[code];
       if(yes) pc.parents[code] = { name: a.name, h: a.h, at: Date.now() };
@@ -2748,7 +2775,7 @@
     }).then(function(code){
       if(!code) return false;
       var t = pc.timer; if(t) try{ LS.setItem('fgh_pc_ok', String(t.start || t.end)); }catch(e){}
-      pcEdit(pin(), function(x){ if(!x.timer) return false; x.timer = null; }).then(function(n){ pcStore(n); }).catch(function(e){ console.warn('[parents] unlock', e); });
+      if(pcPin()) pcEdit(pcPin(), function(x){ if(!x.timer) return false; x.timer = null; }).then(function(n){ pcStore(n); }).catch(function(e){ console.warn('[parents] unlock', e); });
       return true;
     });
   }
@@ -2771,7 +2798,7 @@
     if(!own || !own.code) return Promise.reject(new Error('Share your profile once first (Share my profile).'));
     return ensureFirebase().then(function(){ return pinRef(p).get(); }).then(function(d){
       var x = d.exists ? d.data() || {} : null;
-      if(!x || x.moved || codeOfDoc(x) !== code) throw new Error('That isn’t ' + name + '’s PIN.');
+      if(!kidDoc(x) || codeOfDoc(x) !== code) throw new Error('That isn’t ' + name + '’s PIN.');
       return pcHash(own.code, parentPin());
     }).then(function(h){
       var me = myName() || label() || 'Parent';
@@ -2786,7 +2813,7 @@
     var k = kidsGet()[code], me = ownCode(); if(!k) return Promise.reject(new Error('Not set up'));
     return ensureFirebase().then(function(){ return pinRef(k.pin).get(); }).then(function(d){
       var x = d.exists ? d.data() || {} : null;
-      if(!x || x.moved || codeOfDoc(x) !== code) return { state: 'pin' };   // their PIN changed: ask for the new one
+      if(!kidDoc(x) || codeOfDoc(x) !== code) return { state: 'pin' };   // their PIN changed: ask for the new one
       var pc = cleanPc(x.pc);
       return { state: pc && pc.parents[me] ? 'on' : pc && pc.ask[me] ? 'ask' : 'off', pc: pc, prefs: x.prefs || {}, label: x.label || '' };
     });
@@ -2820,14 +2847,14 @@
   // Everything the PIN holds (scores, history, saved games, settings, links, decks) goes to the Google account and this
   // device switches to it; online tables follow (their seats carry the new account tag). Then the PIN is given up: it
   // keeps only a moved mark, so devices still on it are signed out and told to sign in with Google, and after 30 days
-  // anyone can take it. A child's account (a parent looks after it) stays on its PIN. onStep(name) reports progress:
+  // anyone can take it. A child's account (a parent looks after it) moves too, and keeps its PIN as the family's link
+  // to it (kidDoc above): never given up, so the parent controls carry on. onStep(name) reports progress:
   // sync, google, copy, games, tables, free.
   function moveToGoogle(onStep){
     function fail(msg, code){ return Promise.reject(Object.assign(new Error(msg), { code: code })); }
     function step(n){ try{ if(onStep) onStep(n); }catch(e){} }
     if(!isPinAcct()) return fail('Sign in with your PIN first.', 'signin');
     if(typeof navigator !== 'undefined' && navigator.onLine === false) return fail('You’re offline. Connect to move your account.', 'offline');
-    var pc = pcLocal(); if(pc && Object.keys(pc.parents).length) return fail('A parent looks after this account, so it stays on its PIN.', 'child');
     var p = pin();
     step('sync');
     return syncNow().then(function(r){
@@ -2837,10 +2864,11 @@
     }).then(function(){ step('google'); return googleAuth('move', { pin: p }); })
       .then(function(u){ return moveFinish(p, u, onStep); });
   }
+  function isKidAcct(){ var pc = pcLocal(); return !!(pc && (Object.keys(pc.parents).length || Object.keys(pc.ask).length)); }
   function moveFinish(p, u, onStep){
     function step(n){ try{ if(onStep) onStep(n); }catch(e){} }
     if(!isPinAcct() || pin() !== p) return Promise.reject(Object.assign(new Error('This device isn’t signed in with that PIN any more.'), { code: 'signin' }));
-    var key = 'g:' + u.uid, oldSpace = curSpace(), FV;
+    var key = 'g:' + u.uid, oldSpace = curSpace(), FV, kid = false;
     function backToPin(){ LS.setItem(MODE_KEY, 'pin'); LS.setItem(PIN_KEY, p); LS.removeItem(UID_KEY); LS.removeItem(GMAIL_KEY); LS.setItem(SPACE_KEY, oldSpace); _gOk = null; }
     step('copy');
     return loadFirebase().then(function(){
@@ -2851,6 +2879,8 @@
       if(d.exists) writeSnapshotToLocal(mergeSnapshots(scanLocal(), remoteOf(d.data() || {})));
       // a parent: their child's lock screen still opens with this PIN
       if(Object.keys(kidsGet()).length && !LS.getItem('gn_parent_code')) LS.setItem('gn_parent_code', p);
+      // a child: the Google account keeps their PIN as the link their parents reach (a setting that syncs)
+      kid = isKidAcct(); if(kid) LS.setItem('gn_pc_pin', p);
       // this device switches to the Google account (its things become that account's space here)
       LS.removeItem(STASH + spaceOf(key));
       LS.setItem(MODE_KEY, 'google'); LS.setItem(UID_KEY, u.uid); LS.removeItem(PIN_KEY); LS.setItem(SPACE_KEY, spaceOf(key));
@@ -2870,7 +2900,14 @@
       })
       .then(function(){
         step('free');
-        return _fb.db.doc('pins/' + p).set({ moved: true, to: 'google', updatedAt: FV.serverTimestamp() })
+        var own = linksGet().own;
+        var mark = kid ? { moved: true, to: 'google', kid: true, links: { own: own && own.code ? { code: own.code } : null }, label: label() || null, prefs: playPrefs(), updatedAt: FV.serverTimestamp() }
+          : { moved: true, to: 'google', updatedAt: FV.serverTimestamp() };
+        var ref = _fb.db.doc('pins/' + p);
+        // a child: the parents' controls stay on the PIN as they are in the cloud right now
+        return (kid ? _fb.db.runTransaction(function(t){
+          return t.get(ref).then(function(d){ var pc = cleanPc(d.exists && (d.data() || {}).pc) || pcLocal(); if(pc) mark.pc = pc; t.set(ref, mark); });
+        }) : ref.set(mark))
           .then(function(){ return stWipe('pins/' + p).catch(function(e){ console.warn('[sync] the old PIN’s saved games stay for now', e && e.message); }); })
           .then(function(){ return true; }, function(e){ console.warn('[sync] could not give up the old PIN', e && (e.code || e.message)); return false; });
       })
@@ -2879,7 +2916,8 @@
         dlog('sync', 'Moved the account from its PIN to Google sign-in' + (freed ? '' : ' (the PIN is still held)'));
         setStatus('synced');
         try{ document.dispatchEvent(new CustomEvent('fghsync:updated')); }catch(e){}
-        return { ok: true, email: u.email || '', freed: freed, pin: p };
+        if(kid) setTimeout(pcPull, 0);
+        return { ok: true, email: u.email || '', freed: freed, pin: p, kid: kid };
       });
   }
   // a cloud copy read straight from its document (the shape pullCloud gives)
@@ -2948,7 +2986,7 @@
     stSynced: function(){ return _stChain; },
     saveKeys: ST_SAVES,   // resolves once saved games and progress are up to date (or couldn't be)
     // parents and children (see Parents above)
-    parents: { mine: pcLocal, pull: pcPull, answer: parentAnswer, unlock: pcUnlock },
+    parents: { mine: pcLocal, pull: pcPull, answer: parentAnswer, unlock: pcUnlock, isKid: isKidAcct },
     kids: { list: kidsGet, ask: kidAsk, read: kidRead, edit: kidEdit, end: kidEnd },
     syncNow: syncNow,
     syncStatus: syncStatus,
