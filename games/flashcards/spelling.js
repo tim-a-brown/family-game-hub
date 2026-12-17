@@ -8,7 +8,7 @@
 //   origin: 'Latin>French' a path of languages ("Originally Latin, this word went through French before becoming
 //   English."), 'Greek+' or 'Greek+Latin' a word made from parts of those languages, '!' a sentence of its own.
 //   The sentence's ____ is where the word goes. The voice's words are for the device's own voice, where it would say
-//   the word wrongly (lead, sharpei); each word's recording (say/) is played first, and guided by the same words.
+//   the word wrongly (lead, shar-pei); each word's recording (say/) is played first, and guided by the same words.
 // A card in a set keeps only the word (c.k 'sp', c.b), and its words come from here, so a set stays small.
 // ═══════════════════════════════════════════════════════════════════════════
 (function () {
@@ -320,7 +320,7 @@
       'bioluminescence||noun|by-oh-loo-muh-NES-unss|Greek+Latin|light given off by living things, such as fireflies|The waves glowed blue with ____.',
       'chickadee||noun|CHIK-uh-dee|!This word was made in English, imitating the bird\'s call.|a small gray bird with a black cap|A ____ landed on our bird feeder.',
       'asymmetric||adjective|ay-suh-MET-rik|Greek|not the same on both sides|The modern building had an ____ shape.',
-      'sharpei||noun|shar-PAY|!This word comes from Chinese words meaning "sand skin."|a Chinese dog with loose, wrinkled skin and a bristly coat|The ____ puppy was covered in wrinkles.|shar pay',
+      'shar-pei||noun|shar-PAY|!This word comes from Chinese words meaning "sand skin."|a Chinese dog with loose, wrinkled skin and a bristly coat|The ____ puppy was covered in wrinkles.|shar pay',
       'endothermy||noun|EN-duh-thur-mee|Greek+|the ability of an animal to keep its body warm by making its own heat|Birds and mammals stay warm in winter through ____.',
       'éclair||noun|ay-KLAIR|French|a long pastry filled with cream and topped with chocolate|I ate a chocolate ____ at the bakery.',
       'irascibility||noun|ih-ras-uh-BIL-uh-tee|Latin>French|the quality of getting angry easily|The old sailor was known for his ____.',
@@ -395,10 +395,22 @@
       'Cappadocia||noun|kap-uh-DOH-shuh|!This name came through Greek and Latin and may go back to an older Persian name.|a region in central Turkey known for its towers of rock called fairy chimneys|We rode a hot air balloon over the rock towers of ____.'
     ]
   };
+  // The grade pages of the same list (Tim's photos, 2026-12-17): the words Scripps picked as each grade's classroom bee
+  // list, all of them among the words above. A word's grade is a filter of its own ('5th grade'), beside its Bee.
+  var GRADES = {
+    5: 'Halloween compliment compromise incident Japanese investment bifocals cutlery chisel fundraiser geologist bellowed organism quail atmosphere disappointment truant pamphlet helium suggested chimpanzees desperate annoyance interruption concentrate piñata territory stragglers albino ridiculous monorail exploratory indigo bratwurst alphabetical integrity Oregon rebuttal prejudice solidarity calico sputnik cartridge segregation tortillas civilian fertilizer apprentice synthetic Caesar',
+    6: 'sorceress glamorous salamanders suspension singularity fictitious convertible snarkiness battalion collateral initiation mascara perimeter precedent materialize magnesium meticulous hypothermia optometrist haddock cosmodrome arthritis megahertz insurrection regolith schnauzer persnickety fascism pentathlete predecessor Senegal pheasants duende conscious reservoir carrion matrilineal Polaroid arnica elliptical piteously iridium adrenaline glaucoma staccato rendezvous cemetery dachshund Aeolus romerillo',
+    7: 'newt thrummed embankment lapels generosity burnished mortar unrelenting wallowing imperial persistent arsonists mewling generator dominion authority panoramic Doberman lemmings decisively gauntlets inanimate frequency auditory appetizing sentinels blithely self-sufficient prospective subscription tenuous conspicuous preconception procession saxophone perpendicular hemisphere seminal canter torrential reluctance consulate cuisine sauntered propeller modish influenza juniper settee unconscious',
+    8: 'odorant palazzo finesse foliage irrelevant curriculum quizzically crocheted diplomatically enigmatic increments apologetic calibrate hypothesis reassurance Delaware credenza comprehensible protectorate undulating phenomenon trenchant pulmonary brazier alleviate despondent approximation legation echolocation censers phantasmal diffidence conflagration pathologically arachnid butane thermotaxis glycerin affinities cataract inaugurate embodiment quiche bioluminescence alabaster porpoises euphemism chickadee arugula psychological acolyte asymmetric vibrometer assemblage innocuous shar-pei mayonnaise leprosy Tripoli endothermy sputum eureka neurological éclair cerulean annelids mysticetes irascibility cul-de-sac'
+  };
+  var GR = {};
+  Object.keys(GRADES).forEach(function (g) { GRADES[g].split(' ').forEach(function (w) { GR[w.toLowerCase()] = g + 'th grade'; }); });
+  // words whose spelling here changed since a set was made (the card keeps the word it was made with)
+  var WAS = { sharpei: 'shar-pei' };
   var TIERS = Object.keys(ROWS), BY = {}, ALL = [];
   TIERS.forEach(function (tier) {
     ROWS[tier].forEach(function (r) {
-      var p = r.split('|'), alt = p[1], w = { w: p[0], tier: tier, pos: p[2], say: p[3], o: p[4], d: p[5], x: p[6], v: p[7] || '' };
+      var p = r.split('|'), alt = p[1], w = { w: p[0], tier: tier, gr: GR[p[0].toLowerCase()] || '', pos: p[2], say: p[3], o: p[4], d: p[5], x: p[6], v: p[7] || '' };
       if (alt) { w.alt = alt.replace(/\*+$/, ''); w.br = /^[^*]+\*$/.test(alt); }
       BY[w.w.toLowerCase()] = w; ALL.push(w);
     });
@@ -416,11 +428,13 @@
     if (path.length === 1) return 'This word comes from ' + path[0] + '.';
     return 'Originally ' + path[0] + ', this word went through ' + list(path.slice(1)) + ' before becoming English.';
   }
-  function of(c) { return c && BY[String(c.b || '').trim().toLowerCase()] || null; }
+  function of(c) { var k = c && String(c.b || '').trim().toLowerCase(); return k ? BY[k] || BY[WAS[k]] || null : null; }
+  // the filters a word's card carries: its Bee, and its grade where a grade page lists it
+  function tags(w) { return w.gr ? [w.tier, w.gr] : [w.tier]; }
   // the spellings a person may give: the word, and its alternate
   function accepts(w) { return w.alt ? [w.w, w.alt] : [w.w]; }
   // the cards of the ready-made set (the words' details stay here, so the set itself stays small)
-  function cards() { return ALL.map(function (w) { return { k: 'sp', f: 'Spell the word', b: w.w, t: [w.tier] }; }); }
+  function cards() { return ALL.map(function (w) { return { k: 'sp', f: 'Spell the word', b: w.w, t: tags(w) }; }); }
   // the back of a card: the word, any other spelling the bee accepts, and the sentence with the word in it
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function front(w) {
@@ -614,5 +628,5 @@
   }
 
   window.FCSpell = { ALL: ALL, TIERS: TIERS, of: of, origin: origin, accepts: accepts, cards: cards, front: front, back: back, say: say, saySentence: saySentence, slug: slug,
-    heard: heard, spelledRight: spelledRight, marks: marks, hush: hush, prime: prime, cue: cue };
+    tags: tags, heard: heard, spelledRight: spelledRight, marks: marks, hush: hush, prime: prime, cue: cue };
 })();

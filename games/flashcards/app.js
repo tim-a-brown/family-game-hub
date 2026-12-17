@@ -155,7 +155,14 @@
     var n = {}, order = [];
     s.cards.forEach(function (c) { (c.t || []).forEach(function (t) { if (!n[t]) { n[t] = 0; order.push(t); } n[t]++; }); });
     // tiers and levels in their own order, the rest as they first appear
-    var tier = function (t) { var m = /^(tier|level|round|week|unit|lesson|part)\s*(\d+)/i.exec(t); return m ? +m[2] : null; };
+    // (a bee's One, Two and Three Bee, then the grades, 5th grade and on)
+    var BEES = { one: 1, two: 2, three: 3 };
+    var tier = function (t) {
+      var m = /^(tier|level|round|week|unit|lesson|part)\s*(\d+)/i.exec(t); if (m) return +m[2];
+      if ((m = /^(one|two|three) bee$/i.exec(t))) return 1000 + BEES[m[1].toLowerCase()];
+      if ((m = /^(\d+)(st|nd|rd|th) grade$/i.exec(t)) || (m = /^grade (\d+)$/i.exec(t))) return 2000 + +m[1];
+      return null;
+    };
     order.sort(function (a, b) { var x = tier(a), y = tier(b); if (x != null && y != null) return x - y; if (x != null) return -1; if (y != null) return 1; return 0; });
     return order.map(function (t) { return { t: t, n: n[t] }; });
   }
@@ -184,6 +191,7 @@
   });
   function show(v, id) {
     stopStudy();
+    updateSpelling();
     view = v;
     cur = id ? getSet(id) : null;
     if (v !== 'lib' && !cur) v = view = 'lib';
@@ -198,6 +206,24 @@
   }
 
   // ── The library ────────────────────────────────────────────────────────────
+  // spelling cards made before a change to the word list take the list's filters as they are now (the grades, added
+  // 2026-12-17) and the word's spelling now (sharpei became shar-pei); the set's own tags stay
+  function updateSpelling() {
+    if (!window.FCSpell || !FCSpell.tags) return;
+    var known = {}; FCSpell.ALL.forEach(function (w) { FCSpell.tags(w).forEach(function (t) { known[t] = 1; }); });
+    allSets().forEach(function (s) {
+      var ch = 0;
+      s.cards.forEach(function (c) {
+        if (c.k !== 'sp') return;
+        var w = FCSpell.of(c); if (!w) return;
+        if (c.b !== w.w) { c.b = w.w; ch = 1; }
+        var own = (c.t || []).filter(function (t) { return !known[t] && !/^\d+(st|nd|rd|th) grade$/.test(t); });
+        var t = FCSpell.tags(w).concat(own);
+        if (t.join('|') !== (c.t || []).join('|')) { c.t = t; ch = 1; }
+      });
+      if (ch) saveSet(s);
+    });
+  }
   function drawLib() {
     dropReadyCopies();
     var sets = allSets();

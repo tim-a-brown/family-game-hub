@@ -252,7 +252,7 @@
     ['Red-legged pademelon', 'Red-legged pademelon', 'A small forest wallaby of Queensland and New Guinea.', 'Australia and New Guinea']
   ];
   var PRESETS = [
-    { id: 'spelling', title: 'Spelling bee words', sub: 'All 374 words of the 2026-2027 school study list, in One, Two and Three Bee, with each word said aloud', icon: 'pencil', col: { p: 'sky' },
+    { id: 'spelling', title: 'Spelling bee words', sub: 'All 374 words of the 2026-2027 school study list, in One, Two and Three Bee and by grade from 5th to 8th, with each word said aloud', icon: 'pencil', col: { p: 'sky' },
       make: function () { return window.FCSpell ? window.FCSpell.cards() : []; } },
     { id: 'botb', title: 'Battle of the Books', sub: '256 questions, 20 or more on each of ten books, scored as Missed, Title only or Both', icon: 'book', col: { p: 'cherry' }, gr: ['Missed', 'Title only', 'Both'],
       need: function () { return window.FCBotb ? window.FCBotb.need : []; },
