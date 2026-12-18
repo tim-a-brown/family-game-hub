@@ -1827,7 +1827,10 @@ html.pg-on #app.side.short{padding-left:max(17px,env(safe-area-inset-left));padd
         notes: inR ? ['Level ' + n + ' of ' + NL + ' done, ' + fmt(runTotal(run)) + ' points so far', 'Next: level ' + (n + 1) + ' (' + LEVELS[n].name + ')'] : null,
         again: function () { startLevel(n < NL ? n + 1 : n, cfg); },
         againLabel: n < NL ? 'Next level' : 'Play again',
-        extra: [{ label: 'Replay level ' + n + (inR ? (n === 1 ? ' (full game starts over)' : ' (ends the full game)') : ''), onClick: function () { startLevel(n, cfg); } }, { label: 'Choose level', onClick: showSetup }]
+        extra: [{ label: 'Replay level ' + n + (inR ? (n === 1 ? ' (full game starts over)' : ' (ends the full game)') : ''), onClick: function () { startLevel(n, cfg); } }, { label: 'Choose level', onClick: showSetup }],
+        // inside a full game the level's score filed quietly: the card shows where it stands on the level's board
+        // (Tim, 2026-12-18: "still show where the single level scores rank as each level is cleared")
+        show: inR ? function () { return ArcadeHi.where(lvKey(n), sc, { who: cfg.who, title: 'Level ' + n + ' high scores', short: 'level ' + n }); } : null
       });
     }, { who: L.who, quiet: inR });
   }
