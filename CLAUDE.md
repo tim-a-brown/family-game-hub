@@ -966,7 +966,11 @@ Underlying principles for everything:
   whatever the window's orientation. Compositions: `wide` (1300 wide or more once a card has been talked about: the
   room fixed at the left), `solo` (narrower, or before the first card), `tall` (an upright window 700 wide or more:
   the tablet's column with the piles wrapped over the table and the card a size up, the room under the table between
-  it and the buttons where it has 150px or more). The room: the cards talked about so far, newest first (each with
+  it and the buttons where it has 150px or more). **Swiping the card** (Tim, 2026-12-18: "allow for swiping backwards ... when you skip a topic and want to go
+  back to it"): the card follows the finger or a mouse drag (`swipeable`); to the left draws the next card, to the right
+  goes back to the card before (`goBack`, stepping over a category change or a shuffle in the undo stack, the card coming
+  back in from the left and going to the front of the pile again), the arrow keys do the same, and a card with nowhere to
+  go that way holds back and springs home. The room: the cards talked about so far, newest first (each with
   its pile's name and color, a gold star if it is starred, the card on the table lit in its pile's color), giving up
   its oldest cards whole and saying how many. A resize lays the page out again (`deskLay`), gliding when the
   composition changes. Windows under 900 wide that are not upright, and 560 by 620, keep the tablet's layout.
