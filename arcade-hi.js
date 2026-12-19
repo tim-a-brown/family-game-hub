@@ -215,6 +215,7 @@ html.k-kb .ahi-box{max-height:calc(var(--vvh,100vh) - 24px);}
 .ahi-score-val{font-family:var(--display);font-size:2.6rem;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--lit-ink);text-shadow:0 0 22px var(--litg);font-variant-numeric:tabular-nums;}
 .ahi-score-lbl{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;font-size:.84rem;font-weight:600;color:var(--text-2);margin-top:4px;}
 .ahi-score-lbl .ahi-tag{padding:2px 9px;border-radius:9px;background:var(--gl-3);box-shadow:inset 0 0 0 1px var(--gl-line);color:var(--text-2);font-weight:650;}
+.ahi-also .ahi-rk{margin-left:4px;padding:1px 7px;border-radius:8px;background:rgba(255,211,77,.16);box-shadow:inset 0 0 0 1px rgba(255,211,77,.5);color:var(--lit-ink);}
 .ahi-score-lbl .ahi-rk{padding:2px 9px;border-radius:9px;background:rgba(255,211,77,.16);box-shadow:inset 0 0 0 1px rgba(255,211,77,.5);color:var(--lit-ink);font-weight:800;}
 .ahi-also{font-size:.84rem;color:var(--text-2);margin-top:8px;}
 .ahi-also b{color:var(--lit-ink);font-weight:800;}
@@ -227,6 +228,11 @@ html.k-kb .ahi-box{max-height:calc(var(--vvh,100vh) - 24px);}
 @keyframes ahi-plate{from{transform:scale(.6);opacity:0;}to{transform:scale(1);opacity:1;}}
 /* the board right after a score files: the rows around it, the new one dropping into its place and the ones below
    stepping down to make room */
+.ahi-where{margin:0;}
+.ahi-where-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 6px;font-size:.84rem;font-weight:700;color:var(--text-2);}
+.ahi-where-hd b{font-family:var(--display);font-size:.95rem;font-weight:800;color:var(--lit-ink);white-space:nowrap;}
+.ahi-where .ahi-snap{margin:0;}
+.k-win-notes > b .ahi-where-in{float:right;margin-left:10px;color:var(--lit-ink);font-weight:800;}
 .ahi-snap{margin:4px 0 6px;display:flex;flex-direction:column;gap:5px;}
 .ahi-sr{display:grid;grid-template-columns:26px 30px 1fr auto;align-items:center;gap:8px;padding:6px 12px 6px 10px;border-radius:14px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);}
 .ahi-sr .avatar{width:28px;height:28px;font-size:.8rem;}
@@ -514,7 +520,8 @@ html.k-kb .ahi-box{max-height:calc(var(--vvh,100vh) - 24px);}
         <div class="ahi-score-disp">
           <div class="ahi-score-val">${esc(fmt(key, score))}</div>
           <div class="ahi-score-lbl"><span>${unitName(key)}</span>${c.label ? '<span class="ahi-tag">' + esc(c.label) + '</span>' : ''}${rank && !snap ? '<b class="ahi-rk">#' + rank + '</b>' : ''}</div>
-          ${also.map(a=>`<div class="ahi-also">Also on ${esc(conf(a.key).label || boardTitle(a.key) || a.key)}: <b>${esc(fmt(a.key, a.score))}</b></div>`).join('')}
+          ${also.map(a=>{ const r = load(a.key).findIndex(e=>e.name.trim()===ini && e.score===a.score) + 1;
+            return `<div class="ahi-also">Also on ${esc(conf(a.key).label || boardTitle(a.key) || a.key)}: <b>${esc(fmt(a.key, a.score))}</b>${r ? ` <b class="ahi-rk">#${r}</b>` : ''}</div>`; }).join('')}
         </div></div>
         <div class="ahi-r">${snap || `<div class="ahi-plate">${avHTML(who || ini, 'sm')}<span class="ahi-plate-ini">${esc(ini)}</span><small>${esc(who || '')}</small></div>`}
         <div class="ahi-acts"><button class="btn btn-primary btn-block" id="ahi-go" type="button">Continue</button>
@@ -539,12 +546,14 @@ html.k-kb .ahi-box{max-height:calc(var(--vvh,100vh) - 24px);}
   }
 
   // The board around a score that just filed: up to five rows centred on it, with #1 above when it's further down
-  function snapshot(key, ini, score){
+  // (n: rows round the score, 5 by default; 3 for a smaller look on a results card)
+  function snapshot(key, ini, score, n){
+    n = n || 5;
     const list = merged(key), at = list.findIndex(e=>!e.who && e.name.trim()===ini && e.score===score);
     if(at < 0 || list.length < 2) return '';
-    const start = Math.max(0, Math.min(at - 2, list.length - 5)), idx = [];
+    const start = Math.max(0, Math.min(at - (n >> 1), list.length - n)), idx = [];
     if(start > 0) idx.push(0, -1);
-    for(let i = start; i < Math.min(list.length, start + 5); i++) idx.push(i);
+    for(let i = start; i < Math.min(list.length, start + n); i++) idx.push(i);
     const medal = ['#ffc83d','#cfd6e4','#d9925a'];
     return '<div class="ahi-snap">' + idx.map(i=>{
       if(i < 0) return '<div class="ahi-sr-gap"></div>';
@@ -682,6 +691,44 @@ html.k-kb .ahi-box{max-height:calc(var(--vvh,100vh) - 24px);}
       if(ini && opts && opts.quiet){ insert(k, ini, sc, who); also.forEach(a=>insert(a.key, ini, a.score, who)); onDone && onDone(); return; }
       if(ini) showFiled(k, sc, ini, who, also, ()=>{ onDone && onDone(); });
       else showEntry(k, sc, ()=>{ onDone && onDone(); }, also, who);
+    },
+    // Where a score that has just filed stands on its board, as an element for a results card (Kit.win's show):
+    // a head with the board's name and the place, and the rows round the score. Null when the score isn't on it.
+    // opts: { who, title, short (the board in a few words, for the notes heading), rows } (Peggle's levels inside a full game, Tim 2026-12-18)
+    where(key, score, opts){
+      opts = opts || {};
+      const ini = iniOf(curWho(opts)); if(!ini || !(score > 0)) return null;
+      injectCSS();
+      const list = merged(key), at = list.findIndex(e=>!e.who && e.name.trim()===ini && e.score===score);
+      if(at < 0) return null;
+      const box = document.createElement('div');
+      box.className = 'ahi-where';
+      const rk = at === 0 ? 'New best' : '#' + (at + 1) + ' of ' + list.length;
+      box.innerHTML = `<div class="ahi-where-hd"><span>${esc(opts.title || boardTitle(key) || 'High scores')}</span><b>${esc(rk)}</b></div>` +
+        (list.length > 1 ? snapshot(key, ini, score, opts.rows || 3) : '');
+      // nothing on the card may scroll that fitted before: once the card is up, give up rows until it fits (#1 and
+      // the gap first, then the rows round yours, then your row: the head with the place stays), and again on a resize
+      const full = box.innerHTML;
+      function over(){ for(let e = box.parentElement; e && e !== document.body; e = e.parentElement){ if(e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return true; } return false; }
+      function fit(){
+        if(!box.isConnected) return;
+        box.innerHTML = full;
+        const sn = box.querySelector('.ahi-snap'); if(!sn) return;
+        const rows = [].slice.call(sn.children), me = sn.querySelector('.ahi-sr.me');
+        const gap = sn.querySelector('.ahi-sr-gap'), order = [];
+        if(gap){ order.push(gap.previousElementSibling, gap); }
+        rows.filter(r=>r !== me && order.indexOf(r) < 0).sort((a, b)=>Math.abs(rows.indexOf(b) - rows.indexOf(me)) - Math.abs(rows.indexOf(a) - rows.indexOf(me))).forEach(r=>order.push(r));
+        order.push(sn);
+        for(const r of order){ if(!over()) break; r.remove(); }
+        // still too tall (a phone on its side): the place rides at the end of the card's notes heading instead
+        const nb = box.parentElement && box.parentElement.querySelector('.k-win-notes > b');
+        const old = nb && nb.querySelector('.ahi-where-in'); if(old) old.remove();
+        box.style.display = '';
+        if(over() && nb){ box.style.display = 'none'; nb.appendChild(Object.assign(document.createElement('span'), { className: 'ahi-where-in', textContent: rk + (opts.short ? ' on ' + opts.short : '') })); }
+      }
+      let tries = 0;
+      (function wait(){ if(box.isConnected){ fit(); setTimeout(fit, 400); const onR = ()=>{ if(!box.isConnected) window.removeEventListener('resize', onR); else requestAnimationFrame(fit); }; window.addEventListener('resize', onR); } else if(++tries < 60) requestAnimationFrame(wait); })();
+      return box;
     },
     // Games on the High Scores cabinet page open it with their board selected (the others keep the pop-up board)
     show(key, title){
