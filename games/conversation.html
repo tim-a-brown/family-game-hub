@@ -72,6 +72,13 @@
 .ccard .depth i.on{background:var(--cc);}
 .ccard.out{animation:card-out .38s cubic-bezier(.5,0,.75,0) forwards;}
 @keyframes card-out{to{transform:translate(-115%,-6%) rotate(-14deg);opacity:0;}}
+.ccard.out-r{animation:card-out-r .38s cubic-bezier(.5,0,.75,0) forwards;}
+@keyframes card-out-r{to{transform:translate(115%,-6%) rotate(14deg);opacity:0;}}
+.ccard.in-l{animation:card-in-l .42s var(--ease);}
+@keyframes card-in-l{from{transform:translate(-115%,-6%) rotate(-14deg);opacity:0;}}
+.ccard.drag{transition:none;cursor:grabbing;}
+.ccard.home{transition:transform .26s var(--spring);}
+.ccard.drag,.ccard.drag *{user-select:none;-webkit-user-select:none;}
 .ccard.lift .in{animation:lift .32s var(--ease);}
 @keyframes lift{from{transform:rotateY(180deg) translateY(10px);}}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;border-radius:20px;border:2px dashed rgba(255,255,255,.2);color:rgba(255,255,255,.7);font-weight:650;}
@@ -650,6 +657,7 @@ html.cv-dk .stage.dk.r-tall .cats{flex-wrap:wrap;justify-content:center;overflow
     rules:
       '<p class="goal">Draw a card, read the question out loud, and talk about it. There are no wrong answers.</p>' +
       '<h3>Drawing</h3><ul><li>Tap the deck or <b>Draw</b> for a new card. Swipe the card left to draw too.</li>' +
+      '<li>Skipped one you want back? Swipe the card right to go back to the card before it.</li>' +
       '<li>Pick a category at the top, like <b>Family</b>, <b>Memories</b> or <b>Funny</b>, or leave it on <b>All</b>.</li>' +
       '<li>Tap the <b>star</b> on a card you love. The <b>Starred</b> pile keeps your favorites.</li></ul>' +
       '<h3>Answering</h3><ul><li>Answer however your table likes: one person, going around, or everyone.</li>' +
@@ -746,6 +754,7 @@ html.cv-dk .stage.dk.r-tall .cats{flex-wrap:wrap;justify-content:center;overflow
     if (!S.deck.length && !p) wrap.appendChild(el('div', { class: 'empty', text: S.cat === 'star' ? 'No starred cards yet. Tap the star on a card you love.' : 'This pile is empty. Pick another category.' }));
     if (p) wrap.appendChild(cardEl = buildCard(p, anim.flip));
     else if (S.deck.length) wrap.appendChild(cardEl = buildBack());
+    if (anim.from === 'left' && cardEl) cardEl.classList.add('in-l');
     felt.appendChild(wrap);
 
     // Who answers
@@ -756,8 +765,9 @@ html.cv-dk .stage.dk.r-tall .cats{flex-wrap:wrap;justify-content:center;overflow
   }
 
   function buildBack() {
-    var c = el('div', { class: 'ccard down', role: 'button', 'aria-label': 'Draw a card', onclick: draw });
+    var c = el('div', { class: 'ccard down', role: 'button', 'aria-label': 'Draw a card', onclick: function () { draw(); } });
     c.appendChild(el('div', { class: 'in' }, [el('div', { class: 'face' }), el('div', { class: 'back', html: '<b>Conversation<br>Starters</b>' })]));
+    swipeable(c);
     return c;
   }
   function buildCard(p, flip) {
@@ -781,14 +791,39 @@ html.cv-dk .stage.dk.r-tall .cats{flex-wrap:wrap;justify-content:center;overflow
     ]);
     c.appendChild(el('div', { class: 'in' }, [face, el('div', { class: 'back', html: '<b>Conversation<br>Starters</b>' })]));
     if (flip) requestAnimationFrame(function () { requestAnimationFrame(function () { c.classList.remove('down'); }); });
-    // Swipe left to draw the next card
-    var sx = null, sy = 0;
-    c.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-    c.addEventListener('touchend', function (e) {
-      if (sx == null) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
-      if (dx < -50 && Math.abs(dx) > Math.abs(dy) * 1.4) draw();
-    }, { passive: true });
+    swipeable(c);
     return c;
+  }
+
+  // Swipe the card: to the left draws the next card, to the right goes back to the card before.
+  // The card follows the finger (or a mouse drag); with no card to go back to it holds back and springs home.
+  function swipeable(c) {
+    var sx = null, sy = 0, dx = 0, id = null, horiz = null, moved = false;
+    function end(e) {
+      if (sx == null || (e && e.pointerId !== id)) return;
+      sx = null; c.classList.remove('drag');
+      var w = c.offsetWidth || 300, go = horiz && Math.abs(dx) > Math.min(120, Math.max(50, w * 0.18));
+      if (go && dx < 0 && S.deck.length) { c.style.transform = ''; c.classList.add('out'); draw(true); }
+      else if (go && dx > 0 && canBack()) { c.style.transform = ''; c.classList.add('out-r'); goBack(true); }
+      else { c.classList.add('home'); c.style.transform = ''; setTimeout(function () { c.classList.remove('home'); }, 260); if (go) Kit.haptic('light'); }
+      dx = 0;
+    }
+    c.addEventListener('pointerdown', function (e) {
+      if (busy || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button')) return;
+      sx = e.clientX; sy = e.clientY; dx = 0; id = e.pointerId; horiz = null; moved = false;
+    });
+    c.addEventListener('pointermove', function (e) {
+      if (sx == null || e.pointerId !== id) return;
+      var x = e.clientX - sx, y = e.clientY - sy;
+      if (horiz == null) { if (Math.abs(x) < 8 && Math.abs(y) < 8) return; horiz = Math.abs(x) > Math.abs(y); if (!horiz) { sx = null; return; } try { c.setPointerCapture(id); } catch (_) {} c.classList.add('drag'); }
+      moved = true;
+      var stop = (x < 0 && !S.deck.length) || (x > 0 && !canBack());   // nowhere to go that way: the card holds back
+      dx = stop ? x / 4 : x;
+      c.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 24) + 'deg)';
+    });
+    c.addEventListener('pointerup', end);
+    c.addEventListener('pointercancel', function (e) { dx = 0; end(e); });
+    c.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   }
 
   function whoBox(spin) {
@@ -887,7 +922,34 @@ html.cv-dk .stage.dk.r-tall .cats{flex-wrap:wrap;justify-content:center;overflow
     return pool[Math.floor(Math.random() * pool.length)];
   }
   var busy = false;
-  function draw() {
+  // Going back: the last card on the table before this one (a category change or a shuffle in between is stepped over)
+  function backIndex() {
+    for (var i = undoStack.length - 1; i >= 0; i--) {
+      var st = JSON.parse(undoStack[i]);
+      if (st.cur && st.cur !== (S && S.cur)) return i;
+    }
+    return -1;
+  }
+  function canBack() { return !!S && backIndex() >= 0; }
+  function goBack(swiped) {
+    if (!S || busy) return;
+    var i = backIndex();
+    if (i < 0) { Kit.toast('This is the first card'); return; }
+    stopTimer(); clearTimeout(spinTimer);
+    var st = JSON.parse(undoStack[i]); undoStack.length = i;
+    var old = cardEl;
+    busy = true;
+    function show() { busy = false; S = st; save(); render({ from: 'left' }); Kit.sfx('flip'); Kit.haptic('light'); }
+    if (old && old.parentNode && !swiped) { old.classList.add('out-r'); Kit.sfx('whoosh'); setTimeout(show, 300); }
+    else { if (swiped) Kit.sfx('whoosh'); setTimeout(show, swiped ? 300 : 0); }
+  }
+  // A keyboard at a desk: the right arrow draws the next card, the left arrow goes back one
+  document.addEventListener('keydown', function (e) {
+    if (!S || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.k-scrim') || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return;
+    if (e.key === 'ArrowRight' && S.deck.length) { e.preventDefault(); draw(); }
+    else if (e.key === 'ArrowLeft' && canBack()) { e.preventDefault(); goBack(); }
+  });
+  function draw(swiped) {
     if (!S || busy) return;
     if (!S.deck.length) { Kit.toast(S.cat === 'star' ? 'No more starred cards' : 'This pile is empty'); return; }
     snapshot();
@@ -902,6 +964,7 @@ html.cv-dk .stage.dk.r-tall .cats{flex-wrap:wrap;justify-content:center;overflow
     busy = true;
     function show() { busy = false; render({ flip: true, spin: S.answerer != null && S.who === 'spin' }); Kit.sfx('flip'); Kit.haptic('light'); }
     if (old && old.parentNode && !old.classList.contains('down')) { old.classList.add('out'); Kit.sfx('whoosh'); setTimeout(show, 300); }
+    else if (swiped === true) { Kit.sfx('whoosh'); setTimeout(show, 300); }
     else show();
   }
   function setCat(id) {
