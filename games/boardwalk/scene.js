@@ -560,6 +560,9 @@ export function create(canvas, opts) {
       const st = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, B.len + 0.06), new THREE.MeshBasicMaterial({ color: s > 0 ? '#ff3fa4' : '#2ad4ff' })); st.position.copy(BL(s * (B.half + 0.001), B.len / 2, 0.11)); bd.add(st); };
     side(-1); side(1);
     const back = new THREE.Mesh(new THREE.BoxGeometry(B.half * 2 + 0.12, 0.16, 0.06), M.cabSide); back.position.copy(BL(0, B.len + 0.03, 0.06)); bd.add(back);
+    // the bumper along the ledge's face: a vinyl roll the ball sinks into (core.js's PAD)
+    const roll = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, B.half * 2 - 0.05, 6, 16), new THREE.MeshStandardMaterial({ color: '#7a4fd8', roughness: 0.62, metalness: 0 }));
+    roll.rotation.z = Math.PI / 2; roll.position.copy(BL(0, B.len - 0.002, 0.114)); bd.add(roll);
   }
   // the cabinet's head: a tall box behind the board with the marquee and the score display
   const mqTex = marqueeTex(), scTex = scoreTex();
@@ -609,7 +612,7 @@ export function create(canvas, opts) {
   const ball = new THREE.Mesh(ballGeo, M.ball); scene.add(ball);
   // The ball is drawn a size up on the lane, so it reads from the foot of a long alley, and comes down to its true
   // size through the flight, reaching it where it lands on the board (the physics keep the true size throughout).
-  const BIG = 1.6;
+  const BIG = 0.0352 / R;
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(R * 3, R * 3), M.shadow); shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
   const trail = [];
   const trailMat = new THREE.MeshBasicMaterial({ color: '#ff8a2a', transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -723,7 +726,8 @@ export function create(canvas, opts) {
     if (e.r != null && lipsAll[e.r]) lipHit[e.r] = { t: performance.now(), k: 0.4 + 0.6 * k };
     if (e.u == null) return;
     const pm = pings.reduce((a, b) => (a.userData.t < b.userData.t ? a : b));
-    const w = C.world(e.u, e.v, -R + 0.003);
+    // the ring of light lies where the ball struck: on the board or on top of a rim
+    const rim = e.k === 'rim' && e.r != null ? C.RINGS.find(q => String(q.id) === String(e.r)) : null, w = C.world(e.u, e.v, -R + 0.003 + (rim ? rim.lip + 0.008 : 0));
     pm.position.copy(V(w[0], w[1], w[2])); pm.rotation.set(-Math.PI / 2 + C.TILT, 0, 0);
     pm.userData.t = performance.now(); pm.userData.k = 0.5 + 0.5 * k; pm.visible = true;
   }
@@ -750,7 +754,8 @@ export function create(canvas, opts) {
   }
 
   // ── a shot played back. Returns a promise that resolves when the ball has dropped (or come back short).
-  // on(kind, info) is called for 'roll', 'hump', 'fly', 'land', 'bounce', 'lip', 'hop', 'back', 'side', 'rim', 'drop', 'short', 'gutter'
+  // on(kind, info) is called for 'roll', 'hump', 'fly', 'land', 'bounce', 'lip', 'back', 'side', 'rim', 'drop', 'short', 'gutter',
+  // and for 'move' on every frame, with the ball's speed and what it is rolling on
   function play(res, on) {
     pull = 0; springRun = null;
     showAim(null);
@@ -854,12 +859,18 @@ export function create(canvas, opts) {
           const v = (p[1] - B.y) * ST + (p[2] - B.z) * CT, hgt = (p[1] - B.y) * CT - (p[2] - B.z) * ST - R;
           if (v > -0.05) { const w = C.world(p[0], v, -R + 0.002); shadow.position.copy(V(w[0], w[1], w[2])); shadow.rotation.set(-Math.PI / 2 + C.TILT, 0, 0); shadow.material.opacity = Math.max(0.1, 0.45 - hgt * 1.2); }
         }
+        // how fast the ball is going and what it is on, for the rumble
+        if (s.on && el < s.T) {
+          const sp = b && b[3] > a[3] ? Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / (b[3] - a[3]) : 0;
+          const lift = (p[1] - B.y) * CT - (p[2] - B.z) * ST - R;
+          s.on('move', { v: sp, on: p[2] < C.HUMP.z ? 'lane' : p[2] < C.HUMP.z + C.HUMP.len ? 'ramp' : lift < 0.004 ? 'board' : 'air' });
+        }
         if (!s.humped && p[2] >= C.HUMP.z) { s.humped = true; s.on && s.on('hump', {}); }
         if (!s.flew && p[2] >= C.HUMP.z + C.HUMP.len) { s.flew = true; s.on && s.on('fly', {}); }
         // the fire trail
         if (fire) trail.forEach((tm, i) => { const q = s.pts[Math.max(0, s.i - i * 2)]; if (q) { tm.position.copy(V(q[0], q[1], q[2])); tm.visible = true; tm.material.opacity = 0.55 * (1 - i / trail.length); } });
       }
-      while (s.evs.length && s.evs[0].t <= el) { const e = s.evs.shift(); if (e.k === 'lip' || e.k === 'hop' || e.k === 'rim' || e.k === 'side' || e.k === 'back') knock(e); s.on && s.on(e.k, e); }
+      while (s.evs.length && s.evs[0].t <= el) { const e = s.evs.shift(); if (e.k === 'lip' || e.k === 'rim' || e.k === 'side') knock(e); s.on && s.on(e.k, e); }   // (the padded back takes a ball quietly: no ring of light)
       // the camera leans in while the ball is up the alley
       // (it follows the ball's progress up the alley, so it slows as the ball slows on the ramp, and eases by time, not frames)
       const pg = s.prog, target = el < s.T ? pg * pg * (3 - 2 * pg) : 0;
@@ -875,7 +886,9 @@ export function create(canvas, opts) {
         // the drop: the ball sinks into its hole
         const d = (now - s.endT) / 1000;
         if (s.res.hole !== 'short' && s.res.hole !== 'gutter') {
-          const rg = s.res.ring, w = C.world(rg.h[0], rg.h[1], -R * Math.min(3, d * 8));
+          // (it goes in from where it met the hole's edge, not from the middle)
+          const rg = s.res.ring, q = s.pts[s.pts.length - 1], f = Math.min(1, d / 0.12), v0 = (q[1] - B.y) * ST + (q[2] - B.z) * CT, h0 = (q[1] - B.y) * CT - (q[2] - B.z) * ST - R;
+          const w = C.world(q[0] + (rg.h[0] - q[0]) * f, v0 + (rg.h[1] - v0) * f, h0 + (-R * 3 - h0) * Math.min(1, d * 3.2));
           ball.position.copy(V(w[0], w[1], w[2])); ball.scale.setScalar(Math.max(0.01, BIG * (1 - d * 2.2))); shadow.visible = false;
         } else ball.scale.setScalar(Math.max(0.01, BIG * (1 - d * 2)));
         if (d > 0.55) {

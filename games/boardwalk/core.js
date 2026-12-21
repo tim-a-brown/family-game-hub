@@ -6,8 +6,9 @@
    a plane tilted back at TILT. On the board a point is (u, v): u across (the same as x), v up the
    slope from the board's bottom edge. The rings are raised pipes; each ring has a hole at the lowest
    point between its pipe and the next one in, so a ball that settles anywhere in a ring rolls down to
-   that ring's hole. The 50 is the middle of the rings; the two 100 cups sit in the top corners behind
-   taller pipes, reached only through the air or by a ball that hops in.
+   that ring's hole. The 50 is a cup over the rings; the two 100 cups sit in the top corners. The ball
+   is a heavy wooden one: a rim it comes down on throws it to the side its weight is on, and the back
+   of the cabinet is padded, so a hard roll sinks in and drops.
 
    A shot is {x, a, s, w}: where it leaves the hand across the lane, its angle (radians, + to the
    right), its speed (m/s) and its spin (a curve, -1 to 1). Everything is deterministic: the same shot
@@ -15,9 +16,9 @@
 (function (root) {
   'use strict';
   var G = 9.81;
-  var R = 0.022;                       // ball radius (a wooden ball about 1.7 inches across)
+  var R = 0.030;                       // ball radius (a wooden ball about 2.4 inches across)
   var LANE = { len: 3.22, half: 0.30, fric: 0.20, rail: 0.55 };
-  var HUMP = { z: 3.22, len: 0.32, ang: 0.64 };   // the ramp: starts at z, curves up over len, leaves at ang
+  var HUMP = { z: 3.22, len: 0.30, ang: 0.70 };   // the ramp: starts at z, curves up over len, leaves at ang
   HUMP.S = Math.tan(HUMP.ang); HUMP.h = HUMP.len * HUMP.S * 0.5;   // (its slope grows smoothly from flat to the launch angle, so the ball leaves along it)
   var TILT = 0.68;                     // the board's tilt (about 39 degrees)
   var BOARD = { z: 3.86, y: 0.02, len: 0.70, half: 0.30 };
@@ -37,13 +38,13 @@
   // the two 100s, which sit flush in the top corners against the side walls and the backboard. The pipes are 6 to 8 cm
   // tall so their labels read. Each hole sits where a ball comes to rest in its band.
   var RINGS = [
-    { id: 10, pts: 10, c: [0, 0.356], r: 0.306, arc: 1, lip: 0.068, hop: 1.0, h: [0, 0.098, 0.04], t: 0.1 },
-    { id: 20, pts: 20, c: [0, 0.33], r: 0.18, lip: 0.062, hop: 1.3, h: [0, 0.198, 0.04], t: 0.2 },
-    { id: 30, pts: 30, c: [0, 0.315], r: 0.065, lip: 0.062, hop: 1.7, h: [0, 0.297, 0.042], cup: 1, t: 0.315 },
-    { id: 40, pts: 40, c: [0, 0.445], r: 0.065, lip: 0.066, hop: 1.9, h: [0, 0.427, 0.042], cup: 1, t: 0.445 },
-    { id: 50, pts: 50, c: [0, 0.59], r: 0.058, lip: 0.07, hop: 2.3, h: [0, 0.58, 0.04], cup: 1, t: 0.59 },
-    { id: 'L', pts: 100, c: [-0.252, 0.652], r: 0.046, lip: 0.075, hop: 2.6, h: [-0.252, 0.652, 0.038], cup: 1 },
-    { id: 'R', pts: 100, c: [0.252, 0.652], r: 0.046, lip: 0.075, hop: 2.6, h: [0.252, 0.652, 0.038], cup: 1 }
+    { id: 10, pts: 10, c: [0, 0.356], r: 0.306, arc: 1, lip: 0.09, h: [0, 0.098, 0.04], t: 0.1 },
+    { id: 20, pts: 20, c: [0, 0.33], r: 0.18, lip: 0.062, h: [0, 0.198, 0.04], t: 0.2 },
+    { id: 30, pts: 30, c: [0, 0.315], r: 0.065, lip: 0.062, h: [0, 0.297, 0.042], cup: 1, t: 0.315 },
+    { id: 40, pts: 40, c: [0, 0.445], r: 0.065, lip: 0.066, h: [0, 0.427, 0.042], cup: 1, t: 0.445 },
+    { id: 50, pts: 50, c: [0, 0.59], r: 0.058, lip: 0.07, h: [0, 0.58, 0.04], cup: 1, t: 0.59 },
+    { id: 'L', pts: 100, c: [-0.252, 0.652], r: 0.046, lip: 0.075, h: [-0.252, 0.652, 0.038], cup: 1 },
+    { id: 'R', pts: 100, c: [0.252, 0.652], r: 0.046, lip: 0.075, h: [0.252, 0.652, 0.038], cup: 1 }
   ];
 
   var WALL = 0.006;                    // half the thickness of a lip
@@ -109,143 +110,152 @@
     for (i = RINGS.length - 1; i >= 0; i--) { c = RINGS[i]; if (!c.cup && !(c.arc && v > c.c[1]) && Math.hypot(u - c.c[0], v - c.c[1]) < c.r) return c; }
     return null;
   }
-  function board(st, out, rnd) {
+  // The ball is a solid wooden sphere with weight and spin, followed in three dimensions from the ramp's edge until it
+  // drops (Tim, 2026-12-21: "more physics on those bounces around. But not so much that it's like a ping pong ball ...
+  // the skee ball has its own weight"). Everything it can touch is a surface with a give and a grip, and one rule
+  // (`touch`) works out every knock: the speed into the surface comes back by the surface's bounce, and friction turns
+  // sliding into spin and spin into sliding, as it does for a solid sphere (2/7 of the slip at most). The pipes are real
+  // pipes, standing walls with a rounded top, in the air as well as on the board: a ball that comes down on a rim is
+  // thrown to whichever side of it the ball's middle was. A hole is a gap in the board with an edge, so a slow ball drops
+  // and a fast one crosses it or catches the far edge.
+  // Here a point is (u, v, H): H is the height of the ball's middle over the board, R when it lies on it.
+  var MAT = {                          // e: the bounce of a hard knock, mu: the grip
+    board: { e: 0.18, mu: 0.5 },
+    pipe: { e: 0.28, mu: 0.3 },
+    side: { e: 0.34, mu: 0.2 },
+    pad: { e: 0.16, mu: 0.3 }
+  };
+  var TRIM = { h: 0.14 };              // the purple ledge along the board's top edge stands this high off the board
+  var LIP = 0.4;                       // how much of its rolling spin a ball keeps as it leaves the ramp
+  // the cushion on the ledge, the back and the ceiling: how deep, how hard it slows a ball sinking in, how much it drags on one
+  // pressed into it, and how it eases the ball off again
+  var PAD = { d: 0.035, c: 170, g: 60, s: 2 };
+  var TOPZ = BOARD.z + BOARD.len * CT, ROOF = 0.95;
+  function board(st, out, stopAtLanding) {
     var path = out ? [] : null, ev = out ? [] : null;
-    // the flight: world coordinates until the ball meets the board's plane
-    var x = st.x, y = st.y, z = st.z, vx = st.vx, vy = st.vy, vz = st.vz, t = st.t, dt = 1 / 240;
-    // the height of the ball's center above the board's plane
-    function above(yy, zz) { return (yy - BOARD.y) * CT - (zz - BOARD.z) * ST - R; }
-    var guard = 0;
-    while (above(y, z) > 0 && guard++ < 2000) {
-      x += vx * dt; y += vy * dt; z += vz * dt; vy -= G * dt; t += dt;
-      if (x > BOARD.half - R) { x = BOARD.half - R; vx = -Math.abs(vx) * 0.5; }
-      if (x < -BOARD.half + R) { x = -BOARD.half + R; vx = Math.abs(vx) * 0.5; }
-      // the back of the cabinet stands upright over the board's top edge: a ball thrown too hard meets it in
-      // the air and drops nearly straight down onto the top of the board, as it does off a real machine's back
-      if (z > BOARD.z + BOARD.len * CT - R && vz > 0) {
-        if (ev) ev.push({ k: 'back', t: t, u: x, v: (y - BOARD.y) * ST + (z - BOARD.z) * CT, sp: vz });
-        vz = -vz * 0.14; vx *= 0.6; if (vy > 0) vy *= 0.3;   // (it gives up most of its way forward and drops down the face of the back; only a roll just past the board's top drops into a 100, a harder one bounces farther down the board)
+    var x0 = st.x, dy0 = st.y - BOARD.y, dz0 = st.z - BOARD.z;
+    var u = x0, v = dy0 * ST + dz0 * CT, H = dy0 * CT - dz0 * ST;
+    var vu = st.vx, vv = st.vy * ST + st.vz * CT, vh = st.vy * CT - st.vz * ST;
+    // it leaves the ramp turning, slower than it rolls (it skids on the ramp's polished lip): its spin is about the axis across the lane
+    var sp0 = LIP * Math.hypot(st.vy, st.vz) / R, wu = sp0, wv = 0, wh = 0;
+    var t = st.t, dt = 1 / 480, gv = -G * ST, gh = -G * CT, ROLL = 0.6;
+    var land = null, hopped = 0, still = 0, nudge = 0, last = {}, over = null, k;
+
+    // one contact. (nu, nv, nh) points from the surface to the ball's middle; J, when given, is a push already worked out
+    // (a cushion's), which only adds its friction. Returns the speed into the surface.
+    function touch(nu, nv, nh, m, J) {
+      var vn = vu * nu + vv * nv + vh * nh, jn;
+      if (J != null) jn = J;
+      else {
+        if (vn >= 0) return 0;
+        // a gentle touch has no bounce left in it; a hard knock has all of the surface's
+        var e = m.e * Math.max(0, Math.min(1, (-vn - 0.12) / 0.6));
+        jn = -(1 + e) * vn;
+        vu += jn * nu; vv += jn * nv; vh += jn * nh;
       }
-      // the net over the board stops a lob that would fly over the cabinet
-      if (y > 0.95 && vy > 0) vy = -vy * 0.3;
-      if (path) path.push([x, y, z, t]);
-      if (y < -0.3) return { pts: 0, hole: 'gutter', path: path, ev: ev, t: t, why: 'short' };
+      // the slip where the ball meets the surface: its speed along it, plus what its spin adds there
+      var cu = -R * nu, cv = -R * nv, ch = -R * nh, vn2 = vu * nu + vv * nv + vh * nh;
+      var su = vu - vn2 * nu + (wv * ch - wh * cv), sv = vv - vn2 * nv + (wh * cu - wu * ch), sh = vh - vn2 * nh + (wu * cv - wv * cu);
+      var sl = Math.sqrt(su * su + sv * sv + sh * sh);
+      if (sl > 1e-6) {
+        var jt = Math.min(m.mu * jn, sl * 2 / 7) / sl, fu = -su * jt, fv = -sv * jt, fh = -sh * jt, q = 2.5 / (R * R);
+        vu += fu; vv += fv; vh += fh;
+        wu += q * (cv * fh - ch * fv); wv += q * (ch * fu - cu * fh); wh += q * (cu * fv - cv * fu);
+      }
+      return -vn;
     }
-    // into board coordinates
-    var u = x, v = (y - BOARD.y) * ST + (z - BOARD.z) * CT, h = 0.001;
-    var vu = vx, vv = vy * ST + vz * CT, vh = vy * CT - vz * ST;
-    var land = { u: u, v: v };
-    if (ev) ev.push({ k: 'land', t: t, u: u, v: v, sp: Math.hypot(vu, vv, vh) });
-    var gv = -G * ST, gh = -G * CT, roll = 0.6, still = 0, bounces = 0, hopped = 0, nudge = 0;
-    var wallMemo = {};
-    for (var n = 0; n < 240 * 14; n++) {
+    // a cushioned surface d away from the ball's middle: from PAD.d out it slows the ball more the deeper it sinks, then the wall itself
+    function pad(d, nu, nv, nh, kind) {
+      if (d > R + PAD.d) return;
+      var vn = -(vu * nu + vv * nv + vh * nh), sink = Math.min(1, (R + PAD.d - d) / PAD.d);
+      // the cushion fills out again behind the ball and eases it off, so it falls free
+      if (vn <= 0.05) { var ps = PAD.s * sink * dt; vu += ps * nu; vv += ps * nv; vh += ps * nh; if (vn <= 0) return; }
+      else { var drag = 1 - Math.min(0.5, PAD.g * sink * dt); vu *= drag; vv *= drag; vh *= drag; vn *= drag; }
+      if (vn > 0.5) say(kind, vn);
+      if (d > R) {
+        var j = Math.min(vn, vn * PAD.c * (R + PAD.d - d) / PAD.d * dt);
+        vu += j * nu; vv += j * nv; vh += j * nh; touch(nu, nv, nh, MAT.pad, j);
+      } else { touch(nu, nv, nh, MAT.pad); u += (R - d) * nu; v += (R - d) * nv; H += (R - d) * nh; }
+    }
+    // a knock worth hearing and seeing, once for each time the ball meets that surface
+    function say(kind, sp, id) {
+      var key = kind + (id == null ? '' : id), fresh = last[key] == null || t - last[key] > 0.05;
+      last[key] = t;
+      if (!fresh || !ev) return;
+      var e = { k: kind, t: t, u: u, v: v, sp: sp }; if (id != null) e.r = id; ev.push(e);
+    }
+    function landed(sp) { if (!land) { land = { u: u, v: Math.max(0, Math.min(BOARD.len, v)) }; if (ev) ev.push({ k: 'land', t: t, u: u, v: v, sp: sp }); return true; } return false; }
+
+    for (var n = 0; n < 480 * 14; n++) {
       t += dt;
-      var air = h > 0.0005 || vh > 0.05;
-      if (air) { vh += gh * dt; } else { h = 0; vh = 0; }
-      vv += gv * dt;
-      if (!air) {
-        var sp = Math.hypot(vu, vv);
-        var dec = roll * dt;
-        if (sp > dec) { vu -= vu / sp * dec; vv -= vv / sp * dec; }
-      }
-      u += vu * dt; v += vv * dt; h += vh * dt;
-      if (h < 0) {
-        // a landing: bounce or settle
-        var vn = -vh; h = 0;
-        if (ev && vn > 0.6) ev.push({ k: 'bounce', t: t, u: u, v: v, sp: vn });
-        bounces++;
-        vh = vn > 0.35 ? vn * 0.30 : 0;
-        // the board's felt takes most of a landing: the first one leaves the ball nearly where it came down
-        var keep = bounces === 1 ? 0.5 : 1 - 0.5 * Math.min(1, vn / 2.0);
-        vu *= keep; vv *= keep;
-        // landing over a hole: in it goes, unless it's moving too fast and skips across
-        var hz = holeAt(u, v);
-        // a cup's rim: a ball that comes down on the edge of the 50 or a 100 kicks out over the lip
-        var cp = regionAt(u, v);
-        if (cp && cp.cup && vn > 1.2) {
-          var cdx = u - cp.c[0], cdy = v - cp.c[1], cd = Math.hypot(cdx, cdy) || 1e-6;
-          // a 100 cup sits flush against the backboard and the side wall, so its rim stands only on the sides that face the board
-          var flush = cp.pts === 100 && (cdy > 0 || cdx * cp.c[0] > 0);
-          if (!flush && cd > cp.r * (cp.pts === 100 ? 0.55 : 0.78)) {
-            var kick = cp.pts === 100 ? 0.9 : 0.45; vu = cdx / cd * kick + vu; vv = cdy / cd * kick + vv; vh = Math.max(vh, kick); h = cp.lip + 0.003;
-            if (ev) ev.push({ k: 'rim', t: t, u: u, v: v, sp: vn, r: cp.id });
-            continue;
-          }
-        }
-        if (hz && Math.hypot(vu, vv) < 2.4) return finish(hz, 'drop');
-      }
-      // the backboard and the side walls
-      if (v > BOARD.len - R) { v = BOARD.len - R; vv = -Math.abs(vv) * 0.42; if (ev && Math.abs(vv) > 0.4) ev.push({ k: 'back', t: t, u: u, v: v, sp: Math.abs(vv) }); }
-      if (u > BOARD.half - R) { u = BOARD.half - R; vu = -Math.abs(vu) * 0.45; if (ev && Math.abs(vu) > 0.4) ev.push({ k: 'side', t: t, u: u, v: v, sp: Math.abs(vu) }); }
-      if (u < -BOARD.half + R) { u = -BOARD.half + R; vu = Math.abs(vu) * 0.45; if (ev && Math.abs(vu) > 0.4) ev.push({ k: 'side', t: t, u: u, v: v, sp: Math.abs(vu) }); }
-      // the lips
-      for (var i = 0; i < RINGS.length; i++) {
-        var rg = RINGS[i];
-        if (h > rg.lip) continue;
-        var dx = u - rg.c[0], dy = v - rg.c[1], d = Math.hypot(dx, dy) || 1e-6;
+      vv += gv * dt; vh += gh * dt;
+      u += vu * dt; v += vv * dt; H += vh * dt;
+      // the pipes
+      if (H < 0.09 + WALL + R) for (k = 0; k < RINGS.length; k++) {
+        var rg = RINGS[k];
+        if (H > rg.lip + WALL + R) continue;
+        var dx = u - rg.c[0], dy = v - rg.c[1];
         if (rg.arc && dy > 0) continue;               // (the 10 has no pipe above its middle: the board is open there)
-        var gap = Math.abs(d - rg.r);
-        if (gap < R + WALL) {
-          var nx = dx / d, ny = dy / d, inside = d < rg.r;
-          var sgn = inside ? -1 : 1;                  // the way back to the side the ball is on
-          var vr = (vu * nx + vv * ny) * -sgn;          // speed into the lip
-          if (vr <= 0) continue;
-          var key = i + (inside ? 'i' : 'o');
-          if (vr > rg.hop && vv > 0 && wallMemo[key] !== n - 1) {   // (only a ball running up the board rides a pipe's rounded top; one coming down meets its face)
-            // fast enough to ride up the rounded lip and hop over it
-            vh = Math.max(vh, Math.min(1.6, vr * 0.55)); h = Math.max(h, rg.lip + 0.002);
-            vu *= 0.8; vv *= 0.8; hopped++;
-            if (ev) ev.push({ k: 'hop', t: t, u: u, v: v, sp: vr, r: rg.id });
-          } else {
-            // a clack off the lip
-            // (the pipe takes some of it: 0.48 of the speed into it comes back, and a light scrub along its face, felt over a roll along it)
-            var vn2 = vr * (1 + 0.48);
-            vu += nx * vn2 * sgn; vv += ny * vn2 * sgn;
-            var tu = -ny, tv = nx, vt = vu * tu + vv * tv, nn = (vu * nx + vv * ny);
-            vt *= 0.997; vu = nn * nx + vt * tu; vv = nn * ny + vt * tv;
-            // a hard knock pops the ball up off the board a little, so the bounce reads
-            if (vr > 0.6 && !air) { vh = Math.max(vh, Math.min(0.55, vr * 0.3)); h = Math.max(h, 0.001); }
-            var push = R + WALL - gap + 0.0005;
-            u += nx * push * sgn; v += ny * push * sgn;
-            // a ball that lands square on top of a round lip rolls off one side of it
-            if (Math.abs(nx) < 0.06) { var side = vu !== 0 ? (vu > 0 ? 1 : -1) : (u > rg.c[0] ? 1 : u < rg.c[0] ? -1 : (n % 2 ? 1 : -1)); vu += side * 0.12; }
-            if (ev && vr > 0.3) ev.push({ k: 'lip', t: t, u: u, v: v, sp: vr, r: rg.id });
+        var d = Math.sqrt(dx * dx + dy * dy) || 1e-6, q = d - rg.r;
+        if (Math.abs(q) > WALL + R) continue;
+        var up = H - rg.lip, dist = up > 0 ? Math.sqrt(q * q + up * up) : Math.abs(q);
+        if (dist >= WALL + R) continue;
+        if (dist < 1e-6) { q = 1e-6; dist = 1e-6; }
+        var nr = q / dist, nh = up > 0 ? up / dist : 0, nu = dx / d * nr, nv = dy / d * nr;
+        var hit = touch(nu, nv, nh, MAT.pipe), push = WALL + R - dist;
+        u += nu * push; v += nv * push; H += nh * push;
+        if (hit > 0.3) { var first = landed(hit); if (first && nh > 0.35 && Math.abs(nr) > 0.45) hopped = 1; if (!first || hit > 0.8) say(nh > 0.35 ? 'rim' : 'lip', hit, rg.id); }
+      }
+      // the board, or the hole in it
+      if (H < R) {
+        over = null;
+        for (k = 0; k < RINGS.length; k++) { var hh = RINGS[k].h; if (Math.hypot(u - hh[0], v - hh[1]) < hh[2]) { over = RINGS[k]; break; } }
+        if (over) {
+          if (H < R * 0.25) return finish(over, 'drop');
+          var ex = u - over.h[0], ey = v - over.h[1], ed = Math.sqrt(ex * ex + ey * ey) || 1e-6, gap = over.h[2] - ed, el = Math.sqrt(gap * gap + H * H) || 1e-6;
+          if (el < R) {
+            var eu = -ex / ed * gap / el, evv = -ey / ed * gap / el, eh = H / el;
+            var eh2 = touch(eu, evv, eh, MAT.board); u += eu * (R - el); v += evv * (R - el); H += eh * (R - el);
+            if (eh2 > 0.4 && !landed(eh2)) say('bounce', eh2);
           }
-          wallMemo[key] = n;
+        } else if (v > 0) {
+          var bn = touch(0, 0, 1, MAT.board); H = R;
+          if (!land) { landed(Math.sqrt(vu * vu + vv * vv + bn * bn)); last.bounce = t; } else if (bn > 0.5) say('bounce', bn);
+          // rolling on it: the board's cork drags a little on the ball
+          var sp = Math.sqrt(vu * vu + vv * vv), dec = ROLL * dt;
+          if (sp > dec) { vu -= vu / sp * dec; vv -= vv / sp * dec; } else { vu = 0; vv = 0; }
         }
       }
-      if (path && (n % 2 === 0)) { var wp = world(u, v, h); path.push([wp[0], wp[1], wp[2], t]); }
-      // rolling over a hole: slow enough and it drops
-      if (!air || h < 0.004) {
-        var hz2 = holeAt(u, v);
-        if (hz2 && Math.hypot(vu, vv) < 1.25) return finish(hz2, 'drop');
+      if (land && stopAtLanding) return { land: land };
+      // the side walls
+      if (Math.abs(u) > BOARD.half - R) { var sd = u > 0 ? 1 : -1, sv2 = touch(-sd, 0, 0, MAT.side); u = sd * (BOARD.half - R); if (sv2 > 0.35) say('side', sv2); }
+      // the padded ledge along the board's top edge: its face, its edge, its top
+      if (v > BOARD.len - R - PAD.d && H < TRIM.h + R + PAD.d) {
+        var tv = Math.max(0, BOARD.len - v), th = Math.max(0, H - TRIM.h);
+        if (tv > 0 || th > 0) { var td = Math.sqrt(tv * tv + th * th); pad(td, 0, -tv / td, th / td, 'back'); }
+        else { v = BOARD.len; }
       }
+      // the back of the cabinet, standing upright over the ledge, and the net across the top: both give
+      var z = BOARD.z + v * CT - H * ST, y = BOARD.y + v * ST + H * CT;
+      pad(TOPZ - z, 0, -CT, ST, 'back');
+      pad(ROOF - y, 0, -ST, -CT, 'back');
+      if (path && n % 4 === 0) { var wp = world(u, v, H - R); path.push([wp[0], wp[1], wp[2], t]); }
       // the gutter at the bottom
-      if (v < 0.03) return { pts: 0, hole: 'gutter', path: path, ev: ev, t: t, land: land, end: { u: u, v: v }, hop: hopped, why: 'gutter' };
-      if (Math.hypot(vu, vv, vh) < 0.02 && !air) {
-        // balanced on a lip: a ball never stays there, it tips off to one side
-        // (tipped down the slope and toward the middle, so nothing can rest wedged against a cup or a wall)
-        if (++still > 30) { if (nudge++ < 6) { vu = (u >= 0 ? -0.2 : 0.2) * (nudge % 2 ? 1 : -0.6); vv = -0.3; h = Math.max(h, 0.001); still = 0; } else break; }
+      if (v < 0.02 && (land || y < BOARD.y - 0.02)) return { pts: 0, hole: 'gutter', path: path, ev: ev, t: t, land: land, end: { u: u, v: v }, hop: 0, why: land ? 'gutter' : 'short' };
+      if (Math.sqrt(vu * vu + vv * vv + vh * vh) < 0.025) {
+        // balanced on a rim: a ball never stays there, it tips off to one side
+        if (++still > 60) { if (nudge++ < 6) { vu += (u >= 0 ? -0.15 : 0.15) * (nudge % 2 ? 1 : -1.3); vv -= 0.1; still = 0; } else break; }
       } else still = 0;
     }
     // it came to rest without a hole under it: count the ring it lies in
     var rr = regionAt(u, v);
     if (rr) return finish(rr, 'rest');
-    return { pts: 0, hole: 'gutter', path: path, ev: ev, t: t, land: land, end: { u: u, v: v }, hop: hopped, why: 'gutter' };
+    return { pts: 0, hole: 'gutter', path: path, ev: ev, t: t, land: land, end: { u: u, v: v }, hop: 0, why: 'gutter' };
 
     function finish(rg, how) {
+      if (path) { var wf = world(u, v, H - R); path.push([wf[0], wf[1], wf[2], t]); }
       return { pts: rg.pts, hole: String(rg.id), ring: rg, path: path, ev: ev, t: t, land: land, end: { u: rg.h[0], v: rg.h[1] }, hop: hopped, how: how };
     }
-  }
-  function holeAt(u, v) {
-    for (var i = 0; i < RINGS.length; i++) {
-      var rg = RINGS[i], hh = rg.h;
-      if (Math.hypot(u - hh[0], v - hh[1]) < hh[2] - R * 0.35) {
-        // the hole lies in this ring's cup: make sure the ball is in that cup and not the next one in
-        if (regionAt(u, v) === rg) return rg;
-      }
-    }
-    return null;
   }
 
   // A whole shot: the lane, the flight and the board. full: keep the path and events for drawing.
@@ -260,21 +270,16 @@
   function landing(shot) {
     var ln = lane(shot, false);
     if (!ln.ok) return null;
-    var x = ln.x, y = ln.y, z = ln.z, vx = ln.vx, vy = ln.vy, vz = ln.vz, dt = 1 / 240;
-    for (var k = 0; k < 2000; k++) {
-      x += vx * dt; y += vy * dt; z += vz * dt; vy -= G * dt;
-      if ((y - BOARD.y) * CT - (z - BOARD.z) * ST - R <= 0) break;
-    }
-    return { u: Math.max(-BOARD.half, Math.min(BOARD.half, x)), v: Math.min(BOARD.len, (y - BOARD.y) * ST + (z - BOARD.z) * CT) };
+    return board(ln, false, true).land || null;
   }
 
   // ── Robots ──────────────────────────────────────────────────────────────────
   // Each skill aims at a hole it rates by its own steadiness, then its hand shakes by that much.
   var LEVELS = {
-    easy: { sx: 0.05, ss: 0.17, sa: 0.016, aim: [30, 40], look: 0 },
-    normal: { sx: 0.03, ss: 0.1, sa: 0.008, aim: [30, 40, 50], look: 6 },
-    hard: { sx: 0.014, ss: 0.075, sa: 0.035, aim: [40, 50, 100], look: 12 },
-    expert: { sx: 0.012, ss: 0.10, sa: 0.025, aim: [40, 50, 100], look: 16 }
+    easy: { sx: 0.045, ss: 0.15, sa: 0.014, aim: [30, 40], look: 0 },
+    normal: { sx: 0.025, ss: 0.075, sa: 0.0065, aim: [30, 40, 50], look: 6 },
+    hard: { sx: 0.014, ss: 0.075, sa: 0.024, aim: [40, 50, 100], look: 12 },
+    expert: { sx: 0.012, ss: 0.09, sa: 0.017, aim: [40, 50, 100], look: 16 }
   };
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function gauss(r) { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -282,7 +287,7 @@
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
   var LOB = 4.6;                       // the fastest roll that still lands on the board itself; faster ones meet the back wall
   var BANK = 5.6;                      // the hardest roll the robots throw: a ball that meets the back drops down its face onto the board's top, where the 100s are
-  var AIMS = null, AIMS0 = {"10":{"s":4.02,"a":-0.024},"20":{"s":2.96,"a":-0.012},"30":{"s":3.24,"a":0},"40":{"s":3.66,"a":0},"50":{"s":4.2,"a":0},"L":{"s":4.58,"a":-0.063},"R":{"s":4.58,"a":0.063}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var AIMS = null, AIMS0 = {"10":{"s":4.08,"a":-0.024},"20":{"s":3.42,"a":-0.024},"30":{"s":3.32,"a":-0.003},"40":{"s":3.72,"a":0},"50":{"s":4.24,"a":0},"L":{"s":4.76,"a":-0.069},"R":{"s":4.76,"a":0.069}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }

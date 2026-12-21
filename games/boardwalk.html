@@ -158,7 +158,7 @@
     'Every hole is worth the number printed on the pipe round it: 40 in the top cup of the middle column and 30 in the cup under it, 20 in the ring round those two cups, 10 in the big curve round the 20, 50 in the cup above it all, and 100 in the two cups in the top corners. A ball that misses up top rolls back down the board along the side walls into the 10.</p>' +
     '<h3>How to roll</h3><p>Put your finger on the lane and flick it up toward the target. A faster flick rolls the ball harder and farther: a gentle one finds the 10, a quicker one the 30 and the 40, a quicker one still the 50 at the top, and a hard one aimed a little to the side the 100s. Roll too hard at a 100 and the ball hits the back and drops to the 10. ' +
     'Flick a little to the left or right to aim, and start your flick to one side to roll from there. A flick that curves puts a curve on the ball.</p>' +
-    '<p>Each ring is a short length of pipe standing up off the board, the inner ones a little taller. A ball running up the board may hop over a pipe into the next ring; one rolling back down meets the pipe and drops into its ring\'s hole. A ball that misses every ring rolls down to the gutter and scores nothing. A ball too slow to climb the hump comes back.</p>' +
+    '<p>Each ring is a short length of pipe standing up off the board, the inner ones a little taller. A ball that comes down on a rim bounces to one side of it or the other, so it can kick into a cup or right back out. One rolling back down the board meets the pipe and drops into its ring\'s hole. The back of the cabinet is padded, so a ball that hits it drops down the board. A ball that misses every ring rolls into the gutter and scores nothing. A ball too slow to climb the hump comes back.</p>' +
     '<h3>A game</h3><p>Everyone rolls three balls a turn. In Classic and Hot Rings a game is three turns each, nine balls, and the highest total wins.</p>' +
     '<h3>Hot Rings</h3><p>Before each ball one hole lights up. A ball that drops in the lit hole scores three times as much.</p>' +
     '<h3>Ring Climb</h3><p>Drop a ball in the 10, then the 20, the 30, the 40 and the 50, in that order. A ball in any other hole doesn\'t count. ' +
@@ -469,23 +469,22 @@
     if (!l.length) { box.innerHTML = '<p class="k-dim">Roll a few balls and each flick shows up here with how fast your finger moved and where the ball went.</p>'; }
     else {
       var fs = l.map(function (x) { return x.f; }).sort(function (a, b) { return a - b; }), mid = fs[Math.floor(fs.length / 2)];
-      box.innerHTML = '<p class="k-dim">Your typical flick moves ' + mid.toFixed(2) + ' screen heights a second. A flick of about 1.5 rolls the ball into the 50.</p>' +
+      box.innerHTML = '<p class="k-dim">Your typical flick moves ' + mid.toFixed(2) + ' screen heights a second. A flick of about 2 rolls the ball into the 50.</p>' +
         '<table><thead><tr><th>Finger</th><th>Ball</th><th>Where it went</th></tr></thead><tbody>' +
         l.map(function (x) { return '<tr><td>' + x.f.toFixed(2) + '</td><td>' + x.s.toFixed(1) + ' m/s</td><td>' + holeName(x.h) + '</td></tr>'; }).join('') + '</tbody></table>';
     }
     Kit.sheet({ title: 'Your flicks', node: box });
   }
   function onBallEvent(k, e, res) {
-    if (k === 'roll') Snd.roll(1);
+    if (k === 'move') Snd.rumble(e.v, e.on);
     else if (k === 'hump') { Snd.thunk(); }
-    else if (k === 'fly') { Snd.roll(0); Snd.whoosh(); }
-    else if (k === 'land') { Snd.land(Math.min(1, (e.sp || 2) / 5)); Kit.haptic('light'); Snd.roll(0.5); }
+    else if (k === 'fly') Snd.whoosh();
+    else if (k === 'land') { Snd.land(Math.min(1, (e.sp || 2) / 5)); Kit.haptic('light'); }
     else if (k === 'bounce') Snd.land(Math.min(1, (e.sp || 1) / 4) * 0.6);
     else if (k === 'lip' || k === 'side' || k === 'rim') { Snd.clack(Math.min(1, (e.sp || 0.5) / 1.6)); if ((e.sp || 0) > 0.6) Kit.haptic('light'); }
-    else if (k === 'hop') { Snd.clack(0.8); }
-    else if (k === 'back') Snd.thud(0.8);
-    else if (k === 'drop') { Snd.roll(0); Snd.drop(e.pts); }
-    else if (k === 'gutter' || k === 'short') { Snd.roll(0); Snd.gutter(); }
+    else if (k === 'back') Snd.pad(Math.min(1, (e.sp || 1) / 4));
+    else if (k === 'drop') { Snd.rumble(0); Snd.drop(e.pts); }
+    else if (k === 'gutter' || k === 'short') { Snd.rumble(0); Snd.gutter(); }
   }
   function afterBall(res, shot) {
     var p = P(), base = res.pts, hot = hotNow(), mult = 1;
@@ -586,8 +585,8 @@
     } else if (base === 50) {
       Kit.callout('50!', RING_COL[50]);
     } else if (base > 0 && res.hop && base >= 30) {
-      Kit.callout('It hopped in!', RING_COL[base]);
-      note(1, p.name + '’s ball hopped a lip into the ' + base);
+      Kit.callout('In off the rim!', RING_COL[base]);
+      note(1, p.name + '’s ball bounced off a rim into the ' + base);
     } else if (res.hole === 'short') {
       Kit.callout('Too gentle to climb the hump', '#8a87a6');
     }
@@ -773,7 +772,7 @@
 
   // ── Sound: the roll's rumble, the clack of a lip, the drop and its bell ───
   var Snd = (function () {
-    var ac = null, rumble = null, rg = null;
+    var ac = null, rumble = null, rg = null, rf = null;
     function on() { try { return localStorage.getItem('gn_sound') !== '0' && !window.__KIT_SNAP; } catch (e) { return true; } }
     function ctx() { if (!on()) return null; if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); } if (ac.state === 'suspended') ac.resume(); return ac; }
     function noiseBuf(a, sec) { var n = Math.floor(a.sampleRate * sec), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
@@ -789,16 +788,47 @@
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); s.stop(t + dur + 0.05);
     }
+    // A wooden ball on a hollow wooden alley, three seconds that loop, at 4 m/s: noise ringing in the boards at four low
+    // pitches, swelling once a turn of the ball (21 times a second) and knocking at the joints, pressed hard enough that
+    // its overtones reach a phone's small speaker, which has no real bass
+    function rumbleBuf(a) {
+      var sr = a.sampleRate, sec = 3, n = sr * sec, x = Math.floor(sr * 0.25), b = a.createBuffer(1, n, sr), d = b.getChannelData(0), o = new Float32Array(n + x);
+      var res = [[88, 5, 0.42], [172, 6, 0.8], [305, 5, 1.05], [560, 3, 0.85]].map(function (r) { var w = Math.PI * 2 * r[0] / sr, q = Math.exp(-w / (2 * r[1])); return { c: 2 * q * Math.cos(w), q: q * q, g: r[2] * (1 - q), a: 0, b: 0 }; });
+      var knock = 0, next = 0, turn = 21, sum = 0, i, j;
+      for (i = 0; i < n + x; i++) {
+        if (i >= next) { knock = 0.8 + Math.random() * 1.4; next = i + sr * (0.05 + Math.random() * 0.05); }
+        knock *= 1 - 90 / sr;
+        var ph = i / sr * turn * Math.PI * 2, swell = 0.62 + 0.3 * Math.sin(ph) + 0.12 * Math.sin(ph * 2 + 1), v = (Math.random() * 2 - 1) * (swell + knock), y = 0;
+        for (j = 0; j < 4; j++) { var r = res[j], z = v + r.c * r.a - r.q * r.b; r.b = r.a; r.a = z; y += z * r.g; }
+        o[i] = y; sum += y * y;
+      }
+      var k = 0.9 / Math.sqrt(sum / (n + x));
+      for (i = 0; i < n; i++) { var f = i < x ? i / x : 1; d[i] = Math.tanh((o[i] * Math.sqrt(f) + (i < x ? o[n + i] * Math.sqrt(1 - f) : 0)) * k) * 0.8; }
+      return b;
+    }
     return {
-      start: function () { var a = ctx(); if (!a || rumble) return; rumble = a.createBufferSource(); rumble.buffer = noiseBuf(a, 2); rumble.loop = true;
-        var f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260; rg = a.createGain(); rg.gain.value = 0;
-        rumble.connect(f); f.connect(rg); rg.connect(a.destination); rumble.start(); },
-      roll: function (v) { var a = ctx(); if (!a || !rg) return; rg.gain.setTargetAtTime(v * 0.22, a.currentTime, v ? 0.05 : 0.12); },
+      start: function () {
+        var a = ctx(); if (!a || rumble) return;
+        rumble = a.createBufferSource(); rumble.buffer = rumbleBuf(a); rumble.loop = true;
+        rf = a.createBiquadFilter(); rf.type = 'lowpass'; rf.frequency.value = 900; rf.Q.value = 0.5;
+        rg = a.createGain(); rg.gain.value = 0;
+        rumble.connect(rf); rf.connect(rg); rg.connect(a.destination); rumble.start();
+      },
+      // the ball rolling: v its speed, on what it is on. Louder, higher and quicker the faster it goes; silent in the air
+      rumble: function (v, on) {
+        if (!rg || !ac) return;
+        var k = Math.min(1.25, (v || 0) / 4), t = ac.currentTime;
+        var vol = !v || on === 'air' ? 0 : on === 'board' ? 0.22 * Math.min(1, k * 1.6) : on === 'ramp' ? 0.75 * k : 0.6 * Math.pow(k, 0.8);
+        rg.gain.setTargetAtTime(vol, t, vol ? 0.025 : 0.035);
+        if (vol) { rumble.playbackRate.setTargetAtTime(0.5 + 0.5 * k, t, 0.03); rf.frequency.setTargetAtTime(on === 'board' ? 520 : on === 'ramp' ? 1150 : 900, t, 0.03); }
+      },
       thunk: function () { tone(140, 0, 0.12, 'sine', 0.22, 90); burst(0, 0.06, 0.08, 500, 1.2); },
       whoosh: function () { burst(0, 0.25, 0.04, 900, 0.7); },
       land: function (k) { tone(110, 0, 0.14, 'sine', 0.12 + 0.2 * k, 70); burst(0, 0.07, 0.06 + 0.12 * k, 700, 1.1); },
-      thud: function (k) { tone(90, 0, 0.18, 'sine', 0.2 * k, 55); burst(0, 0.09, 0.1 * k, 380, 1); },
-      clack: function (k) { burst(0, 0.035, 0.05 + 0.15 * k, 2400, 2.2); tone(900 + Math.random() * 300, 0, 0.04, 'triangle', 0.04 + 0.06 * k); },
+// the padded back: a soft, dull thump with no crack in it
+      pad: function (k) { tone(120, 0, 0.16 + 0.08 * k, 'sine', 0.1 + 0.22 * k, 58); burst(0, 0.14, 0.04 + 0.08 * k, 210, 0.7); },
+      // a solid wooden ball on a pipe: a low knock under the click
+      clack: function (k) { burst(0, 0.03, 0.03 + 0.1 * k, 1500, 1.6); tone(430 + Math.random() * 90, 0, 0.06, 'triangle', 0.06 + 0.12 * k, 300); tone(170, 0, 0.09, 'sine', 0.05 + 0.16 * k, 105); },
       drop: function (pts) {
         tone(180, 0, 0.16, 'sine', 0.25, 80); burst(0.02, 0.1, 0.12, 450, 1);
         var notes = pts >= 100 ? [784, 988, 1175, 1568, 1976] : pts >= 50 ? [784, 1047, 1319] : pts >= 30 ? [659, 880] : [587];

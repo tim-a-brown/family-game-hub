@@ -2322,6 +2322,25 @@ Underlying principles for everything:
   `games/boardwalk/scene.js` (`BWScene`), history `hist/boardwalk.js`, demo `games/demos/boardwalk.js`,
   `node scripts/boardwalk-sim.js` (every speed up the lane, each skill's average over 400 balls; `--aims` prints the
   robots' aiming table, `AIMS0` in core.js, to paste in after any change to the lane, hump, board or rings).
+- **The bounces are a heavy wooden ball's** (Tim, 2026-12-21, with a recording: a ball that came down on the right rim of
+  the 50 counted as 50; "there needs to be more of a cushion" at the back; "more physics on those bounces ... not so much
+  that it's like a ping pong ball ... the skee ball has its own weight"). From the ramp's edge until it drops, `board()` in
+  core.js follows one solid sphere with spin in three dimensions (radius `R` 0.030, a real ball's; steps of 1/480 s, about
+  0.2 ms a roll). Every contact goes through `touch`: the surface's bounce (`MAT.e`: board .18, pipe .28, side wall .34, pad
+  .16, fading to none for a gentle touch) and its grip, at most 2/7 of the slip. The pipes are walls with a rounded top in
+  the air too, so a ball that comes down on a rim goes to the side its middle was on (right side of the 50: 95 in 100
+  end in the 10). A hole is a gap with an edge a fast ball can cross. The ledge along the board's top (`TRIM`), the back and
+  the ceiling are padded (`PAD`, `pad()`: a cushion 3.5 cm deep that slows the ball as it sinks in, drags on it, then
+  eases it off), drawn as a vinyl roll along the ledge; the ball no longer passes behind the ledge. The 10's curve is
+  9 cm tall so bounced balls stay in it; a few in a hundred still go in the gutter (about one in ten for the hardest
+  flick). `res.hop` now means the first thing the ball struck was a rim ("In off the rim!"). This replaces what
+  the notes below say of pipe bounces, scrub, hops, kick-outs, the back's 0.14 and the first landing's `keep`. **A little more arc** (the same day): the ramp
+  leaves at 0.70 rad over 0.30 m, and the ball keeps 0.4 of its rolling spin (`LIP`).
+- **The rumble** (Tim, the same day: "a good rumble from the skee ball as it goes up the alley"): `rumbleBuf` in
+  boardwalk.html makes three seconds of a ball on a hollow wooden alley once (two thirds of it above 100 Hz, so a phone's
+  speaker plays it), and `Snd.rumble(v, on)` sets its loudness, pitch and brightness from the ball's speed on every frame
+  (scene.js calls back 'move'): full on the lane and ramp, silent in the air, low on the board. The back is a dull thump
+  (`Snd.pad`), a rim a low wooden knock (`Snd.clack`).
 - Physics: a ball rolls up the lane (3.22 m to the hump: Tim, 2026-12-10, first "twice as long", then "1.4x its current length";
   the room's fixed pieces in scene.js are placed by `DZ`, the extra length), climbs the hump, flies onto a tilted board and bounces and rolls there; concentric
   pipes 10 to 50 with a hole at the bottom of each band and the 50 in the middle, two 100 cups in the top corners; lips a
@@ -2349,7 +2368,7 @@ Underlying principles for everything:
   of real time while the ball is in the air and moving slowly up or down, so its turn at the top and its drop down the
   back can be seen; the physics are unchanged.
   A net at 0.95 m keeps any ball in the cabinet.
-  **The ball on the screen** (Tim: "make the ball look bigger and then kind of shrink while it's in midair to where it
+  **The ball on the screen** (drawn at 0.0352 m, `BIG` 1.17 times `R` since 2026-12-21; it was 1.6 times a smaller `R`. Tim: "make the ball look bigger and then kind of shrink while it's in midair to where it
   lands", "make it look like the ball is rolling ... with imperfections on the texture"): drawn `BIG` (1.6) times its size
   the whole way, up the lane, through the flight and on the board (Tim, 2026-12-10: "the ball looks undersized ... I was
   wrong about that. Turn that off", of the shrink in the air), lifted along the board's own normal so it rests on it (the
@@ -2385,8 +2404,8 @@ Underlying principles for everything:
   `hotSaid`). A flick rolls 5% faster than the mapping above (Tim: "give the ball 5% more momentum on a flick"). Modes: Classic (nine balls, three a turn), Hot Rings (a hole lit each ball pays x3), Ring
   Climb (10 to 50 in order); Fireballs (three balls of 40+ in a row: the next scores double). Tickets per name in
   `boardwalk_tickets`. Robots throw as a player does (`aims` looks for each ring among the shots that land on the board, 2.6 to `LOB`, and
-  takes the steadiest hit, the one with the most hits round it): Easy about 205 a game, Normal 275, Hard 425 (it tries the
-  100s, with a shakier aim), Expert 535 (the cups of the 30 and 40 are smaller targets than the old rings were).
+  takes the steadiest hit, the one with the most hits round it): Easy about 215 a game, Normal 270, Hard 455 (it tries the
+  100s, with a shakier aim), Expert 545 (the cups of the 30 and 40 are smaller targets than the old rings were).
 - **The lit backglass** (Tim, 2026-12-09: "a classic Skee-Ball arcade style lit background"): the panel over the board is
   one canvas painted once (`marqueeTex` in scene.js, again only when the lettering's face arrives): a sunburst from the
   score window, a chrome-bezeled arch of red lacquer with gold rays and a gold neon line, SKEE-BALL drawn as a cover

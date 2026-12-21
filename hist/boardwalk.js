@@ -4,7 +4,7 @@
 // The detail (games/boardwalk.html end()): {m: 'classic'|'hot'|'ladder', f: fireballs on, p: [{b: a code a ball
 // ('0' nothing, '1'-'5' the 10 to the 50, 'A' a 100), x: each ball's multiplier, h: the hole (L or R for a 100),
 // l: where each ball first hit the board, two letters a ball (BoardwalkCore.landCode; '..' never reached it, '**' not
-// known), s: score, st: rings climbed, d: the ball that finished the climb, hp: balls that hopped in, fb: fireballs that scored}]}
+// known), s: score, st: rings climbed, d: the ball that finished the climb, hp: balls that went in off a rim, fb: fireballs that scored}]}
 (function () {
   if (!window.HistView) return;
   var C = window.BoardwalkCore;
@@ -34,7 +34,7 @@
     var n100 = (all.match(/A/g) || []).length, n50 = (all.match(/5/g) || []).length, gut = (all.match(/0/g) || []).length;
     var best = 0; ps.forEach(function (p) { String(p.b || '').split('').forEach(function (c, k) { var m = +String(p.x || '').charAt(k) || 1; best = Math.max(best, VAL[c] * m); }); });
     var fb = ps.reduce(function (a, p) { return a + (p.fb || 0); }, 0), hops = ps.reduce(function (a, p) { return a + (p.hp || 0); }, 0);
-    out.push(ui.stats([['Balls rolled', all.length], d.m !== 'ladder' ? ['Best ball', best] : null, ['In the 100s', n100], ['In the 50', n50], fb ? ['Fireballs that scored', fb] : null, hops ? ['Hopped in', hops] : null, ['Gutter or short', gut]].filter(Boolean)));
+    out.push(ui.stats([['Balls rolled', all.length], d.m !== 'ladder' ? ['Best ball', best] : null, ['In the 100s', n100], ['In the 50', n50], fb ? ['Fireballs that scored', fb] : null, hops ? ['In off the rim', hops] : null, ['Gutter or short', gut]].filter(Boolean)));
     var pic = target(ps, ui);
     if (pic) out.push(ui.section('Where every ball went', [ui.picture(pic, { max: 380 }), ui.el('p', { class: 'dv-note', text: (ps.some(function (p) { return p.l; }) ? 'Each dot is where a ball first hit the board, with a line to where it ended up' : 'Each dot is a ball, by the hole it went in') + (ps.length > 1 ? ', in its player’s color.' : '.') })], { icon: 'target' }));
     // the sheet, ball by ball
