@@ -441,9 +441,15 @@ body{overflow-x:hidden;}
    happened stand on the left and the tiles you tap fill the right. Items never shrink below their content. */
 .cnext:empty{display:none;}
 .tv.vq,.tv.pq{display:flex;flex-direction:column;min-height:calc(100dvh - var(--bar));}
-.tv.vq>.stage{flex:1 1 auto;display:flex;flex-direction:column;}
+.tv.vq>.stage{flex:1 1 auto;display:flex;flex-direction:column;width:100%;}
 .vq .qwrap{flex:.75 1 auto;display:flex;flex-direction:column;}
 .vq .qwrap>.qcard{flex:1 1 auto;}
+/* while the category spins, the reel lies over the question card's own place, so nothing on the stage moves when it lands */
+.vq .qwrap{position:relative;}
+.vq .qwrap>.qcard.wait{visibility:hidden;}
+.vq .qwrap>.reel.over{position:absolute;inset:0;height:auto;}
+.vq .qwrap>.reel.over{container-type:size;}
+@container (max-height:112px){ .reel .rk{display:none;} }
 .vq .tiles{flex:1 1 auto;grid-auto-rows:minmax(min-content,1fr);}
 .vq .cfoot{flex:none;}
 .tv.vq{padding-bottom:max(calc(var(--safe-b) + 10px),18px);}
@@ -1626,12 +1632,14 @@ html.tr-dk .tr-room .qr.no .qw{color:#ff9a9a;}
   function vPhase(ph, e) {
     var d = VW.d, m = VW.q, prev = VW.ph; VW.ph = ph;
     if (ph === 'cat') {
-      var rl = reelEl(); d.wrap.appendChild(rl);
+      // the card waits, hidden, under the reel, so the stage is the same size before and after the category lands
+      var rl = reelEl(); rl.classList.add('over'); d.card.classList.add('wait');
+      d.wrap.innerHTML = ''; d.wrap.appendChild(d.card); d.wrap.appendChild(rl);
       runReel(rl, m.cat, m.pl, Math.max(0, Math.min(720, m.ct - 900 - e)), { cn: m.cn, cc: m.cc, ci: m.ci });
       return;
     }
-    if (ph !== 'cat' && !d.wrap.contains(d.card)) {
-      d.wrap.innerHTML = ''; d.wrap.appendChild(d.card);
+    if (ph !== 'cat' && (!d.wrap.contains(d.card) || d.card.classList.contains('wait'))) {
+      d.wrap.innerHTML = ''; d.card.classList.remove('wait'); d.wrap.appendChild(d.card);
       d.chip.classList.remove('hide');
       if (prev === 'cat') { d.card.classList.add('in'); Kit.sfx('flip'); }
     }
