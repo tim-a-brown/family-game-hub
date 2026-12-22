@@ -20,8 +20,8 @@ async function put(f,c,share){var w=f.contentWindow;for(var i=0;i<100&&!(w.__a2a
 function look(f,c){var d=f.contentDocument,w=f.contentWindow,r=[],m=d.querySelector('.st .msg'),st=d.querySelector('.st'),felt=d.querySelector('.felt-in');
  var de=d.documentElement,over=Math.max(0,de.scrollHeight-w.innerHeight),side=de.scrollWidth-w.innerWidth;
  var ho=d.querySelector('.k-ho-msg');if(c.st==='cover')return'cover="'+(ho?ho.textContent:'none')+'"';
- var W2=m.querySelector('.who2'),t=(m.textContent||'').trim(),bad=[];if(side>0)bad.push('sideways '+side);
- if(W2){[W2,m.querySelector('.do')].forEach(function(e){if(e.scrollWidth>e.clientWidth+1)bad.push('cut '+e.className);});var R=m.getBoundingClientRect(),a=m.querySelector('.tx2').getBoundingClientRect(),g=st.querySelector('.tag').getBoundingClientRect(),z=felt.getBoundingClientRect();if(a.right>g.left+1)bad.push('over the tags');if(a.bottom>z.bottom||a.top<z.top)bad.push('off the felt');
+ var W2=m.querySelector('.jn'),t=(m.textContent||'').trim(),bad=[];if(side>0)bad.push('sideways '+side);
+ if(W2){[W2,m.querySelector('.do')].filter(Boolean).forEach(function(e){if(e.scrollWidth>e.clientWidth+1)bad.push('cut '+e.className);});var R=m.getBoundingClientRect(),a=m.querySelector('.jl').getBoundingClientRect(),g=st.querySelector('.tag').getBoundingClientRect(),z=felt.getBoundingClientRect();if(a.right>g.left+1)bad.push('over the tags');if(a.bottom>z.bottom||a.top<z.top)bad.push('off the felt');
   [].forEach.call(d.querySelectorAll('.mid .ac,.plays .ac,.plays .pend'),function(e){var b=e.getBoundingClientRect();if(b.width&&b.top<a.bottom-2&&b.left<a.right&&b.right>a.left&&b.bottom>a.top)bad.push('card over words');if(b.bottom>z.bottom+3)bad.push('card past felt');});}
  else if(c.st)bad.push(f.src.indexOf('before')>0?'':'no judge line');
  var js=d.querySelector('.score.judge'),jr=js&&js.getBoundingClientRect(),cw=function(s){var e=d.querySelector(s);return e?Math.round(e.getBoundingClientRect().width):0;};
