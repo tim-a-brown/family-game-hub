@@ -2364,6 +2364,11 @@ Underlying principles for everything:
   heights a second) to ball speed, read in straight lines between its rows (`flickSpeed`): his softest, about 1.5, rolls 2.84 m/s
   and just reaches the 10; 2 the 20, 2.5 up to the 40, 3 the 50, 3.5 or more comes down above the 50 (or, aimed to a side, in a
   100), 4.17 at the most; under about 0.8 the ball ends in the gutter. The robots throw by ball speed, so it does not touch them.
+- **The back of the board is drawn as one padded surround** (Tim, 2026-12-22: "it kind of looks weird back there"; drawing
+  only, core.js unchanged). scene.js draws core.js's padded ledge as a vinyl cushion over the ledge's whole face from the
+  board up, lapping over its top edge, in eight sewn channels (it was a roll floating at the top of a black face), and each
+  corner guide behind a 100 as a rounded bolster of the same vinyl (`vinyl`; it was a flat-topped block). The scratchpad's
+  `bw/shot.js <tag>` photographs the top of the board close up through `debugCam`.
 - **The loading bar** (Tim, 2026-12-22: "Setting up the alley loader needs a progress bar because it looks like it gets
   stuck"): a ball rolls up a small lane (`.bw-load`, `loadBar`, `showBar` in boardwalk.html). The 3D code is fetched first and
   counted by bytes (`getCode`, `PARTS`: a new three.js add-on used by scene.js goes in that list), and that starts while the

@@ -571,16 +571,33 @@ export async function create(canvas, opts) {
       const st = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, B.len + 0.06), new THREE.MeshBasicMaterial({ color: s > 0 ? '#ff3fa4' : '#2ad4ff' })); st.position.copy(BL(s * (B.half + 0.001), B.len / 2, 0.11)); bd.add(st); };
     side(-1); side(1);
     const back = new THREE.Mesh(new THREE.BoxGeometry(B.half * 2 + 0.12, 0.16, 0.06), M.cabSide); back.position.copy(BL(0, B.len + 0.03, 0.06)); bd.add(back);
-    // the slanted guides in the top corners, behind the 100s (core.js's GUIDE)
+    // The back of the board is upholstered, as the physics has it (core.js's PAD and GUIDE): one vinyl cushion covers the
+    // ledge's whole face from the board up and laps over its top edge, sewn in channels, and the slanted guide in each top
+    // corner behind a 100 is a bolster of the same vinyl, so the back reads as one padded surround. Drawing only.
+    const vinyl = new THREE.MeshStandardMaterial({ color: '#7a4fd8', roughness: 0.5, metalness: 0, emissive: '#2a1466', emissiveIntensity: 0.55 });
+    {
+      const D = 0.024, TOPH = C.TRIM ? C.TRIM.h : 0.14, HI = TOPH + 0.012, LAP = 0.02, r = 0.02, bv = 0.0045;
+      // the cushion's section, looking along the board from its side: x is how far it stands out from the ledge, y its height
+      const sec = new THREE.Shape();
+      sec.moveTo(0, 0); sec.lineTo(D, 0); sec.lineTo(D, HI - r); sec.quadraticCurveTo(D, HI, D - r, HI);
+      sec.lineTo(-LAP, HI); sec.lineTo(-LAP, TOPH); sec.lineTo(0, TOPH); sec.closePath();
+      const N = 8, cw = B.half * 2 / N;
+      const geo = new THREE.ExtrudeGeometry(sec, { depth: cw - bv * 2, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelOffset: -bv, bevelSegments: 3, curveSegments: 8 });
+      for (let i = 0; i < N; i++) {
+        const m = new THREE.Mesh(geo, vinyl);
+        // (the section's x runs down the board from the ledge's face, its depth across the board)
+        m.rotation.y = Math.PI / 2; m.position.set(-B.half + i * cw + bv, 0, B.len); bd.add(m);
+      }
+    }
     [-1, 1].forEach(sd => {
-      const g = C.GUIDE, sh = new THREE.Shape();
-      sh.moveTo(-sd * B.half, g.a[1]); sh.lineTo(-sd * g.b[0], g.b[1]); sh.lineTo(-sd * B.half, g.b[1]); sh.closePath();
-      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: g.h, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: '#4a2f94', roughness: 0.6, metalness: 0, side: THREE.DoubleSide }));
-      m.rotation.x = Math.PI / 2; m.position.y = g.h; bd.add(m);   // (the shape is drawn flat on the board and stands up to the guide's height)
+      const g = C.GUIDE, sh = new THREE.Shape(), bv = 0.006;
+      // (the guide's own line from the corner down to behind the 100, its foot rounded off into the side wall)
+      const dx = g.b[0] - g.a[0], dv = g.b[1] - g.a[1], dl = Math.hypot(dx, dv), k = 0.014 / dl;
+      sh.moveTo(-sd * B.half, g.a[1]); sh.lineTo(-sd * (g.b[0] - dx * k), g.b[1] - dv * k);
+      sh.quadraticCurveTo(-sd * g.b[0], g.b[1], -sd * (g.b[0] + 0.012), g.b[1] - 0.004); sh.quadraticCurveTo(-sd * (B.half - 0.006), g.b[1] - 0.008, -sd * B.half, g.b[1] + 0.004); sh.closePath();
+      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { curveSegments: 8, depth: g.h - bv, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelOffset: -bv, bevelSegments: 4 }), vinyl);
+      m.rotation.x = Math.PI / 2; m.position.y = g.h - bv; bd.add(m);   // (the shape is drawn flat on the board and stands up to the guide's height)
     });
-    // the bumper along the ledge's face: a vinyl roll the ball sinks into (core.js's PAD)
-    const roll = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, B.half * 2 - 0.05, 6, 16), new THREE.MeshStandardMaterial({ color: '#7a4fd8', roughness: 0.62, metalness: 0 }));
-    roll.rotation.z = Math.PI / 2; roll.position.copy(BL(0, B.len - 0.002, 0.114)); bd.add(roll);
   }
   await step();   // the marquee
   // the cabinet's head: a tall box behind the board with the marquee and the score display
