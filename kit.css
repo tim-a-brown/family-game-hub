@@ -3085,6 +3085,8 @@ html.bk:not(.ng-x) .k-ps-table{padding:18px 8px 15px;}
 html.bk:not(.ng-x) .k-ps-table .k-st{position:relative;isolation:isolate;}
 html.bk:not(.ng-x) .k-ps-table .k-st.on{--text:var(--acci);--text-2:var(--acci);--text-3:var(--acci);color:var(--acci);}
 html.bk:not(.ng-x) .k-ps-table .k-st.on::before{content:"";position:absolute;z-index:-1;inset:-7px 1px -6px;border-radius:var(--r);background:var(--acc);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh2);}
+html.bk:not(.ng-x) .k-ps-table.teams .k-st.on::before{left:-2px;right:-2px;}
+html.bk:not(.ng-x) .k-ps-table.teams .k-st b{font-size:.8rem;}
 html.bk:not(.ng-x) .k-st.on > .avatar,html.bk:not(.ng-x) .k-st.on > .seat-av > .avatar{box-shadow:0 0 0 2px var(--ink);}
 html.bk:not(.ng-x) .k-st.open.on > .avatar{background:var(--c);}
 html.bk:not(.ng-x) .k-st.add.on > .avatar{background:#fff;color:var(--ink);border-color:transparent;}
