@@ -16,7 +16,7 @@ var N = ['Tim', 'Cam', 'Jamie', 'Bender', 'EVE'];
 function cfg(o) { o = o || {}; var n = o.n || 4, cpu = o.cpu == null ? 1 : o.cpu;
   return { mode: o.mode || 'pass', deck: o.deck || 'a2a', packs: o.deck === 'cah' ? ['base-set'] : ['core'], rules: o.rules || {}, target: 'auto', ghost: !!o.ghost,
     players: N.slice(0, n).map(function (nm, i) { return { name: nm, color: W().Kit.color(i), cpu: i >= n - cpu }; }) }; }
-async function start(o) { var was = G(); X().local(cfg(o)); await until(function () { return G() && G() !== was; }, 15000, 'start'); if (o && o.judge != null) X().set(function (g) { g.judge = o.judge; }); await wait(100); }
+async function start(o) { var was = G(); W().Kit.handoff.close(); X().local(cfg(o)); await until(function () { return G() && G() !== was; }, 15000, 'start'); if (o && o.judge != null) X().set(function (g) { g.judge = o.judge; }); await wait(100); }
 function pe(el, type, x, y) { el.dispatchEvent(new (W().PointerEvent)(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, button: 0 })); }
 async function hold() { var b = $('.k-ho-btn'), r = b.getBoundingClientRect(); pe(b, 'pointerdown', r.left + 60, r.top + 60); await until(function () { return !$('.k-ho'); }, 6000, 'cover lifts'); }
 async function pickCard() { await until(function () { return $('.hand .hc'); }, 4000, 'hand'); await wait(700); var h = $('.hand'), n = X().view().pick;
@@ -53,18 +53,24 @@ async function round(o, quick) {
 }
 async function nextR() { await wait(200); var r = G().round; $('.tbl .bar .btn-primary').click(); await until(function () { return G().round > r; }, 4000, 'next round'); await wait(200); }
 async function test() {
-  var HO = W().Kit.handoff, close = HO.close; await start({ judge: 0 }); say('Pass and play, 3 people and a computer'); await round({}, false);
+  var HO = W().Kit.handoff, close = HO.close; if (q.get('test') === '1') { await start({ judge: 0 }); say('Pass and play, 3 people and a computer'); await round({}, false); }
+  var part = q.get('test');
   W().Kit.handoff = function (o) { return HO(Object.assign({}, o, { hold: 120 })); }; W().Kit.handoff.close = close;
-  for (var k = 0; k < 4; k++) { await nextR(); await round({}, true); }
-  say('3 people and the ghost'); await start({ n: 3, cpu: 0, ghost: true, judge: 1 }); for (k = 0; k < 3; k++) { if (k) await nextR(); await round({}, true); }
+  if (part === '1') { for (var k = 0; k < 4; k++) { await nextR(); await round({}, true); }
+  say('3 people and the ghost'); await start({ n: 3, cpu: 0, ghost: true, judge: 1 }); for (k = 0; k < 3; k++) { if (k) await nextR(); await round({}, true); } }
+  if (part === '2') {
   say('2-for-1'); await start({ rules: { two: true }, judge: 2 }); await round({}, true);
   say('Apple Potpourri'); await start({ rules: { pot: true }, judge: 0 }); await round({}, true); await nextR(); await round({}, true);
   say('The other deck'); await start({ deck: 'cah', judge: 1 }); await round({}, true);
+  }
+  if (part === '3') {
   say('Undo'); await start({ judge: 0 }); $('.tbl .bar .btn-primary').click(); await wait(600); var card = G().prompt[0]; W().Kit.game().undo(); await wait(500); ok(G().phase === 'flip' && !$('.k-ho'), 'undo on the reveal goes back to the pile');
   $('.tbl .bar .btn-primary').click(); await wait(600); ok($('.mid.show') && G().prompt[0] === card, 'the same card again'); $('.tbl .bar .btn-primary').click(); await until(function () { return $('.k-ho'); }, 3000, 'cover'); W().Kit.game().undo(); await wait(500); ok(G().phase === 'flip' && !$('.k-ho'), 'undo on the pass screen'); 
   $('.tbl .bar .btn-primary').click(); await wait(600); $('.tbl .bar .btn-primary').click(); await until(function () { return $('.k-ho'); }, 3000, 'cover'); await hold(); await pickCard(); await until(function () { return $('.k-ho'); }, 4000, 'cover 2'); W().Kit.game().undo(); await until(function () { return $('.k-ho'); }, 4000, 'cover after undo'); ok(!$('.mid.show'), 'undo of a play goes to a pass screen, not the reveal'); say('  done');
   say('Solo'); await start({ mode: 'solo', cpu: 3, judge: 0 }); await round({}, true); await nextR(); await round({}, true);
   say('Turning the device while the card is up'); await start({ judge: 0 }); $('.tbl .bar .btn-primary').click(); await wait(900); f.width = a[1]; f.height = a[0]; await wait(900); ok($('.mid.show') && !$('.k-ho'), 'still up on its side'); ok($('.tbl .bar .btn-primary').getBoundingClientRect().bottom <= W().innerHeight, 'button on the screen on its side'); f.width = a[0]; f.height = a[1]; await wait(900); ok($('.mid.show') && !$('.k-ho'), 'still up upright'); say('  done');
+  say('Closing the game while the card is up'); await start({ judge: 0 }); $('.tbl .bar .btn-primary').click(); await wait(900); var cd = G().prompt[0]; f.contentWindow.location.reload(); await wait(1500); await until(function () { return G() && $('.mid.show'); }, 20000, 'the saved game opens on the card'); ok(G().prompt[0] === cd && !$('.k-ho'), 'same card, no cover'); await wait(500); $('.tbl .bar .btn-primary').click(); await until(function () { return $('.k-ho'); }, 3000, 'cover after reopening'); say('  done');
+  }
   say(fails ? 'FINISHED WITH ' + fails + ' FAILURES' : 'ALL PASSED');
 }
 async function scene() {
