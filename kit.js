@@ -4107,8 +4107,7 @@
               avMarked(n, t >= 0 ? playerColor(t) : 'var(--surface-3)'),
               // (someone at the table has their seat under their name, in its color, inside their own chip: on the
               // chip's corner it stood between two columns and read as the neighbor's)
-              el('span', { class: 'k-bp-w' }, [el('b', { text: n }), t >= 0 ? el('small', { class: 'k-bp-at', style: { '--c': playerColor(t), color: inkFor(playerColor(t)) }, text: 'Seat ' + (t + 1) }) : null]),
-              here ? el('span', { class: 'k-bp-ok', html: icon('check') }) : null]));
+              el('span', { class: 'k-bp-w' }, [el('b', { text: n }), t >= 0 ? el('small', { class: 'k-bp-at', style: { '--c': playerColor(t), color: inkFor(playerColor(t)) }, html: (here ? icon('check') : '') + '<span>Seat ' + (t + 1) + '</span>' }) : null])]));
           });
           pane.appendChild(bench);
         } else pane.appendChild(el('p', { class: 'muted', text: 'Nobody on your list yet. Add a name and it’s saved for next time.' }));
