@@ -32,8 +32,8 @@ body{overflow-x:hidden;}
    name with the number under it and the check, dots or ghost beside the number; --k chips to a row, more rows when
    the chips would be too narrow. */
 .aa .scores.cmp{--g:5px;flex-wrap:wrap;justify-content:center;gap:var(--g);overflow:visible;padding:9px 0 6px;margin:0 0 2px;}
-.aa .scores.cmp .score{flex:0 0 calc((100% - (var(--k,4) - 1) * var(--g)) / var(--k,4));box-sizing:border-box;min-width:0;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;gap:0 5px;padding:4px 4px 5px;border-width:0;border-radius:12px;}
-.aa .scores.cmp .nm{flex:0 0 100%;max-width:none;text-align:center;font-size:var(--nf,12px);line-height:1.25;}
+.aa .scores.cmp .score{flex:0 0 calc((100% - (var(--k,4) - 1) * var(--g)) / var(--k,4));box-sizing:border-box;min-width:0;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;gap:0 5px;padding:4px 3px 5px;border-width:0;border-radius:12px;}
+.aa .scores.cmp .nm{flex:0 0 100%;max-width:none;text-align:center;font-size:var(--nf,12px);line-height:1.25;letter-spacing:-.015em;}
 .aa .scores.cmp .pt{font-size:1.2rem;line-height:1.1;}
 .aa .scores.cmp .pt i{width:9px;height:12px;border-radius:2px;}
 .aa .scores.cmp .sub.nil,.aa .scores.cmp .score:is(.judge,.gone) .sub{display:none;}
@@ -2128,6 +2128,8 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     w.style.width = at.W + 'px'; w.style.left = Math.round(at.x) + 'px'; w.style.top = Math.round(at.y) + 'px';
   }
   window.addEventListener('resize', function () { if (lastV) { upFit(); placeWhy(); } });
+  // (a game picked up again can be on the screen before its font is: the names are measured again in the real one)
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (lastV && app.querySelector(':scope > .scores.cmp')) { upFit(); placeWhy(); } });
 
   // ═══ Test hooks ══════════════════════════════════════════════════════════
   window.__a2a = {
