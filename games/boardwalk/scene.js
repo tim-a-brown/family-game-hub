@@ -663,7 +663,7 @@ export async function create(canvas, opts) {
   buildComposer();
 
   // ── framing: the camera stands behind the foot of the lane, looking up it to the board
-  let vw = 1, vh = 1, camBase = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 50 }, camShot = 0, camPull = 0;
+  let vw = 1, vh = 1, camBase = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 50 }, camShot = 0, camPull = 0, camSet = 0;
   // The camera: it stands behind the foot of the lane and frames the ball waiting there near the bottom of the
   // picture and the marquee near the top. It is as close as the screen's width allows (the lane and its sides must fit
   // across at the foot), so a phone held upright steps back and a wide window comes right in.
@@ -695,9 +695,14 @@ export async function create(canvas, opts) {
     const k = camShot;
     const p = camBase.pos.clone().lerp(new THREE.Vector3(0, 0.82, 0.55 + DZ), k * 0.55);
     const l = camBase.look.clone().lerp(new THREE.Vector3(0, 0.5, 2.45 + DZ), k * 0.6);
+    // once the ball is on the board the camera comes in closer and higher over it, looking down into the lower rings, so a ball
+    // can be seen settling into the 10 behind its front lip (Tim, 2026-12-22)
+    const j = camSet * camSet * (3 - 2 * camSet);
+    p.lerp(new THREE.Vector3(0, 0.93, B.z - (vw / vh < 0.8 ? 1.75 : 1.5)), j);
+    l.lerp(new THREE.Vector3(0, B.y + B.len * 0.42 * ST, B.z + B.len * 0.42 * CT), j);
     p.z -= camPull * 0.2;
     camera.position.copy(p); camera.lookAt(l);
-    camera.fov = camBase.fov * (1 - k * 0.12); camera.aspect = vw / vh; camera.updateProjectionMatrix();
+    camera.fov = camBase.fov * (1 - k * 0.12) * (1 - j * 0.04); camera.aspect = vw / vh; camera.updateProjectionMatrix();
   }
   function resize(w, h, dpr) {
     vw = Math.max(1, w); vh = Math.max(1, h);
@@ -772,7 +777,7 @@ export async function create(canvas, opts) {
       const evs = (res.ev || []).slice();
       const T = pts.length ? pts[pts.length - 1][3] : 0.5;
       const tFly = res.lane && res.lane.ok ? res.lane.t : T, landEv = (res.ev || []).filter(e => e.k === 'land' || e.k === 'back')[0];
-      shotRun = { pts, evs, T, start: performance.now(), res, on, done, i: 0, endT: null, humped: false, flew: false, tFly, tTurn: landEv ? landEv.t : tFly + 0.3, prog: 0 };
+      shotRun = { pts, evs, T, start: performance.now(), res, on, done, i: 0, endT: null, humped: false, flew: false, tFly, tTurn: landEv ? landEv.t : tFly + 0.3, prog: 0, landT: ((res.ev || []).filter(e => e.k === 'land')[0] || {}).t };
       trail.forEach(t => { t.visible = false; });
       on && on('roll', { s: res.lane && res.lane.path ? 1 : 0 });
     });
@@ -866,6 +871,9 @@ export async function create(canvas, opts) {
       // (it follows the ball's progress up the alley, so it slows as the ball slows on the ramp, and eases by time, not frames)
       const pg = s.prog, target = el < s.T ? pg * pg * (3 - 2 * pg) : 0;
       camShot += (target - camShot) * (1 - Math.exp(-tdt * 5));
+      // and closes in on the board from the ball's first touch there until a moment after it has dropped
+      const onB = s.landT != null && el >= s.landT && (s.endT == null || now - s.endT < 700);
+      camSet += ((onB ? 1 : 0) - camSet) * (1 - Math.exp(-tdt * (onB ? 3.2 : 4)));
       if (el >= s.T) {
         if (s.endT == null) {
           s.endT = now;
@@ -891,7 +899,8 @@ export async function create(canvas, opts) {
       anim = true;
     } else {
       camShot += (0 - camShot) * (1 - Math.exp(-tdt * 5));
-      if (camShot > 0.002) anim = true;
+      camSet += (0 - camSet) * (1 - Math.exp(-tdt * 3));
+      if (camShot > 0.002 || camSet > 0.002) anim = true;
     }
     applyCam();
     // the ball springs back to rest after a pull that wasn't thrown: a damped wobble past the line and back
@@ -932,7 +941,7 @@ export async function create(canvas, opts) {
     rafId = requestAnimationFrame(loop);
     if (!running) return;
     // waiting: 30 frames a second is plenty for the chasing lights
-    const busy = !!shotRun || camShot > 0.01 || dirty > 0;
+    const busy = !!shotRun || camShot > 0.01 || camSet > 0.01 || dirty > 0;
     if (!busy && now - lastFrame < 33) return;
     const dt = now - lastFrame; lastFrame = now;
     tick(now);

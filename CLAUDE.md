@@ -2377,6 +2377,12 @@ Underlying principles for everything:
   (`wall`): a plain dark kick band 10 cm up the wall (`KICK`), a strip, then the lit backglass, score and bulbs in the same
   plane; the guides are low blocks of dark rubber. The scratchpad's `bw/shot.js <tag>` photographs the top of the board through
   `debugCam`, `bw/hard2.js` lists what the hardest rolls do.
+- **The camera closes in on the board as a roll finishes** (Tim, 2026-12-22: "as the roll finishes zoom in a bit more on the board
+  and maybe even tilt the camera up slightly so you can see balls settle into the 10 spot"). From the ball's first touch on the
+  board until 0.7 s after it drops, `camSet` in scene.js eases the camera to a closer, higher spot over the ramp (0.93 m up, 1.5 m
+  short of the board, 1.75 m on an upright phone, so the whole board with both 100s stays in view), looking down at the board's
+  middle: the 10's hole shows behind its front lip. It eases back as the next ball comes up. A roll that never reaches the board
+  keeps the old view.
 - **The loading bar** (Tim, 2026-12-22: "Setting up the alley loader needs a progress bar because it looks like it gets
   stuck"): a ball rolls up a small lane (`.bw-load`, `loadBar`, `showBar` in boardwalk.html). The 3D code is fetched first and
   counted by bytes (`getCode`, `PARTS`: a new three.js add-on used by scene.js goes in that list), and that starts while the
