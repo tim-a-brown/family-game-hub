@@ -12,7 +12,7 @@ function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 async function until(fn, max, what) { var t = Date.now(); while (Date.now() - t < (max || 15000)) { var v; try { v = fn(); } catch (e) {} if (v) return v; await wait(30); } throw new Error('timed out: ' + (what || fn)); }
 function W() { return f.contentWindow; } function D() { return f.contentDocument; } function X() { return W().__a2a; } function G() { return X().state(); }
 function $(s) { return D().querySelector(s); }
-var N = ['Tim', 'Cam', 'Jamie', 'Bender', 'EVE'];
+var N = ['Tim', 'Cam', 'Jamie', 'Bender', 'EVE', 'Ali', 'Rosie', 'Data', 'Hal', 'Sonny', 'Dewey', 'Robby'];
 function cfg(o) { o = o || {}; var n = o.n || 4, cpu = o.cpu == null ? 1 : o.cpu;
   return { mode: o.mode || 'pass', deck: o.deck || 'a2a', packs: o.deck === 'cah' ? ['base-set'] : ['core'], rules: o.rules || {}, target: 'auto', ghost: !!o.ghost,
     players: N.slice(0, n).map(function (nm, i) { return { name: nm, color: W().Kit.color(i), cpu: i >= n - cpu }; }) }; }
@@ -71,6 +71,15 @@ async function test() {
   say('Solo'); await start({ mode: 'solo', cpu: 3, judge: 0 }); await round({}, true); await nextR(); await round({}, true);
   say('Turning the device while the card is up'); await start({ judge: 0 }); $('.tbl .bar .btn-primary').click(); await wait(900); f.width = a[1]; f.height = a[0]; await wait(900); ok($('.mid.show') && !$('.k-ho'), 'still up on its side'); ok($('.tbl .bar .btn-primary').getBoundingClientRect().bottom <= W().innerHeight, 'button on the screen on its side'); f.width = a[0]; f.height = a[1]; await wait(900); ok($('.mid.show') && !$('.k-ho'), 'still up upright'); say('  done');
   say('Closing the game while the card is up'); await start({ judge: 0 }); $('.tbl .bar .btn-primary').click(); await wait(900); var cd = G().prompt[0]; f.contentWindow.location.reload(); await wait(1500); await until(function () { return G() && $('.mid.show'); }, 20000, 'the saved game opens on the card'); ok(G().prompt[0] === cd && !$('.k-ho'), 'same card, no cover'); await wait(500); $('.tbl .bar .btn-primary').click(); await until(function () { return $('.k-ho'); }, 3000, 'cover after reopening'); say('  done');
+  }
+  if (part === '4') {
+    var S = ['320x568', '402x874', '874x402', '768x1024', '1024x768', '1280x720', '1512x982'];
+    for (var i = 0; i < S.length; i++) for (var c = 0; c < 4; c++) { var wh = S[i].split('x'), n = [3, 4, 8, 12][c], two = c === 1; f.width = wh[0]; f.height = wh[1]; await wait(150);
+      await start({ n: n, cpu: 0, ghost: n === 3, judge: 0, rules: two ? { two: true } : {} }); $('.tbl .bar .btn-primary').click(); await wait(950);
+      var b = $('.tbl .bar .btn-primary').getBoundingClientRect(), pc = [].map.call(D().querySelectorAll('.pr-slot .ac'), function (x) { return x.getBoundingClientRect(); }), ft = $('.felt-in').getBoundingClientRect(), pl = [].map.call(D().querySelectorAll('.plays > .sub'), function (x) { return x.getBoundingClientRect(); });
+      var t = S[i] + ', ' + n + ' players' + (two ? ', two cards' : ''), over = pc.some(function (a) { return pl.some(function (q) { return a.right > q.left + 6 && a.left < q.right - 6 && a.bottom > q.top + 6 && a.top < q.bottom - 6; }); });
+      ok(b.bottom <= W().innerHeight + 1, t + ': button at ' + Math.round(b.bottom)); ok(pc.every(function (a) { return a.left >= ft.left - 1 && a.right <= ft.right + 1; }), t + ': card outside the table'); ok(!over, t + ': card over the seats');
+      say('  ' + t + ': card ' + Math.round(pc[0].width) + ' wide, button ends at ' + Math.round(b.bottom)); }
   }
   say(fails ? 'FINISHED WITH ' + fails + ' FAILURES' : 'ALL PASSED');
 }
