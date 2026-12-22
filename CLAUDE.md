@@ -1348,7 +1348,9 @@ Underlying principles for everything:
   one skill, they all change and all get new names). Four skills: Easy (green), Normal (gold), Hard (red, no flame) and
   Expert (red with the flame), the face read from the skill's word (`botLevel`); a game with no
   skill choice shows one face, Computer; a seat where the game seats no robots has no row); then everyone you play
-  with as chips. **The computer's skill is never a row among the game's options** (Tim, 2026-11-17, of Pong's Tunnel: "cpu
+  with as chips. One language says what is chosen (Tim, 2026-12-22: "tough to figure out what's being selected"): the
+  chosen seat, robot and name are filled in your color, a name still open is a white block to tap, and a name already in
+  another seat lies flat with that seat under it, "Seat 2" in the seat's color, inside its own chip. **The computer's skill is never a row among the game's options** (Tim, 2026-11-17, of Pong's Tunnel: "cpu
   skill should be tied to the player picker not in game options"): the option a game marks `robot: true` is chosen on
   the computer's seat and shown on its tile wherever the computer has a seat, a fixed one too (`lvTiles` in kit.js); a
   one-player game's own Difficulty (Centipede, Mastermind, Hangman) is the game's, and stays an option. A tap on a robot or a chip seats them and moves to the next open seat (at a full table it adds a
