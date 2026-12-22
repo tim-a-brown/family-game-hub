@@ -4105,8 +4105,9 @@
             bench.appendChild(el('button', { type: 'button', class: 'k-bp' + (here ? ' on' : t >= 0 ? ' used' : ''), 'aria-pressed': String(here),
               'aria-label': n + (here ? ', in this seat' : t >= 0 ? ', in seat ' + (t + 1) : ''), onclick: function () { sit(n); } }, [
               avMarked(n, t >= 0 ? playerColor(t) : 'var(--surface-3)'),
-              el('b', { text: n }),
-              here ? el('span', { class: 'k-bp-ok', html: icon('check') }) : t >= 0 ? el('span', { class: 'k-bp-at', style: { '--c': playerColor(t) }, text: String(t + 1) }) : null]));
+              // (someone at the table has their seat under their name, in its color, inside their own chip: on the
+              // chip's corner it stood between two columns and read as the neighbor's)
+              el('span', { class: 'k-bp-w' }, [el('b', { text: n }), t >= 0 ? el('small', { class: 'k-bp-at', style: { '--c': playerColor(t), color: inkFor(playerColor(t)) }, html: (here ? icon('check') : '') + '<span>Seat ' + (t + 1) + '</span>' }) : null])]));
           });
           pane.appendChild(bench);
         } else pane.appendChild(el('p', { class: 'muted', text: 'Nobody on your list yet. Add a name and it’s saved for next time.' }));
