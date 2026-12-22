@@ -37,13 +37,14 @@ html[data-theme="light"] .aa .score.judge .nm,html[data-theme="parchment"] .aa .
 .st .msg{flex:1;min-width:0;font-weight:750;letter-spacing:-.01em;font-size:1rem;line-height:1.25;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);}
 .st .msg b{color:var(--c,#ffe08a);}
 /* Pass and play: who you are picking for, over the table on every turn, with the crown the judge wears in the scores.
-   No taller with its margin than the line it replaces, so the cards keep their size */
-.st:has(> .jd){margin-bottom:6px;}
-.st .msg.jd{display:flex;align-items:center;gap:9px;min-height:34px;}
+   It takes no more height than the line it replaces (the margins), so the cards keep their size */
+.st .msg.jd{display:flex;align-items:center;gap:9px;min-height:34px;margin:-2px 0 -4px;}
 .jd .cr{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);box-shadow:0 2px 6px rgba(0,0,0,.35);text-shadow:none;}
 .jd .cr .ico{width:21px;height:21px;}
 .jd .jl{min-width:0;display:flex;flex-direction:column;}
 .jd .jn{font-size:1.22em;font-weight:800;line-height:1.1;overflow-wrap:anywhere;}
+.jd .jn.lg{font-size:1.04em;}
+@media (max-width:360px){ .jd .jn{font-size:1.04em;} .st .msg.jd{gap:7px;} }
 .jd .do{font-size:.86em;font-weight:650;line-height:1.15;color:rgba(255,255,255,.85);}
 .tag{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:11px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:rgba(255,255,255,.88);font-size:.8rem;font-weight:700;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums;}
 .tag .ico{width:13px;height:13px;}
@@ -324,7 +325,7 @@ html.lay-side .aa:has(> .scores) .tbl .felt-in > .st,html.lay-side .aa:has(> .sc
 html.lay-side .aa:has(> .scores) .tbl .felt-in > .sent{margin-top:6px;font-size:.88rem;padding:7px 10px;}
 html.lay-side .aa:has(> .scores) .tbl .felt-in > .why{font-size:.88rem;padding:7px 10px;}
 html.lay-side .aa:has(> .scores) .st{margin-bottom:6px;min-height:26px;}
-html.lay-side .st .msg.jd{min-height:26px;} html.lay-side .jd .cr{width:26px;height:26px;} html.lay-side .jd .cr .ico{width:16px;height:16px;}
+html.lay-side .st .msg.jd{min-height:26px;margin:0;} html.lay-side .jd .cr{width:26px;height:26px;} html.lay-side .jd .cr .ico{width:16px;height:16px;}
 html.lay-side .jd .jl{flex-direction:row;align-items:baseline;gap:12px;} html.lay-side .jd .do{white-space:nowrap;}
 html.lay-side .aa:has(> .scores) .tbl .felt-in{container-type:size;--mcw:clamp(46px, min(calc((100cqh - 54px) / 1.4), 18cqw), 104px);}
 html.lay-side .aa:has(> .scores) .mid{--cw:var(--mcw);gap:8px;grid-column:1;}
@@ -1156,7 +1157,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     // pass and play: whoever holds the device sees who the judge is this round. What the button and the seats already
     // say is left out, so only a rule for this round stands under the name
     var jd = V.mode === 'pass' && (V.phase === 'play' || (V.phase === 'judge' && canJudge));
-    if (jd) msg = '<span class="cr">' + Kit.icon('crown') + '</span><span class="jl"><span class="jn">' + nameB(V, V.judge) + ' is the ' + w.judge + '</span>' +
+    if (jd) msg = '<span class="cr">' + Kit.icon('crown') + '</span><span class="jl"><span class="jn' + (J.name.length + w.judge.length > 14 ? ' lg' : '') + '">' + nameB(V, V.judge) + ' is the ' + w.judge + '</span>' +
       (/^(Your pick|Pass it on|Picking|Turn them over|Pick a winner)/.test(msg) ? '' : '<span class="do">' + msg + '</span>') + '</span>';
     felt.appendChild(el('div', { class: 'st' }, [el('div', { class: 'msg' + (jd ? ' jd' : ''), html: msg }),
       el('span', { class: 'tag', title: 'First to ' + V.target + ' wins', html: Kit.icon('trophy') + '<span>' + V.target + '</span>' }), el('span', { class: 'tag', text: 'Round ' + V.round })]));
