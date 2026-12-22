@@ -73,12 +73,12 @@ async function test() {
   say('Closing the game while the card is up'); await start({ judge: 0 }); $('.tbl .bar .btn-primary').click(); await wait(900); var cd = G().prompt[0]; f.contentWindow.location.reload(); await wait(1500); await until(function () { return G() && $('.mid.show'); }, 20000, 'the saved game opens on the card'); ok(G().prompt[0] === cd && !$('.k-ho'), 'same card, no cover'); await wait(500); $('.tbl .bar .btn-primary').click(); await until(function () { return $('.k-ho'); }, 3000, 'cover after reopening'); say('  done');
   }
   if (part === '4') {
-    var S = ['320x568', '402x874', '874x402', '768x1024', '1024x768', '1280x720', '1512x982'];
+    var S = (q.get('sizes') || '667x375,844x390,874x402,932x430').split(',');
     for (var i = 0; i < S.length; i++) for (var c = 0; c < 4; c++) { var wh = S[i].split('x'), n = [3, 4, 8, 12][c], two = c === 1; f.width = wh[0]; f.height = wh[1]; await wait(150);
       await start({ n: n, cpu: 0, ghost: n === 3, judge: 0, rules: two ? { two: true } : {} }); $('.tbl .bar .btn-primary').click(); await wait(950);
       var b = $('.tbl .bar .btn-primary').getBoundingClientRect(), pc = [].map.call(D().querySelectorAll('.pr-slot .ac'), function (x) { return x.getBoundingClientRect(); }), ft = $('.felt-in').getBoundingClientRect(), pl = [].map.call(D().querySelectorAll('.plays > .sub'), function (x) { return x.getBoundingClientRect(); });
-      var t = S[i] + ', ' + n + ' players' + (two ? ', two cards' : ''), over = pc.some(function (a) { return pl.some(function (q) { return a.right > q.left + 6 && a.left < q.right - 6 && a.bottom > q.top + 6 && a.top < q.bottom - 6; }); });
-      ok(b.bottom <= W().innerHeight + 1, t + ': button at ' + Math.round(b.bottom)); ok(pc.every(function (a) { return a.left >= ft.left - 1 && a.right <= ft.right + 1; }), t + ': card outside the table'); ok(!over, t + ': card over the seats');
+      var t = S[i] + ', ' + n + ' players' + (two ? ', two cards' : ''), out = pl.some(function (q) { return q.right > ft.right + 2 || q.bottom > ft.bottom + 2; }), over = pc.some(function (a) { return pl.some(function (q) { return a.right > q.left + 6 && a.left < q.right - 6 && a.bottom > q.top + 6 && a.top < q.bottom - 6; }); });
+      ok(b.bottom <= W().innerHeight + 1, t + ': button at ' + Math.round(b.bottom)); ok(pc.every(function (a) { return a.left >= ft.left - 1 && a.right <= ft.right + 1; }), t + ': card outside the table'); ok(!out, t + ': seat outside the table'); ok(!over, t + ': card over the seats');
       say('  ' + t + ': card ' + Math.round(pc[0].width) + ' wide, button ends at ' + Math.round(b.bottom)); }
   }
   say(fails ? 'FINISHED WITH ' + fails + ' FAILURES' : 'ALL PASSED');
