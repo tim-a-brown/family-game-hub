@@ -843,6 +843,12 @@ Underlying principles for everything:
   The scratchpad's `big/p4/` has the scripts: `bingo-states.js` (fixed saves), `scenes-bingo.js`, `snap.js` with
   `cmp.sh` (the device proof and the desk shots, `SCAN=1` for the scan), `resize.js`, `demo.js`, `online-bingo.js`
   (a laptop host and a phone guest at one TurnNet table).
+  **Everyone's score shows at once** (Tim, 2026-12-22: the scores scrolled off the side "so at first it's not noticeable you
+  have to scroll. Label them all smaller with the numbers"; `fitScores`, `.scores.cmp`, on every phone and tablet, never at a
+  desk): a small chip each, the name over the number with the check or the dots beside it, and as many rows as it takes to
+  keep a chip 58px wide (50px sideways, on a very small phone and past 12 players). A long name is drawn smaller, down to
+  9.5px, then gets one more row before it is cut. `.dense` closes the rows up past 12 players, where the played cards may
+  go down to 40%, so the hand still sits on the screen.
   **Apples to Apples at a desk** (the block "The desk" in applestoapples.html: `dkWin`, `deskLay`, `dkFit`,
   `dkRoom`, `dkOff`; styles after the comment "The desk", every rule under `html.aa-dk`, set only while a desk
   layout shows and the table is in play; the game's end and the setup leave it). The table is sized from the window:

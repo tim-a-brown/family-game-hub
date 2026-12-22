@@ -28,6 +28,30 @@ body{overflow-x:hidden;}
 .aa .score .pt{display:flex;align-items:center;gap:5px;}
 .aa .score .pt i{display:inline-block;width:11px;height:15px;border-radius:2.5px;background:var(--pc,#2f9b44);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),0 1px 2px rgba(0,0,0,.3);}
 .aa .score .ok{color:var(--green);}
+/* A phone or a tablet (.cmp, set by fitScores): everyone's name and score at once, nothing to scroll. Each chip is the
+   name with the number under it and the check, dots or ghost beside the number; --k chips to a row, more rows when
+   the chips would be too narrow. */
+.aa .scores.cmp{--g:5px;flex-wrap:wrap;justify-content:center;gap:var(--g);overflow:visible;padding:9px 0 6px;margin:0 0 2px;}
+.aa .scores.cmp .score{flex:0 0 calc((100% - (var(--k,4) - 1) * var(--g)) / var(--k,4));box-sizing:border-box;min-width:0;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;gap:0 5px;padding:4px 3px 5px;border-width:0;border-radius:12px;}
+.aa .scores.cmp .nm{flex:0 0 100%;max-width:none;text-align:center;font-size:var(--nf,12px);line-height:1.25;letter-spacing:-.015em;}
+.aa .scores.cmp .pt{font-size:1.2rem;line-height:1.1;}
+.aa .scores.cmp .pt i{width:9px;height:12px;border-radius:2px;}
+.aa .scores.cmp .sub.nil,.aa .scores.cmp .score:is(.judge,.gone) .sub{display:none;}
+.aa .scores.cmp.roomy .score.judge .sub{display:flex;}
+.aa .scores.cmp.roomy .pt{font-size:1.35rem;}
+.aa .scores.cmp.wide .pt{font-size:1.5rem;}
+.aa .scores.cmp .score.gone .nm{text-decoration:line-through;}
+.aa .scores.cmp .think{gap:2px;}
+.aa .scores.cmp .think i{width:4px;height:4px;}
+.aa .scores.cmp.slim .pt i{display:none;}
+/* (a table of 13 or more online, or a very small phone: the rows close up, so your hand keeps its place) */
+.aa .scores.cmp.dense{--g:4px;padding:8px 0 3px;}
+.aa .scores.cmp.dense .score{padding:2px 3px 3px;}
+.aa .scores.cmp.dense .nm{line-height:1.2;}
+.aa .scores.cmp.dense .pt{font-size:1.05rem;line-height:1.05;}
+.aa .scores.cmp .crown{width:19px;height:19px;top:-9px;right:-4px;}
+.aa .scores.cmp .crown .ico{width:12px;height:12px;}
+.aa .scores.cmp .score.judge .nm{box-sizing:border-box;padding-right:7px;}   /* (the crown never lies on the name) */
 html[data-theme="light"] .aa .score.judge .nm,html[data-theme="parchment"] .aa .score.judge .nm{color:color-mix(in srgb,var(--c) 45%,var(--text));}
 
 /* The table */
@@ -323,9 +347,10 @@ html:not(.aa-dk) .mid.show .pr-slot .ac :is(.ds,.tp){display:block;}   /* (its s
    your hand and its button on the right, where you play. Everything fits the screen, nothing scrolls. */
 html.lay-side .aa:has(> .scores){max-width:none;height:calc(var(--vvh,100dvh) - var(--bar));padding:0 calc(8px + var(--corner-x)) 10px;display:grid;
   grid-template-columns:minmax(0,1fr) minmax(270px,36%);grid-template-rows:auto minmax(0,1fr);column-gap:10px;overflow:hidden;}
-html.lay-side .aa:has(> .scores) > .scores{grid-column:1;grid-row:1;padding-top:0;padding-bottom:6px;}
-html.lay-side .aa:has(> .scores) .score{padding-top:4px;padding-bottom:4px;min-width:64px;flex:1 1 0;}
-html.lay-side .aa:has(> .scores) .score .pt{font-size:1.2rem;}
+html.lay-side .aa:has(> .scores) > .scores{grid-column:1;grid-row:1;padding-bottom:6px;}
+html.lay-side .aa:has(> .scores) > .scores.cmp{padding-top:8px;}
+html.lay-side .aa:has(> .scores) .score{padding-top:3px;padding-bottom:3px;}
+html.lay-side .aa:has(> .scores) .score .pt{font-size:1.1rem;}
 html.lay-side .aa:has(> .scores) > .tbl{grid-column:1;grid-row:2;min-height:0;display:flex;flex-direction:column;}
 html.lay-side .aa:has(> .scores):not(:has(> .rail)) > .tbl{grid-column:1 / -1;}
 html.lay-side .aa:has(> .scores) .tbl .felt-in{flex:1;min-height:0;padding:8px 10px 10px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:14px;align-items:center;}
@@ -367,8 +392,7 @@ html.lay-side .aa:has(> .scores) > .hint{grid-column:2;margin-top:4px;}
 .aa.aa-fit *{transition:none !important;}
 .plays.dots .who{padding:0 4px;gap:0;}
 .plays.dots .who span{display:none;}
-.aa.aa-tight .score{padding-top:3px;padding-bottom:3px;}
-.aa.aa-tight .score .sub{display:none;}
+.aa.aa-tight .scores.cmp .score{padding-top:2px;padding-bottom:2px;}
 .aa.aa-tight .tbl .felt-in{padding:8px 8px 10px;}
 .aa.aa-tight .st{margin-bottom:6px;}
 .aa.aa-tight .plays{margin-top:8px;}
@@ -1129,7 +1153,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     var cur = side(); root.classList.toggle('lay-side', cur);
     window.addEventListener('resize', function () {
       var n = side(); if (n === cur) return; cur = n;
-      var go = function () { root.classList.toggle('lay-side', n); if (HF && HF.el.isConnected) HF.layout(); };
+      var go = function () { root.classList.toggle('lay-side', n); fitScores(); if (HF && HF.el.isConnected) HF.layout(); };
       if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden) { try { document.startViewTransition(go); return; } catch (e) {} }
       go();
     });
@@ -1165,10 +1189,10 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     var lead = Math.max.apply(null, V.players.map(function (p) { return p.score; }).concat([0]));
     V.players.forEach(function (p, i) {
       var isJ = i === V.judge && V.phase !== 'wait', bump = prev && prev.players[i] && prev.players[i].score < p.score;
-      var sub = p.gone ? 'left' : isJ ? esc(w.Judge) : V.phase === 'play' ? (p.played ? Kit.icon('check') : '<span class="think"><i></i><i></i><i></i></span>') : '&nbsp;';
+      var sub = p.gone ? 'left' : isJ ? esc(w.Judge) : V.phase === 'play' ? (p.played ? Kit.icon('check') : '<span class="think"><i></i><i></i><i></i></span>') : '&nbsp;', nil = sub === '&nbsp;';
       strip.appendChild(el('div', { class: 'score' + (isJ ? ' judge' : '') + (p.gone ? ' gone' : '') + (lead > 0 && p.score === lead ? ' lead' : '') + (V.phase === 'play' && p.played && !isJ ? ' done' : ''), style: { '--c': p.color, '--pc': w.prColor }, 'data-i': String(i) }, [
         isJ ? el('span', { class: 'crown', html: Kit.icon('crown') }) : null,
-        el('span', { class: 'nm', text: p.name }), el('span', { class: 'pt' + (bump ? ' bump' : ''), html: '<i></i>' + p.score }), el('span', { class: 'sub', html: sub })
+        el('span', { class: 'nm', text: p.name }), el('span', { class: 'pt' + (bump ? ' bump' : ''), html: '<i></i>' + p.score }), el('span', { class: 'sub' + (nil ? ' nil' : ''), html: sub })
       ]));
     });
     if (V.ghost) strip.appendChild(el('div', { class: 'score ghost', style: { '--pc': w.prColor }, 'data-i': '-1' }, [el('span', { class: 'nm', text: w.ghost }), el('span', { class: 'pt' + (prev && prev.ghost && prev.ghost.score < V.ghost.score ? ' bump' : ''), html: '<i></i>' + V.ghost.score }), el('span', { class: 'sub', html: Kit.icon('ghost') })]));
@@ -2053,10 +2077,42 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     app.classList.add('aa-fit');
     try { fitTo(); } finally { void app.offsetWidth; app.classList.remove('aa-fit'); }
   }
+  // The scores on a phone or a tablet: every player's name and number on the screen at once, with nothing to scroll.
+  // As many chips to a row as stay wide enough to read, the rows evened out; a name too long for its chip is
+  // drawn smaller (from 12px, or 14px where the chips are wide, to 9.5px), and where the screen is tall enough gets one more row before it is cut short.
+  function fitScores() {
+    var strip = app.querySelector(':scope > .scores'); if (!strip) return;
+    var on = !dkWin(), n = strip.children.length, side = document.documentElement.classList.contains('lay-side');
+    var many = n > 12 || window.innerHeight < 600 && !side;
+    strip.classList.toggle('cmp', on); strip.classList.toggle('dense', on && many); strip.classList.remove('roomy');
+    var nms = Array.prototype.slice.call(strip.querySelectorAll('.nm'));
+    nms.forEach(function (e) { e.style.removeProperty('--nf'); });
+    if (!on || !n) return;
+    var W = strip.clientWidth, gap = many ? 4 : 5, most = Math.max(1, Math.floor((W + gap) / ((side || W < 340 || n > 12 ? 50 : 58) + gap))), rows = Math.ceil(n / most);
+    // (the words' own width, to the fraction of a pixel: scrollWidth is rounded, and a name a hair too long is cut)
+    var over = function (e) {
+      var g = document.createRange(); g.selectNodeContents(e);
+      return e.scrollWidth > e.clientWidth || g.getBoundingClientRect().width > e.clientWidth - (parseFloat(getComputedStyle(e).paddingRight) || 0) - 0.2;
+    };
+    var lay = function (rw) {
+      var k = Math.ceil(n / rw), cut = false, cw = (W - (k - 1) * gap) / k;
+      strip.style.setProperty('--k', String(k));
+      strip.classList.toggle('roomy', cw >= 88); strip.classList.toggle('slim', cw < 66);
+      var wide = cw >= 110 && !side && !many; strip.classList.toggle('wide', wide);
+      nms.forEach(function (e) {
+        var f = wide ? 14 : 12; e.style.setProperty('--nf', f + 'px');
+        while (over(e) && f > 9.5) { f -= 0.5; e.style.setProperty('--nf', f + 'px'); }
+        if (over(e)) cut = true;
+      });
+      return cut;
+    };
+    if (lay(rows) && !side && window.innerHeight >= 700 && rows < 3 && Math.ceil(n / (rows + 1)) < Math.ceil(n / rows)) lay(rows + 1);
+  }
   function fitTo() {
     var root = document.documentElement, mid = app.querySelector('.mid'), plays = app.querySelector('.plays'), hand = app.querySelector('.hand');
     [mid, plays, hand].forEach(function (e) { if (e) { e.style.removeProperty('--cw'); e.classList.remove('sm', 'dots'); } });
     app.classList.remove('aa-tight');
+    fitScores();
     // a played card's name tag that would be cut short shows its player's colored initial alone (whose card won is
     // said over the table), so the cards also stand closer together
     var dots = function () {
@@ -2075,14 +2131,14 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     };
     if (over() <= 1) return;
     var cw = function (e) { return e ? parseFloat(getComputedStyle(e).getPropertyValue('--cw')) || 0 : 0; };
-    var m0 = cw(mid), p0 = cw(plays), h0 = cw(hand), t = 1, h = 1;
+    var m0 = cw(mid), p0 = cw(plays), h0 = cw(hand), t = 1, h = 1, low = app.querySelector(':scope > .scores.dense') ? 0.4 : 0.46;
     for (var i = 0; i < 40 && over() > 1; i++) {
       // the table's cards and a large hand (an iPad's) together while the hand is over 120px; then the table's
       // cards alone; on a small phone the scores, buttons and margins close up too; then the hand
       if (t > 0.7 && hand && h0 * h * 0.95 >= 120) { t *= 0.95; h *= 0.95; }
       else if (t > 0.7) t *= 0.95;
       else if (!app.classList.contains('aa-tight')) { app.classList.add('aa-tight'); continue; }
-      else if (t > 0.46) t *= 0.95; else if (hand && h > 0.71) h *= 0.95; else break;
+      else if (t > low) t *= 0.95; else if (hand && h > 0.71) h *= 0.95; else break;
       if (mid) { mid.style.setProperty('--cw', Math.round(m0 * t) + 'px'); mid.classList.toggle('sm', m0 * t < 80); }
       if (plays) { plays.style.setProperty('--cw', Math.round(p0 * t) + 'px'); plays.classList.toggle('sm', p0 * t < 72); dots(); }
       if (hand) { hand.style.setProperty('--cw', Math.round(h0 * h) + 'px'); if (HF && HF.el === hand) HF.layout(); }
@@ -2142,6 +2198,8 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     w.style.width = at.W + 'px'; w.style.left = Math.round(at.x) + 'px'; w.style.top = Math.round(at.y) + 'px';
   }
   window.addEventListener('resize', function () { if (lastV) { upFit(); placeWhy(); } });
+  // (a game picked up again can be on the screen before its font is: the names are measured again in the real one)
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (lastV && app.querySelector(':scope > .scores.cmp')) { upFit(); placeWhy(); } });
 
   // ═══ Test hooks ══════════════════════════════════════════════════════════
   window.__a2a = {
