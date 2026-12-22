@@ -43,6 +43,11 @@ body{overflow-x:hidden;}
 .aa .scores.cmp .think{gap:2px;}
 .aa .scores.cmp .think i{width:4px;height:4px;}
 .aa .scores.cmp.slim .pt i{display:none;}
+/* (a table of 13 or more online, or a very small phone: the rows close up, so your hand keeps its place) */
+.aa .scores.cmp.dense{--g:4px;padding:8px 0 3px;}
+.aa .scores.cmp.dense .score{padding:2px 3px 3px;}
+.aa .scores.cmp.dense .nm{line-height:1.2;}
+.aa .scores.cmp.dense .pt{font-size:1.05rem;line-height:1.05;}
 .aa .scores.cmp .crown{width:19px;height:19px;top:-9px;right:-4px;}
 .aa .scores.cmp .crown .ico{width:12px;height:12px;}
 .aa .scores.cmp .score.judge .nm{box-sizing:border-box;padding-right:7px;}   /* (the crown never lies on the name) */
@@ -2024,11 +2029,12 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
   function fitScores() {
     var strip = app.querySelector(':scope > .scores'); if (!strip) return;
     var on = !dkWin(), n = strip.children.length, side = document.documentElement.classList.contains('lay-side');
-    strip.classList.toggle('cmp', on); strip.classList.remove('roomy');
+    var many = n > 12 || window.innerHeight < 600 && !side;
+    strip.classList.toggle('cmp', on); strip.classList.toggle('dense', on && many); strip.classList.remove('roomy');
     var nms = Array.prototype.slice.call(strip.querySelectorAll('.nm'));
     nms.forEach(function (e) { e.style.removeProperty('--nf'); });
     if (!on || !n) return;
-    var W = strip.clientWidth, gap = 5, most = Math.max(1, Math.floor((W + gap) / ((side || W < 340 || n > 12 ? 50 : 58) + gap))), rows = Math.ceil(n / most);
+    var W = strip.clientWidth, gap = many ? 4 : 5, most = Math.max(1, Math.floor((W + gap) / ((side || W < 340 || n > 12 ? 50 : 58) + gap))), rows = Math.ceil(n / most);
     // (the words' own width, to the fraction of a pixel: scrollWidth is rounded, and a name a hair too long is cut)
     var over = function (e) {
       var g = document.createRange(); g.selectNodeContents(e);
@@ -2070,14 +2076,14 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     };
     if (over() <= 1) return;
     var cw = function (e) { return e ? parseFloat(getComputedStyle(e).getPropertyValue('--cw')) || 0 : 0; };
-    var m0 = cw(mid), p0 = cw(plays), h0 = cw(hand), t = 1, h = 1;
+    var m0 = cw(mid), p0 = cw(plays), h0 = cw(hand), t = 1, h = 1, low = app.querySelector(':scope > .scores.dense') ? 0.4 : 0.46;
     for (var i = 0; i < 40 && over() > 1; i++) {
       // the table's cards and a large hand (an iPad's) together while the hand is over 120px; then the table's
       // cards alone; on a small phone the scores, buttons and margins close up too; then the hand
       if (t > 0.7 && hand && h0 * h * 0.95 >= 120) { t *= 0.95; h *= 0.95; }
       else if (t > 0.7) t *= 0.95;
       else if (!app.classList.contains('aa-tight')) { app.classList.add('aa-tight'); continue; }
-      else if (t > 0.46) t *= 0.95; else if (hand && h > 0.71) h *= 0.95; else break;
+      else if (t > low) t *= 0.95; else if (hand && h > 0.71) h *= 0.95; else break;
       if (mid) { mid.style.setProperty('--cw', Math.round(m0 * t) + 'px'); mid.classList.toggle('sm', m0 * t < 80); }
       if (plays) { plays.style.setProperty('--cw', Math.round(p0 * t) + 'px'); plays.classList.toggle('sm', p0 * t < 72); dots(); }
       if (hand) { hand.style.setProperty('--cw', Math.round(h0 * h) + 'px'); if (HF && HF.el === hand) HF.layout(); }
