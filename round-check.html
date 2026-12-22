@@ -14,8 +14,8 @@ var t0=setInterval(function(){var W=f.contentWindow,X=W&&W.__a2a;if(!X||!W.Kit)r
   if(hold&&(hold==='show'?show:g.phase===hold)){done=true;say('held at '+hold);return;}
   if(g.round>R){done=true;say('DONE, errors='+errs);return;}
   if(++stuck>60){done=true;say('STUCK at '+g.phase+': '+[].map.call(D.querySelectorAll('button'),function(b){return b.textContent.trim()}).join('|'));return;}
-  var h=[].filter.call(D.body.children,function(e){return e.id!=='app'&&e.matches('[class*=handoff],[class*=pass],.k-scrim')&&e.offsetParent!==undefined})[0];
-  if(h){var b=h.querySelector('.btn-primary')||h.querySelector('button')||h;b.click();return;}
+  var h=D.querySelector('.k-ho-btn');
+  if(h){if(!h.__down){h.__down=1;h.dispatchEvent(new W.PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1,isPrimary:true,button:0,buttons:1}));}return;}
   var p=D.querySelector('.tbl .bar .btn-primary:not(:disabled),.rail .hd .btn-primary:not(:disabled)');
   if(g.phase==='judge'){var dn=g.subs.some(function(x){return !x.rev});if(dn){var a=D.querySelector('.tbl .bar .btn');if(a)a.click();return;}if(X.ui.jsel<0){var c=D.querySelector('.plays .sub.tap');if(c)c.click();return;}}
   if(g.phase==='play'&&D.querySelector('.rail')&&X.ui.sel.length<1){var hc=D.querySelector('.hand');if(hc){hc.dispatchEvent(new W.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));hc.dispatchEvent(new W.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));}return;}
