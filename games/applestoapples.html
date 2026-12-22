@@ -39,6 +39,7 @@ body{overflow-x:hidden;}
 .aa .scores.cmp .sub.nil,.aa .scores.cmp .score:is(.judge,.gone) .sub{display:none;}
 .aa .scores.cmp.roomy .score.judge .sub{display:flex;}
 .aa .scores.cmp.roomy .pt{font-size:1.35rem;}
+.aa .scores.cmp.wide .pt{font-size:1.5rem;}
 .aa .scores.cmp .score.gone .nm{text-decoration:line-through;}
 .aa .scores.cmp .think{gap:2px;}
 .aa .scores.cmp .think i{width:4px;height:4px;}
@@ -2025,7 +2026,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
   }
   // The scores on a phone or a tablet: every player's name and number on the screen at once, with nothing to scroll.
   // As many chips to a row as stay wide enough to read, the rows evened out; a name too long for its chip is
-  // drawn smaller (12px to 9.5px), and where the screen is tall enough gets one more row before it is cut short.
+  // drawn smaller (from 12px, or 14px where the chips are wide, to 9.5px), and where the screen is tall enough gets one more row before it is cut short.
   function fitScores() {
     var strip = app.querySelector(':scope > .scores'); if (!strip) return;
     var on = !dkWin(), n = strip.children.length, side = document.documentElement.classList.contains('lay-side');
@@ -2044,8 +2045,9 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
       var k = Math.ceil(n / rw), cut = false, cw = (W - (k - 1) * gap) / k;
       strip.style.setProperty('--k', String(k));
       strip.classList.toggle('roomy', cw >= 88); strip.classList.toggle('slim', cw < 66);
+      var wide = cw >= 110 && !side && !many; strip.classList.toggle('wide', wide);
       nms.forEach(function (e) {
-        var f = 12; e.style.setProperty('--nf', f + 'px');
+        var f = wide ? 14 : 12; e.style.setProperty('--nf', f + 'px');
         while (over(e) && f > 9.5) { f -= 0.5; e.style.setProperty('--nf', f + 'px'); }
         if (over(e)) cut = true;
       });
