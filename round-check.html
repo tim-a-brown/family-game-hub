@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>Round check</title><style>body{margin:0;background:#777;display:flex;gap:12px;padding:6px;font:12px monospace}pre{background:#fff;margin:0;padding:6px;white-space:pre-wrap;width:560px}</style><div id="r"></div><pre id="o">loading</pre><script>
+// Plays pass and play rounds through the real buttons: ?n=10&rounds=2&hold=PHASE (stop at a step for a picture)
+localStorage.setItem('fgh_mode','guest');var q=new URLSearchParams(location.search),n=+(q.get('n')||10),R=+(q.get('rounds')||2),hold=q.get('hold')||'';
+var NM=['Tim','Jamie','Cam','Pop Pop','Mom Mom','Ali','Grandma','Uncle Joe','Katie','Ben','Sophie','Max'].slice(0,n),log=[],errs=0,o=document.getElementById('o');
+var sh=document.getElementById('r').attachShadow({mode:'closed'}),f=document.createElement('iframe');var z=(q.get('s')||'402x874').split('x');f.width=z[0];f.height=z[1];f.style.cssText='border:0;background:#000';f.src='/games/applestoapples.html';sh.appendChild(f);
+function say(t){log.push(t);o.textContent=log.join('\n');}
+var last='',stuck=0,done=false;
+var t0=setInterval(function(){var W=f.contentWindow,X=W&&W.__a2a;if(!X||!W.Kit)return;clearInterval(t0);W.addEventListener('error',function(e){errs++;say('ERROR '+e.message);});
+ X.local({mode:'pass',deck:'a2a',packs:['core'],rules:{},target:'auto',ghost:false,players:NM.map(function(x,i){return{name:x,color:W.Kit.color(i),cpu:false}})});
+ setInterval(function(){if(done)return;var g=X.state(),D=W.document;if(!g)return;
+  var s=D.querySelector('.scores');if(s){var r=s.getBoundingClientRect(),off=[].filter.call(s.children,function(e){var x=e.getBoundingClientRect();return x.right>r.right+2||x.left<r.left-2}).length,sum=[].map.call(s.children,function(e){return e.querySelector('.pt').textContent}).join(',');
+   var show=!!D.querySelector('.mid.show'),st='round '+g.round+' '+g.phase+(show?' SHOWN':'')+' scores='+sum+' off='+off+' chips='+s.children.length+' rows='+new Set([].map.call(s.children,function(e){return e.offsetTop})).size+' over='+(D.documentElement.scrollHeight-W.innerHeight);
+   if(st!==last){say(st);last=st;stuck=0;}}
+  if(hold&&(hold==='show'?show:g.phase===hold)){done=true;say('held at '+hold);return;}
+  if(g.round>R){done=true;say('DONE, errors='+errs);return;}
+  if(++stuck>60){done=true;say('STUCK at '+g.phase+': '+[].map.call(D.querySelectorAll('button'),function(b){return b.textContent.trim()}).join('|'));return;}
+  var h=[].filter.call(D.body.children,function(e){return e.id!=='app'&&e.matches('[class*=handoff],[class*=pass],.k-scrim')&&e.offsetParent!==undefined})[0];
+  if(h){var b=h.querySelector('.btn-primary')||h.querySelector('button')||h;b.click();return;}
+  var p=D.querySelector('.tbl .bar .btn-primary:not(:disabled),.rail .hd .btn-primary:not(:disabled)');
+  if(g.phase==='judge'){var dn=g.subs.some(function(x){return !x.rev});if(dn){var a=D.querySelector('.tbl .bar .btn');if(a)a.click();return;}if(X.ui.jsel<0){var c=D.querySelector('.plays .sub.tap');if(c)c.click();return;}}
+  if(g.phase==='play'&&D.querySelector('.rail')&&X.ui.sel.length<1){var hc=D.querySelector('.hand');if(hc){hc.dispatchEvent(new W.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));hc.dispatchEvent(new W.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));}return;}
+  if(p)p.click();
+ },350);
+},150);
+</script>
