@@ -409,14 +409,23 @@ function scoreTex() {
   t.__draw('0', '', null); return t;
 }
 
-export function create(canvas, opts) {
+// Building the alley takes long enough on a phone to look stuck, so it is done in steps with the page free to draw between
+// them: opts.step(done, next) says how far it has come and how far the step about to start will bring it (0 to 1).
+// MARKS are each step's rough share of the time (the first drawn frame is by far the longest).
+const MARKS = [0, 0.05, 0.17, 0.25, 0.32, 0.39, 0.50, 0.68, 1];
+function breathe() { return new Promise(done => { let hit = false; const go = () => { if (!hit) { hit = true; done(); } }; requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 250); }); }
+export async function create(canvas, opts) {
   opts = opts || {};
+  let stepNo = 0;
+  const step = async () => { if (opts.step) opts.step(MARKS[stepNo], MARKS[stepNo + 1]); stepNo++; await breathe(); };
+  await step();   // the renderer
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#07040f');
   scene.fog = new THREE.Fog('#07040f', 7, 15);
+  await step();   // the room's reflections
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 40);
@@ -431,6 +440,7 @@ export function create(canvas, opts) {
   const cyanL = new THREE.PointLight('#2ad4ff', 1.4, 3, 1.6); cyanL.position.copy(V(-0.7, 1.0, 1.7 + DZ)); scene.add(cyanL);
   
 
+  await step();   // the wood, the carpet and the board, drawn
   // ── materials
   const M = {
     maple: new THREE.MeshStandardMaterial({ map: mapleTex(), roughness: 0.32, metalness: 0.0 }),
@@ -474,6 +484,7 @@ export function create(canvas, opts) {
     g.position.copy(V(side * (0.62 + (k - 1) * 0.95 + 0.42), 0, 0)); scene.add(g);
   }
 
+  await step();   // the lane and the target
   // ── the lane
   const W = C.LANE.half * 2, LEN = C.HUMP.z;
   const laneMesh = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, LEN + 0.3), M.maple);
@@ -571,6 +582,7 @@ export function create(canvas, opts) {
     const roll = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, B.half * 2 - 0.05, 6, 16), new THREE.MeshStandardMaterial({ color: '#7a4fd8', roughness: 0.62, metalness: 0 }));
     roll.rotation.z = Math.PI / 2; roll.position.copy(BL(0, B.len - 0.002, 0.114)); bd.add(roll);
   }
+  await step();   // the marquee
   // the cabinet's head: a tall box behind the board with the marquee and the score display
   const mqTex = marqueeTex(), scTex = scoreTex();
   mqTex.__fresh = () => { dirty = 2; };
@@ -888,6 +900,22 @@ export function create(canvas, opts) {
     }
     return anim;
   }
+
+  // Everything the first picture needs is made ready here, behind the loading bar, so the alley doesn't freeze as it shows:
+  // the pictures go to the graphics chip, the materials are compiled for the target they are drawn to, and one frame is drawn.
+  if (opts.w && opts.h) resize(opts.w, opts.h, opts.dpr);
+  await step();
+  const texs = new Set();
+  scene.traverse(o => { [].concat(o.material || []).forEach(m => { if (m.map) texs.add(m.map); }); });
+  texs.forEach(t => renderer.initTexture(t));
+  await step();
+  renderer.setRenderTarget(composer.renderTarget1);
+  const compiled = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  await Promise.race([compiled, new Promise(done => setTimeout(done, 6000))]);
+  await step();
+  tick(performance.now());
+  if (Q >= 1) composer.render(); else renderer.render(scene, camera);
 
   let running = true, rafId = 0;
   function loop() {

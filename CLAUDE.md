@@ -2358,6 +2358,19 @@ Underlying principles for everything:
   it a ball could lodge between the cup and the wall or leave over the wall. A landing's code still counts 63rds of 0.70 m,
   with letters added for the space past it, so older games' charts are unchanged. Robots: Easy 219, Normal 260, Hard 409,
   Expert 496. The hardest flicks at a corner score a 100 less often than before (7 in 100, from 34).
+- **Soft and hard rolls land far apart** (Tim, 2026-12-22, with a recording of his softest and hardest rolls, which came down
+  only about 15 cm apart: "id have thought the first one would've barely gotten into the 10 and the other would've hit above the
+  50"). This replaces every flick speed formula in this section. `FLICK` in boardwalk.html is a table from finger speed (screen
+  heights a second) to ball speed, read in straight lines between its rows (`flickSpeed`): his softest, about 1.5, rolls 2.84 m/s
+  and just reaches the 10; 2 the 20, 2.5 up to the 40, 3 the 50, 3.5 or more comes down above the 50 (or, aimed to a side, in a
+  100), 4.17 at the most; under about 0.8 the ball ends in the gutter. The robots throw by ball speed, so it does not touch them.
+- **The loading bar** (Tim, 2026-12-22: "Setting up the alley loader needs a progress bar because it looks like it gets
+  stuck"): a ball rolls up a small lane (`.bw-load`, `loadBar`, `showBar` in boardwalk.html). The 3D code is fetched first and
+  counted by bytes (`getCode`, `PARTS`: a new three.js add-on used by scene.js goes in that list), and that starts while the
+  setup is up. `BWScene.create` is async and builds in eight steps (`step`, `MARKS`), the page drawing between them; the last
+  ones send the pictures to the graphics chip, compile the materials and draw one frame before the bar goes. The bar moves by
+  `transform` alone, so it keeps rolling while a step holds the page. A failed load, or 20 seconds with nothing arriving, says
+  so with Try again. A computer that rolls first waits for the alley (its turn used to be lost, and the game stood still).
 - **The rumble** (Tim, the same day: "a good rumble from the skee ball as it goes up the alley"): `rumbleBuf` in
   boardwalk.html makes three seconds of a ball on a hollow wooden alley once (two thirds of it above 100 Hz, so a phone's
   speaker plays it), and `Snd.rumble(v, on)` sets its loudness, pitch and brightness from the ball's speed on every frame

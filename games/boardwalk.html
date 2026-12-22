@@ -115,7 +115,16 @@
 .bw-hint.on{opacity:1;}
 .bw-hint .fing{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:0 0 0 2px rgba(255,255,255,.55);animation:bwFlick 1.6s ease-in-out infinite;}
 @keyframes bwFlick{0%{transform:translateY(26px);opacity:0;}20%{opacity:1;}60%{transform:translateY(-36px);opacity:.9;}75%,100%{transform:translateY(-44px);opacity:0;}}
-.bw-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--text-3);font-weight:650;}
+/* the loading bar: a lane with a ball rolling up it. Only transforms move, so it keeps rolling while the alley is being built */
+.bw-load{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;color:#fff;font-weight:650;background:#07040f;transition:opacity .35s;}
+.bw-load.done{opacity:0;pointer-events:none;}
+.bw-load p{margin:0;max-width:20em;text-align:center;line-height:1.35;}
+.bw-load .lane{position:relative;width:min(300px,calc(100vw - 72px));height:30px;box-sizing:border-box;border:3px solid #0b0a1a;border-radius:15px;background:#3e3779;box-shadow:0 0 0 1px rgba(255,255,255,.22);overflow:hidden;}
+.bw-load .run{position:absolute;inset:0 24px 0 0;transform:translateX(0);will-change:transform;}
+.bw-load .run::before{content:"";position:absolute;top:0;bottom:0;right:100%;width:400px;margin-right:-12px;background:var(--acc,#ffd166);}
+.bw-load .run i{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#e9b987,#a8683a 70%,#7c4623);box-shadow:0 0 0 2px #0b0a1a;}
+.bw-load .btn{display:none;}
+.bw-load.bad .lane{display:none;} .bw-load.bad .btn{display:inline-flex;}
 /* the tickets on the results card */
 .bw-tix{display:flex;flex-direction:column;gap:6px;margin:4px 0 2px;}
 .bw-tix .tr{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);}
@@ -165,7 +174,7 @@
     'Whoever finishes first wins; everyone finishes the round, so a player who finishes in the same round with fewer balls wins, and the same number of balls is a tie. After eight rounds the one who has climbed highest wins.</p>' +
     '<h3>Fireballs</h3><p>With Fireballs on, three balls in a row of 40 or more set your next ball on fire. A fireball scores double, and you stay on fire for as long as each ball scores 40 or more.</p>' +
     '<h3>Tickets</h3><p>Every game pays tickets: one for every 10 points, and the winner gets 25 more. Your tickets go into your arcade tickets, which every arcade game adds to.</p>' +
-    '<h3>Hints</h3><p>With Hints on, a dotted line shows your aim as you flick and a ring on the target shows where the ball will come down.</p>' +
+    '<h3>Hints</h3><p>With Hints on, a dotted line on the lane shows your aim as you flick.</p>' +
     '<p class="k-dim">Skee-ball is our own take on the classic alley roll game found on boardwalks and in arcades.</p>';
 
   Kit.init({
@@ -258,26 +267,79 @@
     var canvas = CV || (CV = Kit.el('canvas', { 'aria-label': 'The alley' }));
     var tags = Kit.el('div', { class: 'bw-tags' }, [Kit.el('div', { class: 'bw-tag hot' }), Kit.el('div', { class: 'bw-tag fire', 'aria-label': 'Fireball: double points', html: Kit.icon('flame') + '<span><i>×</i>2</span>' })]);
     var hint = Kit.el('div', { class: 'bw-hint', html: '<div class="fing"></div><span>Flick the ball up the lane</span>' });
-    var load = Kit.el('div', { class: 'bw-load', text: 'Setting up the alley' });
-    view.appendChild(canvas); view.appendChild(tags); view.appendChild(hint); view.appendChild(load);
+    view.appendChild(canvas); view.appendChild(tags); view.appendChild(hint);
     root.appendChild(side); root.appendChild(view);
     app.appendChild(root);
-    T = { root: root, side: side, plates: plates, sheet: sheet, room: room, view: view, canvas: canvas, tags: tags, hint: hint, load: load };
+    T = { root: root, side: side, plates: plates, sheet: sheet, room: room, view: view, canvas: canvas, tags: tags, hint: hint };
     layout();
     T.ro = new ResizeObserver(function () { if (SC && T) SC.resize(T.view.clientWidth, T.view.clientHeight, window.devicePixelRatio); });
     T.ro.observe(view);
     bindInput(view);
-    makeScene(canvas, function () { if (!T) return; load.remove(); SC.resize(view.clientWidth, view.clientHeight, window.devicePixelRatio); refreshScene(); });
+    if (SC) { SC.pause(false); var t = T; requestAnimationFrame(function () { if (T !== t) return; fitScene(); refreshScene(); }); }
+    else { loadBar(); makeScene(); }
     paint();
   }
-  function makeScene(canvas, ready) {
-    function go() { try { SC = window.BWScene.create(canvas, {}); } catch (e) { console.warn(e); return; } ready(); }
-    if (SC) { SC.pause(false); requestAnimationFrame(ready); }
-    else if (window.BWScene) go();
-    else {
-      window.addEventListener('bw-scene', go, { once: true });
-      if (!document.getElementById('bw-mod')) { var s = document.createElement('script'); s.type = 'module'; s.id = 'bw-mod'; s.src = 'boardwalk/scene.js'; document.head.appendChild(s); }
+  function fitScene() { SC.resize(T.view.clientWidth, T.view.clientHeight, window.devicePixelRatio); }
+
+  // ── Loading the alley ─────────────────────────────────────────────────────
+  // The 3D code is fetched first, counted byte by byte, and starts while the setup is still up; then the alley is built in
+  // steps (scene.js). The bar shows both. Each file's size is what it unpacks to; a file that grew only fills the bar early.
+  var V3 = '../vendor/three/', PARTS = { [V3 + 'three.module.min.js']: 670681 }, GET = null, MAKING = false, BAR = { got: 0, k: 0 };
+  ['environments/RoomEnvironment', 'postprocessing/EffectComposer', 'postprocessing/RenderPass', 'postprocessing/UnrealBloomPass', 'postprocessing/OutputPass', 'postprocessing/Pass',
+    'postprocessing/ShaderPass', 'postprocessing/MaskPass', 'shaders/CopyShader', 'shaders/LuminosityHighPassShader', 'shaders/OutputShader'].forEach(function (f) { PARTS[V3 + 'addons/' + f + '.js'] = 4000; });
+  PARTS['boardwalk/scene.js'] = 65000;
+  var FETCH_PART = 0.4;   // the share of the bar that is fetching, when it isn't done already
+  function getCode() {
+    if (GET) return GET;
+    var urls = Object.keys(PARTS), total = 0, got = {};
+    urls.forEach(function (u) { total += PARTS[u]; got[u] = 0; });
+    function count() { var n = 0; urls.forEach(function (u) { n += Math.min(got[u], PARTS[u]); }); BAR.got = n / total; if (!MAKING) showBar(BAR.got * FETCH_PART, 0.25); }
+    function one(u) {
+      var stop = window.AbortController ? new AbortController() : null, quiet;
+      function hear() { clearTimeout(quiet); quiet = setTimeout(function () { if (stop) stop.abort(); }, 20000); }   // (nothing at all for 20 seconds: say so rather than wait for ever)
+      hear();
+      return fetch(u, stop ? { signal: stop.signal } : {}).then(function (r) {
+        if (!r.ok) throw new Error(u + ' ' + r.status);
+        if (!r.body || !r.body.getReader) return r.arrayBuffer();
+        var rd = r.body.getReader();
+        return (function next() { return rd.read().then(function (x) { if (x.done) return; hear(); got[u] += x.value.length; count(); return next(); }); })();
+      }).then(function () { clearTimeout(quiet); got[u] = PARTS[u]; count(); }, function (e) { clearTimeout(quiet); throw e; });
     }
+    GET = Promise.all(urls.map(one)).then(function () { return import('./boardwalk/scene.js'); });
+    GET.catch(function () { GET = null; });
+    return GET;
+  }
+  function makeScene() {
+    var from = BAR.got >= 1 ? 0 : FETCH_PART;
+    getCode().then(function () {
+      if (MAKING || SC) return; if (!T) return;   // (left for the setup while it was fetched: the next table builds it)
+      MAKING = true; showBar(from, 0.2);
+      return window.BWScene.create(CV, { w: T.view.clientWidth, h: T.view.clientHeight, dpr: window.devicePixelRatio,
+        step: function (done, next) { showBar(from + (1 - from) * (done + (next - done) * 0.85), 0.4 + 9 * (next - done)); } });
+    }).then(function (sc) {
+      if (!sc) return;
+      SC = sc; MAKING = false;
+      if (!T) { SC.pause(true); return; }
+      fitScene(); showBar(1, 0.2);
+      var b = T.load; T.load = null; if (b) { b.classList.add('done'); setTimeout(function () { b.remove(); }, 400); }
+      beginBall(true);   // (a computer that rolls first waits for its alley)
+    }).catch(function (e) {
+      console.warn(e); MAKING = false;
+      if (T && T.load) { T.load.classList.add('bad'); T.load.querySelector('p').textContent = 'The alley didn’t load. Check your connection and try again.'; }
+    });
+  }
+  function loadBar() {
+    BAR.k = 0;
+    var b = Kit.el('div', { class: 'bw-load', role: 'progressbar', 'aria-label': 'Setting up the alley', 'aria-valuemin': '0', 'aria-valuemax': '100', html: '<p>Setting up the alley</p><div class="lane"><div class="run"><i></i></div></div>' });
+    b.appendChild(Kit.el('button', { class: 'btn btn-primary', text: 'Try again', onclick: function () { location.reload(); } }));
+    T.load = b; T.view.appendChild(b);
+  }
+  // k: where the ball rolls to, 0 to 1, taking `secs`; it never rolls back
+  function showBar(k, secs) {
+    if (!T || !T.load || k < BAR.k) return;
+    BAR.k = k; var run = T.load.querySelector('.run');
+    run.style.transition = 'transform ' + secs.toFixed(2) + 's cubic-bezier(.2,.6,.3,1)'; run.style.transform = 'translateX(' + (k * 100).toFixed(1) + '%)';
+    T.load.setAttribute('aria-valuenow', Math.round(k * 100));
   }
 
   // the shape of the screen: upright, sideways (the players at the left), a desk (the room too)
@@ -425,8 +487,8 @@
     var p = P(), tk = ++token;
     // the hint: until the first human ball of the game rolls
     var human = !p.cpu;
-    T.hint.classList.toggle('on', human && !S.rolled);
-    if (p.cpu) { LOCK = true; setTimeout(function () { if (tk === token) robotRoll(); }, first ? 1300 : 750); }
+    T.hint.classList.toggle('on', human && !S.rolled && !!SC);
+    if (p.cpu && SC) { LOCK = true; setTimeout(function () { if (tk === token) robotRoll(); }, first ? 1300 : 750); }
   }
   function robotRoll() {
     var p = P(), mult = {};
@@ -469,7 +531,7 @@
     if (!l.length) { box.innerHTML = '<p class="k-dim">Roll a few balls and each flick shows up here with how fast your finger moved and where the ball went.</p>'; }
     else {
       var fs = l.map(function (x) { return x.f; }).sort(function (a, b) { return a - b; }), mid = fs[Math.floor(fs.length / 2)];
-      box.innerHTML = '<p class="k-dim">Your typical flick moves ' + mid.toFixed(2) + ' screen heights a second. A flick of about 2 rolls the ball into the 50.</p>' +
+      box.innerHTML = '<p class="k-dim">Your typical flick moves ' + mid.toFixed(2) + ' screen heights a second. A flick of about 1.5 just reaches the 10, and about 3 rolls the ball into the 50.</p>' +
         '<table><thead><tr><th>Finger</th><th>Ball</th><th>Where it went</th></tr></thead><tbody>' +
         l.map(function (x) { return '<tr><td>' + x.f.toFixed(2) + '</td><td>' + x.s.toFixed(1) + ' m/s</td><td>' + holeName(x.h) + '</td></tr>'; }).join('') + '</tbody></table>';
     }
@@ -738,6 +800,17 @@
     else if (step < d.tk - 1) d.tk = step + 1;
   }
   function clampX(x) { return Math.max(-0.2, Math.min(0.2, x)); }
+  // how fast the ball rolls for how fast the finger moved, set from Tim's own softest and hardest rolls (2026-12-22: the soft
+  // one should have "barely gotten into the 10 and the other would've hit above the 50"): his softest is about 1.5 screen
+  // heights a second and his hardest 3.5 or more, so the whole board lies between those two
+  var FLICK = [[0.2, 2.25], [0.9, 2.77], [1.5, 2.84], [2, 3.2], [2.5, 3.56], [3, 3.86], [3.5, 4.06], [4.5, 4.17]];
+  function flickSpeed(vy) {
+    for (var i = 1; i < FLICK.length; i++) {
+      var p = FLICK[i - 1], q = FLICK[i];
+      if (vy < q[0]) return p[1] + (q[1] - p[1]) * Math.max(0, vy - p[0]) / (q[0] - p[0]);
+    }
+    return FLICK[FLICK.length - 1][1];
+  }
   // the shot a flick makes: its speed from how fast the finger moved up the screen at the end, its aim from which way
   // it went across the lane, its curve from how the path bent
   function shotFrom(d, final) {
@@ -751,10 +824,7 @@
     var vx = (b[1] - a[1]) / dt / href;
     if (vy < (final ? 0.24 : 0.18)) return null;
     d.up = true;
-    // the speed eases off as the flick gets harder, as an arm does (Tim, 2026-12-22: "a strong roll should often land at or
-    // just beyond the deep 100 or 50 marks"): a gentle 0.6 rolls the 10s and 20s, 1.1 the 30s and 40s, 1.6 comes down short of
-    // the 50, 2 to 3 on the 50 or the 100s or just past them, and the hardest flick (4.17 m/s) only brushes the padded ledge
-    var s = 1.01 * (2.2 + 1.93 * (1 - Math.exp(-Math.max(0, vy - 0.15))));   // (1% more: Tim, 2026-12-22)
+    var s = flickSpeed(vy);
     var ang = Math.max(-0.11, Math.min(0.11, Math.atan2(vx, vy) * 0.165));   // the 100s are at about 0.06, so a flick can miss them wide
     // the curve: how far the middle of the upward stroke strayed from the straight line between its ends
     var w = 0, upPts = pts.filter(function (p, i) { return i === 0 || p[2] <= pts[0][2]; });
@@ -843,7 +913,8 @@
   // ── Starting up ───────────────────────────────────────────────────────────
   var saved = load();
   if (saved && !/[?&]demo=1/.test(location.search)) { S = saved; S.ball = S.ball || 0; buildTable(); beginBall(true); }
-  else showSetup();
+  else { showSetup(); if (!/[?&]defaults=1/.test(location.search)) setTimeout(getEarly, 600); }
+  function getEarly() { if (!SC) getCode().catch(function () {}); }
 
   // ── Test hooks (the demo and automated checks) ────────────────────────────
   window.__bw = {
