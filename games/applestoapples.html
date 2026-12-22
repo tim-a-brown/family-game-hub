@@ -974,7 +974,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
       // phones its blank foot goes behind the lip)
       HH = Math.round(TOP + H + drop - F.tuck);
       var more = Math.round(H * (app.classList.contains('aa-tight') ? 0.9 : 1) + 11) - HH;
-      if (more > 0) { TOP += more; HH += more; F.el.style.setProperty('--ht', TOP + 'px'); }
+      if (more > 0) { TOP += Math.round(more / 2); HH += more; F.el.style.setProperty('--ht', TOP + 'px'); }
       F.el.style.height = HH + 'px';
       CX = F.el.clientWidth / 2;
       F.place();
