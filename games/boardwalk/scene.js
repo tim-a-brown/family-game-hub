@@ -570,25 +570,9 @@ export async function create(canvas, opts) {
     const side = (s) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, B.len + 0.06), M.cabSide); m.position.copy(BL(s * (B.half + 0.03), B.len / 2, 0.05)); bd.add(m);
       const st = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, B.len + 0.06), new THREE.MeshBasicMaterial({ color: s > 0 ? '#ff3fa4' : '#2ad4ff' })); st.position.copy(BL(s * (B.half + 0.001), B.len / 2, 0.11)); bd.add(st); };
     side(-1); side(1);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(B.half * 2 + 0.12, 0.16, 0.06), M.cabSide); back.position.copy(BL(0, B.len + 0.03, 0.06)); bd.add(back);
-    // The back of the board is upholstered, as the physics has it (core.js's PAD and GUIDE): one vinyl cushion covers the
-    // ledge's whole face from the board up and laps over its top edge, sewn in channels, and the slanted guide in each top
-    // corner behind a 100 is a bolster of the same vinyl, so the back reads as one padded surround. Drawing only.
-    const vinyl = new THREE.MeshStandardMaterial({ color: '#7a4fd8', roughness: 0.5, metalness: 0, emissive: '#2a1466', emissiveIntensity: 0.55 });
-    {
-      const D = 0.024, TOPH = C.TRIM ? C.TRIM.h : 0.14, HI = TOPH + 0.012, LAP = 0.02, r = 0.02, bv = 0.0045;
-      // the cushion's section, looking along the board from its side: x is how far it stands out from the ledge, y its height
-      const sec = new THREE.Shape();
-      sec.moveTo(0, 0); sec.lineTo(D, 0); sec.lineTo(D, HI - r); sec.quadraticCurveTo(D, HI, D - r, HI);
-      sec.lineTo(-LAP, HI); sec.lineTo(-LAP, TOPH); sec.lineTo(0, TOPH); sec.closePath();
-      const N = 8, cw = B.half * 2 / N;
-      const geo = new THREE.ExtrudeGeometry(sec, { depth: cw - bv * 2, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelOffset: -bv, bevelSegments: 3, curveSegments: 8 });
-      for (let i = 0; i < N; i++) {
-        const m = new THREE.Mesh(geo, vinyl);
-        // (the section's x runs down the board from the ledge's face, its depth across the board)
-        m.rotation.y = Math.PI / 2; m.position.set(-B.half + i * cw + bv, 0, B.len); bd.add(m);
-      }
-    }
+    // No ledge and no cushion at the board's top edge: the back wall stands on it (the cabinet's head, below). The slanted
+    // guide in each top corner behind a 100 (core.js's GUIDE) is a low block of dark rubber, rounded off.
+    const vinyl = new THREE.MeshStandardMaterial({ color: '#17102e', roughness: 0.7, metalness: 0 });
     [-1, 1].forEach(sd => {
       const g = C.GUIDE, sh = new THREE.Shape(), bv = 0.006;
       // (the guide's own line from the corner down to behind the 100, its foot rounded off into the side wall)
@@ -606,16 +590,24 @@ export async function create(canvas, opts) {
   const head = new THREE.Group(); scene.add(head);
   const topZ = B.z + B.len * CT, topY = B.y + B.len * ST;
   {
-    const box = new THREE.Mesh(new THREE.BoxGeometry(W + 0.2, 1.25, 0.32), M.cab); box.position.set(0, topY + 0.55, topZ + 0.16); head.add(box);
-    const py0 = topY + 0.04;   // the panel's foot, just over the board's top edge
+    // The back wall (core.js's BACK): one tall wall standing on the board's top edge and leaning back a little, as on a home
+    // machine. Its foot is a plain dark kick band the width of the board; over that, in the same leaning plane, the lit
+    // backglass. Everything on the wall is placed by its height up the wall (y) in a group turned by the lean.
+    const wall = new THREE.Group(); wall.position.set(0, topY, topZ); wall.rotation.x = C.BACK ? C.BACK.lean : 0; head.add(wall);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(W + 0.2, 1.4, 0.32), M.cab); box.position.set(0, 0.56, 0.16); wall.add(box);
+    const KICK = 0.10;   // the kick band's height
+    const kick = new THREE.Mesh(new THREE.PlaneGeometry(B.half * 2 + 0.12, KICK + 0.16), new THREE.MeshStandardMaterial({ color: '#221446', roughness: 0.85, metalness: 0 }));
+    kick.position.set(0, (KICK - 0.16) / 2, -0.002); kick.rotation.y = Math.PI; wall.add(kick);
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(PANEL.w, 0.008, 0.008), new THREE.MeshStandardMaterial({ color: '#6b4fd0', roughness: 0.6, metalness: 0 })); trim.position.set(0, KICK, -0.005); wall.add(trim);
+    const py0 = KICK;   // the backglass's foot, on the kick band
     const mq = new THREE.Mesh(new THREE.PlaneGeometry(PANEL.w, PANEL.h), new THREE.MeshBasicMaterial({ map: mqTex, toneMapped: false }));
-    mq.position.set(0, py0 + PANEL.h / 2, topZ - 0.004); mq.rotation.y = Math.PI; head.add(mq);
+    mq.position.set(0, py0 + PANEL.h / 2, -0.004); mq.rotation.y = Math.PI; wall.add(mq);
     const sc = new THREE.Mesh(new THREE.PlaneGeometry(LED.w, LED.h), new THREE.MeshBasicMaterial({ map: scTex, toneMapped: false }));
-    sc.position.set(0, py0 + LED.y, topZ - 0.010); sc.rotation.y = Math.PI; head.add(sc);
+    sc.position.set(0, py0 + LED.y, -0.010); sc.rotation.y = Math.PI; wall.add(sc);
     // bulbs round the arch, chasing
     archBulbs(BULB_N, BULB_IN).forEach(([x, y], i) => {
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe9a8', toneMapped: false }));
-      b.position.set(-x, py0 + y, topZ - 0.012); head.add(b); bulbs.push({ m: b, z: i * 0.11, ring: 1 });
+      b.position.set(-x, py0 + y, -0.012); wall.add(b); bulbs.push({ m: b, z: i * 0.11, ring: 1 });
     });
   }
   // the cage: wire mesh over the flight and the board, so a wild ball stays in
@@ -677,7 +669,7 @@ export async function create(canvas, opts) {
   // across at the foot), so a phone held upright steps back and a wide window comes right in.
   function frame() {
     const aspect = vw / vh;
-    const foot = new THREE.Vector3(0, 0, 0.04), top = new THREE.Vector3(0, topY + 0.62, topZ);
+    const foot = new THREE.Vector3(0, 0, 0.04), top = new THREE.Vector3(0, topY + 0.68, topZ + 0.09);
     const mid = new THREE.Vector3(0, B.y + B.len * 0.5 * ST, B.z + B.len * 0.5 * CT);
     const vmax = (aspect < 0.8 ? 74 : 68) * Math.PI / 180;
     let best = null;

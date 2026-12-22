@@ -8,7 +8,8 @@
    point between its pipe and the next one in, so a ball that settles anywhere in a ring rolls down to
    that ring's hole. The 50 is a cup over the rings; the two 100 cups sit in the top corners. The ball
    is a heavy wooden one: a rim it comes down on throws it to the side its weight is on, and the back
-   of the cabinet is padded, so a hard roll sinks in and drops.
+   of the cabinet is a tall wall that leans back a little and deadens a ball, so a hard roll flies over
+   the top cups, knocks on the wall and comes back off it in the air.
 
    A shot is {x, a, s, w}: where it leaves the hand across the lane, its angle (radians, + to the
    right), its speed (m/s) and its spin (a curve, -1 to 1). Everything is deterministic: the same shot
@@ -123,17 +124,23 @@
     board: { e: 0.18, mu: 0.5 },
     pipe: { e: 0.22, mu: 0.3 },
     side: { e: 0.34, mu: 0.2 },
-    pad: { e: 0.16, mu: 0.3 }
+    pad: { e: 0.16, mu: 0.3 },
+    back: { e: 0.32, mu: 0.3 }
   };
-  var TRIM = { h: 0.14 };              // the purple ledge along the board's top edge stands this high off the board
+  // The back wall (Tim, 2026-12-22, with a photo of a home machine: "a tall but slightly angled back wall that maybe dampens the
+  // bounce but a very hard throw would overshoot the top circles in the air and possibly hit the back wall before bouncing back a
+  // bit in the air"). It stands on the board's top edge and leans back from upright by `lean`, up to the net. No ledge, no cushion.
+  var BACK = { lean: 0.14 };
+  BACK.s = Math.sin(BACK.lean); BACK.c = Math.cos(BACK.lean);
   // a slanted guide in each top corner, from the side wall down to the back of the 100 cup: a ball that overshoots the 100 can't
   // lodge between the cup and the wall, it rolls off toward the middle. (a and b are its ends, as u and v on the right side)
   var GUIDE = { a: [0.30, 0.79], b: [0.262, 0.712], h: 0.11 };
   var LIP = 0.4;                       // how much of its rolling spin a ball keeps as it leaves the ramp
-  // the cushion on the ledge, the back and the ceiling: how deep, how hard it slows a ball sinking in, how much it drags on one
+  // the give of the net across the top: how deep, how hard it slows a ball sinking in, how much it drags on one
   // pressed into it, and how it eases the ball off again
   var PAD = { d: 0.035, c: 170, g: 60, s: 2 };
-  var TOPZ = BOARD.z + BOARD.len * CT, ROOF = 0.95;
+  var TOPZ = BOARD.z + BOARD.len * CT, TOPY = BOARD.y + BOARD.len * ST, ROOF = 0.95;
+  var BNV = BACK.s * ST - BACK.c * CT, BNH = BACK.s * CT + BACK.c * ST;   // the wall's face, as the board sees it
   function board(st, out, stopAtLanding) {
     var path = out ? [] : null, ev = out ? [] : null;
     var x0 = st.x, dy0 = st.y - BOARD.y, dz0 = st.z - BOARD.z;
@@ -245,15 +252,15 @@
       if (land && stopAtLanding) return { land: land };
       // the side walls
       if (Math.abs(u) > BOARD.half - R) { var sd = u > 0 ? 1 : -1, sv2 = touch(-sd, 0, 0, MAT.side); u = sd * (BOARD.half - R); if (sv2 > 0.35) say('side', sv2); }
-      // the padded ledge along the board's top edge: its face, its edge, its top
-      if (v > BOARD.len - R - PAD.d && H < TRIM.h + R + PAD.d) {
-        var tv = Math.max(0, BOARD.len - v), th = Math.max(0, H - TRIM.h);
-        if (tv > 0 || th > 0) { var td = Math.sqrt(tv * tv + th * th); pad(td, 0, -tv / td, th / td, 'back'); }
-        else { v = BOARD.len; }
-      }
-      // the back of the cabinet, standing upright over the ledge, and the net across the top: both give
+      // the back wall, leaning back from the board's top edge: a dull knock that gives a little of the ball's speed back
       var z = BOARD.z + v * CT - H * ST, y = BOARD.y + v * ST + H * CT;
-      pad(TOPZ - z, 0, -CT, ST, 'back');
+      var wd = (TOPZ - z) * BACK.c + (y - TOPY) * BACK.s;
+      if (wd < R) {
+        var wh = touch(0, BNV, BNH, MAT.back);
+        v += (R - wd) * BNV; H += (R - wd) * BNH;
+        if (wh > 0.5) say('back', wh);
+      }
+      // the net across the top gives
       pad(ROOF - y, 0, -ST, -CT, 'back');
       if (path && n % 4 === 0) { var wp = world(u, v, H - R); path.push([wp[0], wp[1], wp[2], t]); }
       // the gutter at the bottom
@@ -491,7 +498,7 @@
     return s + lines + dots + '</svg>';
   }
 
-  var API = { G: G, R: R, LANE: LANE, HUMP: HUMP, TILT: TILT, GUIDE: GUIDE, BOARD: BOARD, RINGS: RINGS, CODE: CODE, UNCODE: UNCODE,
+  var API = { G: G, R: R, LANE: LANE, HUMP: HUMP, TILT: TILT, GUIDE: GUIDE, BACK: BACK, BOARD: BOARD, RINGS: RINGS, CODE: CODE, UNCODE: UNCODE,
     world: world, humpY: humpY, humpSlope: humpSlope, roll: roll, landing: landing, lane: lane, regionAt: regionAt, aims: aims,
     robotShot: robotShot, LEVELS: LEVELS, rng: rng, MODES: MODES, hotRing: hotRing, tickets: tickets,
     landCode: landCode, landOf: landOf, chart: chart };

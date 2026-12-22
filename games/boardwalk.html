@@ -803,7 +803,7 @@
   // how fast the ball rolls for how fast the finger moved, set from Tim's own softest and hardest rolls (2026-12-22: the soft
   // one should have "barely gotten into the 10 and the other would've hit above the 50"): his softest is about 1.5 screen
   // heights a second and his hardest 3.5 or more, so the whole board lies between those two
-  var FLICK = [[0.2, 2.25], [0.9, 2.77], [1.5, 2.84], [2, 3.2], [2.5, 3.56], [3, 3.86], [3.5, 4.06], [4.5, 4.17]];
+  var FLICK = [[0.2, 2.25], [0.9, 2.77], [1.5, 2.84], [2, 3.2], [2.5, 3.56], [3, 3.86], [3.5, 4.06], [4, 4.25], [5, 4.5]];
   function flickSpeed(vy) {
     for (var i = 1; i < FLICK.length; i++) {
       var p = FLICK[i - 1], q = FLICK[i];
