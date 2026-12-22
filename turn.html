@@ -5,13 +5,18 @@ var q=new URLSearchParams(location.search),z=(q.get('s')||'402x874').split('x').
 function size(){f.width=z[0];f.height=z[1];f.style.transform='scale('+sc+')';f.style.marginBottom=-(1-sc)*z[1]+'px';}
 size();f.src='/games/'+(q.get('g')||'applestoapples').replace(/[^\w-]/g,'')+'.html';
 function vt(){return f.contentDocument.getAnimations().filter(function(a){return /view-transition/.test((a.effect&&a.effect.pseudoElement)||'');});}
-function turn(stop,at){z.reverse();size();var t0=performance.now(),n=0,seen=0,bare=0,got=false,names={};
+function turn(stop,at){z.reverse();size();var t0=performance.now(),n=0,seen=0,bare=0,vis1=0,got=false,names={};
  (function fr(){var w=f.contentWindow,d=f.contentDocument,c=d.querySelector('.k-ho'),A=vt(),app=d.getElementById('app'),dis=w.getComputedStyle(d.documentElement,'::view-transition').display,vis=w.getComputedStyle(app).visibility;
   n++;if(A.length){seen++;A.forEach(function(a){var m=/group\((.*?)\)/.exec(a.effect.pseudoElement);if(m)names[m[1]]=1;});}
-  if(c&&((A.length&&dis!=='none'&&Object.keys(names).some(function(x){return x!=='root';}))||vis!=='hidden'))bare++;
-  if(stop&&A.length&&!got&&performance.now()-t0>at){got=true;A.forEach(function(a){a.pause();});o.textContent='STOPPED partway, '+z.join('x')+' cover='+!!c+' moving='+Object.keys(names)+' overlay='+dis+' app='+vis;return;}
+  if(c&&A.length&&dis!=='none'&&Object.keys(names).some(function(x){return x!=='root';}))bare++;if(c&&vis!=='hidden')vis1++;
+  if(stop&&A.length&&!got&&performance.now()-t0>at){got=true;A.forEach(function(a){if(stop==='slow')a.updatePlaybackRate(.01);else a.pause();});o.textContent='STOPPED partway, '+z.join('x')+' cover='+!!c+' moving='+Object.keys(names)+' overlay='+dis+' app='+vis;return;}
   if(performance.now()-t0<1500)return requestAnimationFrame(fr);
-  o.textContent='DONE '+z.join('x')+' frames='+n+' withAnimation='+seen+' cover='+!!c+' app='+vis+' overlay='+dis+' moving='+Object.keys(names)+' framesWhereBoardCouldShow='+bare;})();}
+  o.textContent='DONE '+z.join('x')+' frames='+n+' withAnimation='+seen+' cover='+!!c+' app='+vis+' overlay='+dis+' moving='+Object.keys(names)+' framesWithBoardDrawnOverCover='+bare+' framesWithBoardDrawnUnderCover='+vis1;})();}
 function btn(t,fn){var b=document.createElement('button');b.textContent=t;b.onclick=fn;document.getElementById('b').appendChild(b);}
-btn('Turn',function(){turn(false);});btn('Turn and stop partway',function(){turn(true,120);});btn('Let it finish',function(){vt().forEach(function(a){a.play();});});
+btn('Turn',function(){turn(false);});btn('Turn and stop partway',function(){turn(true,120);});btn('Turn slowly',function(){turn('slow',100);});btn('Let it finish',function(){vt().forEach(function(a){a.updatePlaybackRate(1);a.play();});});
+// two people and two robots at the table (guest names), then deal
+function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+btn('Two people, deal',async function(){var d=f.contentDocument,w=f.contentWindow,k=function(re){return [].find.call(d.querySelectorAll('button'),function(b){return re.test(b.getAttribute('aria-label')||b.textContent)&&b.offsetParent;});};
+ for(var n of ['Ann','Ben']){var p=k(/^Change the players/);if(p&&!d.querySelector('.k-scrim')){p.click();await wait(500);}var i=d.querySelector('input[aria-label^="A new player"]');Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').set.call(i,n);i.dispatchEvent(new w.Event('input',{bubbles:true}));await wait(100);k(/^Add$/).click();await wait(500);}
+ k(/^Done$/).click();await wait(600);(k(/^Deal the cards/)||d.querySelector('.k-start')).click();o.textContent='dealt';});
 </script>
