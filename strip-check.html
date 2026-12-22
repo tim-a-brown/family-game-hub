@@ -3,11 +3,11 @@
 <div id="r" aria-hidden="true"></div><pre id="o">loading</pre><script>
 // ?s=402x874&n=10&p=play|judge|result|flip&j=1&long=1&v=both|old|new
 localStorage.setItem('fgh_mode','guest');
-var q0=new URLSearchParams(location.search),out=[];(q0.get('c')||'').split(',').forEach(function(cs){var m=cs.split(':'),q=new URLSearchParams(location.search);['s','n','p','long','j','v','d','ghost','gone'].forEach(function(k,i){if(m[i])q.set(k,m[i]);});go(q);});function go(q){var z=(q.get('s')||'402x874').split('x').map(Number),n=+(q.get('n')||4),ph=q.get('p')||'play',jd=+(q.get('j')||2)%n,lg=q.get('long'),v=q.get('v')||'both';
+var ROOT=(function(){var h=document.getElementById('r'),x=h.attachShadow({mode:'closed'});x.innerHTML='<style>:host{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}iframe{border:0;background:#000;flex:none;display:block}</style>';return x;})();var q0=new URLSearchParams(location.search),out=[];(q0.get('c')||'').split(',').forEach(function(cs){var m=cs.split(':'),q=new URLSearchParams(location.search);['s','n','p','long','j','v','d','ghost','gone'].forEach(function(k,i){if(m[i])q.set(k,m[i]);});go(q);});function go(q){var z=(q.get('s')||'402x874').split('x').map(Number),n=+(q.get('n')||4),ph=q.get('p')||'play',jd=+(q.get('j')||2)%n,lg=q.get('long'),v=q.get('v')||'both';
 var A=['Tim','Jamie','Cam','Pop Pop','Mom Mom','Ali','Grandma','Uncle Joe','Katie','Ben','Sophie','Max'],B=['Christopher','Mississippi Jo','Grandma Louise','Alexandria','Uncle Terrence','Bartholomew','Maximilian','Aunt Josephine','Charlie Brown','Montgomery','Wilhelmina','Great Grandpa'];
 var N=[];for(var i=0;i<n;i++){var L=lg?B:A;N.push(i<12?L[i]:L[i-12].slice(0,12)+' 2');}
 (v==='both'?['old','new']:[v]).forEach(function(w){
- var f=document.createElement('iframe');f.width=z[0];f.height=z[1];f.src='/games/'+(w==='old'?'a2a-before':'applestoapples')+'.html';document.getElementById('r').appendChild(f);
+ var f=document.createElement('iframe');f.width=z[0];f.height=z[1];f.src='/games/'+(w==='old'?'a2a-before':'applestoapples')+'.html';ROOT.appendChild(f);
  var t=setInterval(function(){var W=f.contentWindow,X=W&&W.__a2a;if(!X||!W.Kit)return;clearInterval(t);
   X.local({mode:'solo',deck:q.get('d')||'a2a',packs:q.get('d')?['base-set']:['core'],rules:{},target:'auto',ghost:!!q.get('ghost'),players:N.map(function(x,i){return{name:x,color:W.Kit.color(i%12),cpu:false}})});
   var t2=setInterval(function(){var g=X.state();if(!g)return;clearInterval(t2);
