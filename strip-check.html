@@ -7,7 +7,7 @@ var ROOT=(function(){var h=document.getElementById('r'),x=h.attachShadow({mode:'
 var A=['Tim','Jamie','Cam','Pop Pop','Mom Mom','Ali','Grandma','Uncle Joe','Katie','Ben','Sophie','Max'],B=['Christopher','Mississippi Jo','Grandma Louise','Alexandria','Uncle Terrence','Bartholomew','Maximilian','Aunt Josephine','Charlie Brown','Montgomery','Wilhelmina','Great Grandpa'];
 var N=[];for(var i=0;i<n;i++){var L=lg?B:A;N.push(i<12?L[i]:L[i-12].slice(0,12)+' 2');}
 (v==='both'?['old','new']:[v]).forEach(function(w){
- var f=document.createElement('iframe');f.width=z[0];f.height=z[1];f.src='/games/'+(w==='old'?'a2a-before':'applestoapples')+'.html';ROOT.appendChild(f);
+ var f=document.createElement('iframe');f.width=z[0];f.height=z[1];f.src='/games/'+(w==='old'?'a2a-before':'applestoapples')+'.html';var bx=document.createElement('div');if(q0.get('cap')){var h=document.createElement('p');h.textContent=(w==='old'?'Before':'After')+', '+n+' players';h.style.cssText='margin:0 0 6px;font:700 20px system-ui;color:#fff';bx.appendChild(h);document.getElementById('o').style.display='none';document.body.style.background='#33363f';}bx.appendChild(f);ROOT.appendChild(bx);
  var t=setInterval(function(){var W=f.contentWindow,X=W&&W.__a2a;if(!X||!W.Kit)return;clearInterval(t);
   X.local({mode:'solo',deck:q.get('d')||'a2a',packs:q.get('d')?['base-set']:['core'],rules:{},target:'auto',ghost:!!q.get('ghost'),players:N.map(function(x,i){return{name:x,color:W.Kit.color(i%12),cpu:false}})});
   var t2=setInterval(function(){var g=X.state();if(!g)return;clearInterval(t2);
