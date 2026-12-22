@@ -103,6 +103,8 @@ html[data-theme="light"] .aa .score.judge .nm,html[data-theme="parchment"] .aa .
 .hc.grab{filter:drop-shadow(0 26px 24px rgba(0,0,0,.6));cursor:grabbing;}
 .hc.dealing{visibility:hidden;}
 .hc.flyin{position:fixed;margin:0;z-index:70;pointer-events:none;transition:transform .45s cubic-bezier(.2,.85,.3,1.05),opacity .3s;}
+.hc .ac .fa{transition:filter .2s;}
+.hand.chosen .hc:not(.sel):not(.up) .ac .fa{filter:brightness(.8) saturate(.85);}   /* (the table's played cards step back the same way for the judge) */
 .hand.off .ac .fa{filter:saturate(.75) brightness(.86);}
 .hand.off .hc.up .ac .fa{filter:none;}
 .hand .ac .num{position:absolute;left:50%;top:-13px;margin-left:-13px;z-index:3;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);font-weight:800;font-size:.85rem;box-shadow:0 2px 6px rgba(0,0,0,.4);}
@@ -919,6 +921,10 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
   // the fan and the card under it rises so you can read it; let go to pick it. A tap picks or unpicks. Press and
   // hold a card to lift it out, slide it to a new place in the fan, and let go to drop it there. Arrow keys raise
   // the next card, Enter or Space picks it.
+  // A picked card stands upright in front of the hand with nothing over it (Tim, 2026-12-22: "it's highlighted but
+  // still hidden"), and the others step back a shade once the pick is complete. Where the rail is wide enough the
+  // fan opens beside it; on a phone the cards to its right tuck behind it and show their right edges instead, so
+  // every card can still be tapped. Sliding across the hand closes it back into a plain fan to read.
   var HF = null;
   // Your own order for your cards (by seat). Solo, pass and play and the host also keep it in the game itself
   // (only which cards are in a hand matters to the rules); online guests keep it on their device.
@@ -939,18 +945,19 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
   }
   function handFlow(cards, me) {
     var n = cards.length;
-    var F = { me: me, n: n, ids: cards.map(function (c) { return c.id; }), items: [], pending: null, onPick: null, onMove: null, up: -1, sel: [], g: null };
+    var F = { me: me, n: n, ids: cards.map(function (c) { return c.id; }), items: [], pending: null, onPick: null, onMove: null, up: -1, sel: [], want: 1, g: null };
     F.el = el('div', { class: 'hand', tabindex: '0', 'aria-label': 'Your cards. Arrow keys to look through them, Enter to pick.' });
     cards.forEach(function (c) {
       var ce = cardEl(c), hc = el('div', { class: 'hc', 'aria-label': ce.getAttribute('aria-label') || '' }, [ce]);
       F.el.appendChild(hc); F.items.push(hc);
     });
     // Geometry: card W x H; every card's centre swings on a circle about the pivot P, R below the cards' top edge
-    var W = 128, H = 179, R = 573, STEP = 0, TOP = 30, CX = 0;
+    var W = 128, H = 179, R = 573, STEP = 0, TOP = 30, CX = 0, HH = 0;
     var MAXSTEP = 5.5 * Math.PI / 180;
     function ang(k) { return (k - (n - 1) / 2) * STEP; }
     F.layout = function () {
-      W = parseFloat(getComputedStyle(F.el).getPropertyValue('--cw')) || 128; H = W * 1.4;
+      // (the card as drawn: --cw can be a clamp(), on a phone on its side, which reads back as words)
+      W = (F.items[0] && F.items[0].offsetWidth) || parseFloat(getComputedStyle(F.el).getPropertyValue('--cw')) || 128; H = W * 1.4;
       var avail = Math.max(W + 20, F.el.clientWidth - 8), half = avail / 2;
       var s = n > 1 ? Math.min(W * 0.84, (avail - W) / (n - 1)) : 0;   // spacing between neighbours, across
       R = Math.max(3.2 * H, s / Math.sin(MAXSTEP));
@@ -963,7 +970,12 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
       var drop = (R - H / 2) * (1 - Math.cos(ang(n - 1)));
       F.tuck = Math.round(H * 0.21);
       F.el.style.setProperty('--ht', TOP + 'px');
-      F.el.style.height = Math.round(TOP + H + drop - F.tuck) + 'px';
+      // (tall enough for a picked card to stand whole between the button and the rail's lip; on the smallest
+      // phones its blank foot goes behind the lip)
+      HH = Math.round(TOP + H + drop - F.tuck);
+      var more = Math.round(H * (app.classList.contains('aa-tight') ? 0.9 : 1) + 11) - HH;
+      if (more > 0) { TOP += more; HH += more; F.el.style.setProperty('--ht', TOP + 'px'); }
+      F.el.style.height = HH + 'px';
       CX = F.el.clientWidth / 2;
       F.place();
     };
@@ -972,14 +984,56 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
       var d = R - H / 2, x = d * Math.sin(a), y = d * (1 - Math.cos(a));
       return 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (a * 180 / Math.PI).toFixed(2) + 'deg) translateY(' + (-lift).toFixed(1) + 'px) scale(' + sc + ')';
     }
+    // The hand as it lies: each place's angle (a) and depth (z). With a card picked it opens round that card.
+    function lie(list) {
+      var a = [], z = [], k, picks = F.sel.map(function (id) { return list.indexOf(id); }).filter(function (x) { return x >= 0; });
+      var open = picks.length > 0 && !(F.g && F.g.mode !== 'press');
+      for (k = 0; k < n; k++) { a.push(ang(k)); z.push(k + 1); }
+      if (open && n > 1) {
+        var d = R - H / 2, T = (n - 1) * STEP, wide = (W + 6) / d, last = picks[picks.length - 1], gap = [], at = picks.slice().sort(function (x, y) { return x - y; });
+        var m = at.filter(function (x) { return x < n - 1; }).length, rest = n - 1 - m, each = rest ? (T - m * wide) / rest : 0;
+        for (k = 0; k < n - 1; k++) gap.push(STEP);
+        if (each * d >= W * 0.25) gap = gap.map(function (x, i) { return at.indexOf(i) >= 0 ? wide : each; });   // room to open beside each pick
+        else {
+          // two picks close together move apart until about two thirds of the one behind shows; the others close up a little
+          var need = 0, held = {};
+          for (var i = 0; i < at.length - 1; i++) {
+            var c = at[i + 1] - at[i], add = W * 0.66 / d - c * STEP;
+            for (k = at[i]; k < at[i + 1]; k++) { held[k] = 1; if (add > 0) gap[k] += add / c; }
+            if (add > 0) need += add;
+          }
+          var free = gap.filter(function (x, i) { return !held[i]; }).length, cut = free ? Math.min(STEP * 0.45, need / free) : 0;
+          gap = gap.map(function (x, i) { return held[i] ? x : x - cut; });
+          for (k = last + 1; k < n; k++) z[k] = n - k;   // the cards to its right lie the other way up, their right edges showing
+        }
+        var sum = gap.reduce(function (x, y) { return x + y; }, 0), pos = -Math.min(T, sum) / 2;
+        for (k = 0; k < n; k++) { a[k] = pos; pos += gap[k] || 0; }
+        if (sum > T) a = a.map(function (x) { return -T / 2 + (x + T / 2) * T / sum; });
+      }
+      if (open) picks.forEach(function (x, i) { z[x] = 100 + i; });
+      return { a: a, z: z, open: open };
+    }
+    // A picked card: upright, just under the button, or lower where the rail is taller than the card
+    function stand(a) { return { x: (R - H / 2) * Math.sin(a), y: Math.max(6, HH - 5 - H) - TOP }; }
     F.place = function () {
       var g = F.g, mv = g && g.mode === 'move', list = F.ids.slice();
       if (mv) { list.splice(list.indexOf(g.id), 1); list.splice(g.slot, 0, g.id); }
+      var L = lie(list), full = L.open && F.sel.length >= F.want;
+      F.el.classList.toggle('chosen', full);
       F.items.forEach(function (b, j) {
         var id = F.ids[j], k = list.indexOf(id), picked = F.sel.indexOf(id) >= 0, up = !mv && F.up === j, grab = mv && g.id === id;
-        var a = grab ? g.a : ang(k), lift = grab ? W * 0.36 : up ? W * 0.43 : picked ? W * 0.17 : 0, sc = grab ? 1.07 : up ? 1.06 : 1;
+        if (picked && L.open) {
+          var s = stand(L.a[k]), num = b.querySelector('.num');
+          b.style.transform = 'translate(' + s.x.toFixed(1) + 'px,' + s.y.toFixed(1) + 'px)'; b._dy = s.y;
+          b.style.zIndex = up ? 200 : L.z[k];
+          b.classList.toggle('up', up); b.classList.remove('grab', 'now');
+          // (its number stands on the part of it that shows)
+          if (num) { var f = list.indexOf(F.sel[F.sel.length - 1]); num.style.left = f === k || Math.abs(L.a[f] - L.a[k]) * (R - H / 2) > W ? '' : f > k ? '20%' : '80%'; }
+          return;
+        }
+        var a = grab ? g.a : L.a[k], lift = grab ? W * 0.36 : up ? W * 0.43 : picked ? W * 0.17 : 0, sc = grab ? 1.07 : up ? 1.06 : 1;
         b.style.transform = pose(a, lift, sc); b._dy = (R - H / 2) * (1 - Math.cos(a)) - lift;
-        b.style.zIndex = grab ? 300 : up ? 200 : k + 1;
+        b.style.zIndex = grab ? 300 : up ? 200 : L.z[k];
         b.classList.toggle('up', up); b.classList.toggle('grab', grab); b.classList.toggle('now', grab);
       });
     };
@@ -988,6 +1042,18 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     // The card whose showing strip is under the finger: each card shows from its left edge to the next one's
     function under(e) {
       if (n < 2) return 0;
+      var L = lie(F.ids);
+      if (L.open) {
+        // (opened round a picked card: the frontmost card at that place along the hand)
+        var r = F.el.getBoundingClientRect(), px = e.clientX - (r.left + CX), py = e.clientY - (r.top + TOP + H / 2), best = -1, near = 0, off = 1e9;
+        for (var i = 0; i < n; i++) {
+          var up = L.z[i] >= 100, d = R - H / 2, x = d * Math.sin(L.a[i]), y = d * (1 - Math.cos(L.a[i]));
+          var u = Math.abs(up ? px - x : (px - x) * Math.cos(L.a[i]) + (py - y) * Math.sin(L.a[i]));
+          if (u < W / 2 && (best < 0 || L.z[i] > L.z[best])) best = i;
+          if (u < off) { off = u; near = i; }
+        }
+        return best < 0 ? near : best;
+      }
       var dl = Math.atan(W / 2 / R), k = Math.floor((fingerA(e) - (ang(0) - dl)) / STEP);
       return Math.max(0, Math.min(n - 1, k));
     }
@@ -996,9 +1062,9 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
       F.up = j; F.place();
       if (j >= 0 && !quiet) { Kit.haptic('light'); Kit.sfx('tick', 0.35); }
     };
-    // Picked cards stay up a little with a gold edge (numbered when you pick more than one)
+    // Picked cards stand in front with a gold edge (numbered when you pick more than one)
     F.sync = function (sel, pick, live) {
-      F.sel = sel.slice();
+      F.sel = sel.slice(); F.want = pick;
       F.el.classList.toggle('off', !live);
       F.items.forEach(function (b, j) {
         var ce = b.firstChild, k = sel.indexOf(F.ids[j]), on = k >= 0, num = ce.querySelector('.num');
@@ -1029,7 +1095,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
       if (e.pointerId !== g.id0) return;
       if (g.mode === 'press') {
         if (Math.abs(e.clientX - g.x) + Math.abs(e.clientY - g.y) < 8) return;
-        clearTimeout(g.t); g.mode = 'slide';
+        clearTimeout(g.t); g.mode = 'slide'; if (F.sel.length) F.place();
       }
       if (g.mode === 'slide') { F.raise(under(e)); return; }
       // moving a card: it follows the finger; the others slide apart where it would go
@@ -1083,7 +1149,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     var cur = side(); root.classList.toggle('lay-side', cur);
     window.addEventListener('resize', function () {
       var n = side(); if (n === cur) return; cur = n;
-      var go = function () { root.classList.toggle('lay-side', n); if (HF && HF.el.isConnected) HF.layout(); };
+      var go = function () { root.classList.toggle('lay-side', n); if (HF && HF.el.isConnected) HF.layout(); if (lastV) upFit(); };   // (the cards were fitted to the turned window before its layout was on)
       if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden) { try { document.startViewTransition(go); return; } catch (e) {} }
       go();
     });
@@ -2028,7 +2094,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
       // cards alone; on a small phone the scores, buttons and margins close up too; then the hand
       if (t > 0.7 && hand && h0 * h * 0.95 >= 120) { t *= 0.95; h *= 0.95; }
       else if (t > 0.7) t *= 0.95;
-      else if (!app.classList.contains('aa-tight')) { app.classList.add('aa-tight'); continue; }
+      else if (!app.classList.contains('aa-tight')) { app.classList.add('aa-tight'); if (hand && HF && HF.el === hand) HF.layout(); continue; }
       else if (t > 0.46) t *= 0.95; else if (hand && h > 0.71) h *= 0.95; else break;
       if (mid) { mid.style.setProperty('--cw', Math.round(m0 * t) + 'px'); mid.classList.toggle('sm', m0 * t < 80); }
       if (plays) { plays.style.setProperty('--cw', Math.round(p0 * t) + 'px'); plays.classList.toggle('sm', p0 * t < 72); dots(); }
