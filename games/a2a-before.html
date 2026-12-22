@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apples to Apples</title>
+<link rel="stylesheet" href="../kit.css">
+<script src="../sync.js"></script>
+<script src="../games.js"></script>
+<script src="../game-icons.js"></script>
+<script src="../kit.js"></script>
+<script src="../hist.js"></script>
+<script src="../players.js"></script>
+<script src="../online.js"></script>
+<script src="talk/talk.js"></script>
+<script src="talk/applestoapples.js"></script>
+<style>
+body{overflow-x:hidden;}
+.aa{max-width:980px;margin:0 auto;padding:0 10px calc(var(--safe-b) + 18px);}
+.aa .scores{margin-bottom:2px;padding-top:12px;}
+.aa .score{min-width:72px;position:relative;}
+.aa .score .sub{display:flex;align-items:center;gap:3px;white-space:nowrap;}
+.aa .score .sub .ico{width:12px;height:12px;}
+.aa .score.judge{border-color:transparent;background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 75%,transparent),0 0 16px color-mix(in srgb,var(--c) 20%,transparent);}
+.aa .score.judge .nm{color:var(--c);}
+.aa .score.gone{opacity:.4;}
+.aa .score.ghost{--c:#9aa3b8;border-style:dashed;border-color:var(--gl-line);box-shadow:none;}
+.aa .score .pt{display:flex;align-items:center;gap:5px;}
+.aa .score .pt i{display:inline-block;width:11px;height:15px;border-radius:2.5px;background:var(--pc,#2f9b44);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),0 1px 2px rgba(0,0,0,.3);}
+.aa .score .ok{color:var(--green);}
+html[data-theme="light"] .aa .score.judge .nm,html[data-theme="parchment"] .aa .score.judge .nm{color:color-mix(in srgb,var(--c) 45%,var(--text));}
+
+/* The table */
+.tbl{border-radius:24px;padding:8px;margin-top:2px;}
+.tbl .felt-in{position:relative;border-radius:18px;padding:12px 10px 16px;overflow:hidden;}
+.st{display:flex;align-items:center;gap:8px;margin:0 2px 12px;min-height:30px;}
+.st .msg{flex:1;min-width:0;font-weight:750;letter-spacing:-.01em;font-size:1rem;line-height:1.25;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);}
+.st .msg b{color:var(--c,#ffe08a);}
+.tag{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:11px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:rgba(255,255,255,.88);font-size:.8rem;font-weight:700;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums;}
+.tag .ico{width:13px;height:13px;}
+.mid{display:flex;justify-content:center;align-items:flex-start;gap:14px;--cw:132px;}
+.deck{position:relative;flex:none;width:var(--cw);height:calc(var(--cw) * 1.4);border:0;padding:0;background:none;border-radius:calc(var(--cw) * .08);}
+.deck .ac{position:absolute;left:0;top:0;}
+.deck .ac:nth-child(1){transform:translate(4px,5px) rotate(2deg);}
+.deck .ac:nth-child(2){transform:translate(2px,2px) rotate(-1deg);}
+.deck.go{cursor:pointer;}
+.deck.go::after{content:"";position:absolute;inset:-6px;border-radius:calc(var(--cw) * .12);box-shadow:0 0 0 3px #ffd447,0 0 26px rgba(255,212,71,.6);animation:glow 1.4s ease-in-out infinite;pointer-events:none;}
+@keyframes glow{50%{opacity:.35;}}
+.deck .cnt{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font-size:.76rem;font-weight:650;color:rgba(255,255,255,.65);white-space:nowrap;}
+.pr-slot{flex:none;display:flex;gap:10px;}
+.pr-empty{width:var(--cw);height:calc(var(--cw) * 1.4);border-radius:calc(var(--cw) * .08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);display:grid;place-items:center;color:rgba(255,255,255,.45);font-weight:650;font-size:.8rem;text-align:center;padding:10px;}
+.sent{margin:14px auto 0;max-width:560px;padding:12px 14px;border-radius:14px;background:#111;color:#fff;font:700 1.02rem/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;box-shadow:0 8px 18px rgba(0,0,0,.4);white-space:pre-line;animation:rise .4s var(--ease) both;}
+.sent b{color:#111;background:#fff;padding:0 4px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
+.plays{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:12px 10px;margin-top:18px;--cw:112px;min-height:calc(var(--cw) * 1.4 + 22px);}
+.plays.crowd{--cw:96px;gap:10px 8px;}
+.plays .none{align-self:center;color:rgba(255,255,255,.6);font-weight:650;font-size:.9rem;text-align:center;max-width:280px;}
+.sub{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;padding:0;background:none;color:inherit;border-radius:14px;-webkit-tap-highlight-color:transparent;}
+.sub .cards{display:flex;}
+.sub .cards .ac + .ac{margin-left:calc(var(--cw) * -.3);transform:rotate(4deg) translateY(6px);}
+.sub.tap{cursor:pointer;}
+.sub.tap:active .ac{transform:scale(.97);}
+.sub.sel .ac .fa{box-shadow:0 0 0 4px #ffd447,0 10px 22px rgba(0,0,0,.45);}
+.sub.sel{transform:translateY(-6px);transition:transform .2s var(--spring);}
+.sub.win .ac .fa{box-shadow:0 0 0 4px #ffd447,0 0 34px rgba(255,212,71,.7),0 12px 24px rgba(0,0,0,.45);}
+.sub.win{animation:bounce .7s var(--spring) .1s;z-index:2;}
+.sub.lose{filter:saturate(.55) brightness(.75);}
+.who{display:inline-flex;align-items:center;gap:5px;max-width:calc(var(--cw) + 20px);height:24px;padding:0 9px 0 4px;border-radius:999px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:.78rem;font-weight:700;white-space:nowrap;overflow:hidden;}
+.who .dot{flex:none;width:16px;height:16px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#14102a;font-size:.6rem;}
+.who .dot .ico{width:11px;height:11px;}
+.who span{overflow:hidden;text-overflow:ellipsis;}
+.sub.win .who{background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);box-shadow:0 0 14px var(--litg);}
+.why{position:relative;margin:16px auto 0;max-width:460px;padding:10px 14px;border-radius:16px;background:#fffdf6;color:#2a2440;font-weight:700;font-size:.95rem;line-height:1.3;box-shadow:0 8px 18px rgba(0,0,0,.35);animation:rise .4s var(--ease) .2s both;}
+.why::before{content:"";position:absolute;left:28px;top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fffdf6;}
+.why b{color:#7a1730;}
+/* the judge's words lie over the table (Tim, 2026-11-28: "just place the quote over top of the cards without
+   obstructing the words"): placed by placeWhy in a band where no card's words, name tag or the line over the table
+   lie, so the cards keep their size when it comes up */
+.tbl .felt-in > .why{position:absolute;margin:0;z-index:6;max-width:none;}
+.tbl .felt-in > .why::before{display:none;}
+.tbl .felt-in > .why.s1{font-size:.84rem;padding:8px 12px;}
+.tbl .felt-in > .why.s2{font-size:.76rem;padding:6px 10px;gap:7px;}
+.tbl .felt-in > .why.s2 .avatar{width:22px;height:22px;}
+.think{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle;}
+.think i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:th 1s infinite;}
+.think i:nth-child(2){animation-delay:.15s;}.think i:nth-child(3){animation-delay:.3s;}
+@keyframes th{50%{opacity:.2;transform:translateY(-2px);}}
+
+/* The hand, on its own wooden rail */
+.rail{position:relative;margin-top:10px;border-radius:22px;padding:0 0 4px;}
+.rail::after{content:"";position:absolute;left:12px;right:12px;bottom:9px;height:3px;border-radius:2px;background:rgba(0,0,0,.4);box-shadow:0 1px 0 rgba(255,255,255,.16),0 -6px 10px rgba(0,0,0,.25);pointer-events:none;z-index:1;}
+.rail .hd{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px 0 14px;color:#fff;font-weight:750;font-size:.9rem;}
+.rail .hd > span:first-child{flex:1;min-width:0;}
+.rail .hd .btn{flex:none;min-width:120px;}
+.rail .hd span{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.rail .hd span:last-child{flex:none;}
+/* The hand: a fan of cards, held like a real hand (laid out by handFlow). touch-action:none so sliding a finger
+   across it reads the cards instead of scrolling the page. */
+.hand{position:relative;--cw:128px;margin:0 4px 6px;clip-path:inset(-600px -600px 0 -600px);touch-action:none;-webkit-user-select:none;user-select:none;outline:none;-webkit-tap-highlight-color:transparent;}
+.hc{position:absolute;left:50%;top:var(--ht,30px);width:var(--cw);height:calc(var(--cw) * 1.4);margin-left:calc(var(--cw) * -.5);cursor:pointer;
+  transition:transform .26s cubic-bezier(.2,.85,.3,1.08),filter .2s;}
+.hc.now{transition:filter .2s;}
+.hc.sel .ac .fa{box-shadow:0 0 0 4px #ffd447,0 0 18px rgba(255,212,71,.4),0 10px 20px rgba(0,0,0,.45);}
+.hc.up{filter:drop-shadow(0 14px 14px rgba(0,0,0,.45));}
+.hc.grab{filter:drop-shadow(0 26px 24px rgba(0,0,0,.6));cursor:grabbing;}
+.hc.dealing{visibility:hidden;}
+.hc.flyin{position:fixed;margin:0;z-index:70;pointer-events:none;transition:transform .45s cubic-bezier(.2,.85,.3,1.05),opacity .3s;}
+.hand.off .ac .fa{filter:saturate(.75) brightness(.86);}
+.hand.off .hc.up .ac .fa{filter:none;}
+.hand .ac .num{position:absolute;left:50%;top:-13px;margin-left:-13px;z-index:3;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);font-weight:800;font-size:.85rem;box-shadow:0 2px 6px rgba(0,0,0,.4);}
+
+/* Buttons under the table */
+.acts{display:flex;gap:10px;margin-top:12px;}
+.acts .btn{flex:1;}
+.hint{text-align:center;color:var(--text-3);font-size:.85rem;font-weight:600;margin-top:8px;}
+
+/* ── Cards ─────────────────────────────────────────────────────────── */
+.ac{position:relative;flex:none;width:var(--cw);height:calc(var(--cw) * 1.4);perspective:900px;border-radius:calc(var(--cw) * .08);-webkit-user-select:none;user-select:none;}
+.ac-in{position:absolute;inset:0;border-radius:inherit;transform-style:preserve-3d;transition:transform .6s var(--ease);}
+.ac.down .ac-in{transform:rotateY(180deg);}
+.ac .fa,.ac .bk{position:absolute;inset:0;border-radius:inherit;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;}
+.ac .bk{transform:rotateY(180deg);}
+.ac .fa{display:flex;flex-direction:column;padding:calc(var(--cw) * .1) calc(var(--cw) * .09);box-shadow:0 2px 0 rgba(0,0,0,.2),0 8px 16px rgba(0,0,0,.35);}
+/* Apples: red nouns, green adjectives */
+.ac.kr .fa{color:#fff;background:radial-gradient(130% 70% at 25% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(170deg,#e0283f 0%,#b80f2a 55%,#8e0a20 100%);
+  box-shadow:inset 0 0 0 calc(var(--cw) * .028) #fff4e8,inset 0 0 0 calc(var(--cw) * .045) rgba(0,0,0,.12),0 2px 0 rgba(0,0,0,.2),0 8px 16px rgba(0,0,0,.35);}
+.ac.kg .fa{color:#fff;background:radial-gradient(130% 70% at 25% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(170deg,#2f9a44 0%,#1d7a32 55%,#125a23 100%);
+  box-shadow:inset 0 0 0 calc(var(--cw) * .028) #f4fff0,inset 0 0 0 calc(var(--cw) * .045) rgba(0,0,0,.12),0 2px 0 rgba(0,0,0,.2),0 8px 16px rgba(0,0,0,.35);}
+.ac .nm{font-family:var(--display);font-weight:400;font-size:calc(var(--cw) * .145);line-height:1.04;letter-spacing:.005em;overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 1px 0 rgba(0,0,0,.25);}
+.ac .nm.lg{font-size:calc(var(--cw) * .125);}
+.ac .nm.xl{font-size:calc(var(--cw) * .108);}
+.ac .rl{flex:none;height:calc(var(--cw) * .014);min-height:1px;margin:calc(var(--cw) * .055) 0;border-radius:1px;background:rgba(255,255,255,.55);}
+.ac .ds{font:italic 600 calc(var(--cw) * .084)/1.25 Georgia,"Times New Roman",serif;color:rgba(255,255,255,.94);overflow:hidden;}
+.ac.kg .ds{font-style:normal;font-family:var(--font);font-weight:800;}
+.ac .mk{position:absolute;right:8%;bottom:6%;width:17%;opacity:.42;color:#fff;}
+.ac .mk svg{width:100%;height:auto;display:block;}
+.ac.kg .tp{font-size:calc(var(--cw) * .068);font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin-bottom:calc(var(--cw) * .03);}   /* (printed on the card) */
+.sm .ac .ds{display:none;}
+/* Backs */
+.ac.kr .bk,.ac.kg .bk{display:grid;place-items:center;box-shadow:inset 0 0 0 calc(var(--cw) * .03) #fff4e8,0 2px 0 rgba(0,0,0,.2),0 8px 16px rgba(0,0,0,.35);}
+.ac.kr .bk{background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.16) 0 22%,transparent 23%),repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 3px,transparent 3px 9px),linear-gradient(160deg,#d42139,#8e0a20);}
+.ac.kg .bk{background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.16) 0 22%,transparent 23%),repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 3px,transparent 3px 9px),linear-gradient(160deg,#2f9a44,#125a23);}
+.ac .bk .ap{width:34%;color:#fff;opacity:.92;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));}
+.ac .bk .ap svg{width:100%;height:auto;display:block;}
+/* The grown-up deck: plain black and white */
+.ac.kw .fa{background:#fff;color:#111;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 2px 0 rgba(0,0,0,.2),0 8px 16px rgba(0,0,0,.35);}
+.ac.kb .fa{background:#121212;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 2px 0 rgba(0,0,0,.25),0 8px 16px rgba(0,0,0,.4);}
+.ac .tx{font:700 calc(var(--cw) * var(--fs,.1))/1.18 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.01em;white-space:pre-line;overflow-wrap:anywhere;overflow:hidden;}
+.ac .fa.fitting :is(.nm, .tx, .ds){overflow-wrap:normal;word-break:normal;}   /* (fitFace: words kept whole while the size is fitted) */
+.ac .tx .bl{display:inline-block;min-width:2.6em;border-bottom:.11em solid currentColor;vertical-align:baseline;}
+.ac .ft{margin-top:auto;display:flex;align-items:center;gap:calc(var(--cw) * .03);font:700 calc(var(--cw) * .052)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;opacity:.85;padding-top:4px;}
+.ac .ft i{display:inline-block;width:calc(var(--cw) * .06);height:calc(var(--cw) * .08);border:1px solid currentColor;border-radius:1.5px;transform:rotate(-12deg);}
+.ac .ft i + i{margin-left:calc(var(--cw) * -.04);transform:rotate(0);background:currentColor;}
+.ac .ft i + i + i{transform:rotate(12deg);background:none;}
+.ac .pk{position:absolute;right:8%;bottom:6%;display:flex;align-items:center;gap:4px;font:900 calc(var(--cw) * .06)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;}
+.ac .pk b{display:grid;place-items:center;width:calc(var(--cw) * .13);height:calc(var(--cw) * .13);border-radius:50%;background:#fff;color:#111;}
+.ac.kw .bk,.ac.kb .bk{padding:calc(var(--cw) * .1);font:900 calc(var(--cw) * .14)/1.02 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em;}
+.ac.kw .bk{background:#fff;color:#111;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.35);}
+.ac.kb .bk{background:#121212;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 8px 16px rgba(0,0,0,.4);}
+/* Motion */
+@keyframes dealIn{from{transform:translate(-30px,-160px) rotate(-16deg) scale(.7);opacity:0;}}
+.ac.dealt{animation:dealIn .55s var(--spring) both;animation-delay:var(--dl,0s);}
+@keyframes drop{from{transform:translate(var(--dx,0px),-90px) rotate(10deg) scale(.75);opacity:0;}}
+.ac.drop{animation:drop .5s var(--spring) both;animation-delay:var(--dl,0s);}
+@keyframes flipIn{0%{transform:translateX(calc(var(--cw) * -1.1)) rotateY(180deg);}100%{transform:none;}}
+.ac.flipin .ac-in{animation:flipIn .75s var(--ease) both;}
+.ac.lift .ac-in{animation:liftIt .5s var(--spring);}
+@keyframes liftIt{40%{transform:translateY(-14px) scale(1.04);}}
+.fly{position:fixed;z-index:70;margin:0;pointer-events:none;transition:transform .5s cubic-bezier(.5,0,.25,1),opacity .5s;}
+.mid .ac.win-pr{animation:bounce .6s var(--spring);}
+
+/* Over */
+.sum{display:flex;flex-direction:column;gap:8px;}
+.sum h3{font-family:var(--display);font-weight:400;font-size:1.6rem;letter-spacing:-.025em;color:#fff;text-align:center;margin:4px 0 2px;}
+.sum .rd{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:13px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);color:#fff;font-weight:700;font-size:.88rem;line-height:1.25;}
+.sum .rd .t{flex:1;min-width:0;}
+.sum .rd .t s{text-decoration:none;color:rgba(255,255,255,.6);font-weight:550;}
+.sum .rd .n{flex:none;font-family:var(--display);color:#fff;}
+.sum .rd .pc{flex:none;width:12px;height:16px;border-radius:3px;background:var(--pc);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75);}
+
+/* Setup: packs, house rules and the hidden deck */
+.a-sec{display:flex;flex-direction:column;gap:8px;}
+.a-sec .label{display:flex;align-items:center;gap:8px;margin:0;}
+.a-sec .label .n{margin-left:auto;font-weight:800;letter-spacing:0;text-transform:none;color:var(--text-3);}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chips .chip{min-height:40px;max-width:100%;}
+.chips .chip span{overflow:hidden;text-overflow:ellipsis;}
+.chips .chip .ico{width:16px;height:16px;}
+.chips .chip .n{opacity:.7;font-size:.78rem;}
+.rnote{margin:2px 2px 0;color:var(--text-2);font-size:.86rem;line-height:1.4;}
+.rnote b{color:var(--text);}
+.more{border-radius:var(--r);background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);}
+.more summary{cursor:pointer;list-style:none;padding:11px 13px;font-weight:650;font-size:.9rem;color:var(--text-2);display:flex;align-items:center;gap:6px;}
+.more summary::-webkit-details-marker{display:none;}
+.more summary .ico{width:16px;height:16px;transition:transform .2s;}
+.more[open] summary .ico{transform:rotate(180deg);}
+.more .chips{padding:0 10px 12px;}
+.cah-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r);background:#141414;color:#fff;cursor:pointer;border:0;width:100%;text-align:left;font:inherit;}
+.cah-row .grow b{display:block;font:900 1.02rem/1.15 "Helvetica Neue",Helvetica,Arial,sans-serif;}
+.cah-row .grow small{display:block;color:rgba(255,255,255,.7);font-size:.8rem;font-weight:700;margin-top:2px;}
+.cah-row .sw{flex:none;position:relative;width:48px;height:28px;border-radius:14px;background:rgba(255,255,255,.22);transition:background .2s;}
+.cah-row .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s var(--spring);}
+.cah-row[aria-checked="true"] .sw{background:var(--gold-lo);}
+.cah-row[aria-checked="true"] .sw::after{transform:translateX(20px);}
+.cah-hide{align-self:flex-start;border:0;background:none;color:var(--text-3);font-weight:650;font-size:.8rem;padding:4px 2px;cursor:pointer;text-decoration:underline;}
+.k-hero-ic{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50vh;color:var(--text-2);font-weight:800;}
+
+/* ── Polish: state shown on the table, motion between phases ─────────── */
+.aa .score .crown{position:absolute;top:-9px;right:-5px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);box-shadow:0 2px 6px rgba(0,0,0,.35);animation:crownIn .5s var(--spring);}
+.aa .score .crown .ico{width:15px;height:15px;}
+@keyframes crownIn{from{transform:translateY(-10px) rotate(-30deg) scale(.4);opacity:0;}}
+.aa .score{transition:transform .3s var(--spring),border-color .2s,background .2s;}
+.aa .score.judge{transform:translateY(-2px);}
+.aa .score.done .sub{color:var(--green);}
+.aa .score .think{color:var(--text-3);margin:0;}
+.aa .score .pt.bump{animation:bump .7s var(--spring) .9s both;}
+@keyframes bump{0%{transform:none;}35%{transform:scale(1.45);color:var(--yellow);}100%{transform:none;}}
+.bar{padding:12px 4px 4px;display:flex;}
+.bar .btn{flex:1;}
+.bar .endrow{flex:1;display:flex;gap:10px;min-width:0;}
+.bar .endrow > .btn-soft{flex:0 0 auto;padding:0 16px;}
+.rail .bar{padding:2px 12px 10px;}
+.btn.ready{animation:ready 1.6s ease-in-out infinite;}
+@keyframes ready{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 6px rgba(255,211,77,.22),0 0 26px var(--litg);}}
+.rail.live{box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -4px 0 rgba(0,0,0,.25),0 0 0 2px color-mix(in srgb,var(--lit) 65%,transparent),0 0 24px color-mix(in srgb,var(--lit) 22%,transparent),0 14px 30px rgba(0,0,0,.45);}
+.rail .hd .xtra{flex:none;padding:3px 9px;border-radius:10px;background:rgba(255,211,77,.16);box-shadow:inset 0 0 0 1px rgba(255,211,77,.5);color:var(--lit-ink);opacity:1;font-size:.78rem;}
+.ac.flipin .ac-in{animation:flipIn .8s var(--ease) both;animation-delay:var(--d,0s);}
+@keyframes flipIn{0%{transform:translateX(calc(var(--cw) * -1.12)) rotateY(180deg) scale(.96);}55%{transform:translateX(calc(var(--cw) * -.2)) rotateY(40deg) scale(1.06);}100%{transform:none;}}
+.mid .prc:not(.flipin){animation:bob 4.5s ease-in-out infinite;}
+.mid .prc:nth-child(2){animation-delay:-2s;}
+@keyframes bob{50%{transform:translateY(-3px) rotate(.6deg);}}
+.deck .ac.lift{animation:liftOff .4s var(--ease) both;}
+@keyframes liftOff{to{transform:translate(40px,-10px) rotate(6deg);opacity:0;}}
+.pr-empty{box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);}
+.pr-empty .ico{width:34px;height:34px;color:var(--lit);animation:poke 1.1s ease-in-out infinite;}
+@keyframes poke{50%{transform:translateX(-8px);}}
+.seat{gap:7px;}
+.pend{width:var(--cw);height:calc(var(--cw) * 1.4);border-radius:calc(var(--cw) * .08);display:grid;place-items:center;color:color-mix(in srgb,var(--c) 70%,#fff);
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 6px,transparent 6px 12px);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 45%,transparent);}
+.pend .think{margin:0;transform:scale(1.4);}
+.pend.me{box-shadow:inset 0 0 0 2px var(--lit),0 0 22px rgba(255,212,71,.25);color:var(--lit);animation:glow 1.6s ease-in-out infinite;}
+.pend.me .ico{width:36%;height:auto;}
+.sub.shuf{transform:translate(var(--sx,0px),var(--sy,0px)) rotate(calc((var(--i) - 2) * 7deg));opacity:0;}
+.sub.shuf.go{transform:none;opacity:1;transition:transform .55s cubic-bezier(.2,.9,.3,1.15) calc(var(--i) * .07s),opacity .2s calc(var(--i) * .07s);}
+.sub.hot .ac .bk{box-shadow:inset 0 0 0 calc(var(--cw) * .03) #fff4e8,0 0 0 3px rgba(255,212,71,.75),0 0 22px rgba(255,212,71,.4);}
+.sub.hot{animation:hover 2.2s ease-in-out infinite;animation-delay:calc(var(--i) * -.4s);}
+@keyframes hover{50%{transform:translateY(-4px);}}
+.sub.reveal .ac{animation:revealPop .7s var(--spring);}
+@keyframes revealPop{0%{transform:scale(1);}40%{transform:scale(1.12) translateY(-8px);}100%{transform:none;}}
+.sub.nudge{animation:shake .4s;}
+.sub.dim .ac{filter:brightness(.72) saturate(.7);}
+.sub.dim{transform:scale(.96);transition:transform .2s;}
+.sub.sel{transform:translateY(-10px) scale(1.04);z-index:2;}
+.sub.win{transform:translateY(-12px) scale(1.06);transition:transform .5s var(--spring);}
+.sub.lose{transform:translateY(6px) scale(.94);transition:transform .5s var(--ease),filter .5s;}
+.sub .ribbon{position:absolute;top:-12px;right:-10px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);box-shadow:0 3px 8px rgba(0,0,0,.4);animation:crownIn .6s var(--spring) .2s both;z-index:3;}
+.sub .ribbon .ico{width:18px;height:18px;}
+.who.won{background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);}
+.why{display:flex;align-items:center;gap:10px;}
+.why .avatar{flex:none;}
+.felt-in.sweep .plays .sub,.felt-in.sweep .pr-slot .ac,.felt-in.sweep .sent,.felt-in.sweep .why{transform:translateX(120%) rotate(14deg);opacity:0;transition:transform .32s cubic-bezier(.5,0,.75,0),opacity .32s;}
+.felt-in.sweep .plays .sub:nth-child(2n){transition-delay:.04s;}
+.k-hero-ic.wob .gicon{animation:wob .45s var(--spring);}
+@keyframes wob{25%{transform:rotate(calc(var(--wob,8deg) * -1)) scale(var(--wsc,1.04));}60%{transform:rotate(var(--wob,8deg));}100%{transform:none;}}
+.k-hero-ic.spin .gicon{animation:spinIt 1.1s cubic-bezier(.3,1.3,.5,1);}
+@keyframes spinIt{0%{transform:none;}40%{transform:rotateY(540deg) scale(1.35);filter:grayscale(1) contrast(1.4);}100%{transform:rotateY(720deg);}}
+.cah-row.arrive{animation:arrive .7s var(--spring) both;}
+.cah-row.leave,.cah-row.leave ~ .cah-hide{transition:opacity .4s, transform .4s;opacity:0;transform:scale(.9);}
+@keyframes arrive{0%{transform:translateY(16px) scale(.92);opacity:0;}60%{box-shadow:0 0 0 6px rgba(255,255,255,.35);}100%{transform:none;opacity:1;box-shadow:0 0 0 0 rgba(255,255,255,0);}}
+
+@media (max-width:420px){
+  .mid{--cw:106px;gap:12px;}
+  .mid.two{--cw:100px;}
+  .mid.two .deck{display:none;}
+  .plays{--cw:96px;margin-top:14px;gap:10px 8px;}
+  .plays.crowd{--cw:84px;}
+  .hand{--cw:128px;}
+  .st{margin-bottom:10px;}
+  .st .msg{font-size:.92rem;}
+  .tag{height:26px;padding:0 8px;font-size:.74rem;}
+}
+@media (max-width:360px){ .mid{--cw:98px;} .plays{--cw:88px;} .hand{--cw:116px;} }
+/* Tablets and computers: bigger cards */
+@media (min-width:700px){
+  .mid{--cw:156px;gap:20px;}
+  .mid.two{--cw:150px;}
+  .plays{--cw:132px;gap:16px 14px;}
+  .plays.crowd{--cw:112px;}
+  .hand{--cw:150px;}
+  .st .msg{font-size:1.12rem;}
+  .tbl .felt-in{padding:16px 16px 20px;}
+  .sent{font-size:1.15rem;}
+}
+/* Wide landscape screens (computers, iPads sideways): the pile and the played cards side by side */
+@media (min-width:1000px) and (orientation:landscape){
+  .aa{max-width:1180px;}
+  .tbl .felt-in{display:grid;grid-template-columns:auto 1fr;column-gap:28px;align-items:center;}
+  .tbl .felt-in > .st,.tbl .felt-in > .sent{grid-column:1 / -1;}
+  .mid{--cw:150px;grid-column:1;}
+  .plays{--cw:128px;grid-column:2;margin-top:0;align-content:center;}
+  .plays.crowd{--cw:108px;}
+  .hand{--cw:148px;}
+}
+@media (min-width:1000px) and (orientation:landscape) and (min-height:1000px){ .mid{--cw:176px;} .plays{--cw:148px;} .hand{--cw:160px;} }
+/* A phone on its side (html.lay-side, set by layShape so a turn of the phone glides): the screen's height is the limit. The scores and the table are on the left, where you look;
+   your hand and its button on the right, where you play. Everything fits the screen, nothing scrolls. */
+html.lay-side .aa:has(> .scores){max-width:none;height:calc(var(--vvh,100dvh) - var(--bar));padding:0 calc(8px + var(--corner-x)) 10px;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(270px,36%);grid-template-rows:auto minmax(0,1fr);column-gap:10px;overflow:hidden;}
+html.lay-side .aa:has(> .scores) > .scores{grid-column:1;grid-row:1;padding-top:0;padding-bottom:6px;}
+html.lay-side .aa:has(> .scores) .score{padding-top:4px;padding-bottom:4px;min-width:64px;flex:1 1 0;}
+html.lay-side .aa:has(> .scores) .score .pt{font-size:1.2rem;}
+html.lay-side .aa:has(> .scores) > .tbl{grid-column:1;grid-row:2;min-height:0;display:flex;flex-direction:column;}
+html.lay-side .aa:has(> .scores):not(:has(> .rail)) > .tbl{grid-column:1 / -1;}
+html.lay-side .aa:has(> .scores) .tbl .felt-in{flex:1;min-height:0;padding:8px 10px 10px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:14px;align-items:center;}
+html.lay-side .aa:has(> .scores) .tbl .felt-in > .st,html.lay-side .aa:has(> .scores) .tbl .felt-in > .sent{grid-column:1 / -1;}
+html.lay-side .aa:has(> .scores) .tbl .felt-in > .sent{margin-top:6px;font-size:.88rem;padding:7px 10px;}
+html.lay-side .aa:has(> .scores) .tbl .felt-in > .why{font-size:.88rem;padding:7px 10px;}
+html.lay-side .aa:has(> .scores) .st{margin-bottom:6px;min-height:26px;}
+html.lay-side .aa:has(> .scores) .tbl .felt-in{container-type:size;--mcw:clamp(46px, min(calc((100cqh - 54px) / 1.4), 18cqw), 104px);}
+html.lay-side .aa:has(> .scores) .mid{--cw:var(--mcw);gap:8px;grid-column:1;}
+html.lay-side .aa:has(> .scores) .mid.two .deck{display:none;}
+html.lay-side .aa:has(> .scores) .deck .cnt{display:none;}
+/* the seats in one row: as large as the height allows and as narrow as their count needs (--n, set by render) */
+html.lay-side .aa:has(> .scores) .plays{--cw:clamp(40px, min(calc((100cqh - 84px) / 1.4), calc((100cqw - var(--mcw) * 2 - 44px) / var(--n,3) - 8px)), 92px);
+  grid-column:2;margin-top:0;gap:8px 6px;align-content:center;min-height:0;flex-wrap:nowrap;}
+html.lay-side .aa:has(> .scores) .plays.crowd{flex-wrap:wrap;--cw:clamp(38px, min(calc((100cqh - 120px) / 2.8), calc((100cqw - var(--mcw) * 2 - 44px) / round(up, var(--n,8) / 2, 1) - 8px)), 76px);}
+html.lay-side .aa:has(> .scores) .plays .who{max-width:calc(var(--cw) + 14px);font-size:.72rem;padding:0 7px;}
+html.lay-side .aa:has(> .scores) .plays .who .dot{display:none;}
+html.lay-side .aa:has(> .scores) .tbl .bar{padding:8px 2px 0;}
+html.lay-side .aa:has(> .scores) > .rail{grid-column:2;grid-row:1 / span 2;margin-top:0;display:flex;flex-direction:column;justify-content:space-between;min-height:0;}
+html.lay-side .aa:has(> .scores) .rail .hd{flex-wrap:wrap;}
+html.lay-side .aa:has(> .scores) .hand{--cw:clamp(84px, calc((var(--vvh,100dvh) - var(--bar) - 104px) / 1.4), 152px);}
+html.lay-side .aa:has(> .scores) > .hint{grid-column:2;margin-top:4px;}
+/* An upright phone or tablet (upFit in the script): your cards never sit below the screen. With many players the
+   table's cards come down in size first, then your hand's; cards drawn small leave out their small print. */
+.aa.aa-fit *{transition:none !important;}
+.plays.dots .who{padding:0 4px;gap:0;}
+.plays.dots .who span{display:none;}
+.aa.aa-tight .score{padding-top:3px;padding-bottom:3px;}
+.aa.aa-tight .score .sub{display:none;}
+.aa.aa-tight .tbl .felt-in{padding:8px 8px 10px;}
+.aa.aa-tight .st{margin-bottom:6px;}
+.aa.aa-tight .plays{margin-top:8px;}
+.aa.aa-tight .bar{padding-top:8px;}
+.aa.aa-tight .bar .btn-lg{min-height:46px;font-size:1rem;}
+.aa.aa-tight .rail .hd{min-height:36px;padding-top:4px;}
+.plays.sm .ac .ds,.mid.sm .ac .ds,.plays.sm .ac.kg .tp,.mid.sm .ac.kg .tp{display:none;}
+/* ══ The desk: a large window (deskLay in the script; every rule hangs off html.aa-dk, set only there) ═════════ */
+html.aa-dk body{overflow:hidden;}
+html.aa-dk .aa:has(> .scores){position:fixed;left:0;right:0;top:var(--dkt);bottom:0;max-width:none;margin:0;padding:6px 24px 16px;display:grid;column-gap:24px;row-gap:10px;overflow:hidden;}
+html.aa-dk.aa-wide .aa:has(> .scores){grid-template-columns:var(--drw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"room scores" "room tbl" "room rail" "room hint";}
+html.aa-dk.aa-tall .aa:has(> .scores){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto var(--drh);grid-template-areas:"scores" "tbl" "rail" "hint" "room";}
+html.aa-dk .aa > .scores{grid-area:scores;padding-top:4px;}
+html.aa-dk .aa > .tbl{grid-area:tbl;min-height:0;display:flex;flex-direction:column;margin:0;}
+html.aa-dk .aa > .rail{grid-area:rail;margin:0;}
+html.aa-dk .aa > .hint{grid-area:hint;margin:0;}
+html.aa-dk .aa > .aa-room{grid-area:room;}
+html.aa-dk .aa .tbl .felt-in{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:32px;align-items:center;padding:16px 22px 20px;}
+html.aa-dk .aa .tbl .felt-in > .st,html.aa-dk .aa .tbl .felt-in > .sent{grid-column:1 / -1;}
+html.aa-dk .aa .mid{--cw:var(--dmc);grid-column:1;gap:22px;}
+html.aa-dk.aa-stk .aa .tbl .felt-in{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;row-gap:22px;}
+html.aa-dk.aa-stk .aa .felt-in .plays{grid-column:1;}
+html.aa-dk .aa .mid.two{--cw:var(--dmc);}
+html.aa-dk .aa .plays,html.aa-dk .aa .plays.crowd{--cw:var(--dpc);grid-column:2;margin-top:0;gap:18px 16px;align-content:center;min-height:0;}
+html.aa-dk .aa .st .msg{font-size:1.25rem;}
+html.aa-dk .aa .sent{font-size:1.25rem;max-width:760px;}
+html.aa-dk .aa .why{font-size:1.05rem;}
+html.aa-dk .aa .hand{--cw:var(--dhc);}
+html.aa-dk .aa .who{font-size:.9rem;height:28px;max-width:calc(var(--cw) + 36px);}
+html.aa-dk .aa .scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));overflow:visible;}
+html.aa-dk.aa-strip .aa:has(> .scores){grid-template-columns:var(--drw) minmax(0,1fr) clamp(380px,26vw,500px);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"room scores scores" "room tbl rail" "room tbl hint";}
+html.aa-dk.aa-strip.aa-noroom .aa:has(> .scores){grid-template-columns:minmax(0,1fr) clamp(380px,33vw,520px);grid-template-areas:"scores scores" "tbl rail" "tbl hint";}
+html.aa-dk.aa-strip .aa > .rail{display:grid;grid-template-rows:auto minmax(0,1fr);align-items:center;min-height:0;}
+html.aa-dk.aa-strip .aa .rail .hd{flex-wrap:wrap;}
+html.aa-dk.aa-wide.aa-noroom .aa:has(> .scores){grid-template-columns:minmax(0,1fr);grid-template-areas:"scores" "tbl" "rail" "hint";}
+html.aa-dk.aa-noroom .aa > .aa-room{display:none;}
+html.aa-dk.aa-sm .aa .plays .ac .ds,html.aa-dk.aa-smm .aa .mid .ac .ds{display:none;}
+html.aa-dk.aa-smm .aa .mid .ac.kg .tp,html.aa-dk.aa-sm .aa .plays .ac.kg .tp{display:none;}
+/* the room: what lies face up on the table */
+.aa-room{display:none;}
+html.aa-dk .aa-room{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;overflow:hidden;}
+html.aa-dk.aa-tall .aa-room{flex-direction:row;}
+html.aa-dk.aa-tall .aa-room > .pn{flex:1 1 0;}
+.aa-room .pn{border-radius:20px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0;}
+.aa-room .pn.rds{flex:1 1 0;}
+.aa-room .pn.won{flex:0 1 auto;overflow:hidden;max-height:58%;}
+html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
+.aa-room .wc{flex:1 1 auto;justify-content:flex-end;}
+.aa-room h4{margin:0;font-size:.95rem;font-weight:750;color:var(--text-2);}
+.aa-room .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 10px;border-radius:13px;background:rgba(255,255,255,.035);box-shadow:inset 3px 0 0 var(--c);}
+.aa-room .row.me{background:color-mix(in srgb,var(--lit) 10%,transparent);}
+.aa-room .row .nm{display:flex;align-items:baseline;gap:8px;flex:0 1 auto;min-width:0;}
+.aa-room .row .nm b{font-weight:800;color:var(--c);overflow-wrap:anywhere;}
+.aa-room .row .nm .n{flex:none;font-weight:700;font-size:.85rem;color:var(--text-2);font-variant-numeric:tabular-nums;}
+.aa-room .wc{display:flex;flex-wrap:wrap;gap:5px;}
+.aa-room .wc .none{font-size:.82rem;color:var(--text-3);font-weight:600;}
+.aa-room .mc{display:inline-block;padding:3px 9px;border-radius:7px;font-family:var(--display);font-size:.92rem;line-height:1.2;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.3);}
+.aa-room .mc.kg{background:linear-gradient(170deg,#2f9a44,#1d7a32);}
+.aa-room .mc.kr{background:linear-gradient(170deg,#e0283f,#b80f2a);}
+.aa-room .mc.kb{background:#121212;}
+.aa-room .mc.kw{background:#fff;color:#111;text-shadow:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);}
+.aa-room .mc.cah{width:14px;height:20px;padding:0;border-radius:3px;}
+.aa-room .rl{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;}
+.aa-room .rd{display:flex;gap:10px;align-items:flex-start;}
+.aa-room .rd .rn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--w08, rgba(255,255,255,.08));font-weight:800;font-size:.8rem;color:var(--text-2);font-variant-numeric:tabular-nums;}
+.aa-room .rd .bd{min-width:0;display:flex;flex-direction:column;gap:4px;}
+.aa-room .rd .cc{display:flex;flex-wrap:wrap;gap:5px;}
+.aa-room .rd .sx{font:700 .92rem/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;}
+.aa-room .rd .by{font-size:.84rem;color:var(--text-2);font-weight:600;}
+.aa-room .rd .by b{color:var(--c);}
+.aa > .aa-room{view-transition-name:a-room;}
+.aa > .scores{view-transition-name:a-scores;} .aa > .tbl{view-transition-name:a-table;} .aa > .rail{view-transition-name:a-hand;}
+</style>
+</head>
+<body>
+<main class="aa" id="app"></main>
+<script>
+(function () {
+  'use strict';
+  var el = Kit.el, esc = Kit.esc, app = document.getElementById('app');
+  var KEY = 'applestoapples', SAVE = 'a2a_state', PK = 'a2a_packs', CPK = 'a2a_cah_packs', RK = 'a2a_rules', CAHK = 'a2a_cah', CAHON = 'a2a_cah_on', NETME = 'a2a_net_me';
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function rawGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function rawSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function cahUnlocked() { return rawGet(CAHK) === '1'; }
+  var APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 7.6c-1.5-1.2-4-1.5-5.8.1-2.2 2-2.1 6.1-.4 9.2 1.3 2.3 3.1 4.3 4.7 4 .6-.1 1-.4 1.5-.4s.9.3 1.5.4c1.6.3 3.4-1.7 4.7-4 1.7-3.1 1.8-7.2-.4-9.2-1.8-1.6-4.3-1.3-5.8-.1z"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M12 7.8c0-2 .6-3.6 1.8-4.8"/><path fill="currentColor" d="M13.4 5c1-1.9 3-2.7 5.1-2.3-.6 2.1-2.6 3.3-5.1 2.3z"/></svg>';
+
+  // ── Card data (loaded on demand) ─────────────────────────────────────────
+  var ROOT = (function () { try { return new URL('../', location.href).href; } catch (e) { return '../'; } })();
+  var loading = {};
+  function loadScript(src) {
+    if (loading[src]) return loading[src];
+    return (loading[src] = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = ROOT + src;
+      s.onload = function () { res(); }; s.onerror = function () { delete loading[src]; rej(new Error('Could not load the cards')); };
+      document.head.appendChild(s);
+    }));
+  }
+  var A = null, C = null;   // the Apples deck and the grown-up deck, indexed
+  function a2aData() {
+    if (A) return Promise.resolve(A);
+    return loadScript('data/a2a-cards.js').then(function () {
+      var D = window.A2A_CARDS, RED = [], GRN = [], packs = [];
+      function rows(s) { return String(s || '').split('\n').filter(Boolean).map(function (l) { return l.split('|'); }); }
+      D.packs.forEach(function (p) {
+        var pk = { id: p.id, name: p.name, r: [RED.length, 0], g: [GRN.length, 0] };
+        rows(p.r).forEach(function (x) { RED.push({ n: x[0], d: x[1], t: (x[2] || '').split(' ').filter(Boolean), p: p.id }); });
+        rows(p.g).forEach(function (x) { GRN.push({ n: x[0], d: x[1], t: (x[2] || '').split(' ').filter(Boolean), p: p.id }); });
+        pk.r[1] = RED.length; pk.g[1] = GRN.length; packs.push(pk);
+      });
+      A = { RED: RED, GRN: GRN, packs: packs, tags: D.tags, opp: D.opp, tagList: Object.keys(D.tags) };
+      return A;
+    });
+  }
+  function cahData() {
+    if (C) return Promise.resolve(C);
+    return loadScript('data/cah-cards.js').then(function () {
+      var D = window.CAH_CARDS, WHT = [], BLK = [], packs = [];
+      D.packs.forEach(function (p) {
+        var pk = { id: p.id, name: p.name, w: [WHT.length, 0], b: [BLK.length, 0] };
+        p.w.forEach(function (t) { WHT.push({ t: t, p: p.id }); });
+        p.b.forEach(function (s) { var i = s.indexOf('|'); BLK.push({ t: s.slice(i + 1), k: Math.max(1, Math.min(3, +s.slice(0, i) || 1)), p: p.id }); });
+        pk.w[1] = WHT.length; pk.b[1] = BLK.length; packs.push(pk);
+      });
+      C = { WHT: WHT, BLK: BLK, packs: packs };
+      return C;
+    });
+  }
+  // A card as a game shows it: r red, g green (Apples); w white, b black (grown-up deck)
+  function card(k, id) {
+    if (k === 'r') { var r = A.RED[id]; return { k: 'r', id: id, n: r.n, d: r.d }; }
+    if (k === 'g') { var g = A.GRN[id]; return { k: 'g', id: id, n: g.n, d: g.d }; }
+    if (k === 'w') return { k: 'w', id: id, t: C.WHT[id].t };
+    var b = C.BLK[id]; return { k: 'b', id: id, t: b.t, pick: b.k };
+  }
+  function nameOf(k, id) { var x = raw(k, id); return x ? String(x.n || x.t || '') : ''; }
+  function raw(k, id) { return k === 'r' ? A.RED[id] : k === 'g' ? A.GRN[id] : k === 'w' ? C.WHT[id] : C.BLK[id]; }
+
+  // ── Words for the deck in play ───────────────────────────────────────────
+  function words(V) {
+    var cah = V.deck === 'cah', turn = V.ak === 'g';
+    return { judge: cah ? 'Card Czar' : 'judge', Judge: cah ? 'Card Czar' : 'Judge', ans: cah ? 'white card' : turn ? 'green card' : 'red card',
+      pr: cah ? 'black card' : turn ? 'red card' : 'green card', prs: V.rules && V.rules.two && !cah ? 'green cards' : null, ghost: cah ? 'Rando Cardrissian' : 'Ghost',
+      prColor: cah ? '#222' : turn ? '#c8102e' : '#2f9b44' };
+  }
+  function officialTarget(n) { return n <= 4 ? 8 : n === 5 ? 7 : n === 6 ? 6 : n === 7 ? 5 : 4; }
+
+  // ═══ The game (the host's device, or this device for solo and pass and play) ═══
+  // G holds everything, including every hand. Screens are drawn from viewFor(player), which leaves out what
+  // that player can't see, so the same drawing code serves all three modes (online guests get only their view).
+  var G = null;
+  function act(g) { return g.players.map(function (p, i) { return i; }).filter(function (i) { return !g.players[i].gone; }); }
+  function nextActive(g, i) { for (var k = 1; k <= g.players.length; k++) { var j = (i + k) % g.players.length; if (!g.players[j].gone) return j; } return i; }
+  function subOf(g, i) { for (var k = 0; k < g.subs.length; k++) if (g.subs[k].p === i) return g.subs[k]; return null; }
+  function waiting(g) { return act(g).filter(function (i) { return i !== g.judge && !subOf(g, i); }); }
+  function nextPerson(g) { for (var k = 1; k <= g.players.length; k++) { var j = (g.judge + k) % g.players.length; if (!g.players[j].gone && !g.players[j].cpu && j !== g.judge && !subOf(g, j)) return j; } return -1; }
+  function nextToPlay(g) { for (var k = 1; k <= g.players.length; k++) { var j = (g.judge + k) % g.players.length; if (!g.players[j].gone && j !== g.judge && !subOf(g, j)) return j; } return -1; }
+  function minPlayers(g) { return g.ghost ? 2 : 3; }
+  function drawA(g) {
+    if (!g.pile.a.length && g.disc.length) { g.pile.a = shuffle(g.disc); g.disc = []; }
+    return g.pile.a.length ? g.pile.a.pop() : null;
+  }
+  function refill(g, i) { var p = g.players[i]; while (p.hand.length < g.hand) { var c = drawA(g); if (c == null) break; p.hand.push(c); } }
+  function drawPrompts(g) { var n = g.rules.two && g.deck !== 'cah' ? 2 : 1, out = []; while (out.length < n && g.pile.p.length) out.push(g.pile.p.pop()); return out; }
+  function persona() {
+    var tl = A ? A.tagList : [];
+    return { fav: tl.length ? [pickOne(tl), pickOne(tl)] : [], noise: 0.5 + Math.random() * 1.1, wild: 0.03 + Math.random() * 0.1, len: Math.random() < 0.5 ? -1 : 1 };
+  }
+
+  function newGame(cfg) {
+    var cah = cfg.deck === 'cah', turn = !cah && !!cfg.rules.turn;
+    var g = { v: 1, mode: cfg.mode, deck: cah ? 'cah' : 'a2a', packs: cfg.packs.slice(), rules: Object.assign({}, cfg.rules), ghost: !!cfg.ghost,
+      ansKind: cah ? 'w' : turn ? 'g' : 'r', prKind: cah ? 'b' : turn ? 'r' : 'g', hand: cah ? 10 : turn ? 5 : 7,
+      players: cfg.players.map(function (p) { return { name: p.name, color: p.color, cpu: !!p.cpu, pid: p.pid == null ? null : p.pid, dev: p.dev || null, gone: false, hand: [], won: [], pers: p.cpu ? persona() : null }; }),
+      ghostWon: [], judge: 0, round: 0, phase: 'flip', prompt: [], shown: false, subs: [], pick: 1, extra: 0, win: null, log: [], disc: [], started: Date.now(), final: false, pile: { a: [], p: [] } };
+    if (cah) { g.rules.crab = g.rules.pot = g.rules.two = g.rules.turn = false; }
+    else g.rules.heat = false;
+    var n = g.players.length;
+    g.target = cfg.target === 'auto' || !cfg.target ? officialTarget(n) : +cfg.target;
+    // the piles: every card of the chosen packs, shuffled
+    var aK = cah ? 'w' : turn ? 'g' : 'r', pK = cah ? 'b' : turn ? 'r' : 'g';
+    var src = cah ? C.packs : A.packs, seen = {};
+    src.forEach(function (pk) {
+      if (g.packs.indexOf(pk.id) < 0) return;
+      [[aK, 'a'], [pK, 'p']].forEach(function (x) {
+        var range = pk[x[0]]; for (var i = range[0]; i < range[1]; i++) {
+          var key = x[0] + ':' + String(raw(x[0], i).n || raw(x[0], i).t).toLowerCase();
+          if (seen[key] || String(raw(x[0], i).t || '').length > 400) continue; seen[key] = 1; g.pile[x[1]].push(i);   // (one black card runs 900 letters: no card can hold it, so it is never dealt)
+        }
+      });
+    });
+    shuffle(g.pile.a); shuffle(g.pile.p);
+    g.judge = Math.floor(Math.random() * n);   // the first judge is picked at random; it then passes to the left
+    startRound(g);
+    return g;
+  }
+  function startRound(g) {
+    g.round++; g.subs = []; g.win = null; g.prompt = []; g.shown = false; g.pick = 1; g.extra = 0;
+    act(g).forEach(function (i) { refill(g, i); });
+    if (act(g).length < minPlayers(g)) { g.phase = 'wait'; return; }
+    if (g.players[g.judge].gone) g.judge = nextActive(g, g.judge);
+    if (g.rules.pot) {   // Apple Potpourri: play first, the judge turns the green card over after
+      g.prompt = drawPrompts(g);
+      if (!g.prompt.length) { g.final = true; g.phase = 'over'; return; }
+      g.phase = 'play'; ghostPlay(g);
+    } else g.phase = 'flip';
+  }
+  function ghostPlay(g) {
+    if (!g.ghost || subOf(g, -1)) return;
+    var c = []; for (var k = 0; k < g.pick; k++) { var x = drawA(g); if (x != null) c.push(x); }
+    if (c.length === g.pick) g.subs.push({ p: -1, c: c, rev: false });
+  }
+  function flip(g) {
+    if (!g.prompt.length) { g.prompt = drawPrompts(g); if (!g.prompt.length) { g.final = true; g.phase = 'over'; return; } }
+    g.shown = true;
+    g.pick = g.deck === 'cah' ? C.BLK[g.prompt[0]].k : 1;
+    if (g.deck === 'cah') {   // "Draw 2, pick 3" cards (and Packing Heat on pick 2): draw extra cards first
+      var extra = g.pick >= 3 ? g.pick - 1 : g.rules.heat && g.pick === 2 ? 1 : 0;
+      g.extra = extra;
+      if (extra) waiting(g).forEach(function (i) { for (var k = 0; k < extra; k++) { var c = drawA(g); if (c != null) g.players[i].hand.push(c); } });
+    }
+    ghostPlay(g);
+    if (waiting(g).length) g.phase = 'play'; else enterJudge(g);
+  }
+  function enterJudge(g) { shuffle(g.subs); g.phase = 'judge'; }
+  function play(g, i, cards) {
+    var p = g.players[i];
+    if (!p || p.gone || i === g.judge || subOf(g, i) || g.phase !== 'play') return false;
+    if (!Array.isArray(cards) || cards.length !== g.pick) return false;
+    var seen = {};
+    for (var k = 0; k < cards.length; k++) { var c = +cards[k]; if (seen[c] || p.hand.indexOf(c) < 0) return false; seen[c] = 1; }
+    p.hand = p.hand.filter(function (c) { return !seen[c]; });
+    g.subs.push({ p: i, c: cards.map(Number), rev: false });
+    if (!waiting(g).length) { if (!g.shown) g.phase = 'flip'; else enterJudge(g); }
+    return true;
+  }
+  function pickWin(g, k, why) {
+    var s = g.subs[k]; if (!s) return false;
+    g.subs.forEach(function (x) { x.rev = true; });
+    g.win = { s: k, p: s.p, why: why || '' };
+    var dest = s.p >= 0 ? g.players[s.p].won : g.ghostWon;
+    g.prompt.forEach(function (c) { dest.push(c); });
+    g.subs.forEach(function (x) { x.c.forEach(function (c) { g.disc.push(c); }); });
+    g.log.push({ j: g.judge, pr: g.prompt.slice(), c: s.c.slice(), w: s.p, n: g.subs.length, o: g.subs.filter(function (x) { return x !== s; }).map(function (x) { return { p: x.p, c: x.c.slice() }; }) });
+    g.phase = 'result';
+    if (dest.length >= g.target || g.pile.p.length < (g.rules.two ? 2 : 1)) g.final = true;
+    return true;
+  }
+  function nextRound(g) {
+    if (g.final) { g.phase = 'over'; return; }
+    g.judge = nextActive(g, g.judge);
+    startRound(g);
+  }
+  // Online: someone left. Their cards go away; if they were judging, the round starts again with the next judge.
+  function restoreRound(g) {
+    g.subs.forEach(function (s) {
+      var p = s.p >= 0 ? g.players[s.p] : null;
+      s.c.forEach(function (c) { if (p && !p.gone) p.hand.push(c); else g.disc.push(c); });
+    });
+    for (var k = g.prompt.length - 1; k >= 0; k--) g.pile.p.push(g.prompt[k]);
+    g.subs = []; g.prompt = []; g.shown = false;
+  }
+  function playerGone(g, i) {
+    var p = g.players[i]; if (!p || p.gone) return;
+    p.gone = true;
+    if (g.phase === 'over') return;
+    var mid = g.phase === 'flip' || g.phase === 'play' || g.phase === 'judge';
+    if (mid && (i === g.judge || act(g).length < minPlayers(g))) {
+      restoreRound(g); p.hand.forEach(function (c) { g.disc.push(c); }); p.hand = [];
+      if (i === g.judge) g.judge = nextActive(g, i);
+      g.round--; startRound(g); return;
+    }
+    if (mid) {
+      var s = subOf(g, i);
+      if (s) { g.subs.splice(g.subs.indexOf(s), 1); s.c.forEach(function (c) { g.disc.push(c); }); }
+      if (g.phase === 'play' && !waiting(g).length) { if (!g.shown) g.phase = 'flip'; else enterJudge(g); }
+      if (g.phase === 'judge' && !g.subs.length) { restoreRound(g); g.round--; startRound(g); }
+    }
+    p.hand.forEach(function (c) { g.disc.push(c); }); p.hand = [];
+  }
+  function addPlayer(g, name, pid, dev) {
+    var i = g.players.length;
+    g.players.push({ name: name, color: Kit.color(i), cpu: false, pid: pid, dev: dev || null, gone: false, hand: [], won: [], pers: null });
+    refill(g, i);
+    if (g.phase === 'wait' && act(g).length >= minPlayers(g)) { g.round--; startRound(g); }
+    return i;
+  }
+
+  // One action from a player. Returns true when it changed the game.
+  function apply(g, i, a) {
+    if (!g || !a) return false;
+    var judge = i === g.judge;
+    switch (a.t) {
+      case 'flip': if (g.phase !== 'flip' || !judge) return false; flip(g); return true;
+      case 'play': return play(g, i, a.c);
+      case 'reveal': if (g.phase !== 'judge' || !judge || !g.subs[a.i] || g.subs[a.i].rev) return false; g.subs[a.i].rev = true; return true;
+      case 'all': if (g.phase !== 'judge' || !judge) return false; g.subs.forEach(function (s) { s.rev = true; }); return true;
+      case 'pick': if (g.phase !== 'judge' || !judge || !g.subs[a.i] || g.subs.some(function (s) { return !s.rev; })) return false; return pickWin(g, a.i, a.why);
+      case 'next': if (g.phase !== 'result') return false; nextRound(g); return true;
+      // (end the game after this round: whoever has the most cards wins; Tim, 2026-11-16)
+      case 'end': if (g.phase !== 'result' || g.final) return false; g.final = true; g.ended = true; g.phase = 'over'; return true;
+    }
+    return false;
+  }
+
+  // ── Computer players ─────────────────────────────────────────────────────
+  // Every card carries association tags (hot, scary, royal...). A robot scores each card by how many tags it
+  // shares with the green card (for Crab Apples: with its opposites), plus its own taste and a little luck.
+  function overlap(a, b) { var n = 0; for (var i = 0; i < a.length; i++) if (b.indexOf(a[i]) >= 0) n++; return n; }
+  function oppTags(t) { var out = []; t.forEach(function (x) { (A.opp[x] || []).forEach(function (o) { if (out.indexOf(o) < 0) out.push(o); }); }); return out; }
+  function fitScore(g, ansIds, pers, noise) {
+    if (g.deck === 'cah') {
+      var len = 0; ansIds.forEach(function (c) { len += C.WHT[c].t.length; });
+      return Math.random() * 3 + (pers ? pers.len * Math.min(1, len / 60) * 0.6 : 0);
+    }
+    var s = 0, crab = g.rules.crab;
+    ansIds.forEach(function (c) {
+      var at = raw(g.ansKind, c).t;
+      g.prompt.forEach(function (pc) {
+        var pt = raw(g.prKind, pc).t;
+        s += crab ? overlap(at, oppTags(pt)) * 1.3 - overlap(at, pt) * 0.9 : overlap(at, pt) + overlap(at, oppTags(pt)) * -0.4;
+      });
+      if (pers) s += overlap(at, pers.fav) * 0.6;
+    });
+    return s + Math.random() * (noise == null ? (pers ? pers.noise : 1) : noise);
+  }
+  function combos(hand, k) {
+    if (k === 1) return hand.map(function (c) { return [c]; });
+    var out = [], h = shuffle(hand.slice()).slice(0, 8);
+    (function rec(start, cur) { if (cur.length === k) { out.push(cur.slice()); return; } for (var i = start; i < h.length; i++) { cur.push(h[i]); rec(i + 1, cur); cur.pop(); } })(0, []);
+    return shuffle(out).slice(0, 40);
+  }
+  function cpuPlay(g, i) {
+    var p = g.players[i], opts = combos(p.hand, g.pick);
+    if (!opts.length) return null;
+    if (Math.random() < p.pers.wild) return pickOne(opts);   // sometimes a robot plays something silly on purpose
+    var best = null, bs = -1e9;
+    opts.forEach(function (o) { var s = fitScore(g, o, p.pers); if (s > bs) { bs = s; best = o; } });
+    return best;
+  }
+  function cpuJudge(g) {
+    var p = g.players[g.judge], best = 0, bs = -1e9, wild = Math.random() < p.pers.wild * 0.6;
+    g.subs.forEach(function (s, k) { var sc = wild ? Math.random() : fitScore(g, s.c, p.pers); if (sc > bs) { bs = sc; best = k; } });
+    return { i: best, why: reasonFor(g, g.subs[best], p.pers, wild) };
+  }
+  var CAH_WHY = ['This one made my circuits blush.', 'I’m not proud of it, but yes.', 'Pure chaos. I love it.', 'My processors need a minute after that one.',
+    'Points for nerve.', 'Somebody here has a dark sense of humor.', 'I laughed. Out loud. With my speaker.', 'This is the one. Don’t ask me to explain.', 'Too far? Just far enough.'];
+  var WILD_WHY = ['No idea why. It just made me laugh.', 'Gut feeling.', 'It’s weird. I like weird.', 'That one made my circuits giggle.', 'I can’t explain it. I won’t try.', 'Makes no sense. Love it.'];
+  // The judge's lines live in talk/applestoapples.js, 20 times these (Talk.line keeps a pool from repeating soon);
+  // the lines here are for a page that couldn't load that file
+  function talkWhy(g, s, pers, wild) {
+    var T = window.TALK_A2A, L = function (k, v) { return Talk.line('a2a.' + k, T[k], v); };
+    if (g.deck === 'cah') return L('cah');
+    if (wild) return L('wild');
+    var a = raw(g.ansKind, s.c[0]), pn = g.prompt.map(function (c) { return raw(g.prKind, c); });
+    var v = { a: a.n, p: pn.map(function (x) { return x.n; }).join(' and ') };
+    if (g.rules.crab) {
+      var ot = []; pn.forEach(function (x) { oppTags(x.t).forEach(function (o) { if (a.t.indexOf(o) >= 0 && ot.indexOf(o) < 0) ot.push(o); }); });
+      if (ot.length) { v.o = A.tags[ot[0]]; return L('crab', v); }
+      return L('crabNone', v);
+    }
+    var sh = []; pn.forEach(function (x) { x.t.forEach(function (t) { if (a.t.indexOf(t) >= 0 && sh.indexOf(t) < 0) sh.push(t); }); });
+    var fav = pers ? a.t.filter(function (t) { return pers.fav.indexOf(t) >= 0; }) : [];
+    if (sh.length >= 2) { v.t1 = A.tags[sh[0]]; v.t2 = A.tags[sh[1]]; return L('two', v); }
+    if (sh.length === 1) { v.t1 = A.tags[sh[0]]; return L('one', v); }
+    if (fav.length) { v.f = A.tags[fav[0]]; return L('fav', v); }
+    return L('wild');
+  }
+  function reasonFor(g, s, pers, wild) {
+    if (window.TALK_A2A && window.Talk) return talkWhy(g, s, pers, wild);
+    if (g.deck === 'cah') return pickOne(CAH_WHY);
+    if (wild) return pickOne(WILD_WHY);
+    var a = raw(g.ansKind, s.c[0]), pn = g.prompt.map(function (c) { return raw(g.prKind, c); });
+    var name = a.n, pname = pn.map(function (x) { return x.n; }).join(' and ');
+    if (g.rules.crab) {
+      var ot = []; pn.forEach(function (x) { oppTags(x.t).forEach(function (o) { if (a.t.indexOf(o) >= 0 && ot.indexOf(o) < 0) ot.push(o); }); });
+      if (ot.length) return name + ' is ' + A.tags[ot[0]] + '. That’s about as far from ' + pname + ' as it gets.';
+      return 'Nothing is less ' + pname + ' than ' + name + '.';
+    }
+    var sh = []; pn.forEach(function (x) { x.t.forEach(function (t) { if (a.t.indexOf(t) >= 0 && sh.indexOf(t) < 0) sh.push(t); }); });
+    var fav = pers ? a.t.filter(function (t) { return pers.fav.indexOf(t) >= 0; }) : [];
+    if (sh.length >= 2) return pickOne([
+      name + ': ' + A.tags[sh[0]] + ' and ' + A.tags[sh[1]] + '. That’s ' + pname + '.',
+      'Nothing says ' + pname + ' like ' + name + '. So ' + A.tags[sh[0]] + ', so ' + A.tags[sh[1]] + '.',
+      name + ' is ' + A.tags[sh[0]] + ' and ' + A.tags[sh[1]] + '. Easy pick.']);
+    if (sh.length === 1) return pickOne([name + ' is as ' + A.tags[sh[0]] + ' as it gets.', 'For ' + pname + '? ' + name + '. It’s so ' + A.tags[sh[0]] + '.', 'Has to be ' + name + '. Very ' + A.tags[sh[0]] + '.']);
+    if (fav.length) return 'I can’t resist anything ' + A.tags[fav[0]] + '.';
+    return pickOne(WILD_WHY);
+  }
+  // Runs the robots' next move after a pause, one step at a time (an undo cancels a pending step)
+  var botT = 0, gen = 0;
+  function schedule() {
+    clearTimeout(botT);
+    var g = G; if (!g || (g.mode === 'online' && net.mode !== 'host')) return;   // (robots play on this device: solo, pass and play, or the host's table)
+    var my = gen, J = g.players[g.judge], step = null, wait = 900;
+    if (g.phase === 'flip' && J.cpu) { step = function () { apply(g, g.judge, { t: 'flip' }); }; wait = 1100; }
+    else if (g.phase === 'play') {
+      var w = waiting(g).filter(function (i) { return g.players[i].cpu; });
+      if (w.length) { var i = pickOne(w); step = function () { var c = cpuPlay(g, i); if (c) apply(g, i, { t: 'play', c: c }); }; wait = 650 + Math.random() * 700; }
+    } else if (g.phase === 'judge' && J.cpu) {
+      var k = -1; for (var x = 0; x < g.subs.length; x++) if (!g.subs[x].rev) { k = x; break; }
+      if (k >= 0) { step = function () { apply(g, g.judge, { t: 'reveal', i: k }); }; wait = k === 0 ? 2000 : 1700; }   // (Tim, 2026-11-28: half as fast as before)
+      else { step = function () { var r = cpuJudge(g); apply(g, g.judge, { t: 'pick', i: r.i, why: r.why }); }; wait = 1500 + Math.random() * 900; }
+    }
+    if (!step) return;
+    botT = setTimeout(function () { if (my !== gen || G !== g) return; step(); changed(); }, wait);
+  }
+
+  // ═══ Driving it: local moves, saving, undo ═══════════════════════════════
+  var undoStack = [], lastCfg = null, finished = false;
+  var pp = { viewer: -1, busy: false };   // pass and play: whose cards are showing (-1 nobody's)
+  function save() {
+    if (!G || G.mode === 'online') return;
+    if (G.phase === 'over') { clearSave(); return; }
+    lsSet(SAVE, { G: G, cfg: lastCfg });
+    Kit.resume.set('Round ' + G.round, { keys: [SAVE] });
+  }
+  function clearSave() { rawSet(SAVE, null); Kit.resume.clear(); }
+  function snapshot() { if (!G || G.mode === 'online') return; undoStack.push(JSON.stringify(G)); if (undoStack.length > 40) undoStack.shift(); }
+  function undo() {
+    if (net.mode) return Kit.toast('Undo isn’t available in online games');
+    if (!G || !undoStack.length) return Kit.toast('Nothing to undo');
+    if (G.phase === 'over') return Kit.toast('The game is over');
+    G = JSON.parse(undoStack.pop()); gen++; clearTimeout(botT);
+    ui.sel = []; ui.jsel = -1; lastV = null;
+    if (G.mode === 'pass') { pp.viewer = -1; pp.busy = false; Kit.handoff.close(); }
+    Kit.sfx('whoosh'); Kit.toast('Undone'); changed();
+  }
+  function meIdx() { return G ? (G.mode === 'pass' ? pp.viewer : net.mode === 'host' ? hostIdx() : 0) : -1; }
+  // A move from this device's screen
+  function doAct(a) {
+    if (net.mode === 'guest') { if (net.peer) net.peer.send({ t: 'a', a: a }, true); return; }
+    if (!G) return;
+    var who = a.t === 'play' ? meIdx() : a.t === 'next' ? G.judge : G.mode === 'pass' ? G.judge : meIdx();
+    var before = G.mode !== 'online' ? JSON.stringify(G) : null;
+    if (apply(G, who, a)) { if (before) { undoStack.push(before); if (undoStack.length > 40) undoStack.shift(); } changed(); }
+  }
+  function changed() {
+    if (!G) return;
+    save(); netSync(); paint(); schedule();
+    if (G.phase === 'over' && !finished) finish();
+  }
+  function paint() {
+    if (net.mode === 'guest') { if (net.view) render(net.view); return; }
+    if (!G) return;
+    // pass and play: between turns the table is public, so nobody's hand shows
+    if (G.mode === 'pass' && G.phase !== 'play' && G.phase !== 'judge') pp.viewer = -1;
+    render(viewFor(meIdx()));
+    if (G.mode === 'pass') passFlow();
+  }
+  // Pass and play: cover the screen and pass to whoever needs to see their cards next
+  function passFlow() {
+    if (!G || G.mode !== 'pass' || pp.busy) return;
+    var need = -1, msg = '', w = words(viewFor(-1));
+    if (G.phase === 'play') { need = nextPerson(G); msg = 'Pick a ' + w.ans + (G.shown ? ' for ' + G.prompt.map(function (c) { return raw(G.prKind, c).n || 'the ' + w.pr; }).join(' and ') : '') + '.'; if (G.deck === 'cah') msg = 'Pick ' + (G.pick > 1 ? G.pick + ' white cards' : 'a white card') + ' for the black card.'; }
+    else if (G.phase === 'judge' && !G.players[G.judge].cpu) { need = G.judge; msg = 'You’re the ' + w.judge + '. Turn the cards over, read them out loud, and pick your favorite.'; }
+    // nobody needs the device (the robots are picking, or a robot judges): every hand goes face down and the table plays on
+    if (need < 0) { if (pp.viewer >= 0) { pp.viewer = -1; render(viewFor(-1)); } return; }
+    if (need === pp.viewer) return;
+    pp.busy = true;
+    var showing = pp.viewer >= 0;
+    pp.viewer = -1;
+    if (showing) render(viewFor(-1));
+    var P = G.players[need], my = gen;
+    setTimeout(function () {
+      if (my !== gen || !G) { pp.busy = false; return; }
+      Kit.handoff({ name: P.name, color: P.color, what: G.phase === 'judge' ? 'the played cards' : 'cards', msg: msg }).then(function () {
+        pp.busy = false; if (my !== gen || !G) return;
+        pp.viewer = need; paint();
+      });
+    }, showing ? 650 : 250);
+  }
+
+  // What one player may see (i = -1: the table only)
+  function viewFor(i) {
+    var g = G, P = g.players, ph = g.phase, open = ph === 'judge' || ph === 'result' || ph === 'over', who = ph === 'result' || ph === 'over';
+    var me = i >= 0 && P[i] ? i : -1, mine = me >= 0 ? subOf(g, me) : null;
+    var V = { deck: g.deck, mode: g.mode, rules: g.rules, ak: g.ansKind, pk: g.prKind, target: g.target, round: g.round, phase: ph, judge: g.judge, me: me,
+      pick: g.pick, extra: g.extra || 0, final: g.final, ghost: g.ghost ? { score: g.ghostWon.length } : null,
+      players: P.map(function (p, k) { return { name: p.name, color: p.color, cpu: p.cpu, score: p.won.length, gone: p.gone, played: !!subOf(g, k) }; }),
+      prompt: g.prompt.length && g.shown ? g.prompt.map(function (c) { return card(g.prKind, c); }) : null, nPrompt: g.prompt.length,
+      nSubs: g.subs.length, deckLeft: g.pile.p.length,
+      subs: open ? g.subs.map(function (s) { return { c: s.rev ? s.c.map(function (c) { return card(g.ansKind, c); }) : null, n: s.c.length, p: who ? s.p : null }; }) : null,
+      hand: me >= 0 ? P[me].hand.map(function (c) { return card(g.ansKind, c); }) : null,
+      mine: mine ? mine.c.map(function (c) { return card(g.ansKind, c); }) : null,
+      win: g.win ? { s: g.win.s, p: g.win.p, why: g.win.why } : null };
+    // (what lies face up on a real table: the cards each player has won, and how each round went; read by the desk)
+    V.wonC = P.map(function (p) { return p.won.map(function (c) { return nameOf(g.prKind, c); }); });
+    V.log = (g.log || []).map(function (l) { return { j: l.j, w: l.w, pr: l.pr.map(function (c) { return nameOf(g.prKind, c); }), a: l.c.map(function (c) { return nameOf(g.ansKind, c); }) }; });
+    if (ph === 'over') V.done = summary();
+    return V;
+  }
+
+  // ═══ Drawing ═════════════════════════════════════════════════════════════
+  var ui = { sel: [], jsel: -1, round: 0 }, lastV = null;
+  function fsFor(t) { var n = String(t || '').length; return n < 34 ? .118 : n < 60 ? .1 : n < 95 ? .088 : n < 140 ? .076 : .066; }
+  function cahText(t, fill) {
+    // the black card with its blanks drawn as lines (or filled with the answers, bold)
+    var parts = String(t).split(/_+/), out = '';
+    parts.forEach(function (p, k) {
+      out += esc(p);
+      if (k < parts.length - 1) out += fill ? '<b>' + esc(fill[k] != null ? stripEnd(fill[k]) : '') + '</b>' : '<span class="bl"></span>';
+    });
+    return out;
+  }
+  function stripEnd(s) { return String(s).replace(/[.!]$/, ''); }
+  function filled(prompt, ans) {
+    var t = prompt.t, blanks = (t.match(/_+/g) || []).length;
+    if (!blanks) return esc(t) + '\n' + ans.map(function (a) { return '<b>' + esc(a.t) + '</b>'; }).join(' ');
+    return cahText(t, ans.map(function (a) { return a.t; }));
+  }
+  // A card's words fit the card (Tim, 2026-11-14: "some words on apples to apples/CAH overrun their line"). The sizes
+  // from the length of the text are a first guess; this measures: a word wider than the card, or text taller than its
+  // room, steps the size down (to 55% at most) until it fits, with words kept whole. Only text that still can't fit
+  // at the smallest size may break inside a word.
+  function fitFace(face) {
+    var w = face.clientWidth, h = face.clientHeight; if (!w || !h) return;
+    if (face._fw === w && face._fh === h) return; face._fw = w; face._fh = h;
+    var big = face.querySelectorAll('.nm, .tx'), small = face.querySelectorAll('.ds'), all = face.querySelectorAll('.nm, .tx, .ds');
+    face.classList.add('fitting');
+    Array.prototype.forEach.call(all, function (t) { t.style.fontSize = ''; t._b = parseFloat(getComputedStyle(t).fontSize) || 12; });
+    var wide = function (t) { return t.scrollWidth > t.clientWidth + 1; };
+    var tall = function () { return face.scrollHeight > face.clientHeight + 1 || Array.prototype.some.call(face.querySelectorAll('.tx, .ds'), function (t) { return t.scrollHeight > t.clientHeight + 1; }); };
+    var set = function (list, k) { Array.prototype.forEach.call(list, function (t) { t.style.fontSize = (t._b * k).toFixed(2) + 'px'; }); };
+    // a word wider than the card: the big words step down first
+    for (var k = 1; k > .55 && Array.prototype.some.call(big, wide); k -= .05) set(big, k - .05);
+    // then the whole card's words if they are taller than the card: the description first, then the name too
+    for (var k2 = 1; k2 > .6 && tall() && small.length; k2 -= .05) set(small, k2 - .05);
+    for (var k3 = 1; k3 > .55 && tall(); k3 -= .05) Array.prototype.forEach.call(big, function (t) { t.style.fontSize = (parseFloat(t.style.fontSize || t._b) * .95).toFixed(2) + 'px'; });
+    if (Array.prototype.some.call(all, wide) || tall()) face.classList.remove('fitting');   // (last resort: a word may break)
+  }
+  var FIT = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { fitFace(e.target); }); }) : null;
+  function cardEl(c, o) {
+    o = o || {};
+    var k = c ? c.k : o.kind, n = el('div', { class: 'ac k' + k + (o.down ? ' down' : '') + (o.cls ? ' ' + o.cls : '') });
+    if (c && c.id != null) n.setAttribute('data-id', String(c.id));
+    var inner = el('div', { class: 'ac-in' }), face = el('div', { class: 'fa' }), back = el('div', { class: 'bk' });
+    if (c) {
+      if (k === 'r' || k === 'g') {
+        var len = c.n.length;
+        if (k === 'g') face.appendChild(el('div', { class: 'tp', text: c.tp || 'Green apple' }));
+        face.appendChild(el('div', { class: 'nm' + (len > 26 ? ' xl' : len > 16 ? ' lg' : '') , text: c.n }));
+        face.appendChild(el('div', { class: 'rl' }));
+        face.appendChild(el('div', { class: 'ds', text: k === 'g' ? '(' + c.d + ')' : c.d }));
+        face.appendChild(el('div', { class: 'mk', html: APPLE }));
+        n.setAttribute('aria-label', c.n + '. ' + c.d);
+      } else {
+        face.appendChild(el('div', { class: 'tx', style: { '--fs': String(fsFor(c.t)) }, html: k === 'b' ? cahText(c.t) : esc(c.t) }));
+        face.appendChild(el('div', { class: 'ft', html: '<i></i><i></i><i></i><span>Cards Against Humanity</span>' }));
+        if (k === 'b' && c.pick > 1) face.appendChild(el('div', { class: 'pk', html: (c.pick >= 3 ? 'DRAW 2 ' : '') + 'PICK <b>' + c.pick + '</b>' }));
+        n.setAttribute('aria-label', c.t);
+      }
+    }
+    if (k === 'r' || k === 'g') back.appendChild(el('div', { class: 'ap', html: APPLE }));
+    else back.textContent = 'Cards Against Humanity';
+    inner.appendChild(face); inner.appendChild(back); n.appendChild(inner);
+    if (c && FIT) FIT.observe(face);   // (the words are fitted once the card is on the page and has its size: fitFace)
+    return n;
+  }
+  function chipName(V, i) { if (i < 0) return words(V).ghost; var p = V.players[i]; return p ? p.name : '?'; }
+  function youOr(V, i) { return i === V.me && V.mode !== 'pass' ? 'You' : chipName(V, i); }
+  // Who sits where, from the judge's left (the order cards are played and slots are laid out)
+  function seatOrder(V) { var n = V.players.length, out = []; for (var k = 1; k < n; k++) { var j = (V.judge + k) % n; if (!V.players[j].gone) out.push(j); } return out; }
+  function nameTag(V, i, cls) {
+    var col = i >= 0 && V.players[i] ? V.players[i].color : '#9aa3b8';
+    return el('span', { class: 'who' + (cls ? ' ' + cls : ''), html: '<i class="dot" style="--c:' + col + '">' + (i < 0 ? Kit.icon('ghost') : V.players[i] && V.players[i].cpu ? Kit.icon('bot') : esc(chipName(V, i).charAt(0).toUpperCase())) + '</i><span>' + esc(chipName(V, i)) + '</span>' });
+  }
+  function nameB(V, i) { var p = V.players[i]; return '<b style="--c:' + (p ? p.color : '#ffe08a') + '">' + esc(youOr(V, i)) + '</b>'; }
+
+  // ═══ Your hand: a fan of cards ═════════════════════════════════════════════
+  // The whole hand held as a real hand of cards, each turned a little about a pivot well below them. The spread
+  // fits the cards to the rail: fewer cards open wider, a big hand closes up. Slide a finger (or the mouse) across
+  // the fan and the card under it rises so you can read it; let go to pick it. A tap picks or unpicks. Press and
+  // hold a card to lift it out, slide it to a new place in the fan, and let go to drop it there. Arrow keys raise
+  // the next card, Enter or Space picks it.
+  var HF = null;
+  // Your own order for your cards (by seat). Solo, pass and play and the host also keep it in the game itself
+  // (only which cards are in a hand matters to the rules); online guests keep it on their device.
+  function ordKey(V) { return String(V.me); }
+  function handOrder(V) {
+    var ids = V.hand.map(function (c) { return c.id; }), o = (ui.ord || {})[ordKey(V)];
+    if (!o) return ids;
+    var out = o.filter(function (id) { return ids.indexOf(id) >= 0; });
+    ids.forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });   // new cards go on the right end
+    return out;
+  }
+  function saveOrder(V, ids) {
+    ui.ord = ui.ord || {}; ui.ord[ordKey(V)] = ids.slice();
+    if (G && net.mode !== 'guest' && G.players[V.me]) {
+      var h = G.players[V.me].hand;
+      if (ids.length === h.length && ids.every(function (id) { return h.indexOf(id) >= 0; })) { G.players[V.me].hand = ids.slice(); save(); }
+    }
+  }
+  function handFlow(cards, me) {
+    var n = cards.length;
+    var F = { me: me, n: n, ids: cards.map(function (c) { return c.id; }), items: [], pending: null, onPick: null, onMove: null, up: -1, sel: [], g: null };
+    F.el = el('div', { class: 'hand', tabindex: '0', 'aria-label': 'Your cards. Arrow keys to look through them, Enter to pick.' });
+    cards.forEach(function (c) {
+      var ce = cardEl(c), hc = el('div', { class: 'hc', 'aria-label': ce.getAttribute('aria-label') || '' }, [ce]);
+      F.el.appendChild(hc); F.items.push(hc);
+    });
+    // Geometry: card W x H; every card's centre swings on a circle about the pivot P, R below the cards' top edge
+    var W = 128, H = 179, R = 573, STEP = 0, TOP = 30, CX = 0;
+    var MAXSTEP = 5.5 * Math.PI / 180;
+    function ang(k) { return (k - (n - 1) / 2) * STEP; }
+    F.layout = function () {
+      W = parseFloat(getComputedStyle(F.el).getPropertyValue('--cw')) || 128; H = W * 1.4;
+      var avail = Math.max(W + 20, F.el.clientWidth - 8), half = avail / 2;
+      var s = n > 1 ? Math.min(W * 0.84, (avail - W) / (n - 1)) : 0;   // spacing between neighbours, across
+      R = Math.max(3.2 * H, s / Math.sin(MAXSTEP));
+      STEP = n > 1 ? Math.asin(Math.min(1, s / R)) : 0;
+      // the outermost card's top corner must stay inside the rail
+      var a = ang(n - 1);
+      while (STEP > 0 && W / 2 * Math.cos(a) + R * Math.sin(a) > half) { STEP *= 0.97; a = ang(n - 1); }
+      TOP = Math.round(W * 0.06 + 4);
+      // the bottoms of the cards tuck behind the rail's lip, as in a held hand (a raised card shows whole)
+      var drop = (R - H / 2) * (1 - Math.cos(ang(n - 1)));
+      F.tuck = Math.round(H * 0.21);
+      F.el.style.setProperty('--ht', TOP + 'px');
+      F.el.style.height = Math.round(TOP + H + drop - F.tuck) + 'px';
+      CX = F.el.clientWidth / 2;
+      F.place();
+    };
+    // Where card k of the fan sits: turned by a about P, then lifted along its own length
+    function pose(a, lift, sc) {
+      var d = R - H / 2, x = d * Math.sin(a), y = d * (1 - Math.cos(a));
+      return 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (a * 180 / Math.PI).toFixed(2) + 'deg) translateY(' + (-lift).toFixed(1) + 'px) scale(' + sc + ')';
+    }
+    F.place = function () {
+      var g = F.g, mv = g && g.mode === 'move', list = F.ids.slice();
+      if (mv) { list.splice(list.indexOf(g.id), 1); list.splice(g.slot, 0, g.id); }
+      F.items.forEach(function (b, j) {
+        var id = F.ids[j], k = list.indexOf(id), picked = F.sel.indexOf(id) >= 0, up = !mv && F.up === j, grab = mv && g.id === id;
+        var a = grab ? g.a : ang(k), lift = grab ? W * 0.36 : up ? W * 0.43 : picked ? W * 0.17 : 0, sc = grab ? 1.07 : up ? 1.06 : 1;
+        b.style.transform = pose(a, lift, sc); b._dy = (R - H / 2) * (1 - Math.cos(a)) - lift;
+        b.style.zIndex = grab ? 300 : up ? 200 : k + 1;
+        b.classList.toggle('up', up); b.classList.toggle('grab', grab); b.classList.toggle('now', grab);
+      });
+    };
+    // The finger's angle about the pivot
+    function fingerA(e) { var r = F.el.getBoundingClientRect(); return Math.atan2(e.clientX - (r.left + CX), r.top + TOP + R - e.clientY); }
+    // The card whose showing strip is under the finger: each card shows from its left edge to the next one's
+    function under(e) {
+      if (n < 2) return 0;
+      var dl = Math.atan(W / 2 / R), k = Math.floor((fingerA(e) - (ang(0) - dl)) / STEP);
+      return Math.max(0, Math.min(n - 1, k));
+    }
+    F.raise = function (j, quiet) {
+      if (j === F.up) return;
+      F.up = j; F.place();
+      if (j >= 0 && !quiet) { Kit.haptic('light'); Kit.sfx('tick', 0.35); }
+    };
+    // Picked cards stay up a little with a gold edge (numbered when you pick more than one)
+    F.sync = function (sel, pick, live) {
+      F.sel = sel.slice();
+      F.el.classList.toggle('off', !live);
+      F.items.forEach(function (b, j) {
+        var ce = b.firstChild, k = sel.indexOf(F.ids[j]), on = k >= 0, num = ce.querySelector('.num');
+        b.classList.toggle('sel', on);
+        if (on && pick > 1) { if (!num) { num = el('span', { class: 'num' }); ce.appendChild(num); } num.textContent = String(k + 1); }
+        else if (num) num.remove();
+      });
+      F.place();
+    };
+    F.dragging = function () { return !!F.g; };
+    function flush() { if (F.pending) { var pv = F.pending; F.pending = null; render(pv); } }
+    // Press: a slide (moved before the hold) reads; a hold lifts the card to move it; a plain tap picks
+    F.el.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || F.g) return;
+      var j = under(e);
+      F.g = { id0: e.pointerId, x: e.clientX, y: e.clientY, j: j, mode: 'press', t: setTimeout(function () {
+        var g = F.g; if (!g || g.mode !== 'press') return;
+        g.mode = 'move'; g.id = F.ids[g.j]; g.slot = F.ids.indexOf(g.id); g.a = ang(g.slot);
+        g.off = fingerA({ clientX: g.x, clientY: g.y }) - g.a;   // it stays where you took hold of it
+        F.up = -1; F.place(); Kit.haptic('medium'); Kit.sfx('pop', 0.5);
+      }, 350) };
+      try { F.el.setPointerCapture(e.pointerId); } catch (x) {}
+      if (e.pointerType !== 'mouse') F.raise(j, true);
+    });
+    F.el.addEventListener('pointermove', function (e) {
+      var g = F.g;
+      if (!g) { if (e.pointerType === 'mouse') F.raise(under(e), true); return; }   // a mouse just hovering reads too
+      if (e.pointerId !== g.id0) return;
+      if (g.mode === 'press') {
+        if (Math.abs(e.clientX - g.x) + Math.abs(e.clientY - g.y) < 8) return;
+        clearTimeout(g.t); g.mode = 'slide';
+      }
+      if (g.mode === 'slide') { F.raise(under(e)); return; }
+      // moving a card: it follows the finger; the others slide apart where it would go
+      var lim = ang(n - 1) + STEP * 0.6, a = Math.max(-lim, Math.min(lim, fingerA(e) - (g.off || 0)));
+      var slot = n < 2 ? 0 : Math.max(0, Math.min(n - 1, Math.round(a / STEP + (n - 1) / 2)));
+      g.a = a; if (slot !== g.slot) { g.slot = slot; Kit.haptic('light'); Kit.sfx('tick', 0.3); }
+      F.place();
+    });
+    function end(e, cancel) {
+      var g = F.g; if (!g || (e && e.pointerId !== g.id0)) return;
+      clearTimeout(g.t); F.g = null;
+      if (g.mode === 'move') {
+        var list = F.ids.slice(); list.splice(list.indexOf(g.id), 1); list.splice(g.slot, 0, g.id);
+        var moved = list.join() !== F.ids.join();
+        // the cards keep their nodes; only their places in the fan change
+        if (moved) { var items = list.map(function (id) { return F.items[F.ids.indexOf(id)]; }); F.ids = list; F.items = items; }
+        F.up = -1; F.place(); Kit.sfx('deal', 0.5); Kit.haptic('light');
+        if (moved && F.onMove) F.onMove(list);
+        flush(); return;
+      }
+      var j = g.mode === 'slide' ? F.up : g.j;
+      if (e && e.pointerType !== 'mouse') F.up = -1;
+      F.place(); flush();
+      if (cancel || j < 0 || j == null) return;
+      if (F.onPick) F.onPick(F.ids[j], g.mode === 'slide' ? 'pick' : 'toggle');
+    }
+    F.el.addEventListener('pointerup', function (e) { end(e, false); });
+    F.el.addEventListener('pointercancel', function (e) { end(e, true); });
+    F.el.addEventListener('pointerleave', function (e) { if (!F.g && e.pointerType === 'mouse') F.raise(-1, true); });
+    F.el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    return F;
+  }
+  function sameIds(a, b) { if (a.length !== b.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+  function handLive() { return !!(HF && HF.el.isConnected && !document.querySelector('[aria-modal="true"]')); }
+  document.addEventListener('keydown', function (e) {
+    if (!handLive() || e.altKey || e.ctrlKey || e.metaKey || HF.g) return;
+    var t = e.target, inHand = t === HF.el || HF.el.contains(t);
+    if (t && t !== document.body && !inHand && /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      var j = HF.up < 0 ? Math.floor((HF.n - 1) / 2) : Math.max(0, Math.min(HF.n - 1, HF.up + (e.key === 'ArrowRight' ? 1 : -1)));
+      HF.raise(j);
+    } else if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && HF.up >= 0) { e.preventDefault(); if (HF.onPick) HF.onPick(HF.ids[HF.up], 'toggle'); }
+  });
+  window.addEventListener('resize', function () { if (HF && HF.el.isConnected) HF.layout(); });
+  // The phone's shape: sideways on a phone the table and your hand stand side by side. Turning the phone glides
+  // the scores, the table and the hand to their new places (a View Transition), whatever is happening at the table.
+  (function layShape() {
+    var root = document.documentElement;
+    function side() { return innerWidth > innerHeight && innerHeight <= 520; }
+    var cur = side(); root.classList.toggle('lay-side', cur);
+    window.addEventListener('resize', function () {
+      var n = side(); if (n === cur) return; cur = n;
+      var go = function () { root.classList.toggle('lay-side', n); if (HF && HF.el.isConnected) HF.layout(); };
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden) { try { document.startViewTransition(go); return; } catch (e) {} }
+      go();
+    });
+  })();
+  // A card picked from the hand: lift it (or drop it back); tapping the lifted card again plays it
+  // how: 'toggle' (a tap, or Enter) picks or unpicks; 'pick' (letting go of a slide) picks
+  function handPick(id, how) {
+    var V = lastV; if (!V || ui.flying) return;
+    var meJ = V.me === V.judge && V.me >= 0;
+    if (!(V.phase === 'play' && V.me >= 0 && !meJ && !V.mine)) return;
+    var at = ui.sel.indexOf(id);
+    if (at >= 0 && how === 'pick') return;
+    if (at >= 0) ui.sel.splice(at, 1);
+    else { if (ui.sel.length >= V.pick) ui.sel.shift(); ui.sel.push(id); }
+    Kit.sfx(at >= 0 ? 'tap' : 'pop'); Kit.haptic('light'); render(V);
+  }
+
+  function render(V) {
+    // while you're dragging through your hand, changes at the table wait until you let go
+    if (HF && HF.el.isConnected && HF.dragging() && V.phase !== 'over') { HF.pending = V; return; }
+    if (HF) HF.pending = null;
+    var handWas = HF && HF.el.isConnected ? HF : null;
+    var prev = lastV; lastV = V;
+    if (V.phase === 'over') { if (DK.on) dkOff(); renderOver(V); return; }
+    var w = words(V);
+    if (ui.round !== V.round) { ui.round = V.round; ui.sel = []; ui.jsel = -1; }
+    if (V.phase !== 'judge') ui.jsel = -1;
+    if (prev && prev.me !== V.me) ui.sel = [];   // pass and play: a new person holds the phone
+    var same = prev && prev.round === V.round, post = [], hf = null;
+    app.innerHTML = '';
+    // Scores: cards won. The judge's chip lifts and wears the crown; a new card bumps the count.
+    var strip = el('div', { class: 'scores' });
+    var lead = Math.max.apply(null, V.players.map(function (p) { return p.score; }).concat([0]));
+    V.players.forEach(function (p, i) {
+      var isJ = i === V.judge && V.phase !== 'wait', bump = prev && prev.players[i] && prev.players[i].score < p.score;
+      var sub = p.gone ? 'left' : isJ ? esc(w.Judge) : V.phase === 'play' ? (p.played ? Kit.icon('check') : '<span class="think"><i></i><i></i><i></i></span>') : '&nbsp;';
+      strip.appendChild(el('div', { class: 'score' + (isJ ? ' judge' : '') + (p.gone ? ' gone' : '') + (lead > 0 && p.score === lead ? ' lead' : '') + (V.phase === 'play' && p.played && !isJ ? ' done' : ''), style: { '--c': p.color, '--pc': w.prColor }, 'data-i': String(i) }, [
+        isJ ? el('span', { class: 'crown', html: Kit.icon('crown') }) : null,
+        el('span', { class: 'nm', text: p.name }), el('span', { class: 'pt' + (bump ? ' bump' : ''), html: '<i></i>' + p.score }), el('span', { class: 'sub', html: sub })
+      ]));
+    });
+    if (V.ghost) strip.appendChild(el('div', { class: 'score ghost', style: { '--pc': w.prColor }, 'data-i': '-1' }, [el('span', { class: 'nm', text: w.ghost }), el('span', { class: 'pt' + (prev && prev.ghost && prev.ghost.score < V.ghost.score ? ' bump' : ''), html: '<i></i>' + V.ghost.score }), el('span', { class: 'sub', html: Kit.icon('ghost') })]));
+    app.appendChild(strip);
+
+    var felt = el('div', { class: 'felt-in ph-' + V.phase }), tbl = el('div', { class: 'tbl wood' }, [felt]);
+    app.appendChild(tbl);
+    var meJ = V.me === V.judge && V.me >= 0, J = V.players[V.judge] || { name: '?' };
+    var personPicks = V.players.some(function (p, k) { return k !== V.judge && !p.gone && !p.cpu && !p.played; });
+    var passJ = V.mode === 'pass' && !J.cpu;   // in pass and play a person judging acts from the shared screen (a robot judge acts on its own)
+    var canJudge = meJ || (passJ && V.phase === 'judge' && V.me === V.judge);
+    var myTurn = V.phase === 'play' && V.me >= 0 && !meJ && !V.mine;
+    // One short line: whose move it is. The table itself shows the rest.
+    var msg = '';
+    if (V.phase === 'wait') msg = 'Waiting for players<span class="think"><i></i><i></i><i></i></span>';
+    else if (V.phase === 'flip') msg = meJ ? 'You’re the ' + w.judge : passJ ? nameB(V, V.judge) + ' turns a card' : nameB(V, V.judge) + ' is the ' + w.judge;
+    else if (V.phase === 'play') msg = myTurn ? (V.rules.crab ? 'Worst fit wins' : V.deck === 'cah' ? (V.pick > 1 ? 'Pick ' + V.pick + ', in order' : 'Your pick') : V.prompt ? 'Your pick' : 'Play it blind') : meJ ? 'They’re picking for you' : V.mode === 'pass' && V.me < 0 && personPicks ? 'Pass it on' : 'Picking<span class="think"><i></i><i></i><i></i></span>';
+    else if (V.phase === 'judge') { var unrev = V.subs.some(function (s) { return !s.c; }); msg = canJudge ? (unrev ? 'Turn them over' : V.rules.crab ? 'Pick the worst fit' : 'Pick a winner') : nameB(V, V.judge) + ' is judging<span class="think"><i></i><i></i><i></i></span>'; }
+    else if (V.phase === 'result' && V.win) msg = V.win.p < 0 ? 'The ' + (V.deck === 'cah' ? 'Rando' : 'ghost') + ' steals it!' : nameB(V, V.win.p) + (V.win.p === V.me && V.mode !== 'pass' ? ' win!' : ' wins!');
+    felt.appendChild(el('div', { class: 'st' }, [el('div', { class: 'msg', html: msg }),
+      el('span', { class: 'tag', title: 'First to ' + V.target + ' wins', html: Kit.icon('trophy') + '<span>' + V.target + '</span>' }), el('span', { class: 'tag', text: 'Round ' + V.round })]));
+
+    // The pile and the face-up card(s). Your turn to flip: the pile glows.
+    var two = V.nPrompt > 1 || (V.rules.two && V.deck !== 'cah');
+    var mid = el('div', { class: 'mid' + (two ? ' two' : '') });
+    var flipNow = V.phase === 'flip' && (meJ || passJ);
+    var deck = el('button', { type: 'button', class: 'deck' + (flipNow ? ' go' : ''), 'aria-label': flipNow ? 'Turn over a ' + w.pr : 'The ' + w.pr + ' pile', onclick: function () { if (flipNow) flipCard(); } });
+    for (var d = 0; d < 3; d++) deck.appendChild(cardEl(null, { kind: V.pk, down: true }));
+    mid.appendChild(deck);
+    var slot = el('div', { class: 'pr-slot' });
+    if (V.prompt) V.prompt.forEach(function (c, k) {
+      c = Object.assign({}, c); if (c.k === 'g') c.tp = 'Green apple'; if (c.k === 'r') c.tp = '';
+      var ce = cardEl(c, { cls: 'prc' });
+      if (same && !prev.prompt) { ce.classList.add('flipin'); ce.style.setProperty('--d', (k * .14) + 's'); }
+      slot.appendChild(ce);
+    });
+    else if (V.nPrompt) for (var h = 0; h < V.nPrompt; h++) slot.appendChild(cardEl(null, { kind: V.pk, down: true, cls: 'prc' }));
+    else slot.appendChild(el('div', { class: 'pr-empty', html: flipNow ? Kit.icon('back') : '' }));
+    mid.appendChild(slot);
+    felt.appendChild(mid);
+    if (V.prompt && same && !prev.prompt) { Kit.sfx('flip'); Kit.haptic('light'); }
+
+    // Played cards. While people pick: a seat for each, filling with a face-down card as they play.
+    var nCards = V.subs ? V.subs.length : V.nSubs;
+    var plays = el('div', { class: 'plays' + (nCards > 6 ? ' crowd' : '') });
+    if (V.phase === 'play' || V.phase === 'flip' || V.phase === 'wait') {
+      var order = seatOrder(V), ghostIn = V.ghost && V.nSubs > order.filter(function (i) { return V.players[i].played; }).length;
+      var dropped = 0;
+      order.concat(V.ghost && (V.phase === 'play' || ghostIn) ? [-1] : []).forEach(function (i) {
+        var played = i < 0 ? ghostIn : V.players[i].played, was = same && prev.players[i] && (i < 0 ? prev.nSubs >= V.nSubs : prev.players[i].played);
+        var s = el('div', { class: 'sub seat' });
+        if (played) {
+          var fd = cardEl(null, { kind: V.ak, down: true, cls: !was && same ? 'drop' : '' });
+          if (!was && same) { fd.style.setProperty('--dx', (Math.random() * 60 - 30).toFixed(0) + 'px'); fd.style.setProperty('--dl', (dropped++ * .08) + 's'); }
+          s.appendChild(fd);
+        } else s.appendChild(el('div', { class: 'pend' + (i === V.me ? ' me' : ''), style: { '--c': i >= 0 ? V.players[i].color : '#9aa3b8' }, html: i === V.me && V.phase === 'play' ? Kit.icon('hand') : '<span class="think"><i></i><i></i><i></i></span>' }));
+        s.appendChild(nameTag(V, i));
+        plays.appendChild(s);
+      });
+      if (dropped) Kit.sfx('deal');
+    } else if (V.subs) {
+      var entering = !same || prev.phase !== 'judge' && V.phase === 'judge';
+      if (entering && V.phase === 'judge') { Kit.sfx('whoosh'); setTimeout(function () { Kit.sfx('deal', 0.8); }, 260); }
+      V.subs.forEach(function (sb, k) {
+        var was = same && prev.subs ? prev.subs[k] : null;
+        var cards = el('div', { class: 'cards' }), cs = sb.c || [], flipNowK = sb.c && was && !was.c;
+        for (var q = 0; q < sb.n; q++) {
+          var ce = cardEl(cs[q] || null, { kind: V.ak, down: !sb.c || flipNowK });
+          if (flipNowK) (function (ce, q) { post.push(function () { setTimeout(function () { ce.classList.remove('down'); }, q * 140); }); })(ce, q);
+          cards.appendChild(ce);
+        }
+        var isWin = V.win && V.win.s === k;
+        var node = el('button', { type: 'button', class: 'sub' + (V.phase === 'judge' && canJudge ? ' tap' : '') + (ui.jsel === k ? ' sel' : ui.jsel >= 0 ? ' dim' : '') + (isWin ? ' win' : V.win ? ' lose' : '') + (flipNowK ? ' reveal' : '') + (V.phase === 'judge' && !sb.c && canJudge ? ' hot' : ''), 'data-k': String(k), style: { '--i': String(k) } }, [cards]);
+        if (entering && V.phase === 'judge') { node.classList.add('shuf'); post.push(function () { var pr = plays.getBoundingClientRect(), r = node.getBoundingClientRect(); node.style.setProperty('--sx', (pr.left + pr.width / 2 - r.left - r.width / 2).toFixed(0) + 'px'); node.style.setProperty('--sy', (pr.top + 40 - r.top).toFixed(0) + 'px'); node.classList.add('go'); }); }
+        if (flipNowK) { Kit.sfx('flip'); Kit.haptic('light'); }
+        if (V.phase === 'result' && sb.p != null) node.appendChild(nameTag(V, sb.p, isWin ? 'won' : ''));
+        if (isWin) node.appendChild(el('span', { class: 'ribbon', html: Kit.icon('crown') }));
+        if (V.phase === 'judge' && canJudge) node.addEventListener('click', function () {
+          if (!sb.c) { doAct({ t: 'reveal', i: k }); return; }
+          if (V.subs.some(function (x) { return !x.c; })) { var h = app.querySelector('.sub.hot'); if (h) { h.classList.remove('nudge'); void h.offsetWidth; h.classList.add('nudge'); } Kit.haptic('error'); return; }
+          ui.jsel = ui.jsel === k ? -1 : k; Kit.sfx(ui.jsel >= 0 ? 'pop' : 'tap'); Kit.haptic('light'); render(V);
+        });
+        plays.appendChild(node);
+      });
+    }
+    plays.style.setProperty('--n', String(plays.children.length || 1));
+    felt.appendChild(plays);
+    // the grown-up deck reads as a sentence
+    if (V.deck === 'cah' && V.prompt && V.subs) {
+      var show = V.phase === 'result' && V.win ? V.subs[V.win.s] : ui.jsel >= 0 ? V.subs[ui.jsel] : null;
+      if (show && show.c) felt.appendChild(el('div', { class: 'sent', html: filled(V.prompt[0], show.c) }));
+    }
+    if (V.phase === 'result' && V.win && V.win.why) felt.appendChild(el('div', { class: 'why' }, [el('span', { class: 'avatar sm', style: { '--c': J.color }, html: Kit.icon('bot') }), el('span', { html: '“' + esc(V.win.why) + '”' })]));
+
+    // Buttons: on the table's wooden rim, or with your hand when it's about your cards
+    var btn = null;
+    if (flipNow) btn = el('button', { type: 'button', class: 'btn btn-primary btn-lg', html: Kit.icon('play') + '<span>Turn over the ' + w.pr + '</span>', onclick: flipCard });
+    else if (myTurn && V.hand) {
+      var ready = ui.sel.length === V.pick;
+      btn = el('button', { type: 'button', class: 'btn btn-primary btn-sm' + (ready ? ' ready' : ''), disabled: !ready, html: ready ? Kit.icon('play') + '<span>' + (V.pick > 1 ? 'Play these ' + V.pick : 'Play it') + '</span>' : '<span>' + (V.pick > 1 ? 'Pick ' + V.pick : 'Pick one') + '</span>', onclick: playSelected });
+    } else if (V.phase === 'judge' && canJudge) {
+      if (V.subs.some(function (x) { return !x.c; })) btn = el('button', { type: 'button', class: 'btn btn-soft btn-lg', html: Kit.icon('swap') + '<span>Turn them all over</span>', onclick: function () { Kit.haptic('medium'); doAct({ t: 'all' }); } });
+      else btn = el('button', { type: 'button', class: 'btn btn-primary btn-lg' + (ui.jsel >= 0 ? ' ready' : ''), disabled: ui.jsel < 0, html: Kit.icon('trophy') + '<span>' + (ui.jsel < 0 ? 'Tap your favorite' : 'This one wins') + '</span>', onclick: function () { if (ui.jsel >= 0) { Kit.haptic('heavy'); doAct({ t: 'pick', i: ui.jsel }); } } });
+    } else if (V.phase === 'result') {
+      btn = el('button', { type: 'button', class: 'btn btn-primary btn-lg', html: V.final ? Kit.icon('trophy') + '<span>See who won</span>' : '<span>Next round</span>' + Kit.icon('right'), onclick: nextRoundTap });
+      // after any round the game can end here, with a word first (Tim, 2026-11-16: "give apples to apples/CAH an end game
+      // option with confirmation after each round"); online only the host can, as only the host deals
+      if (!V.final && net.mode !== 'guest') btn = el('div', { class: 'endrow' }, [el('button', { type: 'button', class: 'btn btn-soft btn-lg', html: Kit.icon('flag') + '<span>End game</span>', onclick: endGameTap }), btn]);
+    }
+
+    // My hand, on its own rail
+    var showHand = V.hand && V.me >= 0 && !(V.mode === 'pass' && V.phase === 'judge');
+    if (showHand) {
+      var rail = el('div', { class: 'rail wood' + (myTurn ? ' live' : '') });
+      var title = V.mode === 'pass' ? esc(V.players[V.me].name) + '’s cards' : 'Your cards';
+      var hd = el('div', { class: 'hd', html: '<span>' + title + '</span>' + (V.extra && myTurn ? '<span class="xtra">+' + V.extra + ' drawn</span>' : '') });
+      if (btn && myTurn) hd.appendChild(btn);
+      rail.appendChild(hd);
+      // The hand in your own order. The same cards as last time keep their fan; a hand you're only now seeing is
+      // dealt into it off the pile, and new cards are dealt onto its right end
+      var ids = handOrder(V), byId = {};
+      V.hand.forEach(function (c) { byId[c.id] = c; });
+      var prevIds = prev && prev.hand && prev.me === V.me ? prev.hand.map(function (c) { return c.id; }) : null;
+      var dealIds = !(handWas && handWas.me === V.me) ? ids.slice() : prevIds ? ids.filter(function (id) { return prevIds.indexOf(id) < 0; }) : [];
+      if (handWas && handWas.me === V.me && sameIds(handWas.ids, ids)) hf = handWas;
+      else {
+        hf = handFlow(ids.map(function (id) { return byId[id]; }), V.me);
+        dealIds.forEach(function (id) { hf.items[ids.indexOf(id)].classList.add('dealing'); });
+      }
+      HF = hf; hf.onPick = handPick; hf.onMove = function (o) { saveOrder(lastV, o); };
+      rail.appendChild(hf.el);
+      app.appendChild(rail);
+      if (dealIds.length && hf !== handWas) {
+        Kit.sfx('deal');
+        post.push(function () {
+          var gap = dealIds.length > 3 ? 70 : 110;
+          dealIds.forEach(function (id, k) {
+            var hc = hf.items[hf.ids.indexOf(id)];
+            setTimeout(function () { dealIn(deck, hc); if (k && k % 2 === 0) Kit.sfx('deal', 0.5); }, k * gap);
+          });
+        });
+      }
+    }
+    if (btn && !(showHand && myTurn)) tbl.appendChild(el('div', { class: 'bar' }, [btn]));
+    if (V.mode === 'pass' && V.phase === 'play' && V.me >= 0 && V.mine && personPicks) app.appendChild(el('div', { class: 'hint', text: 'Played. Pass the phone on.' }));
+
+    // the hand: laid out now it's on the page; picks change after the old look is in place, so the lift animates
+    if (hf) { void hf.el.offsetWidth; hf.layout(); hf.sync(ui.sel, V.pick, myTurn); }
+    requestAnimationFrame(function () { requestAnimationFrame(function () { post.forEach(function (f) { f(); }); }); });
+    if (prev && prev.phase !== 'result' && V.phase === 'result' && V.win) celebrate(V);
+    deskLay(V);
+    upFit();
+    placeWhy();
+    // (again as the cards' words are fitted, the fonts arrive and the winning card rises)
+    if (V.phase === 'result' && V.win && V.win.why) { [120, 400, 900, 1600].forEach(function (ms) { setTimeout(placeWhy, ms); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeWhy); }
+  }
+  function flipCard() {
+    var c = app.querySelector('.deck .ac:last-child');
+    if (c) c.classList.add('lift');
+    Kit.haptic('medium');
+    doAct({ t: 'flip' });
+  }
+  // End the game after this round: who leads, said before it is final
+  function endGameTap() {
+    if (!G || G.phase !== 'result') return;
+    Kit.sfx('tap'); Kit.haptic('light');
+    var P = G.players, sc = P.map(function (p) { return p.won.length; }), top = Math.max.apply(null, sc.concat([0]));
+    var lead = P.filter(function (p, i) { return !p.gone && sc[i] === top && top > 0; }).map(function (p) { return p.name; });
+    var cards = G.deck === 'cah' ? 'black card' : (G.prKind === 'r' ? 'red card' : 'green card');
+    var many = function (n) { return n + ' ' + cards + (n === 1 ? '' : 's'); };
+    var body = !lead.length ? 'Nobody has won a round yet, so the game ends in a tie.'
+      : lead.length === 1 ? lead[0] + ' wins with ' + many(top) + '.'
+      : (lead.length === 2 ? lead[0] + ' and ' + lead[1] : lead.slice(0, -1).join(', ') + ' and ' + lead[lead.length - 1]) + ' tie with ' + many(top) + ' each.';
+    if (G.ghost && G.ghostWon.length > top) body = (G.deck === 'cah' ? 'Rando Cardrissian' : 'The ghost') + ' wins with ' + many(G.ghostWon.length) + '.';
+    Kit.confirm('End the game now?', { ok: 'End the game', body: body + (G.mode === 'online' ? ' The game ends for everyone at the table.' : '') }).then(function (ok) {
+      if (!ok || !G || G.phase !== 'result') return;
+      Kit.haptic('medium'); doAct({ t: 'end' });
+    });
+  }
+  // Next round: the old cards sweep off the table first
+  function nextRoundTap() {
+    if (ui.sweeping) return; ui.sweeping = true;
+    Kit.sfx('whoosh'); Kit.haptic('light');
+    var felt = app.querySelector('.felt-in'); if (felt) felt.classList.add('sweep');
+    setTimeout(function () { ui.sweeping = false; doAct({ t: 'next' }); }, 320);
+  }
+  function playSelected() {
+    var V = lastV; if (!V || ui.flying || ui.sel.length !== V.pick) return;
+    ui.flying = true;
+    var sel = ui.sel.slice(), dst = app.querySelector('.pend.me') || app.querySelector('.plays');
+    var nodes = sel.map(function (id) { return app.querySelector('.hand .hc.sel .ac[data-id="' + id + '"]'); }).filter(Boolean);
+    nodes.forEach(function (n, k) { if (dst) setTimeout(function () { fly(n, dst, { down: true, scale: dst.classList.contains('pend') ? dst.offsetWidth / n.offsetWidth : 0.8 }); n.style.visibility = 'hidden'; }, k * 90); });
+    Kit.sfx('deal'); Kit.haptic('medium');
+    ui.sel = [];
+    setTimeout(function () { ui.flying = false; doAct({ t: 'play', c: sel }); }, nodes.length ? 420 + (nodes.length - 1) * 90 : 0);
+  }
+  // A new card flies off the pile into its place in the fan (the card itself shows when it lands)
+  function dealIn(src, hc) {
+    var hand = hc.parentNode, s0 = src && src.getBoundingClientRect();
+    if (!hand || !hc.isConnected) { hc.classList.remove('dealing'); return; }
+    var hr = hand.getBoundingClientRect(), w = hc.offsetWidth, h = hc.offsetHeight, left = hr.left + hc.offsetLeft, top = hr.top + hc.offsetTop;
+    var c = hc.cloneNode(true); c.classList.remove('dealing', 'up', 'grab', 'sel'); c.classList.add('flyin');
+    c.style.left = left + 'px'; c.style.top = top + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px'; c.style.setProperty('--cw', w + 'px');
+    var dx = s0 && s0.width ? s0.left + s0.width / 2 - (left + w / 2) : 0, dy = s0 && s0.width ? s0.top + s0.height / 2 - (top + h / 2) : -260;
+    var cut = Math.max(0, top + h + (hc._dy || 0) - (hr.bottom));   // the part hidden behind the rail's lip
+    if (cut > 0) { c.style.clipPath = 'inset(0 0 ' + cut.toFixed(0) + 'px 0)'; c.style.transition = 'none'; }
+    c.style.transition = 'none'; c.style.opacity = '.35';
+    c.style.transform = 'translate(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px) rotate(-14deg) scale(' + (s0 && s0.width ? (s0.width / w).toFixed(2) : '.7') + ')';
+    document.body.appendChild(c); void c.offsetWidth;
+    c.style.transition = ''; c.style.transform = hc.style.transform; c.style.opacity = '1';
+    setTimeout(function () { c.remove(); hc.classList.remove('dealing'); }, 470);
+  }
+  // A copy of a card flies from one place to another (the real one is drawn there after)
+  function fly(from, to, o) {
+    o = o || {};
+    var r = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    if (!r.width || !b.width) return;
+    var ow = from.offsetWidth || r.width, oh = from.offsetHeight || r.height;   // a card turned in the fan flies flat, at its own size
+    var a = { width: ow, height: oh, left: r.left + r.width / 2 - ow / 2, top: r.top + r.height / 2 - oh / 2 };
+    var c = from.cloneNode(true); c.classList.remove('sel', 'dealt', 'drop', 'flipin', 'lift'); c.classList.add('fly');
+    var nb = c.querySelector('.num'); if (nb) nb.remove();
+    c.style.left = a.left + 'px'; c.style.top = a.top + 'px'; c.style.width = a.width + 'px'; c.style.height = a.height + 'px'; c.style.setProperty('--cw', a.width + 'px');
+    document.body.appendChild(c);
+    var tx = b.left + b.width / 2 - (a.left + a.width / 2), ty = b.top + Math.min(b.height / 2, 80) - (a.top + a.height / 2), sc = o.scale || 0.8;
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      c.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ') rotate(' + (o.spin != null ? o.spin : (Math.random() * 16 - 8)).toFixed(1) + 'deg)';
+      if (o.down) c.classList.add('down');
+      if (o.fade) c.style.opacity = '0';
+    }); });
+    setTimeout(function () { c.remove(); }, 560);
+  }
+  function celebrate(V) {
+    var p = V.win.p; noteWin(V);
+    setTimeout(function () {
+      if (lastV !== V) return;
+      var chip = app.querySelector('.score[data-i="' + p + '"]'), pr = app.querySelectorAll('.pr-slot .ac');
+      if (chip) Array.prototype.forEach.call(pr, function (n, k) { setTimeout(function () { fly(n, chip, { scale: 0.18, fade: true, spin: 0 }); n.style.opacity = '.25'; }, 350 + k * 120); });
+      if (p < 0) { Kit.callout(V.deck === 'cah' ? 'Rando wins it!' : 'The ghost wins it!', '#d7dbe6'); Kit.sfx('bad'); Kit.haptic('error'); return; }
+      var me = p === V.me && V.mode !== 'pass', P = V.players[p];
+      Kit.callout(me ? 'You win it!' : P.name + '!', P.color);
+      Kit.sfx(me || V.mode !== 'solo' ? 'good' : 'chip'); Kit.haptic(me ? 'success' : 'light');
+      setTimeout(function () { if (lastV === V) Kit.sfx('sparkle', 0.7); }, 700);
+      if (me || V.mode === 'pass') Kit.confetti({ count: 60, colors: [P.color, '#ffd447', '#ffffff', V.deck === 'cah' ? '#111111' : '#e0283f'] });
+      // Uncommon runs at the table: three rounds in a row (or more), and a comeback that takes the game
+      var run = streakOf(p), back = V.final ? deficitOf(p) : 0, tbl = app.querySelector('.tbl');
+      if (back >= 3) setTimeout(function () {
+        if (lastV !== V) return;
+        Kit.moment({ title: 'Comeback', line: youOr(V, p) + ' came back from ' + back + ' cards behind to win the game.', icon: 'trophy', big: true, color: P.color, at: tbl });
+        Kit.sfx('win'); Kit.haptic('success'); Kit.confetti({ count: 140 });
+      }, 1300);
+      else if (run >= 3) setTimeout(function () {
+        if (lastV !== V) return;
+        Kit.moment({ title: run === 3 ? 'Hat trick' : run + ' in a row', line: youOr(V, p) + ' won ' + (run === 3 ? 'three' : run) + ' rounds in a row.', icon: 'crown', pts: run, color: P.color, at: tbl });
+        Kit.sfx('sparkle'); Kit.haptic('success');
+      }, 1300);
+    }, 450);
+  }
+  // Who won each round, as this device saw it: the winning run a player is on, and how far behind the leader the
+  // game's winner ever was (the ghost's wins count for nobody)
+  function noteWin(V) { ui.wins = ui.wins || {}; if (V.win) ui.wins[V.round] = V.win.p; }
+  function streakOf(p) {
+    var r = Object.keys(ui.wins || {}).map(Number).sort(function (a, b) { return b - a; }), n = 0;
+    for (var k = 0; k < r.length && ui.wins[r[k]] === p && (k === 0 || r[k] === r[k - 1] - 1); k++) n++;
+    return n;
+  }
+  function deficitOf(p) {
+    var sc = {}, worst = 0;
+    Object.keys(ui.wins || {}).map(Number).sort(function (a, b) { return a - b; }).forEach(function (r) {
+      var w = ui.wins[r]; if (w >= 0) sc[w] = (sc[w] || 0) + 1;
+      var top = 0; for (var k in sc) top = Math.max(top, sc[k]);
+      worst = Math.max(worst, top - (sc[p] || 0));
+    });
+    return worst;
+  }
+
+  // ── The end ──────────────────────────────────────────────────────────────
+  function summary() {
+    var g = G, P = g.players;
+    var sc = P.map(function (p) { return p.won.length; }), top = Math.max.apply(null, sc.concat([0]));
+    var ghostWin = g.ghost && (g.ghostWon.length >= g.target && g.ghostWon.length >= top || g.ended && g.ghostWon.length > top);
+    var winners = ghostWin ? [] : P.map(function (p, i) { return i; }).filter(function (i) { return sc[i] === top && top > 0; });
+    function said(list) { return list.map(function (c) { var x = raw(g.ansKind, c); return x.n || x.t; }).join(' / '); }
+    var rounds = g.log.map(function (l) {
+      var p0 = l.pr.length ? raw(g.prKind, l.pr[0]) : null;
+      return { j: l.j, w: l.w, pr: l.pr.map(function (c) { var x = raw(g.prKind, c); return x.n || x.t; }).join(' + '), a: said(l.c),
+        pd: p0 && p0.d ? String(p0.d) : '', o: (l.o || []).map(function (x) { return { p: x.p, a: said(x.c) }; }) };
+    });
+    return { players: P.map(function (p, i) { return { name: p.name, score: sc[i], cpu: p.cpu, color: p.color }; }), winners: winners, ghost: g.ghost ? g.ghostWon.length : -1, ghostWin: ghostWin,
+      rounds: rounds, deck: g.deck, target: g.target, rules: g.rules, mode: g.mode, started: g.started, kinds: [g.prKind, g.ansKind], ended: !!g.ended };
+  }
+  function ruleList(r, deck) { var a = []; if (deck !== 'cah') { if (r.crab) a.push('Crab Apples'); if (r.pot) a.push('Apple Potpourri'); if (r.two) a.push('2-for-1'); if (r.turn) a.push('Apple Turnovers'); } else if (r.heat) a.push('Packing Heat'); return a; }
+  function recordGame(S) {
+    var cah = S.deck === 'cah', MODE = { solo: 'Solo', pass: 'Pass and play', online: 'Online' };
+    var hl = [];
+    if (!cah) {
+      // a few of the winning matches, so the history reads like the game
+      S.rounds.filter(function (r) { return r.w >= 0; }).slice(-3).forEach(function (r) { hl.push(S.players[r.w].name + ' won ' + r.pr + ' with ' + r.a); });
+      if (S.ghost > 0) hl.push('The ghost took ' + S.ghost + (S.ghost === 1 ? ' card' : ' cards'));
+    }
+    if (S.ghostWin) hl.unshift('The ghost reached ' + S.target + ' first. Everyone lost!');
+    // the longest winning run, and a winner who came back from 3 or more cards behind
+    var run = { n: 0 }, cur = { w: null, n: 0 }, sc = {}, back = {};
+    S.rounds.forEach(function (r) {
+      cur = r.w === cur.w ? { w: r.w, n: cur.n + 1 } : { w: r.w, n: 1 };
+      if (r.w >= 0 && cur.n > run.n) run = { w: r.w, n: cur.n };
+      if (r.w >= 0) sc[r.w] = (sc[r.w] || 0) + 1;
+      var top = 0; for (var k in sc) top = Math.max(top, sc[k]);
+      S.players.forEach(function (p, i) { back[i] = Math.max(back[i] || 0, top - (sc[i] || 0)); });
+    });
+    if (run.n >= 3 && S.players[run.w]) hl.unshift(S.players[run.w].name + ' won ' + run.n + ' rounds in a row');
+    S.winners.forEach(function (i) { if (back[i] >= 3) hl.unshift(S.players[i].name + ' came back from ' + back[i] + ' cards behind to win'); });
+    // the round-by-round detail (hist/party.js), kept small: each round's prompt (d: what the card says under it), the
+    // winning card, and the other cards played ('player:card' per line, -1 the ghost); kinds: k = [prompt, answer]
+    var rs = S.rounds.slice(-40).map(function (r) {
+      var o = { j: r.j, b: r.w, p: String(r.pr).slice(0, 90), w: String(r.a).slice(0, 110) };
+      if (r.pd) o.d = String(r.pd).slice(0, 60);
+      if (r.o && r.o.length) o.o = r.o.map(function (x) { return x.p + ':' + String(x.a).replace(/\n/g, ' ').slice(0, 70); }).join('\n');
+      return o;
+    });
+    var dt = { dk: S.deck, t: S.target, ru: ruleList(S.rules, S.deck).join(', '), gh: S.ghost, rs: rs, k: (S.kinds || []).join('') };
+    function big() { return JSON.stringify(dt).length > 5600; }
+    if (big()) dt.rs.forEach(function (r) { delete r.d; });
+    for (var k = 0; big() && k < dt.rs.length; k++) delete dt.rs[k].o;
+    while (big() && dt.rs.length > 4) dt.rs.shift();
+    Kit.record(KEY, {
+      started: S.started,
+      mode: (MODE[S.mode] || '') + (S.ended ? ' · ended after ' + S.rounds.length + (S.rounds.length === 1 ? ' round' : ' rounds') : ' · first to ' + S.target),
+      players: S.players.map(function (p) { return { name: p.name, score: p.score, cpu: p.cpu }; }),
+      winner: S.ghostWin ? null : S.winners.length === 1 ? S.players[S.winners[0]].name : undefined,
+      summary: S.ghostWin ? 'The ghost won' : undefined,
+      highlights: hl, detail: dt
+    });
+  }
+  function finish() {
+    finished = true; clearSave(); undoStack = [];
+    var S = G ? summary() : (net.view && net.view.done);
+    if (!S) return;
+    if (net.mode !== 'guest') recordGame(S);
+    showWin(S);
+  }
+  function showWin(S) {
+    var w = S.deck === 'cah' ? 'black cards' : 'cards';
+    var meName = net.mode ? net.myName : (G && G.mode === 'solo' ? S.players[0].name : null);
+    var rank = S.players.map(function (p, i) { return { name: p.name, score: p.score, color: p.color, cpu: p.cpu }; });
+    if (S.ghost >= 0) rank.push({ name: S.deck === 'cah' ? 'Rando Cardrissian' : 'Ghost', score: S.ghost, color: '#9aa3b8' });
+    rank.sort(function (a, b) { return b.score - a.score; });
+    var title, lose = false;
+    if (S.ghostWin) { title = S.deck === 'cah' ? 'Rando Cardrissian wins!' : 'The ghost wins!'; lose = true; }
+    else if (S.winners.length === 1) { var wn = S.players[S.winners[0]].name; title = meName && wn === meName && (G ? G.mode === 'solo' : true) ? 'You win!' : wn + ' wins!'; lose = G && G.mode === 'solo' && S.winners[0] !== 0; }
+    else title = 'It’s a tie!';
+    setTimeout(function () {
+      Kit.win({ title: title, lose: lose, icon: S.ghostWin ? 'ghost' : lose ? 'meh' : 'trophy', sub: S.ghostWin ? 'Everyone goes home in shame.' : S.ended ? 'The game ended after ' + S.rounds.length + (S.rounds.length === 1 ? ' round' : ' rounds') : 'First to ' + S.target + ' ' + w, rank: rank,
+        again: again, againLabel: net.mode ? 'Back to the table' : undefined,
+        look: 'See the rounds',
+        setup: net.mode ? null : showSetup,
+        closeLabel: net.mode ? 'Leave the table' : undefined, onClose: net.mode ? function () { leaveOnline(false); goLobby(); } : undefined });
+    }, 600);
+  }
+  function renderOver(V) {
+    var S = V.done; app.innerHTML = '';
+    var felt = el('div', { class: 'felt-in' });
+    app.appendChild(el('div', { class: 'tbl wood' }, [felt]));
+    var box = el('div', { class: 'sum' }, [el('h3', { text: 'How it went' })]);
+    var pc = S.deck === 'cah' ? '#222' : S.kinds && S.kinds[0] === 'r' ? '#c8102e' : '#2f9b44';
+    S.rounds.forEach(function (r, k) {
+      var who = r.w < 0 ? (S.deck === 'cah' ? 'Rando Cardrissian' : 'Ghost') : S.players[r.w] ? S.players[r.w].name : '?';
+      box.appendChild(el('div', { class: 'rd' }, [el('span', { class: 'pc', style: { '--pc': pc } }), el('span', { class: 't', html: '<b>' + esc(r.pr) + '</b><br>' + esc(r.a) }), el('span', { class: 'n', text: who })]));
+    });
+    felt.appendChild(box);
+    app.appendChild(el('div', { class: 'acts', style: { 'flex-direction': 'column' } }, [
+      el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', text: net.mode ? 'Back to the table' : 'Play again', onclick: again }),
+      net.mode ? el('button', { type: 'button', class: 'btn btn-soft btn-block', text: 'Leave the table', onclick: function () { leaveOnline(false); goLobby(); } }) : el('button', { type: 'button', class: 'btn btn-soft btn-block', text: 'Change settings', onclick: showSetup }),
+      el('button', { type: 'button', class: 'btn btn-ghost btn-block', html: Kit.icon('history') + '<span>Past games</span>', onclick: pastGames })
+    ]));
+  }
+  function again() {
+    if (net.mode === 'host') { backToTable(); return; }
+    if (net.mode === 'guest') { showWait(); return; }
+    if (lastCfg) startLocal(lastCfg); else showSetup();
+  }
+  function pastGames() { Kit.history(KEY, { title: 'Apples to Apples: past games' }); }
+
+  // ═══ Setup ═══════════════════════════════════════════════════════════════
+  function rulesHtml() {
+    var r = '<p class="goal">The judge turns over a green card. Everyone else plays the red card from their hand that fits it best. The judge picks a favorite, and whoever played it keeps the green card. First to the target wins.</p>' +
+      '<h3>A round</h3><ul>' +
+      '<li>Everyone holds <b>7 red cards</b> (things, people, places, events).</li>' +
+      '<li>The <b>judge</b> turns over a <b>green card</b> (a describing word, like Fiery).</li>' +
+      '<li>Everyone else picks the red card that fits it best and plays it face down. Nobody, not even the judge, knows whose card is whose: the game shuffles them.</li>' +
+      '<li>The judge turns them over, reads them out loud, and picks a favorite: the best fit, the funniest, or the cleverest. Any reason counts.</li>' +
+      '<li>Whoever played it keeps the green card. Everyone draws back up to 7 and the judge passes to the left.</li></ul>' +
+      '<h3>Winning</h3><p>The official targets: 4 players play to 8 green cards, 5 to 7, 6 to 6, 7 to 5, and 8 to 10 players to 4 (bigger groups too). You can pick a different target in setup.</p>' +
+      '<h3>The ghost</h3><p>Good with three players: each round one random red card from the deck is played too. If the judge picks it, nobody scores and the ghost keeps the green card. If the ghost reaches the target first, everyone loses.</p>' +
+      '<h3>House rules (from the official rules)</h3><ul>' +
+      '<li><b>Crab Apples</b>: play and pick the card that is the <b>least</b> like the green card, or its opposite.</li>' +
+      '<li><b>Apple Potpourri</b>: everyone plays a red card <b>before</b> the judge turns over the green card.</li>' +
+      '<li><b>2-for-1 Apples</b>: the judge turns over two green cards. Play one red card that fits both. The winner keeps both.</li>' +
+      '<li><b>Apple Turnovers</b>: everyone holds 5 green cards instead. The judge turns over a red card, and you play the green card that describes it best.</li></ul>' +
+      '<h3>Ways to play</h3><ul><li><b>Solo</b>: you and computer players. They play and judge by what fits, with a little personality, and say why they picked.</li>' +
+      '<li><b>Pass and play</b>: one phone. When it says Pass to Sam, hand it over. Sam holds the button to see their cards. The judge gets the phone last.</li>' +
+      '<li><b>Computer players with people</b>: any seat can be a computer player, in pass and play and online. A computer player picks its own card, and when it is the judge it turns the cards over and picks a winner by itself.</li>' +
+      '<li><b>Online</b>: everyone on their own phone, up to 24 players. Open a table and others join with its code. The computer players you seat in the setup come to the table too, played by your device. People can join a game that is already going.</li></ul>' +
+      '<p class="rnote">Apples to Apples is a Mattel game. The cards here are original, written for this site.</p>';
+    if (cahUnlocked()) r += '<h3>Cards Against Humanity</h3><ul>' +
+      '<li>Everyone holds <b>10 white cards</b>. The <b>Card Czar</b> turns over a <b>black card</b> with a question or a fill-in-the-blank.</li>' +
+      '<li>Everyone else plays the funniest white card. <b>Pick 2</b> cards take two white cards, played in order. <b>Draw 2, Pick 3</b> cards give everyone two extra cards first.</li>' +
+      '<li>The Czar reads them out with the black card and picks a winner, who gets the black card (an Awesome Point). The Czar passes to the left.</li>' +
+      '<li><b>Rando Cardrissian</b> (the ghost): a random white card is played every round. If Rando wins the game, everyone goes home in a state of everlasting shame.</li>' +
+      '<li><b>Packing Heat</b> (house rule): on Pick 2 cards, everyone draws an extra card first.</li></ul>' +
+      '<p class="rnote">Cards Against Humanity is distributed under a Creative Commons BY-NC-SA 4.0 license. Card text from the official packs via the JSON Against Humanity project; cards with slurs are left out. This game isn’t made by or affiliated with Cards Against Humanity, LLC.</p>';
+    return r;
+  }
+  var initOpts = { codeBar: true,
+    id: KEY,
+    // (pass and play: what one person holds or writes never shows in Keep playing's picture)
+    snapHide: function () { return G && G.mode === 'pass' ? '.hand' : null; },
+    onNew: function () { showSetup(); },
+    undo: function () { undo(); },
+    menu: [
+      { icon: 'history', label: 'Past games', onClick: pastGames },
+      { icon: 'users', label: 'Play online', sub: 'Everyone on their own device, up to 24', when: function () { return !net.mode && screen !== 'lobby'; }, onClick: function () { goLobby(); } },
+      { icon: 'logout', label: 'Leave the online game', when: function () { return !!net.mode; }, onClick: function () { leaveOnline(true); } }
+    ],
+    rules: rulesHtml()
+  };
+  Kit.init(initOpts);
+  var screen = 'setup';
+
+  var A2A_RULES = [
+    { id: 'crab', name: 'Crab Apples', icon: 'swap', note: 'Play and pick the card that is the <b>least</b> like the green card.' },
+    { id: 'pot', name: 'Apple Potpourri', icon: 'shuffle', note: 'Play your red card <b>before</b> the green card is turned over.' },
+    { id: 'two', name: '2-for-1 Apples', icon: 'tiles', note: 'Two green cards each round. One red card has to fit both. The winner keeps both.' },
+    { id: 'turn', name: 'Apple Turnovers', icon: 'undo', note: 'Hold 5 green cards instead. The judge turns over a red card and you describe it.' }
+  ];
+  var CAH_RULES = [{ id: 'heat', name: 'Packing Heat', icon: 'flame', note: 'On Pick 2 cards, everyone draws an extra card first.' }];
+  var CAH_TOP = ['base-set', 'red-box-expansion', 'blue-box-expansion', 'green-box-expansion', 'absurd-box-expansion', 'first-expansion', 'second-expansion', 'third-expansion', 'fourth-expansion', 'fifth-expansion', 'sixth-expansion'];
+  function savedPacks() { var a = lsGet(PK, null); a = Array.isArray(a) ? a.filter(function (x) { return A.packs.some(function (p) { return p.id === x; }); }) : []; return a.length ? a : A.packs.map(function (p) { return p.id; }); }
+  function savedCahPacks() { var a = lsGet(CPK, null); a = Array.isArray(a) && C ? a.filter(function (x) { return C.packs.some(function (p) { return p.id === x; }); }) : []; return a.length ? a : ['base-set']; }
+  function savedRules() { var r = lsGet(RK, null); return r && typeof r === 'object' ? r : {}; }
+  function cahOn() { return cahUnlocked() && rawGet(CAHON) === '1'; }
+
+  function showSetup() {
+    if (DK.on) dkOff();
+    leaveOnline(false);
+    G = null; finished = false; gen++; clearTimeout(botT); undoStack = []; lastV = null; screen = 'setup';
+    pp.viewer = -1; pp.busy = false; Kit.handoff.close();
+    window.scrollTo(0, 0);
+    app.innerHTML = ''; app.appendChild(el('div', { class: 'loading', html: '<span>Shuffling the cards…</span>' }));
+    var need = [a2aData()]; if (cahOn()) need.push(cahData().catch(function () { rawSet(CAHON, null); }));
+    Promise.all(need).then(buildSetup, function () { app.innerHTML = ''; app.appendChild(el('div', { class: 'loading', text: 'Couldn’t load the cards. Check the connection and try again.' })); });
+  }
+  function buildSetup() {
+    if (screen !== 'setup') return;
+    initOpts.rules = rulesHtml();
+    var st = Kit.setup(app, {
+      intro: cahOn() ? 'Fill in the blank. The Card Czar picks the funniest.' : 'Match a red card to the green card. The judge picks the best.',
+      modes: Kit.modes([{ id: 'solo', kind: 'cpu' }, { id: 'pass', kind: 'local' }, { id: 'online', desc: 'Each player on their own device, up to 24' }]),
+      players: { min: 3, max: 10, count: 4, cpu: function (m) { return m === 'solo' ? 'seats' : m === 'pass' ? 'mix' : false; }, range: function (m) { return m === 'solo' ? [3, 10] : m === 'pass' ? [3, 12] : [1, 1]; }, onlineBots: true },
+      options: [
+        { id: 'target', label: 'Cards to win', value: 'auto', help: 'Official: 4 players play to 8, 5 to 7, 6 to 6, 7 to 5, and 8 or more to 4.', choices: [['auto', 'Official'], ['3', '3'], ['5', '5'], ['7', '7'], ['10', '10']] },
+        { id: 'ghost', label: 'Ghost player', value: 'auto', help: 'A random card from the deck is played every round. If the judge picks it, nobody scores. If the ghost wins the game, everyone loses.', choices: [['auto', '3 players'], ['on', 'Always'], ['off', 'Off']] }
+      ],
+      start: 'Deal the cards',
+      onStart: function (cfg) { onStart(cfg, chosen()); }
+    });
+    var box = el('div', { class: 'stack' });
+    st.el.insertBefore(box, st.el.querySelector('.k-startdock'));
+    var packs = savedPacks(), rules = savedRules(), cpacks = null;
+    function chosen() { var on = cahOn(); return { deck: on ? 'cah' : 'a2a', packs: on ? cpacks || savedCahPacks() : packs, rules: rules }; }
+    function chip(label, on, n, fn, icon) {
+      return el('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), 'aria-pressed': String(!!on), html: (icon ? Kit.icon(icon) : '') + '<span>' + esc(label) + '</span>' + (n != null ? ' <span class="n">' + n + '</span>' : ''), onclick: function () { fn(); Kit.sfx('tap'); paint(); } });
+    }
+    function paint() {
+      box.innerHTML = '';
+      var on = cahOn();
+      if (cahUnlocked()) {
+        var row = el('button', { type: 'button', class: 'cah-row', role: 'switch', 'aria-checked': String(on), onclick: function () {
+          if (on) { rawSet(CAHON, null); paint(); Kit.sfx('tap'); retitle(); return; }
+          row.disabled = true;
+          cahData().then(function () { rawSet(CAHON, '1'); Kit.sfx('pop'); Kit.haptic('light'); paint(); retitle(); }, function () { Kit.toast('Couldn’t load those cards'); row.disabled = false; });
+        } }, [el('span', { class: 'grow' }, [el('b', { text: 'Cards Against Humanity' }), el('small', { text: on ? 'On: black and white cards, for grown-ups' : 'Off: playing Apples to Apples' })]), el('span', { class: 'sw' })]);
+        box.appendChild(el('div', { class: 'a-sec' }, [row]));
+      }
+      if (on && C) {
+        cpacks = savedCahPacks();
+        var nW = 0, nB = 0; C.packs.forEach(function (p) { if (cpacks.indexOf(p.id) >= 0) { nW += p.w[1] - p.w[0]; nB += p.b[1] - p.b[0]; } });
+        var all = cpacks.length === C.packs.length;
+        function tog(id) { var i = cpacks.indexOf(id); if (i >= 0) cpacks.splice(i, 1); else cpacks.push(id); if (!cpacks.length) cpacks = ['base-set']; lsSet(CPK, cpacks); }
+        var top = el('div', { class: 'chips' }), rest = el('div', { class: 'chips' });
+        top.appendChild(chip('All official packs', all, null, function () { cpacks = all ? ['base-set'] : C.packs.map(function (p) { return p.id; }); lsSet(CPK, cpacks); }, 'tiles'));
+        C.packs.forEach(function (p) { (CAH_TOP.indexOf(p.id) >= 0 ? top : rest).appendChild(chip(p.name, cpacks.indexOf(p.id) >= 0, (p.w[1] - p.w[0]) + (p.b[1] - p.b[0]), function () { tog(p.id); })); });
+        var nRest = C.packs.filter(function (p) { return CAH_TOP.indexOf(p.id) < 0 && cpacks.indexOf(p.id) >= 0; }).length;
+        var more = el('details', { class: 'more' }, [el('summary', { html: Kit.icon('down') + '<span>Mini packs and promos (' + nRest + ' of ' + rest.children.length + ' on)</span>' }), rest]);
+        if (ui.moreOpen) more.open = true;
+        more.addEventListener('toggle', function () { ui.moreOpen = more.open; });
+        box.appendChild(el('div', { class: 'a-sec' }, [el('div', { class: 'label', html: '<span>Card packs</span><span class="n">' + nB + ' black and ' + nW + ' white</span>' }), top, more]));
+        var hr = el('div', { class: 'chips' });
+        CAH_RULES.forEach(function (r) { hr.appendChild(chip(r.name, !!rules[r.id], null, function () { rules[r.id] = !rules[r.id]; lsSet(RK, rules); }, r.icon)); });
+        box.appendChild(el('div', { class: 'a-sec' }, [el('div', { class: 'label', text: 'House rules' }), hr, el('p', { class: 'rnote', html: CAH_RULES.map(function (r) { return '<b>' + r.name + '</b>: ' + r.note; }).join('<br>') + '<br><b>Ghost player</b> is Rando Cardrissian.' })]));
+        box.appendChild(el('button', { type: 'button', class: 'cah-hide', text: 'Hide Cards Against Humanity on this device', onclick: function () { rawSet(CAHK, null); rawSet(CAHON, null); initOpts.rules = rulesHtml(); Kit.toast('Hidden'); paint(); retitle(); } }));
+        return;
+      }
+      // Apples packs: everything, or any mix
+      var allA = packs.length === A.packs.length, chips = el('div', { class: 'chips' });
+      var nr = 0, ng = 0; A.packs.forEach(function (p) { if (packs.indexOf(p.id) >= 0) { nr += p.r[1] - p.r[0]; ng += p.g[1] - p.g[0]; } });
+      chips.appendChild(chip('Everything', allA, null, function () { packs = allA ? ['core'] : A.packs.map(function (p) { return p.id; }); lsSet(PK, packs); }, 'shuffle'));
+      A.packs.forEach(function (p) {
+        var onP = !allA && packs.indexOf(p.id) >= 0;
+        chips.appendChild(chip(p.name, onP, (p.r[1] - p.r[0]) + (p.g[1] - p.g[0]), function () {
+          if (allA) packs = [p.id]; else if (onP) packs = packs.filter(function (x) { return x !== p.id; }); else packs.push(p.id);
+          if (!packs.length) packs = A.packs.map(function (x) { return x.id; });
+          lsSet(PK, packs);
+        }));
+      });
+      box.appendChild(el('div', { class: 'a-sec' }, [el('div', { class: 'label', html: '<span>Card packs</span><span class="n">' + ng.toLocaleString('en-US') + ' green and ' + nr.toLocaleString('en-US') + ' red</span>' }), chips]));
+      var rr = el('div', { class: 'chips' }), notes = [];
+      A2A_RULES.forEach(function (r) { rr.appendChild(chip(r.name, !!rules[r.id], null, function () { rules[r.id] = !rules[r.id]; lsSet(RK, rules); }, r.icon)); if (rules[r.id]) notes.push('<b>' + r.name + '</b>: ' + r.note); });
+      box.appendChild(el('div', { class: 'a-sec' }, [el('div', { class: 'label', text: 'House rules' }), rr, el('p', { class: 'rnote', html: notes.length ? notes.join('<br>') : 'Classic rules. Tap one to mix it up.' })]));
+    }
+    function retitle() { var p = st.el.querySelector('.setup-hero p'); if (p) p.textContent = cahOn() ? 'Fill in the blank. The Card Czar picks the funniest.' : 'Match a red card to the green card. The judge picks the best.'; initOpts.rules = rulesHtml(); }
+    paint();
+    // The apple in the header: the secret takes 12 taps in a row (each within 1.2 s). The first 5 do nothing you can
+    // see; from the 6th the apple starts to shake, harder each tap, and the 12th unlocks the grown-up deck
+    var ic = st.el.querySelector('.k-hero-ic'), taps = 0, lastTap = 0, QUIET = 5, NEED = 12;
+    if (ic) ic.addEventListener('click', function () {
+      var now = Date.now(); taps = now - lastTap < 1200 ? taps + 1 : 1; lastTap = now;
+      if (taps <= QUIET) return;
+      var k = taps - QUIET;   // 1..7
+      ic.style.setProperty('--wob', (6 + k * 3) + 'deg'); ic.style.setProperty('--wsc', String(1 + k * 0.03));
+      ic.classList.remove('wob', 'spin'); void ic.offsetWidth; ic.classList.add('wob');
+      Kit.sfx(taps >= NEED ? 'sparkle' : k >= 4 ? 'pop' : 'tap', 0.4 + k * 0.08); Kit.haptic(k >= 4 ? 'light' : 'tick');
+      if (taps < NEED) return;
+      taps = 0;
+      // already unlocked: the same 12 taps put it away again
+      if (cahUnlocked()) {
+        rawSet(CAHK, null); rawSet(CAHON, null); initOpts.rules = rulesHtml();
+        ic.classList.remove('wob'); void ic.offsetWidth; ic.classList.add('spin');
+        Kit.haptic('medium'); Kit.sfx('whoosh');
+        var gone = box.querySelector('.cah-row'); if (gone) gone.classList.add('leave');
+        setTimeout(function () { Kit.callout('Cards Against Humanity hidden', '#ffffff'); }, 450);
+        setTimeout(function () { paint(); retitle(); }, 500);
+        return;
+      }
+      rawSet(CAHK, '1'); initOpts.rules = rulesHtml();
+      ic.classList.remove('wob'); void ic.offsetWidth; ic.classList.add('spin');
+      Kit.haptic('success'); Kit.sfx('win');
+      Kit.confetti({ count: 150, colors: ['#111111', '#ffffff', '#8a8a8a', '#e0283f', '#2f9a44'] });
+      setTimeout(function () { Kit.callout('Cards Against Humanity unlocked', '#ffffff'); }, 450);
+      setTimeout(function () {
+        paint();
+        var row = box.querySelector('.cah-row'); if (row) { row.classList.add('arrive'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      }, 900);
+    });
+  }
+  function onStart(cfg, ch) {
+    if (cfg.mode === 'online') {
+      var nm = (cfg.players[0] && cfg.players[0].name) || '';
+      if (/^Player \d+$/.test(nm)) nm = rawGet('my_name') || nm;
+      lsSet(NETME, { name: nm });
+      net.cfg = { deck: ch.deck, packs: ch.packs.slice(), rules: Object.assign({}, ch.rules), target: cfg.options.target, ghost: cfg.options.ghost, bots: setupBots() };
+      goLobby(); return;
+    }
+    var n = cfg.players.length;
+    startLocal({ mode: cfg.mode, deck: ch.deck, packs: ch.packs.slice(), rules: Object.assign({}, ch.rules), target: cfg.options.target, ghost: cfg.options.ghost === 'on' || (cfg.options.ghost === 'auto' && n === 3),
+      players: cfg.players.map(function (p) { return { name: p.name, color: p.color, cpu: p.cpu }; }) });
+  }
+  // The computer players seated in the setup (online the setup hands over only your own seat; the rest is in its save)
+  function setupBots() {
+    var s = lsGet('gn_setup_' + KEY, null) || {}, out = [];
+    (s.robots || []).forEach(function (i) { if (i > 0 && i < (s.count || 0)) { var n = String((s.bots || [])[i - 1] || '').trim(); out.push(n || 'Computer ' + (out.length + 1)); } });
+    return out;
+  }
+  function startLocal(cfg) {
+    var need = cfg.deck === 'cah' ? cahData() : a2aData();
+    need.then(function () {
+      if (cfg.deck === 'cah') return a2aData();
+    }).then(function () {
+      lastCfg = cfg; finished = false; undoStack = []; gen++; lastV = null; ui.sel = []; ui.jsel = -1; ui.round = 0; ui.ord = {};
+      G = newGame(cfg); screen = 'game';
+      pp.viewer = -1; pp.busy = false;
+      Kit.gameStart(); Kit.sfx('deal');
+      window.scrollTo(0, 0);
+      changed();
+    }, function () { Kit.toast('Couldn’t load the cards'); });
+  }
+
+  // ═══ Online ══════════════════════════════════════════════════════════════
+  // The host's device runs the game and sends each player only their own view: their hand, the table, and the
+  // played cards with no names on them until the judge has picked. Guests send back their moves.
+  var net = { mode: null, table: null, peer: null, roster: [], lobby: null, wait: null, nextPid: 1, view: null, myName: '', hostName: '', cfg: null, autoT: 0 };
+  function meName() { var m = lsGet(NETME, {}) || {}; return m.name || rawGet('my_name') || (Kit.knownNames && Kit.knownNames()[0]) || ''; }
+  function hostIdx() { if (!G) return 0; for (var i = 0; i < G.players.length; i++) if (G.players[i].pid === 0) return i; return 0; }
+  function closeLobby() { if (net.lobby) { net.lobby.close(); net.lobby = null; } }
+  function busy(text) { app.innerHTML = ''; app.appendChild(el('div', { class: 'ol' }, [el('div', { class: 'ol-row' }, [el('i', { class: 'ol-spin' }), el('div', { class: 'grow' }, [el('b', { text: text })])])])); }
+  function goLobby() {
+    leaveOnline(false); G = null; gen++; clearTimeout(botT); screen = 'lobby'; lastV = null;
+    window.scrollTo(0, 0);
+    net.lobby = Online.lobby(app, {
+      game: KEY, title: 'Play Online', intro: 'Everyone on their own phone or tablet. Up to 24 players.',
+      me: { name: meName() },
+      onName: function (n) { var m = lsGet(NETME, {}) || {}; m.name = n; lsSet(NETME, m); },
+      onHost: function (me) { hostTable(me.name); },
+      onJoin: function (code, room, me) { joinTable(code, me.name); },
+      onSolo: function () { showSetup(); }, solo: 'Back to setup',
+      sub: function (r) { return r.status === 'playing' ? (r.info ? r.info + '. ' : '') + ((r.n || 1) === 1 ? 'One person is playing' : (r.n || 1) + ' people are playing') + ', and you can join in.' : (r.n || 1) + (r.n === 1 ? ' player' : ' players'); },
+      note: 'Each device connects straight to the host’s.'
+    });
+  }
+  function hostTable(name) {
+    closeLobby(); busy('Opening your table…');
+    var need = net.cfg && net.cfg.deck === 'cah' ? cahData() : a2aData();
+    return need.then(function () { return a2aData(); }).then(function () { return Online.host({ game: KEY, name: name, max: 24, min: Math.max(1, netMin() - ((net.cfg && net.cfg.bots) || []).length), screen: app }); }).then(function (table) {
+      table.on('fail', function (e) { Kit.toast('Couldn’t open a table. ' + Online.errText(e)); leaveOnline(false); goLobby(); });
+      if (!net.cfg) { var r = savedRules(); net.cfg = { deck: cahOn() ? 'cah' : 'a2a', packs: cahOn() ? savedCahPacks() : savedPacks(), rules: r, target: 'auto', ghost: 'auto' }; }
+      net.mode = 'host'; net.table = table; net.myName = name; net.nextPid = 1;
+      net.roster = [{ pid: 0, name: name, host: true }];
+      table.on('peer', function (peer) {
+        // (Tim, 2026-11-28: a device that lost its connection and joins again takes back the seat it had: the same
+        // name, color, green cards won and a hand dealt back up to 7, not a new player beside its old "left" one)
+        var dev = peer.id || null, old = dev ? net.roster.filter(function (x) { return x.dev === dev && x.peer && x.peer !== peer; })[0] : null;
+        if (old) { old.peer._replaced = true; net.roster = net.roster.filter(function (x) { return x !== old; }); }
+        var back = -1;
+        if (G && G.phase !== 'over' && dev) for (var q = 0; q < G.players.length; q++) if (G.players[q].dev === dev && !G.players[q].cpu && G.players[q].pid !== 0) { back = q; break; }
+        var r = back >= 0 ? { pid: G.players[back].pid, name: G.players[back].name, peer: peer, dev: dev } : { pid: net.nextPid++, name: uniqueName(peer.name), peer: peer, dev: dev };
+        peer._pid = r.pid; net.roster.push(r);
+        peer.send({ t: 'hi', you: r.pid, name: r.name }, true);
+        Kit.sfx('pop');
+        if (back >= 0) {
+          var P = G.players[back];
+          Kit.toast(r.name + ' is back');
+          if (P.gone) { P.gone = false; refill(G, back); if (G.phase === 'wait' && act(G).length >= minPlayers(G)) { G.round--; startRound(G); } }
+          changed();
+        } else {
+          Kit.toast(r.name + ' joined');
+          if (G && G.phase !== 'over') { addPlayer(G, r.name, r.pid, dev); changed(); }
+        }
+        sendRoster();
+      });
+      table.on('leave', function (peer) {
+        if (peer._replaced) return;   // (the same device came back on a new connection: its seat is the new one's)
+        var r = net.roster.filter(function (x) { return x.peer === peer; })[0]; if (!r) return;
+        net.roster = net.roster.filter(function (x) { return x !== r; });
+        Kit.toast(r.name + ' left');
+        if (G) { var i = idxOfPid(r.pid); if (i >= 0) { playerGone(G, i); changed(); } }
+        sendRoster();
+      });
+      table.on('msg', function (peer, m) {
+        if (m.t !== 'a' || !G) return;
+        var i = idxOfPid(peer._pid); if (i < 0) return;
+        if (m.a && m.a.t === 'next' && G.phase === 'result') { nextRound(G); changed(); return; }
+        if (m.a && m.a.t === 'end') return;   // (only the host ends the game for the table)
+        if (apply(G, i, m.a)) changed();
+      });
+      showWait();
+    }).catch(function (e) { Kit.toast('Couldn’t open a table. ' + Online.errText(e)); goLobby(); });
+  }
+  function idxOfPid(pid) { if (!G) return -1; for (var i = 0; i < G.players.length; i++) if (G.players[i].pid === pid) return i; return -1; }
+  function uniqueName(n) { var base = String(n || 'Player').slice(0, 14), k = 2, out = base; while (net.roster.some(function (r) { return r.name.toLowerCase() === out.toLowerCase(); }) || netBots().some(function (b) { return b.toLowerCase() === out.toLowerCase(); })) out = base + ' ' + k++; return out; }
+  function rosterMsg() { return { t: 'ro', ro: net.roster.map(function (r) { return { pid: r.pid, name: r.name, host: !!r.host }; }), bots: netBots(), playing: !!(G && G.phase !== 'over') }; }
+  function sendRoster() { if (net.table) net.table.broadcast(rosterMsg(), true); if (net.wait) net.wait.update(waitPlayers(net.roster, 0)); }
+  // the people at the table, then the computer players the host seated (they sit down when the game starts)
+  function waitPlayers(ro, mePid) {
+    var l = ro.map(function (r, i) { return { name: r.name, host: !!r.host, me: r.pid === mePid, color: Kit.color(i) }; });
+    netBots().forEach(function (n, k) { l.push({ name: n, bot: true, color: Kit.color(ro.length + k) }); });
+    return l;
+  }
+  function netBots() { return net.mode === 'host' ? (net.cfg && net.cfg.bots) || [] : net.bots || []; }
+  function netMin() { return (net.cfg && net.cfg.ghost === 'on' ? 2 : 3); }
+  function waitNote() { var b = netBots().length; return b ? 'Three or more players, counting the ' + (b === 1 ? 'computer player' : b + ' computer players') + '. People can join while you play.' : 'Three or more players. People can join while you play.'; }
+  function showWait() {
+    screen = 'wait'; lastV = null; G = net.mode === 'host' ? null : G; finished = false;
+    window.scrollTo(0, 0);
+    if (net.mode === 'host') {
+      net.table.setStatus('open', '');
+      net.wait = Online.waitRoom(app, { code: net.table.code, host: true, max: 24, min: Math.max(1, netMin() - netBots().length), table: net.table, players: waitPlayers(net.roster, 0), onStart: hostStart, onLeave: function () { leaveOnline(false); goLobby(); },
+        note: waitNote() });
+    } else if (net.mode === 'guest') {
+      net.wait = Online.waitRoom(app, { code: null, host: false, hostName: net.hostName, max: 24, min: (net.cfg && net.cfg.ghost === 'on' ? 2 : 3), players: waitPlayers(net.roster, net.myPid), onLeave: function () { leaveOnline(false); goLobby(); } });
+    }
+  }
+  function hostStart() {
+    var c = net.cfg, bots = c.bots || [], n = net.roster.length + bots.length, ghost = c.ghost === 'on' || (c.ghost === 'auto' && n === 3);
+    if (n < 3 && !(ghost && n === 2)) { Kit.toast('You need at least 3 players'); return Promise.resolve(); }
+    net.wait = null;
+    var seated = net.roster.map(function (r, i) { return { name: r.name, color: Kit.color(i), cpu: false, pid: r.pid, dev: r.dev || null }; });
+    bots.forEach(function (b, k) { seated.push({ name: b, color: Kit.color(seated.length), cpu: true, pid: null }); });   // (the host's device plays them)
+    lastCfg = { mode: 'online', deck: c.deck, packs: c.packs, rules: c.rules, target: c.target, ghost: ghost, players: seated };
+    G = newGame(lastCfg); screen = 'game'; finished = false; lastV = null; ui.round = 0;
+    Kit.gameStart(); Kit.sfx('deal');
+    net.table.setStatus('playing', 'Round 1');
+    sendRoster();
+    changed();
+    return Promise.resolve();
+  }
+  function netSync() {
+    if (net.mode !== 'host' || !G) return;
+    net.roster.forEach(function (r) { if (!r.peer) return; var i = idxOfPid(r.pid); if (i >= 0) r.peer.send({ t: 'v', v: viewFor(i) }, true); });
+    net.table.setStatus(G.phase === 'over' ? 'open' : 'playing', G.phase === 'over' ? '' : 'Round ' + G.round);
+    // online, the next round starts on its own after a while (anyone can tap Next sooner)
+    clearTimeout(net.autoT);
+    if (G.phase === 'result') { var my = G.round; net.autoT = setTimeout(function () { if (G && G.phase === 'result' && G.round === my) { nextRound(G); changed(); } }, 12000); }
+  }
+  function backToTable() {
+    if (net.mode === 'host' && net.table && !net.table.closed) { G = null; showWait(); net.table.broadcast({ t: 'wait' }, true); sendRoster(); return; }
+    leaveOnline(false); goLobby();
+  }
+  function joinTable(code, name) {
+    closeLobby(); busy('Connecting to the table…');
+    return Online.join(code, { game: KEY, name: name, min: (net.cfg && net.cfg.ghost === 'on' ? 2 : 3), screen: app }).then(function (peer) {
+      net.mode = 'guest'; net.peer = peer; net.hostName = peer.name; net.myName = name; net.roster = []; net.myPid = null; net.view = null; ui.ord = {};
+      peer.on('msg', guestMsg);
+      peer.on('close', function (why) {
+        if (net.peer !== peer) return;
+        net.peer = null; net.mode = null;
+        Kit.toast((net.hostName || 'The host') + (why === 'host' || why === 'left' ? ' closed the table' : '’s table lost its connection'));
+        if (screen === 'game' && net.view && net.view.phase === 'over') return;
+        goLobby();
+      });
+      showWait();
+    }).catch(function (e) {
+      var msg = e && e.nat ? e.message : Online.errText(e);
+      if (e && e.nat) Kit.sheet({ title: 'Couldn’t connect', html: '<p>' + esc(msg) + '</p>' }); else Kit.toast(msg);
+      goLobby();
+    });
+  }
+  function guestMsg(m) {
+    if (m.t === 'hi') { net.myPid = m.you; if (m.name) net.myName = m.name; return; }
+    if (m.t === 'ro') { net.roster = m.ro; net.bots = m.bots || []; if (net.wait) net.wait.update(waitPlayers(m.ro, net.myPid)); return; }
+    if (m.t === 'wait') { net.view = null; lastV = null; finished = false; showWait(); return; }
+    if (m.t === 'v') {
+      var first = screen !== 'game';
+      if (first) { net.wait = null; screen = 'game'; lastV = null; finished = false; ui.round = 0; window.scrollTo(0, 0); Kit.gameStart(); }
+      net.view = m.v; render(m.v);
+      if (m.v.phase === 'over' && !finished) { finished = true; recordGame(m.v.done); showWin(m.v.done); }
+    }
+  }
+  function leaveOnline(ask) {
+    if (!net.mode) { closeLobby(); return; }
+    if (ask) {
+      Kit.confirm(screen === 'game' ? 'Leave the game?' : 'Leave the table?', { ok: 'Leave', body: net.mode === 'host' ? 'The game ends for everyone at your table.' : 'You can join again from the list.' }).then(function (ok) { if (ok) { leaveOnline(false); goLobby(); } });
+      return;
+    }
+    clearTimeout(net.autoT);
+    if (net.table) net.table.close();
+    if (net.peer) { var p = net.peer; net.peer = null; p.close(); }  // no arg: we're the one leaving, so the bye goes out
+    net.mode = null; net.table = null; net.wait = null; net.roster = []; net.view = null;
+    if (G && G.mode === 'online') G = null;
+    closeLobby();
+  }
+  window.addEventListener('pagehide', function () { if (net.mode) leaveOnline(false); });
+
+  // ═══ The desk: a large window (a computer) ═══════════════════════════════
+  // The table is sized from the window: the pile, the card turned over and the played cards as large as the felt
+  // allows, your hand on its rail under it. The room beside it (or under it, in a tall window) holds what lies face up
+  // on a real table: the cards each player has won, and how each round went. A phone's or a tablet's window never
+  // gets here (dkWin), and nothing is left behind when the window goes back to one (dkOff).
+  var DK = { on: '', V: null };
+  function dkWin() {
+    var w = window.innerWidth, h = window.innerHeight, lo = Math.min(w, h), hi = Math.max(w, h);
+    if (lo <= 480 && hi <= 1000) return false;                                   // phones
+    if (lo >= 620 && lo <= 790 && hi <= 1060) return false;                      // the iPad mini, either way up
+    if (lo >= 620 && lo <= 840 && hi >= 900 && hi <= 1200 && !(window.matchMedia && matchMedia('(pointer: fine)').matches)) return false;   // other iPads by touch
+    return w >= 700 && h >= 560;
+  }
+  function dkOff() {
+    var de = document.documentElement;
+    ['aa-dk', 'aa-wide', 'aa-tall', 'aa-strip', 'aa-sm', 'aa-smm', 'aa-noroom', 'aa-stk'].forEach(function (c) { de.classList.remove(c); });
+    ['--dkt', '--drw', '--dmc', '--dpc', '--dhc', '--drh'].forEach(function (v) { de.style.removeProperty(v); });
+    var r = app.querySelector(':scope > .aa-room'); if (r) r.remove();
+    DK.on = '';
+  }
+  function deskLay(V) {
+    V = V || DK.V; DK.V = V;
+    var de = document.documentElement;
+    if (!V || V.phase === 'over' || !app.querySelector(':scope > .scores') || !dkWin()) { if (DK.on) dkOff(); return; }
+    var W = window.innerWidth, Hh = window.innerHeight, bar = document.querySelector('.gbar'), top = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 58;
+    // wide: the room at the left, the table over your hand; strip (a short wide window): your hand stood up in a
+    // column at the right, as on a phone on its side, with the room at the left where it fits; tall: the room under all
+    var shape = W >= 1100 && Hh < 800 && W >= 1.5 * Hh ? 'strip' : W >= 1100 && W >= 1.1 * Hh ? 'wide' : 'tall';
+    function apply() {
+      de.classList.remove('aa-wide', 'aa-tall', 'aa-strip', 'aa-noroom');
+      de.classList.add('aa-dk', 'aa-' + shape);
+      if (shape === 'strip' && W < 1500) de.classList.add('aa-noroom');
+      de.style.setProperty('--dkt', top + 'px');
+      de.style.setProperty('--drw', Math.round(Math.max(320, Math.min(460, W * .22))) + 'px');
+      de.style.setProperty('--drh', Math.round(Math.max(180, Math.min(380, (Hh - top) * (Hh > 1.3 * W ? .26 : .2)))) + 'px');
+      DK.on = shape;
+    }
+    if (DK.on && DK.on !== shape) Kit.glide(function () { apply(); dkRoom(V); dkFit(); });
+    else { apply(); dkRoom(V); dkFit(); }
+    // (once more on the next frame, measured from the arrangement as it has settled)
+    cancelAnimationFrame(DK.raf); DK.raf = requestAnimationFrame(function () { if (DK.on) dkFit(); });
+  }
+  // the cards' sizes from the room the felt really has
+  function dkFit() {
+    var de = document.documentElement, felt = app.querySelector(':scope > .tbl .felt-in'), plays = felt && felt.querySelector('.plays');
+    if (!felt) return;
+    var W = window.innerWidth, Hh = window.innerHeight;
+    // the column's height shared between the table's cards and your hand (about three to two)
+    var sc = app.querySelector(':scope > .scores'), bar = app.querySelector(':scope > .tbl > .bar'), rail = app.querySelector(':scope > .rail'), top = parseFloat(de.style.getPropertyValue('--dkt')) || 58;
+    var colH = Hh - top - 22 - (de.classList.contains('aa-tall') ? parseFloat(de.style.getPropertyValue('--drh')) + 10 : 0) - (sc ? sc.offsetHeight + 10 : 0) - (bar ? bar.offsetHeight : 0) - 130;
+    var strip = de.classList.contains('aa-strip'), rw = rail ? rail.getBoundingClientRect().width : 400;
+    var hand = Math.round(strip ? Math.max(96, Math.min(210, rw / 2.15, (Hh - top - 150) / 1.5)) : Math.max(110, Math.min(240, W * (de.classList.contains('aa-tall') ? .2 : .11), rail ? colH * .4 / 1.25 : 240)));
+    de.style.setProperty('--dhc', hand + 'px');
+    if (HF && HF.el.isConnected) HF.layout();
+    var r = felt.getBoundingClientRect(), extra = 0;
+    [].forEach.call(felt.children, function (c) { if (!c.classList.contains('mid') && !c.classList.contains('plays')) extra += c.offsetHeight + 12; });
+    var ch = r.height - extra - 38, two = !!felt.querySelector('.mid.two'), tag = plays && plays.querySelector('.who') ? 34 : 0;
+    // (a tall window lays the pile over the played cards, the full width each; elsewhere they stand side by side)
+    var tall = r.height >= .62 * r.width; de.classList.toggle('aa-stk', tall);
+    var mc = Math.round(Math.max(72, Math.min(250, (tall ? ch * .42 : ch) / 1.4 - 10, r.width * (tall ? (two ? .2 : .26) : two ? .13 : .17))));
+    // (the played cards' own column, measured with the pile at its new size and the played cards drawn small)
+    de.style.setProperty('--dmc', mc + 'px'); de.style.setProperty('--dpc', '30px');
+    var mid = felt.querySelector('.mid'), n = plays ? Math.max(1, plays.children.length) : 1, best = 0;
+    var pw = tall ? r.width - 56 : r.width - 44 - 32 - Math.max(mc * (two ? 3 : 2) + 22 * (two ? 2 : 1), mid ? mid.getBoundingClientRect().width : 0) - 12;
+    if (tall) ch -= mc * 1.4 + 22;
+    for (var rows = 1; rows <= 4; rows++) {
+      var k = Math.ceil(n / rows), cw = Math.min((pw - (k - 1) * 16) / k - (tag ? 36 : 0), ((ch - (rows - 1) * 18) / rows - tag) / 1.4 - 4, 230);
+      if (cw > best) best = cw;
+    }
+    best = Math.max(48, Math.round(best));
+    de.style.setProperty('--dmc', mc + 'px');
+    de.style.setProperty('--dpc', best + 'px');
+    // (cards drawn small leave out their small print, as the phone's small cards do)
+    // (the panels give way, not the cards: a window too short for the played cards beside the room loses the room)
+    if (best < 100 && !de.classList.contains('aa-tall') && !de.classList.contains('aa-noroom')) { de.classList.add('aa-noroom'); dkFit(); return; }
+    de.classList.toggle('aa-sm', best < 112); de.classList.toggle('aa-smm', mc < 135);
+    if (HF && HF.el.isConnected) HF.layout();
+  }
+  // The room: each player's won cards, then the rounds so far, newest first, whole rows only
+  function dkRoom(V) {
+    var room = app.querySelector(':scope > .aa-room');
+    if (!room) { room = el('div', { class: 'aa-room' }); app.appendChild(room); }
+    room.innerHTML = '';
+    var w = words(V), cah = V.deck === 'cah', kc = 'k' + V.pk, ka = 'k' + V.ak, won = V.wonC || [], log = V.log || [];
+    var p1 = el('section', { class: 'pn won' }, [el('h4', { text: cah ? 'Black cards won' : cap(w.pr) + 's won' })]);
+    V.players.forEach(function (p, i) {
+      if (p.gone && !p.score) return;
+      var chips = el('div', { class: 'wc' });
+      (won[i] || []).forEach(function (t) { chips.appendChild(el('span', { class: 'mc ' + kc + (cah ? ' cah' : ''), text: cah ? '' : t })); });
+      if (!(won[i] || []).length) chips.appendChild(el('span', { class: 'none', text: 'None yet' }));
+      p1.appendChild(el('div', { class: 'row' + (i === V.me && V.mode !== 'pass' ? ' me' : ''), style: { '--c': p.color } }, [
+        el('div', { class: 'nm' }, [el('b', { text: p.name }), el('span', { class: 'n', text: p.score + ' of ' + V.target })]), chips]));
+    });
+    if (V.wonC) room.appendChild(p1);   // (a table hosted by a copy from before these panels sends neither list)
+    var p2 = el('section', { class: 'pn rds' }, [el('h4', { text: log.length ? 'Rounds so far' : 'Rounds so far will be written here' })]);
+    var list = el('div', { class: 'rl' });
+    log.slice().reverse().forEach(function (l, k) {
+      var rn = log.length - k, who = l.w < 0 ? w.ghost : V.players[l.w] ? V.players[l.w].name : '?', J = V.players[l.j] ? V.players[l.j].name : '?';
+      var line = cah ? el('div', { class: 'sx', text: l.pr.join(' ') + ' ' + l.a.join(', ') }) : el('div', { class: 'cc' }, [el('span', { class: 'mc ' + kc, text: l.pr.join(', ') }), el('span', { class: 'mc ' + ka, text: l.a.join(', ') })]);
+      list.appendChild(el('div', { class: 'rd' }, [el('span', { class: 'rn', text: String(rn) }), el('div', { class: 'bd' }, [line,
+        el('div', { class: 'by', html: (l.w >= 0 ? '<b style="--c:' + (V.players[l.w] ? V.players[l.w].color : '#fff') + '">' + esc(who) + '</b>' : esc(who)) + ' won it, and ' + esc(J) + ' judged.' })])]));
+    });
+    p2.appendChild(list);
+    if (V.log) room.appendChild(p2);
+    // (a list gives up its oldest rounds whole, never a row cut through)
+    function whole() {
+      if (!room.isConnected) return;
+      [room.querySelector('.rl'), room.querySelector('.pn.won')].forEach(function (rl) {
+        if (!rl) return;
+        var rows = rl.querySelectorAll(':scope > .rd, :scope > .row');
+        [].forEach.call(rows, function (r) { r.style.display = ''; });
+        var b = Math.min(rl.getBoundingClientRect().bottom - (rl.classList.contains('won') ? 12 : 0), room.getBoundingClientRect().bottom - 12, innerHeight - 20);
+        for (var q = rows.length - 1; q >= 0; q--) { if (rows[q].getBoundingClientRect().bottom <= b + 1) break; rows[q].style.display = 'none'; }
+      });
+    }
+    requestAnimationFrame(whole); setTimeout(whole, 300);
+  }
+  window.addEventListener('resize', function () { if (DK.on || (DK.V && dkWin())) deskLay(); });
+  // An upright phone or tablet (Tim, 2026-11-28: "no matter how many players I shouldn't need to scroll down to see my
+  // cards"): when the scores, the table and your hand run past the foot of the screen, the pile and the played cards
+  // step down first (to 45% of their size, more of them to a row; a hand over 120px, an iPad's, steps down with them), then your hand (to 70%), until the page fits.
+  function upFit() {
+    // (sizes are measured as they will be: a card easing to its new size would read as its old one)
+    app.classList.add('aa-fit');
+    try { fitTo(); } finally { void app.offsetWidth; app.classList.remove('aa-fit'); }
+  }
+  function fitTo() {
+    var root = document.documentElement, mid = app.querySelector('.mid'), plays = app.querySelector('.plays'), hand = app.querySelector('.hand');
+    [mid, plays, hand].forEach(function (e) { if (e) { e.style.removeProperty('--cw'); e.classList.remove('sm', 'dots'); } });
+    app.classList.remove('aa-tight');
+    // a played card's name tag that would be cut short shows its player's colored initial alone (whose card won is
+    // said over the table), so the cards also stand closer together
+    var dots = function () {
+      if (!plays) return;
+      plays.classList.remove('dots');
+      if (Array.prototype.some.call(plays.querySelectorAll('.who span'), function (t) { return t.scrollWidth > t.clientWidth + 1; })) plays.classList.add('dots');
+    };
+    dots();
+    var on = !DK.on && !root.classList.contains('lay-side') && app.querySelector(':scope > .scores') && (mid || plays);
+    if (hand && HF && HF.el === hand) HF.layout();
+    if (!on) return;
+    // (measured from the boxes as laid out, so a card still gliding in, which can reach past the foot, never counts)
+    var over = function () {
+      var b = 0; Array.prototype.forEach.call(app.children, function (c) { if (c.offsetParent !== null || c === app.lastElementChild) b = Math.max(b, c.getBoundingClientRect().bottom); });
+      return b + (parseFloat(getComputedStyle(app).paddingBottom) || 0) + window.scrollY - window.innerHeight;
+    };
+    if (over() <= 1) return;
+    var cw = function (e) { return e ? parseFloat(getComputedStyle(e).getPropertyValue('--cw')) || 0 : 0; };
+    var m0 = cw(mid), p0 = cw(plays), h0 = cw(hand), t = 1, h = 1;
+    for (var i = 0; i < 40 && over() > 1; i++) {
+      // the table's cards and a large hand (an iPad's) together while the hand is over 120px; then the table's
+      // cards alone; on a small phone the scores, buttons and margins close up too; then the hand
+      if (t > 0.7 && hand && h0 * h * 0.95 >= 120) { t *= 0.95; h *= 0.95; }
+      else if (t > 0.7) t *= 0.95;
+      else if (!app.classList.contains('aa-tight')) { app.classList.add('aa-tight'); continue; }
+      else if (t > 0.46) t *= 0.95; else if (hand && h > 0.71) h *= 0.95; else break;
+      if (mid) { mid.style.setProperty('--cw', Math.round(m0 * t) + 'px'); mid.classList.toggle('sm', m0 * t < 80); }
+      if (plays) { plays.style.setProperty('--cw', Math.round(p0 * t) + 'px'); plays.classList.toggle('sm', p0 * t < 72); dots(); }
+      if (hand) { hand.style.setProperty('--cw', Math.round(h0 * h) + 'px'); if (HF && HF.el === hand) HF.layout(); }
+    }
+    // the played cards going to fewer rows can leave room over: the pile and the card turned over grow back into it,
+    // then your hand, a step at a time while the page still fits
+    var grow = function (e, base, cur, k, after) {
+      if (!e) return cur;
+      while (cur < 1) {
+        var nx = Math.min(1, cur / 0.96);
+        e.style.setProperty('--cw', Math.round(base * nx) + 'px'); if (after) after(nx);
+        if (over() > 1) { e.style.setProperty('--cw', Math.round(base * cur) + 'px'); if (after) after(cur); break; }
+        cur = nx;
+      }
+      return cur;
+    };
+    if (over() <= 1) {
+      grow(plays, p0, t, 0, function (x) { plays.classList.toggle('sm', p0 * x < 72); dots(); });
+      grow(mid, m0, t, 0, function (x) { mid.classList.toggle('sm', m0 * x < 80); });
+      grow(hand, h0, h, 0, function () { if (HF && HF.el === hand) HF.layout(); });
+    }
+  }
+  // The judge's words: the widest shape (the felt's width to 520px, then narrower) at the lowest place on the felt
+  // where they cover no card's words, no name tag and not the line over the table, at the middle, the left or the
+  // right; failing that, where they cover no card's words at least; failing that, the felt's foot
+  function placeWhy() {
+    // (measured as it will be: a width or a size easing to its new value would read as its old one)
+    app.classList.add('aa-fit');
+    try { placeWhy0(); } finally { void app.offsetWidth; app.classList.remove('aa-fit'); }
+  }
+  function placeWhy0() {
+    var felt = app.querySelector('.tbl .felt-in'), w = felt && felt.querySelector(':scope > .why');
+    if (!w) return;
+    var fr = felt.getBoundingClientRect(), full = Math.min(520, fr.width - 20), pad = 5;
+    var rects = function (sel) { return Array.prototype.map.call(felt.querySelectorAll(sel), function (e) { return e.getBoundingClientRect(); }).filter(function (r) { return r.width > 1 && r.height > 1; }); };
+    var words = rects('.ac:not(.down) .fa .nm, .ac:not(.down) .fa .ds, .ac:not(.down) .fa .tp, .ac:not(.down) .fa .tx, :scope > .st, .ribbon');
+    var tags = words.concat(rects('.who'));
+    var find = function (rs) {
+      var widths = [full, Math.round(full * 0.78), Math.round(full * 0.62)].filter(function (x) { return x >= 180; });
+      for (var k = 0; k < widths.length; k++) {
+        var W = widths[k]; w.style.width = W + 'px'; var H = w.offsetHeight;
+        var xs = [(fr.width - W) / 2, 10, fr.width - W - 10];
+        for (var top = fr.height - H - 8; top >= 0; top -= 4) {
+          for (var j = 0; j < xs.length; j++) {
+            var x0 = fr.left + xs[j], a = fr.top + top - pad, b = fr.top + top + H + pad;
+            if (!rs.some(function (r) { return r.bottom > a && r.top < b && r.right > x0 - pad && r.left < x0 + W + pad; })) return { W: W, x: xs[j], y: top };
+          }
+        }
+      }
+      return null;
+    };
+    // (a size smaller, then smaller again, before it covers a name tag)
+    var at = null, sz = ['', 's1', 's2'];
+    for (var q = 0; q < sz.length && !at; q++) { w.classList.remove('s1', 's2'); if (sz[q]) w.classList.add(sz[q]); at = find(tags); }
+    if (!at) { w.classList.remove('s1', 's2'); at = find(words); }
+    if (!at) { w.classList.remove('s1', 's2'); w.style.width = full + 'px'; at = { W: full, x: (fr.width - full) / 2, y: fr.height - w.offsetHeight - 8 }; }
+    w.style.width = at.W + 'px'; w.style.left = Math.round(at.x) + 'px'; w.style.top = Math.round(at.y) + 'px';
+  }
+  window.addEventListener('resize', function () { if (lastV) { upFit(); placeWhy(); } });
+
+  // ═══ Test hooks ══════════════════════════════════════════════════════════
+  window.__a2a = {
+    state: function () { return G; }, view: function () { return lastV; }, net: net, ui: ui, pp: pp,
+    data: function () { return { A: A, C: C }; },
+    act: function (i, a) { if (apply(G, i, a)) changed(); },
+    cpuPlay: function (i) { return cpuPlay(G, i); }, cpuJudge: function () { return cpuJudge(G); },
+    host: function (n) { return hostTable(n || 'Tim'); }, join: function (c, n) { return joinTable(c, n || 'Sam'); }, start: function () { return hostStart(); }, lobby: goLobby,
+    local: function (cfg) { startLocal(cfg); }, setup: showSetup,
+    // (demos and tests: change the game as it stands, then draw it again with the robots' next step scheduled afresh)
+    set: function (fn) { if (!G) return; fn(G); gen++; clearTimeout(botT); lastV = null; changed(); },
+    // tests: every card drawn at a width, to measure how its words fit (fitFace)
+    cards: function () { return Promise.all([a2aData(), cahData()]).then(function () { return { A: A, C: C }; }); }, cardEl: cardEl
+  };
+
+  // ═══ Boot ════════════════════════════════════════════════════════════════
+  (function () {
+    var saved = lsGet(SAVE, null);
+    if (/[?&]online=1/.test(location.search)) { a2aData().then(goLobby, goLobby); return; }
+    if (saved && saved.G && saved.G.players && saved.G.phase && saved.G.phase !== 'over' && saved.G.mode !== 'online') {
+      var deck = saved.G.deck === 'cah' ? cahData() : Promise.resolve();
+      Promise.all([a2aData(), deck]).then(function () {
+        var g = saved.G, ok = true;
+        try { var aK = g.ansKind, pK = g.prKind, max = function (k) { return k === 'r' ? A.RED.length : k === 'g' ? A.GRN.length : k === 'w' ? C.WHT.length : C.BLK.length; };
+          g.players.forEach(function (p) { p.hand.forEach(function (c) { if (c >= max(aK)) ok = false; }); });
+          g.prompt.forEach(function (c) { if (c >= max(pK)) ok = false; });
+        } catch (e) { ok = false; }
+        if (!ok) { clearSave(); showSetup(); return; }
+        G = g; lastCfg = saved.cfg || null; screen = 'game'; pp.viewer = -1;
+        changed();
+      }, showSetup);
+      return;
+    }
+    showSetup();
+  })();
+})();
+</script>
+</body>
+</html>
