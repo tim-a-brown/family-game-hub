@@ -570,17 +570,18 @@ export async function create(canvas, opts) {
     const side = (s) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, B.len + 0.06), M.cabSide); m.position.copy(BL(s * (B.half + 0.03), B.len / 2, 0.05)); bd.add(m);
       const st = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, B.len + 0.06), new THREE.MeshBasicMaterial({ color: s > 0 ? '#ff3fa4' : '#2ad4ff' })); st.position.copy(BL(s * (B.half + 0.001), B.len / 2, 0.11)); bd.add(st); };
     side(-1); side(1);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(B.half * 2 + 0.12, 0.16, 0.06), M.cabSide); back.position.copy(BL(0, B.len + 0.03, 0.06)); bd.add(back);
-    // the slanted guides in the top corners, behind the 100s (core.js's GUIDE)
+    // No ledge and no cushion at the board's top edge: the back wall stands on it (the cabinet's head, below). The slanted
+    // guide in each top corner behind a 100 (core.js's GUIDE) is a low block of dark rubber, rounded off.
+    const vinyl = new THREE.MeshStandardMaterial({ color: '#17102e', roughness: 0.7, metalness: 0 });
     [-1, 1].forEach(sd => {
-      const g = C.GUIDE, sh = new THREE.Shape();
-      sh.moveTo(-sd * B.half, g.a[1]); sh.lineTo(-sd * g.b[0], g.b[1]); sh.lineTo(-sd * B.half, g.b[1]); sh.closePath();
-      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: g.h, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: '#4a2f94', roughness: 0.6, metalness: 0, side: THREE.DoubleSide }));
-      m.rotation.x = Math.PI / 2; m.position.y = g.h; bd.add(m);   // (the shape is drawn flat on the board and stands up to the guide's height)
+      const g = C.GUIDE, sh = new THREE.Shape(), bv = 0.006;
+      // (the guide's own line from the corner down to behind the 100, its foot rounded off into the side wall)
+      const dx = g.b[0] - g.a[0], dv = g.b[1] - g.a[1], dl = Math.hypot(dx, dv), k = 0.014 / dl;
+      sh.moveTo(-sd * B.half, g.a[1]); sh.lineTo(-sd * (g.b[0] - dx * k), g.b[1] - dv * k);
+      sh.quadraticCurveTo(-sd * g.b[0], g.b[1], -sd * (g.b[0] + 0.012), g.b[1] - 0.004); sh.quadraticCurveTo(-sd * (B.half - 0.006), g.b[1] - 0.008, -sd * B.half, g.b[1] + 0.004); sh.closePath();
+      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { curveSegments: 8, depth: g.h - bv, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelOffset: -bv, bevelSegments: 4 }), vinyl);
+      m.rotation.x = Math.PI / 2; m.position.y = g.h - bv; bd.add(m);   // (the shape is drawn flat on the board and stands up to the guide's height)
     });
-    // the bumper along the ledge's face: a vinyl roll the ball sinks into (core.js's PAD)
-    const roll = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, B.half * 2 - 0.05, 6, 16), new THREE.MeshStandardMaterial({ color: '#7a4fd8', roughness: 0.62, metalness: 0 }));
-    roll.rotation.z = Math.PI / 2; roll.position.copy(BL(0, B.len - 0.002, 0.114)); bd.add(roll);
   }
   await step();   // the marquee
   // the cabinet's head: a tall box behind the board with the marquee and the score display
@@ -589,16 +590,24 @@ export async function create(canvas, opts) {
   const head = new THREE.Group(); scene.add(head);
   const topZ = B.z + B.len * CT, topY = B.y + B.len * ST;
   {
-    const box = new THREE.Mesh(new THREE.BoxGeometry(W + 0.2, 1.25, 0.32), M.cab); box.position.set(0, topY + 0.55, topZ + 0.16); head.add(box);
-    const py0 = topY + 0.04;   // the panel's foot, just over the board's top edge
+    // The back wall (core.js's BACK): one tall wall standing on the board's top edge and leaning back a little, as on a home
+    // machine. Its foot is a plain dark kick band the width of the board; over that, in the same leaning plane, the lit
+    // backglass. Everything on the wall is placed by its height up the wall (y) in a group turned by the lean.
+    const wall = new THREE.Group(); wall.position.set(0, topY, topZ); wall.rotation.x = C.BACK ? C.BACK.lean : 0; head.add(wall);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(W + 0.2, 1.4, 0.32), M.cab); box.position.set(0, 0.56, 0.16); wall.add(box);
+    const KICK = 0.10;   // the kick band's height
+    const kick = new THREE.Mesh(new THREE.PlaneGeometry(B.half * 2 + 0.12, KICK + 0.16), new THREE.MeshStandardMaterial({ color: '#221446', roughness: 0.85, metalness: 0 }));
+    kick.position.set(0, (KICK - 0.16) / 2, -0.002); kick.rotation.y = Math.PI; wall.add(kick);
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(PANEL.w, 0.008, 0.008), new THREE.MeshStandardMaterial({ color: '#6b4fd0', roughness: 0.6, metalness: 0 })); trim.position.set(0, KICK, -0.005); wall.add(trim);
+    const py0 = KICK;   // the backglass's foot, on the kick band
     const mq = new THREE.Mesh(new THREE.PlaneGeometry(PANEL.w, PANEL.h), new THREE.MeshBasicMaterial({ map: mqTex, toneMapped: false }));
-    mq.position.set(0, py0 + PANEL.h / 2, topZ - 0.004); mq.rotation.y = Math.PI; head.add(mq);
+    mq.position.set(0, py0 + PANEL.h / 2, -0.004); mq.rotation.y = Math.PI; wall.add(mq);
     const sc = new THREE.Mesh(new THREE.PlaneGeometry(LED.w, LED.h), new THREE.MeshBasicMaterial({ map: scTex, toneMapped: false }));
-    sc.position.set(0, py0 + LED.y, topZ - 0.010); sc.rotation.y = Math.PI; head.add(sc);
+    sc.position.set(0, py0 + LED.y, -0.010); sc.rotation.y = Math.PI; wall.add(sc);
     // bulbs round the arch, chasing
     archBulbs(BULB_N, BULB_IN).forEach(([x, y], i) => {
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe9a8', toneMapped: false }));
-      b.position.set(-x, py0 + y, topZ - 0.012); head.add(b); bulbs.push({ m: b, z: i * 0.11, ring: 1 });
+      b.position.set(-x, py0 + y, -0.012); wall.add(b); bulbs.push({ m: b, z: i * 0.11, ring: 1 });
     });
   }
   // the cage: wire mesh over the flight and the board, so a wild ball stays in
@@ -654,13 +663,13 @@ export async function create(canvas, opts) {
   buildComposer();
 
   // ── framing: the camera stands behind the foot of the lane, looking up it to the board
-  let vw = 1, vh = 1, camBase = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 50 }, camShot = 0, camPull = 0;
+  let vw = 1, vh = 1, camBase = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 50 }, camShot = 0, camPull = 0, camSet = 0;
   // The camera: it stands behind the foot of the lane and frames the ball waiting there near the bottom of the
   // picture and the marquee near the top. It is as close as the screen's width allows (the lane and its sides must fit
   // across at the foot), so a phone held upright steps back and a wide window comes right in.
   function frame() {
     const aspect = vw / vh;
-    const foot = new THREE.Vector3(0, 0, 0.04), top = new THREE.Vector3(0, topY + 0.62, topZ);
+    const foot = new THREE.Vector3(0, 0, 0.04), top = new THREE.Vector3(0, topY + 0.68, topZ + 0.09);
     const mid = new THREE.Vector3(0, B.y + B.len * 0.5 * ST, B.z + B.len * 0.5 * CT);
     const vmax = (aspect < 0.8 ? 74 : 68) * Math.PI / 180;
     let best = null;
@@ -686,9 +695,14 @@ export async function create(canvas, opts) {
     const k = camShot;
     const p = camBase.pos.clone().lerp(new THREE.Vector3(0, 0.82, 0.55 + DZ), k * 0.55);
     const l = camBase.look.clone().lerp(new THREE.Vector3(0, 0.5, 2.45 + DZ), k * 0.6);
+    // once the ball is on the board the camera comes in closer and higher over it, looking down into the lower rings, so a ball
+    // can be seen settling into the 10 behind its front lip (Tim, 2026-12-22)
+    const j = camSet * camSet * (3 - 2 * camSet);
+    p.lerp(new THREE.Vector3(0, 0.93, B.z - (vw / vh < 0.8 ? 1.75 : 1.5)), j);
+    l.lerp(new THREE.Vector3(0, B.y + B.len * 0.42 * ST, B.z + B.len * 0.42 * CT), j);
     p.z -= camPull * 0.2;
     camera.position.copy(p); camera.lookAt(l);
-    camera.fov = camBase.fov * (1 - k * 0.12); camera.aspect = vw / vh; camera.updateProjectionMatrix();
+    camera.fov = camBase.fov * (1 - k * 0.12) * (1 - j * 0.04); camera.aspect = vw / vh; camera.updateProjectionMatrix();
   }
   function resize(w, h, dpr) {
     vw = Math.max(1, w); vh = Math.max(1, h);
@@ -763,7 +777,7 @@ export async function create(canvas, opts) {
       const evs = (res.ev || []).slice();
       const T = pts.length ? pts[pts.length - 1][3] : 0.5;
       const tFly = res.lane && res.lane.ok ? res.lane.t : T, landEv = (res.ev || []).filter(e => e.k === 'land' || e.k === 'back')[0];
-      shotRun = { pts, evs, T, start: performance.now(), res, on, done, i: 0, endT: null, humped: false, flew: false, tFly, tTurn: landEv ? landEv.t : tFly + 0.3, prog: 0 };
+      shotRun = { pts, evs, T, start: performance.now(), res, on, done, i: 0, endT: null, humped: false, flew: false, tFly, tTurn: landEv ? landEv.t : tFly + 0.3, prog: 0, landT: ((res.ev || []).filter(e => e.k === 'land')[0] || {}).t };
       trail.forEach(t => { t.visible = false; });
       on && on('roll', { s: res.lane && res.lane.path ? 1 : 0 });
     });
@@ -857,6 +871,9 @@ export async function create(canvas, opts) {
       // (it follows the ball's progress up the alley, so it slows as the ball slows on the ramp, and eases by time, not frames)
       const pg = s.prog, target = el < s.T ? pg * pg * (3 - 2 * pg) : 0;
       camShot += (target - camShot) * (1 - Math.exp(-tdt * 5));
+      // and closes in on the board from the ball's first touch there until a moment after it has dropped
+      const onB = s.landT != null && el >= s.landT && (s.endT == null || now - s.endT < 700);
+      camSet += ((onB ? 1 : 0) - camSet) * (1 - Math.exp(-tdt * (onB ? 3.2 : 4)));
       if (el >= s.T) {
         if (s.endT == null) {
           s.endT = now;
@@ -882,7 +899,8 @@ export async function create(canvas, opts) {
       anim = true;
     } else {
       camShot += (0 - camShot) * (1 - Math.exp(-tdt * 5));
-      if (camShot > 0.002) anim = true;
+      camSet += (0 - camSet) * (1 - Math.exp(-tdt * 3));
+      if (camShot > 0.002 || camSet > 0.002) anim = true;
     }
     applyCam();
     // the ball springs back to rest after a pull that wasn't thrown: a damped wobble past the line and back
@@ -923,7 +941,7 @@ export async function create(canvas, opts) {
     rafId = requestAnimationFrame(loop);
     if (!running) return;
     // waiting: 30 frames a second is plenty for the chasing lights
-    const busy = !!shotRun || camShot > 0.01 || dirty > 0;
+    const busy = !!shotRun || camShot > 0.01 || camSet > 0.01 || dirty > 0;
     if (!busy && now - lastFrame < 33) return;
     const dt = now - lastFrame; lastFrame = now;
     tick(now);

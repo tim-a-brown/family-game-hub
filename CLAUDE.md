@@ -2366,6 +2366,25 @@ Underlying principles for everything:
   heights a second) to ball speed, read in straight lines between its rows (`flickSpeed`): his softest, about 1.5, rolls 2.84 m/s
   and just reaches the 10; 2 the 20, 2.5 up to the 40, 3 the 50, 3.5 or more comes down above the 50 (or, aimed to a side, in a
   100), 4.17 at the most; under about 0.8 the ball ends in the gutter. The robots throw by ball speed, so it does not touch them.
+- **The back of the board is a tall wall that leans back** (Tim, 2026-12-22, with a photo of a home machine, of a first try
+  that drew the back as one cushion: "Having a giant pad on the back is still weird ... a tall but slightly angled back wall
+  that maybe dampens the bounce but a very hard throw would overshoot the top circles in the air and possibly hit the back wall
+  before bouncing back a bit in the air"). This replaces what this section says of the padded ledge (`TRIM`, gone), the cushion
+  at the back (`PAD` is now only the net's give) and a flick's top speed. core.js: `BACK = { lean: 0.14 }`, one wall standing on
+  the board's top edge and leaning back 0.14 rad from upright, up to the net; a ball that meets it gets a dull knock that gives
+  back about a third of its speed (`MAT.back`, e .32). The corner guides behind the 100s stay. `FLICK` in boardwalk.html now
+  goes on past 3.5 screen heights a second: 4 rolls 4.25 m/s and 5 or more 4.5, and a roll from about 4.2 flies over the 50 and
+  the 100s, knocks on the wall in the air and comes back down by the top cups, then rolls to the 10. The robots throw 4.15 at
+  the most, so their scores are unchanged (219, 260, 409, 496). scene.js: the cabinet's head is a group turned by the lean
+  (`wall`): a plain dark kick band 10 cm up the wall (`KICK`), a strip, then the lit backglass, score and bulbs in the same
+  plane; the guides are low blocks of dark rubber. The scratchpad's `bw/shot.js <tag>` photographs the top of the board through
+  `debugCam`, `bw/hard2.js` lists what the hardest rolls do.
+- **The camera closes in on the board as a roll finishes** (Tim, 2026-12-22: "as the roll finishes zoom in a bit more on the board
+  and maybe even tilt the camera up slightly so you can see balls settle into the 10 spot"). From the ball's first touch on the
+  board until 0.7 s after it drops, `camSet` in scene.js eases the camera to a closer, higher spot over the ramp (0.93 m up, 1.5 m
+  short of the board, 1.75 m on an upright phone, so the whole board with both 100s stays in view), looking down at the board's
+  middle: the 10's hole shows behind its front lip. It eases back as the next ball comes up. A roll that never reaches the board
+  keeps the old view.
 - **The loading bar** (Tim, 2026-12-22: "Setting up the alley loader needs a progress bar because it looks like it gets
   stuck"): a ball rolls up a small lane (`.bw-load`, `loadBar`, `showBar` in boardwalk.html). The 3D code is fetched first and
   counted by bytes (`getCode`, `PARTS`: a new three.js add-on used by scene.js goes in that list), and that starts while the
