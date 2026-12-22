@@ -267,6 +267,12 @@ html[data-theme="light"] .aa .score.judge .nm,html[data-theme="parchment"] .aa .
 .cah-row.leave,.cah-row.leave ~ .cah-hide{transition:opacity .4s, transform .4s;opacity:0;transform:scale(.9);}
 @keyframes arrive{0%{transform:translateY(16px) scale(.92);opacity:0;}60%{box-shadow:0 0 0 6px rgba(255,255,255,.35);}100%{transform:none;opacity:1;box-shadow:0 0 0 0 rgba(255,255,255,0);}}
 
+/* Pass and play, the card just turned over: large enough to read out to the table, until the judge passes the device on
+   (a phone on its side and the desk already draw it as large as the table's height allows) */
+html:not(.lay-side):not(.aa-dk) .mid.show{--mw:var(--cw);align-items:center;}
+html:not(.lay-side):not(.aa-dk) .mid.show .pr-slot{--cw:calc(var(--mw) * 1.55);}
+html:not(.lay-side):not(.aa-dk) .mid.show.two .pr-slot{--cw:calc(var(--mw) * 1.3);}
+
 @media (max-width:420px){
   .mid{--cw:106px;gap:12px;}
   .mid.two{--cw:100px;}
@@ -501,6 +507,9 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
   function waiting(g) { return act(g).filter(function (i) { return i !== g.judge && !subOf(g, i); }); }
   function nextPerson(g) { for (var k = 1; k <= g.players.length; k++) { var j = (g.judge + k) % g.players.length; if (!g.players[j].gone && !g.players[j].cpu && j !== g.judge && !subOf(g, j)) return j; } return -1; }
   function nextToPlay(g) { for (var k = 1; k <= g.players.length; k++) { var j = (g.judge + k) % g.players.length; if (!g.players[j].gone && j !== g.judge && !subOf(g, j)) return j; } return -1; }
+  // Pass and play: the card is turned over and nobody has passed the device on yet, so it stays up for the judge and the
+  // table to read. The person it goes to next, or -1.
+  function showing(g) { return g.mode === 'pass' && g.phase === 'play' && g.shown && g.seen !== g.round ? nextPerson(g) : -1; }
   function minPlayers(g) { return g.ghost ? 2 : 3; }
   function drawA(g) {
     if (!g.pile.a.length && g.disc.length) { g.pile.a = shuffle(g.disc); g.disc = []; }
@@ -742,7 +751,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     if (g.phase === 'flip' && J.cpu) { step = function () { apply(g, g.judge, { t: 'flip' }); }; wait = 1100; }
     else if (g.phase === 'play') {
       var w = waiting(g).filter(function (i) { return g.players[i].cpu; });
-      if (w.length) { var i = pickOne(w); step = function () { var c = cpuPlay(g, i); if (c) apply(g, i, { t: 'play', c: c }); }; wait = 650 + Math.random() * 700; }
+      if (w.length) { var i = pickOne(w); step = function () { var c = cpuPlay(g, i); if (c) apply(g, i, { t: 'play', c: c }); }; wait = 650 + Math.random() * 700; if (showing(g) >= 0) wait += 600; }   // (the card finishes turning over first)
     } else if (g.phase === 'judge' && J.cpu) {
       var k = -1; for (var x = 0; x < g.subs.length; x++) if (!g.subs[x].rev) { k = x; break; }
       if (k >= 0) { step = function () { apply(g, g.judge, { t: 'reveal', i: k }); }; wait = k === 0 ? 2000 : 1700; }   // (Tim, 2026-11-28: half as fast as before)
@@ -779,7 +788,11 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     if (!G) return;
     var who = a.t === 'play' ? meIdx() : a.t === 'next' ? G.judge : G.mode === 'pass' ? G.judge : meIdx();
     var before = G.mode !== 'online' ? JSON.stringify(G) : null;
-    if (apply(G, who, a)) { if (before) { undoStack.push(before); if (undoStack.length > 40) undoStack.shift(); } changed(); }
+    if (!apply(G, who, a)) return;
+    if (before) { undoStack.push(before); if (undoStack.length > 40) undoStack.shift(); }
+    // Apple Potpourri: the judge turns the green card over last and goes straight on to judging, device in hand
+    if (a.t === 'flip' && G.mode === 'pass' && G.phase === 'judge') pp.viewer = G.judge;
+    changed();
   }
   function changed() {
     if (!G) return;
@@ -796,7 +809,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
   }
   // Pass and play: cover the screen and pass to whoever needs to see their cards next
   function passFlow() {
-    if (!G || G.mode !== 'pass' || pp.busy) return;
+    if (!G || G.mode !== 'pass' || pp.busy || showing(G) >= 0) return;   // (a card just turned over stays up until passOn)
     var need = -1, msg = '', w = words(viewFor(-1));
     if (G.phase === 'play') { need = nextPerson(G); msg = 'Pick a ' + w.ans + (G.shown ? ' for ' + G.prompt.map(function (c) { return raw(G.prKind, c).n || 'the ' + w.pr; }).join(' and ') : '') + '.'; if (G.deck === 'cah') msg = 'Pick ' + (G.pick > 1 ? G.pick + ' white cards' : 'a white card') + ' for the black card.'; }
     else if (G.phase === 'judge' && !G.players[G.judge].cpu) { need = G.judge; msg = 'You’re the ' + w.judge + '. Turn the cards over, read them out loud, and pick your favorite.'; }
@@ -804,9 +817,9 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     if (need < 0) { if (pp.viewer >= 0) { pp.viewer = -1; render(viewFor(-1)); } return; }
     if (need === pp.viewer) return;
     pp.busy = true;
-    var showing = pp.viewer >= 0;
+    var hadHand = pp.viewer >= 0;
     pp.viewer = -1;
-    if (showing) render(viewFor(-1));
+    if (hadHand) render(viewFor(-1));
     var P = G.players[need], my = gen;
     setTimeout(function () {
       if (my !== gen || !G) { pp.busy = false; return; }
@@ -814,7 +827,14 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
         pp.busy = false; if (my !== gen || !G) return;
         pp.viewer = need; paint();
       });
-    }, showing ? 650 : 250);
+    }, hadHand ? 650 : 250);
+  }
+  // The judge has read the card out: on to the pass screen for the first player
+  function passOn(e) {
+    if (!G || showing(G) < 0) return;
+    if (e && e.currentTarget) e.currentTarget.disabled = true;
+    Kit.haptic('light');
+    G.seen = G.round; save(); passFlow();
   }
 
   // What one player may see (i = -1: the table only)
@@ -829,7 +849,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
       subs: open ? g.subs.map(function (s) { return { c: s.rev ? s.c.map(function (c) { return card(g.ansKind, c); }) : null, n: s.c.length, p: who ? s.p : null }; }) : null,
       hand: me >= 0 ? P[me].hand.map(function (c) { return card(g.ansKind, c); }) : null,
       mine: mine ? mine.c.map(function (c) { return card(g.ansKind, c); }) : null,
-      win: g.win ? { s: g.win.s, p: g.win.p, why: g.win.why } : null };
+      passTo: showing(g), win: g.win ? { s: g.win.s, p: g.win.p, why: g.win.why } : null };
     // (what lies face up on a real table: the cards each player has won, and how each round went; read by the desk)
     V.wonC = P.map(function (p) { return p.won.map(function (c) { return nameOf(g.prKind, c); }); });
     V.log = (g.log || []).map(function (l) { return { j: l.j, w: l.w, pr: l.pr.map(function (c) { return nameOf(g.prKind, c); }), a: l.c.map(function (c) { return nameOf(g.ansKind, c); }) }; });
@@ -1139,6 +1159,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     var msg = '';
     if (V.phase === 'wait') msg = 'Waiting for players<span class="think"><i></i><i></i><i></i></span>';
     else if (V.phase === 'flip') msg = meJ ? 'You’re the ' + w.judge : passJ ? nameB(V, V.judge) + ' turns a card' : nameB(V, V.judge) + ' is the ' + w.judge;
+    else if (V.passTo >= 0) msg = V.nPrompt > 1 ? 'Read them out loud' : 'Read it out loud';
     else if (V.phase === 'play') msg = myTurn ? (V.rules.crab ? 'Worst fit wins' : V.deck === 'cah' ? (V.pick > 1 ? 'Pick ' + V.pick + ', in order' : 'Your pick') : V.prompt ? 'Your pick' : 'Play it blind') : meJ ? 'They’re picking for you' : V.mode === 'pass' && V.me < 0 && personPicks ? 'Pass it on' : 'Picking<span class="think"><i></i><i></i><i></i></span>';
     else if (V.phase === 'judge') { var unrev = V.subs.some(function (s) { return !s.c; }); msg = canJudge ? (unrev ? 'Turn them over' : V.rules.crab ? 'Pick the worst fit' : 'Pick a winner') : nameB(V, V.judge) + ' is judging<span class="think"><i></i><i></i><i></i></span>'; }
     else if (V.phase === 'result' && V.win) msg = V.win.p < 0 ? 'The ' + (V.deck === 'cah' ? 'Rando' : 'ghost') + ' steals it!' : nameB(V, V.win.p) + (V.win.p === V.me && V.mode !== 'pass' ? ' win!' : ' wins!');
@@ -1147,7 +1168,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
 
     // The pile and the face-up card(s). Your turn to flip: the pile glows.
     var two = V.nPrompt > 1 || (V.rules.two && V.deck !== 'cah');
-    var mid = el('div', { class: 'mid' + (two ? ' two' : '') });
+    var mid = el('div', { class: 'mid' + (two ? ' two' : '') + (V.passTo >= 0 ? ' show' : '') });
     var flipNow = V.phase === 'flip' && (meJ || passJ);
     var deck = el('button', { type: 'button', class: 'deck' + (flipNow ? ' go' : ''), 'aria-label': flipNow ? 'Turn over a ' + w.pr : 'The ' + w.pr + ' pile', onclick: function () { if (flipNow) flipCard(); } });
     for (var d = 0; d < 3; d++) deck.appendChild(cardEl(null, { kind: V.pk, down: true }));
@@ -1220,6 +1241,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     // Buttons: on the table's wooden rim, or with your hand when it's about your cards
     var btn = null;
     if (flipNow) btn = el('button', { type: 'button', class: 'btn btn-primary btn-lg', html: Kit.icon('play') + '<span>Turn over the ' + w.pr + '</span>', onclick: flipCard });
+    else if (V.passTo >= 0) btn = el('button', { type: 'button', class: 'btn btn-primary btn-lg', html: '<span>Pass to ' + esc(V.players[V.passTo].name) + '</span>' + Kit.icon('right'), onclick: passOn });
     else if (myTurn && V.hand) {
       var ready = ui.sel.length === V.pick;
       btn = el('button', { type: 'button', class: 'btn btn-primary btn-sm' + (ready ? ' ready' : ''), disabled: !ready, html: ready ? Kit.icon('play') + '<span>' + (V.pick > 1 ? 'Play these ' + V.pick : 'Play it') + '</span>' : '<span>' + (V.pick > 1 ? 'Pick ' + V.pick : 'Pick one') + '</span>', onclick: playSelected });
