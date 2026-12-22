@@ -714,16 +714,15 @@ export function create(canvas, opts) {
     dirty = 2;
   }
   function setFire(on) { fire = !!on; ball.material = fire ? M.fireBall : M.ball; dirty = 2; }
-  // a knock against a pipe, a cup's rim or a wall: the pipe lights for a moment and a ring of light
-  // spreads from where the ball struck, so the bounce reads even when the ball is small on the screen
-  const lipHit = {}, pings = [];
+  // a knock against a pipe, a cup's rim or a wall: a faint ring of light where the ball struck. The pipe itself stays dark:
+  // only the ring that scores lights, or the hot one (Tim, 2026-12-22)
+  const pings = [];
   for (let i = 0; i < 4; i++) {
     const pm = new THREE.Mesh(new THREE.RingGeometry(0.6, 1, 28), new THREE.MeshBasicMaterial({ color: '#fff4d0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
     pm.visible = false; pm.userData.t = 0; scene.add(pm); pings.push(pm);
   }
   function knock(e) {
     const k = Math.min(1, (e.sp || 0.5) / 1.6);
-    if (e.r != null && lipsAll[e.r]) lipHit[e.r] = { t: performance.now(), k: 0.4 + 0.6 * k };
     if (e.u == null) return;
     const pm = pings.reduce((a, b) => (a.userData.t < b.userData.t ? a : b));
     // the ring of light lies where the ball struck: on the board or on top of a rim
@@ -765,8 +764,8 @@ export function create(canvas, opts) {
       const pts = lanePath.concat(res.hole === 'short' ? [] : bPath);
       const evs = (res.ev || []).slice();
       const T = pts.length ? pts[pts.length - 1][3] : 0.5;
-      const tFly = res.lane && res.lane.ok ? res.lane.t : T, landEv = (res.ev || []).filter(e => e.k === 'land')[0];
-      shotRun = { pts, evs, T, start: performance.now(), res, on, done, i: 0, endT: null, humped: false, flew: false, tFly, tLand: landEv ? landEv.t : tFly + 0.3, prog: 0 };
+      const tFly = res.lane && res.lane.ok ? res.lane.t : T, landEv = (res.ev || []).filter(e => e.k === 'land' || e.k === 'back')[0];
+      shotRun = { pts, evs, T, start: performance.now(), res, on, done, i: 0, endT: null, humped: false, flew: false, tFly, tTurn: landEv ? landEv.t : tFly + 0.3, prog: 0 };
       trail.forEach(t => { t.visible = false; });
       on && on('roll', { s: res.lane && res.lane.path ? 1 : 0 });
     });
@@ -803,30 +802,23 @@ export function create(canvas, opts) {
       g.material.opacity = o; g.scale.setScalar(1 + (1 - o) * (g.userData.big ? 1.4 : 0.6));
       if (lipsAll[k] && hot !== (k === 'L' || k === 'R' ? 100 : +k)) lipsAll[k].forEach(m => { m.emissiveIntensity = o * 1.1; });
     });
-    // the pipes a ball has just knocked, and the rings of light where it struck
-    Object.keys(lipHit).forEach(k => {
-      const h = lipHit[k], d = (now - h.t) / 1000;
-      if (d > 0.4) { delete lipHit[k]; return; }
-      const o = h.k * Math.pow(1 - d / 0.4, 2) * 1.3;
-      lipsAll[k].forEach(m => { m.emissiveIntensity = Math.max(m.emissiveIntensity, o); });
-      anim = true;
-    });
+    // the faint rings of light where a ball struck
     pings.forEach(pm => {
       if (!pm.visible) return;
       const d = (now - pm.userData.t) / 1000;
-      if (d > 0.35) { pm.visible = false; return; }
-      const f = d / 0.35; pm.scale.setScalar(R * (1.2 + 2.6 * f) * pm.userData.k); pm.material.opacity = 0.85 * (1 - f) * pm.userData.k;
+      if (d > 0.25) { pm.visible = false; return; }
+      const f = d / 0.25; pm.scale.setScalar(R * (1.1 + 0.9 * f) * pm.userData.k); pm.material.opacity = 0.13 * (1 - f) * pm.userData.k;
       anim = true;
     });
     if (shotRun) {
-      // the shot's own clock: it runs slower while the ball hangs in the air at the top of its arc, or drops down the
-      // back of the cabinet, so the eye can catch the moment it turns (the path and its events are on this clock too)
+      // the shot's own clock: it runs a little slower while the ball turns over at the top of its arc, so the eye can catch it
+      // (the path and its events are on this clock too); a ball that has met the back falls at its own speed
       const s = shotRun;
       if (s.vt == null) s.vt = 0;
       { const q = s.pts[s.i], q2 = s.pts[Math.min(s.pts.length - 1, s.i + 3)];
         const vy = q && q2 && q2[3] > q[3] ? (q2[1] - q[1]) / (q2[3] - q[3]) : 9;
-        const up = s.vt > s.tFly && s.vt < s.tLand;
-        const want = up ? 0.4 + 0.6 * Math.min(1, Math.abs(vy) / 1.4) : 1;
+        const up = s.vt > s.tFly && s.vt < s.tTurn;
+        const want = up ? 0.6 + 0.4 * Math.min(1, Math.abs(vy) / 1.4) : 1;
         s.rate = s.rate == null ? want : s.rate + (want - s.rate) * (1 - Math.exp(-tdt * 14));
         s.vt += tdt * s.rate; }
       const el = s.vt;

@@ -2336,6 +2336,18 @@ Underlying principles for everything:
   flick). `res.hop` now means the first thing the ball struck was a rim ("In off the rim!"). This replaces what
   the notes below say of pipe bounces, scrub, hops, kick-outs, the back's 0.14 and the first landing's `keep`. **A little more arc** (the same day): the ramp
   leaves at 0.70 rad over 0.30 m, and the ball keeps 0.4 of its rolling spin (`LIP`).
+- **A strong roll rises and comes down up by the 50 and the 100s** (Tim, 2026-12-22: "a strong roll should often land at or
+  just beyond the deep 100 or 50 marks and make the impact circles very subtle and only light up the ring that scores unless
+  there's some kind of target bonus"). This replaces the speeds, ramp and lights said elsewhere in this section. The ramp is
+  steeper and shorter (`HUMP` 0.95 rad over 0.22 m, 0.154 m tall, starting at 3.30 m). A flick rolls
+  `s = 2.2 + 1.93 (1 - e^-(vy - 0.15))`, 4.13 m/s at the most: 0.7 screen heights a second scores the 10s and 20s, 1.1 up to
+  the 40, 1.6 lands just short of the 50, 2 to 3 at or just past the 50 (v .53 to .65), and only the hardest flicks press
+  into the back. The aim goes to 0.11 rad either side with the 100s at about 0.06, so a flick can miss them wide. The 10's
+  curve is 12 cm tall and a pipe gives back .22, so a ball seldom leaves the board. `LOB` 4.0, `BANK` 4.15, `AIMS0` and
+  `LEVELS` were measured again (Easy about 219 a game, Normal 262, Hard 420, Expert 526). The shot's clock slows only to 0.6
+  at the top of the arc and stops slowing once the ball meets the back or the board. **Only the ring that scores lights**, or
+  the hot ring; a pipe that is only knocked stays dark, and where a ball strikes there is a faint ring of light (`pings`,
+  opacity .13, a quarter of a second).
 - **The rumble** (Tim, the same day: "a good rumble from the skee ball as it goes up the alley"): `rumbleBuf` in
   boardwalk.html makes three seconds of a ball on a hollow wooden alley once (two thirds of it above 100 Hz, so a phone's
   speaker plays it), and `Snd.rumble(v, on)` sets its loudness, pitch and brightness from the ball's speed on every frame

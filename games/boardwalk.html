@@ -751,13 +751,11 @@
     var vx = (b[1] - a[1]) / dt / href;
     if (vy < (final ? 0.24 : 0.18)) return null;
     d.up = true;
-    // the speed eases off as the flick gets harder, as an arm does. Set from Tim's own flicks (2026-12-10: timed from
-    // his recording, about 1.5 screen heights a second, a ball of 9 to 10 m/s under the old mapping): that flick rolls
-    // about 3.6 m/s, the 50; a gentle 0.6 the 10s, 1.0 the 30s and 40s, a hard 2.5 the 20s past the middle, and only
-    // a flick of 3.5 or more reaches the back wall (5.2 m/s at the most)
-    // Tim, the same day: "give the ball 5% more momentum on a flick", so every flick rolls 5% faster than that
-    var s = 1.05 * (1.9 + 3.3 * (1 - Math.exp(-Math.max(0, vy - 0.15) / 1.73)));
-    var ang = Math.max(-0.075, Math.min(0.075, Math.atan2(vx, vy) * 0.165));
+    // the speed eases off as the flick gets harder, as an arm does (Tim, 2026-12-22: "a strong roll should often land at or
+    // just beyond the deep 100 or 50 marks"): a gentle 0.6 rolls the 10s and 20s, 1.1 the 30s and 40s, 1.6 comes down short of
+    // the 50, 2 to 3 on the 50 or the 100s or just past them, and the hardest flick (4.13 m/s) only brushes the padded ledge
+    var s = 2.2 + 1.93 * (1 - Math.exp(-Math.max(0, vy - 0.15)));
+    var ang = Math.max(-0.11, Math.min(0.11, Math.atan2(vx, vy) * 0.165));   // the 100s are at about 0.06, so a flick can miss them wide
     // the curve: how far the middle of the upward stroke strayed from the straight line between its ends
     var w = 0, upPts = pts.filter(function (p, i) { return i === 0 || p[2] <= pts[0][2]; });
     if (upPts.length >= 4) {

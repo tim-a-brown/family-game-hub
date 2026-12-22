@@ -17,8 +17,8 @@
   'use strict';
   var G = 9.81;
   var R = 0.030;                       // ball radius (a wooden ball about 2.4 inches across)
-  var LANE = { len: 3.22, half: 0.30, fric: 0.20, rail: 0.55 };
-  var HUMP = { z: 3.22, len: 0.30, ang: 0.70 };   // the ramp: starts at z, curves up over len, leaves at ang
+  var LANE = { len: 3.30, half: 0.30, fric: 0.20, rail: 0.55 };
+  var HUMP = { z: 3.30, len: 0.22, ang: 0.95 };   // the ramp: starts at z, curves up over len, leaves at ang (steep, so a ball rises and comes down on the board: Tim, 2026-12-22)
   HUMP.S = Math.tan(HUMP.ang); HUMP.h = HUMP.len * HUMP.S * 0.5;   // (its slope grows smoothly from flat to the launch angle, so the ball leaves along it)
   var TILT = 0.68;                     // the board's tilt (about 39 degrees)
   var BOARD = { z: 3.86, y: 0.02, len: 0.70, half: 0.30 };
@@ -38,7 +38,7 @@
   // the two 100s, which sit flush in the top corners against the side walls and the backboard. The pipes are 6 to 8 cm
   // tall so their labels read. Each hole sits where a ball comes to rest in its band.
   var RINGS = [
-    { id: 10, pts: 10, c: [0, 0.356], r: 0.306, arc: 1, lip: 0.09, h: [0, 0.098, 0.04], t: 0.1 },
+    { id: 10, pts: 10, c: [0, 0.356], r: 0.306, arc: 1, lip: 0.12, h: [0, 0.098, 0.04], t: 0.1 },
     { id: 20, pts: 20, c: [0, 0.33], r: 0.18, lip: 0.062, h: [0, 0.198, 0.04], t: 0.2 },
     { id: 30, pts: 30, c: [0, 0.315], r: 0.065, lip: 0.062, h: [0, 0.297, 0.042], cup: 1, t: 0.315 },
     { id: 40, pts: 40, c: [0, 0.445], r: 0.065, lip: 0.066, h: [0, 0.427, 0.042], cup: 1, t: 0.445 },
@@ -121,7 +121,7 @@
   // Here a point is (u, v, H): H is the height of the ball's middle over the board, R when it lies on it.
   var MAT = {                          // e: the bounce of a hard knock, mu: the grip
     board: { e: 0.18, mu: 0.5 },
-    pipe: { e: 0.28, mu: 0.3 },
+    pipe: { e: 0.22, mu: 0.3 },
     side: { e: 0.34, mu: 0.2 },
     pad: { e: 0.16, mu: 0.3 }
   };
@@ -191,7 +191,7 @@
       vv += gv * dt; vh += gh * dt;
       u += vu * dt; v += vv * dt; H += vh * dt;
       // the pipes
-      if (H < 0.09 + WALL + R) for (k = 0; k < RINGS.length; k++) {
+      if (H < 0.12 + WALL + R) for (k = 0; k < RINGS.length; k++) {
         var rg = RINGS[k];
         if (H > rg.lip + WALL + R) continue;
         var dx = u - rg.c[0], dy = v - rg.c[1];
@@ -276,18 +276,18 @@
   // ── Robots ──────────────────────────────────────────────────────────────────
   // Each skill aims at a hole it rates by its own steadiness, then its hand shakes by that much.
   var LEVELS = {
-    easy: { sx: 0.045, ss: 0.15, sa: 0.014, aim: [30, 40], look: 0 },
-    normal: { sx: 0.025, ss: 0.075, sa: 0.0065, aim: [30, 40, 50], look: 6 },
-    hard: { sx: 0.014, ss: 0.075, sa: 0.024, aim: [40, 50, 100], look: 12 },
-    expert: { sx: 0.012, ss: 0.09, sa: 0.017, aim: [40, 50, 100], look: 16 }
+    easy: { sx: 0.045, ss: 0.10, sa: 0.014, aim: [30, 40], look: 0 },
+    normal: { sx: 0.025, ss: 0.11, sa: 0.008, aim: [30, 40, 50], look: 6 },
+    hard: { sx: 0.014, ss: 0.045, sa: 0.013, aim: [40, 50, 100], look: 12 },
+    expert: { sx: 0.012, ss: 0.03, sa: 0.006, aim: [40, 50, 100], look: 16 }
   };
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function gauss(r) { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
   // The best straight shot found for each hole: a table worked out once (a search over speed and angle).
-  var LOB = 4.6;                       // the fastest roll that still lands on the board itself; faster ones meet the back wall
-  var BANK = 5.6;                      // the hardest roll the robots throw: a ball that meets the back drops down its face onto the board's top, where the 100s are
-  var AIMS = null, AIMS0 = {"10":{"s":4.08,"a":-0.024},"20":{"s":3.42,"a":-0.024},"30":{"s":3.32,"a":-0.003},"40":{"s":3.72,"a":0},"50":{"s":4.24,"a":0},"L":{"s":4.76,"a":-0.069},"R":{"s":4.76,"a":0.069}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
+  var LOB = 4.0;                       // the fastest roll that still lands on the board itself; faster ones meet the back wall
+  var BANK = 4.15;                     // the hardest roll the robots throw: a ball that meets the back drops down its face onto the board's top, where the 100s are
+  var AIMS = null, AIMS0 = {"10":{"s":3.78,"a":-0.024},"20":{"s":3.36,"a":-0.024},"30":{"s":3.26,"a":0},"40":{"s":3.56,"a":0},"50":{"s":3.88,"a":0},"L":{"s":3.96,"a":-0.069},"R":{"s":3.96,"a":0.069}};   // (AIMS0: the table worked out ahead by scripts/boardwalk-sim.js --aims)
   function aims(fresh) {
     if (AIMS) return AIMS;
     if (!fresh && AIMS0) { AIMS = AIMS0; return AIMS; }
