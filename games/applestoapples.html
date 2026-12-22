@@ -334,6 +334,9 @@ html.lay-side .aa:has(> .scores) .mid.show .pr-slot{--cw:clamp(64px, min(calc((1
 html.lay-side .aa:has(> .scores) .mid.show.two .pr-slot{--cw:clamp(64px, min(calc((100cqh - 60px) / 1.4), 19cqw), 150px);}
 html.lay-side .aa:has(> .scores) .mid.show ~ .plays{--cw:clamp(30px, min(calc((100cqh - 84px) / 1.4), calc((100cqw - var(--mcw) - 24cqw - 60px) / var(--n,3) - 8px)), 92px);}
 html.lay-side .aa:has(> .scores) .mid.show ~ .plays.crowd{--cw:clamp(30px, min(calc((100cqh - 120px) / 2.8), calc((100cqw - var(--mcw) - 24cqw - 60px) / round(up, var(--n,8) / 2, 1) - 8px)), 76px);}
+/* (nine seats or more: the pile makes room for them) */
+html.lay-side .aa:has(> .scores) .mid.show:has(~ .plays > :nth-child(9)) .deck{display:none;}
+html.lay-side .aa:has(> .scores) .mid.show ~ .plays:has(> :nth-child(9)){--cw:clamp(16px, calc((76cqw - 44px) / var(--n,9) - 8px), 60px);}
 /* the seats in one row: as large as the height allows and as narrow as their count needs (--n, set by render) */
 html.lay-side .aa:has(> .scores) .plays{--cw:clamp(40px, min(calc((100cqh - 84px) / 1.4), calc((100cqw - var(--mcw) * 2 - 44px) / var(--n,3) - 8px)), 92px);
   grid-column:2;margin-top:0;gap:8px 6px;align-content:center;min-height:0;flex-wrap:nowrap;}
