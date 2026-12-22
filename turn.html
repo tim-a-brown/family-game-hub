@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Turn the phone</title><style>body{margin:0;background:#888;font:14px sans-serif;padding:6px}#b{height:34px}iframe{border:0;background:#f0f;display:block;transform-origin:0 0}pre{margin:4px 0;font-size:12px}</style>
+<body><div id="b"></div><iframe id="f"></iframe><pre id="o" role="log">ready</pre><script>
+// Test page only: the game in a phone or iPad size frame that can be turned, and stopped partway through its turn animation.
+var q=new URLSearchParams(location.search),z=(q.get('s')||'402x874').split('x').map(Number),sc=+(q.get('z')||1),f=document.getElementById('f'),o=document.getElementById('o');
+function size(){f.width=z[0];f.height=z[1];f.style.transform='scale('+sc+')';f.style.marginBottom=-(1-sc)*z[1]+'px';}
+size();f.src='/games/'+(q.get('g')||'applestoapples').replace(/[^\w-]/g,'')+'.html';
+function vt(){return f.contentDocument.getAnimations().filter(function(a){return /view-transition/.test((a.effect&&a.effect.pseudoElement)||'');});}
+function turn(stop,at){z.reverse();size();var t0=performance.now(),n=0,seen=0,bare=0,got=false,names={};
+ (function fr(){var w=f.contentWindow,d=f.contentDocument,c=d.querySelector('.k-ho'),A=vt(),app=d.getElementById('app'),dis=w.getComputedStyle(d.documentElement,'::view-transition').display,vis=w.getComputedStyle(app).visibility;
+  n++;if(A.length){seen++;A.forEach(function(a){var m=/group\((.*?)\)/.exec(a.effect.pseudoElement);if(m)names[m[1]]=1;});}
+  if(c&&((A.length&&dis!=='none'&&Object.keys(names).some(function(x){return x!=='root';}))||vis!=='hidden'))bare++;
+  if(stop&&A.length&&!got&&performance.now()-t0>at){got=true;A.forEach(function(a){a.pause();});o.textContent='STOPPED partway, '+z.join('x')+' cover='+!!c+' moving='+Object.keys(names)+' overlay='+dis+' app='+vis;return;}
+  if(performance.now()-t0<1500)return requestAnimationFrame(fr);
+  o.textContent='DONE '+z.join('x')+' frames='+n+' withAnimation='+seen+' cover='+!!c+' app='+vis+' overlay='+dis+' moving='+Object.keys(names)+' framesWhereBoardCouldShow='+bare;})();}
+function btn(t,fn){var b=document.createElement('button');b.textContent=t;b.onclick=fn;document.getElementById('b').appendChild(b);}
+btn('Turn',function(){turn(false);});btn('Turn and stop partway',function(){turn(true,120);});btn('Let it finish',function(){vt().forEach(function(a){a.play();});});
+</script>
