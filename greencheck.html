@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Green card check</title>
+<style>body{margin:0;background:#777;font:14px/1.4 monospace}iframe{border:0;background:#000;display:block;transform-origin:0 0}#log{white-space:pre-wrap;background:#fff;padding:8px}</style>
+<body><script>
+// ?s=402x874&scene=flip|reveal|cover|hand&z=1&two=1&deck=cah&dark..   a picture of one moment
+// ?test=1   plays rounds with real taps and writes what it saw
+var q = new URLSearchParams(location.search), a = (q.get('s') || '402x874').split('x'), z = +(q.get('z') || 1);
+var log = document.createElement('div'); log.id = 'log'; log.hidden = !q.get('test');
+var f = document.createElement('iframe'); f.width = a[0]; f.height = a[1]; f.style.transform = 'scale(' + z + ')';
+f.src = '/games/applestoapples.html'; document.body.appendChild(log); document.body.appendChild(f);
+function say(t) { log.textContent += t + '\n'; }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+async function until(fn, max, what) { var t = Date.now(); while (Date.now() - t < (max || 15000)) { var v; try { v = fn(); } catch (e) {} if (v) return v; await wait(30); } throw new Error('timed out: ' + (what || fn)); }
+function W() { return f.contentWindow; } function D() { return f.contentDocument; } function X() { return W().__a2a; } function G() { return X().state(); }
+function $(s) { return D().querySelector(s); }
+var N = ['Tim', 'Cam', 'Jamie', 'Bender', 'EVE'];
+function cfg(o) { o = o || {}; var n = o.n || 4, cpu = o.cpu == null ? 1 : o.cpu;
+  return { mode: o.mode || 'pass', deck: o.deck || 'a2a', packs: o.deck === 'cah' ? ['base-set'] : ['core'], rules: o.rules || {}, target: 'auto', ghost: !!o.ghost,
+    players: N.slice(0, n).map(function (nm, i) { return { name: nm, color: W().Kit.color(i), cpu: i >= n - cpu }; }) }; }
+async function start(o) { var was = G(); X().local(cfg(o)); await until(function () { return G() && G() !== was; }, 15000, 'start'); if (o && o.judge != null) X().set(function (g) { g.judge = o.judge; }); await wait(100); }
+function pe(el, type, x, y) { el.dispatchEvent(new (W().PointerEvent)(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, button: 0 })); }
+async function hold() { var b = $('.k-ho-btn'), r = b.getBoundingClientRect(); pe(b, 'pointerdown', r.left + 60, r.top + 60); await until(function () { return !$('.k-ho'); }, 6000, 'cover lifts'); }
+async function pickCard() { await until(function () { return $('.hand .hc'); }, 4000, 'hand'); await wait(700); var h = $('.hand'), n = X().view().pick;
+  for (var k = 0; k < n; k++) { var c = h.querySelectorAll('.hc')[k + 1].getBoundingClientRect(); pe(h, 'pointerdown', c.left + c.width / 2, c.top + 30); pe(h, 'pointerup', c.left + c.width / 2, c.top + 30); await wait(80); }
+  var b = await until(function () { var x = $('.rail .hd .btn'); return x && !x.disabled && x; }, 3000, 'play button'); b.click(); }
+function next1() { var g = G(); for (var k = 1; k <= g.players.length; k++) { var j = (g.judge + k) % g.players.length; if (!g.players[j].cpu && j !== g.judge && !g.subs.some(function (s) { return s.p === j; })) return j; } return -1; }
+var fails = 0; function ok(c, t) { if (!c) { fails++; say('  FAIL ' + t); } return c; }
+async function round(o, quick) {
+  var g = G(), J = g.players[g.judge], pot = !!g.rules.pot, saw = [];
+  if (!pot) {
+    if (!J.cpu) { ok(!$('.k-ho'), 'no cover before the flip'); $('.tbl .bar .btn-primary').click(); } else await until(function () { return G().shown; }, 5000, 'robot flips');
+    if (g.mode === 'pass') {
+      var t0 = Date.now(), dur = quick ? 900 : 4200; while (Date.now() - t0 < dur) { if ($('.k-ho')) { ok(false, 'cover came up by itself after ' + (Date.now() - t0) + 'ms'); break; } await wait(50); }
+      var nx = next1(), b = $('.tbl .bar .btn-primary'), c = $('.mid.show .pr-slot .ac');
+      ok(c && !c.classList.contains('down'), 'the card is up'); ok(c && c.textContent.indexOf(X().view().prompt[0].n || X().view().prompt[0].t.slice(0, 5)) >= 0, 'its words are on it');
+      ok(b && b.textContent === 'Pass to ' + g.players[nx].name, 'button says ' + (b && b.textContent)); ok(!$('.hand'), 'no hand showing');
+      var de = D().documentElement; ok(de.scrollWidth <= de.clientWidth, 'no sideways scroll'); ok(b && b.getBoundingClientRect().bottom <= W().innerHeight, 'button on the screen');
+      saw.push(J.name + (J.cpu ? ' (computer)' : '') + ' turned it over, card stayed, "' + (b && b.textContent) + '"');
+      b.click(); b.click(); await until(function () { return $('.k-ho'); }, 3000, 'cover'); ok($('.k-ho h2').textContent === g.players[nx].name, 'cover names ' + $('.k-ho h2').textContent); ok(D().querySelectorAll('.k-ho').length === 1, 'one cover');
+    } else { await wait(900); ok(!$('.k-ho') && !$('.mid.show'), 'solo has no pass step'); }
+  }
+  // everyone plays
+  for (var guard = 0; guard < 12 && G().phase === 'play'; guard++) {
+    if (g.mode === 'pass') { await until(function () { return $('.k-ho') || G().phase !== 'play'; }, 9000, 'cover or judging'); if (G().phase !== 'play') break; var nm = $('.k-ho h2').textContent; ok(nm === G().players[next1()].name, 'cover order ' + nm); await hold(); ok(!$('.mid.show'), 'card back to its place'); }
+    else if (g.judge === 0 || G().subs.some(function (s) { return s.p === 0; })) { await until(function () { return G().phase !== 'play'; }, 15000, 'robots play'); break; }
+    var c0 = G().subs.length; await pickCard(); await until(function () { return G().subs.some(function (s) { return s.p === (g.mode === 'pass' ? G().players.findIndex(function (p) { return p.name === nm; }) : 0); }); }, 4000, 'played');
+  }
+  if (pot) { await until(function () { return G().phase === 'flip'; }, 9000, 'pot flip'); await wait(500); ok(!$('.k-ho'), 'no cover at the pot flip');
+    if (!J.cpu) { $('.tbl .bar .btn-primary').click(); await wait(1600); ok(!$('.k-ho'), 'pot: the judge keeps the device'); ok($('.pr-slot .ac') && $('.plays .sub.tap'), 'pot: card up and cards to judge'); saw.push(J.name + ' turned it over last and went straight to judging'); } }
+  await until(function () { return G().phase === 'judge' || G().phase === 'result'; }, 15000, 'judge');
+  if (!J.cpu) { if (g.mode === 'pass' && !pot) { await until(function () { return $('.k-ho'); }, 4000, 'judge cover'); ok($('.k-ho h2').textContent === J.name, 'judge cover'); await hold(); }
+    await wait(300); $('.tbl .bar .btn').click(); await wait(300); $('.plays .sub').click(); await wait(100); $('.tbl .bar .btn-primary').click(); }
+  await until(function () { return G().phase === 'result'; }, 25000, 'result'); saw.push(G().players[G().win.p] ? G().players[G().win.p].name + ' won' : 'ghost won'); say('  round ' + G().round + ': ' + saw.join('; '));
+}
+async function nextR() { await wait(200); var r = G().round; $('.tbl .bar .btn-primary').click(); await until(function () { return G().round > r; }, 4000, 'next round'); await wait(200); }
+async function test() {
+  var HO = W().Kit.handoff, close = HO.close; await start({ judge: 0 }); say('Pass and play, 3 people and a computer'); await round({}, false);
+  W().Kit.handoff = function (o) { return HO(Object.assign({}, o, { hold: 120 })); }; W().Kit.handoff.close = close;
+  for (var k = 0; k < 4; k++) { await nextR(); await round({}, true); }
+  say('3 people and the ghost'); await start({ n: 3, cpu: 0, ghost: true, judge: 1 }); for (k = 0; k < 3; k++) { if (k) await nextR(); await round({}, true); }
+  say('2-for-1'); await start({ rules: { two: true }, judge: 2 }); await round({}, true);
+  say('Apple Potpourri'); await start({ rules: { pot: true }, judge: 0 }); await round({}, true); await nextR(); await round({}, true);
+  say('The other deck'); await start({ deck: 'cah', judge: 1 }); await round({}, true);
+  say('Undo'); await start({ judge: 0 }); $('.tbl .bar .btn-primary').click(); await wait(600); var card = G().prompt[0]; W().Kit.game().undo(); await wait(500); ok(G().phase === 'flip' && !$('.k-ho'), 'undo on the reveal goes back to the pile');
+  $('.tbl .bar .btn-primary').click(); await wait(600); ok($('.mid.show') && G().prompt[0] === card, 'the same card again'); $('.tbl .bar .btn-primary').click(); await until(function () { return $('.k-ho'); }, 3000, 'cover'); W().Kit.game().undo(); await wait(500); ok(G().phase === 'flip' && !$('.k-ho'), 'undo on the pass screen'); 
+  $('.tbl .bar .btn-primary').click(); await wait(600); $('.tbl .bar .btn-primary').click(); await until(function () { return $('.k-ho'); }, 3000, 'cover'); await hold(); await pickCard(); await until(function () { return $('.k-ho'); }, 4000, 'cover 2'); W().Kit.game().undo(); await until(function () { return $('.k-ho'); }, 4000, 'cover after undo'); ok(!$('.mid.show'), 'undo of a play goes to a pass screen, not the reveal'); say('  done');
+  say('Solo'); await start({ mode: 'solo', cpu: 3, judge: 0 }); await round({}, true); await nextR(); await round({}, true);
+  say('Turning the device while the card is up'); await start({ judge: 0 }); $('.tbl .bar .btn-primary').click(); await wait(900); f.width = a[1]; f.height = a[0]; await wait(900); ok($('.mid.show') && !$('.k-ho'), 'still up on its side'); ok($('.tbl .bar .btn-primary').getBoundingClientRect().bottom <= W().innerHeight, 'button on the screen on its side'); f.width = a[0]; f.height = a[1]; await wait(900); ok($('.mid.show') && !$('.k-ho'), 'still up upright'); say('  done');
+  say(fails ? 'FINISHED WITH ' + fails + ' FAILURES' : 'ALL PASSED');
+}
+async function scene() {
+  var s = q.get('scene') || 'reveal';
+  await start({ judge: 0, n: +(q.get('n') || 4), deck: q.get('deck') || 'a2a', rules: q.get('two') ? { two: true } : {} });
+  if (q.get('card')) X().set(function (g) { var i = X().data().A.GRN.findIndex(function (x) { return x.n === q.get('card'); }); g.pile.p = g.pile.p.filter(function (c) { return c !== i; }).concat([i]); });
+  if (s === 'flip') return; $('.tbl .bar .btn-primary').click(); if (s === 'reveal') return; await wait(900); $('.tbl .bar .btn-primary').click(); await until(function () { return $('.k-ho'); }, 3000); if (s === 'cover') return; await hold();
+}
+until(function () { return W() && W().__a2a && W().Kit && D().readyState === 'complete'; }, 40000, 'game loads').then(function () { return wait(800); }).then(q.get('test') ? test : scene).catch(function (e) { log.hidden = false; say('STOPPED: ' + (e && e.message) + ' phase ' + (G() && G().phase)); });
+</script></body></html>
