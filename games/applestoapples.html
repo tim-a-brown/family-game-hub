@@ -36,6 +36,13 @@ html[data-theme="light"] .aa .score.judge .nm,html[data-theme="parchment"] .aa .
 .st{display:flex;align-items:center;gap:8px;margin:0 2px 12px;min-height:30px;}
 .st .msg{flex:1;min-width:0;font-weight:750;letter-spacing:-.01em;font-size:1rem;line-height:1.25;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);}
 .st .msg b{color:var(--c,#ffe08a);}
+/* Pass and play: who you are picking for, over the table on every turn, with the crown the judge wears in the scores */
+.st .msg.jd{display:flex;align-items:center;gap:10px;}
+.jd .cr{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);box-shadow:0 2px 6px rgba(0,0,0,.35);text-shadow:none;}
+.jd .cr .ico{width:23px;height:23px;}
+.jd .tx2{min-width:0;display:flex;flex-direction:column;gap:1px;}
+.jd .who2{font-size:1.22em;font-weight:800;line-height:1.15;overflow-wrap:anywhere;}
+.jd .do{font-size:.92em;font-weight:650;color:rgba(255,255,255,.82);}
 .tag{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:11px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:rgba(255,255,255,.88);font-size:.8rem;font-weight:700;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums;}
 .tag .ico{width:13px;height:13px;}
 .mid{display:flex;justify-content:center;align-items:flex-start;gap:14px;--cw:132px;}
@@ -315,6 +322,9 @@ html.lay-side .aa:has(> .scores) .tbl .felt-in > .st,html.lay-side .aa:has(> .sc
 html.lay-side .aa:has(> .scores) .tbl .felt-in > .sent{margin-top:6px;font-size:.88rem;padding:7px 10px;}
 html.lay-side .aa:has(> .scores) .tbl .felt-in > .why{font-size:.88rem;padding:7px 10px;}
 html.lay-side .aa:has(> .scores) .st{margin-bottom:6px;min-height:26px;}
+html.lay-side .jd .cr{width:26px;height:26px;} html.lay-side .jd .cr .ico{width:16px;height:16px;}
+html.lay-side .jd .tx2{flex-direction:row;align-items:baseline;gap:12px;} html.lay-side .jd .who2{font-size:1.08em;}
+html.lay-side .jd .do{white-space:nowrap;}
 html.lay-side .aa:has(> .scores) .tbl .felt-in{container-type:size;--mcw:clamp(46px, min(calc((100cqh - 54px) / 1.4), 18cqw), 104px);}
 html.lay-side .aa:has(> .scores) .mid{--cw:var(--mcw);gap:8px;grid-column:1;}
 html.lay-side .aa:has(> .scores) .mid.two .deck{display:none;}
@@ -798,7 +808,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
   function passFlow() {
     if (!G || G.mode !== 'pass' || pp.busy) return;
     var need = -1, msg = '', w = words(viewFor(-1));
-    if (G.phase === 'play') { need = nextPerson(G); msg = 'Pick a ' + w.ans + (G.shown ? ' for ' + G.prompt.map(function (c) { return raw(G.prKind, c).n || 'the ' + w.pr; }).join(' and ') : '') + '.'; if (G.deck === 'cah') msg = 'Pick ' + (G.pick > 1 ? G.pick + ' white cards' : 'a white card') + ' for the black card.'; }
+    if (G.phase === 'play') { need = nextPerson(G); msg = 'Pick a ' + w.ans + (G.shown ? ' for ' + G.prompt.map(function (c) { return raw(G.prKind, c).n || 'the ' + w.pr; }).join(' and ') : '') + '.'; if (G.deck === 'cah') msg = 'Pick ' + (G.pick > 1 ? G.pick + ' white cards' : 'a white card') + ' for the black card.'; msg = G.players[G.judge].name + ' is the ' + w.judge + '. ' + msg; }
     else if (G.phase === 'judge' && !G.players[G.judge].cpu) { need = G.judge; msg = 'You’re the ' + w.judge + '. Turn the cards over, read them out loud, and pick your favorite.'; }
     // nobody needs the device (the robots are picking, or a robot judges): every hand goes face down and the table plays on
     if (need < 0) { if (pp.viewer >= 0) { pp.viewer = -1; render(viewFor(-1)); } return; }
@@ -1142,7 +1152,10 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     else if (V.phase === 'play') msg = myTurn ? (V.rules.crab ? 'Worst fit wins' : V.deck === 'cah' ? (V.pick > 1 ? 'Pick ' + V.pick + ', in order' : 'Your pick') : V.prompt ? 'Your pick' : 'Play it blind') : meJ ? 'They’re picking for you' : V.mode === 'pass' && V.me < 0 && personPicks ? 'Pass it on' : 'Picking<span class="think"><i></i><i></i><i></i></span>';
     else if (V.phase === 'judge') { var unrev = V.subs.some(function (s) { return !s.c; }); msg = canJudge ? (unrev ? 'Turn them over' : V.rules.crab ? 'Pick the worst fit' : 'Pick a winner') : nameB(V, V.judge) + ' is judging<span class="think"><i></i><i></i><i></i></span>'; }
     else if (V.phase === 'result' && V.win) msg = V.win.p < 0 ? 'The ' + (V.deck === 'cah' ? 'Rando' : 'ghost') + ' steals it!' : nameB(V, V.win.p) + (V.win.p === V.me && V.mode !== 'pass' ? ' win!' : ' wins!');
-    felt.appendChild(el('div', { class: 'st' }, [el('div', { class: 'msg', html: msg }),
+    // pass and play: whoever holds the device sees who the judge is this round, over what there is to do
+    var jd = V.mode === 'pass' && (V.phase === 'play' || (V.phase === 'judge' && canJudge));
+    if (jd) msg = '<span class="cr">' + Kit.icon('crown') + '</span><span class="tx2"><span class="who2">' + nameB(V, V.judge) + ' is the ' + w.judge + '</span><span class="do">' + msg + '</span></span>';
+    felt.appendChild(el('div', { class: 'st' }, [el('div', { class: 'msg' + (jd ? ' jd' : ''), html: msg }),
       el('span', { class: 'tag', title: 'First to ' + V.target + ' wins', html: Kit.icon('trophy') + '<span>' + V.target + '</span>' }), el('span', { class: 'tag', text: 'Round ' + V.round })]));
 
     // The pile and the face-up card(s). Your turn to flip: the pile glows.
