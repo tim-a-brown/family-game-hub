@@ -27,6 +27,12 @@ function look(f,c){var d=f.contentDocument,w=f.contentWindow,r=[],m=d.querySelec
  var js=d.querySelector('.score.judge'),jr=js&&js.getBoundingClientRect(),cw=function(s){var e=d.querySelector(s);return e?Math.round(e.getBoundingClientRect().width):0;};
  return '"'+t+'" h='+Math.round(st.getBoundingClientRect().height)+' pageOver='+over+' card='+cw('.mid .prc')+' played='+cw('.plays .ac,.plays .pend')+' hand='+cw('.hand .ac')+' judgeChipOnScreen='+!!(jr&&jr.left>=0&&jr.right<=w.innerWidth+1)+(bad.filter(Boolean).length?' BAD '+Array.from(new Set(bad.filter(Boolean))).join(', '):'');}
 (async function(){try{
+ if(q.get('panels')){o.style.display='none';var z=(q.get('s')||'402x874').split('x').map(Number),k=+(q.get('z')||1),share={},lab=(q.get('labels')||'').split('|');W.style.gap='16px';
+  var P=q.get('panels').split(','),n=0;for(var x of P){var v=x.split(':'),f=await frame(v[0],z[0],z[1]);var d=f.parentNode;d.firstChild.textContent=lab[n++]||v[0];f.style.transform='scale('+k+')';f.style.transformOrigin='0 0';d.style.width=z[0]*k+'px';d.style.height=z[1]*k+30+'px';
+   var c={n:+(q.get('n')||6),st:v[1],deck:q.get('deck')||'a2a',j:q.get('j')?+q.get('j'):null};await put(f,c,{});var T=f.contentWindow.__a2a;if(!share.S)share.S=JSON.stringify(T.state());
+   T.set(function(g){var S=JSON.parse(share.S),ph=g.phase;Object.assign(g,S);if(c.st==='judge'||c.st==='pick'){g.players.forEach(function(p,i){if(i!==g.judge)g.subs.push({p:i,c:p.hand.splice(0,1),rev:c.st==='pick'});});g.phase='judge';}
+    if(c.st==='cover'){T.pp.viewer=-1;T.pp.busy=false;}});}
+  await wait(2500);document.title='READY';o.textContent='READY';o.style.display='block';return;}
  if(!q.get('sweep')){var z=(q.get('s')||'402x874').split('x').map(Number),c={n:+(q.get('n')||6),st:q.get('st')||'turn',deck:q.get('deck')||'a2a',rule:q.get('rule'),cpu:q.get('cpu'),long:q.get('long'),j:q.get('j')?+q.get('j'):null},share={},out=[];
   for(var v of q.get('only')?[q.get('only')]:['before','after']){var f=await frame(v,z[0],z[1]);await put(f,c,share);await wait(1800);out.push(v+': '+look(f,c));}
   o.textContent='DONE\n'+out.join('\n');return;}
