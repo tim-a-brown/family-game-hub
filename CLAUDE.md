@@ -2348,6 +2348,16 @@ Underlying principles for everything:
   at the top of the arc and stops slowing once the ball meets the back or the board. **Only the ring that scores lights**, or
   the hot ring; a pipe that is only knocked stays dark, and where a ball strikes there is a faint ring of light (`pings`,
   opacity .13, a quarter of a second).
+- **Nothing is drawn on the board while a ball rolls, and there is room behind the 100s** (Tim, 2026-12-22: "there are ghost
+  white circles on the board while rolling. the roll power can have 1% more added. there should be a little more space behind
+  the 100s to overshoot them if overrolling"). This replaces what is said in this section of rings of light where a ball
+  strikes (`pings`, `knock`: gone), the Hints landing ring (gone; Hints draw only the dotted aim line on the lane) and the
+  board's length. A flick's speed is 1% more (4.17 m/s at the most). The board is 0.79 m long (0.70 before), so 9 cm more lies
+  between the 50 and the 100s and the padded ledge, and an overrolled ball comes down behind them and rolls back past them to
+  the 10. In each top corner a slanted guide (`GUIDE`, 0.11 m tall) runs from the side wall to the back of the 100 cup: without
+  it a ball could lodge between the cup and the wall or leave over the wall. A landing's code still counts 63rds of 0.70 m,
+  with letters added for the space past it, so older games' charts are unchanged. Robots: Easy 219, Normal 260, Hard 409,
+  Expert 496. The hardest flicks at a corner score a 100 less often than before (7 in 100, from 34).
 - **The rumble** (Tim, the same day: "a good rumble from the skee ball as it goes up the alley"): `rumbleBuf` in
   boardwalk.html makes three seconds of a ball on a hollow wooden alley once (two thirds of it above 100 Hz, so a phone's
   speaker plays it), and `Snd.rumble(v, on)` sets its loudness, pitch and brightness from the ball's speed on every frame

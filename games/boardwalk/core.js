@@ -21,7 +21,7 @@
   var HUMP = { z: 3.30, len: 0.22, ang: 0.95 };   // the ramp: starts at z, curves up over len, leaves at ang (steep, so a ball rises and comes down on the board: Tim, 2026-12-22)
   HUMP.S = Math.tan(HUMP.ang); HUMP.h = HUMP.len * HUMP.S * 0.5;   // (its slope grows smoothly from flat to the launch angle, so the ball leaves along it)
   var TILT = 0.68;                     // the board's tilt (about 39 degrees)
-  var BOARD = { z: 3.86, y: 0.02, len: 0.70, half: 0.30 };
+  var BOARD = { z: 3.86, y: 0.02, len: 0.79, half: 0.30 };   // (room behind the 50 and the 100s for a ball that overshoots them: Tim, 2026-12-22)
   var ST = Math.sin(TILT), CT = Math.cos(TILT);
 
   // Rings and cups: c the center (u, v), r the lip radius, h the hole (u, v, radius), pts what it scores, t where its
@@ -35,7 +35,7 @@
   // depth below the 30, so the 20 is the crescent under the cups with a hole their size. The 10 is a curve under the 20
   // (`arc`: its front half only) whose radius is the board's half width, so its inside meets each side wall with no step
   // and a ball that misses up top rolls down the walls into the 10. The 50 is a cup just above the 20, a little below
-  // the two 100s, which sit flush in the top corners against the side walls and the backboard. The pipes are 6 to 8 cm
+  // the two 100s, which sit flush in the top corners against the side walls, with room behind them for a ball that rolls too far. The pipes are 6 to 8 cm
   // tall so their labels read. Each hole sits where a ball comes to rest in its band.
   var RINGS = [
     { id: 10, pts: 10, c: [0, 0.356], r: 0.306, arc: 1, lip: 0.12, h: [0, 0.098, 0.04], t: 0.1 },
@@ -126,6 +126,9 @@
     pad: { e: 0.16, mu: 0.3 }
   };
   var TRIM = { h: 0.14 };              // the purple ledge along the board's top edge stands this high off the board
+  // a slanted guide in each top corner, from the side wall down to the back of the 100 cup: a ball that overshoots the 100 can't
+  // lodge between the cup and the wall, it rolls off toward the middle. (a and b are its ends, as u and v on the right side)
+  var GUIDE = { a: [0.30, 0.79], b: [0.262, 0.712], h: 0.11 };
   var LIP = 0.4;                       // how much of its rolling spin a ball keeps as it leaves the ramp
   // the cushion on the ledge, the back and the ceiling: how deep, how hard it slows a ball sinking in, how much it drags on one
   // pressed into it, and how it eases the ball off again
@@ -205,6 +208,19 @@
         var hit = touch(nu, nv, nh, MAT.pipe), push = WALL + R - dist;
         u += nu * push; v += nv * push; H += nh * push;
         if (hit > 0.3) { var first = landed(hit); if (first && nh > 0.35 && Math.abs(nr) > 0.45) hopped = 1; if (!first || hit > 0.8) say(nh > 0.35 ? 'rim' : 'lip', hit, rg.id); }
+      }
+      // the guides in the top corners, behind the 100s
+      if (v > GUIDE.b[1] - WALL - R && H < GUIDE.h + WALL + R) {
+        var gs = u > 0 ? 1 : -1, gx = GUIDE.a[0] - GUIDE.b[0], gy = GUIDE.a[1] - GUIDE.b[1], gu = u * gs - GUIDE.b[0], gw = v - GUIDE.b[1];
+        var gf = Math.max(0, Math.min(1, (gu * gx + gw * gy) / (gx * gx + gy * gy))), gdx = gu - gf * gx, gdy = gw - gf * gy, gup = Math.max(0, H - GUIDE.h);
+        // (everything between the guide and the wall is solid, so a ball there is on top of it)
+        if (gdx * gy - gdy * gx > 0) { gdx = 0; gdy = 0; }
+        var gd = Math.sqrt(gdx * gdx + gdy * gdy + gup * gup);
+        if (gd > 1e-6 && gd < WALL + R) {
+          var gh1 = touch(gdx / gd * gs, gdy / gd, gup / gd, MAT.side), gp = (WALL + R - gd) / gd;
+          u += gdx * gp * gs; v += gdy * gp; H += gup * gp;
+          if (gh1 > 0.35 && !landed(gh1)) say('side', gh1);
+        }
       }
       // the board, or the hole in it
       if (H < R) {
@@ -379,16 +395,17 @@
 
   // ── Where every ball went: the board drawn to scale ─────────────────────────
   // A ball's landing (the spot where it first touched the board) kept as two letters, its u and its v.
-  var LC = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+  // (v is counted in 63rds of 0.70, the board's length when the first games were kept; the last letters are for the space past that)
+  var LC = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_+~!$()=:', LCV = 0.70;
   function landCode(res) {
     var l = res && res.land; if (!l) return '..';
-    var a = Math.round((l.u + BOARD.half) / (BOARD.half * 2) * 63), b = Math.round(l.v / BOARD.len * 63);
-    return LC.charAt(Math.max(0, Math.min(63, a))) + LC.charAt(Math.max(0, Math.min(63, b)));
+    var a = Math.round((l.u + BOARD.half) / (BOARD.half * 2) * 63), b = Math.round(l.v / LCV * 63);
+    return LC.charAt(Math.max(0, Math.min(63, a))) + LC.charAt(Math.max(0, Math.min(LC.length - 1, b)));
   }
   function landOf(code) {
     if (!code || code.length < 2 || code === '..') return null;
     var a = LC.indexOf(code.charAt(0)), b = LC.indexOf(code.charAt(1)); if (a < 0 || b < 0) return null;
-    return { u: a / 63 * BOARD.half * 2 - BOARD.half, v: b / 63 * BOARD.len };
+    return { u: a / 63 * BOARD.half * 2 - BOARD.half, v: b / 63 * LCV };
   }
   var BAND = { 10: '#1f4fb0', 20: '#0f8a82', 30: '#c18b10', 40: '#d2541a', 50: '#c4234a', 100: '#8f2fb0' };
   // balls: [{c: color, k: hole code ('0' nothing, '1' to '5', 'L' or 'R'), l: landing code or '', last: true for the newest}]
@@ -474,7 +491,7 @@
     return s + lines + dots + '</svg>';
   }
 
-  var API = { G: G, R: R, LANE: LANE, HUMP: HUMP, TILT: TILT, BOARD: BOARD, RINGS: RINGS, CODE: CODE, UNCODE: UNCODE,
+  var API = { G: G, R: R, LANE: LANE, HUMP: HUMP, TILT: TILT, GUIDE: GUIDE, BOARD: BOARD, RINGS: RINGS, CODE: CODE, UNCODE: UNCODE,
     world: world, humpY: humpY, humpSlope: humpSlope, roll: roll, landing: landing, lane: lane, regionAt: regionAt, aims: aims,
     robotShot: robotShot, LEVELS: LEVELS, rng: rng, MODES: MODES, hotRing: hotRing, tickets: tickets,
     landCode: landCode, landOf: landOf, chart: chart };

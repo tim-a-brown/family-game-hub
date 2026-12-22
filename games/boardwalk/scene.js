@@ -560,6 +560,13 @@ export function create(canvas, opts) {
       const st = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, B.len + 0.06), new THREE.MeshBasicMaterial({ color: s > 0 ? '#ff3fa4' : '#2ad4ff' })); st.position.copy(BL(s * (B.half + 0.001), B.len / 2, 0.11)); bd.add(st); };
     side(-1); side(1);
     const back = new THREE.Mesh(new THREE.BoxGeometry(B.half * 2 + 0.12, 0.16, 0.06), M.cabSide); back.position.copy(BL(0, B.len + 0.03, 0.06)); bd.add(back);
+    // the slanted guides in the top corners, behind the 100s (core.js's GUIDE)
+    [-1, 1].forEach(sd => {
+      const g = C.GUIDE, sh = new THREE.Shape();
+      sh.moveTo(-sd * B.half, g.a[1]); sh.lineTo(-sd * g.b[0], g.b[1]); sh.lineTo(-sd * B.half, g.b[1]); sh.closePath();
+      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: g.h, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: '#4a2f94', roughness: 0.6, metalness: 0, side: THREE.DoubleSide }));
+      m.rotation.x = Math.PI / 2; m.position.y = g.h; bd.add(m);   // (the shape is drawn flat on the board and stands up to the guide's height)
+    });
     // the bumper along the ledge's face: a vinyl roll the ball sinks into (core.js's PAD)
     const roll = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, B.half * 2 - 0.05, 6, 16), new THREE.MeshStandardMaterial({ color: '#7a4fd8', roughness: 0.62, metalness: 0 }));
     roll.rotation.z = Math.PI / 2; roll.position.copy(BL(0, B.len - 0.002, 0.114)); bd.add(roll);
@@ -617,11 +624,9 @@ export function create(canvas, opts) {
   const trail = [];
   const trailMat = new THREE.MeshBasicMaterial({ color: '#ff8a2a', transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending });
   for (let i = 0; i < 16; i++) { const t = new THREE.Mesh(new THREE.SphereGeometry(R * (1 - i / 22), 10, 8), trailMat.clone()); t.visible = false; scene.add(t); trail.push(t); }
-  // the aim: a dotted line down the lane and a ring where the ball would land
+  // the aim: a dotted line down the lane
   const aimDots = [];
   for (let i = 0; i < 14; i++) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.008, 12), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.85, depthWrite: false })); d.rotation.x = -Math.PI / 2; d.visible = false; scene.add(d); aimDots.push(d); }
-  const landMark = new THREE.Mesh(new THREE.RingGeometry(0.022, 0.032, 32), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.9, depthWrite: false }));
-  landMark.rotation.x = -Math.PI / 2; landMark.visible = false; bd.add(landMark);
 
   // the room's reflections are for the chrome; everything else catches only a little of them
   scene.traverse(o => { const m = o.material; if (m && m.isMeshStandardMaterial) m.envMapIntensity = m.metalness > 0.8 ? 0.55 : m === M.maple ? 0.12 : 0.25; });
@@ -714,22 +719,6 @@ export function create(canvas, opts) {
     dirty = 2;
   }
   function setFire(on) { fire = !!on; ball.material = fire ? M.fireBall : M.ball; dirty = 2; }
-  // a knock against a pipe, a cup's rim or a wall: a faint ring of light where the ball struck. The pipe itself stays dark:
-  // only the ring that scores lights, or the hot one (Tim, 2026-12-22)
-  const pings = [];
-  for (let i = 0; i < 4; i++) {
-    const pm = new THREE.Mesh(new THREE.RingGeometry(0.6, 1, 28), new THREE.MeshBasicMaterial({ color: '#fff4d0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
-    pm.visible = false; pm.userData.t = 0; scene.add(pm); pings.push(pm);
-  }
-  function knock(e) {
-    const k = Math.min(1, (e.sp || 0.5) / 1.6);
-    if (e.u == null) return;
-    const pm = pings.reduce((a, b) => (a.userData.t < b.userData.t ? a : b));
-    // the ring of light lies where the ball struck: on the board or on top of a rim
-    const rim = e.k === 'rim' && e.r != null ? C.RINGS.find(q => String(q.id) === String(e.r)) : null, w = C.world(e.u, e.v, -R + 0.003 + (rim ? rim.lip + 0.008 : 0));
-    pm.position.copy(V(w[0], w[1], w[2])); pm.rotation.set(-Math.PI / 2 + C.TILT, 0, 0);
-    pm.userData.t = performance.now(); pm.userData.k = 0.5 + 0.5 * k; pm.visible = true;
-  }
   function flashHole(id, big) {
     const gl = holeGlow[id]; if (!gl) return;
     gl.userData.t = performance.now(); gl.userData.big = big;
@@ -737,7 +726,8 @@ export function create(canvas, opts) {
 
   // the aim from the page while a finger is down: x the release, a the angle, s the speed (null to hide)
   function showAim(shot, hints) {
-    if (!shot) { aimDots.forEach(d => { d.visible = false; }); landMark.visible = false; dirty = 2; return; }
+    // (only the dotted line on the lane: nothing is drawn on the board while a ball is thrown or rolling. Tim, 2026-12-22)
+    if (!shot || !hints) { aimDots.forEach(d => { d.visible = false; }); if (shot) placeBall(shot.x); dirty = 2; return; }
     placeBall(shot.x);
     const len = 0.35 + Math.min(1.6, Math.max(0, shot.s - 1.5) * 0.35);
     aimDots.forEach((d, i) => {
@@ -745,10 +735,6 @@ export function create(canvas, opts) {
       d.position.copy(V(shot.x + Math.tan(shot.a) * (z - 0.12), 0.002, z)); d.visible = true;
       d.material.opacity = 0.85 * (1 - f * 0.6);
     });
-    if (hints) {
-      const L = C.landing(shot);
-      if (L) { landMark.position.copy(BL(L.u, L.v, 0.003)); landMark.visible = true; } else landMark.visible = false;
-    } else landMark.visible = false;
     dirty = 2;
   }
 
@@ -802,14 +788,6 @@ export function create(canvas, opts) {
       g.material.opacity = o; g.scale.setScalar(1 + (1 - o) * (g.userData.big ? 1.4 : 0.6));
       if (lipsAll[k] && hot !== (k === 'L' || k === 'R' ? 100 : +k)) lipsAll[k].forEach(m => { m.emissiveIntensity = o * 1.1; });
     });
-    // the faint rings of light where a ball struck
-    pings.forEach(pm => {
-      if (!pm.visible) return;
-      const d = (now - pm.userData.t) / 1000;
-      if (d > 0.25) { pm.visible = false; return; }
-      const f = d / 0.25; pm.scale.setScalar(R * (1.1 + 0.9 * f) * pm.userData.k); pm.material.opacity = 0.13 * (1 - f) * pm.userData.k;
-      anim = true;
-    });
     if (shotRun) {
       // the shot's own clock: it runs a little slower while the ball turns over at the top of its arc, so the eye can catch it
       // (the path and its events are on this clock too); a ball that has met the back falls at its own speed
@@ -862,7 +840,7 @@ export function create(canvas, opts) {
         // the fire trail
         if (fire) trail.forEach((tm, i) => { const q = s.pts[Math.max(0, s.i - i * 2)]; if (q) { tm.position.copy(V(q[0], q[1], q[2])); tm.visible = true; tm.material.opacity = 0.55 * (1 - i / trail.length); } });
       }
-      while (s.evs.length && s.evs[0].t <= el) { const e = s.evs.shift(); if (e.k === 'lip' || e.k === 'rim' || e.k === 'side') knock(e); s.on && s.on(e.k, e); }   // (the padded back takes a ball quietly: no ring of light)
+      while (s.evs.length && s.evs[0].t <= el) { const e = s.evs.shift(); s.on && s.on(e.k, e); }
       // the camera leans in while the ball is up the alley
       // (it follows the ball's progress up the alley, so it slows as the ball slows on the ramp, and eases by time, not frames)
       const pg = s.prog, target = el < s.T ? pg * pg * (3 - 2 * pg) : 0;

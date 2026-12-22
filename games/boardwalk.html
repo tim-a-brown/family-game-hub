@@ -211,7 +211,7 @@
         { id: 'fire', label: 'Fireballs', value: 'on',
           choices: [['on', 'On', 'Three balls in a row of 40 or more set your next ball on fire, and a fireball scores double.'], ['off', 'Off', 'Every ball scores what its hole is worth.']] },
         { id: 'hints', label: 'Hints', value: 'on',
-          choices: [['on', 'On', 'As you flick, a dotted line shows your aim and a ring on the target shows where the ball will come down.'], ['off', 'Off', 'No aim line and no landing ring: judge the flick yourself.']] },
+          choices: [['on', 'On', 'As you flick, a dotted line on the lane shows your aim.'], ['off', 'Off', 'There is no aim line, so you judge the flick yourself.']] },
         { id: 'level', robot: true, label: 'Computer skill', value: 'normal', choices: LEVELS }
       ],
       onStart: function (cfg) { start(cfg); }
@@ -753,8 +753,8 @@
     d.up = true;
     // the speed eases off as the flick gets harder, as an arm does (Tim, 2026-12-22: "a strong roll should often land at or
     // just beyond the deep 100 or 50 marks"): a gentle 0.6 rolls the 10s and 20s, 1.1 the 30s and 40s, 1.6 comes down short of
-    // the 50, 2 to 3 on the 50 or the 100s or just past them, and the hardest flick (4.13 m/s) only brushes the padded ledge
-    var s = 2.2 + 1.93 * (1 - Math.exp(-Math.max(0, vy - 0.15)));
+    // the 50, 2 to 3 on the 50 or the 100s or just past them, and the hardest flick (4.17 m/s) only brushes the padded ledge
+    var s = 1.01 * (2.2 + 1.93 * (1 - Math.exp(-Math.max(0, vy - 0.15))));   // (1% more: Tim, 2026-12-22)
     var ang = Math.max(-0.11, Math.min(0.11, Math.atan2(vx, vy) * 0.165));   // the 100s are at about 0.06, so a flick can miss them wide
     // the curve: how far the middle of the upward stroke strayed from the straight line between its ends
     var w = 0, upPts = pts.filter(function (p, i) { return i === 0 || p[2] <= pts[0][2]; });
