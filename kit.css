@@ -1517,6 +1517,11 @@ button.k-name:active{transform:scale(.97);background:var(--w12);}
   background:radial-gradient(120% 80% at 50% 20%, var(--ho-glow) 0%, var(--bg) 70%);opacity:1;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 .k-ho.show{opacity:1;}
+/* Turning the device while the cover is up never shows the table under it: a game that glides to its new shape (Kit.glide,
+   View Transitions) draws the pieces it moves above the whole page, the cover included. The table is not drawn at all until
+   the cover lifts, and a glide already on its way when the cover goes up is dropped. */
+body:has(> .k-ho.show) > #app{visibility:hidden;}
+html:has(> body > .k-ho.show)::view-transition{display:none;}
 .k-ho.lift{opacity:0;transform:translateY(-12px);transition:opacity .3s, transform .3s var(--ease);}
 .k-ho-in{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;max-width:360px;}
 .k-ho-av{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--c);color:#fff;font:400 2.6rem/1 var(--display);
