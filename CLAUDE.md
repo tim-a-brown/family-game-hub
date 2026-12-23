@@ -2391,6 +2391,23 @@ Underlying principles for everything:
   short of the board, 1.75 m on an upright phone, so the whole board with both 100s stays in view), looking down at the board's
   middle: the 10's hole shows behind its front lip. It eases back as the next ball comes up. A roll that never reaches the board
   keeps the old view.
+- **The ball goes with the finger until it is thrown** (Tim, 2026-12-22: "skee ball should follow the user's finger (up to an
+  appropriate distance) until thrown"). This replaces the still ball and the fixed release of the notes below. `follow` in
+  boardwalk.html finds the lane point under the finger (`SC.pick`) and hands it to `holdBall` in scene.js: the ball keeps by the
+  finger across the lane (0.2 m either side of the middle, as before, so hugging a wall is no easy 100) and up it, one to one
+  for `FREE` 0.6 m, then easing to a stop `EASE` 0.3 m on, 0.9 m from its place in all, about a quarter of the lane. It moves up
+  no faster than a hard throw rolls (`HAND` 4.5 m/s), so in a flick it is already rolling as the finger lifts. Below its place it
+  still pulls back (`pullTo`). A finger that comes down off the ball moves it from where it is. Let go under 0.45 screen heights
+  a second, a canceled touch, a lost mouse button or a resize: the ball rolls back to its place, nothing thrown (`letGo`). A
+  second finger does nothing while the first holds the ball. **A flick hits what it always hit**: `C.throwFrom` takes the flick's
+  aim from where the flick began (`shotFrom`'s `from`: back from its end while the finger moved at a good part of its speed),
+  finds where that lands, and rolls there from the ball's real place; `lane` starts at `shot.z` with the friction of the skipped
+  boards taken off, so it meets the ramp as fast. Over 6,000 made-up flicks the average score is within a point or so a ball of
+  the old throw's. Robots are unchanged. The demo's flick is nudged until it drops in the hole it wants (`rigged`).
+- **No dots on the lane** (Tim, the same day: "remove the directional dots that show up in the lane"): the dotted aim line and the
+  five small painted arrows short of the ramp are gone, and with them the Hints option, which drew nothing else.
+- **Play again** reads the people and settings from the game just played (`sameAgain`). They used to be kept aside by the setup
+  (`last`), so a game resumed from a save had none and the button threw.
 - **The loading bar** (Tim, 2026-12-22: "Setting up the alley loader needs a progress bar because it looks like it gets
   stuck"): a ball rolls up a small lane (`.bw-load`, `loadBar`, `showBar` in boardwalk.html). The 3D code is fetched first and
   counted by bytes (`getCode`, `PARTS`: a new three.js add-on used by scene.js goes in that list), and that starts while the
