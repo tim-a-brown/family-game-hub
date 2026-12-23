@@ -1,0 +1,56 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Skee-ball check</title>
+<style>body{margin:0;background:#444;color:#fff;font:13px/1.35 system-ui;display:flex;gap:10px;align-items:flex-start}iframe{border:0;background:#000;flex:none}#s{padding:8px;max-width:520px}#log{white-space:pre-wrap;font-family:monospace;font-size:12px}button{margin:2px;padding:6px}</style>
+<iframe id="f"></iframe><div id="s"><div id="b"></div><div id="log"></div></div>
+<script>
+// Throwaway: plays Skee-ball in a frame of a phone's or a tablet's size with real pointer events, and writes down what happened.
+var q = new URLSearchParams(location.search), W = +(q.get('w') || 393), H = +(q.get('h') || 780), f = document.getElementById('f'), L = document.getElementById('log');
+f.width = W; f.height = H;
+if (!localStorage.getItem('my_name')) localStorage.setItem('my_name', 'Tester');
+function log(t) { L.textContent += t + '\n'; }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+async function until(fn, ms, what) { var t = Date.now(); while (Date.now() - t < ms) { try { var v = fn(); if (v) return v; } catch (e) {} await wait(60); } throw new Error('timed out: ' + what); }
+function w() { return f.contentWindow; }
+function B() { return w().__bw; }
+function load(url) { return new Promise(function (r) { f.onload = function () { w().addEventListener('error', function (e) { log('  PAGE ERROR: ' + e.message); }); w().addEventListener('unhandledrejection', function (e) { log('  REJECTION: ' + (e.reason && e.reason.message)); }); r(); }; f.src = url; }); }
+function ev(type, x, y, o) { var v = B().view(), e = new (w().PointerEvent)(type, Object.assign({ bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 7, pointerType: 'touch', isPrimary: true, button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : 1 }, o || {})); (v.querySelector('canvas') || v).dispatchEvent(e); }
+function rest() { return B().scene().screenOf(0, .03, .12); }
+// a flick: v screen heights a second, dx sideways as a part of the way up, over ms
+async function flick(v, dx, ms) {
+  var p = rest(), h = Math.max(520, Math.min(1000, B().view().clientHeight)), n = 0, t0 = performance.now();
+  ev('pointerdown', p.x, p.y);
+  await new Promise(function (r) { (function go() { var t = Math.min(ms, performance.now() - t0), d = v * h * t / 1000; if (t > 0) ev('pointermove', p.x + d * dx, p.y - d); if (t >= ms) { ev('pointerup', p.x + d * dx, p.y - d); r(); } else setTimeout(go, 6); })(); });
+}
+async function ready() { await until(function () { return B().ready() && !B().busy(); }, 25000, 'the next ball'); await wait(120); }
+function btn(txt) { return [].slice.call(w().document.querySelectorAll('button')).filter(function (b) { return b.textContent.trim().indexOf(txt) === 0 && b.offsetParent; })[0]; }
+async function setupStart() { var b = await until(function () { return btn('Start') || btn('Play'); }, 15000, 'the setup’s start'); await wait(500); b.click(); await until(function () { return B().get(); }, 5000, 'a game'); }
+async function playOut(real) {
+  var k = 0;
+  while (B().get() && !B().get().over) {
+    await ready(); if (B().get().over) break;
+    if (k >= real) { B().finish('123451234'.slice(B().get().players[B().get().cur].b.length)); break; }
+    var n = B().get().players[0].b.length; await flick([2, 2.6, 3, 3.4][k % 4], [0, .1, -.15][k % 3], 150); k++;
+    await until(function () { return B().get().over || B().get().players[0].b.length > n || B().get().cur !== 0; }, 25000, 'the ball to finish');
+  }
+  await wait(900);
+}
+async function again(name) {
+  // the high-score card, when it comes first
+  await until(function () {
+    var d = w().document; if (d.querySelector('.k-win .card')) return true;
+    var b = btn('Continue') || btn('Done') || btn('Save') || btn('OK'); if (b) b.click(); return false; }, 30000, 'the results card');
+  await wait(700);
+  var old = B().get(), b = btn('Play again'); b.click(); await wait(900);
+  var s = B().get(), ok = s && s !== old && !s.over && s.players.every(function (p) { return p.b === ''; });
+  log((ok ? 'PASS ' : 'FAIL ') + name + ': Play again ' + (ok ? 'started a new game' : 'did NOT start a new game') + (s ? ' (over=' + s.over + ', players ' + s.players.map(function (p) { return p.name + (p.cpu ? '*' + p.level : ''); }).join(',') + ', ' + s.mode + ')' : ''));
+  return ok;
+}
+var T = {
+  async fresh() { localStorage.removeItem('boardwalk_state'); await load('games/boardwalk.html'); await setupStart(); log('A game from the setup'); for (var i = 1; i <= 4; i++) { await playOut(i === 1 ? 9 : 1); if (!await again('fresh, replay ' + i)) return; } },
+  async resumed() { localStorage.removeItem('boardwalk_state'); await load('games/boardwalk.html'); await setupStart(); await ready(); await flick(2.5, 0, 150); await until(function () { return B().get().players[0].b.length === 1 && !B().busy(); }, 25000, 'ball one'); await wait(300);
+    log('Left and came back after one ball'); await load('games/boardwalk.html'); await until(function () { return B() && B().get() && B().scene(); }, 40000, 'the saved game'); for (var i = 1; i <= 3; i++) { await playOut(1); if (!await again('came back mid-game, replay ' + i)) return; } }
+};
+function bt(t, fn) { var b = document.createElement('button'); b.textContent = t; b.onclick = async function () { log('— ' + t + ' at ' + W + ' x ' + H); try { await fn(); log('— finished: ' + t); } catch (e) { log('  STOPPED: ' + e.message); } }; document.getElementById('b').appendChild(b); }
+Object.keys(T).forEach(function (k) { bt('Run ' + k, T[k]); });
+bt('Just open', function () { return load('games/boardwalk.html'); });
+if (q.get('run')) (async function () { for (var k of q.get('run').split(',')) { log('— ' + k + ' at ' + W + ' x ' + H); try { await T[k](); } catch (e) { log('  STOPPED: ' + e.message); } } log('ALL FINISHED'); })();
+</script>
