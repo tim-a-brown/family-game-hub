@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   var cv = document.createElement('canvas');
-  cv.id = 'jr-bg'; cv.setAttribute('aria-hidden', 'true');
+  cv.id = 'jr-bg'; cv.setAttribute('aria-hidden', 'true'); cv.setAttribute('data-edge', '');   // (the top edge's color comes from it, kit.js)
   document.body.insertBefore(cv, document.body.firstChild);
   var gl = null;
   try { gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: true }); } catch (e) {}

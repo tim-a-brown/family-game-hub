@@ -1398,7 +1398,7 @@ window.dispatchEvent(new Event('cab3d-ready'));
       PAINT[k](L, rand);
       layers = [];
       ['back', 'wall', 'mid', 'floor'].forEach(function (n) {
-        var c = L[n].c; c.className = 'sc-l sc-' + n; c.style.width = FW + 'px'; c.style.height = FH + 'px';
+        var c = L[n].c; c.className = 'sc-l sc-' + n; c.setAttribute('data-edge', ''); c.style.width = FW + 'px'; c.style.height = FH + 'px';
         var hold = document.createElement('div'); hold.className = 'sc-hold' + (n === 'back' && extra && extra.rock && !reduce ? ' rock' : ''); hold.appendChild(c);
         root.appendChild(hold); layers.push({ el: hold, depth: L[n].depth });
       });
