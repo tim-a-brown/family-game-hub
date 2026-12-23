@@ -30,6 +30,13 @@ reloads when its own keys arrive newer from another device. A new game needs not
 one device (online seats/table codes, device ids, caches, emulator settings) go in `ST_DEVICE` in sync.js. Renaming
 any game's storage key loses that saved data on every device.
 
+**The top edge in the installed app** (Tim, 2026-12-23: the iPhone frosted the greeting, logo and buttons under the
+clock). iOS leaves the top sharp only when a solid, full-width, fixed box is topmost there, so kit.js keeps one, `#k-edge`,
+on every page, in the color of whatever is at the top (page, stuck bar, full-screen layer, dimmed page behind a sheet),
+read from the CSS. A page with a drawn backdrop marks its canvas `data-edge`; one with a picture sets `--edge` (a hex
+color) on `<html>`. Keep a bar's buttons 5px or more from the top. It runs only in the app on an iPhone or iPad
+(`navigator.standalone`); a desktop browser never shows the frost, so only a real device proves it.
+
 ## How Tim works with Claude
 
 Tim plans and requests changes in chat, proofs them on a preview URL, then says
