@@ -28,6 +28,30 @@ body{overflow-x:hidden;}
 .aa .score .pt{display:flex;align-items:center;gap:5px;}
 .aa .score .pt i{display:inline-block;width:11px;height:15px;border-radius:2.5px;background:var(--pc,#2f9b44);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),0 1px 2px rgba(0,0,0,.3);}
 .aa .score .ok{color:var(--green);}
+/* A phone or a tablet (.cmp, set by fitScores): everyone's name and score at once, nothing to scroll. Each chip is the
+   name with the number under it and the check, dots or ghost beside the number; --k chips to a row, more rows when
+   the chips would be too narrow. */
+.aa .scores.cmp{--g:5px;flex-wrap:wrap;justify-content:center;gap:var(--g);overflow:visible;padding:9px 0 6px;margin:0 0 2px;}
+.aa .scores.cmp .score{flex:0 0 calc((100% - (var(--k,4) - 1) * var(--g)) / var(--k,4));box-sizing:border-box;min-width:0;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;gap:0 5px;padding:4px 3px 5px;border-width:0;border-radius:12px;}
+.aa .scores.cmp .nm{flex:0 0 100%;max-width:none;text-align:center;font-size:var(--nf,12px);line-height:1.25;letter-spacing:-.015em;}
+.aa .scores.cmp .pt{font-size:1.2rem;line-height:1.1;}
+.aa .scores.cmp .pt i{width:9px;height:12px;border-radius:2px;}
+.aa .scores.cmp .sub.nil,.aa .scores.cmp .score:is(.judge,.gone) .sub{display:none;}
+.aa .scores.cmp.roomy .score.judge .sub{display:flex;}
+.aa .scores.cmp.roomy .pt{font-size:1.35rem;}
+.aa .scores.cmp.wide .pt{font-size:1.5rem;}
+.aa .scores.cmp .score.gone .nm{text-decoration:line-through;}
+.aa .scores.cmp .think{gap:2px;}
+.aa .scores.cmp .think i{width:4px;height:4px;}
+.aa .scores.cmp.slim .pt i{display:none;}
+/* (a table of 13 or more online, or a very small phone: the rows close up, so your hand keeps its place) */
+.aa .scores.cmp.dense{--g:4px;padding:8px 0 3px;}
+.aa .scores.cmp.dense .score{padding:2px 3px 3px;}
+.aa .scores.cmp.dense .nm{line-height:1.2;}
+.aa .scores.cmp.dense .pt{font-size:1.05rem;line-height:1.05;}
+.aa .scores.cmp .crown{width:19px;height:19px;top:-9px;right:-4px;}
+.aa .scores.cmp .crown .ico{width:12px;height:12px;}
+.aa .scores.cmp .score.judge .nm{box-sizing:border-box;padding-right:7px;}   /* (the crown never lies on the name) */
 html[data-theme="light"] .aa .score.judge .nm,html[data-theme="parchment"] .aa .score.judge .nm{color:color-mix(in srgb,var(--c) 45%,var(--text));}
 
 /* The table */
@@ -36,6 +60,17 @@ html[data-theme="light"] .aa .score.judge .nm,html[data-theme="parchment"] .aa .
 .st{display:flex;align-items:center;gap:8px;margin:0 2px 12px;min-height:30px;}
 .st .msg{flex:1;min-width:0;font-weight:750;letter-spacing:-.01em;font-size:1rem;line-height:1.25;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);}
 .st .msg b{color:var(--c,#ffe08a);}
+/* Pass and play: who you are picking for, over the table on every turn, with the crown the judge wears in the scores.
+   It takes no more height than the line it replaces (the margins), so the cards keep their size */
+.st .msg.jd{display:flex;align-items:center;gap:9px;min-height:34px;margin:-2px 0 -4px;}
+.jd .cr{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);box-shadow:0 2px 6px rgba(0,0,0,.35);text-shadow:none;}
+.jd .cr .ico{width:21px;height:21px;}
+.jd .jl{min-width:0;display:flex;flex-direction:column;}
+.jd .jn{font-size:1.22em;font-weight:800;line-height:1.1;overflow-wrap:anywhere;}
+.jd .jn.lg{font-size:1.04em;}
+.st .msg.jd b{color:color-mix(in srgb,var(--c) 64%,#fff);}
+@media (max-width:360px){ .jd .jn{font-size:1.04em;} .st .msg.jd{gap:7px;} .jd:has(.do) .cr{display:none;} }
+.jd .do{font-size:.86em;font-weight:650;line-height:1.15;color:rgba(255,255,255,.85);}
 .tag{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:11px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:rgba(255,255,255,.88);font-size:.8rem;font-weight:700;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums;}
 .tag .ico{width:13px;height:13px;}
 .mid{display:flex;justify-content:center;align-items:flex-start;gap:14px;--cw:132px;}
@@ -269,6 +304,13 @@ html[data-theme="light"] .aa .score.judge .nm,html[data-theme="parchment"] .aa .
 .cah-row.leave,.cah-row.leave ~ .cah-hide{transition:opacity .4s, transform .4s;opacity:0;transform:scale(.9);}
 @keyframes arrive{0%{transform:translateY(16px) scale(.92);opacity:0;}60%{box-shadow:0 0 0 6px rgba(255,255,255,.35);}100%{transform:none;opacity:1;box-shadow:0 0 0 0 rgba(255,255,255,0);}}
 
+/* Pass and play, the card just turned over: large enough to read out to the table, until the judge passes the device on
+   (the desk already draws it as large as the table's height allows) */
+html:not(.lay-side):not(.aa-dk) .mid.show{--mw:var(--cw);align-items:center;}
+html:not(.lay-side):not(.aa-dk) .mid.show .pr-slot{--cw:calc(var(--mw) * 1.55);}
+html:not(.lay-side):not(.aa-dk) .mid.show.two .pr-slot{--cw:calc(var(--mw) * 1.3);}
+html:not(.aa-dk) .mid.show .pr-slot .ac :is(.ds,.tp){display:block;}   /* (its small print too, however small the pile beside it) */
+
 @media (max-width:420px){
   .mid{--cw:106px;gap:12px;}
   .mid.two{--cw:100px;}
@@ -307,9 +349,10 @@ html[data-theme="light"] .aa .score.judge .nm,html[data-theme="parchment"] .aa .
    your hand and its button on the right, where you play. Everything fits the screen, nothing scrolls. */
 html.lay-side .aa:has(> .scores){max-width:none;height:calc(var(--vvh,100dvh) - var(--bar));padding:0 calc(8px + var(--corner-x)) 10px;display:grid;
   grid-template-columns:minmax(0,1fr) minmax(270px,36%);grid-template-rows:auto minmax(0,1fr);column-gap:10px;overflow:hidden;}
-html.lay-side .aa:has(> .scores) > .scores{grid-column:1;grid-row:1;padding-top:0;padding-bottom:6px;}
-html.lay-side .aa:has(> .scores) .score{padding-top:4px;padding-bottom:4px;min-width:64px;flex:1 1 0;}
-html.lay-side .aa:has(> .scores) .score .pt{font-size:1.2rem;}
+html.lay-side .aa:has(> .scores) > .scores{grid-column:1;grid-row:1;padding-bottom:6px;}
+html.lay-side .aa:has(> .scores) > .scores.cmp{padding-top:8px;}
+html.lay-side .aa:has(> .scores) .score{padding-top:3px;padding-bottom:3px;}
+html.lay-side .aa:has(> .scores) .score .pt{font-size:1.1rem;}
 html.lay-side .aa:has(> .scores) > .tbl{grid-column:1;grid-row:2;min-height:0;display:flex;flex-direction:column;}
 html.lay-side .aa:has(> .scores):not(:has(> .rail)) > .tbl{grid-column:1 / -1;}
 html.lay-side .aa:has(> .scores) .tbl .felt-in{flex:1;min-height:0;padding:8px 10px 10px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:14px;align-items:center;}
@@ -317,10 +360,24 @@ html.lay-side .aa:has(> .scores) .tbl .felt-in > .st,html.lay-side .aa:has(> .sc
 html.lay-side .aa:has(> .scores) .tbl .felt-in > .sent{margin-top:6px;font-size:.88rem;padding:7px 10px;}
 html.lay-side .aa:has(> .scores) .tbl .felt-in > .why{font-size:.88rem;padding:7px 10px;}
 html.lay-side .aa:has(> .scores) .st{margin-bottom:6px;min-height:26px;}
+html.lay-side .st .msg.jd{min-height:26px;margin:0;} html.lay-side .jd .cr{width:26px;height:26px;} html.lay-side .jd .cr .ico{width:16px;height:16px;}
+html.lay-side .jd .jl{flex-direction:row;align-items:baseline;gap:12px;} html.lay-side .jd .do{white-space:nowrap;}
 html.lay-side .aa:has(> .scores) .tbl .felt-in{container-type:size;--mcw:clamp(46px, min(calc((100cqh - 54px) / 1.4), 18cqw), 104px);}
 html.lay-side .aa:has(> .scores) .mid{--cw:var(--mcw);gap:8px;grid-column:1;}
 html.lay-side .aa:has(> .scores) .mid.two .deck{display:none;}
 html.lay-side .aa:has(> .scores) .deck .cnt{display:none;}
+/* (the card just turned over in pass and play: the button stands beside the table, so the card has the whole height) */
+html.lay-side .aa:has(> .scores) > .tbl:has(.mid.show){flex-direction:row;}
+html.lay-side .aa:has(> .scores) > .tbl:has(.mid.show) > .felt-in{min-width:0;}
+html.lay-side .aa:has(> .scores) > .tbl:has(.mid.show) > .bar{flex:none;width:clamp(150px,24vw,220px);align-items:center;padding:0 4px 0 12px;}
+html.lay-side .aa:has(> .scores) .mid.show{align-items:center;}
+html.lay-side .aa:has(> .scores) .mid.show .pr-slot{--cw:clamp(64px, min(calc((100cqh - 60px) / 1.4), 24cqw), 170px);}
+html.lay-side .aa:has(> .scores) .mid.show.two .pr-slot{--cw:clamp(64px, min(calc((100cqh - 60px) / 1.4), 19cqw), 150px);}
+html.lay-side .aa:has(> .scores) .mid.show ~ .plays{--cw:clamp(30px, min(calc((100cqh - 84px) / 1.4), calc((100cqw - var(--mcw) - 24cqw - 60px) / var(--n,3) - 8px)), 92px);}
+html.lay-side .aa:has(> .scores) .mid.show ~ .plays.crowd{--cw:clamp(30px, min(calc((100cqh - 120px) / 2.8), calc((100cqw - var(--mcw) - 24cqw - 60px) / round(up, var(--n,8) / 2, 1) - 8px)), 76px);}
+/* (nine seats or more: the pile makes room for them) */
+html.lay-side .aa:has(> .scores) .mid.show:has(~ .plays > :nth-child(9)) .deck{display:none;}
+html.lay-side .aa:has(> .scores) .mid.show ~ .plays:has(> :nth-child(9)){--cw:clamp(16px, calc((76cqw - 44px) / var(--n,9) - 8px), 60px);}
 /* the seats in one row: as large as the height allows and as narrow as their count needs (--n, set by render) */
 html.lay-side .aa:has(> .scores) .plays{--cw:clamp(40px, min(calc((100cqh - 84px) / 1.4), calc((100cqw - var(--mcw) * 2 - 44px) / var(--n,3) - 8px)), 92px);
   grid-column:2;margin-top:0;gap:8px 6px;align-content:center;min-height:0;flex-wrap:nowrap;}
@@ -337,8 +394,7 @@ html.lay-side .aa:has(> .scores) > .hint{grid-column:2;margin-top:4px;}
 .aa.aa-fit *{transition:none !important;}
 .plays.dots .who{padding:0 4px;gap:0;}
 .plays.dots .who span{display:none;}
-.aa.aa-tight .score{padding-top:3px;padding-bottom:3px;}
-.aa.aa-tight .score .sub{display:none;}
+.aa.aa-tight .scores.cmp .score{padding-top:2px;padding-bottom:2px;}
 .aa.aa-tight .tbl .felt-in{padding:8px 8px 10px;}
 .aa.aa-tight .st{margin-bottom:6px;}
 .aa.aa-tight .plays{margin-top:8px;}
@@ -503,6 +559,9 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
   function waiting(g) { return act(g).filter(function (i) { return i !== g.judge && !subOf(g, i); }); }
   function nextPerson(g) { for (var k = 1; k <= g.players.length; k++) { var j = (g.judge + k) % g.players.length; if (!g.players[j].gone && !g.players[j].cpu && j !== g.judge && !subOf(g, j)) return j; } return -1; }
   function nextToPlay(g) { for (var k = 1; k <= g.players.length; k++) { var j = (g.judge + k) % g.players.length; if (!g.players[j].gone && j !== g.judge && !subOf(g, j)) return j; } return -1; }
+  // Pass and play: the card is turned over and nobody has passed the device on yet, so it stays up for the judge and the
+  // table to read. The person it goes to next, or -1.
+  function showing(g) { return g.mode === 'pass' && g.phase === 'play' && g.shown && g.seen !== g.round ? nextPerson(g) : -1; }
   function minPlayers(g) { return g.ghost ? 2 : 3; }
   function drawA(g) {
     if (!g.pile.a.length && g.disc.length) { g.pile.a = shuffle(g.disc); g.disc = []; }
@@ -744,7 +803,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     if (g.phase === 'flip' && J.cpu) { step = function () { apply(g, g.judge, { t: 'flip' }); }; wait = 1100; }
     else if (g.phase === 'play') {
       var w = waiting(g).filter(function (i) { return g.players[i].cpu; });
-      if (w.length) { var i = pickOne(w); step = function () { var c = cpuPlay(g, i); if (c) apply(g, i, { t: 'play', c: c }); }; wait = 650 + Math.random() * 700; }
+      if (w.length) { var i = pickOne(w); step = function () { var c = cpuPlay(g, i); if (c) apply(g, i, { t: 'play', c: c }); }; wait = 650 + Math.random() * 700; if (showing(g) >= 0) wait += 600; }   // (the card finishes turning over first)
     } else if (g.phase === 'judge' && J.cpu) {
       var k = -1; for (var x = 0; x < g.subs.length; x++) if (!g.subs[x].rev) { k = x; break; }
       if (k >= 0) { step = function () { apply(g, g.judge, { t: 'reveal', i: k }); }; wait = k === 0 ? 2000 : 1700; }   // (Tim, 2026-11-28: half as fast as before)
@@ -781,7 +840,11 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     if (!G) return;
     var who = a.t === 'play' ? meIdx() : a.t === 'next' ? G.judge : G.mode === 'pass' ? G.judge : meIdx();
     var before = G.mode !== 'online' ? JSON.stringify(G) : null;
-    if (apply(G, who, a)) { if (before) { undoStack.push(before); if (undoStack.length > 40) undoStack.shift(); } changed(); }
+    if (!apply(G, who, a)) return;
+    if (before) { undoStack.push(before); if (undoStack.length > 40) undoStack.shift(); }
+    // Apple Potpourri: the judge turns the green card over last and goes straight on to judging, device in hand
+    if (a.t === 'flip' && G.mode === 'pass' && G.phase === 'judge') pp.viewer = G.judge;
+    changed();
   }
   function changed() {
     if (!G) return;
@@ -798,17 +861,17 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
   }
   // Pass and play: cover the screen and pass to whoever needs to see their cards next
   function passFlow() {
-    if (!G || G.mode !== 'pass' || pp.busy) return;
+    if (!G || G.mode !== 'pass' || pp.busy || showing(G) >= 0) return;   // (a card just turned over stays up until passOn)
     var need = -1, msg = '', w = words(viewFor(-1));
-    if (G.phase === 'play') { need = nextPerson(G); msg = 'Pick a ' + w.ans + (G.shown ? ' for ' + G.prompt.map(function (c) { return raw(G.prKind, c).n || 'the ' + w.pr; }).join(' and ') : '') + '.'; if (G.deck === 'cah') msg = 'Pick ' + (G.pick > 1 ? G.pick + ' white cards' : 'a white card') + ' for the black card.'; }
+    if (G.phase === 'play') { need = nextPerson(G); msg = 'Pick a ' + w.ans + (G.shown ? ' for ' + G.prompt.map(function (c) { return raw(G.prKind, c).n || 'the ' + w.pr; }).join(' and ') : '') + '.'; if (G.deck === 'cah') msg = 'Pick ' + (G.pick > 1 ? G.pick + ' white cards' : 'a white card') + ' for the black card.'; msg = G.players[G.judge].name + ' is the ' + w.judge + '. ' + msg; }
     else if (G.phase === 'judge' && !G.players[G.judge].cpu) { need = G.judge; msg = 'You’re the ' + w.judge + '. Turn the cards over, read them out loud, and pick your favorite.'; }
     // nobody needs the device (the robots are picking, or a robot judges): every hand goes face down and the table plays on
     if (need < 0) { if (pp.viewer >= 0) { pp.viewer = -1; render(viewFor(-1)); } return; }
     if (need === pp.viewer) return;
     pp.busy = true;
-    var showing = pp.viewer >= 0;
+    var hadHand = pp.viewer >= 0;
     pp.viewer = -1;
-    if (showing) render(viewFor(-1));
+    if (hadHand) render(viewFor(-1));
     var P = G.players[need], my = gen;
     setTimeout(function () {
       if (my !== gen || !G) { pp.busy = false; return; }
@@ -816,7 +879,14 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
         pp.busy = false; if (my !== gen || !G) return;
         pp.viewer = need; paint();
       });
-    }, showing ? 650 : 250);
+    }, hadHand ? 650 : 250);
+  }
+  // The judge has read the card out: on to the pass screen for the first player
+  function passOn(e) {
+    if (!G || showing(G) < 0) return;
+    if (e && e.currentTarget) e.currentTarget.disabled = true;
+    Kit.haptic('light');
+    G.seen = G.round; save(); passFlow();
   }
 
   // What one player may see (i = -1: the table only)
@@ -831,7 +901,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
       subs: open ? g.subs.map(function (s) { return { c: s.rev ? s.c.map(function (c) { return card(g.ansKind, c); }) : null, n: s.c.length, p: who ? s.p : null }; }) : null,
       hand: me >= 0 ? P[me].hand.map(function (c) { return card(g.ansKind, c); }) : null,
       mine: mine ? mine.c.map(function (c) { return card(g.ansKind, c); }) : null,
-      win: g.win ? { s: g.win.s, p: g.win.p, why: g.win.why } : null };
+      passTo: showing(g), win: g.win ? { s: g.win.s, p: g.win.p, why: g.win.why } : null };
     // (what lies face up on a real table: the cards each player has won, and how each round went; read by the desk)
     V.wonC = P.map(function (p) { return p.won.map(function (c) { return nameOf(g.prKind, c); }); });
     V.log = (g.log || []).map(function (l) { return { j: l.j, w: l.w, pr: l.pr.map(function (c) { return nameOf(g.prKind, c); }), a: l.c.map(function (c) { return nameOf(g.ansKind, c); }) }; });
@@ -1149,7 +1219,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     var cur = side(); root.classList.toggle('lay-side', cur);
     window.addEventListener('resize', function () {
       var n = side(); if (n === cur) return; cur = n;
-      var go = function () { root.classList.toggle('lay-side', n); if (HF && HF.el.isConnected) HF.layout(); if (lastV) upFit(); };   // (the cards were fitted to the turned window before its layout was on)
+      var go = function () { root.classList.toggle('lay-side', n); fitScores(); if (HF && HF.el.isConnected) HF.layout(); if (lastV) upFit(); };   // (the cards were fitted to the turned window before its layout was on)
       if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden) { try { document.startViewTransition(go); return; } catch (e) {} }
       go();
     });
@@ -1185,10 +1255,10 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     var lead = Math.max.apply(null, V.players.map(function (p) { return p.score; }).concat([0]));
     V.players.forEach(function (p, i) {
       var isJ = i === V.judge && V.phase !== 'wait', bump = prev && prev.players[i] && prev.players[i].score < p.score;
-      var sub = p.gone ? 'left' : isJ ? esc(w.Judge) : V.phase === 'play' ? (p.played ? Kit.icon('check') : '<span class="think"><i></i><i></i><i></i></span>') : '&nbsp;';
+      var sub = p.gone ? 'left' : isJ ? esc(w.Judge) : V.phase === 'play' ? (p.played ? Kit.icon('check') : '<span class="think"><i></i><i></i><i></i></span>') : '&nbsp;', nil = sub === '&nbsp;';
       strip.appendChild(el('div', { class: 'score' + (isJ ? ' judge' : '') + (p.gone ? ' gone' : '') + (lead > 0 && p.score === lead ? ' lead' : '') + (V.phase === 'play' && p.played && !isJ ? ' done' : ''), style: { '--c': p.color, '--pc': w.prColor }, 'data-i': String(i) }, [
         isJ ? el('span', { class: 'crown', html: Kit.icon('crown') }) : null,
-        el('span', { class: 'nm', text: p.name }), el('span', { class: 'pt' + (bump ? ' bump' : ''), html: '<i></i>' + p.score }), el('span', { class: 'sub', html: sub })
+        el('span', { class: 'nm', text: p.name }), el('span', { class: 'pt' + (bump ? ' bump' : ''), html: '<i></i>' + p.score }), el('span', { class: 'sub' + (nil ? ' nil' : ''), html: sub })
       ]));
     });
     if (V.ghost) strip.appendChild(el('div', { class: 'score ghost', style: { '--pc': w.prColor }, 'data-i': '-1' }, [el('span', { class: 'nm', text: w.ghost }), el('span', { class: 'pt' + (prev && prev.ghost && prev.ghost.score < V.ghost.score ? ' bump' : ''), html: '<i></i>' + V.ghost.score }), el('span', { class: 'sub', html: Kit.icon('ghost') })]));
@@ -1205,15 +1275,21 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     var msg = '';
     if (V.phase === 'wait') msg = 'Waiting for players<span class="think"><i></i><i></i><i></i></span>';
     else if (V.phase === 'flip') msg = meJ ? 'You’re the ' + w.judge : passJ ? nameB(V, V.judge) + ' turns a card' : nameB(V, V.judge) + ' is the ' + w.judge;
+    else if (V.passTo >= 0) msg = V.nPrompt > 1 ? 'Read them out loud' : 'Read it out loud';
     else if (V.phase === 'play') msg = myTurn ? (V.rules.crab ? 'Worst fit wins' : V.deck === 'cah' ? (V.pick > 1 ? 'Pick ' + V.pick + ', in order' : 'Your pick') : V.prompt ? 'Your pick' : 'Play it blind') : meJ ? 'They’re picking for you' : V.mode === 'pass' && V.me < 0 && personPicks ? 'Pass it on' : 'Picking<span class="think"><i></i><i></i><i></i></span>';
     else if (V.phase === 'judge') { var unrev = V.subs.some(function (s) { return !s.c; }); msg = canJudge ? (unrev ? 'Turn them over' : V.rules.crab ? 'Pick the worst fit' : 'Pick a winner') : nameB(V, V.judge) + ' is judging<span class="think"><i></i><i></i><i></i></span>'; }
     else if (V.phase === 'result' && V.win) msg = V.win.p < 0 ? 'The ' + (V.deck === 'cah' ? 'Rando' : 'ghost') + ' steals it!' : nameB(V, V.win.p) + (V.win.p === V.me && V.mode !== 'pass' ? ' win!' : ' wins!');
-    felt.appendChild(el('div', { class: 'st' }, [el('div', { class: 'msg', html: msg }),
+    // pass and play: whoever holds the device sees who the judge is this round. What the button and the seats already
+    // say is left out, so only a rule for this round stands under the name
+    var jd = V.mode === 'pass' && (V.phase === 'play' || (V.phase === 'judge' && canJudge));
+    if (jd) msg = '<span class="cr">' + Kit.icon('crown') + '</span><span class="jl"><span class="jn' + (J.name.length + w.judge.length > 14 ? ' lg' : '') + '">' + nameB(V, V.judge) + ' is the ' + w.judge + '</span>' +
+      (/^(Your pick|Pass it on|Picking|Turn them over|Pick a winner)/.test(msg) ? '' : '<span class="do">' + msg + '</span>') + '</span>';
+    felt.appendChild(el('div', { class: 'st' }, [el('div', { class: 'msg' + (jd ? ' jd' : ''), html: msg }),
       el('span', { class: 'tag', title: 'First to ' + V.target + ' wins', html: Kit.icon('trophy') + '<span>' + V.target + '</span>' }), el('span', { class: 'tag', text: 'Round ' + V.round })]));
 
     // The pile and the face-up card(s). Your turn to flip: the pile glows.
     var two = V.nPrompt > 1 || (V.rules.two && V.deck !== 'cah');
-    var mid = el('div', { class: 'mid' + (two ? ' two' : '') });
+    var mid = el('div', { class: 'mid' + (two ? ' two' : '') + (V.passTo >= 0 ? ' show' : '') });
     var flipNow = V.phase === 'flip' && (meJ || passJ);
     var deck = el('button', { type: 'button', class: 'deck' + (flipNow ? ' go' : ''), 'aria-label': flipNow ? 'Turn over a ' + w.pr : 'The ' + w.pr + ' pile', onclick: function () { if (flipNow) flipCard(); } });
     for (var d = 0; d < 3; d++) deck.appendChild(cardEl(null, { kind: V.pk, down: true }));
@@ -1286,6 +1362,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     // Buttons: on the table's wooden rim, or with your hand when it's about your cards
     var btn = null;
     if (flipNow) btn = el('button', { type: 'button', class: 'btn btn-primary btn-lg', html: Kit.icon('play') + '<span>Turn over the ' + w.pr + '</span>', onclick: flipCard });
+    else if (V.passTo >= 0) btn = el('button', { type: 'button', class: 'btn btn-primary btn-lg', html: '<span>Pass to ' + esc(V.players[V.passTo].name) + '</span>' + Kit.icon('right'), onclick: passOn });
     else if (myTurn && V.hand) {
       var ready = ui.sel.length === V.pick;
       btn = el('button', { type: 'button', class: 'btn btn-primary btn-sm' + (ready ? ' ready' : ''), disabled: !ready, html: ready ? Kit.icon('play') + '<span>' + (V.pick > 1 ? 'Play these ' + V.pick : 'Play it') + '</span>' : '<span>' + (V.pick > 1 ? 'Pick ' + V.pick : 'Pick one') + '</span>', onclick: playSelected });
@@ -2066,10 +2143,42 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     app.classList.add('aa-fit');
     try { fitTo(); } finally { void app.offsetWidth; app.classList.remove('aa-fit'); }
   }
+  // The scores on a phone or a tablet: every player's name and number on the screen at once, with nothing to scroll.
+  // As many chips to a row as stay wide enough to read, the rows evened out; a name too long for its chip is
+  // drawn smaller (from 12px, or 14px where the chips are wide, to 9.5px), and where the screen is tall enough gets one more row before it is cut short.
+  function fitScores() {
+    var strip = app.querySelector(':scope > .scores'); if (!strip) return;
+    var on = !dkWin(), n = strip.children.length, side = document.documentElement.classList.contains('lay-side');
+    var many = n > 12 || window.innerHeight < 600 && !side;
+    strip.classList.toggle('cmp', on); strip.classList.toggle('dense', on && many); strip.classList.remove('roomy');
+    var nms = Array.prototype.slice.call(strip.querySelectorAll('.nm'));
+    nms.forEach(function (e) { e.style.removeProperty('--nf'); });
+    if (!on || !n) return;
+    var W = strip.clientWidth, gap = many ? 4 : 5, most = Math.max(1, Math.floor((W + gap) / ((side || W < 340 || n > 12 ? 50 : 58) + gap))), rows = Math.ceil(n / most);
+    // (the words' own width, to the fraction of a pixel: scrollWidth is rounded, and a name a hair too long is cut)
+    var over = function (e) {
+      var g = document.createRange(); g.selectNodeContents(e);
+      return e.scrollWidth > e.clientWidth || g.getBoundingClientRect().width > e.clientWidth - (parseFloat(getComputedStyle(e).paddingRight) || 0) - 0.2;
+    };
+    var lay = function (rw) {
+      var k = Math.ceil(n / rw), cut = false, cw = (W - (k - 1) * gap) / k;
+      strip.style.setProperty('--k', String(k));
+      strip.classList.toggle('roomy', cw >= 88); strip.classList.toggle('slim', cw < 66);
+      var wide = cw >= 110 && !side && !many; strip.classList.toggle('wide', wide);
+      nms.forEach(function (e) {
+        var f = wide ? 14 : 12; e.style.setProperty('--nf', f + 'px');
+        while (over(e) && f > 9.5) { f -= 0.5; e.style.setProperty('--nf', f + 'px'); }
+        if (over(e)) cut = true;
+      });
+      return cut;
+    };
+    if (lay(rows) && !side && window.innerHeight >= 700 && rows < 3 && Math.ceil(n / (rows + 1)) < Math.ceil(n / rows)) lay(rows + 1);
+  }
   function fitTo() {
     var root = document.documentElement, mid = app.querySelector('.mid'), plays = app.querySelector('.plays'), hand = app.querySelector('.hand');
     [mid, plays, hand].forEach(function (e) { if (e) { e.style.removeProperty('--cw'); e.classList.remove('sm', 'dots'); } });
     app.classList.remove('aa-tight');
+    fitScores();
     // a played card's name tag that would be cut short shows its player's colored initial alone (whose card won is
     // said over the table), so the cards also stand closer together
     var dots = function () {
@@ -2088,14 +2197,14 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     };
     if (over() <= 1) return;
     var cw = function (e) { return e ? parseFloat(getComputedStyle(e).getPropertyValue('--cw')) || 0 : 0; };
-    var m0 = cw(mid), p0 = cw(plays), h0 = cw(hand), t = 1, h = 1;
+    var m0 = cw(mid), p0 = cw(plays), h0 = cw(hand), t = 1, h = 1, low = app.querySelector(':scope > .scores.dense') ? 0.4 : 0.46;
     for (var i = 0; i < 40 && over() > 1; i++) {
       // the table's cards and a large hand (an iPad's) together while the hand is over 120px; then the table's
       // cards alone; on a small phone the scores, buttons and margins close up too; then the hand
       if (t > 0.7 && hand && h0 * h * 0.95 >= 120) { t *= 0.95; h *= 0.95; }
       else if (t > 0.7) t *= 0.95;
       else if (!app.classList.contains('aa-tight')) { app.classList.add('aa-tight'); if (hand && HF && HF.el === hand) HF.layout(); continue; }
-      else if (t > 0.46) t *= 0.95; else if (hand && h > 0.71) h *= 0.95; else break;
+      else if (t > low) t *= 0.95; else if (hand && h > 0.71) h *= 0.95; else break;
       if (mid) { mid.style.setProperty('--cw', Math.round(m0 * t) + 'px'); mid.classList.toggle('sm', m0 * t < 80); }
       if (plays) { plays.style.setProperty('--cw', Math.round(p0 * t) + 'px'); plays.classList.toggle('sm', p0 * t < 72); dots(); }
       if (hand) { hand.style.setProperty('--cw', Math.round(h0 * h) + 'px'); if (HF && HF.el === hand) HF.layout(); }
@@ -2155,6 +2264,8 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     w.style.width = at.W + 'px'; w.style.left = Math.round(at.x) + 'px'; w.style.top = Math.round(at.y) + 'px';
   }
   window.addEventListener('resize', function () { if (lastV) { upFit(); placeWhy(); } });
+  // (a game picked up again can be on the screen before its font is: the names are measured again in the real one)
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (lastV && app.querySelector(':scope > .scores.cmp')) { upFit(); placeWhy(); } });
 
   // ═══ Test hooks ══════════════════════════════════════════════════════════
   window.__a2a = {
