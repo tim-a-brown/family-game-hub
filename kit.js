@@ -633,7 +633,7 @@
   // quietly dropped (its promises would otherwise report an error), and without View Transitions, or with reduced
   // motion, fn just runs.
   function glide(fn) {
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { fn(); return null; }
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('.k-ho')) { fn(); return null; }   // (the pass-and-play cover is up: nothing glides over it)
     try { var t = document.startViewTransition(fn); [t.ready, t.finished, t.updateCallbackDone].forEach(function (p) { if (p && p.catch) p.catch(function () {}); }); return t; }
     catch (e) { fn(); return null; }
   }

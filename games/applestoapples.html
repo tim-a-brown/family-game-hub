@@ -1220,7 +1220,7 @@ html.aa-dk.aa-tall .aa-room .pn.won{max-height:none;}
     window.addEventListener('resize', function () {
       var n = side(); if (n === cur) return; cur = n;
       var go = function () { root.classList.toggle('lay-side', n); fitScores(); if (HF && HF.el.isConnected) HF.layout(); if (lastV) upFit(); };   // (the cards were fitted to the turned window before its layout was on)
-      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden) { try { document.startViewTransition(go); return; } catch (e) {} }
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden && !document.querySelector('.k-ho')) { try { document.startViewTransition(go); return; } catch (e) {} }
       go();
     });
   })();
