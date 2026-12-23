@@ -208,7 +208,7 @@
   // so nothing a page does to its body moves it. A page whose backdrop can't be read from its CSS (a drawn scene, a
   // picture, a layer that ignores touches) says its top color itself: --edge on <html>.
   (function () {
-    if (window.parent !== window || navigator.standalone !== true) return;
+    if (/noedge/.test(location.search)) return;
     var strip = doc.createElement('div'), was = '', until = 0, timer = 0, cv = doc.createElement('canvas'), cx;
     strip.id = 'k-edge'; strip.setAttribute('aria-hidden', 'true');
     cv.width = cv.height = 1; cx = cv.getContext('2d', { willReadFrequently: true });
