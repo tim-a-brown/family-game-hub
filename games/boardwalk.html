@@ -154,7 +154,7 @@
   var KEY = 'boardwalk', SAVE = 'boardwalk_state', TIX = 'boardwalk_tickets', HI = 'boardwalk';
   var C = window.BoardwalkCore;
   var app = document.getElementById('app');
-  var S = null, SC = null, CV = null, LOCK = false, token = 0, last = null;
+  var S = null, SC = null, CV = null, LOCK = false, token = 0;
   var RING_COL = { 0: '#5b5870', 10: '#2d6cdf', 20: '#13a89e', 30: '#e3a91b', 40: '#ef6a1f', 50: '#e0315a', 100: '#b93fd6' };
   var LEVELS = [['easy', 'Easy', 'Rolls for the big rings and often comes up short or long.'],
     ['normal', 'Normal', 'Goes for the 40 and the 50 with a fairly steady hand.'],
@@ -165,8 +165,8 @@
 
   var RULES = '<p>Roll the ball up the lane. It climbs the hump at the end, flies into the target and drops into one of the holes. ' +
     'Every hole is worth the number printed on the pipe round it: 40 in the top cup of the middle column and 30 in the cup under it, 20 in the ring round those two cups, 10 in the big curve round the 20, 50 in the cup above it all, and 100 in the two cups in the top corners. A ball that misses up top rolls back down the board along the side walls into the 10.</p>' +
-    '<h3>How to roll</h3><p>Put your finger on the lane and flick it up toward the target. A faster flick rolls the ball harder and farther: a gentle one finds the 10, a quicker one the 30 and the 40, a quicker one still the 50 at the top, and a hard one aimed a little to the side the 100s. Roll too hard at a 100 and the ball hits the back and drops to the 10. ' +
-    'Flick a little to the left or right to aim, and start your flick to one side to roll from there. A flick that curves puts a curve on the ball.</p>' +
+    '<h3>How to roll</h3><p>Put your finger on the ball and flick it up toward the target. The ball goes with your finger until you let go, a little way up the lane at the most, and a ball you let go of gently rolls back to its place. A faster flick rolls the ball harder and farther: a gentle one finds the 10, a quicker one the 30 and the 40, a quicker one still the 50 at the top, and a hard one aimed a little to the side the 100s. Roll too hard at a 100 and the ball hits the back and drops to the 10. ' +
+    'Flick a little to the left or right to aim, and move the ball to one side first to roll from there. A flick that curves puts a curve on the ball.</p>' +
     '<p>Each ring is a short length of pipe standing up off the board, the inner ones a little taller. A ball that comes down on a rim bounces to one side of it or the other, so it can kick into a cup or right back out. One rolling back down the board meets the pipe and drops into its ring\'s hole. The back of the cabinet is padded, so a ball that hits it drops down the board. A ball that misses every ring rolls into the gutter and scores nothing. A ball too slow to climb the hump comes back.</p>' +
     '<h3>A game</h3><p>Everyone rolls three balls a turn. In Classic and Hot Rings a game is three turns each, nine balls, and the highest total wins.</p>' +
     '<h3>Hot Rings</h3><p>Before each ball one hole lights up. A ball that drops in the lit hole scores three times as much.</p>' +
@@ -174,7 +174,6 @@
     'Whoever finishes first wins; everyone finishes the round, so a player who finishes in the same round with fewer balls wins, and the same number of balls is a tie. After eight rounds the one who has climbed highest wins.</p>' +
     '<h3>Fireballs</h3><p>With Fireballs on, three balls in a row of 40 or more set your next ball on fire. A fireball scores double, and you stay on fire for as long as each ball scores 40 or more.</p>' +
     '<h3>Tickets</h3><p>Every game pays tickets: one for every 10 points, and the winner gets 25 more. Your tickets go into your arcade tickets, which every arcade game adds to.</p>' +
-    '<h3>Hints</h3><p>With Hints on, a dotted line on the lane shows your aim as you flick.</p>' +
     '<p class="k-dim">Skee-ball is our own take on the classic alley roll game found on boardwalks and in arcades.</p>';
 
   Kit.init({
@@ -219,8 +218,6 @@
             ['ladder', 'Ring Climb', 'Drop a ball in the 10, 20, 30, 40 and 50 in order. The first to finish wins.']] },
         { id: 'fire', label: 'Fireballs', value: 'on',
           choices: [['on', 'On', 'Three balls in a row of 40 or more set your next ball on fire, and a fireball scores double.'], ['off', 'Off', 'Every ball scores what its hole is worth.']] },
-        { id: 'hints', label: 'Hints', value: 'on',
-          choices: [['on', 'On', 'As you flick, a dotted line on the lane shows your aim.'], ['off', 'Off', 'There is no aim line, so you judge the flick yourself.']] },
         { id: 'level', robot: true, label: 'Computer skill', value: 'normal', choices: LEVELS }
       ],
       onStart: function (cfg) { start(cfg); }
@@ -231,7 +228,7 @@
     token++; LOCK = false;
     var o = cfg.options || {};
     S = {
-      v: 1, mode: o.mode === 'hot' || o.mode === 'ladder' ? o.mode : 'classic', fire: o.fire !== 'off', hints: o.hints !== 'off',
+      v: 1, mode: o.mode === 'hot' || o.mode === 'ladder' ? o.mode : 'classic', fire: o.fire !== 'off',
       seed: (Math.random() * 1e9) >>> 0, started: Date.now(), cmode: cfg.mode,
       players: cfg.players.map(function (p) {
         return { name: p.name, color: p.color, cpu: !!p.cpu, level: p.cpu ? lvName(p.level || o.level) : undefined,
@@ -239,9 +236,14 @@
       }),
       cur: 0, round: 0, ball: 0, ev: [], over: false
     };
-    last = { cfg: cfg };
     Kit.gameStart();
     save(); buildTable(); beginBall(true);
+  }
+  // Play again: the same people and settings, read from the game just played. (They used to be kept aside when a game started
+  // from the setup, so a game picked up again after leaving the page had none and Play again did nothing.)
+  function sameAgain() {
+    return { mode: S.cmode, players: S.players.map(function (p) { return { name: p.name, color: p.color, cpu: p.cpu, level: p.level }; }),
+      options: { mode: S.mode, fire: S.fire ? 'on' : 'off' } };
   }
   function per() { return 3; }
   function rounds() { return S.mode === 'ladder' ? 8 : 3; }
@@ -252,9 +254,10 @@
 
   // ── The table ─────────────────────────────────────────────────────────────
   var T = null;   // {root, side, plates, sheet, room, view, canvas, tags, hint}
-  function tearTable() { if (SC) { try { SC.pause(true); } catch (e) {} } if (T && T.ro) T.ro.disconnect(); T = null; }
+  function tearTable() { drag = null; if (SC) { try { SC.pause(true); } catch (e) {} } if (T && T.ro) T.ro.disconnect(); T = null; }
   function buildTable() {
-    app.innerHTML = '';
+    if (T && T.ro) T.ro.disconnect();
+    drag = null; app.innerHTML = '';
     var root = Kit.el('div', { class: 'bw' });
     var side = Kit.el('aside', { class: 'bw-side' });
     var plates = Kit.el('div', { class: 'bw-plates' });
@@ -272,7 +275,7 @@
     app.appendChild(root);
     T = { root: root, side: side, plates: plates, sheet: sheet, room: room, view: view, canvas: canvas, tags: tags, hint: hint };
     layout();
-    T.ro = new ResizeObserver(function () { if (SC && T) SC.resize(T.view.clientWidth, T.view.clientHeight, window.devicePixelRatio); });
+    T.ro = new ResizeObserver(function () { letGo(); if (SC && T) SC.resize(T.view.clientWidth, T.view.clientHeight, window.devicePixelRatio); });
     T.ro.observe(view);
     bindInput(view);
     if (SC) { SC.pause(false); var t = T; requestAnimationFrame(function () { if (T !== t) return; fitScene(); refreshScene(); }); }
@@ -495,12 +498,12 @@
     var hot = hotNow(); [10, 20, 30, 40, 50, 100].forEach(function (v) { mult[v] = (hot === v ? 3 : 1) * (S.fire && p.onFire ? 2 : 1); });
     var r = C.robotShot(p.level, S.seed + ballNo() * 131 + S.cur * 17 + 1, needNow(p), mult);
     var sh = r.shot, tk = token;
-    // the computer lines up its roll: the aim slides into place, then it lets go
-    var t0 = performance.now(), from = { x: 0, a: 0, s: 2.2 };
+    // the computer lines up its roll: the ball slides into place, then it lets go
+    var t0 = performance.now();
     (function step() {
       if (tk !== token || !SC) return;
       var k = Math.min(1, Math.max(0, (performance.now() - t0) / 650)), e = 1 - Math.pow(1 - k, 3);
-      SC.showAim({ x: from.x + (sh.x - from.x) * e, a: from.a + (sh.a - from.a) * e, s: from.s + (sh.s - from.s) * e }, S.hints);
+      SC.placeBall(sh.x * e);
       if (k < 1) requestAnimationFrame(step); else setTimeout(function () { if (tk === token) roll(sh); }, 260);
     })();
   }
@@ -718,7 +721,7 @@
         sub: solo ? (S.mode === 'ladder' ? 'Can you climb it in fewer balls?' : modeName + ' over nine balls') : modeName,
         rank: solo ? null : rank,
         show: paid.length ? function () { return ticketPanel(paid); } : null,
-        again: function () { start(last.cfg); },
+        again: function () { start(sameAgain()); },
         setup: showSetup,
         scores: S.mode === 'classic' ? function () { ArcadeHi.show(HI, 'Skee-ball'); } : null
       });
@@ -747,44 +750,71 @@
   }
 
   // ── The finger ────────────────────────────────────────────────────────────
-  var drag = null, RIG = null;
+  // The ball goes with the finger from the touch until it is thrown (Tim, 2026-12-22: "skee ball should follow the user's
+  // finger (up to an appropriate distance) until thrown"). It stays right by the finger across the lane and up it: with it
+  // for the first FREE meters, then easing to a stop EASE farther on, about a quarter of the way up. Below its place it pulls
+  // back (pullTo). A flick is read from the finger alone, and the ball leaves from where it is (C.throwFrom).
+  var drag = null, RIG = null, FREE = 0.6, EASE = 0.3;
+  function reach(z) { var d = z - C.REST; return C.REST + (d <= FREE ? d : FREE + EASE * (1 - Math.exp(-(d - FREE) / EASE))); }
+  function follow(d, cx, cy) {
+    pullTo(d, cy);
+    // (a finger that came down off the ball moves it from where it is: up and down by as much as the finger moves)
+    var pk = SC.pick(cx, cy + d.off), z = reach(pk ? pk.z : 9), at = SC.pick(cx, SC.screenOf(0, C.R, Math.max(C.REST, z)).y);
+    SC.holdBall(at ? clampX(at.x) : 0, z);
+  }
+  function mark(d, e) { var b = SC.ballAt(); d.pts.push([performance.now(), e.clientX, e.clientY, b.x, b.z]); if (d.pts.length > 60) d.pts.shift(); }
+  // the finger is gone without a throw: the ball rolls back to its place, still on the side it was moved to
+  function letGo() {
+    if (!drag) return 0;
+    var pulled = drag.pl; drag = null;
+    if (SC) { SC.holdBall(null); SC.pullBall(0, true); }
+    return pulled;
+  }
   function bindInput(view) {
     view.addEventListener('pointerdown', function (e) {
       if (!S || S.over || LOCK || !SC || P().cpu || SC.shotNow()) return;
       if (e.button != null && e.button !== 0) return;
+      if (drag && drag.id !== e.pointerId && !e.isPrimary) return;   // (a second finger, while the first has the ball)
       try { view.setPointerCapture(e.pointerId); } catch (err) {}
-      var pk = SC.pick(e.clientX, e.clientY);
-      drag = { id: e.pointerId, pts: [[performance.now(), e.clientX, e.clientY]], x0: pk ? clampX(pk.x) : 0, y0: e.clientY, pl: 0, tk: 0 };
-      SC.pullBall(0);
-      SC.placeBall(drag.x0);
+      var b = SC.ballAt(), by = SC.screenOf(b.x, C.R, b.z).y, ry = SC.screenOf(0, C.R, C.REST).y;
+      // off: from the finger to the ball on the screen. y0: where the finger is when the ball is in its place
+      drag = { id: e.pointerId, pts: [], off: by - e.clientY, y0: e.clientY + ry - by, pl: 0, tk: 0 };
+      follow(drag, e.clientX, e.clientY);
+      mark(drag, e);
       Snd.start();
     });
     view.addEventListener('pointermove', function (e) {
       if (!drag || e.pointerId !== drag.id) return;
-      drag.pts.push([performance.now(), e.clientX, e.clientY]);
-      if (drag.pts.length > 40) drag.pts.shift();
-      pullTo(drag, e.clientY);
-      var sh = shotFrom(drag, false);
-      if (sh) SC.showAim(sh, S.hints);
-      else { var pk = SC.pick(e.clientX, e.clientY); if (pk && !drag.up) { drag.x0 = clampX(pk.x); SC.placeBall(drag.x0); } SC.showAim(null); }
+      if (e.pointerType === 'mouse' && e.buttons === 0) { letGo(); return; }   // (let go where the page couldn't hear it)
+      mark(drag, e);
+      follow(drag, e.clientX, e.clientY);
     });
-    var up = function (e) {
+    view.addEventListener('pointerup', function (e) {
       if (!drag || e.pointerId !== drag.id) return;
       // (the lift-off itself only counts when the finger moved since the last move: it usually lands on the same spot)
       var lp = drag.pts[drag.pts.length - 1];
-      if (!lp || lp[1] !== e.clientX || lp[2] !== e.clientY) drag.pts.push([performance.now(), e.clientX, e.clientY]);
-      else if (performance.now() - lp[0] > 140) drag.pts.push([performance.now(), e.clientX, e.clientY]);   // (held still, then let go: no flick)
-      var sh = shotFrom(drag, true);
-      // (the demo: whatever the finger did, the roll is the one the demo set up, so it comes out the same every time)
-      if (RIG && Kit.inDemo && Kit.inDemo()) { sh = RIG; RIG = null; }
-      var pulled = drag.pl;
+      if (lp[1] !== e.clientX || lp[2] !== e.clientY || performance.now() - lp[0] > 140) mark(drag, e);   // (held still, then let go: no flick)
+      var sh = shotFrom(drag), at = SC.ballAt();
+      if (sh) { sh.a = C.throwFrom(at, sh.from, sh.a); sh.x = at.x; sh.z = at.z; }
+      // (the demo: whatever the finger did, the roll goes in the hole the demo set up, so it comes out the same every time)
+      if (RIG && Kit.inDemo && Kit.inDemo()) { sh = rigged(at, RIG); RIG = null; }
+      if (!sh) { var p = letGo(); if (p > 0.25) Snd.twang(p); return; }
+      if (drag.pl > 0.25) Snd.twang(drag.pl);
       drag = null;
-      if (!sh) { SC.showAim(null); SC.pullBall(0, true); if (pulled > 0.25) Snd.twang(pulled); return; }
-      if (pulled > 0.25) Snd.twang(pulled);
       roll(sh);
-    };
-    view.addEventListener('pointerup', up);
-    view.addEventListener('pointercancel', function () { drag = null; if (SC) { SC.showAim(null); SC.pullBall(0, true); } });
+    });
+    function gone(e) { if (drag && e.pointerId === drag.id) letGo(); }
+    view.addEventListener('pointercancel', gone);
+    view.addEventListener('lostpointercapture', gone);
+  }
+  // the demo's roll into a hole from wherever the finger has taken the ball: the hole's own shot, nudged until it drops there
+  function rigged(at, rig) {
+    var a = C.throwFrom(at, { x: 0, z: C.REST }, rig.a), k, j, sh;
+    for (k = 0; k < 9; k++) for (j = 0; j < 9; j++) {
+      sh = { x: at.x, z: at.z, a: a + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.004, s: rig.s + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.02, w: 0 };
+      if (String(C.roll(sh).hole) === rig.hole) return sh;
+    }
+    return { x: 0, a: rig.a, s: rig.s, w: 0 };
   }
   // drawing the ball back before the throw: the finger below where it came down pulls the ball toward you, harder
   // the farther it goes, as a rubber band gets stiffer (it never passes PULL in scene.js); a creak every step of the
@@ -812,8 +842,8 @@
     return FLICK[FLICK.length - 1][1];
   }
   // the shot a flick makes: its speed from how fast the finger moved up the screen at the end, its aim from which way
-  // it went across the lane, its curve from how the path bent
-  function shotFrom(d, final) {
+  // it went across the lane, its curve from how the path bent. from: where the ball was as the flick began {x, z}
+  function shotFrom(d) {
     var pts = d.pts, now = pts[pts.length - 1][0];
     var win = pts.filter(function (p) { return now - p[0] <= 110; });
     if (win.length < 2) win = pts.slice(-2);
@@ -822,20 +852,28 @@
     var href = Math.max(520, Math.min(1000, T.view.clientHeight));
     var vy = -(b[2] - a[2]) / dt / href;             // screen heights a second, up is positive
     var vx = (b[1] - a[1]) / dt / href;
-    if (vy < (final ? 0.24 : 0.18)) return null;
-    d.up = true;
+    if (vy < 0.45) return null;                      // (moving the ball about, not throwing it; so slow a roll never reached the board)
     var s = flickSpeed(vy);
     var ang = Math.max(-0.11, Math.min(0.11, Math.atan2(vx, vy) * 0.165));   // the 100s are at about 0.06, so a flick can miss them wide
+    // where the flick began: back from its end for as long as the finger was going up at a good part of its speed (the
+    // finger may have moved the ball about for a while before)
+    var i0 = pts.length - 1;
+    for (var i = pts.length - 1, j; i > 0; i--) {
+      for (j = i - 1; j > 0 && pts[i][0] - pts[j][0] < 24;) j--;
+      if (-(pts[i][2] - pts[j][2]) / Math.max(1, pts[i][0] - pts[j][0]) * 1000 / href < vy * 0.35) break;
+      i0 = i - 1;
+    }
+    var up = pts.slice(i0), st = up[0];
     // the curve: how far the middle of the upward stroke strayed from the straight line between its ends
-    var w = 0, upPts = pts.filter(function (p, i) { return i === 0 || p[2] <= pts[0][2]; });
-    if (upPts.length >= 4) {
-      var p0 = upPts[0], p1 = upPts[upPts.length - 1], mid = upPts[Math.floor(upPts.length / 2)];
+    var w = 0;
+    if (up.length >= 4) {
+      var p0 = up[0], p1 = up[up.length - 1], mid = up[Math.floor(up.length / 2)];
       var len = Math.hypot(p1[1] - p0[1], p1[2] - p0[2]) || 1;
       var dev = ((mid[1] - p0[1]) * (p1[2] - p0[2]) - (mid[2] - p0[2]) * (p1[1] - p0[1])) / len;
       w = Math.max(-0.35, Math.min(0.35, -dev / href * 2.2));
       if (Math.abs(w) < 0.04) w = 0;
     }
-    return { x: d.x0, a: ang, s: s, w: w, vy: vy };
+    return { a: ang, s: s, w: w, vy: vy, from: { x: st[3] || 0, z: st[4] || C.REST } };
   }
 
   // ── Sound: the roll's rumble, the clack of a lip, the drop and its bell ───
@@ -924,10 +962,9 @@
     ready: function () { return !!SC && !!S && !LOCK && !P().cpu; },
     busy: function () { return LOCK || (SC && SC.shotNow()); },
     scene: function () { return SC; },
-    aim: function (shot) { if (SC) SC.showAim(shot, S.hints); },
     end: end,
-    shotFrom: function (pts, x0) { return shotFrom({ pts: pts, x0: x0 || 0 }, true); },
-    rig: function (hole) { var a = C.aims()[hole]; RIG = a ? { x: 0, a: a.a, s: a.s, w: 0 } : null; },
+    shotFrom: function (pts) { return shotFrom({ pts: pts }); },
+    rig: function (hole) { var a = C.aims()[hole]; RIG = a ? { a: a.a, s: a.s, hole: String(hole) } : null; },
     // the demo: the rest of a game for one player rolled at once (codes as the score sheet keeps them), then its end
     finish: function (codes) {
       if (!S || S.over) return;
