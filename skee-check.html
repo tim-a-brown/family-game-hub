@@ -22,7 +22,7 @@ async function flick(v, dx, ms) {
 }
 async function ready() { await until(function () { return B().ready() && !B().busy(); }, 25000, 'the next ball'); await wait(120); }
 function btn(txt) { return [].slice.call(w().document.querySelectorAll('button')).filter(function (b) { return b.textContent.trim().indexOf(txt) === 0 && b.offsetParent; })[0]; }
-async function setupStart() { var b = await until(function () { return btn('Start') || btn('Play'); }, 15000, 'the setup’s start'); await wait(500); b.click(); await until(function () { return B().get(); }, 5000, 'a game'); }
+async function setupStart() { var b = await until(function () { return [].slice.call(w().document.querySelectorAll('button')).filter(function (b) { return /^(Let.s play|Start)/.test(b.textContent.trim()) && b.offsetParent; })[0]; }, 15000, 'the setup’s start'); await wait(500); b.click(); await until(function () { return B().get(); }, 5000, 'a game'); }
 async function playOut(real) {
   var k = 0;
   while (B().get() && !B().get().over) {
@@ -49,6 +49,34 @@ var T = {
   async resumed() { localStorage.removeItem('boardwalk_state'); await load('games/boardwalk.html'); await setupStart(); await ready(); await flick(2.5, 0, 150); await until(function () { return B().get().players[0].b.length === 1 && !B().busy(); }, 25000, 'ball one'); await wait(300);
     log('Left and came back after one ball'); await load('games/boardwalk.html'); await until(function () { return B() && B().get() && B().scene(); }, 40000, 'the saved game'); for (var i = 1; i <= 3; i++) { await playOut(1); if (!await again('came back mid-game, replay ' + i)) return; } }
 };
+function me(n, c, lv) { return { name: n, color: w().Kit.color(c), cpu: !!lv, level: lv }; }
+async function direct(cfg) { localStorage.removeItem('boardwalk_state'); await load('games/boardwalk.html'); await until(function () { return B(); }, 9000, 'the page'); B().start(cfg); await until(function () { return B().scene(); }, 40000, 'the alley'); await wait(400); }
+function at() { var b = B().scene().ballAt(), s = B().scene().screenOf(b.x, .03, b.z); return { x: b.x, z: b.z, sx: s.x, sy: s.y }; }
+function say(ok, t) { log((ok ? 'PASS ' : 'FAIL ') + t); }
+async function carry(from, to, ms, o) { var t0 = performance.now(); for (;;) { var k = Math.min(1, (performance.now() - t0) / ms); ev('pointermove', from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k, o); if (k >= 1) return; await wait(8); } }
+Object.assign(T, {
+  async pass() { await direct({ mode: 'pass', players: [me('Ann', 0), me('Ben', 1)], options: { mode: 'hot', fire: 'on' } }); for (var i = 1; i <= 2; i++) { while (!B().get().over) { await ready(); var b = B().get(), n = b.players[b.cur].b.length, c = b.cur; await flick(3, 0, 140); await until(function () { return b.over || b.players[c].b.length > n; }, 25000, 'the ball'); } if (!await again('two people, Hot Rings, replay ' + i)) return; } },
+  async cpu() { await direct({ mode: 'cpu', players: [me('Ann', 0), me('Hard', 1, 'hard')], options: { mode: 'classic', fire: 'off' } }); while (!B().get().over) { await until(function () { return B().get().over || B().ready(); }, 60000, 'your turn'); if (B().get().over) break; await wait(150); var b = B().get(), n = b.players[0].b.length; await flick(3, .1, 140); await until(function () { return b.over || b.players[0].b.length > n; }, 25000, 'the ball'); } await again('against a Hard computer'); },
+  async climb() { await direct({ mode: 'pass', players: [me('Ann', 0)], options: { mode: 'ladder' } }); await ready(); B().get().players[0].step = 4; for (var i = 0; i < 24 && !B().get().over; i++) { await ready(); var n = B().get().players[0].b.length; B().roll({ x: 0, a: 0, s: 3.88, w: 0 }); await until(function () { return B().get().over || B().get().players[0].b.length > n; }, 25000, 'the ball'); await wait(300); } await again('Ring Climb'); },
+  async follow() {
+    await direct({ mode: 'pass', players: [me('Ann', 0)], options: { mode: 'classic', fire: 'off' } }); await ready();
+    var p = rest(), h = B().view().clientHeight, sc = B().scene(), n0 = function () { return B().get().players[0].b.length; }, a, q;
+    ev('pointerdown', p.x, p.y); await carry(p, { x: p.x + 40, y: p.y - 50 }, 500); await wait(150); a = at();
+    say(Math.hypot(a.sx - p.x - 40, a.sy - p.y + 50) < 5, 'slow drag up and right: ball ' + (a.sx - p.x).toFixed(0) + ',' + (p.y - a.sy).toFixed(0) + ' px for a finger at 40,50');
+    await carry({ x: p.x + 40, y: p.y - 50 }, { x: p.x - 45, y: p.y - 70 }, 500); await wait(150); a = at(); say(Math.hypot(a.sx - p.x + 45, a.sy - p.y + 70) < 6, 'then left: ball ' + (a.sx - p.x).toFixed(0) + ',' + (p.y - a.sy).toFixed(0) + ' for -45,70');
+    await carry({ x: p.x - 45, y: p.y - 70 }, { x: p.x, y: p.y - h * .7 }, 1500); await wait(200); a = at(); say(a.z < 1.03 && a.z > .95, 'far up the screen: the ball stops ' + (a.z - .12).toFixed(2) + ' m up (' + ((p.y - a.sy) / h * 100).toFixed(0) + '% of the view)');
+    await carry({ x: p.x, y: p.y - h * .7 }, { x: 2, y: p.y - 40 }, 400); await carry({ x: 2, y: p.y - 40 }, { x: -200, y: p.y - 40 }, 200); await wait(150); a = at(); say(Math.abs(a.x + .2) < .002, 'off the left of the lane: the ball stays on it, x ' + a.x.toFixed(3));
+    q = at(); ev('pointerdown', p.x + 60, p.y - 90, { pointerId: 9, isPrimary: false }); ev('pointermove', p.x + 90, p.y - 200, { pointerId: 9, isPrimary: false }); await wait(60); ev('pointerup', p.x + 90, p.y - 300, { pointerId: 9, isPrimary: false }); await wait(100); a = at(); say(Math.abs(a.x - q.x) + Math.abs(a.z - q.z) < .004 && !B().busy(), 'a second finger changes nothing');
+    ev('pointerup', -200, p.y - 40); await wait(900); a = at(); say(n0() === 0 && !B().busy() && a.z < .125, 'let go while still: no throw, the ball is back at z ' + a.z.toFixed(3) + ' x ' + a.x.toFixed(2));
+    p = rest(); ev('pointerdown', p.x, p.y); await carry(p, { x: p.x, y: p.y - 60 }, 300); ev('pointercancel', p.x, p.y - 60); await wait(900); a = at(); say(n0() === 0 && !B().busy() && a.z < .125, 'a canceled touch: no throw, the ball goes back');
+    ev('pointerdown', p.x, p.y); await carry(p, { x: p.x, y: p.y + 60 }, 300); await wait(60); a = at(); say(a.z < .125, 'pulled down below its place: draws back'); ev('pointerup', p.x, p.y + 60); await wait(900);
+    var m = { pointerType: 'mouse', pointerId: 1 }; ev('pointerdown', p.x, p.y, m); await carry(p, { x: p.x + 30, y: p.y - 40 }, 300, m); await wait(120); a = at(); say(Math.hypot(a.sx - p.x - 30, a.sy - p.y + 40) < 5, 'a mouse carries it too'); ev('pointermove', p.x, p.y - 90, Object.assign({}, m, { buttons: 0 })); await wait(900); a = at(); say(n0() === 0 && a.z < .125, 'a mouse button let go outside the page: no throw, back to its place');
+    // carried up and to the side, then thrown from there
+    ev('pointerdown', p.x, p.y); await carry(p, { x: p.x + 40, y: p.y - 40 }, 500); await wait(200); var g = { x: p.x + 40, y: p.y - 40 }, seen = []; q = at();
+    var hr = Math.max(520, Math.min(1000, h)); await carry(g, { x: g.x, y: g.y - 3 * hr * .13 }, 130); a = at(); ev('pointerup', g.x, g.y - 3 * hr * .13); var s0 = performance.now(); await wait(20); var b = sc.shotNow(); say(b, 'then flicked from there: thrown from ' + (a.z - .12).toFixed(2) + ' m up, x ' + a.x.toFixed(2)); await until(function () { return n0() === 1; }, 20000, 'the ball'); log('     it went in: ' + B().get().players[0].h + ', dots drawn: ' + (sc.showAim ? 'yes' : 'none'));
+  },
+  async hold() { await direct({ mode: 'pass', players: [me('Ann', 0)], options: { mode: 'classic', fire: 'off' } }); await ready(); var p = rest(); ev('pointerdown', p.x, p.y); await carry(p, { x: p.x + (+q.get('dx') || 0), y: p.y - (+q.get('up') || 60) }, 500); var d = document.createElement('div'); d.style.cssText = 'position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff6;box-shadow:0 0 0 2px #fff;left:' + (p.x + (+q.get('dx') || 0)) + 'px;top:' + (p.y - (+q.get('up') || 60)) + 'px'; document.body.appendChild(d); }
+});
 function bt(t, fn) { var b = document.createElement('button'); b.textContent = t; b.onclick = async function () { log('— ' + t + ' at ' + W + ' x ' + H); try { await fn(); log('— finished: ' + t); } catch (e) { log('  STOPPED: ' + e.message); } }; document.getElementById('b').appendChild(b); }
 Object.keys(T).forEach(function (k) { bt('Run ' + k, T[k]); });
 bt('Just open', function () { return load('games/boardwalk.html'); });
