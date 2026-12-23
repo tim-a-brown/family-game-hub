@@ -203,13 +203,14 @@
   // the buttons (Tim, 2026-12-23). It leaves the top sharp when a solid, full-width, fixed box more than 10px tall is
   // the topmost thing 4px below the top of the page: it carries that box's own background-color up behind the clock
   // instead (WebKit, LocalFrameView::fixedContainerEdges). So there is one, #k-edge (kit.css), 5px of it in view, in the
-  // color of what is at the top right now: the page, a stuck bar, a full-screen layer, a dimmed page behind a sheet.
+  // color of what is at the top right now (the page, a stuck bar, a full-screen layer, a dimmed page behind a sheet), taken
+  // from the CSS at three places across the screen and evened out.
   // iOS only looks again when a fixed box comes or goes, so a new color is a fresh start for the box. It hangs off <html>
-  // so nothing a page does to its body moves it. A page whose backdrop can't be read from its CSS (a drawn scene, a
-  // picture, a layer that ignores touches) says its top color itself: --edge on <html>.
+  // so nothing a page does to its body moves it. A backdrop drawn on a canvas of its own is marked data-edge and its top row
+  // is read (several: painted in page order). Any other backdrop the CSS doesn't tell: --edge, a color, on <html>.
   (function () {
     if (/noedge/.test(location.search)) return;
-    var strip = doc.createElement('div'), was = '', until = 0, timer = 0, cv = doc.createElement('canvas'), cx;
+    var strip = doc.createElement('div'), was = null, until = 0, timer = 0, cv = doc.createElement('canvas'), cx;
     strip.id = 'k-edge'; strip.setAttribute('aria-hidden', 'true');
     cv.width = cv.height = 1; cx = cv.getContext('2d', { willReadFrequently: true });
     if (!cx) return;
@@ -220,13 +221,13 @@
       out.push(s.slice(from).trim()); return out;
     }
     function lay(style, a) { cx.globalAlpha = a; cx.fillStyle = 'rgba(0,0,0,0)'; cx.fillStyle = style; cx.fillRect(0, 0, 1, 1); }
-    // one gradient's color at the middle of the box, y of the way down it
-    function layGrad(g, y, h, a) {
+    // one gradient's color at x percent across the box, y of the way down it
+    function layGrad(g, x, y, h, a) {
       var m = /^(linear|radial)-gradient\((.*)\)$/.exec(g); if (!m) return;
       var st = parts(m[2]), at = y, len = h;
       if (m[1] === 'radial') {
         var r = /^(?:ellipse )?([\d.]+)% ([\d.]+)% at ([-\d.]+)% ([-\d.]+)%$/.exec(st[0]); if (!r) return;
-        at = Math.sqrt(Math.pow((50 - r[3]) / r[1], 2) + Math.pow((y * 100 - r[4]) / r[2], 2)); len = 0; st.shift();
+        at = Math.sqrt(Math.pow((x - r[3]) / r[1], 2) + Math.pow((y * 100 - r[4]) / r[2], 2)); len = 0; st.shift();
       } else if (/^(to |[-\d.]+(deg|turn|rad))/.test(st[0])) { if (!/^(180deg|to bottom|0\.5turn)$/.test(st[0])) return; st.shift(); }
       var pos = st.map(function (s, i) { var p = /\s([-\d.]+)(%|px)$/.exec(s); return p ? (p[2] === '%' ? p[1] / 100 : len ? p[1] / len : NaN) : i === 0 ? 0 : i === st.length - 1 ? 1 : null; });
       for (var i = 1; i < pos.length; i++) if (pos[i] === null) { var j = i; while (pos[j] === null) j++; pos[i] = pos[i - 1] + (pos[j] - pos[i - 1]) / (j - i + 1); }
@@ -234,29 +235,35 @@
       try { st.forEach(function (s, k) { gr.addColorStop(Math.max(0, Math.min(1, pos[k])), s.replace(/\s[-\d.]+(%|px)$/, '')); }); } catch (e) { return; }
       lay(gr, a);
     }
-    function layBox(node, box) {
+    function layBox(node, box, x) {
       var cs = getComputedStyle(node), a = +cs.opacity, h = Math.max(1, box.height), y = Math.max(0, Math.min(1, (2 - box.top) / h));
       if (cs.visibility === 'hidden' || !(a > 0)) return;
       lay(cs.backgroundColor, a);
       if (cs.backgroundImage === 'none') return;
       var im = parts(cs.backgroundImage), sz = parts(cs.backgroundSize);
-      for (var i = im.length - 1; i >= 0; i--) if (/^(auto( auto)?|100% 100%)$/.test(sz[i % sz.length])) layGrad(im[i], y, h, a);
+      for (var i = im.length - 1; i >= 0; i--) if (/^(auto( auto)?|100% 100%)$/.test(sz[i % sz.length])) layGrad(im[i], x, y, h, a);
     }
     function look() {
-      var W = window.innerWidth, H = window.innerHeight, own = getComputedStyle(root).getPropertyValue('--edge').trim();
-      cx.clearRect(0, 0, 1, 1); lay('#000', 1);
-      if (own) lay(own, 1);
-      else { layBox(root, root.getBoundingClientRect()); if (doc.body) layBox(doc.body, doc.body.getBoundingClientRect()); }
-      var on = doc.elementsFromPoint ? doc.elementsFromPoint(W / 2, 2) : [];
-      for (var i = on.length - 1; i >= 0; i--) {
-        var n = on[i]; if (n === root || n === doc.body || /^(CANVAS|IMG|VIDEO|IFRAME|svg)$/.test(n.tagName)) continue;
-        var b = n.getBoundingClientRect(); if (b.width < W * .9 || b.top > 1) continue;
-        if (b.bottom < H - 1 && !/fixed|sticky/.test(getComputedStyle(n).position)) continue;   // (what scrolls past is cut off by the strip, not matched)
-        layBox(n, b);
-      }
-      var d = cx.getImageData(0, 0, 1, 1).data, c = 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')';
-      if (c === was && strip.parentNode) return;
-      was = c; strip.remove(); strip.style.backgroundColor = c; root.appendChild(strip);
+      var W = window.innerWidth, H = window.innerHeight, own = getComputedStyle(root).getPropertyValue('--edge').trim(), sum = [0, 0, 0], X = [10, 50, 90];
+      var on = (doc.elementsFromPoint ? doc.elementsFromPoint(W / 2, 2) : []).filter(function (n) {
+        if (n === root || n === doc.body || /^(CANVAS|IMG|VIDEO|IFRAME|svg)$/.test(n.tagName)) return false;
+        var b = n.getBoundingClientRect(); if (b.width < W * .9 || b.top > 1) return false;
+        return b.bottom >= H - 1 || /fixed|sticky/.test(getComputedStyle(n).position);   // (what scrolls past is cut off by the strip, not matched)
+      });
+      var art = doc.querySelectorAll('canvas[data-edge]');
+      X.forEach(function (x) {
+        cx.globalAlpha = 1; cx.clearRect(0, 0, 1, 1); lay('#000', 1);
+        if (own) lay(own, 1);
+        else {
+          layBox(root, root.getBoundingClientRect(), x); if (doc.body) layBox(doc.body, doc.body.getBoundingClientRect(), x);
+          for (var k = 0; k < art.length; k++) if (art[k].width && art[k].offsetWidth) { layBox(art[k], art[k].getBoundingClientRect(), x); cx.globalAlpha = 1; try { cx.drawImage(art[k], art[k].width * (x - 8) / 100, 0, art[k].width * .16, Math.max(1, art[k].height * .06), 0, 0, 1, 1); } catch (e) {} }
+        }
+        for (var i = on.length - 1; i >= 0; i--) layBox(on[i], on[i].getBoundingClientRect(), x);
+        var d = cx.getImageData(0, 0, 1, 1).data; sum[0] += d[0]; sum[1] += d[1]; sum[2] += d[2];
+      });
+      var c = sum.map(function (v) { return Math.round(v / X.length); });
+      if (strip.parentNode && was && Math.max(Math.abs(c[0] - was[0]), Math.abs(c[1] - was[1]), Math.abs(c[2] - was[2])) < 2) return;
+      was = c; strip.remove(); strip.style.backgroundColor = 'rgb(' + c.join(',') + ')'; root.appendChild(strip);
     }
     function tick() { clearTimeout(timer); if (doc.visibilityState !== 'hidden') look(); timer = setTimeout(tick, Date.now() < until ? 60 : 500); }
     // something came, went or changed its look: follow it closely while it fades in or out
