@@ -48,12 +48,7 @@ function mapleTex() {
     const lg = g.createLinearGradient(0, 0, w, 0);
     lg.addColorStop(0, 'rgba(0,0,0,.18)'); lg.addColorStop(0.5, 'rgba(255,240,210,.08)'); lg.addColorStop(1, 'rgba(0,0,0,.18)');
     g.fillStyle = lg; g.fillRect(0, 0, w, h);
-    // the aiming arrows near the foot (as on a bowling lane), and the foul line
-    g.fillStyle = 'rgba(120,30,20,.75)';
-    for (let i = 1; i < 6; i++) {
-      const x = w * i / 6, y = h * 0.86 - Math.abs(i - 3) * 22;
-      g.beginPath(); g.moveTo(x, y - 26); g.lineTo(x + 9, y + 6); g.lineTo(x - 9, y + 6); g.closePath(); g.fill();
-    }
+    // the foul line (no arrows or dots on the wood: Tim, 2026-12-22)
     g.fillStyle = 'rgba(30,20,60,.8)'; g.fillRect(0, h * 0.965, w, 8);
   });
 }
@@ -645,10 +640,6 @@ export async function create(canvas, opts) {
   const trail = [];
   const trailMat = new THREE.MeshBasicMaterial({ color: '#ff8a2a', transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending });
   for (let i = 0; i < 16; i++) { const t = new THREE.Mesh(new THREE.SphereGeometry(R * (1 - i / 22), 10, 8), trailMat.clone()); t.visible = false; scene.add(t); trail.push(t); }
-  // the aim: a dotted line down the lane
-  const aimDots = [];
-  for (let i = 0; i < 14; i++) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.008, 12), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.85, depthWrite: false })); d.rotation.x = -Math.PI / 2; d.visible = false; scene.add(d); aimDots.push(d); }
-
   // the room's reflections are for the chrome; everything else catches only a little of them
   scene.traverse(o => { const m = o.material; if (m && m.isMeshStandardMaterial) m.envMapIntensity = m.metalness > 0.8 ? 0.55 : m === M.maple ? 0.12 : 0.25; });
 
@@ -719,21 +710,47 @@ export async function create(canvas, opts) {
   // back against a spring; let go, it springs home with a wobble (springRun)
   let pull = 0, springRun = null;
   const PULL = 0.2;
+  // held: while a finger is down the ball goes with it (Tim, 2026-12-22): `hold` is where the finger wants it {x, z}, `fwd` how
+  // far up the lane from its waiting place it is. It keeps right under a finger that moves slowly; a flick outruns it, since
+  // it goes up the lane no faster than a hard throw rolls (HAND, m/s), so it is already rolling when the finger lets go
+  let hold = null, fwd = 0;
+  const HAND = 4.5;
   function placeBall(x) {
+    const px = ball.position.x, pz = ball.position.z;
     restX = Math.max(-C.LANE.half + R, Math.min(C.LANE.half - R, x));
     if (!shotRun) {
-      const z = 0.12 - pull * PULL, sq = 1 + 0.16 * Math.max(0, pull), st = 1 - 0.1 * Math.max(0, pull);
+      const z = C.REST + fwd - pull * PULL, sq = 1 + 0.16 * Math.max(0, pull), st = 1 - 0.1 * Math.max(0, pull);
       ball.visible = ballLive; ball.scale.set(BIG * sq, BIG * st, BIG * st); ball.position.copy(V(restX, R * BIG * st, z));
       shadow.position.copy(V(restX, 0.001, z)); shadow.scale.setScalar(BIG); shadow.visible = ballLive;
+      // it rolls as it is moved along the lane
+      const dx = ball.position.x - px, dz = ball.position.z - pz, mv = Math.hypot(dx, dz);
+      if (hold && mv > 1e-5 && mv < 0.4) ball.rotateOnWorldAxis(new THREE.Vector3(-dz / mv, 0, dx / mv), -mv / (R * BIG));
     }
     dirty = 2;
   }
+  // the finger wants the ball at x across the lane and z up it; null when it has let go: the ball rolls back to its place
+  function holdBall(x, z) {
+    if (x == null) { hold = null; dirty = 2; return; }
+    springRun = null; hold = { x: x, z: Math.max(C.REST, z) }; dirty = 2;
+    if (hold.z <= C.REST + fwd) { fwd = hold.z - C.REST; placeBall(x); }
+  }
+  function moveHeld(dt) {
+    if (hold) {
+      const want = hold.z - C.REST - fwd, can = HAND * dt, f = want > can ? can / want : 1;
+      fwd += want * f; placeBall(restX + (hold.x - restX) * f);
+      return true;
+    }
+    if (fwd > 0) { fwd = fwd < 0.004 ? 0 : fwd * Math.exp(-dt * 11); placeBall(restX); return true; }
+    return false;
+  }
+  function ballAt() { return { x: restX, z: C.REST + fwd }; }
   // p from 0 to 1 while the finger holds; spring: true lets it go
   function pullBall(p, spring) {
     if (spring) { springRun = pull > 0.02 ? { p0: pull, start: performance.now() } : null; if (!springRun) { pull = 0; placeBall(restX); } return; }
     springRun = null; pull = Math.max(0, Math.min(1, p)); placeBall(restX);
   }
   function setBalls(n, live) {
+    if (live !== false) { hold = null; fwd = 0; }   // (the next ball comes up in its place)
     ballLive = live !== false;
     trayBalls.forEach((b, i) => { b.visible = i < n; });
     placeBall(restX);
@@ -750,26 +767,11 @@ export async function create(canvas, opts) {
     gl.userData.t = performance.now(); gl.userData.big = big;
   }
 
-  // the aim from the page while a finger is down: x the release, a the angle, s the speed (null to hide)
-  function showAim(shot, hints) {
-    // (only the dotted line on the lane: nothing is drawn on the board while a ball is thrown or rolling. Tim, 2026-12-22)
-    if (!shot || !hints) { aimDots.forEach(d => { d.visible = false; }); if (shot) placeBall(shot.x); dirty = 2; return; }
-    placeBall(shot.x);
-    const len = 0.35 + Math.min(1.6, Math.max(0, shot.s - 1.5) * 0.35);
-    aimDots.forEach((d, i) => {
-      const f = (i + 1) / aimDots.length, z = 0.12 + f * len;
-      d.position.copy(V(shot.x + Math.tan(shot.a) * (z - 0.12), 0.002, z)); d.visible = true;
-      d.material.opacity = 0.85 * (1 - f * 0.6);
-    });
-    dirty = 2;
-  }
-
   // ── a shot played back. Returns a promise that resolves when the ball has dropped (or come back short).
   // on(kind, info) is called for 'roll', 'hump', 'fly', 'land', 'bounce', 'lip', 'back', 'side', 'rim', 'drop', 'short', 'gutter',
   // and for 'move' on every frame, with the ball's speed and what it is rolling on
   function play(res, on) {
-    pull = 0; springRun = null;
-    showAim(null);
+    pull = 0; springRun = null; hold = null; fwd = 0;
     return new Promise(done => {
       const lanePath = res.lane.path || [], bPath = res.path || [];
       // the board's path from the core is in world coordinates after the lane's
@@ -848,7 +850,7 @@ export async function create(canvas, opts) {
         if (p[2] >= C.HUMP.z + C.HUMP.len && bv > -0.05) { const bh = (p[1] - B.y) * CT - (p[2] - B.z) * ST - R, w = C.world(p[0], bv, bh + (k - 1) * R); ball.position.copy(V(w[0], w[1], w[2])); }
         else ball.position.copy(V(p[0], p[1] + (k - 1) * R * nc, p[2] - (k - 1) * R * sl * nc));
         shadow.scale.setScalar(k);
-        s.prog = Math.max(s.prog, Math.min(1, (p[2] - 0.12) / (B.z + B.len * CT * 0.5 - 0.12)));
+        s.prog = Math.max(s.prog, Math.min(1, (p[2] - C.REST) / (B.z + B.len * CT * 0.5 - C.REST)));
         // the shadow lies on whatever is under the ball
         if (p[2] < C.HUMP.z + C.HUMP.len) { shadow.position.copy(V(p[0], C.humpY(p[2]) + 0.002, p[2])); shadow.rotation.set(-Math.PI / 2, 0, 0); }
         else {
@@ -903,6 +905,7 @@ export async function create(canvas, opts) {
       if (camShot > 0.002 || camSet > 0.002) anim = true;
     }
     applyCam();
+    if (!shotRun && (hold || fwd > 0)) { moveHeld(tdt); anim = true; }
     // the ball springs back to rest after a pull that wasn't thrown: a damped wobble past the line and back
     if (springRun) {
       const d = (now - springRun.start) / 1000;
@@ -941,7 +944,7 @@ export async function create(canvas, opts) {
     rafId = requestAnimationFrame(loop);
     if (!running) return;
     // waiting: 30 frames a second is plenty for the chasing lights
-    const busy = !!shotRun || camShot > 0.01 || camSet > 0.01 || dirty > 0;
+    const busy = !!shotRun || camShot > 0.01 || camSet > 0.01 || !!hold || fwd > 0 || dirty > 0;
     if (!busy && now - lastFrame < 33) return;
     const dt = now - lastFrame; lastFrame = now;
     tick(now);
@@ -973,7 +976,7 @@ export async function create(canvas, opts) {
   function shotNow() { return !!shotRun; }
 
   return {
-    resize, placeBall, pullBall, setBalls, setScore, setHot, setFire, showAim, play, returnBall, flashHole, pick, screenOf, boardScreen, shotNow,
+    resize, placeBall, pullBall, setBalls, setScore, setHot, setFire, holdBall, ballAt, play, returnBall, flashHole, pick, screenOf, boardScreen, shotNow,
     marquee: (lit) => { mqTex.__draw(lit); dirty = 2; },
     debugCam: (pos, look, fov) => { camBase.pos.set(pos[0], pos[1], pos[2]); camBase.look.set(look[0], look[1], look[2]); camBase.fov = fov; dirty = 3; },
     pause: (p) => { running = !p; },

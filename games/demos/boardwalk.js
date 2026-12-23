@@ -32,7 +32,7 @@
     end: 'Flick the ball up the lane: a gentle flick for the low rings, a hard one for the 50 and the 100s. Nine balls make a game.',
     start: function () {
       var me = (localStorage.getItem('my_name') || '').trim() || 'You';
-      B.start({ mode: 'pass', players: [{ name: me, color: Kit.color(0) }], options: { mode: 'classic', fire: 'on', hints: 'on' } });
+      B.start({ mode: 'pass', players: [{ name: me, color: Kit.color(0) }], options: { mode: 'classic', fire: 'on' } });
     },
     steps: async function (D) {
       await D.wait(function () { return !!sc(); }, 8000);

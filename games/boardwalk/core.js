@@ -12,13 +12,15 @@
    the top cups, knocks on the wall and comes back off it in the air.
 
    A shot is {x, a, s, w}: where it leaves the hand across the lane, its angle (radians, + to the
-   right), its speed (m/s) and its spin (a curve, -1 to 1). Everything is deterministic: the same shot
+   right), its speed (m/s) and its spin (a curve, -1 to 1); z, when given, is how far up the lane it leaves the
+   hand (0.12, the waiting ball's place, when not), its speed still told as from there. Everything is deterministic: the same shot
    always finds the same hole, which is what lets the robots aim and the hints show the landing. */
 (function (root) {
   'use strict';
   var G = 9.81;
   var R = 0.030;                       // ball radius (a wooden ball about 2.4 inches across)
   var LANE = { len: 3.30, half: 0.30, fric: 0.20, rail: 0.55 };
+  var REST = 0.12;                     // where a ball waits at the foot of the lane (z)
   var HUMP = { z: 3.30, len: 0.22, ang: 0.95 };   // the ramp: starts at z, curves up over len, leaves at ang (steep, so a ball rises and comes down on the board: Tim, 2026-12-22)
   HUMP.S = Math.tan(HUMP.ang); HUMP.h = HUMP.len * HUMP.S * 0.5;   // (its slope grows smoothly from flat to the launch angle, so the ball leaves along it)
   var TILT = 0.68;                     // the board's tilt (about 39 degrees)
@@ -72,7 +74,9 @@
   // ── The roll down the lane and up the hump ─────────────────────────────────
   // Returns the path (a list of [x, y, z, t]) and the state as it leaves the hump, or a ball that came back.
   function lane(shot, out) {
-    var dt = 1 / 240, x = shot.x, z = 0.12, s = shot.s, a = shot.a, w = shot.w || 0;
+    var dt = 1 / 240, x = shot.x, z = shot.z || REST, s = shot.s, a = shot.a, w = shot.w || 0;
+    // (let go farther up the lane: what the boards would have taken on the way there is off its speed, so it meets the ramp as fast)
+    if (z > REST) s = Math.sqrt(Math.max(0.01, s * s - 2 * LANE.fric * (z - REST)));
     var vx = Math.sin(a) * s, vz = Math.cos(a) * s, t = 0, path = out ? [] : null, hits = 0, q = null;
     var spin = w * 0.17;   // (the long lane gives a spin longer to bend the ball, so it starts gentler)
     while (true) {
@@ -289,6 +293,14 @@
     bd.lane = ln; bd.rail = ln.rail;
     return bd;
   }
+  // A person's throw. The ball has followed the finger, so it leaves the hand at `at` {x, z}, not where the flick began
+  // (`from`). The flick's aim says where on the target the ball goes, as seen from where the flick began, and the ball rolls
+  // there from where it is: moving with the finger never changes what a flick hits.
+  var AIMZ = BOARD.z + 0.58 * CT;      // the aim's distance: about where a ball for the 50 comes down
+  function throwFrom(at, from, a) {
+    var tx = from.x + Math.tan(a) * (AIMZ - from.z);
+    return Math.max(-0.14, Math.min(0.14, Math.atan2(tx - at.x, AIMZ - at.z)));
+  }
   // Where the ball first touches the board (for the hint), or null if it won't get over the hump.
   function landing(shot) {
     var ln = lane(shot, false);
@@ -498,7 +510,7 @@
     return s + lines + dots + '</svg>';
   }
 
-  var API = { G: G, R: R, LANE: LANE, HUMP: HUMP, TILT: TILT, GUIDE: GUIDE, BACK: BACK, BOARD: BOARD, RINGS: RINGS, CODE: CODE, UNCODE: UNCODE,
+  var API = { G: G, R: R, LANE: LANE, REST: REST, HUMP: HUMP, throwFrom: throwFrom, TILT: TILT, GUIDE: GUIDE, BACK: BACK, BOARD: BOARD, RINGS: RINGS, CODE: CODE, UNCODE: UNCODE,
     world: world, humpY: humpY, humpSlope: humpSlope, roll: roll, landing: landing, lane: lane, regionAt: regionAt, aims: aims,
     robotShot: robotShot, LEVELS: LEVELS, rng: rng, MODES: MODES, hotRing: hotRing, tickets: tickets,
     landCode: landCode, landOf: landOf, chart: chart };
