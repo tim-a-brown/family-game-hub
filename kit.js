@@ -198,6 +198,77 @@
   window.addEventListener('scroll', function () { if (!stickRaf) stickRaf = requestAnimationFrame(onStick); }, { passive: true });
   window.addEventListener('resize', onStick);
 
+  // ── The top edge in the installed app (iPhone and iPad) ───────────────────────────────────────────────────────────
+  // iOS frosts whatever lies under the clock in a home screen app, and the frost ran down over the greeting, the logo and
+  // the buttons (Tim, 2026-12-23). It leaves the top sharp when a solid, full-width, fixed box more than 10px tall is
+  // the topmost thing 4px below the top of the page: it carries that box's own background-color up behind the clock
+  // instead (WebKit, LocalFrameView::fixedContainerEdges). So there is one, #k-edge (kit.css), 5px of it in view, in the
+  // color of what is at the top right now: the page, a stuck bar, a full-screen layer, a dimmed page behind a sheet.
+  // iOS only looks again when a fixed box comes or goes, so a new color is a fresh start for the box. It hangs off <html>
+  // so nothing a page does to its body moves it. A page whose backdrop can't be read from its CSS (a drawn scene, a
+  // picture, a layer that ignores touches) says its top color itself: --edge on <html>.
+  (function () {
+    if (window.parent !== window || navigator.standalone !== true) return;
+    var strip = doc.createElement('div'), was = '', until = 0, timer = 0, cv = doc.createElement('canvas'), cx;
+    strip.id = 'k-edge'; strip.setAttribute('aria-hidden', 'true');
+    cv.width = cv.height = 1; cx = cv.getContext('2d', { willReadFrequently: true });
+    if (!cx) return;
+    // the commas between layers or stops, not those inside a color
+    function parts(s) {
+      var out = [], depth = 0, from = 0;
+      for (var i = 0; i < s.length; i++) { var c = s[i]; if (c === '(') depth++; else if (c === ')') depth--; else if (c === ',' && !depth) { out.push(s.slice(from, i).trim()); from = i + 1; } }
+      out.push(s.slice(from).trim()); return out;
+    }
+    function lay(style, a) { cx.globalAlpha = a; cx.fillStyle = 'rgba(0,0,0,0)'; cx.fillStyle = style; cx.fillRect(0, 0, 1, 1); }
+    // one gradient's color at the middle of the box, y of the way down it
+    function layGrad(g, y, h, a) {
+      var m = /^(linear|radial)-gradient\((.*)\)$/.exec(g); if (!m) return;
+      var st = parts(m[2]), at = y, len = h;
+      if (m[1] === 'radial') {
+        var r = /^(?:ellipse )?([\d.]+)% ([\d.]+)% at ([-\d.]+)% ([-\d.]+)%$/.exec(st[0]); if (!r) return;
+        at = Math.sqrt(Math.pow((50 - r[3]) / r[1], 2) + Math.pow((y * 100 - r[4]) / r[2], 2)); len = 0; st.shift();
+      } else if (/^(to |[-\d.]+(deg|turn|rad))/.test(st[0])) { if (!/^(180deg|to bottom|0\.5turn)$/.test(st[0])) return; st.shift(); }
+      var pos = st.map(function (s, i) { var p = /\s([-\d.]+)(%|px)$/.exec(s); return p ? (p[2] === '%' ? p[1] / 100 : len ? p[1] / len : NaN) : i === 0 ? 0 : i === st.length - 1 ? 1 : null; });
+      for (var i = 1; i < pos.length; i++) if (pos[i] === null) { var j = i; while (pos[j] === null) j++; pos[i] = pos[i - 1] + (pos[j] - pos[i - 1]) / (j - i + 1); }
+      var gr = cx.createLinearGradient(0, -at * 1000, 0, (1 - at) * 1000);
+      try { st.forEach(function (s, k) { gr.addColorStop(Math.max(0, Math.min(1, pos[k])), s.replace(/\s[-\d.]+(%|px)$/, '')); }); } catch (e) { return; }
+      lay(gr, a);
+    }
+    function layBox(node, box) {
+      var cs = getComputedStyle(node), a = +cs.opacity, h = Math.max(1, box.height), y = Math.max(0, Math.min(1, (2 - box.top) / h));
+      if (cs.visibility === 'hidden' || !(a > 0)) return;
+      lay(cs.backgroundColor, a);
+      if (cs.backgroundImage === 'none') return;
+      var im = parts(cs.backgroundImage), sz = parts(cs.backgroundSize);
+      for (var i = im.length - 1; i >= 0; i--) if (/^(auto( auto)?|100% 100%)$/.test(sz[i % sz.length])) layGrad(im[i], y, h, a);
+    }
+    function look() {
+      var W = window.innerWidth, H = window.innerHeight, own = getComputedStyle(root).getPropertyValue('--edge').trim();
+      cx.clearRect(0, 0, 1, 1); lay('#000', 1);
+      if (own) lay(own, 1);
+      else { layBox(root, root.getBoundingClientRect()); if (doc.body) layBox(doc.body, doc.body.getBoundingClientRect()); }
+      var on = doc.elementsFromPoint ? doc.elementsFromPoint(W / 2, 2) : [];
+      for (var i = on.length - 1; i >= 0; i--) {
+        var n = on[i]; if (n === root || n === doc.body || /^(CANVAS|IMG|VIDEO|IFRAME|svg)$/.test(n.tagName)) continue;
+        var b = n.getBoundingClientRect(); if (b.width < W * .9 || b.top > 1) continue;
+        if (b.bottom < H - 1 && !/fixed|sticky/.test(getComputedStyle(n).position)) continue;   // (what scrolls past is cut off by the strip, not matched)
+        layBox(n, b);
+      }
+      var d = cx.getImageData(0, 0, 1, 1).data, c = 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')';
+      if (c === was && strip.parentNode) return;
+      was = c; strip.remove(); strip.style.backgroundColor = c; root.appendChild(strip);
+    }
+    function tick() { clearTimeout(timer); if (doc.visibilityState !== 'hidden') look(); timer = setTimeout(tick, Date.now() < until ? 60 : 500); }
+    // something came, went or changed its look: follow it closely while it fades in or out
+    function stir() { var idle = Date.now() >= until; until = Date.now() + 500; if (idle) { clearTimeout(timer); timer = setTimeout(tick, 0); } }
+    tick();
+    new MutationObserver(stir).observe(root, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+    var body = function () { new MutationObserver(stir).observe(doc.body, { childList: true, attributes: true, attributeFilter: ['class'] }); stir(); };
+    if (doc.body) body(); else doc.addEventListener('DOMContentLoaded', body);
+    window.addEventListener('load', stir); window.addEventListener('pageshow', stir); window.addEventListener('resize', stir);
+    doc.addEventListener('visibilitychange', stir);
+  })();
+
   // Keep the screen on while someone is playing: the lock is taken on the first touch or key and let go after
   // five minutes without one, so a setup or results screen left on the table dims and locks like any other page.
   var wake = null, wakeOff = false, wakeTimer = 0, WAKE_IDLE = 5 * 60000;
