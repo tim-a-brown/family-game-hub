@@ -7,7 +7,7 @@
 //
 // A board: {id, gid, t, a, h (the teams: {id, abbr, nick, color, logo}), top: 'a'|'h' (whose numbers run across the top),
 // x: ten digits across (null until drawn), y: ten down the side, n: {square 0-99: name}, r: {h: [away, home] at the half,
-// f: at the end}}. Boards are kept in sb_squares, which follows the PIN.
+// f: at the end}, me: the name whose squares are yours}. Boards are kept in sb_squares, which follows the PIN.
 // A link ending #sq=<base64url of a board> adds that board (the part after # never leaves the browser).
 (function () {
   'use strict';
@@ -178,7 +178,9 @@
       var list = []; for (var c = 0; c < 100; c++) list.push(chance(b, o, c));
       var top = Math.max.apply(null, list.map(function (p) { return p || 0; })) || 1;
       // (nothing tapped yet: the square the score is on now, or the likeliest)
-      var picked = at != null ? at : who != null ? -1 : now >= 0 ? now : list.indexOf(top);
+      // (yours, once you've starred your name)
+      var W = who != null ? who : at == null && b.me && Object.keys(b.n).some(function (k) { return b.n[k] === b.me; }) ? b.me : null;
+      var picked = at != null ? at : W != null ? -1 : now >= 0 ? now : list.indexOf(top);
 
       var left = el('div', { class: 'sq-in' }), right = el('div', { class: 'sq-r' });
       left.appendChild(scoreEl(b, st, g));
@@ -193,7 +195,7 @@
       }, function (c, q) {
         var p = list[c], n = b.n[c] || '';
         q.style.setProperty('--p', p ? Math.round(Math.sqrt(p / top) * 100) + '%' : '0%');
-        if (c === now) q.classList.add('now'); if (c === picked || (who && n === who)) q.classList.add('on'); if (!n) q.classList.add('open'); if (done && c !== now) q.classList.add('out');
+        if (c === now) q.classList.add('now'); if (c === picked || (W && n === W)) q.classList.add('on'); if (n && n === b.me) q.classList.add('me'); if (!n) q.classList.add('open'); if (done && c !== now) q.classList.add('out');
         q.appendChild(el('b', { class: p == null ? 'nil' : '', text: p == null ? '' : done ? '' : pct(p) }));
         if (n) { q.appendChild(el('i', { class: 'br', text: brief(n) })); q.appendChild(el('i', { class: 'fu' + (/[^\s]{9}/.test(n) ? ' lw' : ''), text: n })); }
         q.setAttribute('aria-label', b[b.top].nick + ' ' + b.x[c % 10] + ', ' + b[b.top === 'a' ? 'h' : 'a'].nick + ' ' + b.y[Math.floor(c / 10)] + (n ? ', ' + n : '') + (p == null ? '' : ', ' + pct(p) + '%'));
@@ -201,21 +203,21 @@
       }));
 
       // the chosen square (or every square a person has): both chances side by side
-      var mine = []; if (who) for (var z = 0; z < 100; z++) if (b.n[z] === who) mine.push(z);
-      var cells = who ? mine : [picked], nm = who || b.n[picked] || '';
+      var mine = []; if (W) for (var z = 0; z < 100; z++) if (b.n[z] === W) mine.push(z);
+      var cells = W ? mine : [picked], nm = W || b.n[picked] || '';
       function sum(o2) { return o2 ? cells.reduce(function (a, c2) { return a + chance(b, o2, c2); }, 0) : null; }
       function stat(label, v, isDone) { return el('div', { class: 'st' }, [el('small', { text: label }), v == null ? el('b', { text: '–' }) : isDone ? el('b', { class: v ? 'won' : 'lost', html: Kit.icon(v ? 'check' : 'close') }) : el('b', { text: pct(v) + '%' })]); }
-      var tag = who ? el('small', { text: mine.length === 1 ? '1 square' : mine.length + ' squares' })
+      var tag = W ? el('small', { text: mine.length === 1 ? '1 square' : mine.length + ' squares' })
         : el('span', { class: 'sq-dd' }, [el('i', { style: { background: b[b.top].color, color: C.inkFor(b[b.top].color) }, text: b[b.top].abbr + ' ' + b.x[picked % 10] }), el('i', { style: { background: b[b.top === 'a' ? 'h' : 'a'].color, color: C.inkFor(b[b.top === 'a' ? 'h' : 'a'].color) }, text: b[b.top === 'a' ? 'h' : 'a'].abbr + ' ' + b.y[Math.floor(picked / 10)] })]);
-      left.appendChild(el('div', { class: 'sq-pk' + (picked === now && !who ? ' now' : '') }, [el('div', { class: 'nm2' }, [el('b', { class: nm ? '' : 'none', text: nm || 'Open square' }), tag]), stat('Halftime', sum(O.h), !!st.half), stat('Final', sum(O.f), !!st.fin)]));
+      left.appendChild(el('div', { class: 'sq-pk' + (picked === now && !W ? ' now' : '') + (nm ? '' : ' un') }, [nm ? el('button', { type: 'button', class: 'sq-me' + (nm === b.me ? ' on' : ''), 'aria-pressed': nm === b.me ? 'true' : 'false', 'aria-label': 'These are my squares', html: Kit.icon('star'), onclick: function () { if (b.me === nm) delete b.me; else b.me = nm; who = b.me ? null : nm; at = null; save(); Kit.sfx('pop'); Kit.haptic('light'); again(); } }) : null, el('div', { class: 'nm2' }, [el('b', { class: nm ? '' : 'none', text: nm || 'Open square' }), tag]), stat('Halftime', sum(O.h), !!st.half), stat('Final', sum(O.f), !!st.fin)]));
 
       // everyone, by their chance of taking this one
       var by = {}; Object.keys(b.n).forEach(function (k) { var n = b.n[k]; by[n] = by[n] || { n: n, p: 0, k: 0 }; by[n].p += list[k] || 0; by[n].k++; });
       var ppl = Object.keys(by).map(function (k) { return by[k]; }).sort(function (x, y) { return y.p - x.p || x.n.localeCompare(y.n); });
       if (ppl.length && o && !done) {
         var best = ppl[0].p || 1, box = el('div', { class: 'sq-ppl' });
-        ppl.slice(0, more ? 100 : 8).forEach(function (x) {
-          box.appendChild(el('button', { type: 'button', class: 'sq-p' + (who === x.n ? ' on' : ''), onclick: function () { who = who === x.n ? null : x.n; at = null; Kit.sfx('tap'); again(); } }, [el('span', { class: 'bar', style: { width: Math.max(1, x.p / best * 100) + '%' } }), el('b', { text: x.n }), el('span', { class: 'k', text: x.k > 1 ? String(x.k) : '' }), el('strong', { text: pct(x.p) + '%' })]));
+        ppl.filter(function (x, i) { return more || i < 8 || x.n === b.me; }).forEach(function (x) {
+          box.appendChild(el('button', { type: 'button', class: 'sq-p' + (W === x.n ? ' on' : ''), onclick: function () { who = W === x.n ? null : x.n; at = null; Kit.sfx('tap'); again(); } }, [el('span', { class: 'bar', style: { width: Math.max(1, x.p / best * 100) + '%' } }), el('b', { html: C.esc(x.n) + (x.n === b.me ? Kit.icon('star') : '') }), el('span', { class: 'k', text: x.k > 1 ? String(x.k) : '' }), el('strong', { text: pct(x.p) + '%' })]));
         });
         if (ppl.length > 8) box.appendChild(el('button', { type: 'button', class: 'lbmore', text: more ? 'Show the top 8' : 'Show all ' + ppl.length, onclick: function () { more = !more; again(); } }));
         right.appendChild(box);
@@ -283,6 +285,7 @@
         var digs = function (s) { var l = S(s, 10).split('').map(Number); if (l.slice().sort().join('') !== '0123456789') throw new Error('digits'); return l; };
         var b = { id: S(j.id, 24), gid: S(j.gid, 16).replace(/\D/g, ''), t: Number(j.t) || Date.now(), a: team(j.a), h: team(j.h), top: j.top === 'h' ? 'h' : 'a', x: digs(j.x), y: digs(j.y), n: {} };
         Object.keys(j.n || {}).forEach(function (k) { if (/^\d\d?$/.test(k) && S(j.n[k], 24).trim()) b.n[+k] = S(j.n[k], 24).trim(); });
+        if (j.me) b.me = S(j.me, 24);
         if (!b.id || !b.a.id || !b.h.id) return false;
         if (!boards.some(function (x) { return x.id === b.id; })) { boards.unshift(b); save(); }
         choose(b.id); return true;

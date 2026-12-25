@@ -1066,7 +1066,7 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
   // last saved boards, so the page draws at once (and has something offline)
   ORDER.forEach(function (lg) { var c = lsGet('sb_cache_' + lg, null); if (c && c.games) take(c.games.filter(function (g) { return !GAMES[g.id]; })); });
 
-  var SQ = !DEMO && window.SBSquares ? SBSquares.make({ el: el, lsGet: lsGet, lsSet: lsSet, GAMES: GAMES, loadLeague: loadLeague, loadRange: loadRange, ymdET: ymdET, logoEl: logoEl, inkFor: inkFor, shortDay: shortDay }) : null;
+  var SQ = !DEMO && window.SBSquares ? SBSquares.make({ el: el, esc: esc, lsGet: lsGet, lsSet: lsSet, GAMES: GAMES, loadLeague: loadLeague, loadRange: loadRange, ymdET: ymdET, logoEl: logoEl, inkFor: inkFor, shortDay: shortDay }) : null;
 
   // ── Bets ─────────────────────────────────────────────────────────────────
   // a pick: {k, gid, lg, mk: ml|sp|tot, side: h|a|o|u, line, odds, an, hn, aa, ha, t}
