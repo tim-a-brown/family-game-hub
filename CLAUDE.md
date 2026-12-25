@@ -526,6 +526,15 @@ Underlying principles for everything:
   demo (games/demos/sportsbook.js) points at Open bets at a desk. Scripts: the scratchpad's `big/sportsbook/`
   (`shots.js` scenes board, nba, my, team, bets, settled, new, off, down, slip with `--scan`; `espn.js` the stand-in
   feed) with `big/stocks/lib.js`, `prove.sh`, `resize.js`, `demo.js`.
+  **Squares in the Sportsbook** (Tim, 2026-12-24: "track odds of scores hitting at either half or the end of the game for
+  squares based off of other historical NFL scores"; the third view beside Board and My bets, `view === 'sq'`;
+  games/sportsbook/squares.js and squares.css): a football squares board on an NFL game, each square lit by its chance of
+  holding the last digits at halftime or at the end. The chances (`odds`) put every NFL game since 2015 at the same
+  moment on the clock and add what each side went on to score; a closer lead counts for more. The games are
+  nfl-scores.js, 60 KB, made by `python3 scripts/nfl-squares-data.py` (run it once a season). The clock and the halves
+  come from ESPN's scoreboard (`footballTime`). Boards are in `sb_squares` and follow the PIN; a link ending
+  `#sq=<base64url of a board>` adds that board. Never put a real board's names in the repo, which is public. In this view
+  the bankroll, slip and tickets step aside (`html.sb-sq`).
   **Blackjack at a desk** (`html.bj-dk`, `bj-cp` in a window under 600 tall; `deskPlan`, `deskSet`, `deskFelt`,
   `deskSeats`, `deskZone`, `deskPrint`, `deskSide`, `infoPanel`, `infoFit` in blackjack.html; `deviceShape` keeps a
   window shaped like a phone or a tablet on the device layout, and `render()` lays the table out again from the state,

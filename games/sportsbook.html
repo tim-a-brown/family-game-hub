@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sportsbook</title>
 <link rel="stylesheet" href="../kit.css">
+<link rel="stylesheet" href="sportsbook/squares.css">
 <script src="../sync.js"></script>
 <script src="../games.js"></script>
 <script src="../game-icons.js"></script>
@@ -12,6 +13,8 @@
 <script src="../hist.js"></script>
 <script src="../players.js"></script>
 <script src="../casino.js"></script>
+<script src="sportsbook/nfl-scores.js"></script>
+<script src="sportsbook/squares.js"></script>
 <style>
 body{overflow-x:hidden;}
 .sb{max-width:760px;margin:0 auto;padding:4px 14px calc(var(--safe-b) + 96px);}
@@ -457,7 +460,7 @@ html.sb-desk .sd-b{flex:1 1 0;}
 html.sb-desk .sb-main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;}
 html.sb-desk .sb-main > *{flex:none;}
 html.sb-desk .sb-view{margin:0 0 10px;max-width:420px;}
-html.sb-desk .sbd.bc .sb-view{display:none;}                                                       /* (your bets have a column of their own) */
+html.sb-desk .sbd.bc.nosq .sb-view{display:none;}                                                  /* (your bets have a column of their own) */
 html.sb-desk .sb-tabs{margin:0 0 10px;padding:2px 0 4px;flex-wrap:wrap;overflow:visible;}
 html.sb-desk .sb-tabs.cx{flex-wrap:nowrap;overflow-x:auto;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent);padding-right:26px;}
 html.sb-desk .sb-body{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
@@ -688,6 +691,7 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
       sname: st.name || '', neutral: !!c.neutralSite, home: team(h, lg), away: team(a, lg) };
     g.void = /POSTPONED|CANCEL/.test(g.sname) || (isSoc(lg) && /ABANDON/.test(g.sname));
     if (isSoc(lg)) soccerTime(g, h, a, c);
+    if (lg === 'nfl') footballTime(g, h, a, c.status || ev.status || {});
     // how big a game is (for the ticker): on national TV, the playoffs, a headline like "World Series - Game 4"
     var tv = [];
     (c.broadcasts || []).forEach(function (b) { if (b && /national/i.test(b.market || '')) tv = tv.concat(b.names || []); });
@@ -711,6 +715,14 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
     g.et = 1;
     if (lh.length >= 2 && la.length >= 2 && lh[0] + lh[1] === la[0] + la[1]) g.reg = [la[0] + la[1], lh[0] + lh[1]];
     else g.lvl = 1;
+  }
+  // Football's clock for Squares: the quarter, the seconds left in it, and the score at the half once both teams' halves are in
+  function footballTime(g, h, a, st) {
+    if (g.state === 'pre') return;
+    g.per = Number(st.period) || 0;
+    var m = String(st.displayClock || '').match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); g.clk = m ? (Number(m[1]) || 0) * 60 + Math.floor(Number(m[2])) : Math.floor(Number(st.clock) || 0);
+    var q = function (x) { return (x.linescores || []).map(function (l) { return Number(l && l.value != null ? l.value : l && l.displayValue) || 0; }); }, qa = q(a), qh = q(h);
+    if ((g.per > 2 || g.state === 'post') && qa.length > 1 && qh.length > 1) g.half2 = [qa[0] + qa[1], qh[0] + qh[1]];
   }
   // a game's score for grading: {a, h, lvl: level after 90 at a score we can't see (the total's unknown)}
   function gradeScore(g) {
@@ -1054,6 +1066,8 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
   // last saved boards, so the page draws at once (and has something offline)
   ORDER.forEach(function (lg) { var c = lsGet('sb_cache_' + lg, null); if (c && c.games) take(c.games.filter(function (g) { return !GAMES[g.id]; })); });
 
+  var SQ = !DEMO && window.SBSquares ? SBSquares.make({ el: el, lsGet: lsGet, lsSet: lsSet, GAMES: GAMES, loadLeague: loadLeague, loadRange: loadRange, ymdET: ymdET, logoEl: logoEl, inkFor: inkFor, shortDay: shortDay }) : null;
+
   // ── Bets ─────────────────────────────────────────────────────────────────
   // a pick: {k, gid, lg, mk: ml|sp|tot, side: h|a|o|u, line, odds, an, hn, aa, ha, t}
   function pickOf(g, mk, side) {
@@ -1275,7 +1289,7 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
     SD.row = SD.row || el('div', { class: 'sd-row' });
     while (sd.firstChild) sd.removeChild(sd.firstChild);
     if (SD.l.parentNode) SD.l.parentNode.removeChild(SD.l); SD.l.innerHTML = '';
-    sd.className = 'sbd' + (P.tall ? ' tall' : '') + (P.bc ? ' bc' : '') + (P.short ? ' short' : '');
+    sd.className = 'sbd' + (P.tall ? ' tall' : '') + (P.bc ? ' bc' : '') + (SQ ? '' : ' nosq') + (P.short ? ' short' : '');
     SD.b.appendChild(dom.main);
     if (P.tall) {
       sd.appendChild(dom.money); sd.appendChild(SD.b);
@@ -1384,12 +1398,13 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
   function paintView() {
     dom.view.innerHTML = '';
     var n = openBets().length, unseen = bets.filter(function (t) { return t.st !== 'open' && !t.seen; }).length;
-    [['board', 'Board'], ['bets', 'My bets']].forEach(function (v) {
+    [['board', 'Board'], ['bets', 'My bets']].concat(SQ ? [['sq', 'Squares']] : []).forEach(function (v) {
+      if (v[0] === 'bets' && SD.on && SD.P.bc) return;   // (a column of its own there)
       var b = el('button', { type: 'button', class: view === v[0] ? 'on' : '', 'aria-selected': view === v[0] ? 'true' : 'false', onclick: function () { if (view === v[0]) return; view = v[0]; Kit.sfx('tap'); paintAll(); window.scrollTo(0, 0); } }, [v[1]]);
       if (v[0] === 'bets' && (n || unseen)) b.appendChild(el('span', { class: 'n', text: String(n || unseen) }));
       dom.view.appendChild(b);
     });
-    dom.betsBtn = dom.view.lastChild;
+    dom.betsBtn = dom.view.children[1] || dom.view.lastChild;
   }
   function paintBadge() { paintView(); }
   function paintTabs() {
@@ -1409,7 +1424,10 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
     });
     var on = dom.tabs.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
-  function paintAll() { if (SD.on && SD.P.bc) view = 'board'; paintMoney(); paintView(); paintTabs(); if (view === 'board') paintBoard(); else paintBets(); paintSlip(); syncResume(); sdGrid(); }
+  function paintAll() { document.documentElement.classList.toggle('sb-sq', view === 'sq'); if (SD.on && SD.P.bc && view === 'bets') view = 'board'; paintMoney(); paintView(); paintTabs(); if (view === 'board') paintBoard(); else if (view === 'sq') paintSquares(); else paintBets(); paintSlip(); syncResume(); sdGrid(); }
+
+  // Squares (games/sportsbook/squares.js): a football squares board on an NFL game
+  function paintSquares() { SQ.paint(dom.body); SQ.refresh().then(function () { if (view === 'sq' && !SQ.busy()) SQ.paint(dom.body); }); }
 
   // ── Board ────────────────────────────────────────────────────────────────
   function isFav(lg, tid) { return favs.some(function (f) { return f.lg === lg && f.id === tid; }); }
@@ -2463,6 +2481,7 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
       '<h3>Golf</h3><p>Pick the winner of this week’s PGA TOUR event. Betting stays open until the final round ends, and the prices move with the leaderboard. A golfer who misses the cut loses. ESPN posts no golf odds, so the book prices every golfer from his score so far and his results in recent events.</p>' +
       '<h3>Parlays</h3><p>Put two to ten picks from different games on one ticket. Every pick has to win, and the payouts multiply, so a small stake can win a lot. A pick that pushes drops out and the rest still pays.</p>' +
       '<h3>Pushes and postponed games</h3><p>When the result lands exactly on the line (a 3-point win against −3), it’s a push and your stake comes back. A postponed or canceled game is a push too.</p>' +
+      '<h3>Squares</h3><p>Set up your football squares board under <b>Squares</b>: pick the game, put in the numbers and the names. Each square shows its chance of matching the last digits of the score at halftime or at the end. The chances come from how every NFL game since 2015 played out from the same point and a similar lead. Past scores are from nflverse.</p>' +
       '<h3>Your teams</h3><p>Star your teams under <b>My teams</b>. Their games get their own tab and sit at the top of each league’s board.</p>' +
       '<p>Lines and scores come from ESPN. Your bankroll is the same one every casino game uses.</p>'
   });
@@ -2473,7 +2492,8 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
     layout(); paintAll(); tick(); paintTicker(); paintFant();
   }
   // First load: how deep to go (someone with bets or teams already starts on the whole book, so nothing they use goes)
-  if (!DEPTH) Kit.depth({ host: app, key: 'sb_depth', levels: DEPTHS, value: bets.length || favs.length ? 'all' : 'simple', start: 'Open the book', onPick: setDepth });
+  var linked = SQ && SQ.fromLink(); if (linked) view = 'sq';   // (a squares board that came in a link opens straight away)
+  if (!DEPTH && !linked) Kit.depth({ host: app, key: 'sb_depth', levels: DEPTHS, value: bets.length || favs.length ? 'all' : 'simple', start: 'Open the book', onPick: setDepth });
   else { layout(); paintAll(); }
   // keep the board, the slip and open tickets current while the page is up
   function tick() {
@@ -2482,6 +2502,7 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
     lgs = lgs.filter(function (x, i) { return lgs.indexOf(x) === i; });
     Promise.all(lgs.map(function (lg) { return loadLeague(lg); })).then(function () {
       if (view === 'board' && lgs.length && dom.holder && dom.holder.parentNode === dom.body && !document.querySelector('.k-sheet')) { var y = window.scrollY; drawGames(dom.holder, lgs); window.scrollTo(0, y); }
+      if (view === 'sq' && !SQ.busy() && !document.querySelector('.k-sheet')) { var y2 = window.scrollY, z2 = dom.body.scrollTop; SQ.refresh().then(function () { if (view === 'sq' && !SQ.busy()) { SQ.paint(dom.body); window.scrollTo(0, y2); dom.body.scrollTop = z2; } }); }
       paintSlip();
       return gradeAll();
     }).then(paintMoney);
