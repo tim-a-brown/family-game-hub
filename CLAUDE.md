@@ -533,7 +533,9 @@ Underlying principles for everything:
   moment on the clock and add what each side went on to score; a closer lead counts for more. The games are
   nfl-scores.js, 60 KB, made by `python3 scripts/nfl-squares-data.py` (run it once a season). The clock and the halves
   come from ESPN's scoreboard (`footballTime`). Boards are in `sb_squares` and follow the PIN; a link ending
-  `#sq=<code>` adds a board (the format is at the top of squares.js). Never put a real board's names in the repo, which is public. In this view
+  `#sq=<code>` adds a board (the format is at the top of squares.js). Fill it in from a
+  photo sends the picture to the function's `op: 'board'` (`readBoard`, `BOARD_MODEL`, claude-opus-5-6, one of the
+  account's `AI_DAILY` calls); it needs a signed-in account, and the function must be deployed before the button works. Never put a real board's names in the repo, which is public. In this view
   the bankroll, slip and tickets step aside (`html.sb-sq`).
   **Blackjack at a desk** (`html.bj-dk`, `bj-cp` in a window under 600 tall; `deskPlan`, `deskSet`, `deskFelt`,
   `deskSeats`, `deskZone`, `deskPrint`, `deskSide`, `infoPanel`, `infoFit` in blackjack.html; `deviceShape` keeps a

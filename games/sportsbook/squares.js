@@ -249,6 +249,12 @@
         q.onclick = function () { if (!drawn(b)) return; edit = { k: 'n', i: c }; again(); };
       }));
       if (E.k !== 'n') {
+        if (!Object.keys(b.n).length) {
+          var file = el('input', { type: 'file', accept: 'image/*', hidden: '' });
+          file.onchange = function () { var f = file.files[0]; file.value = ''; if (f) readPhoto(b, f, ph); };
+          var ph = el('button', { type: 'button', class: 'btn btn-primary btn-block sq-ph', html: Kit.icon('camera') + '<span>Fill it in from a photo</span>', onclick: function () { file.click(); } });
+          right.appendChild(ph); right.appendChild(file);
+        }
         var pad = el('div', { class: 'sq-pad' });
         for (var d = 0; d < 10; d++) (function (d) {
           pad.appendChild(el('button', { type: 'button', class: 'btn btn-soft', text: String(d), disabled: b[E.k].indexOf(d) >= 0 && b[E.k][E.i] !== d ? '' : null, onclick: function () { b[E.k][E.i] = d; save(); Kit.sfx('tap'); step(b); again(); } }));
@@ -279,6 +285,39 @@
       var o = k === 'x' ? 'y' : 'x', j = b[o].indexOf(null); edit = j >= 0 ? { k: o, i: j } : { k: 'n', i: 0 };
     }
     function draw() { var l = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; for (var i = 9; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
+
+    // a photo of the board: made small on this device, read by Claude through the site's own server (functions/index.js,
+    // op 'board'), and laid out here to look over. Needs a signed-in account, as every use of AI here does.
+    var AI = 'https://us-central1-familygames-da3e5.cloudfunctions.net/flashcardsAi';
+    function readPhoto(b, f, btn) {
+      var acct = window.FGHSync && FGHSync.acctKey && FGHSync.acctKey();
+      if (!acct) { Kit.toast('Sign in to Game Night to use a photo'); return; }
+      btn.disabled = true; btn.querySelector('span').textContent = 'Reading your board…'; btn.classList.add('busy');
+      shrink(f).then(function (jpg) {
+        return (FGHSync.idToken ? FGHSync.idToken(false) : Promise.resolve(null)).catch(function () { return null; }).then(function (tok) {
+          var q = { op: 'board', acct: acct, photo: jpg, away: b.a.nick, home: b.h.nick }; if (tok) q.idToken = tok;
+          return fetch(localStorage.getItem('flashcards_ai_url') || AI, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q) });
+        });
+      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.board) throw new Error(j.error || 'The photo could not be read.'); return j.board; }); }).then(function (o) {
+        if (o.top) b.top = o.top; b.x = o.x; b.y = o.y; b.n = o.n || {}; save();
+        var i = b.x.indexOf(null), k = b.y.indexOf(null);
+        edit = i >= 0 ? { k: 'x', i: i } : k >= 0 ? { k: 'y', i: k } : { k: 'n', i: 0 };
+        Kit.sfx('pop'); Kit.haptic('success'); if (cur() === b) again();
+      }).catch(function (e) { Kit.toast(/fetch|network|load/i.test(e.message) ? 'Can’t reach the photo reader right now' : e.message); if (cur() === b && edit) again(); });
+    }
+    function shrink(f) {
+      return new Promise(function (ok, no) {
+        var u = URL.createObjectURL(f), im = new Image();
+        im.onload = function () {
+          var s = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+          ok(c.toDataURL('image/jpeg', .86).split(',')[1]);
+        };
+        im.onerror = function () { URL.revokeObjectURL(u); no(new Error('That photo can’t be opened')); };
+        im.src = u;
+      });
+    }
 
     // a board that came in a link: whether there is one, and opening it (then() once it's in)
     function fromLink(then) {
