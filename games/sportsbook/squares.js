@@ -98,6 +98,8 @@
       var w = n.split(/[^\p{L}\p{N}']+/u).filter(function (x) { return x && !/^(and|the|from)$/i.test(x); });
       return w.length > 1 ? w.slice(0, 3).map(function (x) { return x[0].toUpperCase(); }).join('') : n.slice(0, 5);
     }
+    // the heat map's color: 0 (the least likely) red, through yellow, to 1 (the likeliest) green
+    function heat(t) { t = Math.max(0, Math.min(1, t)); return 'hsl(' + Math.round(t * 134) + ' ' + Math.round(78 - t * 16) + '% ' + Math.round(t < .5 ? 60 - t * 8 : 56 - (t - .5) * 16) + '%)'; }
     // the square's chance: c is its place on the board (row * 10 + column)
     function chance(b, o, c) { var x = b.x[c % 10], y = b.y[Math.floor(c / 10)]; return o ? (b.top === 'a' ? o[x * 10 + y] : o[y * 10 + x]) : null; }
     function holds(b, s) { var x = (b.top === 'a' ? s[0] : s[1]) % 10, y = (b.top === 'a' ? s[1] : s[0]) % 10; return b.y.indexOf(y) * 10 + b.x.indexOf(x); }
@@ -197,9 +199,10 @@
         x.tabIndex = -1; if (now >= 0 && (k === 'x' ? now % 10 : Math.floor(now / 10)) === i) x.classList.add('now');
       }, function (c, q) {
         var p = list[c], n = b.n[c] || '';
-        q.style.setProperty('--p', p ? Math.round(Math.sqrt(p / top) * 100) + '%' : '0%');
-        if (c === now) q.classList.add('now'); if (c === picked || (W && n === W)) q.classList.add('on'); if (n && n === b.me) q.classList.add('me'); if (!n) q.classList.add('open'); if (done && c !== now) q.classList.add('out');
+        if (p != null && !done) { q.classList.add('ht'); if (c !== now) q.style.background = heat(Math.sqrt(p / top)); }
+        if (c === now) q.classList.add('now'); if (c === picked || (W && n === W && W !== b.me)) q.classList.add('on'); if (n && n === b.me) q.classList.add('me'); if (!n) q.classList.add('open'); if (done && c !== now) q.classList.add('out');
         q.appendChild(el('b', { class: p == null ? 'nil' : '', text: p == null ? '' : done ? '' : pct(p) }));
+        if (n && n === b.me) q.appendChild(el('span', { class: 'sr', html: Kit.icon('star') }));
         if (n) { q.appendChild(el('i', { class: 'br', text: brief(n) })); q.appendChild(el('i', { class: 'fu' + (/[^\s]{9}/.test(n) ? ' lw' : ''), text: n })); }
         q.setAttribute('aria-label', b[b.top].nick + ' ' + b.x[c % 10] + ', ' + b[b.top === 'a' ? 'h' : 'a'].nick + ' ' + b.y[Math.floor(c / 10)] + (n ? ', ' + n : '') + (p == null ? '' : ', ' + pct(p) + '%'));
         q.onclick = function () { at = c; who = null; Kit.sfx('tap'); again(); };
@@ -220,7 +223,7 @@
       if (ppl.length && o && !done) {
         var best = ppl[0].p || 1, box = el('div', { class: 'sq-ppl' });
         ppl.filter(function (x, i) { return more || i < 8 || x.n === b.me; }).forEach(function (x) {
-          box.appendChild(el('button', { type: 'button', class: 'sq-p' + (W === x.n ? ' on' : ''), onclick: function () { who = W === x.n ? null : x.n; at = null; Kit.sfx('tap'); again(); } }, [el('span', { class: 'bar', style: { width: Math.max(1, x.p / best * 100) + '%' } }), el('b', { html: C.esc(x.n) + (x.n === b.me ? Kit.icon('star') : '') }), el('span', { class: 'k', text: x.k > 1 ? String(x.k) : '' }), el('strong', { text: pct(x.p) + '%' })]));
+          box.appendChild(el('button', { type: 'button', class: 'sq-p' + (W === x.n ? ' on' : ''), onclick: function () { who = W === x.n ? null : x.n; at = null; Kit.sfx('tap'); again(); } }, [el('span', { class: 'bar', style: { width: Math.max(1, x.p / best * 100) + '%', background: 'color-mix(in srgb,' + heat(Math.sqrt(x.p / best)) + ' 58%,transparent)' } }), el('b', { html: C.esc(x.n) + (x.n === b.me ? Kit.icon('star') : '') }), el('span', { class: 'k', text: x.k > 1 ? String(x.k) : '' }), el('strong', { text: pct(x.p) + '%' })]));
         });
         if (ppl.length > 8) box.appendChild(el('button', { type: 'button', class: 'lbmore', text: more ? 'Show the top 8' : 'Show all ' + ppl.length, onclick: function () { more = !more; again(); } }));
         right.appendChild(box);
