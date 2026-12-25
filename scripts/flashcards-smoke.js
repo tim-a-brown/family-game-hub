@@ -23,7 +23,15 @@ const UID = 'flashcards-deploy-test';
       body: JSON.stringify({ op: 'check', acct: 'g:' + UID, idToken: j.idToken }) });
     const out = await f.text();
     console.log('Function answered', f.status, out.slice(0, 300));
-    if (f.ok) return;
+    if (f.ok) {
+      // the locked action refuses this account, and nobody signed in at all
+      for (const who of [{ acct: 'g:' + UID, idToken: j.idToken }, {}]) {
+        const l = await fetch(URL, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://games.timbrown.xyz' }, body: JSON.stringify(Object.assign({ op: 'board', photo: 'abcd' }, who)) });
+        console.log('Locked action,', who.acct ? 'another account:' : 'signed out:', l.status, (await l.text()).slice(0, 200));
+        if (l.status !== (who.acct ? 403 : 401)) process.exitCode = 1;
+      }
+      return;
+    }
     if (f.status === 401) { process.exitCode = 1; return; }
     await new Promise((res) => setTimeout(res, 10000));   // a new revision can take a moment
   }

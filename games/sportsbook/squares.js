@@ -249,7 +249,7 @@
         q.onclick = function () { if (!drawn(b)) return; edit = { k: 'n', i: c }; again(); };
       }));
       if (E.k !== 'n') {
-        if (!Object.keys(b.n).length) {
+        if (photoOk && !Object.keys(b.n).length) {
           var file = el('input', { type: 'file', accept: 'image/*', hidden: '' });
           file.onchange = function () { var f = file.files[0]; file.value = ''; if (f) readPhoto(b, f, ph); };
           var ph = el('button', { type: 'button', class: 'btn btn-primary btn-block sq-ph', html: Kit.icon('camera') + '<span>Fill it in from a photo</span>', onclick: function () { file.click(); } });
@@ -289,6 +289,15 @@
     // a photo of the board: made small on this device, read by Claude through the site's own server (functions/index.js,
     // op 'board'), and laid out here to look over. Needs a signed-in account, as every use of AI here does.
     var AI = 'https://us-central1-familygames-da3e5.cloudfunctions.net/flashcardsAi';
+    // (the server only answers the owner's Google sign-in; this just keeps the button from showing to anyone else)
+    var photoOk = false;
+    (function () {
+      var g = window.FGHSync && FGHSync.isGoogle && FGHSync.isGoogle() && FGHSync.gmail(); if (!g || !window.crypto || !crypto.subtle) return;
+      crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(g).trim().toLowerCase())).then(function (h) {
+        photoOk = Array.prototype.map.call(new Uint8Array(h), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('') === 'b8736d5a5c9be8c59da9e6774384f87d92dfada0e77b86795b402ce390253016';
+        if (photoOk && edit) again();
+      }).catch(function () {});
+    })();
     function readPhoto(b, f, btn) {
       var acct = window.FGHSync && FGHSync.acctKey && FGHSync.acctKey();
       if (!acct) { Kit.toast('Sign in to Game Night to use a photo'); return; }

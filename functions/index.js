@@ -18,6 +18,7 @@
 // OPENAI_MODEL, AI_DAILY.
 // ═══════════════════════════════════════════════════════════════════════════
 const { onRequest } = require('firebase-functions/v2/https');
+const crypto = require('crypto');
 const admin = require('firebase-admin');
 
 admin.initializeApp({ projectId: process.env.GCLOUD_PROJECT || 'familygames-da3e5' });
@@ -339,6 +340,11 @@ function verify(set, seen, drafts) {
 }
 
 // ── Who is asking ───────────────────────────────────────────────────────────
+// The one account that may spend on the keys without asking: the owner's Google sign-in, known by the SHA-256 of its
+// address (this repository is public). Read from the verified token only, never from anything the page says.
+const OWNER = 'b8736d5a5c9be8c59da9e6774384f87d92dfada0e77b86795b402ce390253016';
+const isOwner = (t) => !!t && t.email_verified === true && !!t.firebase && t.firebase.sign_in_provider === 'google.com' &&
+  crypto.createHash('sha256').update(String(t.email || '').trim().toLowerCase()).digest('hex') === OWNER;
 async function account(body) {
   const acct = String(body.acct || '');
   if (/^g:/.test(acct)) {
@@ -353,12 +359,12 @@ async function account(body) {
       console.warn('flashcardsAi: sign-in token refused', acct, why);
       throw Object.assign(new Error('Sign in again to use AI.'), { status: 401, why: String(why).slice(0, 80) });
     }
-    return acct;
+    return { acct, owner: isOwner(t) };
   }
   if (!/^[A-Za-z0-9_-]{3,40}$/.test(acct)) throw Object.assign(new Error('Sign in to use AI.'), { status: 401 });
   const d = await db.doc('pins/' + acct).get();
   if (!d.exists || (d.data() || {}).moved) throw Object.assign(new Error('Sign in to use AI.'), { status: 401 });
-  return acct;
+  return { acct, owner: false };
 }
 async function spend(acct) {
   const day = new Date().toISOString().slice(0, 10);
@@ -459,8 +465,9 @@ exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 540, m
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   try {
     const body = typeof req.body === 'object' && req.body ? req.body : JSON.parse(req.body || '{}');
-    const acct = await account(body);
+    const { acct, owner } = await account(body);
     if (body.op === 'check') { res.json({ ok: true }); return; }   // the sign-in alone, no AI (the deploy's own test)
+    if (body.op === 'board' && !owner) throw Object.assign(new Error('Reading a photo is locked.'), { status: 403, why: 'locked' });
     if (body.op === 'board') { const board = await readBoard(body, () => spend(acct)); res.json({ board }); return; }
     if (body.op === 'spell') { res.json(await hearSpelling(acct, body)); return; }
     const request = clipReq(body.request);
