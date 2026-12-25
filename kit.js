@@ -2165,6 +2165,7 @@
     }
     if (x.k === 'pct') return [el('span', { class: 'k-ib-face' }, [avEl(nm, null, 'var(--surface-3)'), el('i', { class: 'k-ib-badge ' + (x.cut ? 'red' : 'gold'), html: icon(x.cut ? 'lock' : 'clock') })]),
       x.cut ? nm + ' turned games off' : nm + ' set a game timer', x.cut ? 'Until a parent unlocks them' : x.mins ? minsText(x.mins * 60) + ' to play' : '', null];
+    if (x.k === 'ai') return [face('key', 'gold'), nm + ' is asking for an OK', window.AIPass && !AIPass.asking(x.id) ? 'Answered' : x.what === 'board' ? 'Read a board' : x.what === 'spell' ? 'Hear spelling' : 'Make flashcards', window.AIPass && AIPass.asking(x.id) ? function () { AIPass.manage(); } : null];
     if (x.k === 'kid') return [face(x.yes ? 'shield' : 'close', x.yes ? 'green' : 'red'), x.yes ? nm + ' accepted' : nm + ' said no', x.yes ? 'You’re their parent here' : 'To parent controls', null];
     return null;
   }
@@ -8113,5 +8114,11 @@
     whoChips: whoChips, whoSaid: whoSaid, countStepper: countStepper, bubbleSwap: bubbleSwap, botFace: botFace,
     desk: deskShape, facts: facts, factParts: factParts, titleSwitch: titleSwitch, resume: resume, rules: rules, record: record, tickets: tickets, gameStart: gameStart, history: history, historyDetail: historyDetail, loadHistView: loadHistView, fmtDate: fmtDate, knownNames: knownNames, pickName: pickName, playersSheet: playersSheet, managePlayers: managePlayers, playersPanel: playersPanel, cpuNames: cpuNames, home: goHome, handoff: handoff, game: function () { return game; }
   };
+  // A Google account may be the owner's, who answers people asking to use AI (ai-pass.js), wherever they are in Game Night
+  function passLoad() {
+    if (window.AIPass || IN_SHEET || window.top !== window || !window.FGHSync || !FGHSync.isGoogle || !FGHSync.isGoogle()) return;
+    var sc = doc.createElement('script'); sc.src = rootPath() + 'ai-pass.js'; sc.async = true; doc.head.appendChild(sc);
+  }
+  if (doc.readyState === 'complete') setTimeout(passLoad, 1500); else window.addEventListener('load', function () { setTimeout(passLoad, 1500); });
   window.GN = window.GN || { _loaded: true, haptic: haptic, toast: toast, sheet: sheet, confirm: confirmSheet };
 })();

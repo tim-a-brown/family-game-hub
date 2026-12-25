@@ -249,10 +249,14 @@
         q.onclick = function () { if (!drawn(b)) return; edit = { k: 'n', i: c }; again(); };
       }));
       if (E.k !== 'n') {
-        if (photoOk && !Object.keys(b.n).length) {
+        if (!Object.keys(b.n).length) {
           var file = el('input', { type: 'file', accept: 'image/*', hidden: '' });
           file.onchange = function () { var f = file.files[0]; file.value = ''; if (f) readPhoto(b, f, ph); };
-          var ph = el('button', { type: 'button', class: 'btn btn-primary btn-block sq-ph', html: Kit.icon('camera') + '<span>Fill it in from a photo</span>', onclick: function () { file.click(); } });
+          var ph = el('button', { type: 'button', class: 'btn btn-primary btn-block sq-ph', html: Kit.icon('camera') + '<span>Fill it in from a photo</span>', onclick: function () {
+            // (a file can only be picked straight from a tap, so after an OK comes the button is tapped again)
+            if (!window.AIPass || AIPass.now('board') === 'yes') file.click(); else AIPass.need('board', function (asked) { if (!asked) file.click(); });
+          } });
+          if (window.AIPass) AIPass.mark(ph, 'board');
           right.appendChild(ph); right.appendChild(file);
         }
         var pad = el('div', { class: 'sq-pad' });
@@ -289,30 +293,21 @@
     // a photo of the board: made small on this device, read by Claude through the site's own server (functions/index.js,
     // op 'board'), and laid out here to look over. Needs a signed-in account, as every use of AI here does.
     var AI = 'https://us-central1-familygames-da3e5.cloudfunctions.net/flashcardsAi';
-    // (the server only answers the owner's Google sign-in; this just keeps the button from showing to anyone else)
-    var photoOk = false;
-    (function () {
-      var g = window.FGHSync && FGHSync.isGoogle && FGHSync.isGoogle() && FGHSync.gmail(); if (!g || !window.crypto || !crypto.subtle) return;
-      crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(g).trim().toLowerCase())).then(function (h) {
-        photoOk = Array.prototype.map.call(new Uint8Array(h), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('') === 'b8736d5a5c9be8c59da9e6774384f87d92dfada0e77b86795b402ce390253016';
-        if (photoOk && edit) again();
-      }).catch(function () {});
-    })();
     function readPhoto(b, f, btn) {
       var acct = window.FGHSync && FGHSync.acctKey && FGHSync.acctKey();
       if (!acct) { Kit.toast('Sign in to Game Night to use a photo'); return; }
       btn.disabled = true; btn.querySelector('span').textContent = 'Reading your board…'; btn.classList.add('busy');
       shrink(f).then(function (jpg) {
         return (FGHSync.idToken ? FGHSync.idToken(false) : Promise.resolve(null)).catch(function () { return null; }).then(function (tok) {
-          var q = { op: 'board', acct: acct, photo: jpg, away: b.a.nick, home: b.h.nick }; if (tok) q.idToken = tok;
+          var q = { op: 'board', acct: acct, photo: jpg, away: b.a.nick, home: b.h.nick }; if (tok) q.idToken = tok; else if (window.AIPass) q.dev = AIPass.dev();
           return fetch(localStorage.getItem('flashcards_ai_url') || AI, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q) });
         });
-      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.board) throw new Error(j.error || 'The photo could not be read.'); return j.board; }); }).then(function (o) {
+      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.board) throw Object.assign(new Error(j.error || 'The photo could not be read.'), { why: j.why }); return j.board; }); }).then(function (o) {
         if (o.top) b.top = o.top; b.x = o.x; b.y = o.y; b.n = o.n || {}; save();
         var i = b.x.indexOf(null), k = b.y.indexOf(null);
         edit = i >= 0 ? { k: 'x', i: i } : k >= 0 ? { k: 'y', i: k } : { k: 'n', i: 0 };
         Kit.sfx('pop'); Kit.haptic('success'); if (cur() === b) again();
-      }).catch(function (e) { Kit.toast(/fetch|network|load/i.test(e.message) ? 'Can’t reach the photo reader right now' : e.message); if (cur() === b && edit) again(); });
+      }).catch(function (e) { if (e.why === 'locked' && window.AIPass) { if (cur() === b && edit) again(); AIPass.lost('board'); return; } Kit.toast(/fetch|network|load/i.test(e.message) ? 'Can’t reach the photo reader right now' : e.message); if (cur() === b && edit) again(); });
     }
     function shrink(f) {
       return new Promise(function (ok, no) {

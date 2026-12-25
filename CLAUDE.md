@@ -1692,6 +1692,17 @@ Underlying principles for everything:
   Books still to come; questions for it are added only from its real text (a photo of the pages, a legitimate excerpt). Lunch Money and Garlic & the Vampire come from their Google Books previews (Lunch Money with page numbers), Charlotte's Web from NPR's licensed excerpt, and Inspector Flytrap from the short quotes and page numbers in its educator's guide (Tara Bardeen; those cards say Source, not Checked: `nv` on the book). Since Tim asked for many more ("score them as confidence percentage if it can't be fully confirmed"), Charlotte's Web (70 more) and Charlie (30 more) are matched against the whole book on archive.org with chapters and pages where the scan shows them, and every card not matched against a book's text carries `cf` (its last row field, `bk.cf`), drawn on the back as "Not checked against the book yet. Confidence N%" in place of Checked; Sea Legs has only such cards, from reviews. 202 cards.
   **A book card never shows its tags on its front** (Tim: the book's name at the top gives the answer away), and on the Table
   its back is the title and author alone.
+- **Nothing that costs money runs without the owner's OK** (Tim, 2026-12-24: "can i lock api based actions to needing to be
+  authorized by my ... admin account", then "lock them all" so others "can ask to authorize"): the function's `gate()` stands
+  before every paid step (draft, judge, spell, board). The owner is the Google sign-in whose verified address matches `OWNER`
+  (a SHA-256, since this repository is public; the same value in `ai-pass.js` only decides what to draw). Anyone else needs an
+  OK in `aiAsk/{id}`, which only the function reads or writes (the Firestore rules refuse everyone): Once (one set, one board
+  with 3 tries, or an hour of spelling), Always (all three), or No (they can ask again after an hour). A PIN's OK holds only
+  on the device that asked (`gn_ai_key_dev`), because four digits are easy to guess. A new action that uses a paid key goes in
+  `WHAT` in the function and in `ai-pass.js`, and its button calls `AIPass.need(what, go)` and `AIPass.mark(button, what)`.
+- `ai-pass.js` draws it: a lock on the button, the ask (which waits and carries on by itself when the OK comes), and for the
+  owner a banner and a Notifications line on any page while Game Night is open, with the list in the home menu's AI access.
+  Nothing reaches the owner while Game Night is closed.
 - The deploy workflow ends with `scripts/flashcards-smoke.js`, which signs in a test account with a custom token and asks the
   function to check it (`op: 'check'`, no AI call). A refused Google sign-in returns `why` and is logged; the page retries
   once with a fresh token (`FGHSync.idToken(true)`).

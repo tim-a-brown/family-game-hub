@@ -1076,6 +1076,7 @@
   function speller(btn, done) {
     var stream = null, rec = null, chunks = [], t0 = 0, holding = false, busy = false, ac = null, an = null, src = null, raf = 0, pid = null, asked = false;
     var label = btn.querySelector('.ml');
+    if (window.AIPass) AIPass.mark(btn, 'spell');
     function say(t) { label.textContent = t; }
     function live() { return stream && stream.getAudioTracks().some(function (t) { return t.readyState === 'live'; }); }
     function mime() {
@@ -1131,6 +1132,7 @@
     });
     function down(id) {
       if (busy || holding) return;
+      if (window.AIPass && AIPass.now('spell') && AIPass.now('spell') !== 'yes') { AIPass.need('spell', function () {}); return; }   // (needs an OK first)
       holding = true; pid = id;
       FCSpell.hush(); btn.classList.add('hold');
       try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (er) {}
@@ -1159,7 +1161,7 @@
         fr.onload = function () {
           var b64 = String(fr.result).split(',')[1] || '';
           call({ op: 'spell', audio: b64, mime: type }).then(function (j) { busy = false; reset(); done(j.text || '', blob); },
-            function (er) { busy = false; reset(); Kit.toast(er.message || 'The listener did not answer. Try again.'); });
+            function (er) { busy = false; reset(); if (er.why === 'locked' && window.AIPass) { AIPass.lost('spell'); return; } Kit.toast(er.message || 'The listener did not answer. Try again.'); });
         };
         fr.readAsDataURL(blob);
       };
@@ -1468,8 +1470,11 @@
       if (!(window.FGHSync && FGHSync.acctKey && FGHSync.acctKey())) {
         Kit.toast('Sign in on the home screen to make sets with AI'); return;
       }
-      tap('sparkle'); run(target ? addReq(q) : q, n);
+      tap('sparkle');
+      var go = function () { run(target ? addReq(q) : q, n); };
+      if (window.AIPass) AIPass.need('cards', go); else go();
     });
+    if (window.AIPass) AIPass.mark(goB, 'cards');
     // the request for more cards in a set: what to make, then the set's name, tags and the cards it has, so none repeat
     function addReq(q) {
       var tags = []; target.cards.forEach(function (c) { (c.t || []).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); });
@@ -1495,7 +1500,7 @@
       var tick = setInterval(function () { var f = (Date.now() - t0) / 1000 / steps; bar.style.width = (94 * (1 - Math.exp(-2.2 * f))) + '%'; }, 200);
       p.dock.appendChild(el('button', { class: 'bb', type: 'button', html: ic('close') + 'Cancel', onclick: function () { cancelled = true; clearInterval(tick); tap(); p.close(); } }));
       var drafts = {}, raw = {}, errs = [], job = (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).replace(/[^a-z0-9]/g, '');
-      var opt = { stop: function () { return cancelled; } };
+      var opt = { stop: function () { return cancelled; } }, lk = false;
       Promise.all(who.map(function (w) {
         return call({ op: 'draft', who: w, request: q, count: n, job: job }, false, opt).then(function (r) {
           drafts[w] = r.set; raw[w] = r.draft || r.set;
@@ -1504,10 +1509,13 @@
             r.set.cards.slice(0, 3).forEach(function (c) { first.appendChild(el('span', { text: c.front })); });
             Kit.sfx('pop');
           }
-        }, function (e) { drafts[w] = null; errs.push(e.message); });
+        }, function (e) { drafts[w] = null; errs.push(e.message); if (e.why === 'locked') lk = true; });
       })).then(function () {
         if (cancelled) return;
         var got = who.filter(function (w) { return drafts[w]; });
+        if (!got.length && lk && window.AIPass) {   // the OK ran out: back to the request, and ask again
+          clearInterval(tick); out.remove(); form.style.display = ''; p.dock.innerHTML = ''; p.dock.appendChild(goB); AIPass.lost('cards'); return;
+        }
         if (!got.length) { clearInterval(tick); fail(errs[0]); return; }
         st.textContent = BOOKQ.test(q) ? 'Checking every card against the books' : who.length < 2 ? 'Checking that every picture shows the right answer' :
           DRILLQ.test(q) ? 'Working every problem out again' : 'Looking up every fact and keeping the best cards';
@@ -1620,7 +1628,7 @@
     return (FGHSync.idToken ? FGHSync.idToken(!!again) : Promise.resolve(null)).catch(function (e) {
       console.warn('[flashcards] no Google sign-in token', e); return null;
     }).then(function (tok) {
-      body.acct = acct; if (tok) body.idToken = tok; else delete body.idToken;
+      body.acct = acct; if (tok) body.idToken = tok; else { delete body.idToken; if (window.AIPass) body.dev = AIPass.dev(); }
       return fetch(localStorage.getItem('flashcards_ai_url') || AI_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
@@ -1628,7 +1636,7 @@
         if (code === 401 && !again && /^g:/.test(acct)) { console.warn('[flashcards] sign-in refused, trying a fresh token', j.why); return call(body, true, opt); }
         if (!r.ok || j.error || (!j.set && typeof j.text !== 'string')) {
           if (code === 401) console.warn('[flashcards] sign-in refused', j.why);
-          throw new Error(j.error || (code === 404 ? 'The AI maker is not set up yet.' : 'The AI maker did not answer (' + code + ').'));
+          throw Object.assign(new Error(j.error || (code === 404 ? 'The AI maker is not set up yet.' : 'The AI maker did not answer (' + code + ').')), { why: j.why });
         }
         return j;
       });

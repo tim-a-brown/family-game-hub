@@ -17,6 +17,7 @@
 <script src="game-icons.js"></script>
 <script src="tile-glow.js"></script>
 <script src="kit.js"></script>
+<script src="ai-pass.js"></script>
 <script src="players.js"></script>
 <script src="hist.js"></script>
 <script src="daily.js"></script>
@@ -4024,6 +4025,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     if (Kit.homeSheet) item('tiles', 'Home screen', function () { Kit.homeSheet(); }, '', tag(Kit.homeStatus()));
     item('sliders', 'Game defaults', function () { Kit.prefs(); });
     if (Kit.inbox) item('bell', 'Notifications', function () { Kit.inbox(); }, '', Kit.inboxNew() ? el('span', { class: 'k-st bell-st', text: Kit.inboxNew() + ' new' }) : null);
+    if (window.AIPass && AIPass.mine()) item('key', 'AI access', function () { AIPass.manage(); }, '', AIPass.waiting() ? el('span', { class: 'k-st bell-st', text: AIPass.waiting() + ' asking' }) : null);
     group('Look & sound');
     item('palette', 'Theme', function () { Kit.theme.pick(); }, '', tag(Kit.theme.name()));
     if (Kit.music) item('headphones', 'Music', function () { Kit.music(); }, '', tag(get('spotify_auth', '') ? 'Spotify' : 'Connect'));

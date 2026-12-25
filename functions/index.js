@@ -7,6 +7,7 @@
 //   {op: 'draft', who: 'openai'}   OpenAI drafts a set from the same request (both at once)
 //   {op: 'judge', drafts: {...}}   Claude compares the two drafts, fixes what is wrong and returns the better set
 //   {op: 'board', photo, teams}    Claude reads a photo of a football squares board (the Sportsbook's Squares)
+//   {op: 'pass' | 'ask' | 'unask' | 'passes' | 'grant'}  the owner's OK, below (An OK from the owner)
 //   {op: 'check'}                  only checks the sign-in (the deploy workflow's test)
 // The page decides which drafts to ask for: a request that is mostly pictures goes to OpenAI alone with no judge,
 // anything else to both, judged once both are back (or the one that came back, if the other failed).
@@ -359,12 +360,107 @@ async function account(body) {
       console.warn('flashcardsAi: sign-in token refused', acct, why);
       throw Object.assign(new Error('Sign in again to use AI.'), { status: 401, why: String(why).slice(0, 80) });
     }
-    return { acct, owner: isOwner(t) };
+    return { acct, owner: isOwner(t), email: t.email_verified ? clip(t.email, 80) : '' };
   }
   if (!/^[A-Za-z0-9_-]{3,40}$/.test(acct)) throw Object.assign(new Error('Sign in to use AI.'), { status: 401 });
   const d = await db.doc('pins/' + acct).get();
   if (!d.exists || (d.data() || {}).moved) throw Object.assign(new Error('Sign in to use AI.'), { status: 401 });
-  return { acct, owner: false };
+  return { acct, owner: false, email: '' };
+}
+
+// ── An OK from the owner before anything is spent ───────────────────────────
+// Everything that costs money (the flashcards AI, the spelling listener, reading a board) runs for the owner, and for
+// anyone else only with an OK the owner gave: once, or always. An OK is one document in aiAsk, which only this function
+// reads or writes (the Firestore rules refuse everyone), so nobody can give themselves one. A Google account's is under
+// its uid. A PIN is four digits anyone could type, so its OK belongs to the PIN on the one device that asked: the
+// device's own random key, sent with each request and kept here only as part of a hash.
+//   {op: 'pass', what}      where this account stands: {owner, state: 'yes' | 'ask' | 'wait' | 'no'}
+//   {op: 'ask', what}       asks (one request waiting at a time for each account on a device)
+//   {op: 'unask'}           takes the request back
+//   {op: 'passes'}          the owner's list: who is waiting and who is always allowed
+//   {op: 'grant', id, to}   the owner's answer: 'once', 'always', 'no', or 'off' to end an OK
+// Once is one set of cards (every step of the same job), one board (up to 3 tries), or an hour of spelling.
+const WHAT = { draft: 'cards', judge: 'cards', spell: 'spell', board: 'board' };
+const HOUR = 3600000;
+const TESTER = 'g:flashcards-deploy-test';   // the deploy's own test: never shown to the owner
+const locked = () => Object.assign(new Error('This needs an OK first. Close Game Night, open it again and ask.'), { status: 403, why: 'locked' });
+function askRef(acct, body) {
+  if (/^g:/.test(acct)) return db.doc('aiAsk/' + acct.replace(/[^A-Za-z0-9_:-]/g, '_'));
+  const dev = String(body.dev || '');
+  if (!/^[a-z0-9]{24,64}$/.test(dev)) return null;
+  return db.doc('aiAsk/' + acct + '_' + crypto.createHash('sha256').update(acct + ':' + dev).digest('hex').slice(0, 32));
+}
+const onceOk = (d, what, now) => d.state === 'once' && d.what === what && now < (d.until || 0) && (d.left == null || d.left > 0);
+function standing(d, what, now) {
+  if (!d) return 'ask';
+  if (d.state === 'always' || (onceOk(d, what, now) && !d.job)) return 'yes';
+  if (d.state === 'wait') return d.what === what ? 'wait' : 'ask';
+  return d.state === 'no' && now - (d.ans || 0) < HOUR ? 'no' : 'ask';
+}
+async function gate(who, body) {
+  if (who.owner) return;
+  const ref = askRef(who.acct, body), what = WHAT[body.op], job = String(body.job || '');
+  if (!ref || !what) throw locked();
+  const ok = await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref), d = s.exists ? s.data() : null, now = Date.now();
+    if (!d) return false;
+    if (d.state === 'always') return true;
+    if (!onceOk(d, what, now)) return false;
+    if (what === 'cards') {
+      if (!/^[A-Za-z0-9]{8,40}$/.test(job)) return false;
+      if (d.job) return d.job === job;
+      tx.update(ref, { job, until: now + HOUR });
+    } else if (what === 'board') tx.update(ref, { left: (d.left == null ? 3 : d.left) - 1 });
+    return true;
+  });
+  if (!ok) throw locked();
+}
+// a board that was read ends its one OK (a photo that couldn't be read leaves the other tries)
+async function used(who, body) {
+  const ref = !who.owner && askRef(who.acct, body); if (!ref) return;
+  await db.runTransaction(async (tx) => { const s = await tx.get(ref); if (s.exists && s.data().state === 'once') tx.update(ref, { left: 0 }); }).catch(() => {});
+}
+async function passes(who, body) {
+  const what = String(body.what || ''), ref = askRef(who.acct, body), now = Date.now();
+  if (body.op === 'passes' || body.op === 'grant') {
+    if (!who.owner) throw Object.assign(new Error('Only the owner can do that.'), { status: 403, why: 'owner' });
+    if (body.op === 'grant') {
+      const id = String(body.id || ''), to = String(body.to || '');
+      if (!/^[A-Za-z0-9_:-]{3,120}$/.test(id) || ['once', 'always', 'no', 'off'].indexOf(to) < 0) throw Object.assign(new Error('Unknown request.'), { status: 400 });
+      const g = db.doc('aiAsk/' + id);
+      await db.runTransaction(async (tx) => {
+        const s = await tx.get(g); if (!s.exists) return;   // (taken back meanwhile)
+        const d = s.data();
+        if (to === 'off') { tx.delete(g); return; }
+        if (d.state !== 'wait') return;   // (answered on another device)
+        tx.update(g, Object.assign({ state: to, ans: now, job: null, left: null, until: null },
+          to === 'once' ? { until: now + (d.what === 'spell' ? HOUR : 24 * HOUR), left: d.what === 'board' ? 3 : null } : {}));
+      });
+    }
+    const q = await db.collection('aiAsk').where('state', 'in', ['wait', 'always']).limit(100).get(), list = [];
+    q.forEach((s) => { const d = s.data(); if (d.acct !== TESTER) list.push({ id: s.id, name: d.name, sub: d.sub, what: d.what, state: d.state, at: d.at || 0 }); });
+    return { list: list.sort((a, b) => b.at - a.at) };
+  }
+  if (who.owner) return { owner: true, state: 'yes' };
+  if (body.op === 'unask') {
+    if (ref) await db.runTransaction(async (tx) => { const s = await tx.get(ref); if (s.exists && s.data().state === 'wait') tx.delete(ref); });
+    return { state: 'ask' };
+  }
+  if (!ref || ['cards', 'spell', 'board'].indexOf(what) < 0) throw Object.assign(new Error('Unknown request.'), { status: 400 });
+  if (body.op === 'pass') { const s = await ref.get(); return { state: standing(s.exists ? s.data() : null, what, now) }; }
+  // asking: the name comes from the account itself, with what tells it apart (the Google address, the end of the PIN)
+  const acc = await db.doc(/^g:/.test(who.acct) ? 'users/' + who.acct.slice(2) : 'pins/' + who.acct).get().catch(() => null);
+  const name = clip((acc && acc.exists && (acc.data() || {}).label) || '', 24) || (who.email || '').split('@')[0] || 'Someone';
+  const sub = who.email || (/^g:/.test(who.acct) ? 'Google' : 'PIN ending ' + who.acct.slice(-2));
+  const wait = await db.collection('aiAsk').where('state', '==', 'wait').limit(60).get();
+  let all = 0, mine = 0; wait.forEach((s) => { if (s.id === ref.id) return; all++; if (s.data().acct === who.acct) mine++; });
+  if (all >= 50 || mine >= 3) throw Object.assign(new Error('Too many requests are waiting. Try again later.'), { status: 429 });
+  return db.runTransaction(async (tx) => {
+    const s = await tx.get(ref), d = s.exists ? s.data() : null, st = standing(d, what, now);
+    if (st !== 'ask') return { state: st };
+    tx.set(ref, { acct: who.acct, name, sub, what, state: 'wait', at: now });
+    return { state: 'wait' };
+  });
 }
 async function spend(acct) {
   const day = new Date().toISOString().slice(0, 10);
@@ -465,10 +561,11 @@ exports.flashcardsAi = onRequest({ region: 'us-central1', timeoutSeconds: 540, m
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   try {
     const body = typeof req.body === 'object' && req.body ? req.body : JSON.parse(req.body || '{}');
-    const { acct, owner } = await account(body);
+    const who = await account(body), acct = who.acct;
     if (body.op === 'check') { res.json({ ok: true }); return; }   // the sign-in alone, no AI (the deploy's own test)
-    if (body.op === 'board' && !owner) throw Object.assign(new Error('Reading a photo is locked.'), { status: 403, why: 'locked' });
-    if (body.op === 'board') { const board = await readBoard(body, () => spend(acct)); res.json({ board }); return; }
+    if (['pass', 'ask', 'unask', 'passes', 'grant'].indexOf(body.op) >= 0) { res.json(await passes(who, body)); return; }
+    if (WHAT[body.op]) await gate(who, body);   // nothing below is reached, and nothing is spent, without the owner's OK
+    if (body.op === 'board') { const board = await readBoard(body, () => spend(acct)); await used(who, body); res.json({ board }); return; }
     if (body.op === 'spell') { res.json(await hearSpelling(acct, body)); return; }
     const request = clipReq(body.request);
     const n = Math.min(60, Math.max(4, Math.round(+body.count || 20)));

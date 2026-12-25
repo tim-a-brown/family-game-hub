@@ -10,7 +10,7 @@
 // the first visit. Total cache size ~3-5MB.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'v1100-2026-12-24-squares-photo-lock';
+const CACHE_VERSION = 'v1101-2026-12-24-ai-access';
 // Preview channels (familygames-da3e5--name-xyz.web.app) and local testing: pages and code always from the network
 const PREVIEW = self.location.hostname.includes('--') || /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const CACHE_NAME = 'game-night-' + CACHE_VERSION;
@@ -27,6 +27,7 @@ const PRECACHE_URLS = [
   '/spotify.js',
   '/spotify.html',
   '/kit.js',
+  '/ai-pass.js',
   '/matkit.js',
   // the small paintings of the court cards and jokers (kit.css), so a deck has its faces offline from the first visit
   '/cards/s/kh.webp',
