@@ -80,7 +80,12 @@
     function save() { C.lsSet(KEY, boards); }
     function cur() { return boards.filter(function (b) { return b.id === sel; })[0] || boards[0] || null; }
     function choose(id) { sel = id; when = at = who = edit = null; more = false; try { localStorage.setItem(SEL, JSON.stringify(id)); } catch (e) {} }
-    function game(b) { return C.GAMES[b.gid]; }
+    function game(b) {
+      if (C.GAMES[b.gid]) return C.GAMES[b.gid];
+      // (a board from a link may not know ESPN's number for its game: the same two teams within a day and a half)
+      for (var k in C.GAMES) { var g = C.GAMES[k]; if (g.lg === 'nfl' && g.away.id === b.a.id && g.home.id === b.h.id && Math.abs(g.t - b.t) < 36 * 3600e3) { b.gid = g.id; b.t = g.t; save(); return g; } }
+      return null;
+    }
     function tm(x) { return { id: x.id, abbr: x.abbr, nick: x.nick || x.short || x.abbr, color: x.color, logo: x.logo }; }
     function drawn(b) { return full(b.x) && full(b.y); }
     function full(l) { return l.every(function (d) { return d != null; }); }
@@ -243,7 +248,7 @@
         right.appendChild(pad);
         right.appendChild(el('div', { class: 'btn-row' }, [
           el('button', { type: 'button', class: 'btn btn-soft btn-sm', html: Kit.icon('undo') + '<span>Clear</span>', onclick: function () { b[E.k] = new Array(10).fill(null); edit = { k: E.k, i: 0 }; save(); again(); } }),
-          el('button', { type: 'button', class: 'btn btn-soft btn-sm', html: Kit.icon('shuffle') + '<span>Draw the numbers</span>', onclick: function () { b.x = draw(); b.y = draw(); edit = { k: 'n', i: 0 }; save(); Kit.sfx('pop'); again(); } })]));
+          el('button', { type: 'button', class: 'btn btn-soft btn-sm', html: Kit.icon('shuffle') + '<span>Shuffle</span>', onclick: function () { b.x = draw(); b.y = draw(); edit = { k: 'n', i: 0 }; save(); Kit.sfx('pop'); again(); } })]));
       } else {
         var inp = el('input', { type: 'text', class: 'sq-inp', maxlength: '24', placeholder: 'Name', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'next', value: b.n[E.i] || '' });
         var put = function (v) { v = v.trim().slice(0, 24); if (v) b.n[E.i] = v; else delete b.n[E.i]; save(); };
@@ -278,7 +283,7 @@
         var digs = function (s) { var l = S(s, 10).split('').map(Number); if (l.slice().sort().join('') !== '0123456789') throw new Error('digits'); return l; };
         var b = { id: S(j.id, 24), gid: S(j.gid, 16).replace(/\D/g, ''), t: Number(j.t) || Date.now(), a: team(j.a), h: team(j.h), top: j.top === 'h' ? 'h' : 'a', x: digs(j.x), y: digs(j.y), n: {} };
         Object.keys(j.n || {}).forEach(function (k) { if (/^\d\d?$/.test(k) && S(j.n[k], 24).trim()) b.n[+k] = S(j.n[k], 24).trim(); });
-        if (!b.id || !b.gid) return false;
+        if (!b.id || !b.a.id || !b.h.id) return false;
         if (!boards.some(function (x) { return x.id === b.id; })) { boards.unshift(b); save(); }
         choose(b.id); return true;
       } catch (e) { return false; }
