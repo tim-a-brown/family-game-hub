@@ -8,7 +8,9 @@
 // A board: {id, gid, t, a, h (the teams: {id, abbr, nick, color, logo}), top: 'a'|'h' (whose numbers run across the top),
 // x: ten digits across (null until drawn), y: ten down the side, n: {square 0-99: name}, r: {h: [away, home] at the half,
 // f: at the end}, me: the name whose squares are yours}. Boards are kept in sb_squares, which follows the PIN.
-// A link ending #sq=<base64url of a board> adds that board (the part after # never leaves the browser).
+// A link ending #sq=<code> adds a board (the part after # never leaves the browser). The code is base64url of a
+// deflate-raw JSON list: [id, start time in minutes, away team id, home team id, top, digits across, digits down, me,
+// the hundred names joined by |]; the teams' names and logos come from the game.
 (function () {
   'use strict';
   var KEY = 'sb_squares', SEL = 'sb_sqsel_dev';
@@ -83,7 +85,7 @@
     function game(b) {
       if (C.GAMES[b.gid]) return C.GAMES[b.gid];
       // (a board from a link may not know ESPN's number for its game: the same two teams within a day and a half)
-      for (var k in C.GAMES) { var g = C.GAMES[k]; if (g.lg === 'nfl' && g.away.id === b.a.id && g.home.id === b.h.id && Math.abs(g.t - b.t) < 36 * 3600e3) { b.gid = g.id; b.t = g.t; save(); return g; } }
+      for (var k in C.GAMES) { var g = C.GAMES[k]; if (g.lg === 'nfl' && g.away.id === b.a.id && g.home.id === b.h.id && Math.abs(g.t - b.t) < 36 * 3600e3) { b.gid = g.id; b.t = g.t; b.a = tm(g.away); b.h = tm(g.home); save(); return g; } }
       return null;
     }
     function tm(x) { return { id: x.id, abbr: x.abbr, nick: x.nick || x.short || x.abbr, color: x.color, logo: x.logo }; }
@@ -112,6 +114,7 @@
     function paint(body) {
       host = body; body.innerHTML = '';
       var b = cur(), root = el('div', { class: 'sq' }); body.appendChild(root);
+      if (b) game(b);   // (a linked board learns its teams from its game)
       if (!b) { root.appendChild(empty()); return; }
       root.appendChild(chips(b));
       if (!drawn(b) && !edit) edit = { k: 'x', i: Math.max(0, b.x.indexOf(null)) };
@@ -274,22 +277,23 @@
     }
     function draw() { var l = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; for (var i = 9; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
 
-    // a board that came in a link
-    function fromLink() {
-      var m = /^#sq=([\w-]+)$/.exec(location.hash); if (!m) return false;
+    // a board that came in a link: whether there is one, and opening it (then() once it's in)
+    function fromLink(then) {
+      var m = /^#sq=([\w-]+)$/.exec(location.hash); if (!m || !window.DecompressionStream) return false;
       try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
-      try {
-        var j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); })));
-        var S = function (v, n) { return String(v == null ? '' : v).slice(0, n); };
-        var team = function (x) { return { id: S(x.id, 12), abbr: S(x.abbr, 5), nick: S(x.nick, 24), color: /^#[0-9a-f]{6}$/i.test(x.color) ? x.color : '#556070', logo: /^https:\/\/a\.espncdn\.com\/[\w\/.-]+$/.test(x.logo) ? x.logo : '' }; };
-        var digs = function (s) { var l = S(s, 10).split('').map(Number); if (l.slice().sort().join('') !== '0123456789') throw new Error('digits'); return l; };
-        var b = { id: S(j.id, 24), gid: S(j.gid, 16).replace(/\D/g, ''), t: Number(j.t) || Date.now(), a: team(j.a), h: team(j.h), top: j.top === 'h' ? 'h' : 'a', x: digs(j.x), y: digs(j.y), n: {} };
-        Object.keys(j.n || {}).forEach(function (k) { if (/^\d\d?$/.test(k) && S(j.n[k], 24).trim()) b.n[+k] = S(j.n[k], 24).trim(); });
-        if (j.me) b.me = S(j.me, 24);
-        if (!b.id || !b.a.id || !b.h.id) return false;
+      var raw; try { raw = Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); } catch (e) { return false; }
+      new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).json().then(function (j) {
+        var S = function (v, n) { return String(v == null ? '' : v).slice(0, n).trim(); };
+        var team = function (id) { return { id: S(id, 12), abbr: '', nick: '', color: '#556070', logo: '' }; };
+        var digs = function (v) { var l = S(v, 10).split('').map(Number); if (l.slice().sort().join('') !== '0123456789') throw new Error('digits'); return l; };
+        var b = { id: S(j[0], 24), gid: '', t: Number(j[1]) * 6e4, a: team(j[2]), h: team(j[3]), top: j[4] === 'h' ? 'h' : 'a', x: digs(j[5]), y: digs(j[6]), n: {} };
+        if (j[7]) b.me = S(j[7], 24);
+        String(j[8] || '').split('|').slice(0, 100).forEach(function (n, i) { if (S(n, 24)) b.n[i] = S(n, 24); });
+        if (!b.id || !b.a.id || !b.h.id) throw new Error('board');
         if (!boards.some(function (x) { return x.id === b.id; })) { boards.unshift(b); save(); }
-        choose(b.id); return true;
-      } catch (e) { return false; }
+        choose(b.id); return refresh();
+      }).catch(function () {}).then(then);
+      return true;
     }
     return { paint: paint, refresh: refresh, busy: function () { return !!edit; }, fromLink: fromLink, boards: function () { return boards; } };
   }

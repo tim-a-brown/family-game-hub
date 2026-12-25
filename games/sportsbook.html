@@ -2492,7 +2492,7 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
     layout(); paintAll(); tick(); paintTicker(); paintFant();
   }
   // First load: how deep to go (someone with bets or teams already starts on the whole book, so nothing they use goes)
-  var linked = SQ && SQ.fromLink(); if (linked) view = 'sq';   // (a squares board that came in a link opens straight away)
+  var linked = SQ && SQ.fromLink(function () { if (view === 'sq') paintSquares(); }); if (linked) view = 'sq';   // (a squares board that came in a link opens straight away)
   if (!DEPTH && !linked) Kit.depth({ host: app, key: 'sb_depth', levels: DEPTHS, value: bets.length || favs.length ? 'all' : 'simple', start: 'Open the book', onPick: setDepth });
   else { layout(); paintAll(); }
   // keep the board, the slip and open tickets current while the page is up
