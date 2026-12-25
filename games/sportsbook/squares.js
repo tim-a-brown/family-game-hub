@@ -69,6 +69,7 @@
     if (/HALFTIME/.test(g.sname)) { T = 1800; half = [a, h]; }
     else T = per > 4 ? -((per - 5) * 900 + Math.max(1, (g.post ? 900 : 600) - (g.clk || 0))) : (4 - per) * 900 + (g.clk || 0);
     if (T >= 1800 && !/HALFTIME/.test(g.sname)) half = null;
+    if (T === 0 && a !== h) T = 1;   // (the clock ran out with someone ahead: there's no overtime to come)
     return { T: T, a: a, h: h, half: half, fin: null, on: true };
   }
   function boardOdds(st) {
