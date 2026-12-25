@@ -1424,7 +1424,7 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
     });
     var on = dom.tabs.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
-  function paintAll() { document.documentElement.classList.toggle('sb-sq', view === 'sq'); if (SD.on && SD.P.bc && view === 'bets') view = 'board'; paintMoney(); paintView(); paintTabs(); if (view === 'board') paintBoard(); else if (view === 'sq') paintSquares(); else paintBets(); paintSlip(); syncResume(); sdGrid(); }
+  function paintAll() { document.documentElement.classList.toggle('sb-sq', view === 'sq'); try { sessionStorage.setItem('sb_view', view); } catch (e) {} if (SD.on && SD.P.bc && view === 'bets') view = 'board'; paintMoney(); paintView(); paintTabs(); if (view === 'board') paintBoard(); else if (view === 'sq') paintSquares(); else paintBets(); paintSlip(); syncResume(); sdGrid(); }
 
   // Squares (games/sportsbook/squares.js): a football squares board on an NFL game
   function paintSquares() { SQ.paint(dom.body); SQ.refresh().then(function () { if (view === 'sq' && !SQ.busy()) SQ.paint(dom.body); }); }
@@ -2493,6 +2493,9 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
   }
   // First load: how deep to go (someone with bets or teams already starts on the whole book, so nothing they use goes)
   var linked = SQ && SQ.fromLink(function () { if (view === 'sq') paintSquares(); }); if (linked) view = 'sq';   // (a squares board that came in a link opens straight away)
+  if (linked && !DEPTH) { DEPTH = 'all'; lsSet('sb_depth', DEPTH); }
+  try { if (SQ && !linked && sessionStorage.getItem('sb_view') === 'sq' && SQ.boards().length) view = 'sq'; } catch (e) {}   // (a refresh stays on the board)
+  window.addEventListener('hashchange', function () { if (/^#sq=/.test(location.hash)) location.reload(); });
   if (!DEPTH && !linked) Kit.depth({ host: app, key: 'sb_depth', levels: DEPTHS, value: bets.length || favs.length ? 'all' : 'simple', start: 'Open the book', onPick: setDepth });
   else { layout(); paintAll(); }
   // keep the board, the slip and open tickets current while the page is up
