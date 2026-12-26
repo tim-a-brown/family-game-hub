@@ -2188,10 +2188,11 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     var board = g.cat === 'board';
     if (g.launch) g.launch.forEach(function (o) {
       if (o.tool || (sp && o.file === sp + '.html')) return;   // (playing on this device: that's the setup below)
+      if (sp && g.score && o.file === g.score) return;   // (Keep score: in the row with Play and Play online, below)
       var row = opt(o.icon, o.title, o.desc, function () { go(o.file + nw, true); }, 'alt');
       if (/[?&]online=1/.test(o.file)) row.setAttribute('data-net', '1');   // (hidden once the setup below offers Play online itself: one way in, not two)
     });
-    else if (g.score) opt('pencil', board ? 'Table companion' : 'Keep score', board ? 'Playing on the real board? Track turns, money and roll the battles here' : 'Playing with real cards? Track the points here', function () { go(g.score + nw, true); }, 'alt');
+    else if (g.score && !sp) opt('pencil', board ? 'Table companion' : 'Keep score', board ? 'Playing on the real board? Track turns, money and roll the battles here' : 'Playing with real cards? Track the points here', function () { go(g.score + nw, true); }, 'alt');
     if (g.launch) g.launch.forEach(function (o) { if (o.tool) opt(o.icon, o.title, o.desc, function () { go(o.file, false); }, 'alt tool'); });
     if (live) box.appendChild(el('p', { class: 'muted pick-note', text: 'A new game drops the unfinished one.' }));
     GS = null;
@@ -2219,7 +2220,9 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
         setTimeout(place, 0);
         try { mq.addEventListener('change', place); } catch (e) { try { mq.addListener(place); } catch (e2) {} }
       })();
-      // the setup's start buttons, pinned to the bottom of the sheet (they press the frame's own)
+      // the setup's start buttons, pinned to the bottom of the sheet (they press the frame's own), and Keep score beside
+      // them for a game with a score keeper (Tim, 2026-12-25: "put the keep score option in the play/play online row")
+      var keepBtn = function (cls) { return el('button', { type: 'button', class: cls, html: Kit.icon('pencil') + '<span>Keep score</span>', onclick: function () { s.close(); go(g.score + nw, true); } }); };
       var dockEl = el('div', { class: 'gs-dock' }), dockSig = '';
       box.appendChild(dockEl);
       GS = { frame: frame, fh: 0, start: start,
@@ -2245,12 +2248,13 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
         dock: function (d) {
           if (/online/i.test(d.alt || '')) [].forEach.call(box.querySelectorAll('[data-net]'), function (b) { b.hidden = true; });
           var sig = (d.start || '') + '|' + (d.alt || '') + '|' + (d.altIcon || '') + '|' + JSON.stringify(d.look || ''); if (sig === dockSig) return; dockSig = sig;
-          dockEl.innerHTML = ''; dockEl.classList.toggle('has-alt', !!d.alt);
+          dockEl.innerHTML = ''; dockEl.classList.toggle('has-alt', !!d.alt); dockEl.classList.toggle('has-3', !!(d.alt && g.score && g.score !== sp));
           function press(which) { return function () { frame.contentWindow.postMessage({ kitSheet: 'press', which: which }, location.origin); }; }
           var sb = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block gs-start', text: d.start || 'Let’s play!', onclick: press('start') });
           if (d.look) { sb.style.background = d.look.bg; sb.style.color = d.look.fg; if (d.look.sh && d.look.sh !== 'none') sb.style.boxShadow = d.look.sh; }   // (the game's own colours)
           dockEl.appendChild(sb);
           if (d.alt) dockEl.appendChild(el('button', { type: 'button', class: 'btn btn-soft btn-lg gs-alt', html: (d.altIcon ? Kit.icon(d.altIcon) : '') + '<span>' + Kit.esc(d.alt) + '</span>', onclick: press('alt') }));
+          if (g.score && g.score !== sp) dockEl.appendChild(keepBtn('btn btn-soft btn-lg gs-alt'));
         } };
     }
     s = Kit.sheet({ node: box, onClose: function () { GS = null; } });
@@ -2261,6 +2265,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
         if (GS !== gsNow || fw.classList.contains('on')) return;
         var fb = fw.querySelector('.gs-fb'); fb.innerHTML = '';
         fb.appendChild(el('button', { type: 'button', class: 'btn btn-soft btn-block gs-open', html: Kit.icon('play') + '<span>Open ' + Kit.esc(g.name) + ' to set up</span>', onclick: function () { s.close(); go(g.play + nw, true); } }));
+        if (g.score && g.score !== sp) fb.appendChild(keepBtn('btn btn-soft btn-block'));
       }, 6000);
     }
   }
