@@ -1202,7 +1202,7 @@ small.k-defsum{display:flex !important;flex-wrap:wrap;gap:4px;margin-top:4px;}
 :is(.k-startdock,.gs-dock).has-keep{gap:8px;}
 html:root :is(.setup .k-startdock,.gs-dock).has-keep :is(.k-start-alt,.gs-alt){flex-direction:column;gap:3px;padding:0 9px;font-size:calc(.78rem * var(--dkc,1));line-height:1.1;}
 html:root :is(.setup .k-startdock,.gs-dock).has-keep :is(.k-start-alt,.gs-alt) .ico{width:calc(20px * var(--dkc,1));height:calc(20px * var(--dkc,1));}
-html:root :is(.setup .k-startdock,.gs-dock).has-keep :is(.k-start,.gs-start){padding-left:8px;padding-right:8px;white-space:nowrap;}
+html:root :is(.setup .k-startdock,.gs-dock).has-keep :is(.k-start,.gs-start){padding-left:8px;padding-right:8px;white-space:normal;line-height:1.1;}   /* (Start the war takes two lines on a 320-wide phone) */
 @media (max-width:359px){html:root :is(.setup .k-startdock,.gs-dock).has-keep :is(.k-start-alt,.gs-alt){padding:0 6px;font-size:.74rem;}}
 .k-names{display:flex;flex-direction:column;gap:6px;}
 .k-name{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 8px 0 10px;border:0;border-radius:var(--r);
