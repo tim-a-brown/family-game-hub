@@ -5252,18 +5252,28 @@
     renderModes(); renderSeats();
     // A friend has a table open in this game: joining it is the first thing on the setup, above the Players card,
     // the way it is the first row of the game's sheet on the home screen
-    var joinBox = el('div', { class: 'k-joins' });
+    var joinBox = el('div', { class: 'k-joins' }), keepCard = null;
     wrap.insertBefore(joinBox, seatsBox);
+    // keepScore: the game's score keeper (games.js `score`) as a card here too, as it is a row of the game's sheet on the
+    // home screen, for a setup reached from inside the game (New game, the title's arrow). It opens the sheet already
+    // going, if there is one.
+    if (o.keepScore && game && game.score && !DEMO) {
+      keepCard = el('button', { type: 'button', class: 'k-join k-keep', onclick: function () { sfx('pop'); haptic('medium'); location.href = game.score + '.html'; } }, [
+        el('span', { class: 'k-who-e', html: icon('pencil') }),
+        el('span', { class: 'k-join-tx' }, [el('b', { text: 'Keep score' }), el('small', { text: 'Playing with real cards?' })]),
+        el('span', { class: 'k-who-go', html: icon('right') })]);
+      joinBox.appendChild(keepCard);
+    }
     function showJoins() {
       if (!wrap.isConnected || !game) return;
       friendTables(game.id, function (list) {
-        joinBox.innerHTML = '';
+        [].slice.call(joinBox.children).forEach(function (c) { if (c !== keepCard) c.remove(); });
         list.slice(0, 2).forEach(function (x) {
           var seated = x.max > 2 ? x.n + ' of ' + x.max + ' seats are taken' : 'One seat is waiting for you';
-          joinBox.appendChild(el('button', { type: 'button', class: 'k-join', 'aria-label': 'Join ' + poss(x.who) + ' table', onclick: function () { sfx('pop'); haptic('medium'); location.href = x.href; } }, [
+          joinBox.insertBefore(el('button', { type: 'button', class: 'k-join', 'aria-label': 'Join ' + poss(x.who) + ' table', onclick: function () { sfx('pop'); haptic('medium'); location.href = x.href; } }, [
             avMarked(x.who, 'var(--accent)'),
             el('span', { class: 'k-join-tx' }, [el('b', { text: 'Join ' + poss(x.who) + ' table' }), el('small', { text: x.live ? (x.playing ? 'They are playing now' : 'They are waiting to start') : seated })]),
-            el('span', { class: 'k-who-go', html: icon('right') })]));
+            el('span', { class: 'k-who-go', html: icon('right') })]), keepCard);
         });
         if (list.length) setTimeout(fitFold, 30);
       });
