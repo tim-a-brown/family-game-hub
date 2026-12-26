@@ -2248,13 +2248,13 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
         dock: function (d) {
           if (/online/i.test(d.alt || '')) [].forEach.call(box.querySelectorAll('[data-net]'), function (b) { b.hidden = true; });
           var sig = (d.start || '') + '|' + (d.alt || '') + '|' + (d.altIcon || '') + '|' + JSON.stringify(d.look || ''); if (sig === dockSig) return; dockSig = sig;
-          dockEl.innerHTML = ''; dockEl.classList.toggle('has-alt', !!d.alt); dockEl.classList.toggle('has-3', !!(d.alt && g.score && g.score !== sp));
+          dockEl.innerHTML = ''; var keep = !!g.score && g.score !== sp; dockEl.classList.toggle('has-alt', !!d.alt || keep); dockEl.classList.toggle('has-keep', keep);
           function press(which) { return function () { frame.contentWindow.postMessage({ kitSheet: 'press', which: which }, location.origin); }; }
           var sb = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block gs-start', text: d.start || 'Let’s play!', onclick: press('start') });
           if (d.look) { sb.style.background = d.look.bg; sb.style.color = d.look.fg; if (d.look.sh && d.look.sh !== 'none') sb.style.boxShadow = d.look.sh; }   // (the game's own colours)
           dockEl.appendChild(sb);
           if (d.alt) dockEl.appendChild(el('button', { type: 'button', class: 'btn btn-soft btn-lg gs-alt', html: (d.altIcon ? Kit.icon(d.altIcon) : '') + '<span>' + Kit.esc(d.alt) + '</span>', onclick: press('alt') }));
-          if (g.score && g.score !== sp) dockEl.appendChild(keepBtn('btn btn-soft btn-lg gs-alt'));
+          if (keep) dockEl.appendChild(keepBtn('btn btn-soft btn-lg gs-alt'));
         } };
     }
     s = Kit.sheet({ node: box, onClose: function () { GS = null; } });

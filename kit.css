@@ -1197,13 +1197,13 @@ small.k-defsum{display:flex !important;flex-wrap:wrap;gap:4px;margin-top:4px;}
 .setup .k-startdock.has-alt2 .k-start-alt{flex:1 1 0;min-width:0;justify-content:center;}
 .setup .k-start-alt{flex:none;width:auto;padding:0 14px;gap:6px;white-space:nowrap;font-size:.92rem;}
 .setup .k-start-alt .ico{width:18px;height:18px;}
-/* Play, Play online and Keep score in one row (.gs-dock: the home screen's sheet): the two smaller ones have their icon
+/* Keep score in the row with Play and Play online (.gs-dock: the home screen's sheet): the smaller ones have their icon
    over their words, so the main button keeps its width on the narrowest phone */
-:is(.k-startdock,.gs-dock).has-3{gap:8px;}
-html:root :is(.setup .k-startdock,.gs-dock).has-3 :is(.k-start-alt,.gs-alt){flex-direction:column;gap:3px;padding:0 9px;font-size:calc(.78rem * var(--dkc,1));line-height:1.1;}
-html:root :is(.setup .k-startdock,.gs-dock).has-3 :is(.k-start-alt,.gs-alt) .ico{width:calc(20px * var(--dkc,1));height:calc(20px * var(--dkc,1));}
-html:root :is(.setup .k-startdock,.gs-dock).has-3 :is(.k-start,.gs-start){padding-left:8px;padding-right:8px;white-space:nowrap;}
-@media (max-width:359px){html:root :is(.setup .k-startdock,.gs-dock).has-3 :is(.k-start-alt,.gs-alt){padding:0 6px;font-size:.74rem;}}
+:is(.k-startdock,.gs-dock).has-keep{gap:8px;}
+html:root :is(.setup .k-startdock,.gs-dock).has-keep :is(.k-start-alt,.gs-alt){flex-direction:column;gap:3px;padding:0 9px;font-size:calc(.78rem * var(--dkc,1));line-height:1.1;}
+html:root :is(.setup .k-startdock,.gs-dock).has-keep :is(.k-start-alt,.gs-alt) .ico{width:calc(20px * var(--dkc,1));height:calc(20px * var(--dkc,1));}
+html:root :is(.setup .k-startdock,.gs-dock).has-keep :is(.k-start,.gs-start){padding-left:8px;padding-right:8px;white-space:nowrap;}
+@media (max-width:359px){html:root :is(.setup .k-startdock,.gs-dock).has-keep :is(.k-start-alt,.gs-alt){padding:0 6px;font-size:.74rem;}}
 .k-names{display:flex;flex-direction:column;gap:6px;}
 .k-name{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 8px 0 10px;border:0;border-radius:var(--r);
   background:var(--w06);color:var(--text);font-weight:800;font-size:1.05rem;text-align:left;transition:transform .12s var(--spring), background .15s;}
@@ -2967,7 +2967,7 @@ html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) .b
 html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) .btn:disabled{opacity:.45;}
 /* the start dock's words stay on one line: the display face is wider than the body's, so a narrow phone eases them down */
 html.bk:not(.ng-x) .k-startdock .btn{white-space:nowrap;}
-@media (max-width:359px){html.bk:not(.ng-x) .k-startdock .btn:not(.has-3 > .k-start-alt){padding-left:10px;padding-right:10px;font-size:.94em;}}
+@media (max-width:359px){html.bk:not(.ng-x) .k-startdock .btn:not(.has-keep > .k-start-alt){padding-left:10px;padding-right:10px;font-size:.94em;}}
 html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-startdock,.k-scrim,.bk-home) :is(.btn-primary,.btn-yellow):disabled{--b:#fff;--b-ink:rgba(11,10,26,.5);opacity:.7;}
 html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-scrim,.bk-home) .icon-btn{background:#fff;color:var(--ink);border:var(--bk-line);border-radius:11px;box-shadow:var(--bk-sh2);-webkit-backdrop-filter:none;backdrop-filter:none;}
 html.bk:not(.ng-x) :is(.setup,.k-sheet,.k-win,.k-scrim,.bk-home) .icon-btn:active{transform:translate(2px,2px);box-shadow:none;background:#fff;}
