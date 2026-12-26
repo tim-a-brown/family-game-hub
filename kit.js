@@ -5251,7 +5251,7 @@
     // already going, if there is one. (Not on the score keeper's own setup.)
     var keeps = !!(game && game.score && game.score !== pageKey() && !DEMO);
     if (keeps) dock.push(el('button', { type: 'button', class: 'btn btn-soft btn-lg k-start-alt k-keep', html: icon('pencil') + '<span>Keep score</span>', onclick: function () { sfx('pop'); haptic('medium'); location.href = game.score + '.html'; } }));
-    wrap.appendChild(el('div', { class: 'k-startdock' + (o.alt || keeps ? ' has-alt' : '') + (netAlt ? ' has-alt2' : '') + (o.alt && keeps ? ' has-3' : '') }, dock));
+    wrap.appendChild(el('div', { class: 'k-startdock' + (o.alt || keeps ? ' has-alt' : '') + (netAlt ? ' has-alt2' : '') + (keeps ? ' has-keep' : '') }, dock));
     host.appendChild(wrap);
     winPeekClear();
     renderModes(); renderSeats();

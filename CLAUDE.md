@@ -1422,7 +1422,7 @@ Underlying principles for everything:
   above the Players card (`friendTables` in kit.js reads the linked people's tables once when the setup opens and
   again when the page comes back into view: TurnNet's, `online.js`'s, Chess's and Lorcana's). **Keep score stands in the
   row with Play and Play online** (Tim, 2026-12-25), on the setup and on the home screen's sheet, for every game with a
-  score keeper (`score` in games.js); with three buttons (`.has-3`) the two smaller ones have their icon over their words. **A setup that would not fit the screen folds its options** into
+  score keeper (`score` in games.js); there (`.has-keep`) the smaller buttons have their icon over their words. **A setup that would not fit the screen folds its options** into
   one-line rows (`fitFold`), as the home sheet shows them, so nothing scrolls where that can be helped. A folded row whose setting is On and Off is a switch on the row, and one with two to four short choices (a score
   target) is a row of buttons on it, with a ? at the end that opens what it means (`inlineKind` in kit.js; Tim, 2026-11-15);
   longer choices keep the row that opens them (it stays open, its choices and their words in view, until its own head is
