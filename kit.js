@@ -372,6 +372,7 @@
   // ── Line icons (24×24, stroke = currentColor) ─────────────────────────────
   // Kit.icon('name') returns an <svg> string. Use these instead of emoji in UI.
   var P = {
+    near: '<circle cx="12" cy="12" r="2.2"/><path d="M8.1 15.9a5.5 5.5 0 0 1 0-7.8M15.9 8.1a5.5 5.5 0 0 1 0 7.8M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14"/>',
     back: '<path d="m15 18-6-6 6-6"/>',
     help: '<circle cx="12" cy="12" r="9.5"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
@@ -1855,7 +1856,13 @@
   }
   // Every online table you sit at: [{ id, code, at, mine, vs, file }], your move first. file is the page in games/
   // (with the room), so home adds 'games/' and a game page uses it as it is.
+  // (nearby tables, near.js, come first: the people are beside you)
   function netTurns() {
+    var nr = window.Nearby ? Nearby.turns() : [];
+    return netTurnsCloud().then(function (l) { return nr.length ? nr.concat(l || []) : l; });
+  }
+  function netTurnsCloud() {
+    if (window.Nearby && Nearby.offline()) return Promise.resolve(null);
     if (!window.FGHSync || !FGHSync.isPin || !FGHSync.isPin() || !FGHSync.db) return Promise.resolve(null);
     return acctTag().then(function (tag) {
       if (!tag) return null;
@@ -3604,6 +3611,10 @@
   }
 
   // ── Setup screen ──────────────────────────────────────────────────────────
+  // The Nearby button (near.js): in the Game Night app, for every game whose tables are TurnNet's or online.js's.
+  function NEAR_BTN(o) {
+    return !!(window.Nearby && !o.noOnline && (window.TurnNet || window.Online && Online.near && (o.modes || []).some(function (m) { return m.kind === 'online'; })));
+  }
   // Every game's setup offers the same ways to play, in the same order, with the same cards:
   //   solo    Just me          one person, nobody to beat
   //   cpu     vs Computer      you (seat 1) against computer players
@@ -4269,6 +4280,12 @@
     }).catch(function () { return null; }));
   }
   function friendTables(gid, cb) {
+    if (window.Nearby && !EDIT_DEFAULTS) {   // (tables on the devices beside you, near.js: these show with no account and no internet)
+      var pg = location.pathname.replace(/^.*\//, ''), nr = Nearby.tables(gid).map(function (x) { return Object.assign(x, { href: pg + x.href.slice(x.href.indexOf('?')) }); }), cb0 = cb;
+      cb = function (l) { cb0(nr.concat(l)); };
+      if (nr.length) cb0(nr);
+      if (Nearby.offline()) return;
+    }
     var S2 = window.FGHSync;
     if (EDIT_DEFAULTS || !S2 || !S2.isPin || !S2.isPin() || !S2.links || !S2.restQuery) return;
     var page = location.pathname.replace(/^.*\//, '');
@@ -5057,7 +5074,7 @@
           try { parent.postMessage({ kitSheet: 'pick', taken: names.slice(0, state.count).filter(function (x, q) { return x && q !== nj; }), title: state.count > 1 ? 'Player ' + (nj + 1) : 'Who’s playing?' }, location.origin); } catch (e) {}
           return;
         }
-        if (how === 'online') state.mode = MK.online; else if (merged && how === 'start') state.mode = resolved();
+        if (how === 'online' || how === 'near' && MK.online) state.mode = MK.online; else if (merged && how === 'start') state.mode = resolved();
         saveSetup(); sfx('pop'); haptic('medium');
         var cv = {}, any = false;
         Object.keys(CARRY).forEach(function (k) { try { var v = CARRY[k](); if (v != null) { cv[k] = v; any = true; } } catch (e) {} });
@@ -5068,6 +5085,8 @@
       // (Play online: a game that lists it among its ways to play, or whose online tables are TurnNet's)
       var sNet = !o.noOnline && ((merged && MK.online) || (window.TurnNet && !(!merged && (o.modes || []).some(function (m) { return m.kind === 'online' || /net|online/i.test(String(m.id)); }))));
       var sAlt = o.alt ? o.alt : sNet ? { label: 'Play online', icon: 'globe', online: true } : null;
+      if (NEAR_BTN(o) && sAlt && sAlt.online && Nearby.offline()) sAlt = null;   // (no internet: Nearby is the way to play on more devices)
+      if (NEAR_BTN(o)) sDock.push(el('button', { type: 'button', class: 'btn btn-soft btn-lg k-near', html: icon('near') + '<span>Nearby</span>', onclick: function () { sheetGo('near'); } }));
       if (sAlt) sDock.push(el('button', { type: 'button', class: 'btn btn-soft btn-lg k-start-alt', html: (sAlt.icon ? icon(sAlt.icon) : '') + '<span>' + esc(sAlt.label) + '</span>', onclick: function () { sheetGo(sAlt.online ? 'online' : 'alt'); } }));
       wrap.appendChild(el('div', { class: 'k-startdock' + (sAlt ? ' has-alt' : '') }, sDock));
       // (a button a game adds to its own setup that starts play, like Mazes' daily maze, says data-sheet-go="<name>":
@@ -5087,13 +5106,13 @@
         var st = sdock.querySelector('.k-start'), al = sdock.querySelector('.k-start-alt');
         try { parent.postMessage({ kitSheet: 'h', h: Math.ceil(wrap.getBoundingClientRect().height + wrap.offsetTop + Math.max(8, parseFloat(getComputedStyle(wrap.parentElement).paddingBottom) || 0)), page: pageKey(),   // (the page's own bottom padding too, or the sheet's frame scrolls by that much and the options slide under the Players card)
          
-          start: st ? st.textContent : '', alt: al ? al.textContent : '', altIcon: sAlt && sAlt.icon || '',
+          start: st ? st.textContent : '', alt: al ? al.textContent : '', altIcon: sAlt && sAlt.icon || '', near: !!sdock.querySelector('.k-near'),
           look: st ? (function (cs) { return { bg: cs.backgroundImage !== 'none' ? cs.backgroundImage : cs.backgroundColor, fg: cs.color, sh: cs.boxShadow }; })(getComputedStyle(st)) : null }, location.origin); } catch (e) {}
       };
       window.addEventListener('message', function (e) {
         if (e.origin !== location.origin || !e.data || e.data.kitSheet !== 'press') return;
         if (e.data.which === 'who') return;
-        var b = sdock.querySelector(e.data.which === 'alt' ? '.k-start-alt' : '.k-start'); if (b) b.click();
+        var b = sdock.querySelector(e.data.which === 'near' ? '.k-near' : e.data.which === 'alt' ? '.k-start-alt' : '.k-start'); if (b) b.click();
       });
       tell(); setTimeout(tell, 0);
       try { new ResizeObserver(tell).observe(wrap); new MutationObserver(tell).observe(sdock, { childList: true, characterData: true, subtree: true }); } catch (e) { setInterval(tell, 500); }
@@ -5161,7 +5180,21 @@
     // and who will be at the table: you, the people you seated (each joins from their own device) and the seats
     // the computer fills. Then Open the table opens it at once, or Find a table goes to the tables already open.
     var TN = function () { return !EDIT_DEFAULTS && window.TurnNet && TurnNet.ready && TurnNet.ready() ? TurnNet : null; };
+    // Nearby (near.js, in the Game Night app): the devices beside you, no internet. One tap opens the table, or sits
+    // down at the one somebody here has open in this game; what is set here goes with it, as with Play online.
+    function goNear() {
+      HOME_BACK = null;
+      if (MK.online) state.mode = MK.online;
+      var tn = TN();
+      if (tn && tn.host) {
+        saveSetup(); sfx('pop'); haptic('medium');
+        var inf = tn.info ? tn.info() : null;
+        tn.host({ near: true, name: String(names[0] || '').trim(), bots: lastWho && inf && inf.bots ? lastWho.seats.filter(function (t) { return t.cpu; }).map(function (t) { return t.name; }) : [] });
+      } else if (window.Online && Online.near) { Online.near(true); go(true, Nearby.tables(game && game.id).length ? 'find' : 'open'); }
+    }
     function goOnline() {
+      if (window.TurnNet && TurnNet.far) TurnNet.far();
+      if (window.Online && Online.near) Online.near(false);
       if (DEMO) { toast('Play online once the demo is over'); return; }
       var om = MK.online || resolvedMode(), tn = TN(), info = tn && tn.info ? tn.info() : null;
       var revHelp = {};
@@ -5237,6 +5270,8 @@
     var ownNetCard = !merged && (o.modes || []).some(function (m) { return m.kind === 'online' || /net|online/i.test(String(m.id)); });
     // (a game with a second way of its own, like Bingo's Call only, gets Play online as well, on a row with it under the start button)
     var netAlt = !o.noOnline && ((merged && MK.online) || (!ownNetCard && window.TurnNet && (!EDIT_DEFAULTS || IN_SHEET))) ? { label: 'Play online', icon: 'globe', onClick: function () { goOnline(); }, own: true } : null;
+    var nearBtn = NEAR_BTN(o) && !DEMO;
+    if (nearBtn && Nearby.offline()) netAlt = null;   // (no internet: Nearby is the way to play on more devices)
     if (!o.alt && netAlt) { o.alt = netAlt; netAlt = null; }
     if (o.alt && o.alt.own) netAlt = null;
     var dock = [startBtn];
@@ -5245,13 +5280,14 @@
         if (o.alt.own) return o.alt.onClick();
         saveSetup(); sfx('pop'); haptic('medium'); o.alt.onClick && o.alt.onClick({ mode: state.mode, players: [], options: state.options });
       } }));
+    if (nearBtn) dock.push(el('button', { type: 'button', class: 'btn btn-soft btn-lg k-start-alt k-near', html: icon('near') + '<span>Nearby</span>', onclick: goNear }));
     if (netAlt) dock.push(el('button', { type: 'button', class: 'btn btn-soft btn-lg k-start-alt', html: icon(netAlt.icon) + '<span>' + esc(netAlt.label) + '</span>', onclick: function () { netAlt.onClick(); } }));
     // Keep score: a game with a score keeper for its real cards (games.js `score`) has it in this row, on every setup and on
     // the home screen's sheet (Tim, 2026-12-25: "put the keep score option in the play/play online row"). It opens the sheet
     // already going, if there is one. (Not on the score keeper's own setup.)
     var keeps = !!(game && game.score && game.score !== pageKey() && !DEMO);
     if (keeps) dock.push(el('button', { type: 'button', class: 'btn btn-soft btn-lg k-start-alt k-keep', html: icon('pencil') + '<span>Keep score</span>', onclick: function () { sfx('pop'); haptic('medium'); location.href = game.score + '.html'; } }));
-    wrap.appendChild(el('div', { class: 'k-startdock' + (o.alt || keeps ? ' has-alt' : '') + (netAlt ? ' has-alt2' : '') + (keeps ? ' has-keep' : '') }, dock));
+    wrap.appendChild(el('div', { class: 'k-startdock' + (o.alt || keeps || nearBtn ? ' has-alt' : '') + (netAlt || nearBtn && o.alt ? ' has-alt2' : '') + (keeps ? ' has-keep' : '') }, dock));
     host.appendChild(wrap);
     winPeekClear();
     renderModes(); renderSeats();
@@ -5274,6 +5310,7 @@
       });
     }
     showJoins();
+    if (window.Nearby) { var nearSig = '', nearOff = Nearby.watch(function () { if (!wrap.isConnected) { nearOff(); return; } var l = Nearby.tables(game && game.id), s = JSON.stringify(l); if (s === nearSig) return; if (l.length && l.length > (nearSig ? JSON.parse(nearSig).length : 0)) { sfx('pop'); haptic('light'); } nearSig = s; joinBox.innerHTML = ''; showJoins(); }); }
     doc.addEventListener('visibilitychange', function onVis() { if (!wrap.isConnected) doc.removeEventListener('visibilitychange', onVis); else if (doc.visibilityState === 'visible') showJoins(); });
     // Nothing you tap in a rounded screen corner: the start buttons sit at least 17px in from each side of the screen,
     // whatever padding the game's page has (the dock reaches out to the page's edges for its fade)
@@ -5465,7 +5502,7 @@
     if (GO && Date.now() - GO.at < 15000) {
       var how = GO.how, own = /^el:/.test(how); if (how !== 'start' && !own && GO.id) HOME_BACK = GO.id; GO = null;
       setTimeout(function () {
-        var b = own ? doc.querySelector('[data-sheet-go="' + how.slice(3).replace(/"/g, '') + '"]') : wrap.querySelector(how === 'start' ? '.k-start' : '.k-start-alt');
+        var b = own ? doc.querySelector('[data-sheet-go="' + how.slice(3).replace(/"/g, '') + '"]') : wrap.querySelector(how === 'start' ? '.k-start' : how === 'near' ? '.k-near' : '.k-start-alt');
         root.classList.remove('k-going');
         if (b && wrap.isConnected) b.click();
       }, 0);

@@ -2247,12 +2247,13 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
         fit: function () { var h = Math.max(GS.fh || 360, GS.inner || 0, 8); frame.style.height = (GS.fh && GS.fh <= 40 && !GS.inner ? 0 : h) + 'px'; },   // (a setup with nothing but its players (the card above) takes no room)   // (as tall as the setup says: with the players on their own card, some setups have nothing else)
         dock: function (d) {
           if (/online/i.test(d.alt || '')) [].forEach.call(box.querySelectorAll('[data-net]'), function (b) { b.hidden = true; });
-          var sig = (d.start || '') + '|' + (d.alt || '') + '|' + (d.altIcon || '') + '|' + JSON.stringify(d.look || ''); if (sig === dockSig) return; dockSig = sig;
-          dockEl.innerHTML = ''; var keep = !!g.score && g.score !== sp; dockEl.classList.toggle('has-alt', !!d.alt || keep); dockEl.classList.toggle('has-keep', keep);
+          var sig = (d.start || '') + '|' + (d.alt || '') + '|' + (d.altIcon || '') + '|' + (d.near ? 1 : '') + '|' + JSON.stringify(d.look || ''); if (sig === dockSig) return; dockSig = sig;
+          dockEl.innerHTML = ''; var keep = !!g.score && g.score !== sp; dockEl.classList.toggle('has-alt', !!d.alt || keep || !!d.near); dockEl.classList.toggle('has-alt2', !!d.alt && !!d.near); dockEl.classList.toggle('has-keep', keep);
           function press(which) { return function () { frame.contentWindow.postMessage({ kitSheet: 'press', which: which }, location.origin); }; }
           var sb = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block gs-start', text: d.start || 'Let’s play!', onclick: press('start') });
           if (d.look) { sb.style.background = d.look.bg; sb.style.color = d.look.fg; if (d.look.sh && d.look.sh !== 'none') sb.style.boxShadow = d.look.sh; }   // (the game's own colours)
           dockEl.appendChild(sb);
+          if (d.near) dockEl.appendChild(el('button', { type: 'button', class: 'btn btn-soft btn-lg gs-alt', html: Kit.icon('near') + '<span>Nearby</span>', onclick: press('near') }));
           if (d.alt) dockEl.appendChild(el('button', { type: 'button', class: 'btn btn-soft btn-lg gs-alt', html: (d.altIcon ? Kit.icon(d.altIcon) : '') + '<span>' + Kit.esc(d.alt) + '</span>', onclick: press('alt') }));
           if (keep) dockEl.appendChild(keepBtn('btn btn-soft btn-lg gs-alt'));
         } };
@@ -2893,7 +2894,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
   // tapping one opens that game. What home has shown counts as told, so a game page doesn't drop a banner for it too.
   var netTurns = [], netAt = 0;
   function loadNetTurns() {
-    if (!window.FGHSync || !FGHSync.isPin || !FGHSync.isPin() || Date.now() - netAt < 60000) return;
+    if (!(window.Nearby && Nearby.turns().length) && (!window.FGHSync || !FGHSync.isPin || !FGHSync.isPin()) || Date.now() - netAt < 60000) return;
     netAt = Date.now();
     Kit.netTurns().then(function (out) {
       if (!out) return;
@@ -3030,13 +3031,20 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     ftSet(out);
   }
   function ftSet(out) {
+    FT.out = out;
+    if (window.Nearby) out = Nearby.tables().filter(function (x) { return findGame(x.id); }).map(function (x) { return Object.assign(x, { href: 'games/' + x.href }); }).concat(out);   // (the devices beside you, near.js)
     var sig = function (l) { return JSON.stringify(l.map(function (x) { return [x.code, x.n, x.who, x.playing, x.info]; })); };
     if (sig(out) === sig(friendTables)) return;
     var fresh = out.filter(function (x) { return x.live && !friendTables.some(function (y) { return y.code === x.code; }); });
-    if (FGHSync.log && (out.length || friendTables.length)) FGHSync.log('tables', out.length ? 'Open tables: ' + out.map(function (x) { return x.who + ' · ' + ((findGame(x.id) || {}).name || x.id) + ' ' + x.code + (x.live ? ' (' + x.n + '/' + x.max + (x.playing ? ', playing' : '') + ')' : ' (waiting)'); }).join('; ') : 'No open tables now');
+    if (window.FGHSync && FGHSync.log && (out.length || friendTables.length)) FGHSync.log('tables', out.length ? 'Open tables: ' + out.map(function (x) { return x.who + ' · ' + ((findGame(x.id) || {}).name || x.id) + ' ' + x.code + (x.live ? ' (' + x.n + '/' + x.max + (x.playing ? ', playing' : '') + ')' : ' (waiting)'); }).join('; ') : 'No open tables now');
     friendTables = out;
     renderOtb(fresh.length > 0); refreshLive();
     if (FT.sheet) FT.sheet.paint();
+  }
+  if (window.Nearby) {
+    var nrTurns = '';
+    var nrLook = function () { ftSet(FT.out || []); var s = JSON.stringify(Nearby.turns()); if (s !== nrTurns) { nrTurns = s; netAt = 0; loadNetTurns(); } };
+    Nearby.watch(nrLook); setTimeout(nrLook, 0); setInterval(nrLook, 15000);
   }
   // a table's heartbeat stops when its page closes: look again every 15 s so it leaves on time
   setInterval(function () { if (FT.keys) ftEval(); }, 15000);

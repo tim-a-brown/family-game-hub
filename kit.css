@@ -1195,6 +1195,7 @@ small.k-defsum{display:flex !important;flex-wrap:wrap;gap:4px;margin-top:4px;}
 .setup .k-startdock.has-alt2{flex-wrap:wrap;}
 .setup .k-startdock.has-alt2 .k-start{flex:1 1 100%;}
 .setup .k-startdock.has-alt2 .k-start-alt{flex:1 1 0;min-width:0;justify-content:center;}
+.gs-dock.has-alt2{flex-wrap:wrap;}.gs-dock.has-alt2 .gs-start{flex:1 1 100%;}html:root .gs-dock.has-alt2 .gs-alt{flex:1 1 0;min-width:0;justify-content:center;}   /* (Nearby and Play online both: near.js) */
 .setup .k-start-alt{flex:none;width:auto;padding:0 14px;gap:6px;white-space:nowrap;font-size:.92rem;}
 .setup .k-start-alt .ico{width:18px;height:18px;}
 /* Keep score in the row with Play and Play online (.gs-dock: the home screen's sheet): the smaller ones have their icon

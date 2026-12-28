@@ -134,7 +134,9 @@
     };
   }
   var FS = null;
-  function store() { return window.__tnStore || FS || (FS = fireStore()); }
+  // (T.near: at a nearby table, or in the nearby lobby: near.js holds the tables, no internet)
+  function store() { return window.__tnStore || (T.near && window.Nearby ? Nearby.store : FS || (FS = fireStore())); }
+  function nearFor(code) { T.near = !!(window.Nearby && Nearby.has(code)); }
   function ready() { try { return !!store().ready(); } catch (e) { return false; } }
 
   // This account's tag: the same one-way hash of the PIN that Chess, Lorcana and the home screen use (same salt and cache)
@@ -174,7 +176,7 @@
 
   // ── State ──
   var G = null;   // the game's setup
-  var T = { code: null, d: null, seat: -1, st: null, seq: -1, mv: null, off: null, hbT: 0, botT: 0, tag: null, wait: null, root: null, wasMine: false, fresh: true, g: 0, busy: false };
+  var T = { code: null, d: null, seat: -1, st: null, seq: -1, mv: null, off: null, hbT: 0, botT: 0, tag: null, wait: null, root: null, near: false, raw: null, wasMine: false, fresh: true, g: 0, busy: false };
   var REM = function () { return 'tn_mine_' + (G ? G.game : ''); };
   function remember(code) { var l = lsJ(REM(), []); if (!Array.isArray(l)) l = []; l = l.filter(function (c) { return c !== code; }); l.unshift(code); lsP(REM(), l.slice(0, 12)); }
   function forget(code) { var l = lsJ(REM(), []); if (Array.isArray(l)) lsP(REM(), l.filter(function (c) { return c !== code; })); }
@@ -456,7 +458,7 @@
   // ── Following a table ──
   function listen(code) {
     stopListen();
-    T.code = code; T.d = null; T.seq = -1; T.st = null; T.fresh = true; T.wasMine = false;
+    T.code = code; T.d = null; T.raw = null; T.seq = -1; T.st = null; T.fresh = true; T.wasMine = false;
     remember(code); lsP('tn_last_' + G.game, code);
     T.off = store().watch(code, onDoc, function (e) { console.warn('[turnnet] watch', e); Kit.toast('Connection problem: ' + errText(e)); });
     clearInterval(T.hbT); clearInterval(T.wdT);
@@ -515,7 +517,10 @@
     // playing or over
     if (T.ov) closeOv();
     var newGame = (d.g || 1) !== T.g;
-    if (d.seq !== T.seq || newGame) {
+    // (nearby: two copies that went separate ways can meet with as many moves each and not the same ones)
+    var other = !!T.near && !T.busy && d.seq === T.seq && !newGame && T.raw != null && d.st !== T.raw && T.local !== d.seq;
+    T.raw = d.st;
+    if (d.seq !== T.seq || newGame || other) {
       var prev = newGame ? null : T.st, echo = T.local === d.seq && d.by === dev();
       T.seq = d.seq; T.g = d.g || 1; T.local = -1;
       try { T.st = JSON.parse(d.st); } catch (e) { console.warn('[turnnet] bad state', e); return; }
@@ -597,10 +602,12 @@
     }).catch(function (e) { Kit.toast(errText(e)); });
   }
   function join(code, me) {
+    if (window.Nearby && Nearby.has(code)) T.near = true;
     if (!need()) return Promise.resolve();
     if (!me.name) { Kit.toast('Pick your name first'); return Promise.resolve(); }
     code = String(code || '').trim().toUpperCase();
     if (!/^[A-Z]{4}$/.test(code)) { Kit.toast('Table codes are 4 letters'); return Promise.resolve(); }
+    nearFor(code);
     return Promise.all([acctTag(), linkTag()]).then(function (tags) {
       T.tag = tags[0];
       return store().tx(code, function (d) {
@@ -624,6 +631,7 @@
   }
   // sit back down at a table (from "your games", the home screen or this device's last one)
   function resume(code) {
+    nearFor(code);
     if (!ready()) { Kit.toast('Sign in with your PIN to play online'); return Promise.resolve(false); }
     return Promise.all([store().get(code), acctTag()]).then(function (r) {
       var d = r[0]; T.tag = r[1];
@@ -772,8 +780,9 @@
     if (T.lobbyOff) { T.lobbyOff(); T.lobbyOff = null; }
     root.innerHTML = '';
     var wrap = E('div', { class: 'ol' }); root.appendChild(wrap);
-    wrap.appendChild(E('h1', { text: 'Play online' }));
-    wrap.appendChild(E('p', { class: 'tn-sub', text: 'Take your turn in ' + G.title + ' whenever you like.' }));
+    wrap.appendChild(E('h1', { text: T.near ? 'Nearby' : 'Play online' }));
+    if (T.near) wrap.appendChild(Online.nearRing(me.name));
+    else wrap.appendChild(E('p', { class: 'tn-sub', text: 'Take your turn in ' + G.title + ' whenever you like.' }));
     if (!ready()) {
       wrap.appendChild(E('p', { class: 'ol-note', style: { 'text-align': 'center' }, text: 'Sign in with your PIN to play online: the profile button on the home screen.' }));
       wrap.appendChild(E('button', { type: 'button', class: 'btn btn-soft btn-block', text: 'Back to the game', onclick: closeOv }));
@@ -797,13 +806,13 @@
       Promise.resolve(fn()).then(function () { busy = false; undo(); }, function () { busy = false; undo(); });
     }
     wrap.appendChild(E('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', html: Kit.icon('users') + '<span>Open a table</span>', onclick: function (e) { run(e.currentTarget, 'Opening…', function () { return host(me); }); } }));
-    wrap.appendChild(E('div', { class: 'ol-h', text: 'Open tables' }));
-    var rooms = E('div', { class: 'stack' }, [E('p', { class: 'ol-note', text: 'Looking for open tables…' })]);
+    if (!T.near) wrap.appendChild(E('div', { class: 'ol-h', text: 'Open tables' }));
+    var rooms = E('div', { class: 'stack' }, T.near ? [] : [E('p', { class: 'ol-note', text: 'Looking for open tables…' })]);
     wrap.appendChild(rooms);
     var codeIn = E('input', { class: 'input', type: 'text', maxlength: '4', placeholder: 'Code', 'aria-label': 'Table code', autocapitalize: 'characters', 'data-osk': 'letters', 'data-osk-space': 'off', enterkeyhint: 'go', autocomplete: 'off', spellcheck: 'false' });
     var codeBtn = E('button', { type: 'button', class: 'btn btn-soft', text: 'Join with code', onclick: function () { run(codeBtn, 'Joining…', function () { return join(codeIn.value, me); }); } });
     codeIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') codeBtn.click(); });
-    wrap.appendChild(E('div', { class: 'ol-join' }, [codeIn, codeBtn]));
+    if (!T.near) wrap.appendChild(E('div', { class: 'ol-join' }, [codeIn, codeBtn]));   // (nearby: every table shows by itself)
     wrap.appendChild(E('button', { type: 'button', class: 'btn btn-ghost btn-block', text: 'Play on this device instead', onclick: closeOv }));
 
     // your games: tables you sit at (any of your devices), your move first
@@ -839,20 +848,20 @@
       var md = dev();
       var list = l.filter(function (x) { var d = x.d; return d.status === 'open' && d.seats && d.seats[0] && d.seats[0].dev !== md && seatOf(d, T.tag) < 0 && humans(d).length < (d.max || 2) && Date.now() - (d.at || 0) < 7 * 864e5; });
       list.forEach(function (x) { x.host = x.d.seats[0]; });
-      var p = window.Online && Online.whose ? Online.whose(list.map(function (x) { return { code: x.code, host: x.host, x: x }; })) : Promise.resolve(list.map(function (x) { return { x: x }; }));
+      var p = T.near ? Promise.resolve(list.map(function (x) { return { x: x, who: { name: x.host.name } }; })) : window.Online && Online.whose ? Online.whose(list.map(function (x) { return { code: x.code, host: x.host, x: x }; })) : Promise.resolve(list.map(function (x) { return { x: x }; }));
       Promise.resolve(p).then(function (rs) {
         if (T.lobbyAlive !== alive) return;
         pals.innerHTML = ''; rooms.innerHTML = '';
         var rest = [];
         (rs || []).forEach(function (r) {
           var x = r.x || r, d = x.d, n = humans(d).length;
-          var sub = n + ' of ' + (d.max || 2) + ' seats are taken \u00b7 Code ' + x.code;
+          var sub = n + ' of ' + (d.max || 2) + ' seats are taken' + (T.near ? '' : ' \u00b7 Code ' + x.code);
           var go = function (e) { run(e.currentTarget, 'Joining…', function () { return join(x.code, me); }); };
           if (r.who) pals.appendChild(E('div', { class: 'ol-row ol-pal' }, [av(r.who.name, 1), E('div', { class: 'grow' }, [E('b', { text: r.who.name + ' has a table open' }), Kit.facts(E('small'), sub)]),
             E('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', html: Kit.icon('play') + '<span>' + Kit.esc('Join ' + r.who.name + '’s table') + '</span>', onclick: go })]));
           else rest.push([x, sub, go]);
         });
-        if (!rest.length) rooms.appendChild(E('p', { class: 'ol-note', text: 'No open tables yet. When someone opens one, it shows up here.' }));
+        if (!rest.length && !T.near) rooms.appendChild(E('p', { class: 'ol-note', text: 'No open tables yet. When someone opens one, it shows up here.' }));
         rest.forEach(function (y) {
           rooms.appendChild(E('div', { class: 'ol-row' }, [av(y[0].host.name, 1), E('div', { class: 'grow' }, [E('b', { text: y[0].host.name + '’s table' }), Kit.facts(E('small'), y[1])]),
             E('button', { type: 'button', class: 'btn btn-primary btn-sm', text: 'Join', onclick: y[2] })]));
@@ -869,7 +878,8 @@
     var o0 = {}; try { o0 = JSON.parse(d.opts || '{}'); } catch (e) {}
     var bots = seatsFor(players.length, o0, d) - players.length;
     var note = (bots > 0 ? (bots === 1 ? 'One seat goes' : bots + ' seats go') + ' to the computer. ' : '') + 'Everyone takes their turn whenever they like: the home screen shows when it’s yours.';
-    var o = { host: T.seat === 0, code: T.code, hostName: d.seats[0].name, max: d.max || 2, min: d.min || 2, players: players, note: note,
+    if (T.near) note = '';
+    var o = { near: !!T.near, host: T.seat === 0, code: T.code, hostName: d.seats[0].name, max: d.max || 2, min: d.min || 2, players: players, note: note,
       onStart: start, onLeave: function () { return leave(); } };
     if (window.Online && Online.waitRoom) {
       if (!T.wait) { root.innerHTML = ''; T.wait = Online.waitRoom(root, o); }
@@ -914,13 +924,14 @@
         else lobby();
       };
       // signed in: wait for the account to be ready
-      if (window.FGHSync && FGHSync.onReady && !window.__tnStore) { var done = false; FGHSync.onReady(function () { if (!done) { done = true; go(); } }); setTimeout(function () { if (!done) { done = true; go(); } }, 4000); }
+      if (window.FGHSync && FGHSync.onReady && !window.__tnStore && !(window.Nearby && Nearby.has((room || jn || [])[1]))) { var done = false; FGHSync.onReady(function () { if (!done) { done = true; go(); } }); setTimeout(function () { if (!done) { done = true; go(); } }, 4000); }
       else setTimeout(go, 0);
     }
   }
   function menu() {
     return [
-      { icon: 'globe', label: 'Play online', sub: 'Each on your own device, at your own pace', when: function () { return !T.code; }, onClick: lobby },
+      { icon: 'near', label: 'Nearby', sub: 'Devices beside you, no internet', when: function () { return !!window.Nearby && !T.code; }, onClick: function () { T.near = true; lobby(); } },
+      { icon: 'globe', label: 'Play online', sub: 'Each on your own device, at your own pace', when: function () { return !T.code; }, onClick: function () { T.near = false; lobby(); } },
       { icon: 'users', label: 'Your online games', sub: 'Other tables you’re at', when: function () { return !!T.code; }, onClick: lobby },
       { icon: 'logout', label: 'Leave the online game', sub: 'Back to playing on this device', when: function () { return !!T.code; }, onClick: function () {
         var d = T.d, playing = d && d.status === 'playing';
@@ -936,8 +947,11 @@
   // has looked over the rules and the seats there). Anything missing (no sign-in, no name yet) goes by way of the lobby.
   function hostNow(o) {
     if (!G) return false;
+    T.near = !!(o && o.near && window.Nearby);
     var me = meName(); if (o && o.name && !me.name) { me.name = o.name; lsP('tn_me', { name: o.name }); }
     if (!ready() || !me.name) { lobby(); return true; }
+    // (nearby: someone beside you may have opened a table in this game already: one tap sits down there)
+    if (T.near) { var nt = Nearby.tables(G.game)[0]; if (nt) { ov(); join(nt.code, me).then(function () { if (!T.code) lobby(); }); return true; } }
     ov(); host(me, o && o.bots);
     return true;
   }
@@ -946,7 +960,7 @@
     // what the setup's review says about a table of this game: people at it, and the seats the computer fills
     setupBots: setupBots,
     info: function () { return G ? { title: G.title, min: G.min || 2, max: G.max || 2, bots: !!G.bot, own: !!G.seats, seats: function (n, opts) { try { return G.seats ? G.seats(n, opts || (G.opts ? G.opts() : {}) || {}) : n; } catch (e) { return n; } } } : null; },
-    setup: setup, open: lobby, menu: menu, chips: chips, leave: leave, away: detach, again: again, poke: poke,
+    setup: setup, open: lobby, far: function () { T.near = false; }, menu: menu, chips: chips, leave: leave, away: detach, again: again, poke: poke,
     on: function () { return !!T.code && !!T.d && T.d.status !== 'open'; }, net: net,
     _t: T, _store: store, _acct: acctTag
   };

@@ -95,6 +95,7 @@
   function myTag() { var own = window.FGHSync && FGHSync.links ? FGHSync.links().own : null; return linkTag(own && own.code); }
   // room.who = the linked person who opened it (by tag; by name for a table without one), else null
   function whose(list) {
+    if (nearOn) { list.forEach(function (r) { r.who = r.host ? { name: r.host.name } : null; }); return Promise.resolve(list); }   // (nearby: everyone is someone beside you)
     var ppl = people();
     list.forEach(function (r) { r.who = null; });
     if (!ppl.length || !list.length) return Promise.resolve(list);
@@ -194,8 +195,13 @@
       ack: function (code, id) { put('sig:' + code + ':' + id, null); return Promise.resolve(); }
     };
   }
+  // Nearby (near.js, only in the Game Night app): devices side by side with no internet. The same tables and messages,
+  // straight across. On from the setup's Nearby button, or by itself for a table that is a nearby one.
+  var nearOn = false;
+  function near(on) { if (on != null) nearOn = !!on && !!window.Nearby; return nearOn; }
   var transport = null;
   function T() {
+    if (nearOn) return Nearby.transport;
     if (!transport) transport = lsGet('online_transport', null) === 'local' ? localTransport() : fsTransport();
     return transport;
   }
@@ -302,9 +308,9 @@
   // ── Host a table ────────────────────────────────────────────────────────
   // opts: {game, name, max, info, accept(info) -> true | 'reason'}
   function host(opts) {
-    if (noRtc()) return Promise.reject(new Error('This browser can’t play online.'));
+    if (noRtc() && !nearOn) return Promise.reject(new Error('This browser can’t play online.'));
     var t = T(), me = dev(), max = opts.max || 2;
-    ice();   // ready by the time someone asks to join
+    if (!nearOn) ice();   // ready by the time someone asks to join
     var table = { code: null, peers: {}, status: 'open', closed: false, max: max }, ls = { peer: [], leave: [], msg: [], fail: [], joining: [], joinfail: [] }, offs = [], beat = 0, pending = {};
     function fire(k, a, b) { ls[k].forEach(function (f) { try { f(a, b); } catch (e) { console.error(e); } }); }
     table.on = function (k, f) { ls[k].push(f); return table; };
@@ -379,7 +385,7 @@
       var o; try { o = JSON.parse(m.d); } catch (e) { return; }
       if (Date.now() - (m.at || 0) > 60000) return;
       var from = m.from, ok = table.peers[from] && !table.peers[from].relay ? true : table.count() + 1 >= max && !table.peers[from] ? 'That table is full' : opts.accept ? opts.accept(o) : true;
-      if (opts.relay === false) ok = 'This game needs a direct connection';
+      if (opts.relay === false && t.kind !== 'near') ok = 'This game needs a direct connection';
       if (ok !== true) { t.send(table.code, { id: rid(), to: from, from: me, k: 'no', d: JSON.stringify({ why: String(ok), sid: o.sid || '' }), at: Date.now() }).catch(function () {}); return; }
       if (pending[from]) { try { pending[from].close(); } catch (e) {} delete pending[from]; }
       if (table.peers[from]) table.peers[from].close('rejoin');
@@ -448,25 +454,28 @@
   // Same API as Peer: send(obj, reliable), on('msg'|'close'|'open'), close(), rtt, id, name, relay: true.
   // Messages carry a sequence number so they're handed over in order; big ones are sent in parts.
   // A ping goes only after 15 s with nothing else sent (each one is a Firestore write, a read and a delete)
+  // Nearby (t.kind 'near') uses it too, as the only link there is: at full speed (fast), a beat every second.
   var RELAY_PART = 11000, RELAY_PING = 5000, RELAY_IDLE = 15000, RELAY_DEAD = 45000;
   function pad9(n) { return ('000000000' + n).slice(-9); }
   function RelayPeer(t, code, me, other, name, sid) {
     var p = this, ls = { msg: [], close: [], open: [] };
-    p.id = other; p.name = name || ''; p.rtt = 0; p.open = true; p.closed = false; p.heard = Date.now(); p.relay = true;
+    p.id = other; p.name = name || ''; p.rtt = 0; p.open = true; p.closed = false; p.heard = Date.now(); p.fast = t.kind === 'near'; p.relay = !p.fast;
     p._t = t; p._code = code; p._me = me; p._sid = sid; p._q = 0; p._uq = 0; p._sentAt = Date.now(); p._next = 0; p._buf = {}; p._parts = {}; p._uLast = 0; p._uPend = null; p._uT = 0;
     p.on = function (k, f) { ls[k].push(f); return p; };
     p._fire = function (k, a) { ls[k].forEach(function (f) { try { f(a); } catch (er) { console.error(er); } }); };
     p._deliver = function (s) {
       p.heard = Date.now();
       var m; try { m = JSON.parse(s); } catch (er) { return; }
+      if (p.fast && m._ === 'p') { p._raw({ _: 'q', t: m.t }, true); return; }
+      if (p.fast && m._ === 'q') { p.rtt = Date.now() - m.t; return; }
       if (m._ === 'p' || m._ === 'q') return;   // a ping: hearing it is all it's for
       if (m._ === 'bye') { p.close(byeWhy(m)); return; }
       p._fire('msg', m);
     };
     p.beat = setInterval(function () {
-      if (Date.now() - p.heard > RELAY_DEAD) { p.close('timeout'); return; }
-      if (Date.now() - p._sentAt > RELAY_IDLE) p._raw({ _: 'p', t: Date.now() }, true);
-    }, RELAY_PING);
+      if (Date.now() - p.heard > (p.fast ? 9000 : RELAY_DEAD)) { p.close('timeout'); return; }
+      if (p.fast || Date.now() - p._sentAt > RELAY_IDLE) p._raw({ _: 'p', t: Date.now() }, true);
+    }, p.fast ? 1000 : RELAY_PING);
   }
   // one message in from the inbox (it may come twice: the join's listener and this one's)
   RelayPeer.prototype.take = function (m) {
@@ -493,6 +502,7 @@
     p._sentAt = Date.now();
     function put(k, id, d) { return p._t.send(p._code, { id: id, to: p.id, from: p._me, k: k, d: JSON.stringify(d), at: Date.now() }).catch(function (e) { console.warn('[online] relay send', e); }); }
     if (!reliable) {
+      if (p.fast) { var fq = ++p._uq; put('mu', 'u' + fq, { sid: p._sid, q: fq, s: s }); return true; }   // (the app keeps only the newest when the link is behind)
       // the fast lane: only the newest update matters, so send at most about three a second
       p._uPend = s;
       if (p._uT) return true;
@@ -500,7 +510,7 @@
       go(); return true;
     }
     var q = p._q++;
-    if (s.length <= RELAY_PART) { put('m', 'm_' + pre + pad9(q), { sid: p._sid, q: q, s: s }); return true; }
+    if (s.length <= RELAY_PART || p.fast) { put('m', 'm_' + pre + pad9(q), { sid: p._sid, q: q, s: s }); return true; }
     var n = Math.ceil(s.length / RELAY_PART);
     for (var i = 0; i < n; i++) put('mp', 'm_' + pre + pad9(q) + '_' + i, { sid: p._sid, q: q, i: i, n: n, s: s.slice(i * RELAY_PART, (i + 1) * RELAY_PART) });
     return true;
@@ -519,8 +529,9 @@
   // ── Join a table ────────────────────────────────────────────────────────
   // opts: {game, name, extra}. Resolves with a Peer (the host) once connected; peer.room = the table doc.
   function join(code, opts) {
-    if (noRtc()) return Promise.reject(new Error('This browser can’t play online.'));
     code = String(code || '').trim().toUpperCase();
+    nearOn = !!(window.Nearby && Nearby.has(code));
+    if (noRtc() && !nearOn) return Promise.reject(new Error('This browser can’t play online.'));
     if (!/^[A-Z]{4}$/.test(code)) return Promise.reject(new Error('Table codes are 4 letters'));
     var t = T(), me = dev(), jt0 = Date.now();
     var tagP = myTag();
@@ -543,15 +554,15 @@
         scr.step('find', 'done', 'Found ' + (room.host && room.host.name || 'the host') + '’s table, ' + code);
         scr.step('connect', 'run', 'Asking ' + (room.host && room.host.name || 'the host') + '’s device to let you in');
       }
-      return Promise.all([tagP, ice()]).then(function (x) {
+      return Promise.all([tagP, nearOn ? null : ice()]).then(function (x) {
         var lk = x[0];
         return new Promise(function (resolve, reject) {
           if (cancelled) { reject(new Error('Cancelled')); return; }
-          var pc = newPc(), peer = new Peer(pc, room.host.dev, room.host.name), offs = [], done = false, answered = false, sid = Math.random().toString(36).slice(2, 10);
+          var isNear = t.kind === 'near', pc = isNear ? null : newPc(), peer = isNear ? { on: function () {}, close: function () {} } : new Peer(pc, room.host.dev, room.host.name), offs = [], done = false, answered = false, sid = Math.random().toString(36).slice(2, 10);
           var hostName = room.host && room.host.name || 'the host', relay = null, relayAsked = false, relayTo = 0;
           // ways in found after the offer has gone follow on their own; the host's late ones wait for its answer
           var offerSent = false, remoteSet = false, lateBuf = [];
-          pc.addEventListener('icecandidate', function (e) { if (e.candidate && offerSent && !done && !relayAsked) sendCand(t, code, me, room.host.dev, sid, e.candidate); });
+          if (pc) pc.addEventListener('icecandidate', function (e) { if (e.candidate && offerSent && !done && !relayAsked) sendCand(t, code, me, room.host.dev, sid, e.candidate); });
           peer.room = room; peer.code = code;
           cancel = function () { cancelled = true; finish(new Error('Cancelled')); if (outerRej) outerRej(new Error('Cancelled')); };
           function hello() { var d = { name: String(opts.name || 'Player').slice(0, 20), v: V, sid: sid }; if (lk) d.lk = lk; if (opts.extra) d.x = opts.extra; return d; }
@@ -561,11 +572,11 @@
             if (scr && !err) { scr.step('connect', 'done', got.relay ? 'Connected to ' + hostName + ' through the relay' : 'Connected to ' + hostName); scr.step('seat', 'run', 'Taking your seat'); }
             offs.forEach(function (o) { try { o(); } catch (e) {} });
             if (err) { peer.close('failed'); if (relay) relay.close('failed'); reject(err); return; }
-            if (got !== peer) { try { pc.close(); } catch (e) {} }
+            if (got !== peer && pc) { try { pc.close(); } catch (e) {} }
             // the host closing the table (or the page) ends the game here too
             var off = t.watch(code, function (r) { if (!r && !got.closed) got.close('host'); }, function () {});
             got.on('close', function () { try { off(); } catch (e) {} });
-            if (got.relay) got._off = t.inbox(code, me, function (m) { if (isRelayKind(m.k) && m.from === room.host.dev) got.take(m); }, function () {});
+            if (got.relay || got.fast) got._off = t.inbox(code, me, function (m) { if (isRelayKind(m.k) && m.from === room.host.dev) got.take(m); }, function () {});
             got.room = room; got.code = code;
             LIVE.code = code; got.on('close', function () { if (LIVE.code === code) LIVE.code = null; });
             resolve(got);
@@ -580,19 +591,19 @@
           }
           function fallBack() {
             if (done || relayAsked) return;
-            if (opts.relay === false) { var e = new Error(NAT_MSG); e.nat = true; e.diag = diag(); finish(e); return; }
+            if (opts.relay === false && !isNear) { var e = new Error(NAT_MSG); e.nat = true; e.diag = diag(); finish(e); return; }
             relayAsked = true;
             log('guest: no direct link, asking for the relay');
             try { pc.close(); } catch (er) {}
-            if (scr) scr.step('connect', 'run', 'This network blocks a direct link, so the devices are connecting through a relay.');
+            if (scr && !isNear) scr.step('connect', 'run', 'This network blocks a direct link, so the devices are connecting through a relay.');
             relay = new RelayPeer(t, code, me, room.host.dev, room.host.name, sid);
             t.send(code, { id: rid(), to: room.host.dev, from: me, k: 'relay', d: JSON.stringify(hello()), at: Date.now() }).catch(function (er) { finish(er); });
-            relayTo = setTimeout(function () { var e = new Error(NAT_MSG); e.nat = true; e.diag = 'relay didn’t answer · ' + diag(); finish(e); }, 20000);
+            relayTo = setTimeout(function () { var e = new Error(isNear ? 'That device didn’t answer. Hold the two close together and try again.' : NAT_MSG); e.nat = !isNear; e.diag = isNear ? 'nearby' : 'relay didn’t answer · ' + diag(); finish(e); }, isNear ? 8000 : 20000);
           }
           // a game that can't use the relay gets the whole time to link up directly (phones can take a while)
-          var to = setTimeout(fallBack, opts.relay === false ? config.connectMs : config.directMs);
+          var to = isNear ? 0 : setTimeout(fallBack, opts.relay === false ? config.connectMs : config.directMs);
           var slowT = opts.relay === false && scr ? setTimeout(function () { if (!done) scr.step('connect', 'run', 'Still linking the two devices. This can take a few more seconds.'); }, config.directMs) : 0;
-          pc.addEventListener('connectionstatechange', function () { if (pc.connectionState === 'failed') fallBack(); });
+          if (pc) pc.addEventListener('connectionstatechange', function () { if (pc.connectionState === 'failed') fallBack(); });
           peer.on('open', function () { if (relayAsked) return; log('guest: channel open'); finish(null); });
           offs.push(t.inbox(code, me, function (m) {
             if (m.from !== room.host.dev) { t.ack(code, m.id).catch(function () {}); return; }
@@ -606,6 +617,7 @@
             else if (m.k === 'relayok' && relay) finish(null, relay);
             else if (m.k === 'answer' && !answered && !relayAsked) { answered = true; if (scr) scr.step('connect', 'run', 'You’re in. Linking the two devices.'); pc.setRemoteDescription({ type: 'answer', sdp: a.sdp }).then(function () { remoteSet = true; lateBuf.splice(0).forEach(function (c) { pc.addIceCandidate(c).catch(function () {}); }); }).catch(function () { fallBack(); }); }
           }, function (e) { finish(e); }));
+          if (isNear) { fallBack(); return; }
           pc.createOffer()
             .then(function (o) { return pc.setLocalDescription(o); })
             .then(function () { return gathered(pc); })
@@ -673,12 +685,14 @@
   //   opts: {game, title, intro, me: {name}, onName(name), onHost(), onJoin(code, room), onSolo(), solo: label,
   //          sub(room) -> text for a table's second line, max}
   function lobby(root, o) {
-    css(); root.innerHTML = ''; ice();   // the TURN logins, ready before anyone taps
+    var jm = /[?&]join=([A-Za-z]{4})\b/.exec(location.search); if (jm && window.Nearby && Nearby.has(jm[1])) nearOn = true;
+    css(); root.innerHTML = ''; if (!nearOn) ice();   // the TURN logins, ready before anyone taps
     var me = o.me || { name: myName() }, alive = true, off = null, last = [];
     var wrap = E('div', { class: 'ol ol-lobby' });
     root.appendChild(wrap);
-    wrap.appendChild(E('h1', { text: o.title || 'Play online' }));
-    if (o.intro) wrap.appendChild(E('p', { class: 'ol-note', style: { 'text-align': 'center' }, text: o.intro }));
+    wrap.appendChild(E('h1', { text: nearOn ? 'Nearby' : o.title || 'Play online' }));
+    if (nearOn) wrap.appendChild(nearRing(me.name));
+    if (o.intro && !nearOn) wrap.appendChild(E('p', { class: 'ol-note', style: { 'text-align': 'center' }, text: o.intro }));
     var seat = E('div', { class: 'ol-row' });
     function paintMe() {
       seat.innerHTML = '';
@@ -701,18 +715,18 @@
     function openTable(e) { act(e.currentTarget, 'Opening…', function () { return o.onHost(me); }); }
     function joinAt(r) { return function (e) { act(e.currentTarget, 'Joining…', function () { return o.onJoin(r.code, r, me); }); }; }
     wrap.appendChild(E('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', html: Kit.icon('users') + '<span>Open a table</span>', onclick: openTable }));
-    wrap.appendChild(E('div', { class: 'ol-h', text: 'Open tables' }));
-    var rooms = E('div', { class: 'stack' }, [E('p', { class: 'ol-note', text: 'Looking for open tables…' })]);
+    if (!nearOn) wrap.appendChild(E('div', { class: 'ol-h', text: 'Open tables' }));
+    var rooms = E('div', { class: 'stack' }, nearOn ? [] : [E('p', { class: 'ol-note', text: 'Looking for open tables…' })]);
     wrap.appendChild(rooms);
     var code = E('input', { class: 'input', type: 'text', maxlength: '4', placeholder: 'Code', 'aria-label': 'Table code', autocapitalize: 'characters', 'data-osk': 'letters', 'data-osk-space': 'off', enterkeyhint: 'go', autocomplete: 'off', spellcheck: 'false' });
     var codeBtn = E('button', { type: 'button', class: 'btn btn-soft', text: 'Join with code', onclick: go });
     code.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
     function go() { act(codeBtn, 'Joining…', function () { return o.onJoin(code.value.trim().toUpperCase(), null, me); }); }
-    wrap.appendChild(E('div', { class: 'ol-join' }, [code, codeBtn]));
+    if (!nearOn) wrap.appendChild(E('div', { class: 'ol-join' }, [code, codeBtn]));   // (nearby: every table shows by itself)
     if (o.onSolo) wrap.appendChild(E('button', { type: 'button', class: 'btn btn-ghost btn-block', text: o.solo || 'Play solo instead', onclick: o.onSolo }));
-    if (o.note) wrap.appendChild(E('p', { class: 'ol-note', text: o.note }));
+    if (o.note && !nearOn) wrap.appendChild(E('p', { class: 'ol-note', text: o.note }));
 
-    function sub(r) { var s = o.sub ? o.sub(r) : ''; return (s ? s + ' \u00b7 ' : '') + 'Code ' + r.code; }   // (facts: a line each, Kit.facts)
+    function sub(r) { var s = o.sub ? o.sub(r) : ''; return nearOn ? s : (s ? s + ' \u00b7 ' : '') + 'Code ' + r.code; }   // (facts: a line each, Kit.facts)
     function paint(list) {
       if (!alive) return;
       if (one.busy) { held = true; return; }   // a join is under way: keep its button as it is, paint after
@@ -726,7 +740,7 @@
           E('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', html: Kit.icon('play') + '<span>' + esc('Join ' + nm + '’s table') + '</span>', onclick: joinAt(r) })
         ]));
       });
-      if (!rest.length) rooms.appendChild(E('p', { class: 'ol-note', text: mine.length ? 'No other open tables.' : 'No open tables yet. When someone opens one, it shows up here.' }));
+      if (!rest.length && !nearOn) rooms.appendChild(E('p', { class: 'ol-note', text: mine.length ? 'No other open tables.' : 'No open tables yet. When someone opens one, it shows up here.' }));
       rest.forEach(function (r) {
         rooms.appendChild(E('div', { class: 'ol-row' }, [
           av(r.host.name, window.Kit ? Kit.color(1) : null),
@@ -815,6 +829,8 @@
     '.olt-mid small{font-size:calc(var(--tw,300px) * .034);font-weight:700;color:var(--text-3);white-space:nowrap;}' +
     '.olt-code{font-family:var(--display);font-size:calc(var(--tw,300px) * .1);letter-spacing:.18em;margin-right:-.18em;line-height:1.05;color:var(--accent);}' +
     '.olt-code.pend{opacity:.35;}' +
+    '.olt-waves{color:var(--accent);}.olt-waves .ico{width:calc(var(--tw,300px) * .19);height:calc(var(--tw,300px) * .19);animation:oltw 2.4s ease-in-out infinite;}@keyframes oltw{50%{opacity:.45;}}@media (prefers-reduced-motion:reduce){.olt-waves .ico{animation:none;}}' +
+    '.olt-near .olt-steps{display:none;}' +
     '.olt-p{position:absolute;inset:0;pointer-events:none;transition:transform .8s cubic-bezier(.3,1.25,.5,1),opacity .4s;}' +
     '.olt-p > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}' +
     '.olt-p > svg circle{fill:none;stroke-linecap:round;transition:stroke-dasharray .8s cubic-bezier(.3,1.25,.5,1),transform .8s cubic-bezier(.3,1.25,.5,1),stroke-width .6s cubic-bezier(.3,1.5,.5,1),stroke .3s,opacity .3s;}' +
@@ -876,9 +892,11 @@
     root.innerHTML = '';
     o = o || {};
     var S = { host: !!o.host, max: o.max || 2, min: o.min || 2, code: o.code || '', hostName: o.hostName || '', players: [], coming: [], room: null, onStart: o.onStart, onLeave: o.onLeave, note: o.note, ticks: {} };
-    var wrap = E('div', { class: 'ol olt' }), h1 = E('h1'), tbl = E('div', { class: 'olt-tbl' }), side = E('div', { class: 'olt-side' }), top = E('div', { class: 'olt-top' }, [side, tbl]);
+    if (nearOn || o.near) S.near = true;
+    var wrap = E('div', { class: 'ol olt' + (S.near ? ' olt-near' : '') }), h1 = E('h1'), tbl = E('div', { class: 'olt-tbl' }), side = E('div', { class: 'olt-side' }), top = E('div', { class: 'olt-top' }, [side, tbl]);
     var mid = E('div', { class: 'olt-mid' }), codeEl = E('div', { class: 'olt-code' });
-    mid.appendChild(E('small', { text: 'Table code' })); mid.appendChild(codeEl);
+    if (S.near) mid.appendChild(E('div', { class: 'olt-waves', html: Kit.icon('near') }));   // (nearby: no code to share, the others see the table by themselves)
+    else { mid.appendChild(E('small', { text: 'Table code' })); mid.appendChild(codeEl); }
     tbl.appendChild(mid);
     var seatsBox = tbl;
     var count = E('div', { class: 'olt-count' }, [E('b'), E('small')]);
@@ -909,7 +927,7 @@
       codeEl.textContent = S.code || '····'; codeEl.classList.toggle('pend', !S.code);
       rows.start.querySelector('b').textContent = S.host ? 'Start the game' : (S.hostName || 'The host') + ' starts the game';
       leaveBtn.textContent = S.players.length ? (S.host ? 'Close the table' : 'Leave the table') : 'Cancel';
-      noteEl.textContent = S.note || ''; noteEl.hidden = !S.note;
+      noteEl.textContent = S.note || ''; noteEl.hidden = !S.note || !!S.near;
       listH.hidden = !S.players.length; list.hidden = !S.players.length;
       top.classList.toggle('side', !!(S.players.length || S.coming.length));
       if (!S.players.length && !S.coming.length) { side.style.display = 'none'; } else side.style.display = '';
@@ -1095,6 +1113,37 @@
     return me;
   }
 
+  // Who is here, with no words: your face with waves going out from it, and the face of every device that hears you
+  // around it (Nearby, near.js). It keeps itself up to date while it's on the page.
+  var NCSS = '.nr{position:relative;width:min(230px,62vw);aspect-ratio:1;margin:2px auto 6px;}' +
+    '.nr i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent,#8b7cff);opacity:0;animation:nrw 3.6s cubic-bezier(.2,.6,.4,1) infinite;}.nr i:nth-child(2){animation-delay:1.2s}.nr i:nth-child(3){animation-delay:2.4s}' +
+    '.nr.on i{border-color:var(--green,#3fb56b);}' +
+    '@keyframes nrw{0%{transform:scale(.26);opacity:0}18%{opacity:.75}100%{transform:scale(1);opacity:0}}' +
+    '.nr .avatar{position:absolute;left:50%;top:50%;width:26%;height:26%;margin:-13% 0 0 -13%;font-size:1.5rem;box-shadow:0 0 0 3px var(--bg,#14112a),0 0 0 6px var(--accent,#8b7cff);}' +
+    '.nr .nr-p{position:absolute;left:50%;top:50%;width:0;height:0;transition:transform .6s cubic-bezier(.3,1.3,.5,1);}' +
+    '.nr .nr-p .avatar{left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;font-size:1.2rem;box-shadow:0 0 0 3px var(--bg,#14112a),0 0 0 5px var(--green,#3fb56b);animation:nrp .5s cubic-bezier(.3,1.5,.5,1);}' +
+    '@keyframes nrp{from{transform:scale(0)}}@media (prefers-reduced-motion:reduce){.nr i{animation:none;opacity:.35;}.nr i:nth-child(1){transform:scale(.45)}.nr i:nth-child(2){transform:scale(.72)}}';
+  function nearRing(name) {
+    if (!document.getElementById('nr-css')) { var s = document.createElement('style'); s.id = 'nr-css'; s.textContent = NCSS; document.head.appendChild(s); }
+    var el = E('div', { class: 'nr', role: 'img' }, [E('i'), E('i'), E('i'), av(name || myName() || '?', window.Kit ? Kit.color(0) : null)]), at = {}, off = null, shown = false;
+    function paint() {
+      if (el.isConnected) shown = true; else if (shown) { if (off) off(); return; }
+      var l = window.Nearby ? Nearby.people() : [], keep = {}, R = el.clientWidth ? el.clientWidth * .41 : 92;
+      el.classList.toggle('on', !!l.length);
+      el.setAttribute('aria-label', l.length ? 'Nearby: ' + l.map(function (p) { return p.name || 'a device'; }).join(', ') : 'Looking for devices nearby');
+      l.forEach(function (p, i) {
+        var k = p.id + '|' + p.name, x = at[k]; keep[k] = 1;
+        if (!x) { x = at[k] = E('div', { class: 'nr-p' }, [av(p.name || '?', window.Kit ? Kit.color(i + 1) : null)]); el.appendChild(x); }
+        var a = -Math.PI / 2 + (l.length === 2 ? -Math.PI / 4 : 0) + i * 2 * Math.PI / l.length;
+        x.style.transform = 'translate(' + (Math.cos(a) * R).toFixed(1) + 'px,' + (Math.sin(a) * R).toFixed(1) + 'px)';
+      });
+      Object.keys(at).forEach(function (k) { if (!keep[k]) { at[k].remove(); delete at[k]; } });
+    }
+    if (window.Nearby) off = Nearby.watch(paint);
+    paint(); setTimeout(paint, 60);
+    return el;
+  }
+
   // The waiting room: the same table screen, picking up where connecting left off.
   // o: {host, code, hostName, max, min (players needed to start), players, onStart, onLeave, note, table}
   var lastCode = '';   // the table this device last joined: its code stays on the guest's table too
@@ -1112,6 +1161,7 @@
     // the code of the table this page is at right now (hosting or joined), for the game bar's code pill
     current: function () { return LIVE.code; },
     config: config, dev: dev, errText: errText, linkTag: linkTag, people: people, whose: whose, myTag: myTag,
+    near: near, nearRing: nearRing,
     lobby: lobby, waitRoom: waitRoom, stage: stage, host: host, join: join, NAT_MSG: NAT_MSG, busy: busyBtn, ice: ice,
     useTransport: function (t) { transport = t; }, transport: T, localTransport: localTransport, fsTransport: fsTransport,
     _setDev: function (d) { devId = d; }
