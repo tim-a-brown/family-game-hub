@@ -69,20 +69,20 @@
 .fan.none .cnt{margin:0;}
 /* a book: four cards of a rank squared up, the rank on top (the same piece at every seat, and for you) */
 .books{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(3px * var(--fz));max-width:100%;--bw:calc(17px * var(--fz));}
-.bk{position:relative;flex:none;width:var(--bw);height:calc(var(--bw) * 1.38);}
-.bk i{position:absolute;inset:0;border-radius:calc(var(--bw) * .14);background:linear-gradient(160deg,#fff,#efe7d4);box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.35);}
-.bk i:nth-child(1){translate:calc(var(--bw) * .12) calc(var(--bw) * -.08);rotate:6deg;}
-.bk i:nth-child(2){translate:calc(var(--bw) * .06) calc(var(--bw) * -.04);rotate:3deg;}
-.bk b{position:absolute;inset:0;display:grid;place-items:center;border-radius:calc(var(--bw) * .14);background:linear-gradient(160deg,#ffffff,#f7f1e3);box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 2px 3px rgba(0,0,0,.35);font-family:var(--display);font-weight:400;font-size:calc(var(--bw) * .62);color:#1d1b2e;line-height:1;letter-spacing:-.04em;}
-.bk.red b{color:#d81e3a;}
-.bk.new{animation:gfbook .7s var(--spring);}
+.bk:where(:not(:root)){position:relative;flex:none;width:var(--bw);height:calc(var(--bw) * 1.38);}
+.bk:where(:not(:root)) i{position:absolute;inset:0;border-radius:calc(var(--bw) * .14);background:linear-gradient(160deg,#fff,#efe7d4);box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.35);}
+.bk:where(:not(:root)) i:nth-child(1){translate:calc(var(--bw) * .12) calc(var(--bw) * -.08);rotate:6deg;}
+.bk:where(:not(:root)) i:nth-child(2){translate:calc(var(--bw) * .06) calc(var(--bw) * -.04);rotate:3deg;}
+.bk:where(:not(:root)) b{position:absolute;inset:0;display:grid;place-items:center;border-radius:calc(var(--bw) * .14);background:linear-gradient(160deg,#ffffff,#f7f1e3);box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 2px 3px rgba(0,0,0,.35);font-family:var(--display);font-weight:400;font-size:calc(var(--bw) * .62);color:#1d1b2e;line-height:1;letter-spacing:-.04em;}
+.bk:where(:not(:root)).red b{color:#d81e3a;}
+.bk:where(:not(:root)).new{animation:gfbook .7s var(--spring);}
 /* a pair: two cards of a rank laid overlapped, each in its own suit's ink (or, in a themed deck, its picture over its band) */
-.bk.pr{width:calc(var(--bw) * 1.34);}
-.bk.pr b{inset:0 auto 0 0;width:var(--bw);}
-.bk.pr b.p1{rotate:-8deg;translate:0 calc(var(--bw) * .04);}
-.bk.pr b.p2{left:calc(var(--bw) * .34);rotate:5deg;}
-.bk.pr b.rd{color:#d81e3a;}
-.bk.pr.th b{background:var(--pi) center/cover no-repeat;box-shadow:inset 0 calc(var(--bw) * -.13) 0 var(--band),0 0 0 .5px rgba(0,0,0,.2),0 2px 3px rgba(0,0,0,.35);}
+.bk:where(:not(:root)).pr{width:calc(var(--bw) * 1.34);}
+.bk:where(:not(:root)).pr b{inset:0 auto 0 0;width:var(--bw);}
+.bk:where(:not(:root)).pr b.p1{rotate:-8deg;translate:0 calc(var(--bw) * .04);}
+.bk:where(:not(:root)).pr b.p2{left:calc(var(--bw) * .34);rotate:5deg;}
+.bk:where(:not(:root)).pr b.rd{color:#d81e3a;}
+.bk:where(:not(:root)).pr.th b{background:var(--pi) center/cover no-repeat;box-shadow:inset 0 calc(var(--bw) * -.13) 0 var(--band),0 0 0 .5px rgba(0,0,0,.2),0 2px 3px rgba(0,0,0,.35);}
 /* (a seat's pairs wrap in rows of seven, so a seat doesn't run across the table) */
 .gf.pairs .seat .books{max-width:calc((var(--bw) * 1.34 + 3px * var(--fz)) * 7);}
 @keyframes gfbook{0%{scale:.2;opacity:0;}60%{scale:1.3;opacity:1;}100%{scale:1;}}
@@ -193,7 +193,7 @@
     linear-gradient(140deg,var(--back-a),var(--back-b));
   box-shadow:inset 0 0 0 calc(var(--cw) * .05) rgba(255,251,242,.92),inset 0 0 0 calc(var(--cw) * .075) var(--back-a),0 0 0 1px rgba(0,0,0,.12),0 2px 0 rgba(0,0,0,.15),0 6px 14px rgba(0,0,0,.3);}
 /* a themed book: the picture on top */
-.bk.th b{background:var(--pa) center/cover no-repeat;}
+.bk:where(:not(:root)).th b{background:var(--pa) center/cover no-repeat;}
 .k-mo-sq.gfmo,.kmb-c.gfmb{background-color:var(--pa) !important;background-position:center !important;background-size:cover !important;background-repeat:no-repeat !important;min-width:52px;}
 /* the results card: the winner's books by their pictures */
 .gfwp{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;margin:2px 0 14px;}

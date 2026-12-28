@@ -21,7 +21,7 @@
 /* ── The page: plates (each color's tray and squares left), the board, the dock (whose turn, your tray, the buttons),
    and at a desk the room. fit() picks the composition and sizes every part from the window ── */
 #app.stage.ipl{max-width:none;box-sizing:border-box;height:var(--avh,auto);padding:4px max(10px,var(--corner-x,0px)) max(calc(var(--safe-b) + 10px),18px);display:flex;align-items:stretch;justify-content:center;}
-.bk{display:grid;gap:var(--gp,10px);width:100%;height:100%;min-height:0;}
+.bk:where(:not(:root)){display:grid;gap:var(--gp,10px);width:100%;height:100%;min-height:0;}
 .bk-port .bk{grid-template-columns:var(--cw);grid-template-rows:max-content var(--fsz) minmax(0,1fr);grid-template-areas:"p" "b" "d";justify-content:center;align-content:center;}
 .bk-land .bk{grid-template-columns:var(--pl) var(--fsz) var(--dw);grid-template-rows:var(--fsz);grid-template-areas:"p b d";justify-content:center;align-content:center;column-gap:var(--cg,16px);}
 .bk-dw .bk{grid-template-columns:var(--pl) var(--fsz) var(--dw);grid-template-rows:minmax(0,1fr);grid-template-areas:"p b d";justify-content:center;align-content:stretch;column-gap:var(--cg,28px);}
