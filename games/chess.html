@@ -92,6 +92,7 @@
 /* Online: lobby and waiting screens */
 .cn{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:4px 0 calc(var(--safe-b,0px) + 24px);}
 .cn h1{font-family:var(--display);font-weight:400;font-size:2.4rem;text-align:center;margin:8px 0 0;}
+.cn-near .cn-note,.cn-near .cn-join,.cn-near h2.cn-h{display:none;}
 .cn-note{color:var(--text-2);font-size:.92rem;margin:0;}
 .cn-room{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line),var(--shadow-sm);}
 .cn-room .grow{flex:1;min-width:0;}
@@ -1097,7 +1098,7 @@
   window.onlineTable = function () { return NET.code; };   // (the Your turn banner skips this table)
   function lsJ(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function lsP(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  NET.dev = lsJ('chess_dev', '') || (function () { var d = Math.random().toString(36).slice(2, 10); lsP('chess_dev', d); return d; })();
+  NET.dev = (window.Nearby && Nearby.me) || lsJ('chess_dev', '') || (function () { var d = Math.random().toString(36).slice(2, 10); lsP('chess_dev', d); return d; })();
   function netErr(e) { try { console.warn(e); } catch (x) {} if (Date.now() - NET.errAt > 8000) { NET.errAt = Date.now(); Kit.toast('Connection problem: ' + (e && e.message || e)); } }
   function toastErr(e) { Kit.toast(e && e.message || String(e)); }
   // One lobby action at a time (open, join, sit back down): the first tap shows the button busy and any more taps
@@ -1162,7 +1163,15 @@
     };
   }
   var ROOMS = null;
-  function rooms() { return ROOMS || (ROOMS = window.__chessRooms || fireRooms()); }
+  // Nearby (near.js, in the Game Night app): the table is on the devices beside each other, no internet. The setup's button
+  // sits down at the table somebody here has open, or opens one.
+  function nearOn(code) { NET.near = !!(window.Nearby && (code == null || Nearby.has(code))); }
+  window.nearGame = window.Nearby ? function (name) {
+    nearOn(); cancelThink(); if (S && S.busy) S.busy = false;
+    var me = netMe(), t = Nearby.tables('chess')[0]; if (!me.name && name) { me.name = name; netKeepMe(me); }
+    if (!me.name) showLobby(); else if (t) netJoin(t.code, me); else netHost(me);
+  } : null;
+  function rooms() { if (NET.near) return Nearby.chess; return ROOMS || (ROOMS = window.__chessRooms || fireRooms()); }
   function netReady() { try { return !!rooms().ready(); } catch (e) { return false; } }
 
   function otherSeat() { return NET.seat === 'h' ? 'g' : 'h'; }
@@ -1313,6 +1322,7 @@
     if (!me.name) { Kit.toast('Pick your name first'); return; }
     code = String(code || '').trim().toUpperCase();
     if (!/^[A-Z]{4}$/.test(code)) { Kit.toast('Table codes are 4 letters'); return; }
+    nearOn(code);
     return Promise.all([myTag(), acctTag()]).then(function (tags) {
       var tag = tags[0];
       return rooms().tx(code, function (d) {
@@ -1331,6 +1341,7 @@
   // seat: the seat it was at here ('h' or 'g'), or null to work it out. Nothing expires a game in progress.
   function netRejoin(mine) { return netOpen(mine.code, mine.seat); }
   function netOpen(code, seat) {
+    nearOn(code);
     return Promise.all([rooms().get(code), acctTag()]).then(function (r) {
       var d = r[0], tag = r[1];
       if (!d || d.status === 'closed' || (d.status === 'over' && Date.now() - netLast(d) > 30 * 60e3)) { netForget(code); return false; }
@@ -1608,7 +1619,7 @@
   }
 
   // ── Screens ──
-  function openOnline() { cancelThink(); if (S && S.busy) S.busy = false; showLobby(); }
+  function openOnline() { NET.near = false; cancelThink(); if (S && S.busy) S.busy = false; showLobby(); }
   function showLocal() {
     var saved = lsJ(SAVE, null);
     if (saved && saved.pos && saved.players && !saved.over && saved.mode !== 'online') { S = saved; S.busy = false; render(); maybeCpu(); }
@@ -1630,14 +1641,15 @@
     NET.screen = 'wait'; Kit.onBack = null;
     var wrap = cnScreen(), host = NET.seat === 'h', d = NET.d;
     wrap.appendChild(el('h1', { text: host ? 'Your Table Is Open' : 'Joining the Table' }));
-    if (host) {
+    if (NET.near && host) wrap.appendChild(Nearby.ring(netMe().name));
+    if (host && !NET.near) {
       wrap.appendChild(el('p', { class: 'cn-h', style: { 'text-align': 'center' }, text: 'Table code' }));
       wrap.appendChild(el('div', { class: 'cn-code', text: NET.code }));
       if (d && d.host) wrap.appendChild(el('p', { class: 'cn-note', style: { 'text-align': 'center' }, text: (d.host.pick === 'r' ? 'Coin toss: you play ' : 'You play ') + (d.hw ? 'White, so you move first.' : 'Black. They move first.') }));
     }
-    wrap.appendChild(spinRow(host ? 'Waiting for the other player' : 'Waiting for the game to start',
+    if (!NET.near || !host) wrap.appendChild(spinRow(host ? 'Waiting for the other player' : 'Waiting for the game to start',
       host ? 'On their device: Chess, then Play online. Your table shows up there, or they can type the code.' : 'The game starts in a moment.'));
-    if (host) wrap.appendChild(el('p', { class: 'cn-note', style: { 'text-align': 'center' }, text: 'No need to wait here. Your table stays open for 30 days, and the game waits for you in Your games once they join.' }));
+    if (host && !NET.near) wrap.appendChild(el('p', { class: 'cn-note', style: { 'text-align': 'center' }, text: 'No need to wait here. Your table stays open for 30 days, and the game waits for you in Your games once they join.' }));
     if (host) wrap.appendChild(el('button', { type: 'button', class: 'btn btn-soft btn-block', text: 'Back to Your games', onclick: function () { netStop(false); lsP(NETK, null); showLobby(); } }));
     wrap.appendChild(el('button', { type: 'button', class: 'btn btn-ghost btn-block', text: host ? 'Close the table' : 'Leave', onclick: function () { netLeave(); showLobby(); } }));
   }
@@ -1724,7 +1736,8 @@
     lobbyOff(); NET.screen = 'lobby';
     var wrap = cnScreen();
     Kit.onBack = function () { lobbyOff(); showLocal(); return true; };
-    wrap.appendChild(el('h1', { text: 'Play Online' }));
+    if (NET.near) wrap.classList.add('cn-near');
+    wrap.appendChild(el('h1', { text: NET.near ? 'Nearby' : 'Play Online' }));
     if (!netReady()) {
       wrap.appendChild(el('p', { class: 'cn-note', text: 'Online play finds the other player through your PINs. Sign in with your PIN on the home screen, then come back here. The other player signs in with theirs on their own device.' }));
       wrap.appendChild(el('button', { type: 'button', class: 'btn btn-primary btn-block', text: 'Go to the home screen', onclick: function () { Kit.home(); } }));
@@ -1808,7 +1821,9 @@
   // ── Boot ─────────────────────────────────────────────────────────────────
   // An online table this device is at comes first (a reload mid-game picks it back up), then a saved local game
   (function () {
-    var q = new URLSearchParams(location.search), mine = lsJ(NETK, null), room = String(q.get('room') || '').toUpperCase();
+    var q = new URLSearchParams(location.search), mine = lsJ(NETK, null), room = String(q.get('room') || '').toUpperCase(), jn = String(q.get('join') || '').toUpperCase();
+    if (window.Nearby && Nearby.has(jn)) { history.replaceState(null, '', location.pathname); showMsg('Joining the table…'); nearOn(); netJoin(jn, netMe()); return; }
+    if (room || mine) nearOn(room || mine.code);
     // a link to one of your games (the home screen's "your move")
     if (/^[A-Z]{4}$/.test(room) && netReady()) {
       showMsg('Opening your game…');

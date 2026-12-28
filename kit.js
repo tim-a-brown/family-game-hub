@@ -2248,6 +2248,8 @@
   // codeBar: Apples to Apples, Mind Meld, Trivia) also keeps it in the game bar while you're at the table (Tim,
   // 2026-11-28), so a friend arriving late can be told it at a glance. A tap copies it: the pill turns green with a
   // check for a moment.
+  // (a nearby table has no code to share: the others see it by themselves, near.js)
+  function codeTable() { var c = atTable(); return c && window.Nearby && Nearby.has(c) ? null : c; }
   function codePill() {
     if (!gbarEl || codePill.on) return; codePill.on = 1;
     var b = el('b'), pill = el('button', { class: 'k-code', type: 'button', hidden: true, onclick: function () { if (pill.dataset.c) copyCode(pill.dataset.c, pill); } },
@@ -2255,7 +2257,7 @@
     var rb = gbarEl.querySelector('.k-rules') || gbarEl.querySelector('.icon-btn:last-child');
     gbarEl.insertBefore(pill, rb);
     function tick() {
-      var c = atTable(); c = c ? String(c).toUpperCase() : '';
+      var c = codeTable(); c = c ? String(c).toUpperCase() : '';
       if (c === (pill.dataset.c || '')) return;
       pill.dataset.c = c; pill.hidden = !c; b.textContent = c;
       pill.setAttribute('aria-label', c ? 'Table code ' + c + ', tap to copy' : 'Table code');
@@ -2654,7 +2656,7 @@
     if (opts.undo) tile('undo', 'Undo', opts.undo);
     // at an online table, its code heads the menu (a tap copies it), so someone who dropped out can be told it
     // (the code stands at the row's right as letter tiles; a tap copies it and the row says so, the menu staying open)
-    var tcode = atTable();
+    var tcode = codeTable();
     if (tcode) {
       tcode = String(tcode).toUpperCase();
       var crow = el('button', { type: 'button', class: 'k-coderow', 'aria-label': 'Table code ' + tcode + ', tap to copy', onclick: function () { copyCode(tcode, crow); } },
@@ -3613,7 +3615,7 @@
   // ── Setup screen ──────────────────────────────────────────────────────────
   // The Nearby button (near.js): in the Game Night app, for every game whose tables are TurnNet's or online.js's.
   function NEAR_BTN(o) {
-    return !!(window.Nearby && !o.noOnline && (window.TurnNet || window.Online && Online.near && (o.modes || []).some(function (m) { return m.kind === 'online'; })));
+    return !!(window.Nearby && !o.noOnline && (window.TurnNet || window.nearGame || window.Online && Online.near && (o.modes || []).some(function (m) { return m.kind === 'online'; })));
   }
   // Every game's setup offers the same ways to play, in the same order, with the same cards:
   //   solo    Just me          one person, nobody to beat
@@ -5190,6 +5192,7 @@
         saveSetup(); sfx('pop'); haptic('medium');
         var inf = tn.info ? tn.info() : null;
         tn.host({ near: true, name: String(names[0] || '').trim(), bots: lastWho && inf && inf.bots ? lastWho.seats.filter(function (t) { return t.cpu; }).map(function (t) { return t.name; }) : [] });
+      } else if (window.nearGame) { saveSetup(); sfx('pop'); haptic('medium'); nearGame(String(names[0] || '').trim());   // (Chess, with tables of its own)
       } else if (window.Online && Online.near) { Online.near(true); go(true, Nearby.tables(game && game.id).length ? 'find' : 'open'); }
     }
     function goOnline() {

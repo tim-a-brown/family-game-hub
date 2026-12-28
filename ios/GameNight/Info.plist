@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key><string>Game Night</string>
+	<key>ITSAppUsesNonExemptEncryption</key><false/>
+	<key>NSBonjourServices</key><array><string>_gamenight._tcp</string></array>
+	<key>NSLocalNetworkUsageDescription</key><string>Game Night finds the devices beside you so you can play together with no internet.</string>
+	<key>NSCameraUsageDescription</key><string>For scanning cards and codes, and taking pictures for your games.</string>
+	<key>NSMicrophoneUsageDescription</key><string>For games you play by speaking.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key><string>For saving pictures from your games.</string>
+	<key>UILaunchScreen</key><dict><key>UIColorName</key><string>Launch</string></dict>
+</dict>
+</plist>

@@ -691,7 +691,7 @@
     var wrap = E('div', { class: 'ol ol-lobby' });
     root.appendChild(wrap);
     wrap.appendChild(E('h1', { text: nearOn ? 'Nearby' : o.title || 'Play online' }));
-    if (nearOn) wrap.appendChild(nearRing(me.name));
+    if (nearOn) wrap.appendChild(Nearby.ring(me.name));
     if (o.intro && !nearOn) wrap.appendChild(E('p', { class: 'ol-note', style: { 'text-align': 'center' }, text: o.intro }));
     var seat = E('div', { class: 'ol-row' });
     function paintMe() {
@@ -1113,37 +1113,6 @@
     return me;
   }
 
-  // Who is here, with no words: your face with waves going out from it, and the face of every device that hears you
-  // around it (Nearby, near.js). It keeps itself up to date while it's on the page.
-  var NCSS = '.nr{position:relative;width:min(230px,62vw);aspect-ratio:1;margin:2px auto 6px;}' +
-    '.nr i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent,#8b7cff);opacity:0;animation:nrw 3.6s cubic-bezier(.2,.6,.4,1) infinite;}.nr i:nth-child(2){animation-delay:1.2s}.nr i:nth-child(3){animation-delay:2.4s}' +
-    '.nr.on i{border-color:var(--green,#3fb56b);}' +
-    '@keyframes nrw{0%{transform:scale(.26);opacity:0}18%{opacity:.75}100%{transform:scale(1);opacity:0}}' +
-    '.nr .avatar{position:absolute;left:50%;top:50%;width:26%;height:26%;margin:-13% 0 0 -13%;font-size:1.5rem;box-shadow:0 0 0 3px var(--bg,#14112a),0 0 0 6px var(--accent,#8b7cff);}' +
-    '.nr .nr-p{position:absolute;left:50%;top:50%;width:0;height:0;transition:transform .6s cubic-bezier(.3,1.3,.5,1);}' +
-    '.nr .nr-p .avatar{left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;font-size:1.2rem;box-shadow:0 0 0 3px var(--bg,#14112a),0 0 0 5px var(--green,#3fb56b);animation:nrp .5s cubic-bezier(.3,1.5,.5,1);}' +
-    '@keyframes nrp{from{transform:scale(0)}}@media (prefers-reduced-motion:reduce){.nr i{animation:none;opacity:.35;}.nr i:nth-child(1){transform:scale(.45)}.nr i:nth-child(2){transform:scale(.72)}}';
-  function nearRing(name) {
-    if (!document.getElementById('nr-css')) { var s = document.createElement('style'); s.id = 'nr-css'; s.textContent = NCSS; document.head.appendChild(s); }
-    var el = E('div', { class: 'nr', role: 'img' }, [E('i'), E('i'), E('i'), av(name || myName() || '?', window.Kit ? Kit.color(0) : null)]), at = {}, off = null, shown = false;
-    function paint() {
-      if (el.isConnected) shown = true; else if (shown) { if (off) off(); return; }
-      var l = window.Nearby ? Nearby.people() : [], keep = {}, R = el.clientWidth ? el.clientWidth * .41 : 92;
-      el.classList.toggle('on', !!l.length);
-      el.setAttribute('aria-label', l.length ? 'Nearby: ' + l.map(function (p) { return p.name || 'a device'; }).join(', ') : 'Looking for devices nearby');
-      l.forEach(function (p, i) {
-        var k = p.id + '|' + p.name, x = at[k]; keep[k] = 1;
-        if (!x) { x = at[k] = E('div', { class: 'nr-p' }, [av(p.name || '?', window.Kit ? Kit.color(i + 1) : null)]); el.appendChild(x); }
-        var a = -Math.PI / 2 + (l.length === 2 ? -Math.PI / 4 : 0) + i * 2 * Math.PI / l.length;
-        x.style.transform = 'translate(' + (Math.cos(a) * R).toFixed(1) + 'px,' + (Math.sin(a) * R).toFixed(1) + 'px)';
-      });
-      Object.keys(at).forEach(function (k) { if (!keep[k]) { at[k].remove(); delete at[k]; } });
-    }
-    if (window.Nearby) off = Nearby.watch(paint);
-    paint(); setTimeout(paint, 60);
-    return el;
-  }
-
   // The waiting room: the same table screen, picking up where connecting left off.
   // o: {host, code, hostName, max, min (players needed to start), players, onStart, onLeave, note, table}
   var lastCode = '';   // the table this device last joined: its code stays on the guest's table too
@@ -1161,7 +1130,7 @@
     // the code of the table this page is at right now (hosting or joined), for the game bar's code pill
     current: function () { return LIVE.code; },
     config: config, dev: dev, errText: errText, linkTag: linkTag, people: people, whose: whose, myTag: myTag,
-    near: near, nearRing: nearRing,
+    near: near,
     lobby: lobby, waitRoom: waitRoom, stage: stage, host: host, join: join, NAT_MSG: NAT_MSG, busy: busyBtn, ice: ice,
     useTransport: function (t) { transport = t; }, transport: T, localTransport: localTransport, fsTransport: fsTransport,
     _setDev: function (d) { devId = d; }

@@ -3011,6 +3011,27 @@ Underlying principles for everything:
   `FGHSync.inboxRead`) once that table is no longer waiting on you (Tim, 2026-11-14: "if i've taken my turn, mark this
   notification as read"): `netTurns` does it for every table that isn't your move, and your turn there again brings a new one.
 
+## Nearby: devices beside each other, no internet (near.js and ios/)
+
+Tim, 2026-12-27: "a Bluetooth-based online game mode or something like that we could play while on an airplane, even if
+we're not connected to the Wi-Fi on the airplane, between 2 or more devices".
+
+- A web page can't link two iPhones by itself, so this lives in **the Game Night app for iPhone and iPad** (`ios/`): the
+  site's own files inside an app (`ios/web`, filled by `ios/web.py`, not in git) at `gamenight://app/`, plus
+  `ios/GameNight/Link.swift`, which links every device to every other over Apple's device-to-device Wi-Fi (Network
+  framework, `includePeerToPeer`; Wi-Fi on is enough, airplane mode included; Apple dropped Bluetooth for this).
+- `near.js` (window.Nearby) runs only there, put in every page by the app. **On the website `window.Nearby` doesn't exist and
+  nothing changes.** It is a TurnNet store, an online.js transport and Chess's store, so every game on those layers has
+  Nearby with no code of its own. How tables are kept, and what happens when the device keeping one goes away, is at
+  the top of near.js. Lorcana, Arvela, Wax Pack and the consoles don't have it.
+- By design, not words: the setup's **Nearby** button (kit.js `goNear`) opens a table or sits down at the one somebody here
+  has open in that game; the others see the table on home, in that game's setup and in its sheet. No codes. With no
+  internet, Play online steps aside for it. Home's greeting shows a face for each device in reach.
+- `ios/build.sh check | test | devices | install TEAM ID...` on a Mac with Xcode. `test` plays a game between two simulators.
+  Signed for Tim's personal Apple team only (never SME's), and installed only on his say-so.
+- **The app carries a copy of the site**: a release of the website reaches it only when the app is built and installed again.
+- A new game page with its own `.bk` class: `html` carries `bk` (the blocky look), so write `.bk:where(:not(:root))`.
+
 ## Poker circuit rooms (pictures)
 
 - Every stop's room is a three.js scene in `games/poker/venue3d.js` (`SCENES`, `PLACES`). The page shows a **finished

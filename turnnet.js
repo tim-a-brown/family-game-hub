@@ -781,7 +781,7 @@
     root.innerHTML = '';
     var wrap = E('div', { class: 'ol' }); root.appendChild(wrap);
     wrap.appendChild(E('h1', { text: T.near ? 'Nearby' : 'Play online' }));
-    if (T.near) wrap.appendChild(Online.nearRing(me.name));
+    if (T.near) wrap.appendChild(Nearby.ring(me.name));
     else wrap.appendChild(E('p', { class: 'tn-sub', text: 'Take your turn in ' + G.title + ' whenever you like.' }));
     if (!ready()) {
       wrap.appendChild(E('p', { class: 'ol-note', style: { 'text-align': 'center' }, text: 'Sign in with your PIN to play online: the profile button on the home screen.' }));

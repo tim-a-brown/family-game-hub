@@ -826,6 +826,13 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 .gs-dock{position:sticky;bottom:calc(-1 * (var(--safe-b) + 20px));z-index:3;display:flex;gap:10px;margin:-6px -20px calc(-1 * (var(--safe-b) + 20px));padding:16px 20px calc(var(--safe-b) + 16px);
   background:linear-gradient(rgba(0,0,0,0),var(--bg-2) 34%);}
 .gs-dock:empty{display:none;}
+/* who is beside you (Nearby, near.js; only in the Game Night app) */
+.hi:has(+ .nrp){display:inline-block;vertical-align:middle;}
+.nrp{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;margin-left:8px;height:20px;color:var(--text-3);font-size:.72rem;}
+.nrp .ico{width:18px;height:18px;animation:nrpb 2.4s ease-in-out infinite;}@keyframes nrpb{50%{opacity:.35;}}
+.nrp.on{color:var(--green,#3fb56b);}.nrp.on .ico{animation:none;}.nrp b{color:var(--text);}
+.nrp .avatar{width:20px;height:20px;font-size:.6rem;}.nrp .avatar + .avatar{margin-left:-9px;}
+@media (prefers-reduced-motion:reduce){.nrp .ico{animation:none;}}
 .gs-dock .gs-start{flex:1;min-width:0;margin:0;}
 .gs-dock .gs-alt{flex:none;width:auto;padding:0 14px;gap:6px;white-space:nowrap;font-size:.92rem;}
 .gs-dock .gs-alt .ico{width:18px;height:18px;}
@@ -3043,7 +3050,18 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
   }
   if (window.Nearby) {
     var nrTurns = '';
-    var nrLook = function () { ftSet(FT.out || []); var s = JSON.stringify(Nearby.turns()); if (s !== nrTurns) { nrTurns = s; netAt = 0; loadNetTurns(); } };
+    // who is beside you, drawn: waves, and a face for each device that hears this one (green once somebody is here)
+    var nrBox = el('div', { class: 'nrp', role: 'img' }), nrWas = null;
+    $('hi').parentNode.insertBefore(nrBox, $('hi').nextSibling);
+    var nrFaces = function () {
+      var l = Nearby.people(), s = JSON.stringify(l); if (s === nrWas) return;
+      if (nrWas !== null && l.length > JSON.parse(nrWas).length) { Kit.sfx('pop'); Kit.haptic('light'); } nrWas = s;
+      nrBox.innerHTML = Kit.icon('near'); nrBox.classList.toggle('on', !!l.length);
+      l.slice(0, 3).forEach(function (p) { nrBox.appendChild(Kit.avatar.el(p.name || '?')); });
+      if (l.length > 3) nrBox.appendChild(el('b', { text: '+' + (l.length - 3) }));
+      nrBox.setAttribute('aria-label', l.length ? 'Nearby: ' + l.map(function (p) { return p.name || 'a device'; }).join(', ') : 'Looking for devices nearby');
+    };
+    var nrLook = function () { nrFaces(); ftSet(FT.out || []); var s = JSON.stringify(Nearby.turns()); if (s !== nrTurns) { nrTurns = s; netAt = 0; loadNetTurns(); } };
     Nearby.watch(nrLook); setTimeout(nrLook, 0); setInterval(nrLook, 15000);
   }
   // a table's heartbeat stops when its page closes: look again every 15 s so it leaves on time
