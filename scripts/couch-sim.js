@@ -16,6 +16,11 @@ function play(core, n, how) {
   const P = core.pub(G); if (P.order.length !== G.players.length) throw new Error('order');
   return { seen, top: Math.max(...G.players.map(p => p.score)), G };
 }
+if (process.argv[2] === 'voice') {   // every line the announcer can say has its clip, and no clip is left over
+  const L = require('../games/couch/lines.js'), fs = require('fs'), dir = __dirname + '/../games/couch/voice/', id = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return ((h >>> 0) % 60466176).toString(36) + '.mp3'; };
+  const want = new Set(), miss = []; for (const g in L) for (const k in L[g]) for (const t of L[g][k]) { want.add(id(t)); if (!fs.existsSync(dir + id(t))) miss.push(t); }
+  console.log(want.size + ' lines', 'without a clip: ' + (miss.join(' / ') || 'none'), 'clips with no line: ' + (fs.readdirSync(dir).filter(f => !want.has(f)).join(' ') || 'none')); process.exit(miss.length ? 1 : 0);
+}
 let games = 0;
 for (const core of [W, S]) for (let n = 3; n <= 12; n++) for (const how of [{}, { rounds: 1 }, { mute: 1 }, { mute: n }, { late: 1 }, { leave: 1 }, { late: 1, leave: 1, mute: 2 }]) for (let r = 0; r < 12; r++) { play(core, n, how); games++; }
 console.log(games + ' games played through');

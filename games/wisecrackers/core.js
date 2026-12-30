@@ -11,6 +11,7 @@
   var SPARE = ['Geese', 'My mother, again', 'Somehow, soup', 'Two raccoons in a coat', 'Ask me after lunch', 'A very confident pigeon', 'Whatever Gary did', 'Forty feet of yarn', 'Just the lid', 'Not in front of the ham'];
   function reading(s) { return Math.min(5200, 900 + String(s || '').length * 48); }
   function secs(G, a, b) { var t = String(G.opts.timer); return t === '0' ? 0 : (t === 'slow' ? b : a) * 1000; }
+  function grown(G) { return String(G.opts.family) === '0'; }
   function mult(G) { return G.round === 2 ? 2 : 1; }
   function begin(G) {
     G.rounds = +G.opts.rounds === 1 ? 1 : 2; G.round = 0; G.used = G.used || []; G.best = []; G.stat = {};
@@ -28,7 +29,7 @@
     var on = C.shuffle(C.dealt(G)), n = on.length;
     G.jobs = {}; on.forEach(function (i) { G.jobs[i] = []; }); G.draft = {}; G.at = -1;
     if (G.dip) {
-      var d = C.fresh(1, D.dips.length, G.seenD)[0]; G.newD = [d];
+      var d = C.fresh(1, D.dips.length, G.seenD, D.nF, grown(G))[0]; G.newD = [d];
       G.pot = { q: d, text: fill(D.dips[d][0], someone(G, [])), ans: {}, store: {}, votes: {}, order: null };
       on.forEach(function (i) { G.jobs[i].push({ q: G.pot.text, d: 1 }); });
       return;
@@ -37,7 +38,7 @@
     var pairs = [], step = G.round === 2 && n >= 5 ? 2 : 1;
     if (n > 8) { for (var a = 0; a + 1 < n; a += 2) pairs.push([on[a], on[a + 1]]); if (n % 2) pairs.push([on[n - 1], on[0]]); }
     else C.range(n).forEach(function (x) { pairs.push([on[x], on[(x + step) % n]]); });
-    var qs = C.fresh(pairs.length, D.prompts.length, (G.seenP || []).concat(G.used));
+    var qs = C.fresh(pairs.length, D.prompts.length, (G.seenP || []).concat(G.used), D.nP, grown(G));
     G.used = G.used.concat(qs); G.newP = qs;
     G.m = C.shuffle(pairs).map(function (p, k) {
       if (C.rnd(2)) p = [p[1], p[0]];
@@ -61,9 +62,10 @@
     return C.pick(ok.length ? ok : pool);
   }
   function closeWriting(G) {
+    G.miss = 0; G.shown = 0;
     Object.keys(G.jobs).forEach(function (i) {
       i = +i;
-      left(G, i).forEach(function (j) { var k = G.jobs[i].indexOf(j), d = (G.draft[i] || {})[k]; put(G, i, j, d || '', 0); });
+      left(G, i).forEach(function (j) { var k = G.jobs[i].indexOf(j), d = (G.draft[i] || {})[k]; if (!d) G.miss++; put(G, i, j, d || '', 0); });
     });
   }
   function voters(G) { var m = G.m[G.at]; return C.range(G.players.length).filter(function (i) { return !G.players[i].left && m.p.indexOf(i) < 0; }); }
@@ -74,6 +76,7 @@
     var m = G.m[G.at];
     m.jinx = !!(m.ans[0] && C.norm(m.ans[0]) === C.norm(m.ans[1]));
     m.walk = !m.ans[0] ? 1 : !m.ans[1] ? 0 : null;   // (nobody at the other plate)
+    m.told = !G.shown; G.shown = 1;
     C.go(G, 'match', 1500 + reading(m.text) + reading(m.ans[0]) * .75 + reading(m.ans[1]) * .75);
   }
   function tally(G) {
@@ -99,7 +102,9 @@
     var P = G.pot;
     P.order = C.shuffle(Object.keys(P.ans).map(Number).filter(function (i) { return P.ans[i]; }));
     if (P.order.length < 2) { P.order.forEach(function (i) { G.players[i].score += MEDAL[0]; }); finish(G); return; }
-    C.go(G, 'dip', 2600 + reading(P.text) + P.order.length * 900);
+    // each answer is up on its own for as long as it takes to read: [when it comes up, when it goes to its place], in ms
+    var t = 900 + reading(P.text) * .8, quick = P.order.length > 8 ? .72 : 1; P.at = P.order.map(function (i) { var a = t; t += Math.round((1150 + reading(P.ans[i]) * .42) * quick); return [Math.round(a), Math.round(t - 260)]; });
+    C.go(G, 'dip', Math.round(t + 900));
   }
   function picks(G, i) { var P = G.pot, others = P.order.filter(function (x) { return x !== i; }).length; return Math.max(1, Math.min(others >= 4 ? 3 : 2, others)); }
   function dipped(G) {
@@ -109,7 +114,8 @@
     P.order.forEach(function (i) { if (P.store[i]) P.pts[i] = Math.round(P.pts[i] / 20) * 10; G.players[i].score += P.pts[i]; stat(G, i).v += P.got[i].length;
       if (!P.store[i] && P.got[i].length) G.best.push({ q: P.text, a: P.ans[i], i: i, v: P.got[i].length, t: Object.keys(P.votes).length }); });
     P.rank = P.order.slice().sort(function (a, b) { return P.pts[a] - P.pts[b]; });   // (worst first: that is how they come out of the pot)
-    C.go(G, 'dipped', 4200 + 1500 * P.order.length + 2600);
+    var t = 900, n = P.rank.length; P.rankAt = P.rank.map(function (i, k) { var a = t; t += n - k > 3 ? (n > 8 ? 950 : 1250) : n - k > 1 ? 2300 : 0; return a; });
+    C.go(G, 'dipped', t + 5600);
   }
   function finish(G) { C.go(G, 'crown', 14000 + 600 * Math.min(8, G.players.length)); }
   function next(G) {
@@ -169,11 +175,11 @@
     else if (G.phase === 'write') { P.todo = {}; Object.keys(G.jobs).forEach(function (i) { P.todo[i] = [G.jobs[i].length - left(G, +i).length, G.jobs[i].length]; }); }
     else if (G.phase === 'match' || G.phase === 'vote' || G.phase === 'tally') {
       var m = G.m[G.at];
-      P.sk = 'm' + G.round + '-' + G.at; P.q = m.text; P.a = m.ans; P.store = m.store; P.jinx = m.jinx; P.walk = m.walk; P.voters = voters(G); P.voted = Object.keys(m.votes).map(Number); P.n = [G.at + 1, G.m.length];
+      P.sk = 'm' + G.round + '-' + G.at; P.q = m.text; P.a = m.ans; P.store = m.store; P.jinx = m.jinx; P.walk = m.walk; P.voters = voters(G); P.voted = Object.keys(m.votes).map(Number); P.n = [G.at + 1, G.m.length]; P.miss = m.told ? G.miss : 0;
       if (G.phase === 'tally') { P.by = m.p; P.v = m.v; P.pts = m.pts; P.sweep = m.sweep; }
     } else if (/^dip/.test(G.phase)) {
-      var d = G.pot; P.sk = 'dip'; P.q = d.text; P.items = d.order.map(function (i) { return { i: i, a: d.ans[i], store: d.store[i] }; }); P.voted = Object.keys(d.votes).map(Number);
-      if (G.phase === 'dipped') { P.rank = d.rank; P.pts = d.pts; P.got = d.got; }
+      var d = G.pot; P.sk = 'dip'; P.q = d.text; P.items = d.order.map(function (i) { return { i: i, a: d.ans[i], store: d.store[i] }; }); P.voted = Object.keys(d.votes).map(Number); P.at = d.at; P.miss = G.phase === 'dip' ? G.miss : 0;
+      if (G.phase === 'dipped') { P.rank = d.rank; P.pts = d.pts; P.got = d.got; P.rankAt = d.rankAt; }
       else P.items.forEach(function (x, k) { x.i = k; });
     } else if (G.phase === 'crown' || G.phase === 'over') { P.sk = 'crown'; var r = C.ranks(G); P.order = r.order; P.place = r.place; P.awards = awards(G); P.top = topLine(G); }
     return P;
@@ -199,7 +205,7 @@
       var m = G.m[G.at]; y.q = m.text; y.a = m.ans; y.mine = m.p.indexOf(i) >= 0; y.v = m.votes[i];
       if (G.phase === 'tally') { var s = m.p.indexOf(i); if (s >= 0) { y.pts = m.pts[s]; y.sweep = m.sweep === null ? 0 : m.sweep === s ? 1 : -1; y.jinx = m.jinx; y.ptsAt = m.jinx ? 2100 : m.walk !== null ? 900 : 1750 + Math.min(2300, 330 * (m.v[0].length + m.v[1].length)); } }
     } else if (G.phase === 'dipvote') { y.q = G.pot.text; y.items = G.pot.order.filter(function (x) { return x !== i; }).map(function (x) { return { i: x, a: G.pot.ans[x] }; }); y.picks = picks(G, i); }
-    else if (G.phase === 'dipped') { y.pts = G.pot.pts[i]; y.ptsAt = 1300 + 1500 * Math.max(0, G.pot.rank.indexOf(i)); }
+    else if (G.phase === 'dipped') { y.pts = G.pot.pts[i]; y.ptsAt = 500 + (G.pot.rankAt[G.pot.rank.indexOf(i)] || 0); }
     return y;
   }
   return { MIN: 3, MAX: 12, MAXLEN: MAXLEN, begin: begin, next: next, need: need, act: act, bot: bot, botWait: botWait, pub: pub, you: you, awards: awards, topLine: topLine };

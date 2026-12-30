@@ -6,7 +6,7 @@
   'use strict';
   var A = null, master, mus, fx, comp, cur = null, timer = 0, KEY = 'couch_mute_dev', noiseB = null;
   // (how loud the band is, and what evens each sound out against the others: measured, one by one)
-  var MV = 1.3, LV = { creak: 3.6, clunk: 2.2, clank: 3, chain: 3.4, bell: 2.6, pop: 4.5, boing: 3, whoosh: 3.3, swish: 4.5, crunch: 3, crumble: 2.8, splat: 3.6, slap: 4.5, ding: 3.3, chime: 1.6, tick: 3.7, tock: 4, roll: 1.5, crash: 2.5, tada: 1.4, womp: 1.6, gong: 1.6, squeak: 7, squeal: 7, up: 1.7, down: 1.6, bubble: 6, bubbles: 1.9, plop: 2.1, stamp: 3.6, spring: 2.4, cannon: 3, scratch: 2.6, thump: 1.5, woof: 1.8, pant: 2.7, howl: 1.5, yip: 7, clap: 6, cheer: 5, gasp: 4, ooh: 7, snore: 4, coin: 6, count: 3.5, zip: 7, honk: 2.8, sizzle: 2.7 };
+  var VV = 1.5, MV = 1.3, LV = { creak: 3.6, clunk: 2.2, clank: 3, chain: 3.4, bell: 2.6, pop: 4.5, boing: 3, whoosh: 3.3, swish: 4.5, crunch: 3, crumble: 2.8, splat: 3.6, slap: 4.5, ding: 3.3, chime: 1.6, tick: 3.7, tock: 4, roll: 1.5, crash: 2.5, tada: 1.4, womp: 1.6, gong: 1.6, squeak: 7, squeal: 7, up: 1.7, down: 1.6, bubble: 6, bubbles: 1.9, plop: 2.1, stamp: 3.6, spring: 2.4, cannon: 3, scratch: 2.6, thump: 1.5, woof: 1.8, pant: 2.7, howl: 1.5, yip: 7, clap: 6, cheer: 5, gasp: 4, ooh: 7, snore: 4, coin: 6, count: 3.5, zip: 7, honk: 2.8, sizzle: 2.7 };
   function off() { try { return localStorage.getItem(KEY) === '1' || localStorage.getItem('gn_sound') === '0'; } catch (e) { return false; } }
   function ctx() {
     if (A) return A;
@@ -143,6 +143,14 @@
   // the last few seconds: the band speeds up
   var fast = false; function hurry(on) { fast = !!on; }
   function duck(ms) { if (!A) return; var t = A.currentTime; mus.gain.cancelScheduledValues(t); mus.gain.setTargetAtTime(MV * .35, t, .05); mus.gain.setTargetAtTime(MV, t + (ms || 900) / 1000, .25); }
+  // The announcer: a recorded clip over the band, which steps back while it plays. ok(): is it still wanted
+  function voice(buf, ok) {
+    return new Promise(function (y, no) { A.decodeAudioData(buf, y, no); }).then(function (b) {
+      if (!ok()) return null; var s = A.createBufferSource(), g = A.createGain(), t = A.currentTime, d = b.duration; s.buffer = b; g.gain.value = VV; s.connect(g); g.connect(master); s.start(t + .02); s._g = g;
+      [[mus, MV, .3], [fx, .8, .6]].forEach(function (x) { x[0].gain.cancelScheduledValues(t); x[0].gain.setTargetAtTime(x[1] * x[2], t, .05); x[0].gain.setTargetAtTime(x[1], t + d, .22); }); return { src: s, ms: d * 1000 };
+    });
+  }
+  function quiet(s) { try { var t = A.currentTime; s._g.gain.setTargetAtTime(0, t, .04); s.stop(t + .25); [[mus, MV], [fx, .8]].forEach(function (x) { x[0].gain.cancelScheduledValues(t); x[0].gain.setTargetAtTime(x[1], t, .2); }); } catch (e) {} }
   function mute(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); if (!v && localStorage.getItem('gn_sound') === '0') localStorage.setItem('gn_sound', '1'); } catch (e) {} if (!v) wake(); if (master) master.gain.setTargetAtTime(off() ? 0 : .9, A.currentTime, .03); }
-  window.CouchSound = { sfx: sfx, music: music, hurry: hurry, track: track, duck: duck, mute: mute, muted: off, wake: wake, ok: function () { return !!A && A.state === 'running'; }, names: Object.keys(S), _t: T };
+  window.CouchSound = { sfx: sfx, voice: voice, quiet: quiet, music: music, hurry: hurry, track: track, duck: duck, mute: mute, muted: off, wake: wake, ok: function () { return !!A && A.state === 'running'; }, names: Object.keys(S), _t: T };
 })();

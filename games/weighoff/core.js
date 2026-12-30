@@ -28,16 +28,17 @@
   function deal(G) {
     var on = C.shuffle(C.dealt(G)), k = G.kind;
     G.c = []; G.at = -1; G.draft = {}; G.art = {};
+    var grown = String(G.opts.family) === '0';
     var people = on.filter(function (i) { return !G.players[i].cpu; }), bots = on.filter(function (i) { return G.players[i].cpu; });
     if (k === 'write') {
-      var w = C.fresh(on.length, D.write.length, G.seenW); G.newW = w;
+      var w = C.fresh(on.length, D.write.length, G.seenW, D.nW, grown); G.newW = w;
       on.forEach(function (i, n) {
         var s = D.write[w[n]], c = { i: i, k: k, ask: s[0], a: s[1], b: s[2], spot: aSpot(), text: null };
         if (G.players[i].cpu) { var x = C.pick(s.slice(3)); c.hint = x[0]; c.spot = snap(x[1]); }
         G.c.push(c);
       });
     } else if (k === 'draw') {
-      var dr = C.fresh(people.length, D.draw.length, G.seenR), bd = C.shuffle(D.botDraw).slice(0, bots.length); G.newR = dr;
+      var dr = C.fresh(people.length, D.draw.length, G.seenR, D.nR, grown), bd = C.shuffle(D.botDraw).slice(0, bots.length); G.newR = dr;
       people.forEach(function (i, n) { var s = D.draw[dr[n]]; G.c.push({ i: i, k: k, ask: s[0], a: s[1], b: s[2], spot: aSpot(), art: null }); });
       bots.forEach(function (i, n) { var s = bd[n % bd.length]; G.c.push({ i: i, k: k, ask: s[1], a: s[2], b: s[3], spot: aSpot(), art: null, bd: s[0] }); });
     } else {
@@ -58,7 +59,7 @@
     while (G.at < G.c.length && !(G.c[G.at].k === 'write' ? G.c[G.at].text : G.c[G.at].art)) G.at++;
     if (G.at >= G.c.length) { if (G.round >= 3) finish(G); else C.go(G, 'scores', 7500 + 350 * G.players.length); return; }
     var c = G.c[G.at];
-    C.go(G, 'show', c.k === 'write' ? (big(G) ? 2900 : 4200) + Math.min(big(G) ? 1200 : 2400, c.text.length * 40) : big(G) ? 4300 : 5600);
+    G.shown = !!G.first; G.first = 1; C.go(G, 'show', c.k === 'write' ? (big(G) ? 2900 : 4200) + Math.min(big(G) ? 1200 : 2400, c.text.length * 40) : big(G) ? 4300 : 5600);
   }
   function guessers(G) { var c = G.c[G.at]; return C.range(G.players.length).filter(function (i) { return !G.players[i].left && i !== c.i; }); }
   function reveal(G) {
@@ -82,7 +83,7 @@
   function next(G) {
     switch (G.phase) {
       case 'ready': G.players.forEach(function (p) { p.was = p.score; }); deal(G); C.go(G, 'make', G.kind === 'write' ? secs(G, 75, 150) : secs(G, 100, 200)); break;
-      case 'make': G.c.forEach(function (c) { if (!made(c)) { var d = G.draft[c.i] || {}; if (c.k === 'write') c.text = d.text || ''; else c.art = ''; } }); G.draft = {}; nextClue(G); break;
+      case 'make': G.miss = G.c.filter(function (c) { return !made(c) && !(G.draft[c.i] || {}).text; }).length; G.c.forEach(function (c) { if (!made(c)) { var d = G.draft[c.i] || {}; if (c.k === 'write') c.text = d.text || ''; else c.art = ''; } }); G.draft = {}; G.first = 0; nextClue(G); break;
       case 'show': C.go(G, 'guess', big(G) ? secs(G, 20, 40) : secs(G, 25, 50)); break;
       case 'guess': reveal(G); G.draft = {}; break;
       case 'reveal': nextClue(G); break;
@@ -131,8 +132,8 @@
     else if (G.phase === 'make') { P.todo = {}; G.c.forEach(function (c) { P.todo[c.i] = [made(c) ? 1 : 0, 1]; }); }
     else if (G.phase === 'show' || G.phase === 'guess' || G.phase === 'reveal') {
       var c = G.c[G.at]; P.sk = 'c' + G.round + '-' + G.at; P.n = [G.at + 1, G.c.length]; P.by = c.i; P.ask = c.ask; P.a = c.a; P.b = c.b; P.text = c.text; P.art = c.art || null;
-      P.fast = big(G); P.guessers = guessers(G); P.locked = Object.keys(c.g).map(Number); P.big = P.locked.filter(function (i) { return c.g[i].big; });
-      if (G.phase === 'reveal') { P.spot = c.spot; P.g = Object.keys(c.g).map(function (i) { return Object.assign({ i: +i }, c.g[i]); }); P.pts = c.pts; }
+      P.fast = big(G); P.miss = G.phase === 'show' && !G.shown ? G.miss || 0 : 0; P.guessers = guessers(G); P.locked = Object.keys(c.g).map(Number); P.big = P.locked.filter(function (i) { return c.g[i].big; });
+      if (G.phase === 'reveal') { P.spot = c.spot; P.g = Object.keys(c.g).map(function (i) { return Object.assign({ i: +i }, c.g[i]); }); P.pts = c.pts; P.out = P.guessers.filter(function (i) { return !c.g[i]; }); }
     } else if (G.phase === 'crown' || G.phase === 'over') { P.sk = 'crown'; var r = C.ranks(G); P.order = r.order; P.place = r.place; P.awards = awards(G); }
     return P;
   }

@@ -71,11 +71,11 @@
 
   // The Big Cheese: a wedge with a hat, a monocle and opinions
   function cheese(mood) {
-    var m = mood || 'idle', open = m === 'talk' || m === 'happy';
+    var m = mood || 'idle', pt = m === 'point', open = m === 'talk' || m === 'happy' || pt;
     return '<svg class="bc bc-' + m + '" viewBox="0 0 160 190" aria-hidden="true"><g stroke="' + K + '" stroke-width="4.600" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M62 146v26M94 146v26" fill="none"/><path d="M62 172c-10-3-18 1-19 7h24zM94 172c10-3 18 1 19 7H89z" fill="#2f2350"/>' +
-      '<path class="bc-l" d="M24 104q-18 10-12 34" fill="none"/><path class="bc-r" d="M136 100q18-4 16-28" fill="none"/>' +
-      '<path d="M12 132l-3 46" stroke-width="6" stroke="#8a4f1c"/><circle cx="12" cy="136" r="7" fill="#fff"/><circle cx="152" cy="68" r="7" fill="#fff"/>' +
+      '<path class="bc-l" d="' + (pt ? 'M24 104q-20-4-24-22' : 'M24 104q-18 10-12 34') + '" fill="none"/><path class="bc-r" d="M136 100q18-4 16-28" fill="none"/>' +
+      (pt ? '<g class="bc-c"><path d="M4 86-34 34" stroke-width="6" stroke="#8a4f1c" fill="none"/><circle cx="-1" cy="79" r="7" fill="#fff"/></g>' : '<path d="M12 132l-3 46" stroke-width="6" stroke="#8a4f1c"/><circle cx="12" cy="136" r="7" fill="#fff"/>') + '<circle cx="152" cy="68" r="7" fill="#fff"/>' +
       '<g class="bc-b"><path d="M20 92 128 60c8-2 14 2 14 10v68c0 6-4 10-10 10H30c-6 0-10-4-10-10z" fill="#ffc72c"/><path d="M20 92 128 60c8-2 14 2 14 10l-122 24z" fill="#ffe07a"/>' +
       '<g fill="#e39a00" stroke-width="3.400"><path d="M20 118a9 9 0 0 1 0 18z"/><circle cx="126" cy="130" r="7"/><ellipse cx="112" cy="77" rx="8" ry="4" transform="rotate(-14 112 77)"/><circle cx="46" cy="138" r="5"/></g>' +
       '<g class="wk-e"><circle cx="58" cy="106" r="11" fill="#fff"/><circle cx="96" cy="102" r="12" fill="#fff"/><circle cx="' + (m === 'smug' ? 62 : 60) + '" cy="' + (m === 'up' ? 100 : 107) + '" r="4.600" fill="' + K + '" stroke="none"/><circle cx="' + (m === 'smug' ? 100 : 98) + '" cy="' + (m === 'up' ? 96 : 103) + '" r="4.800" fill="' + K + '" stroke="none"/></g>' +

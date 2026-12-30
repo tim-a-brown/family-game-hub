@@ -17,7 +17,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
-  var C = window.CouchCore, el = Kit.el, esc = Kit.esc, icon = Kit.icon, Snd = window.CouchSound, doc = document, root = doc.documentElement;
+  var C = window.CouchCore, el = Kit.el, esc = Kit.esc, icon = Kit.icon, Snd = window.CouchSound, Vox = window.CouchVoice, doc = document, root = doc.documentElement;
   var D, core, app, KEY, LIVE, SEAT, SAVE;
   var G = null, zone = null, stage = null, pad = null, role = null, gen = 0;
   var calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -35,13 +35,13 @@
     if (D.edge) root.style.setProperty('--edge', D.edge);
     if (r !== 'pad') { var s = el('div', { class: 'cz-stage' }); zone.appendChild(s); stage = Stage(s); }
     if (r !== 'tv') { var p = el('div', { class: 'cz-pad' }); zone.appendChild(p); pad = Pad(p, r); }
-    if (r === 'tv') tray();
+    if (r === 'tv') tray(); if (r !== 'pad') { Vox.game(D.id); Vox.warm(); }
     window.scrollTo(0, 0);
   }
   function closeZone() {
     if (stage) stage.close(); if (pad) pad.close(); stage = pad = null;
     if (zone) zone.remove(); zone = null; role = null; gen++;
-    root.classList.remove('couch-on', 'couch-tv'); root.style.removeProperty('--edge'); Snd.music(null);
+    root.classList.remove('couch-on', 'couch-tv'); root.style.removeProperty('--edge'); Snd.music(null); Vox.stop();
   }
 
   // ═══ The show ════════════════════════════════════════════════════════════
@@ -127,10 +127,19 @@
         world: function (n, q) { return CouchJuice.world(this, n, q); },
         burst: burst, mid: mid, left: function () { return dl ? Math.max(0, dl - Date.now()) : 0; }, art: art,
         shake: function (n) { if (!calm) node.animate([0, 1, 2, 3, 4, 5, 6].map(function (i) { var k = (n || 1) * U * (1 - i / 6); return { transform: 'translate(' + (i % 2 ? k : -k) + 'px,' + (i % 3 ? -k : k) * .6 + 'px)' }; }).concat([{ transform: 'none' }]), { duration: 420 }); },
+        // a name plate turns over to show something on its back, and after hold ms turns back to the name
+        plate: function (b, text, cls, hold) {
+          if (!b || b._turned) return; b._turned = 1; var S = this, name = b.textContent, was = b.className, turn = function (t, c) { var out = S.anim(b, [{ transform: 'perspective(30em) rotateX(0)' }, { transform: 'perspective(30em) rotateX(-90deg) scale(1.12)' }], { duration: 130, easing: 'ease-in' }); S.at(130, function () { b.textContent = t; b.style.setProperty('--l', Math.max(5, Math.min(t === name ? 99 : 6, t.length))); b.className = c; if (out) out.cancel(); S.anim(b, [{ transform: 'perspective(30em) rotateX(90deg) scale(1.25)' }, { transform: 'none' }], { duration: 720, easing: CouchJuice.spring(.34, 2.2), fill: 'none' }); }); };
+          turn(text, cls); S.at(hold, function () { turn(name, was); b._turned = 0; });
+        },
         // points that count up where they land
         count: function (e, from, to, ms, pre) { if (calm || from === to) { e.textContent = (pre || '') + fmt(to); return; } var s = performance.now(); (function f(t) { if (sc.gone) return; var k = Math.min(1, Math.max(0, (t - s) / ms)); k = 1 - Math.pow(1 - k, 3); e.textContent = (pre || '') + fmt(Math.round((from + (to - from) * k) / 10) * 10); if (k < 1) requestAnimationFrame(f); else e.textContent = (pre || '') + fmt(to); })(s); },
+        // what the host says: S.host(fn(text, ms, mood)) shows it, S.say(key, {i, filler, mood}) picks a line and says it (voice.js)
+        host: function (f) { sc.host = f; var v = Vox.now(); if (v) f(v.t, v.ms); }, say: function (k, o) { return speak(sc, k, o); },
+        // a few lines in order, each when the one before it has been said: S.tell(key, how many, each(k)); each may answer false to stop
+        tell: function (k, n, each) { (function go(i) { if (i >= n || each(i) === false) return; speak(sc, k, { i: i, mood: 'point', then: function (ms) { sc.t.push(setTimeout(function () { if (!sc.gone) go(i + 1); }, ms + 320)); } }); })(0); },
         clock: function (parent) { clockEl = el('div', { class: 'cz-clock', 'aria-hidden': 'true' }, [el('b')]); parent.appendChild(clockEl); lastSec = -1; tickClock(); return clockEl; },
-        host: role === 'tv' || role === 'one' ? 1 : 0, role: role, code: function () { return net.code; }
+        role: role, code: function () { return net.code; }
       };
     }
     function tickClock() {
@@ -140,12 +149,15 @@
       if (s !== lastSec) {
         lastSec = s; clockEl.firstChild.textContent = s; clockEl.classList.toggle('hot', s <= 10);
         clockEl.style.setProperty('--p', last && last.ms ? Math.min(1, l / last.ms).toFixed(3) : 1);
+        if (s === 11 && D.secret && last.ms > 40000 && D.waits[last.phase]) speak(cur, 'hurry', { cut: 1 });
         if (s <= 5 && s > 0) { Snd.sfx('tick', { rate: 1.2 - s * .06 }); if (!calm) clockEl.firstChild.animate([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], 300); } else if (s <= 10 && s) Snd.sfx('tock', { vol: .7 });
       }
     }
     tk = setInterval(tickClock, 100);
     function paused() { return !!(last && last.paused); }
     function leave(c) { if (!c) return; c.gone = true; c.t.forEach(clearTimeout); }
+    // The host of the scene says something: the clip plays and the bubble shows it for as long as it lasts
+    function speak(sc, keys, o) { return !!sc && !sc.gone && !!sc.host && Vox.say(keys, Object.assign({ ok: function () { return !sc.gone; } }, o), function (t, ms) { if (!sc.gone) sc.host(t, ms, (o || {}).mood); if (o && o.then) o.then(ms); }); }
     function build(P) {
       var old = cur; leave(old); fits = []; clockEl = null;
       var sc = { sk: P.sk, t: [], gone: false, el: el('div', { class: 'cz-scene sc-' + P.phase }) };
@@ -158,7 +170,8 @@
     function show(P) {
       var fresh = !cur || cur.sk !== P.sk, prev = last; last = P;
       dl = P.left != null && P.ms ? Date.now() + P.left : 0;
-      node.classList.toggle('paused', !!P.paused);
+      node.classList.toggle('paused', !!P.paused); if (P.paused) Vox.stop();
+      if (prev && prev.players && P.players && !fresh && P.phase !== 'lobby') P.players.forEach(function (p, i) { var q = prev.players[i]; if (q && !p.cpu && !!q.gone !== !!p.gone && !p.left) speak(cur, p.gone ? 'gone' : 'back', { filler: 1 }); });
       Snd.music(P.paused ? null : typeof D.music === 'function' ? D.music(P) : D.music[P.phase] || null);
       if (fresh) {
         if (D.wipe && prev && !calm && D.wipes(P, prev)) {
@@ -455,10 +468,18 @@
   function tidyLobby() { G.players = G.players.filter(function (p) { return !p.left; }); setBots(G.players.filter(function (p) { return p.cpu; }).length > (G.want || 0) ? Math.max(G.want || 0, core.MIN - people().length) : G.players.filter(function (p) { return p.cpu; }).length); }
   function begin() {
     if (G.phase !== 'lobby') return; tidyLobby(); if (G.players.length < core.MIN) return;
-    G.pg = (G.pg || 0) + 1; seenIn(); core.begin(G); Kit.gameStart(); Snd.sfx('tada'); changed(true);
+    G.pg = (G.pg || 0) + 1; seenIn(); Vox.fresh(); core.begin(G); Kit.gameStart(); Snd.sfx('tada'); changed(true);
   }
+  // Which prompts this account has had, and on what day: couch_seen_<game> {day: 'id id …'}, an id being a short hash of the
+  // prompt's own words, so prompts can be added or fixed without mixing anything up. It follows the account to its other
+  // devices, where the days from both are put together (sync.js mergeSeen).
+  function sid(t) { var h = 0x811c9dc5, i; t = String(t); for (i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return ((h >>> 0) % 60466176).toString(36); }
+  function seenKey() { return 'couch_seen_' + D.id; }
+  function seenDays() { try { return JSON.parse(localStorage.getItem(seenKey()) || '{}') || {}; } catch (e) { return {}; } }
+  function seenList(texts) { var o = seenDays(), day = {}, at = {}; Object.keys(o).sort(function (a, b) { return a - b; }).forEach(function (d) { String(o[d]).split(' ').forEach(function (x) { day[x] = +d; }); }); texts.forEach(function (t, i) { var d = day[sid(t)]; if (d) at[i] = d; }); return Object.keys(at).map(Number).sort(function (a, b) { return at[a] - at[b]; }); };
+  function sawThese(texts) { if (window.__KIT_DEMO || !texts.length) return; var o = seenDays(), d = String(Math.floor(Date.now() / 864e5)), l = String(o[d] || '').split(' ').filter(Boolean); texts.forEach(function (t) { var x = sid(t); if (l.indexOf(x) < 0) l.push(x); }); o[d] = l.join(' '); try { localStorage.setItem(seenKey(), JSON.stringify(o)); } catch (e) {} };
   function seenIn() { if (D.seenIn) D.seenIn(G); }
-  function again() { Kit.winClear && Kit.winClear(); dropWin(); G.players = G.players.filter(function (p) { return !p.left; }); G.recd = 0; seenIn(); core.begin(G); Kit.gameStart(); changed(true); }
+  function again() { Kit.winClear && Kit.winClear(); dropWin(); G.players = G.players.filter(function (p) { return !p.left; }); G.recd = 0; seenIn(); Vox.fresh(); core.begin(G); Kit.gameStart(); changed(true); }
   function toLobby() {
     dropWin(); if (G.mode === 'one') { showSetup(); return; }
     G.players = G.players.filter(function (p) { return !p.left && !(p.gone && !p.cpu); }); G.players.forEach(function (p) { p.score = 0; }); G.recd = 0;
@@ -609,7 +630,7 @@
     cfg.players.forEach(function (p) { seat({ name: p.name, cpu: p.cpu }); });
     setBots(Math.max(G.players.filter(function (p) { return p.cpu; }).length, cfg.players.length === 1 ? core.MIN + 1 - 1 : 0));
     if (cfg.timer !== true) G.opts = Object.assign({}, G.opts, { timer: '0' });   // (one device: nobody writes against the clock while it goes round)
-    seenIn(); core.begin(G); Kit.gameStart(); changed(true);
+    seenIn(); Vox.fresh(); core.begin(G); Kit.gameStart(); changed(true);
   }
 
   // ═══ Leaving ═════════════════════════════════════════════════════════════
@@ -630,6 +651,8 @@
     var pz = b('pause', 'Pause the show', function () { pause(); pz.innerHTML = icon(G && G.paused ? 'play' : 'pause'); });
     var mu = b(Snd.muted() ? 'mute' : 'sound', 'Sound', function () { muteT(); });
     function muteT() { Snd.mute(!Snd.muted()); mu.innerHTML = icon(Snd.muted() ? 'mute' : 'sound'); zone.classList.toggle('muted', Snd.muted()); }
+    var vo = b('sound', 'Announcer', function () { voxT(); }); vo.classList.add('vo'); vo.innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.500" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.500M8.500 21.500h7"/><path class="sl" d="M4 4l16 16"/></svg>'.replace(/\.500/g, '.5');
+    function voxT() { Vox.set(Vox.off()); vo.classList.toggle('no', Vox.off()); vo.setAttribute('aria-pressed', !Vox.off()); } vo.classList.toggle('no', Vox.off()); vo.setAttribute('aria-pressed', !Vox.off());
     b('expand', 'Fill the screen', function () { if (doc.fullscreenElement) doc.exitFullscreen(); else fullscreen(); }).innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>';
     b('logout', 'End the show', askLeave);
     zone.appendChild(t); zone.classList.toggle('muted', Snd.muted());
@@ -639,7 +662,7 @@
     zone.addEventListener('pointermove', stir); zone.addEventListener('pointerdown', stir); stir();
     tray.key = function (e) {
       if (!zone || role !== 'tv' || doc.querySelector('.k-scrim, .k-win') || /INPUT|TEXTAREA/.test(e.target.tagName)) return; var k = e.key.toLowerCase();
-      if (k === 'm') muteT(); else if (k === 'p') { pause(); pz.innerHTML = icon(G && G.paused ? 'play' : 'pause'); } else if (k === 'f') fullscreen(); else if (k === 'n' || k === 'arrowright') { if (G && G.phase === 'lobby') return; if (G && !G.paused && G.phase !== 'over') advance(); }
+      if (k === 'm') muteT(); else if (k === 'v') voxT(); else if (k === 'p') { pause(); pz.innerHTML = icon(G && G.paused ? 'play' : 'pause'); } else if (k === 'f') fullscreen(); else if (k === 'n' || k === 'arrowright') { if (G && G.phase === 'lobby') return; if (G && !G.paused && G.phase !== 'over') advance(); }
       else if ((k === 'enter' || k === ' ') && G && G.phase === 'lobby' && people().length && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); begin(); } else return;
       stir();
     };
@@ -712,6 +735,8 @@
   }
   window.addEventListener('pagehide', function () { if (net.mode === 'host') save(); });
 
-  window.Couch = { run: run, fmt: fmt, ord: ord, art: art, artOf: artOf, INKS: INKS, joinUrl: joinUrl, joinHost: joinHost, calm: calm, strokesOf: strokesOf,
+  // (the switch both games share: a show with everything in it also draws on the prompts written for grown-ups)
+  var FAMILY = { id: 'family', label: 'Family friendly', value: '1', choices: [['1', 'On', 'Every prompt suits an eight-year-old and a grandparent in the same room.'], ['0', 'Off', 'Adds prompts about office life, wine, exes, and in-laws, for a show after the kids’ bedtime.']] };
+  window.Couch = { FAMILY: FAMILY, seenList: seenList, sawThese: sawThese, run: run, fmt: fmt, ord: ord, art: art, artOf: artOf, INKS: INKS, joinUrl: joinUrl, joinHost: joinHost, calm: calm, strokesOf: strokesOf,
     qr: function (code) { var q = qrcode(0, 'M'); q.addData(joinUrl(code)); q.make(); var n = q.getModuleCount(), d = ''; for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z'; return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges" role="img" aria-label="Scan to join"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + d + '" fill="#111"/></svg>'; } };
 })();

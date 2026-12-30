@@ -33,6 +33,7 @@ html.couch-tv .cz.stir{cursor:default;}
 .cz-tray button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
 .cz-tray button:focus-visible{outline:4px solid var(--hi);outline-offset:3px;}
 .cz-tray .ico{width:56%;height:56%;}
+.cz-tray .vo .sl{display:none;}.cz-tray .vo.no .sl{display:inline;}.cz-tray .vo.no{opacity:.72;}
 .cz-wake{position:absolute;left:50%;bottom:3vmin;z-index:66;transform:translate(-50%,160%);transition:transform .3s;display:flex;align-items:center;gap:10px;padding:12px 22px !important;border-radius:999px;background:var(--hi) !important;color:var(--hii) !important;border:3px solid var(--ink) !important;box-shadow:0 4px 0 var(--ink);font:400 clamp(1rem,2.4vmin,2rem)/1 var(--disp) !important;}
 .cz-wake.on{transform:translate(-50%,0);}
 .cz-wake .ico{width:1.3em;height:1.3em;}

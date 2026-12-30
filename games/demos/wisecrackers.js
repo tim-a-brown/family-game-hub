@@ -47,7 +47,7 @@
       await D.set(function () { on(); });
       await D.wait(3000);
       await D.set(function () { on(); X.core.act(G(), 1, { t: 'vote', v: 1 }); X.changed(); });
-      await D.wait(700);
+      await D.wait(1500);
       await D.you('.wp-two .wp-ans:nth-child(2)', 'You didn’t write either of these, so you vote. Give a slice to the one you like.', { pos: 'bottom', allow: '.wp-two .wp-ans', until: function () { return G().phase !== 'vote' || G().m[1].votes[0] !== undefined; }, autoTap: q('.wp-two .wp-ans:nth-child(2)') });
       await D.wait(500);
       await D.set(function () { if (G().phase === 'vote') on(); });

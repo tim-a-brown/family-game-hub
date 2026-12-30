@@ -167,9 +167,6 @@
 .wo-clue .wo-host{display:block;right:auto;left:calc(var(--u)*6);bottom:calc(var(--u)*61);}
 .wo-clue .wo-say{right:auto;left:106%;max-width:calc(var(--u)*19);font-size:calc(var(--u)*3.2);transform-origin:0 60%;z-index:20;}
 .wo-clue .wo-say::after{right:auto;left:calc(var(--u)*-1.45);border-width:0 0 calc(var(--u)*.45) calc(var(--u)*.45);}
-.wo-pts{padding:.04em .34em .1em;border-radius:.34em;background:#2fae5a !important;color:#fff !important;border:calc(var(--u)*.4) solid var(--ink);font:900 calc(var(--u)*3.7)/1.05 var(--txt) !important;white-space:nowrap;z-index:9 !important;opacity:1 !important;}
-.wo-pts.dn{background:#e8283f !important;}
-.who .wo-pts{position:absolute;left:50%;bottom:104%;transform:translate(-50%,0);}
 .bd{opacity:.95;}
 
 /* High strikers */
@@ -272,7 +269,6 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .tall .wo-host{width:calc(var(--u)*11);}
 .tall .wo-wtop{left:calc(var(--u)*3);right:calc(var(--u)*3);top:calc(var(--u)*26);}.tall .wo-wtop h2{font-size:calc(var(--u)*7);}
 .tall .wo-make .wo-clock{left:50%;margin-left:calc(var(--u)*-8);}
-.tall .wo-pts{font-size:calc(var(--u)*2.5) !important;}
 .tall .wo-top,.tall .wo-clue.draw .wo-top,.tall .wo-clue.mash .wo-top{width:calc(var(--u)*50);height:calc(var(--u)*40);}
 .tall .wo-ask{width:calc(var(--u)*50);}
 .tall .wo-card.pic{height:auto;flex:none;width:calc(var(--u)*42);}
@@ -290,7 +286,7 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .tall .wo-crd{grid-template-columns:calc(var(--u)*6) 1fr;}.tall .wo-crd small{font-size:calc(var(--u)*2.7);}.tall .wo-crd b{font-size:calc(var(--u)*2.4);}
 .tall .wo-crown .wo-host{display:none;}
 
-/* A clue's reveal: the fleas' own places along the bottom, each with its peg and its name; the leashes are juice.js */
+/* A clue's reveal: the players' places along the bottom, each with its peg and its name; the chains are juice.js */
 .wo-pen{left:3%;right:3%;bottom:calc(var(--u)*1);gap:0;justify-content:space-evenly;z-index:7;}
 .wo-pen .wo-fl{width:min(calc(var(--u)*15),calc(var(--u)*170/var(--n)));--fs:2.9;}
 .wo-pen .wo-sn{width:min(calc(var(--u)*8.6),82%);aspect-ratio:1;position:relative;}
@@ -299,7 +295,6 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .wo-pen .wo-fl.out .wo-sn svg{opacity:0;}
 .wo-pen .wo-fl.out .wo-sn::after{content:"";position:absolute;left:50%;bottom:4%;width:42%;height:18%;translate:-50% 0;border-radius:50%;background:var(--c);border:calc(var(--u)*.45) solid var(--ink);box-sizing:border-box;}
 .wo-pen .wo-fl.out.lk::after{display:none;}
-.wo-pen .wo-pts{position:absolute !important;left:50%;bottom:calc(100% - var(--u)*5.6) !important;transform:translate(-50%,0);translate:none !important;z-index:9 !important;font-size:min(calc(var(--u)*4),26cqw) !important;}
 .wo-clue.rv .wo-host{z-index:8;}
 .jb.wo-fl{display:block;height:var(--jw);z-index:7;container-type:normal;}
 .jb.wo-fl .wo-sn{width:100%;height:100%;}
@@ -316,14 +311,12 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .wo-pen{bottom:calc(var(--u)*1.2);}
 .wo-pen .wo-sn{width:min(calc(var(--u)*10),88%);}
 .wo-pen .wo-fl.out .wo-sn::after{bottom:-2%;width:46%;height:16%;}
-.wo-pen .wo-pts{bottom:calc(100% - var(--u)*7) !important;}
 .wo-clue .wo-top{top:calc(var(--u)*6);height:calc(var(--u)*32);}
 .wo-clue.mash .wo-top,.wo-clue.draw .wo-top{height:calc(var(--u)*36);}
 .wo-clue .wo-host{left:calc(var(--u)*5);top:calc(var(--u)*7);width:calc(var(--u)*19);}
 .wo-clue.rv .wo-host{z-index:4;}
 .wo-clue .wo-say{max-width:calc(var(--u)*20);font-size:calc(var(--u)*3);}
 .wo-clue.rv .wo-pen{z-index:10;pointer-events:none;}
-.wo-pen .home .wo-pts{bottom:calc(100% - var(--u)*1) !important;}
 .wo-clue .wo-say{max-width:calc(var(--u)*18);}
 .wo-end span{max-width:calc(100% - var(--u)*3.6);}
 .wo-ask span{max-width:calc(100% - var(--u)*9);}
@@ -343,8 +336,6 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .tall .wo-clue .who{bottom:calc(var(--u)*-3) !important;}
 /* Read from the couch, fifteen feet from a fifty-inch TV: nothing that has to be read is under 4.4 units (53 px at 1080) */
 .wide .wo-pen .wo-fl{--fs:4.4;}
-.wide .wo-pen .wo-pts{font-size:min(calc(var(--u)*4.8),30cqw) !important;bottom:calc(100% - var(--u)*6.4) !important;}
-.wide .wo-pen .home .wo-pts{bottom:calc(100% - var(--u)*.4) !important;}
 .wide .wo-clue .who > b{font-size:calc(var(--u)*4);}
 
 .wo-sn svg,.hv{display:block;width:100%;height:100%;overflow:visible;}
@@ -472,7 +463,6 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .wide .wo-hs{width:min(calc(var(--u)*146),calc(var(--u)*24*var(--n)));}
 .wide .wo-clue .wo-say{bottom:auto;top:calc(var(--u)*-1);max-width:calc(var(--u)*27);}
 .wide .wo-clue .wo-say::after{top:calc(var(--u)*6);}
-.wide .two .wo-pts{font-size:calc(var(--u)*4) !important;}
 .wide .wo-crown .wo-rig{top:calc(var(--u)*47.5);}
 .wide .wo-crown .wo-pod{top:calc(var(--u)*16);height:calc(var(--u)*21);}
 .wide .wo-pod .wo-fl{width:min(calc(var(--u)*20),calc(var(--u)*60/var(--w)));}
@@ -497,10 +487,8 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .tall .wo-ready .wo-how,.tall .r3 .wo-how{left:calc(var(--u)*18);right:calc(var(--u)*2);}
 .tall .wo-ready .wo-say{right:auto;left:0;top:104%;bottom:auto;max-width:calc(var(--u)*53);width:max-content;font-size:calc(var(--u)*2.9);text-wrap:balance;}
 .tall .wo-ready .wo-say::after{right:auto;left:calc(var(--u)*6);top:calc(var(--u)*-1.45);border-width:calc(var(--u)*.45) 0 0 calc(var(--u)*.45);margin:0;}
-.tall .wo-pen .wo-pts{bottom:calc(100% - var(--u)*4.6) !important;}.tall .wo-pen .home .wo-pts{bottom:100% !important;}
 .tall .wo-clue .who,.tall .wo-clue:not(.write) .who{left:calc(50% - var(--u)*5);right:auto;bottom:calc(var(--u)*-9) !important;}
 .tall .wo-clue .who > b{right:88%;bottom:calc(var(--u)*6);font-size:calc(var(--u)*2.7);}
-.tall .wo-clue .who .wo-pts{bottom:auto !important;top:calc(var(--u)*1);left:130%;}
 .tall .wo-make .wo-host{left:auto;right:calc(var(--u)*2);top:calc(var(--u)*24);bottom:auto;}
 .tall .wo-make .wo-say{right:96%;bottom:30%;font-size:calc(var(--u)*2.7);max-width:calc(var(--u)*30);}
 .tall .wo-make .wo-rig{top:calc(var(--u)*42);}
@@ -520,6 +508,27 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .cp.sp .sp-sc{display:block;width:100%;min-height:0;}
 .sp-write .sp-sc,.cp.sp .sp-ends + .sp-sc{margin-bottom:6px;}
 .tall .wo-hs.two{left:calc(var(--u)*4);right:calc(var(--u)*4);}
-.tall .wo-clue .who .wo-pts{transform:none;left:104%;bottom:auto;top:0;}
-.tall .wo-make .wo-say{bottom:auto;top:96%;right:0;}
+.tall .wo-make .wo-say{bottom:auto;top:calc(100% + var(--u)*5.6);right:0;}
 .tall .wo-make .wo-say::after{right:calc(var(--u)*5);top:calc(var(--u)*-1.45);border-width:calc(var(--u)*.45) 0 0 calc(var(--u)*.45);margin:0;}
+.wo-fl > b.amt{background:var(--ink);color:var(--c);box-shadow:0 0 0 calc(var(--u)*.3) var(--c);z-index:8 !important;}
+.wo-fl > b.amt.dn{background:#e8283f;color:#fff;box-shadow:0 0 0 calc(var(--u)*.3) #fff;}
+.wo-fl > b.amt.nil{color:#fff;}
+.tall .wo-make .wo-host{top:calc(var(--u)*23);}
+.tall .wo-make .wo-rig{top:calc(var(--u)*54);}
+.tall .wo-clue .wo-host{z-index:14;}
+.tall .wo-tray.two .wo-fl{width:calc(var(--u)*8);}.tall .wo-tray.two{row-gap:0;}
+.tall .wo-ask{height:calc(var(--u)*8.4);}.tall .wo-ask span{white-space:normal;text-wrap:balance;max-width:calc(100% - var(--u)*7);}
+.wide .wo-clue .wo-say{font-size:min(calc(var(--u)*4),calc(var(--u)*22/(var(--lw,5)*.58)));}
+.wide .wo-lobby .wo-say{max-width:calc(var(--u)*36);line-height:1.02;text-wrap:balance;}
+.wide .wo-lobby .wo-host{top:calc(var(--u)*25);left:calc(var(--u)*73);}
+.wide .wo-lobby .wo-say{max-width:calc(var(--u)*31);line-height:1;}
+.wide > .wo-clue .wo-top{width:min(calc(var(--u)*76),calc(100% - var(--u)*66));left:calc(50% + var(--u)*4);}
+.wide .wo-hs.two .hs-nm span{font-size:min(calc(var(--u)*4.4),calc(var(--u)*46/(var(--l,6)*.5 + 1)),calc(180cqw/(var(--l,6)*.5 + 1)));}
+.wide .wo-lobby .wo-say.long{font-size:calc(var(--u)*3.5);max-width:calc(var(--u)*33);}
+.wide .wo-hs.two{width:min(calc(var(--u)*146),calc(100% - var(--u)*14));}
+.wide .wo-crown .jb.hung .pl{top:34%;right:-46%;}
+@media (max-aspect-ratio:3/2){
+  .wide .wo-clue .wo-say{font-size:calc(var(--u)*3.1);max-width:calc(var(--u)*18);}
+  .wide > .wo-clue .wo-top{width:calc(100% - var(--u)*73);}
+}
+@media (max-aspect-ratio:3/2){.wide .wo-clue .wo-say.long{max-width:calc(var(--u)*27);}}

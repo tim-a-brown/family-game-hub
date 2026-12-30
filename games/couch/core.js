@@ -24,12 +24,15 @@
   }
   // the players dealt into this round (someone who joined part way is dealt in from the next one, and votes until then)
   function dealt(G) { return range(G.players.length).filter(function (i) { return !G.players[i].left && (G.players[i].from || 0) <= (G.round || 0); }); }
-  // Cards or prompts nobody here has had lately come first; the seen list is the page's (seen: indexes, newest last)
-  function fresh(n, total, seen) {
-    var s = {}; (seen || []).forEach(function (x, i) { s[x] = i + 1; });
-    var all = shuffle(range(total)), a = all.filter(function (i) { return !s[i]; });
-    if (a.length < n) a = a.concat(all.filter(function (i) { return s[i]; }).sort(function (x, y) { return s[x] - s[y]; }));
-    return a.slice(0, n);
+  // n prompts nobody here has had lately. seen: indexes, longest ago first (couch.js keeps them for the account, so a prompt
+  // comes back only once every other one has been used). The first fam of them suit everybody; with grown set, about half of
+  // what is dealt is from the ones after those for as long as there are new ones.
+  function fresh(n, total, seen, fam, grown) {
+    var s = {}; (seen || []).forEach(function (x, i) { s[x] = i + 1; }); fam = fam || total;
+    var F = shuffle(range(fam)), X = grown && total > fam ? shuffle(range(total).slice(fam)) : [], isNew = function (i) { return !s[i]; }, f = F.filter(isNew), x = X.filter(isNew).slice(0, Math.ceil(n / 2));
+    var a = x.concat(f).slice(0, n); if (a.length < n) a = a.concat(X.filter(isNew).filter(function (i) { return a.indexOf(i) < 0; }));
+    if (a.length < n) a = a.concat(F.concat(X).filter(function (i) { return s[i]; }).sort(function (p, q) { return s[p] - s[q]; }));
+    return shuffle(a.slice(0, n));
   }
   function ranks(G) {
     var o = range(G.players.length).sort(function (a, b) { return G.players[b].score - G.players[a].score || a - b; }), r = [], last = null, at = 0;
