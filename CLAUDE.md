@@ -585,19 +585,10 @@ Underlying principles for everything:
   `deskKp`, and the styles at the end of the page's stylesheet). `deskHome` is the kit's test for a desk (480 wide
   and over 520 tall at least, and over 1024 the long way or over 768 the short way), so a phone and a tablet never
   get the class and their pages are unchanged; it is set before anything is drawn and again on every resize. The
-  page takes the window's width (the 1240px column is gone, the sides padded by `--dk-pad`, 24 to 64px). A tile is
-  sized from the window, about a seventeenth of its width or a thirteenth of its height, 87 to 151px, and the columns are
-  widened a hair so they end exactly at the page's edge (`--dk-tw`, `--dk-cols`, `--dk-g`); the tile's name, its
-  player count, its star and its art step up with it (`--dk-f`). The sections lie in one grid of those
-  columns (`deskLay`, `--sp` on each section): each takes as many columns as its games need, at least what its
-  heading needs (measured all at once), and stands beside the one before when it fits in the rest of the row; a
-  longer one wraps into the rest of a row when that is at least half its width, so Favorites' four tiles and Classic
-  Cards share a row instead of leaving one of air; the Consoles always take the whole width. Keep playing lays every
-  game in progress out at once, wrapping instead of sliding (no arrow): cards a step larger than a tile while they
-  fit in a row, then down toward a tile's size so they share whole rows evenly (`deskKp`, `--dk-kc`, `--dk-kw`,
-  `--dk-kt` its words, `--dk-kh` its picture); the online games fill the row's width in columns of 380px or more. From 1800 wide the search, Players
-  and the kinds of games, Daily puzzles, the open tables' banner and Surprise stand in one bar. List view keeps its
-  sections one under another, its rows in columns from 256px times `--dk-f`. A resize lays it all out again in a
+  tiles come out of the room there is, 86px or wider in up to ten columns, widened to end exactly at the edge
+  (`--dk-cols`, `--dk-g`), and their words, counts, stars and art step up with them (`--dk-f`); every section has the same
+  columns, one section to a row (the packing side by side of before 2026-12-30 is gone). From 1240px wide the drawer is a sheet
+  (`html.dks`: "The home screen is twelve favorites" below). A resize lays it all out again in a
   frame and keeps the section you were looking at where it was on the screen. The game sheet stays the kit's 560px
   sheet (chrome keeps its size); its framed setup is the tablet's. The scratchpad's `big/home/` has the scripts:
   `lib.js` (the page seeded: games in progress, favorites, online games and friends' tables through `__homeSeed`, a
@@ -1182,6 +1173,39 @@ Underlying principles for everything:
   dialog: the table without it; the hand-over: none; a game turned upright: the picture it had), `deal.js <size> <pages>`
   (a picture asked for every 250 ms through the deal), `ciph.js` (the wheels), `emucost.js` (an emulator's start), `webgl.js` (the canvas games), `arvela.js` (Arvela mid-turn),
   `prof.js <page> <size> <cpu>` (each step's time and the long tasks), `perf.js <base|wt>` (layers and scrolling at 4x).
+- **The home screen is twelve favorites, a tray and a drawer** (Tim, 2026-12-30, of fifteen shown: "Nine and a drawer", then "more
+  like 12 in a drawer with a little smaller tiles" and "a tray for ongoing or online games"). All in index.html, `==DRAWER==`.
+  - **One page, one scroll.** `#front` (the header, `#mine`, the tray) is sticky and holds still; the drawer's front `#filters` (the
+    handle, search, players, Surprise) is sticky at the foot of the screen and at its head, so it rides up over `#front` as
+    the page scrolls, with everything else behind it in `#drawer` (ways to play, Daily puzzles, every section, the tabs). Nothing is
+    dragged by script: `drMeasure` finds where it is shut (`DR.s`) and open (`DR.d`), `drSettle` finishes one let go part way,
+    `drGo` opens or shuts it, and `html.dr-on` / `html.dr-up` say it is nearly / fully open. A flick to the top is home.
+  - The twelve (`renderMine`, sid `front`): his favorites in his order, whatever the drawer is narrowed to, then `POPULAR` games to fill,
+    each with a hollow star to keep it. Hold to arrange works as in any section (`favSid`); one taken out isn't offered back
+    (`gn_pop_off`, this device). Past what the front holds (`DR.n`), Favorites also leads the drawer with all of them (`favMore`). Three by four on
+    a phone, four by three on an upright tablet, six by two on anything wide.
+  - The tray (`#cont-sec`, `renderRail`, `kpLayout`) is one row of cards that slides: your move online (gold), a linked friend's open
+    table (green, `tableBox`), then games left part way and online games waiting on someone (`netBox`), newest first. Hidden when
+    empty. It took the place of the open tables' banner, the online games' bars and Keep playing's two rows.
+  - **The drawer is one flat dark blue in every theme, and nothing else on the page is** (Tim, 2026-12-30: "make the drawer look
+    distinct from grid", of a wood one "Gross ... just like a different color or something", of a teal one "instead of teal, do a dark
+    blue"): `--drw`, with `--tabg` for the tabs' strip. What stands straight on it is white, on Light and Parchment too. No grain, no fittings.
+  - **The tabs are part of the drawer** (Tim, 2026-12-30: "some overlapping issues with the drawer and sidebar"): `#tabs` is sticky in
+    `#tabrail`, which starts at the drawer's top (`drMeasure`), so the two move as one and the strip stands under the search row at
+    every point of the way (held sideways it stands beside it, and `#filters` keeps that width clear on both sides). Never put it back to
+    `position:fixed`. The tiles behind fade as the drawer rises (`--fro`), and `.drawer` tucks 3px up under its front so no line shows.
+  - **Clear page over the drawer** (Tim, 2026-12-30: "so that it's clear that their tiles don't continue underneath the drawer"):
+    `--fgap` under the last thing on the front, and only whole rows: `frontRows` counts how many fit (`DR.n`: twelve, or nine or six
+    on a small phone with the tray showing), and the favorites past them lead the drawer. The front itself never scrolls.
+  - **On a computer the drawer is a sheet** (Tim, 2026-12-30: "app drawer looks messy on desktop"): from 1240px wide (`html.dks`,
+    `deskLay`) it stands in the middle, 1240px at most, over the darkened home screen (`#dr-back`, a click there shuts it), and the
+    binder tabs stand out from its right side with every name showing. Over a phone's size, everything in the drawer shares one left and
+    one right edge (search row, ways to play, sections), each section is a panel the full width, one to a row, with the same columns
+    (ten at most) and its pencil at the same place. Never lay two sections side by side again.
+  - **A tile's star is measured from its player count** (Tim, 2026-12-30: "fav stars don't look proportional in any of the views"):
+    `.mt .fav`'s em is the count's, so the star is 1.36 of it, as bold, on its line, with its inset, at every tile's size; never give
+    either a size in px. `--pf` sizes the pair up on the front's largest tiles. The Home screen sheet's star (`.k-ord-star`) is drawn alike.
+  - What the search or a filter finds is in the drawer, so using either opens it first.
 - **Small tiles and binder tabs** (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons
   appropriately so that the distinctive shapes and logos can be seen"; "a locked sidebar to jump to each section instead of
   a filter at top", then "Binder tabs" of five shown). All in index.html, `==TILES==` and `==TABS==`.
@@ -1192,11 +1216,9 @@ Underlying principles for everything:
     single word at its `JOINT`. A game waiting on you is ringed in gold with a short ribbon (`.lvs`: New, Going, Your turn).
     **A new game's mark needs its box in `BOX`** (left, top, right, bottom of its ink on the 24 grid); without one it takes the
     whole grid. `SMALL` holds a simpler drawing for a mark too fine to read this small, `BASED` a mark that keeps its base.
-  - Keep playing's cards (`shelfBox`, `.sbox`) are as wide as a tile and line up with them: the picture of the table with the
-    sticker at its corner, or the sticker alone, over the name and where you are. One row while they fit, past that two even
-    rows (`.kp2`), then two rows that scroll sideways (`.kp2s`): `kpLayout`, `deskKp` (Tim, 2026-12-12: "make sure that the
-    stacked keep playing tiles are even on top and bottom").
-  - The tabs (`#tabs`, `renderTabs`): Keep playing, Favorites, then `Kit.cats()` in his order, no tab for a hidden or empty
+  - Keep playing's cards (`shelfBox`, `.sbox`): the picture of the table with the sticker at its corner, or the sticker alone, over
+    the name and where you are.
+  - The tabs (`#tabs`, `renderTabs`): Favorites (past what the front holds), then `Kit.cats()` in his order, no tab for a hidden or empty
     section, a dimmed one for a section with nothing to show for the search, the way or the number of players. The page's
     right padding (`--padr`, `--dk-padr`) keeps every tile clear of them, so a tap or a swipe on a tile is never a tab's.
     `tabRead` measures where each section starts once and again only when the page changes size, never as it scrolls; a tap
