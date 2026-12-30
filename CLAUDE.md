@@ -1202,6 +1202,9 @@ Underlying principles for everything:
     binder tabs stand out from its right side with every name showing. Over a phone's size, everything in the drawer shares one left and
     one right edge (search row, ways to play, sections), each section is a panel the full width, one to a row, with the same columns
     (ten at most) and its pencil at the same place. Never lay two sections side by side again.
+  - **A tile's star is measured from its player count** (Tim, 2026-12-30: "fav stars don't look proportional in any of the views"):
+    `.mt .fav`'s em is the count's, so the star is 1.36 of it, as bold, on its line, with its inset, at every tile's size; never give
+    either a size in px. `--pf` sizes the pair up on the front's largest tiles. The Home screen sheet's star (`.k-ord-star`) is drawn alike.
   - What the search or a filter finds is in the drawer, so using either opens it first.
 - **Small tiles and binder tabs** (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons
   appropriately so that the distinctive shapes and logos can be seen"; "a locked sidebar to jump to each section instead of

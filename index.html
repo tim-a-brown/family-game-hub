@@ -1183,12 +1183,13 @@ html.bk.look:not(.ng-x) .sbox .ago{text-shadow:0 1px 0 rgba(11,10,26,.55);font-w
 .mt :is(b,.bn),.sbox .nm :is(.bn,.st){transition:none !important;}   /* (measured as they are sized) */
 .mt .tx{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:calc(31px * var(--dk-f,1));background:var(--mtf);color:var(--mti);border-top:1px solid var(--mtl);border-radius:0 0 11px 11px;}
 .mt .tx b{display:block;width:100%;box-sizing:border-box;padding:1px 3px 2px;font-family:var(--display);font-weight:800;font-size:calc(.75rem * var(--dk-f,1));line-height:1.08;letter-spacing:-.01em;word-spacing:.09em;text-align:center;text-wrap:balance;}
-.mt .ppl{position:absolute;left:5px;top:4px;display:flex;align-items:center;gap:2px;font:800 calc(.72rem * var(--dk-f,1))/1 var(--display);color:#fff;text-shadow:0 1px 0 var(--mts,rgba(0,0,0,.6)),0 0 2px var(--mts,rgba(0,0,0,.5));}
-.mt .ppl .ico{width:calc(11px * var(--dk-f,1));height:calc(11px * var(--dk-f,1));stroke-width:3;filter:drop-shadow(0 1px 0 var(--mts,rgba(0,0,0,.5)));}
-.mt .fav{position:absolute;right:0;top:0;width:30px;height:28px;margin:0;padding:4px 5px 0 0;display:flex;justify-content:flex-end;align-items:flex-start;border:0;border-radius:0 12px 0 12px;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.mt .fav .ico{width:calc(13px * var(--dk-f,1));height:calc(13px * var(--dk-f,1));}
-.mt .fav:not(.on){opacity:.75;}
-.mt .fav.on{color:#ffe14d;} .mt .fav.on .ico{fill:currentColor;stroke:#0b0a1a;stroke-width:1.8;paint-order:stroke;}
+.mt .ppl{position:absolute;left:.44em;top:.35em;display:flex;align-items:center;gap:.17em;font:800 calc(.72rem * var(--dk-f,1))/1 var(--display);color:#fff;text-shadow:0 1px 0 var(--mts,rgba(0,0,0,.6)),0 0 2px var(--mts,rgba(0,0,0,.5));}
+.mt .ppl .ico{width:.955em;height:.955em;stroke-width:3;filter:drop-shadow(0 1px 0 var(--mts,rgba(0,0,0,.5)));}
+/* (the star is the count's partner in the other corner and is measured from it, so the two keep one weight, one height and one
+   inset at every tile's size: its em is the count's. Tim, 2026-12-30: "fav stars don't look proportional in any of the views") */
+.mt .fav{--fs:1.36em;position:absolute;right:0;top:0;width:3em;height:2.8em;margin:0;padding:calc(.35em + (1em - var(--fs)) / 2 + .03em) .3em 0 0;box-sizing:border-box;display:flex;justify-content:flex-end;align-items:flex-start;border:0;border-radius:0 12px 0 12px;background:none;color:#fff;font:800 calc(.72rem * var(--dk-f,1))/1 var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mt .fav .ico{flex:none;width:var(--fs);height:var(--fs);stroke-width:2.9;stroke-linejoin:round;filter:drop-shadow(0 1px 0 var(--mts,rgba(0,0,0,.5)));}
+.mt .fav.on{color:#ffe14d;} .mt .fav.on .ico{fill:currentColor;stroke:#0b0a1a;stroke-width:3.6;paint-order:stroke;filter:none;}
 .mt .lv{display:none;font-style:normal;}
 .mt .lv.y{display:block;position:absolute;left:50%;top:-9px;transform:translateX(-50%);z-index:1;}
 .mt .lv.y > span{display:none;}
@@ -1365,7 +1366,7 @@ html[data-theme="light"]{--drl:rgba(20,16,50,.2);} html[data-theme="parchment"]{
 :root{--drw:#153f80;--tabg:#0d2856;} html.bk{--drw:#103f86;--tabg:#0a2857;} html[data-theme="forest"]{--drw:#1a4287;--tabg:#112c5c;}
 html[data-theme="light"]{--drw:#234f96;--tabg:#173768;} html[data-theme="parchment"]{--drw:#28497f;--tabg:#1a3158;}
 html:is([data-theme="light"],[data-theme="parchment"]) :is(.grip,.wayb,#dlbtn,#list > .sec > .sec-h > h2,.drawer .foot,.drawer .empty){color:#fff;}
-html:is([data-theme="light"],[data-theme="parchment"]) #list > .sec > .sec-h > :is(.n,.sec-ed,.sec-ed .ico){color:rgba(255,255,255,.82);}
+html:not(.bk) #list > .sec > .sec-h :is(.n,.sec-ed,.sec-ed .ico){color:rgba(255,255,255,.85);opacity:1;}
 .home{--hl:max(12px,var(--safe-l));--hr:var(--padr);--fpad:max(14px,var(--safe-l),var(--safe-r));padding-top:0;padding-bottom:0;overflow-anchor:none;max-width:none;}
 @media (min-width:700px){:root:not(.hdk) .home{--hl:max(20px,var(--safe-l));--fpad:max(24px,var(--safe-l),var(--safe-r));}}
 :root.hdk .home{--hl:var(--dk-pad,32px);--hr:var(--dk-padr,70px);--fpad:32px;}
@@ -1392,15 +1393,16 @@ html.dr-up .front{visibility:hidden;}
 .mine .mt .gi-ct{padding:0;}
 .mine .mt .gi svg.stk{position:static;max-width:100%;max-height:100%;}
 .mine .mt .tx{flex:none;min-height:var(--tn);border-radius:0 0 15px 15px;} html.bk .mine .mt .tx{border-radius:0 0 13px 13px;}
-.mine .mt .ppl{left:7px;top:6px;}
+.mine .mt :is(.ppl,.fav){font-size:calc(.72rem * var(--pf,var(--tf)));} .mine .mt .ppl{left:.56em;top:.48em;}   /* (--pf: the count and the star, where a tile is much larger than its words) */
 /* (they are all favorites, so none wears a star; one of the popular games filling the row does, to be made one) */
 .mine .mt:not(.pop) .fav{display:none;}
-.mine .mt.pop .fav{width:38px;height:36px;padding:6px 7px 0 0;opacity:.95;} .mine .mt.pop .fav .ico{width:17px;height:17px;}
+.mine .mt.pop .fav{width:max(3.5em,44px);height:max(3.3em,42px);padding:calc(.48em + (1em - var(--fs)) / 2 + .03em) .42em 0 0;}
 .mine > .sec.wiggle .mt.pop{opacity:.3;animation:none;pointer-events:none;}
 @media (max-width:359px){.front{gap:9px;} .front > .mine{--tg:9px;--tf:1;--tn:30px;--tmin:70px;}}
 @media (min-width:600px){.front{gap:18px;} .front > .mine{--tc:4;--tr:3;--tg:18px;--tmax:236px;--tf:1.6;--tn:50px;} .mine .mt{border-radius:20px;} .mine .mt .tx{border-radius:0 0 19px 19px;} html.bk .mine .mt .tx{border-radius:0 0 17px 17px;}}
 @media (min-width:600px) and (min-aspect-ratio:11/10){.front > .mine{--tc:6;--tr:2;--tmax:250px;--tf:1.45;}}
-@media (min-width:1300px) and (min-aspect-ratio:11/10){.front > .mine{--tg:22px;--tf:1.75;--tmax:270px;--tn:56px;}}
+@media (min-width:1300px) and (min-aspect-ratio:11/10){.front > .mine{--tg:22px;--tf:1.75;--pf:1.85;--tmax:270px;--tn:56px;}}
+@media (min-width:1700px) and (min-aspect-ratio:11/10){.front > .mine{--pf:2.25;}}
 
 /* the tray: a well let into the page with a card for each game under way, yours to move first */
 .tray{position:relative;box-sizing:border-box;margin:0;padding:8px 10px 9px;border:2px solid var(--drl);border-radius:18px;background:color-mix(in srgb,var(--bg) 70%,#000);box-shadow:inset 0 5px 10px -3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.1);}
