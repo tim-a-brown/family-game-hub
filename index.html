@@ -1431,6 +1431,7 @@ html.bk{--tabg:#1d1940;--tabi:var(--ink);}
 @media (max-width:350px){html:root .ways .wayb > span,html:root .ways .dlbtn > span{font-size:.64rem;letter-spacing:-.03em;}}
 .secs button{flex:1;min-width:0;height:46px;margin:0;border:var(--mb);border-radius:12px;background:var(--mw);color:var(--mwi);font:800 1.05rem var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent;} .secs button.on{background:var(--ma);color:var(--mai);box-shadow:var(--ms);}
 @media (max-width:719px){.filters .srow .surprise{padding:0 12px;gap:6px;font-size:1rem;} .search .input{padding-left:38px;padding-right:6px;} .search.has-q .input{padding-right:38px;} .search svg{left:13px;width:19px;height:19px;} .search .x{right:4px;width:34px;height:34px;}}
+@media (max-width:440px){.search .input{padding-left:33px;} .search svg{left:10px;width:18px;height:18px;} .secb{min-width:54px;padding:0 6px;gap:3px;}}
 @media (max-width:380px){.filters .srow{gap:7px;} .filters .srow .surprise{padding:0 10px;font-size:.95rem;} .search .input{padding-left:34px;} .search svg{left:10px;width:18px;height:18px;} .secb{min-width:54px;padding:0 6px;gap:3px;}}
 @media (max-width:360px){.filters .srow .surprise .lbl{display:none;}}
 @media (min-width:640px){.secb{padding:0 14px;gap:8px;} .secb:not(.on) > b{display:inline;}}
@@ -3236,6 +3237,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   $('hedit').addEventListener('click', function () { Kit.sfx('tap'); Kit.haptic('light'); if (Kit.homeSheet) Kit.homeSheet(); });
   // the list view lives in the profile menu now
   var q = $('q');
+  if (innerWidth < 400) q.placeholder = 'Search';   // (whole beside the players and Surprise buttons)
   q.addEventListener('input', function () { state.q = q.value.trim(); $('search').classList.toggle('has-q', !!state.q); render(); });
   q.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { q.value = ''; q.dispatchEvent(new Event('input')); q.blur(); }
