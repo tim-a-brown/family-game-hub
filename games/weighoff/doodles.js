@@ -1,4 +1,4 @@
-// That's the Spot!: the drawings computer players hand in. CouchDoodles.make('what,spot,seed') -> strokes in the same text a
+// Weigh Off: the drawings computer players hand in. CouchDoodles.make('what,spot,seed') -> strokes in the same text a
 // person's drawing is (couch.js, Drawings: "ink,nib,x,y,…" joined by ";", 1000 by 750). t = spot / 100 is how far from the
 // nose's idea to the tail's, and it shows: a tidier or a wilder hairdo, a cat that is a little or almost entirely a teapot.
 (function () {

@@ -160,7 +160,7 @@ var GAMES = [
   { id: 'applestoapples', name: 'Apples to Apples', color: '#e0303f', cat: 'party', min: 1, max: 24, tag: 'Match a red card to the green card', play: 'applestoapples', demo: 1 },
   { id: 'mindmeld',  name: 'Hive Mind',  color: '#0ea5b7', cat: 'party', min: 1, max: 24, tag: 'Think alike, or slide off the board', play: 'mindmeld', demo: 1 },
   { id: 'wisecrackers', name: 'Wisecrackers', color: '#f08a1d', cat: 'party', min: 1, max: 12, tag: 'Trade punchlines on the TV, with phones as the controllers', play: 'wisecrackers', demo: 1 },
-  { id: 'thatsthespot', name: 'That’s the Spot!', color: '#12999f', cat: 'party', min: 1, max: 12, tag: 'Write and draw clues for the itchy spot on a very long dog, on the TV with phones', play: 'thatsthespot', demo: 1 },
+  { id: 'weighoff', name: 'Weigh Off', color: '#2d5fe0', cat: 'party', min: 1, max: 12, tag: 'Clue your notch on a giant wobbly scale, on the TV with phones', play: 'weighoff', demo: 1 },
   { id: 'madlibs',     name: 'Mad Libs',     color: '#f43f5e', cat: 'party', min: 1, max: 0, tag: 'Fill the blanks, read it aloud', play: 'madlibs', demo: 1 },
   { id: 'bingo',       name: 'Bingo',        color: '#e11d48', cat: 'party', min: 1, max: 0, tag: 'Call the balls, or play Bingo and Keno cards against the computer', play: 'bingo', demo: 1 },
   { id: 'riddlestories', name: 'Riddle Stories', color: '#6366f1', cat: 'party', min: 2, max: 0, tag: 'Solve the mystery with yes/no questions', play: 'riddlestories', demo: 1 },

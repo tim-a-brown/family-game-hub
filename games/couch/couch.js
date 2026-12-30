@@ -178,7 +178,7 @@
 
   // ═══ Drawings ════════════════════════════════════════════════════════════
   // A drawing is text: strokes parted by ";", each "color,size,x,y,x,y…", x to 1000 and y to 750 (a sheet of 4 by 3).
-  // One that starts with * is a computer player's doodle: "*what,spot,seed" (thatsthespot/doodles.js draws it).
+  // One that starts with * is a computer player's doodle: "*what,spot,seed" (weighoff/doodles.js draws it).
   var INKS = ['#2b2140', '#e8402a', '#ff8a1f', '#ffc91f', '#2fae5a', '#1f8fe0', '#8a4bd8', '#f26fa8', '#8a5a34', '#ffffff'], NIBS = [7, 16, 38];
   var strokesOf = (function () { var m = {}; return function (s) { if (m[s]) return m[s]; var src = s.charAt(0) === '*' ? (window.CouchDoodles ? CouchDoodles.make(s.slice(1)) : '') : s; return (m[s] = src.split(';').filter(Boolean).map(function (t) { var a = t.split(',').map(Number); return { c: INKS[a[0]] || INKS[0], w: NIBS[a[1]] || NIBS[0], p: a.slice(2) }; })); }; })();
   function drawStroke(c, k, st, upto) {

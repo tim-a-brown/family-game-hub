@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weigh Off: one reveal</title>
+<style>#lk{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#2450cf;}#lk button,#ag{font:900 26px/1 Londrina,sans-serif;color:#1b1836;background:#ffc021;border:4px solid #1b1836;border-radius:18px;padding:18px 34px 20px;box-shadow:0 6px 0 #1b1836;cursor:pointer;}#lk svg{width:min(76vw,560px);display:block;margin:0 auto 34px;}#lk div{text-align:center;}#ag{position:fixed;left:50%;translate:-50% 0;top:14px;z-index:99998;font-size:20px;padding:10px 22px 12px;display:none;}</style>
+<link rel="stylesheet" href="../kit.css">
+<link rel="stylesheet" href="couch/couch.css">
+<link rel="stylesheet" href="weighoff/weighoff.css">
+<script src="../sync.js"></script>
+<script src="../games.js"></script>
+<script src="../game-icons.js"></script>
+<script src="../kit.js"></script>
+<script src="../hist.js"></script>
+<script src="../players.js"></script>
+<script src="../online.js"></script>
+<script src="../qr.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<!-- Weigh Off: a party game for the TV, with phones as the controllers. The shell is games/couch/; the rules, the
+     scales, the characters and the scenes are games/weighoff/ (CLAUDE.md, "The couch games"). -->
+<script src="couch/core.js"></script>
+<script src="couch/sound.js"></script>
+<script src="couch/music.js"></script>
+<script src="couch/juice.js"></script>
+<script src="couch/couch.js"></script>
+<script src="weighoff/data.js"></script>
+<script src="weighoff/core.js"></script>
+<script src="weighoff/doodles.js"></script>
+<script src="weighoff/art.js"></script>
+<script src="weighoff/show.js"></script>
+<div id="lk"><div><span id="lg"></span><button type="button">Drop some weights</button></div></div><button type="button" id="ag">Another one</button>
+<script>
+// A look at one clue, its guesses and the reveal, with made-up players. For the preview only: it goes before the release.
+window.__KIT_DEMO = 1; Couch.run(WeighShow.def);
+(function () {
+  var N = ['Kit', 'Jo', 'Maximilian', 'Priya', 'Cam', 'Jamie', 'Christopher', 'Tim'], T = [], k = 0, X = window.__couch;
+  var L = [
+    { ask: 'Name a pet', a: 'Cuddly', b: 'Call the police', text: 'A goose, off the leash', spot: 75, g: [[1, 65], [2, 75], [3, 75, 1], [4, 85], [5, 75], [6, 25, 1], [7, 55]] },
+    { ask: 'Name an excuse for being late', a: 'Believable', b: 'Come on', text: 'My shoes disagreed', spot: 65, g: [[0, 65], [2, 95, 1], [3, 55], [4, 65, 1], [5, 75], [6, 75], [7, 15]] },
+    { ask: 'Name a breakfast', a: 'Healthy', b: 'It’s just candy', text: 'One pancake, for balance', spot: 25, g: [[0, 25], [1, 25], [2, 25, 1], [4, 25], [5, 35], [6, 45], [7, 15]] }];
+  document.getElementById('lg').innerHTML = WeighArt.logo();
+  function later(f, ms) { T.push(setTimeout(f, ms)); }
+  function go() {
+    T.forEach(clearTimeout); T = []; var c = L[k++ % L.length], by = (k - 1) % L.length === 0 ? 0 : (k - 1) % L.length === 1 ? 1 : 3; document.getElementById('ag').style.display = 'none';
+    X.hold(true); X.one({ options: { timer: '0' }, players: N.map(function (n) { return { name: n, cpu: true }; }) }); var G = X.G(); G.players.forEach(function (p, i) { p.look = [0, 2, 1, 3, 6, 5, 4, 7][i]; p.name = N[i]; });
+    var q = { i: by, k: 'write', ask: c.ask, a: c.a, b: c.b, text: c.text, spot: c.spot, g: {} }; Object.assign(G, { draft: {}, stat: {}, log: [], art: {} }); G.kind = 'write'; G.round = 1; G.c = [q].concat([1, 2, 3, 4, 5, 6, 7].map(function () { return q; })); G.at = 0; G.phase = 'show'; X.changed(true); X.hold(true);
+    later(function () { G.phase = 'guess'; X.changed(true); X.hold(true); }, 4600);
+    c.g.forEach(function (z, i) { later(function () { q.g[z[0]] = { v: z[1], big: !!z[2] }; X.changed(true); X.hold(true); }, 5400 + i * 330); });
+    later(function () { X.core.next(G); X.changed(true); X.hold(true); }, 8600);
+    later(function () { document.getElementById('ag').style.display = 'block'; }, 19500);
+  }
+  document.querySelector('#lk button').onclick = function () { document.getElementById('lk').remove(); CouchSound.wake(); go(); }; document.getElementById('ag').onclick = go;
+})();
+</script>
+</body>
+</html>

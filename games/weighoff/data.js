@@ -1,4 +1,4 @@
-// That's the Spot!: the scales. All written for Game Night.
+// Weigh Off: the scales. All written for Game Night.
 //   write: what to name | the nose's end | the tail's end | clue=where it lies (0 to 100), the computer players' clues
 //   draw:  what to draw | the nose's end | the tail's end
 //   things: the last round puts any two of these at the ends of the dog
@@ -197,5 +197,5 @@ Draw a turtle|Slow|Rocket-powered
       ['cactus', 'Draw a cactus', 'Few spines', 'Do not hug'], ['cake', 'Draw a birthday cake', 'One year old', 'A hundred and ten'], ['tower', 'Draw a tower', 'Solid', 'Any second now'], ['spider', 'Draw a spider', 'Friendly neighbor', 'Move out tonight'], ['fish', 'Draw a fish', 'Goldfish', 'Sea monster']],
     botMash: [['catpot', 'Cat', 'Teapot'], ['snowcactus', 'Snowman', 'Cactus'], ['fishbike', 'Fish', 'Bicycle'], ['robohouse', 'Robot', 'House'], ['duckboat', 'Duck', 'Pirate ship'], ['bugbus', 'Caterpillar', 'School bus'], ['owlclock', 'Owl', 'Alarm clock'], ['spiderlamp', 'Spider', 'Lamp']]
   };
-  if (typeof module === 'object' && module.exports) module.exports = D; else root.SPOT_DATA = D;
+  if (typeof module === 'object' && module.exports) module.exports = D; else root.WEIGH_DATA = D;
 })(typeof self !== 'undefined' ? self : this);

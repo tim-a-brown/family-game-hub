@@ -6,7 +6,7 @@
 //   var b = W.body(el, {x, y, w});                   el stands on (x, y), its feet; W.hold(el) gives a laid-out element
 //                                                    springs around where it is (card.kick, card.to)
 //     b.to(x|fn, y); b.toss(fn, {T, spin, hit}); b.kick(vx, vy, vr, vs); b.stiff(k, c); b.fall({floor, vx, vy, vr})
-//   var c = W.cord({a: fn, b: fn, w, color, kind: 'bungee' | 'gold' | 'cheese', slack});
+//   var c = W.cord({a: fn, b: fn, w, color, kind: 'bungee' | 'gold' | 'cheese' | 'chain', slack});
 //     c.slack(s); c.pluck(vx, vy, t); c.send(from, to, ms, {color, r}, done); c.snap(t); c.reel(ms, done)
 //   CouchJuice.spring(zeta, waves): an easing curve that is a real spring, for S.anim
 (function () {
@@ -45,6 +45,7 @@
     };
     function stepBody(b, dt) {
       if (b.mode === 'off') return 0;
+      if (b.mode === 'own') { b.vs += (460 * -b.s - 15 * b.vs) * dt; b.s += b.vs * dt; b.vz += (300 * (b.tz - b.z) - 17 * b.vz) * dt; b.z += b.vz * dt; return b.own(b, dt) + Math.abs(b.vs) * 9; }   // moved by whoever owns it (a weight on its hook)
       if (b.mode === 'toss') {
         b.t += dt; var g = b.goal(); b.x += (g.x - b.gx) * (b.t / b.T) * dt * 6; b.gx = g.x; b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; var q = Math.min(1, b.t / b.T); b.r = b.r0 + b.spin * (1 - Math.pow(1 - q, 1.6)); b.s += (Math.min(.3, Math.abs(b.vy) / (S.u() * 520)) - b.s) * .16;
         if (b.t >= b.T) { b.mode = 'spring'; b.x = g.x; b.y = g.y; b.vx *= b.land; b.vy *= b.land; b.r = b.r % 360; if (b.r > 180) b.r -= 360; if (b.r < -180) b.r += 360; b.vr += clamp(b.vx / S.u() * 3, -260, 260); b.vs = -7.5; if (b.hit) { var f = b.hit; b.hit = null; f(b); } }
@@ -95,6 +96,12 @@
       var l = [], r = []; for (var i = i0; i <= i1; i++) { var a = P[Math.max(i0, i - 1)], b = P[Math.min(i1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, z = wf((i - i0) / Math.max(1, i1 - i0)); l.push([P[i][0] - dy / d * z, P[i][1] + dx / d * z]); r.push([P[i][0] + dy / d * z, P[i][1] - dx / d * z]); }
       var q = l.concat(r.reverse()); c.beginPath(); c.moveTo((q[0][0] + q[q.length - 1][0]) / 2, (q[0][1] + q[q.length - 1][1]) / 2); for (var j = 0; j < q.length; j++) { var z2 = q[(j + 1) % q.length]; c.quadraticCurveTo(q[j][0], q[j][1], (q[j][0] + z2[0]) / 2, (q[j][1] + z2[1]) / 2); } c.closePath();
     }
+    // links, one seen flat and the next from its side, laid along the points at even steps
+    function chain(P, i0, i1, wd, color, line) {
+      var st = wd * 1.35, at = 0, k = 0, flat = [], side = []; for (var i = i0; i < i1; i++) { var a = P[i], b = P[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || .01, an = Math.atan2(dy, dx); while (at < l) { (k++ % 2 ? side : flat).push([a[0] + dx * at / l, a[1] + dy * at / l, an]); at += st; } at -= l; }
+      var th = wd * .36; function run(w1, col, fl) { c.beginPath(); (fl ? flat : side).forEach(function (m) { var cs = Math.cos(m[2]), sn = Math.sin(m[2]), rx = wd * .92; if (fl) { c.moveTo(m[0] + cs * rx, m[1] + sn * rx); c.ellipse(m[0], m[1], rx, wd * .56, m[2], 0, 6.2832); } else { c.moveTo(m[0] - cs * rx * .8, m[1] - sn * rx * .8); c.lineTo(m[0] + cs * rx * .8, m[1] + sn * rx * .8); } }); c.strokeStyle = col; c.lineWidth = w1; c.stroke(); }
+      run(th + line * 1.7, ink, 1); run(th, color, 1); run(th + line * 1.7, ink, 0); run(th * 1.1, color, 0);
+    }
     function point(P, f) { var x = f * (P.length - 1), i = Math.min(P.length - 2, Math.floor(x)), q = x - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * q, P[i][1] + (P[i + 1][1] - P[i][1]) * q]; }
     function drawCord(t) {
       var P = t.p, n1 = t.n - 1, parts = t.cut == null ? [[0, n1]] : [[0, t.cut], [t.cut + 1, n1]], thin = t.d ? clamp(t.L / t.d, .55, 1) : 1, wd = t.w * thin, line = S.u() * .42;
@@ -107,6 +114,7 @@
           path(P, q[0], q[1]); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = wd * .22; c.setLineDash([wd * 2.4, wd * 3.4]); c.stroke(); c.setLineDash([]);
           return;
         }
+        if (t.kind === 'chain') { chain(P, q[0], q[1], t.w, t.color, line); return; }
         path(P, q[0], q[1]); c.strokeStyle = ink; c.lineWidth = wd + line * 2; c.stroke(); c.strokeStyle = t.color; c.lineWidth = wd; c.stroke();
         if (t.kind === 'gold') { c.strokeStyle = '#fff3c4'; c.lineWidth = wd * .34; c.setLineDash([wd * .1, wd * 1.7]); c.stroke(); }
         else { c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = wd * .42; c.lineCap = 'butt'; c.setLineDash([wd * .55, wd * 1.15]); c.stroke(); }
@@ -118,7 +126,7 @@
 
     // ── The loop ──
     function wake() { still = 0; if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
-    function step() { var e = 0, i; for (i = 0; i < hooks.length; i++) hooks[i](DT); for (i = B.length; i--;) if (B[i]) e = Math.max(e, stepBody(B[i], DT)); for (i = R.length; i--;) if (R[i]) e = Math.max(e, stepCord(R[i], DT)); return e; }
+    function step() { var e = 0, i; for (i = 0; i < hooks.length; i++) e = Math.max(e, hooks[i](DT) || 0); for (i = B.length; i--;) if (B[i]) e = Math.max(e, stepBody(B[i], DT)); for (i = R.length; i--;) if (R[i]) e = Math.max(e, stepCord(R[i], DT)); return e; }
     function draw() { size(); for (var i = 0; i < B.length; i++) if (B[i].mode !== 'off') B[i].put(); if (!R.length && !dirty) return; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, h); R.forEach(drawCord); dirty = R.length > 0; }
     function frame(t) {
       raf = 0; if (!n.isConnected) return; var dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t; acc += dt; var e = 0;

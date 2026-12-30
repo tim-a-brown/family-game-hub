@@ -358,7 +358,7 @@ var GameIcon = (function () {
       return path(d + 'Z', '#f4b84e', ' stroke="' + K + '" stroke-width="1.3" stroke-linejoin="round"') + circ(7.4, 8, 1.5, K) + circ(13.8, 8, 1.5, K) + path('M5.4 11.6h10.4c0 3.6-2.2 5.6-5.2 5.6s-5.2-2-5.2-5.6z', K) + path('M7.6 15.8c1.6-1.5 4.4-1.5 6 0-1.7 1.9-4.3 1.9-6 0z', R) +
         circ(10.6, 3.6, .7, '#b9772a') + path('M12.6 22.4l9-7.4c1.5 2 1.9 4.6 1.6 7.4z', Y, ' stroke="' + K + '" stroke-width="1.2" stroke-linejoin="round"') + circ(20.4, 19.9, 1.1, O);
     },
-    thatsthespot: function () {   // Spot, a very long dog, with the itch on his back marked like a target
+    weighoff: function () {   // Spot, a very long dog, with the itch on his back marked like a target
       var T = '#e8a552', s = ' stroke="' + K + '" stroke-width="1.2" stroke-linejoin="round"';
       return path('M20.6 11.2c1.5-.4 2.4-1.7 2.3-3.7 1.6 2 .9 5.2-1.7 6z', T, s) + path('M6.8 15.5v5h2.6v-5zM17.8 15.5v5h2.6v-5z', T, s) + rect(4.8, 9.6, 17, 7.4, 3.7, T, s) +
         path('M8.2 10.2C8 6 5.8 4.2 3.8 4.8 2.2 5.2 1.9 7 .9 8c-1.2 1.2-.7 3.2 1 3.5 1.6.3 3.3.2 4.6 0z', T, s) + path('M5 4.9c2.4-.6 4.2 1.6 3.9 5.2-.2 1.6-2.4 1.6-2.9 0z', '#9c5a24', s) + circ(3.3, 7.4, .75, K) + circ(.9, 9.1, 1, K) +

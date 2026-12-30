@@ -1,4 +1,4 @@
-// That's the Spot!'s demo (demo.js; CLAUDE.md, Demos): you against three computer players on one device, about a minute.
+// Weigh Off's demo (demo.js; CLAUDE.md, Demos): you against three computer players on one device, about a minute.
 // The curtain opens on round 1's get-ready scene; you send a clue that is already written for a spot near the nose, the
 // fleas hop on, and then you put your own flea on Spot for somebody else's clue. The two drawing rounds are shown by one
 // drawing from round 3.
@@ -11,7 +11,7 @@
   function on() { X.advance(); }
 
   Kit.demoScript({
-    intro: 'Here’s how a round of That’s the Spot! goes. Spot is a very long dog with one very itchy spot, and your clue tells the fleas where it is.',
+    intro: 'Here’s how a round of Weigh Off goes. Spot is a very long dog with one very itchy spot, and your clue tells the fleas where it is.',
     beats: 9,
     end: 'Three rounds: say it, draw it, and mash two things together for double points. The highest score is top flea.',
     start: function () {

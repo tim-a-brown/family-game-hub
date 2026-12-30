@@ -1,5 +1,5 @@
 'use strict';
-// History views: the couch games (Wisecrackers, That's the Spot!; games/couch/)
+// History views: the couch games (Wisecrackers, Weigh Off; games/couch/)
 (function () {
   if (!window.HistView) return;
   var R = HistView.register;
@@ -28,7 +28,7 @@
     return ui.wrap(out);
   });
 
-  // ── That's the Spot!: every clue on its own very long dog, with the itch and where each flea landed ──
+  // ── Weigh Off: every clue on its own very long dog, with the itch and where each flea landed ──
   HistView.css('hv-spot',
     '.sk{border-radius:14px;padding:12px 12px 10px;background:linear-gradient(#1d8b92,#12666d);color:#fff1cf;margin-bottom:10px;}' +
     '.sk p{margin:0 0 2px;font-weight:700;font-size:.82rem;line-height:1.35;color:#bfe6e2;text-wrap:pretty;}.sk b.q{display:block;font-family:var(--display);font-weight:400;font-size:1.12rem;line-height:1.25;overflow-wrap:anywhere;text-wrap:balance;}' +
@@ -49,7 +49,7 @@
     });
     var up = Math.max(0, high * 9 - 14); return '<svg viewBox="0 ' + -up + ' 306 ' + (74 + up) + '" role="img" aria-label="The itch, and where the fleas landed">' + s + '</svg>';
   }
-  R('thatsthespot', function (e, ui) {
+  R('weighoff', function (e, ui) {
     var el = ui.el, d = e.dt || {}, L = arr(d.log), N = arr(d.names), by = {}; N.forEach(function (n, i) { by[n] = arr(d.cols)[i]; });
     var out = [board(e, ui, arr(e.players).map(function (p) { return by[p.name]; }))];
     [['Say it', 1], ['Draw it', 2], ['Mash it', 3]].forEach(function (r) {

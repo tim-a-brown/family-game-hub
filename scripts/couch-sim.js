@@ -1,6 +1,6 @@
-// node scripts/couch-sim.js: plays whole games of Wisecrackers and That's the Spot! with computer players (3 to 12 of
+// node scripts/couch-sim.js: plays whole games of Wisecrackers and Weigh Off with computer players (3 to 12 of
 // them), with people who never answer, leave, come back and join part way, and checks every scene can be reached and left.
-const C = require('../games/couch/core.js'), W = require('../games/wisecrackers/core.js'), S = require('../games/thatsthespot/core.js');
+const C = require('../games/couch/core.js'), W = require('../games/wisecrackers/core.js'), S = require('../games/weighoff/core.js');
 function play(core, n, how) {
   const G = { v: 1, opts: { rounds: how.rounds || 2, timer: '1' }, players: [], phase: 'lobby', k: 0 };
   for (let i = 0; i < n; i++) G.players.push({ pid: i, name: 'P' + i, color: '#fff', look: i, cpu: i >= (how.mute || 0), score: 0 });
@@ -19,5 +19,5 @@ function play(core, n, how) {
 let games = 0;
 for (const core of [W, S]) for (let n = 3; n <= 12; n++) for (const how of [{}, { rounds: 1 }, { mute: 1 }, { mute: n }, { late: 1 }, { leave: 1 }, { late: 1, leave: 1, mute: 2 }]) for (let r = 0; r < 12; r++) { play(core, n, how); games++; }
 console.log(games + ' games played through');
-for (const [nm, core] of [['Wisecrackers', W], ["That's the Spot!", S]]) { const t = []; for (let i = 0; i < 300; i++) t.push(play(core, 6, {}).G.players.map(p => p.score).sort((a, b) => b - a)); const m = k => Math.round(t.reduce((a, x) => a + x[k], 0) / t.length); console.log(nm, 'scores with six:', [0, 1, 2, 3, 4, 5].map(m).join(' ')); }
+for (const [nm, core] of [['Wisecrackers', W], ["Weigh Off", S]]) { const t = []; for (let i = 0; i < 300; i++) t.push(play(core, 6, {}).G.players.map(p => p.score).sort((a, b) => b - a)); const m = k => Math.round(t.reduce((a, x) => a + x[k], 0) / t.length); console.log(nm, 'scores with six:', [0, 1, 2, 3, 4, 5].map(m).join(' ')); }
 module.exports = play;

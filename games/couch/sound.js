@@ -6,7 +6,7 @@
   'use strict';
   var A = null, master, mus, fx, comp, cur = null, timer = 0, KEY = 'couch_mute_dev', noiseB = null;
   // (how loud the band is, and what evens each sound out against the others: measured, one by one)
-  var MV = 1.3, LV = { pop: 4.5, boing: 3, whoosh: 3.3, swish: 4.5, crunch: 3, crumble: 2.8, splat: 3.6, slap: 4.5, ding: 3.3, chime: 1.6, tick: 3.7, tock: 4, roll: 1.5, crash: 2.5, tada: 1.4, womp: 1.6, gong: 1.6, squeak: 7, squeal: 7, up: 1.7, down: 1.6, bubble: 6, bubbles: 1.9, plop: 2.1, stamp: 3.6, spring: 2.4, cannon: 3, scratch: 2.6, thump: 1.5, woof: 1.8, pant: 2.7, howl: 1.5, yip: 7, clap: 6, cheer: 5, gasp: 4, ooh: 7, snore: 4, coin: 6, count: 3.5, zip: 7, honk: 2.8, sizzle: 2.7 };
+  var MV = 1.3, LV = { creak: 3.6, clunk: 2.2, clank: 3, chain: 3.4, bell: 2.6, pop: 4.5, boing: 3, whoosh: 3.3, swish: 4.5, crunch: 3, crumble: 2.8, splat: 3.6, slap: 4.5, ding: 3.3, chime: 1.6, tick: 3.7, tock: 4, roll: 1.5, crash: 2.5, tada: 1.4, womp: 1.6, gong: 1.6, squeak: 7, squeal: 7, up: 1.7, down: 1.6, bubble: 6, bubbles: 1.9, plop: 2.1, stamp: 3.6, spring: 2.4, cannon: 3, scratch: 2.6, thump: 1.5, woof: 1.8, pant: 2.7, howl: 1.5, yip: 7, clap: 6, cheer: 5, gasp: 4, ooh: 7, snore: 4, coin: 6, count: 3.5, zip: 7, honk: 2.8, sizzle: 2.7 };
   function off() { try { return localStorage.getItem(KEY) === '1' || localStorage.getItem('gn_sound') === '0'; } catch (e) { return false; } }
   function ctx() {
     if (A) return A;
@@ -82,6 +82,11 @@
     gasp: function (t, o) { hiss(t, .42, .2 * o, 700, 1.2, { a: .2, to: 2300 }); },
     ooh: function (t, o) { [196, 247, 294, 330].forEach(function (f) { osc('sawtooth', f, t, .8, .06 * o, { bp: 560, q: 2.2, a: .12, pts: [[.25, f * 1.3], [.8, f * .92]] }); }); },
     snore: function (t, o) { hiss(t, .8, .2 * o, 180, 3, { a: .4, to: 320 }); osc('sine', 900, t + .95, .5, .07 * o, { to: 500, a: .15 }); },
+    creak: function (t, o, r, dur) { dur = dur || .7; var f = 92 * r; for (var x = 0, i = 0; x < dur; i++) { var q = x / dur, z = f * (1 + .7 * Math.sin(q * 3.14)); hiss(t + x, .02, .3 * o * (.35 + Math.sin(q * 3.14)), 620 * r * (1 + q * .8), 9); osc('sawtooth', z * 4, t + x, .022, .07 * o * Math.sin(q * 3.14), { bp: 900 * r * (1 + q * .6), q: 5 }); x += 1 / z * 1.6; } },
+    clunk: function (t, o, r) { osc('sine', 118 * r, t, .22, .75 * o, { to: 46 }); [1, 1.52, 2.43, 3.17].forEach(function (m, i) { osc('triangle', 236 * r * m, t, .34 - i * .06, [.2, .15, .1, .06][i] * o); }); hiss(t, .05, .42 * o, 1500, .8); hiss(t + .07, .04, .18 * o, 2300, 1.2); },
+    clank: function (t, o, r) { [1, 1.48, 2.31, 3.62].forEach(function (m, i) { osc('triangle', 520 * r * m, t, .26 - i * .045, [.15, .12, .1, .06][i] * o); }); hiss(t, .03, .26 * o, 3200 * r, 1.2); osc('sine', 170 * r, t, .1, .3 * o, { to: 90 }); },
+    chain: function (t, o, r, dur) { dur = dur || .4; for (var x = 0; x < dur; x += .022 + Math.random() * .03) { var f = (1900 + Math.random() * 2300) * r; osc('triangle', f, t + x, .035, (.05 + Math.random() * .06) * o); hiss(t + x, .015, .1 * o, f * 1.3, 3); } },
+    bell: function (t, o, r) { [1, 2, 2.76, 5.4].forEach(function (m, i) { osc('sine', 1318 * r * m, t, [1.3, .8, .5, .2][i], [.26, .1, .08, .03][i] * o); }); },
     coin: function (t, o, r) { osc('square', 988 * r, t, .07, .09 * o, { lp: 4000 }); osc('square', 1319 * r, t + .07, .3, .09 * o, { lp: 4000 }); },
     count: function (t, o, r) { osc('triangle', 520 * r, t, .05, .22 * o); },
     zip: function (t, o, r) { osc('sawtooth', 200 * r, t, .16, .16 * o, { to: 1900 * r, lp: 2600 }); },

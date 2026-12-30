@@ -1,11 +1,11 @@
-// That's the Spot!, the rules (plain JSON, no page). A very long dog lies between two ideas and itches somewhere along his
+// Weigh Off, the rules (plain JSON, no page). A very long dog lies between two ideas and itches somewhere along his
 // back: one player knows exactly where, and gives a clue that belongs at that spot. Everybody else sends a flea to where
 // they think it is; the closer the flea, the more it scores. Round 1 the clue is written, round 2 it is drawn, round 3 it
 // is one drawing that has to land between two different things, for double points.
 //   His back has ten notches, 1 at the nose (idea a) to 10 at the tail (idea b). A spot or a guess is kept as the middle of
 //   its notch on a 0 to 100 line: 5, 15, ... 95. Scoring (Tim, 2026-12-30): right on it full points, one notch off half,
 //   two off a little, and a bet on yourself that pays on the spot or one notch off and costs you any farther away
-(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('../couch/core.js'), require('./data.js')); else root.SpotCore = make(root.CouchCore, root.SPOT_DATA); })(typeof self !== 'undefined' ? self : this, function (C, D) {
+(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('../couch/core.js'), require('./data.js')); else root.WeighCore = make(root.CouchCore, root.WEIGH_DATA); })(typeof self !== 'undefined' ? self : this, function (C, D) {
   'use strict';
   var KINDS = ['', 'write', 'draw', 'mash'], MAXLEN = 60, BIG_WIN = 1000, BIG_LOSE = 500, CLUE = 1000;
   // how far off (ten to a notch), what it scores

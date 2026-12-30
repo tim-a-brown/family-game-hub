@@ -1615,9 +1615,9 @@ Underlying principles for everything:
 - **The board and card are drawn after Tim's reference photos** (what is printed on the game keeps its look): a white watercolor sheet, level 1 a blue quarter circle top left, the numbered circles snaking to an exit arrow (laid out for each screen by `layBoard`/`boardGeo`, every level's pawns clear of the circles over it), glossy pawns in seat colors; the card's three speech bubbles and "Or make up your own question!". Calliope's cards go in `games/mindmeld/questions-hm.js` as `HIVEMIND_CARDS = [{qs: [{q, n, a} x3]}]` (empty until Tim photographs his cards; the house questions are dealt three to a card). The card's comic portrait is left off (Calliope's art, not redrawn).
 - Credit: "Hive Mind was designed by Richard Garfield and is published by Calliope Games. Used with permission." and at How to play's foot "Hive Mind is a trademark of Compound Fun, Inc."
 
-## The couch games: Wisecrackers and That's the Spot! (2026-12-30; Tim: "add a quiplash and nonsensory party game knockoff to party games ... really polished, good for TV display, and with great fun, zany animations")
+## The couch games: Wisecrackers and Weigh Off (2026-12-30; Tim: "add a quiplash and nonsensory party game knockoff to party games ... really polished, good for TV display, and with great fun, zany animations")
 
-- **What was asked** (Tim, 2026-12-29 and 30): two party games for the TV; That's the Spot! has three rounds, always on a
+- **What was asked** (Tim, 2026-12-29 and 30): two party games for the TV; Weigh Off has three rounds, always on a
   scale (a written answer, a drawn answer, then two concepts with one drawing between them); "really cool and slick
   transition screens too between rounds as players get ready"; "some good background puzzle music. That's fun with sound
   effects too". Only the kinds of rules are shared with other party games: names, characters, prompts, art, tunes and
