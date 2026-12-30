@@ -353,6 +353,17 @@ var GameIcon = (function () {
         circ(12, 6.4, 2.5, B, ' stroke="' + K + '" stroke-width="1.1"') + circ(11.2, 5.6, .8, W, ' opacity=".7"') +
         circ(20.6, 19.6, 1.3, W, ' stroke="' + K + '" stroke-width="1"') + circ(22.4, 22, .8, W, ' stroke="' + K + '" stroke-width=".9"');
     },
+    wisecrackers: function () {   // a round snack cracker laughing at its own joke, with a wedge of cheese
+      var d = '', i, a; for (i = 0; i <= 22; i++) { a = i * 2 * Math.PI / 22; d += (i ? 'A1.7 1.7 0 0 1 ' : 'M') + (10.6 + Math.cos(a) * 9.3).toFixed(2) + ' ' + (10.6 + Math.sin(a) * 9.3).toFixed(2); }
+      return path(d + 'Z', '#f4b84e', ' stroke="' + K + '" stroke-width="1.3" stroke-linejoin="round"') + circ(7.4, 8, 1.5, K) + circ(13.8, 8, 1.5, K) + path('M5.4 11.6h10.4c0 3.6-2.2 5.6-5.2 5.6s-5.2-2-5.2-5.6z', K) + path('M7.6 15.8c1.6-1.5 4.4-1.5 6 0-1.7 1.9-4.3 1.9-6 0z', R) +
+        circ(10.6, 3.6, .7, '#b9772a') + path('M12.6 22.4l9-7.4c1.5 2 1.9 4.6 1.6 7.4z', Y, ' stroke="' + K + '" stroke-width="1.2" stroke-linejoin="round"') + circ(20.4, 19.9, 1.1, O);
+    },
+    weighoff: function () {   // a beam that has tipped, with a weight hanging from each end
+      var s = ' stroke="' + K + '" stroke-width="1.2" stroke-linejoin="round"';
+      return path('M12 7l3.4 14.5H8.6z', '#a8672f', s) + line('M4.4 6.5v3', K, 1.6) + line('M18.6 9v3', K, 1.6) +
+        '<g transform="rotate(11 12 7)">' + rect(1.4, 4.6, 21.2, 4.6, 2.3, Y, s) + circ(12, 6.9, 1.4, R, s) + '</g>' +
+        circ(4.4, 11.4, 2.7, W, s) + path('M16.8 12.2h3.6l1.7 6.4h-7z', '#2fb5a8', s);
+    },
     madlibs: function (c) { return line('M3 6h18M3 12h7M3 18h12', K, 2) + line('M12.5 12.5h8', c, 2.6) + path('M16.5 21.5l1-3.4 4.6-4.6a1.5 1.5 0 0 1 2.1 2.1l-4.6 4.6z', O); },
     riddlestories: function (c) { return circ(10, 10, 6.5, 'none', ' stroke="' + K + '" stroke-width="2.4"') + line('M15 15l6.5 6.5', K, 3) + txt('?', 9, c, 10.3, 10); },
     conversation: function (c) { return circ(5, 12, 2.6, c) + circ(12, 12, 2.6, c) + circ(19, 12, 2.6, c); },

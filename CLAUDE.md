@@ -1603,6 +1603,60 @@ Underlying principles for everything:
 - **The board and card are drawn after Tim's reference photos** (what is printed on the game keeps its look): a white watercolor sheet, level 1 a blue quarter circle top left, the numbered circles snaking to an exit arrow (laid out for each screen by `layBoard`/`boardGeo`, every level's pawns clear of the circles over it), glossy pawns in seat colors; the card's three speech bubbles and "Or make up your own question!". Calliope's cards go in `games/mindmeld/questions-hm.js` as `HIVEMIND_CARDS = [{qs: [{q, n, a} x3]}]` (empty until Tim photographs his cards; the house questions are dealt three to a card). The card's comic portrait is left off (Calliope's art, not redrawn).
 - Credit: "Hive Mind was designed by Richard Garfield and is published by Calliope Games. Used with permission." and at How to play's foot "Hive Mind is a trademark of Compound Fun, Inc."
 
+## The couch games: Wisecrackers and Weigh Off (2026-12-30; Tim: "add a quiplash and nonsensory party game knockoff to party games ... really polished, good for TV display, and with great fun, zany animations")
+
+- **What was asked** (Tim, 2026-12-29 and 30): two party games for the TV; Weigh Off has three rounds, always on a
+  scale (a written answer, a drawn answer, then two concepts with one drawing between them); "really cool and slick
+  transition screens too between rounds as players get ready"; "some good background puzzle music. That's fun with sound
+  effects too"; up to 12 players; "a real tactile feeling of all the animations ... well beyond basic animations"; "all the
+  stuff is kind of playfully witty"; a family-friendly filter and no repeats over 6 months; an ElevenLabs announcer (he
+  picked "Ed") who never reads a prompt; and everything on the TV "readable from 15 feet away, like a 50-inch TV". Only the kinds of rules are shared with other party games: names, characters, prompts, art, tunes and
+  sounds are all our own. Keep it that way: never copy a prompt, a character or a sound from another party game.
+- **Files**: the shell both share is `games/couch/` (`core.js` the state in plain JSON, `couch.js` the page, `couch.css`,
+  `sound.js` the synthesizer and every sound effect, `music.js` the tunes, `juice.js` springs, bodies, cords, chains, and
+  shards, `lines.js` everything the announcer says, `voice.js` picks and plays it, `voice/` the clips); each game is `games/<id>/` (`core.js` rules,
+  `data.js` prompts, `art.js` characters in SVG, `show.js` scenes, wipes, phone screens, How to play and the record;
+  `doodles.js` the computer players' drawings) with a page `games/<id>.html` that ends in `Couch.run(...def)`. Join page
+  `join/index.html` (games.timbrown.xyz/join, four letters). History `hist/couch.js`. Demos `games/demos/<id>.js`.
+- **Three ways to play, one engine** (`G.mode`): `tv` (this device is only the show; phones join by QR code or code),
+  `each` (Play online: everyone sees the show and their own controls), `one` (one device goes round, writing and drawing
+  behind `Kit.handoff`). 3 to 12 players, computer players fill the empty seats. The host's device runs the game
+  (`act`, `advance`, `plan`) over `online.js`; a guest only gets `pub` (what the show draws) and `you` (its own screen).
+  Never put a secret (who wrote it, which notch it is) in `pub` before its scene.
+- **It has to survive a living room**: a phone that locks or reloads goes back to its own seat (`<id>_seat_dev`), one that
+  is away more than a few seconds isn't waited for, someone who joins late is dealt in from the next round and votes
+  until then, and a TV that reloads opens the same table under the same code (`<id>_live_dev`, `Online.host({code})`).
+- **A scene** is `SC[phase]` in show.js, given a stage helper (`W.at` timers, `W.sfx`, `W.burst`, `W.fit`), and is torn down
+  whole when the phase key changes. Scene timings come from the core (`C.go(G, phase, ms)`), so a scene that needs longer
+  gets it there. Reduced motion sets `.cz.calm`: every scene must still make sense with nothing moving.
+- **Sizes**: the show lays out for wide, boxy, tall and short (`.wide .boxy .tall .squat .short`); text is measured by
+  `W.fit`, never cut. On the TV everything is sized from the screen's height (`--u`, 1/90 of it): nothing anybody has to
+  read is under about 4.2 of these units, with 12 players too, so long rows of names stagger in two (`.two`) and a name
+  plate turns over to show a number (`S.plate`). Fine detail belongs on the phones.
+- **Motion** (`juice.js`): what moves has weight. `S.world()` holds bodies (`W.body`, `W.hold`, `.toss`, `.kick`) and
+  cords (`W.cord`, kinds `chain` and `cheese`) that swing, stretch, and drag; CSS easing is only for small things
+  (`CouchJuice.spring`). Weigh Off: guesses hang by a chain from the notch and matching ones hook onto each other.
+  Wisecrackers: a vote is a slice thrown at a cracker, still joined to its voter by a string of melted cheese.
+- **Weigh Off's points** (`PAY`; Tim: "i think it scales smaller the farther you get from the right answer"): on the notch
+  1,000, then 750, 500, 350, 250, 150, 100, 75, 50, and 25 at nine off. A confident guess adds 1,000 on the notch or next
+  to it and loses 500 when it misses by more than one. Round 3 doubles everything. Nobody goes below zero. The clue's
+  author earns up to 1,000 by the share of guesses within a notch.
+- **What the host says** (`lines.js`): `S.say(key)` picks a line nobody has heard this game and the longest ago before
+  that; the words are always in the bubble, so sound is never needed. Muting the announcer is the microphone button or V.
+  Tim, hearing the same shout too often: "way too many 'total crumble!' quotes". So no line comes back in a game (`pick`: with
+  none left the host stays quiet), no two lines for a moment open with the same words, and the big letters for a cracker
+  that lost every vote take a different callout each time (`calls` in data.js, dealt by the core). Reword a line and it needs a new clip: `scripts/couch-voice.md`; `node scripts/couch-sim.js voice` lists what's missing.
+- **Prompts** (`data.js`): the family-friendly ones come first (`nF`, `nP`, `nW`, `nR` mark where they end). With the
+  switch off, up to half of a show comes from the grown-up ones. What was shown is kept by the hash of its words
+  (`couch_seen_<id>`, merged across his devices in sync.js), and a show takes unseen prompts first, then the ones seen
+  longest ago (`core.fresh`). With six players the family ones alone last two shows a week for six months.
+- **Music** (`music.js`, `song()`): chords, a melody and players' parts written as text; nothing is downloaded. The writing
+  and guessing tunes are puzzle music (plucked figures that keep turning, a music box, a clock in the drums) and speed up
+  for the last ten seconds (`CouchSound.hurry`). M mutes; the levels (`MV`, `LV`) were measured, so a new sound needs its own.
+- **Checks**: `node scripts/couch-sim.js` plays about 1,700 whole games of both with every table size.
+  `window.__couch` is the test hook (`tv`, `each`, `one`, `act`, `advance`, `hold`). TV keys: M mute, V the announcer, P pause, F full
+  screen, N the next scene, Enter starts.
+
 ## Flashcards (2026-12-08; Tim: "a flashy customizeable flashcard app with fun blocky modern style ... AI generated ... claude and openai ... have AI evaluate what a better ... set of responses is")
 
 - `games/flashcards.html` (catalog id `flashcards`, Puzzles, 1 player), the app in `games/flashcards/app.js`, the importer

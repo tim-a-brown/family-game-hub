@@ -2809,6 +2809,8 @@
     scrabble:      { felt: ['#1f5c4c', '#143f34', '#0d2d25'], wood: ['#8f5a2e', '#5a3417'] },
     applestoapples:{ felt: ['#245069', '#173a4f', '#0f2a3a'], back: ['#b3122e', '#e4475d'], wood: ['#8a4b2a', '#5e2f18'] },
     mindmeld:    { felt: ['#2b3f73', '#1c2b55', '#131e3e'], wood: ['#c39563', '#8f6236'] },
+    wisecrackers:{ felt: ['#8a3a22', '#5e2413', '#3d160b'], wood: ['#c98a45', '#8a5522'] },
+    weighoff:    { felt: ['#2450cf', '#1c3f9e', '#12286b'], wood: ['#c98743', '#7b4524'] },
     bridge:      { felt: ['#1e5a47', '#123d30', '#0b2a20'], back: ['#16264f', '#b48a3c'], wood: ['#5a3a24', '#34200f'] }
   };
   function applyTheme(id) {
@@ -4434,10 +4436,12 @@
     var page = location.pathname.replace(/^.*\//, '');
     var col = gid === 'chess' ? 'chessRooms' : gid === 'lorcana' ? 'lorcanaRooms' : window.TurnNet ? 'turnRooms' : window.Online ? 'arcadeRooms' : null;
     if (!col) return;
-    var others = (S2.links() || {}).others || {}, ppl = Object.keys(others).map(function (k) { return others[k]; }).filter(function (r) { return r && !r.off && !r.gone && r.code && r.hs; });
+    var others = (S2.links() || {}).others || {}, ppl = Object.keys(others).map(function (k) { return others[k]; }).filter(function (r) { return r && !r.off && !r.gone && r.code && r.hs; }), own = (S2.links() || {}).own;
+    // (and this account's own show on a TV, for the couch games: the host's phone joins it as a player)
+    if (col === 'arcadeRooms' && own && own.code) ppl.push({ code: own.code, name: (lsGet('my_name', '') || '').trim() || 'Your', own: true });
     if (!ppl.length) return;
     Promise.all(ppl.map(function (p) { return linkTag(p.code); })).then(function (tags) {
-      var who = {}; tags.forEach(function (t, i) { if (t) who[t] = ppl[i].name; });
+      var who = {}, mine = null; tags.forEach(function (t, i) { if (t) { who[t] = ppl[i].name; if (ppl[i].own) mine = t; } });
       var keys = Object.keys(who).slice(0, 10); if (!keys.length) return [];
       return S2.restQuery(col, col === 'turnRooms' ? 'lk' : 'host.lk', keys, 20).then(function (rows) {
         var now = Date.now(), out = [], myDev = null; try { myDev = JSON.parse(lsGet('online_dev', 'null')); } catch (e) {}
@@ -4448,8 +4452,8 @@
             if (d.game !== gid || d.status !== 'open' || hs.dev === myDev || n >= (d.max || 2) || !who[d.lk] || now - (d.at || 0) > 7 * 864e5) return;
             out.push({ who: who[d.lk], at: d.at || 0, live: false, n: n, max: d.max || 2, href: page + '?join=' + x.id });
           } else if (col === 'arcadeRooms') {
-            if (d.game !== gid || (d.status !== 'open' && d.status !== 'playing') || h.dev === myDev || (d.n || 1) >= (d.max || 2) || now - (d.at || 0) > 90000 || !who[h.lk]) return;
-            out.push({ who: who[h.lk], at: d.at || 0, live: true, playing: d.status === 'playing', n: d.n || 1, max: d.max || 2, href: page + '?online=1&join=' + x.id });
+            if (d.game !== gid || (d.status !== 'open' && d.status !== 'playing') || h.dev === myDev || (d.n || 1) >= (d.max || 2) || now - (d.at || 0) > 90000 || !who[h.lk] || (h.lk === mine && !/TV$/.test(h.name || ''))) return;
+            out.push({ who: who[h.lk], own: h.lk === mine, at: d.at || 0, live: true, playing: d.status === 'playing', n: d.n || 1, max: d.max || 2, href: page + '?online=1&join=' + x.id });
           } else {
             if (d.status !== 'waiting' || d.guest || h.dev === myDev || !who[h.lk] || now - (d.at || 0) > 30 * 864e5) return;
             out.push({ who: who[h.lk], at: d.at || 0, live: false, n: 1, max: 2, href: page + '?online=1' });
@@ -5258,7 +5262,7 @@
           if (one) L.push('solo'); if (hi > 1) L.push('pass');
         }
       }
-      if (netOk) L.push('own'); if (o.tv) L.push('tv'); if (o.alt) L.push('alt');
+      if (netOk) L.push('own'); if (o.tv) L[o.tv.first ? 'unshift' : 'push']('tv'); if (o.alt) L.push('alt');
       if (game && game.score && game.score !== pageKey() && !DEMO) L.push('score');
       return L;
     }
@@ -5369,10 +5373,12 @@
         var st = el('button', { type: 'button', class: 'k-mxs' + (starred ? ' on' : ''), 'aria-pressed': String(starred), 'data-osk-keep': '1', html: icon('star') + '<span>Save</span>', onclick: function () { starred = !starred; st.classList.toggle('on', starred); st.setAttribute('aria-pressed', String(starred)); sfx('tap'); haptic('light'); } });
         grid.appendChild(el('div', { class: 'k-mxg' }, [inp, st, el('button', { type: 'button', class: 'k-mxa', 'data-osk-keep': '1', 'aria-label': 'Add', html: icon('check'), onclick: function () { newPerson(inp); } })]));
       }
+      // (on the TV: whoever is in the room joins with a phone, so there is nobody to seat here but the computer)
+      if (way === 'tv') { adding = false; grid = el('div', { class: 'k-mxtv' }, [el('i', { html: wayPic('own') }), el('b', { text: 'Everyone joins with a phone' })]); }
       card.appendChild(grid);
       // partners: who sits with whom; one seat, then another, and the two change places
       var sides = teamsAt(state.count);
-      if (sides && sides.some(function (x) { return x.length > 1; })) {
+      if (way !== 'tv' && sides && sides.some(function (x) { return x.length > 1; })) {
         var row = el('div', { class: 'k-mxv', role: 'group', 'aria-label': 'Sides' });
         sides.forEach(function (sd, k) {
           if (k) row.appendChild(el('i', { text: 'vs' }));
@@ -5415,6 +5421,7 @@
     function whoSays() {
       var L = table(), n = L.filter(function (x) { return !x.bot; }).length, b = L.length - n;
       if (P.names === false) return state.count + (state.count === 1 ? ' player' : ' players');
+      if (way === 'tv') return b ? 'Phones + ' + b : 'Phones join';
       var rb = b + (b === 1 ? ' robot' : ' robots'), me = avKey(lsGet('my_name', '')), first = L[0].n && avKey(L[0].n) !== me ? L[0].n : '';
       if (n === 1) return b ? (first && first.length < 6 ? first : first ? '1' : 'You') + ' + ' + rb : first || 'Just you';
       if (b) return n + ' + ' + rb;
@@ -5454,7 +5461,8 @@
       var T = [], pw = extras().some(function (c) { return c.getAttribute('data-mx') === 'way'; });
       if (P && range()[1] > 0 && !(P.names === false && range()[0] === range()[1])) {
         var L = table(), f = el('span', { class: 'k-few' }), top = L.length > 5 ? 4 : 5;
-        L.forEach(function (x, i) { if (i >= top) return; var c = playerColor(i); f.appendChild(x.bot ? botFace(lvWord(i), c) : x.n ? avEl(x.n, null, c) : el('span', { class: 'avatar', style: { '--c': c, color: inkFor(c) }, text: i === 0 && P.names !== false ? 'Y' : String(i + 1) })); });
+        if (way === 'tv') f.appendChild(el('span', { class: 'avatar k-few-ph', html: icon('phone') }));   // (everyone's own phone)
+        L.forEach(function (x, i) { if (i >= top || (way === 'tv' && !x.bot)) return; var c = playerColor(i); f.appendChild(x.bot ? botFace(lvWord(i), c) : x.n ? avEl(x.n, null, c) : el('span', { class: 'avatar', style: { '--c': c, color: inkFor(c) }, text: i === 0 && P.names !== false ? 'Y' : String(i + 1) })); });
         if (L.length > top) f.appendChild(el('span', { class: 'k-few-n', text: '+' + (L.length - top) }));
         T.push(['who', 'Who', f, whoSays()]);
       }
@@ -5491,7 +5499,7 @@
     function mixStart() {
       var ask = null; try { ask = new URLSearchParams(location.search).get('way'); } catch (e) {}
       if (P && !state.count) state.count = Math.min(range()[1], Math.max(range()[0], saved.count || P.count || range()[0]));
-      var L = wayList(), want = ask || (/^(own|alt|tv)$/.test(saved.way || '') ? saved.way : null);
+      var L = wayList(), want = ask || (/^(own|alt|tv)$/.test(saved.way || '') ? saved.way : o.tv && o.tv.first && !saved.mode ? 'tv' : null);
       renderSeats();
       if (want && !scorer && L.indexOf(want) >= 0) { if (want === 'solo') { if (hereWay() !== 'solo') setSolo(); } else if (want === 'pass') setPass(); else if (want !== 'score') { way = want; renderSeats(); } }
       else if (ask && ownModes) { var om = o.modes.filter(function (m) { return ownWay(m) === ask; })[0]; if (om) { state.mode = om.id; renderSeats(); } }
@@ -5778,7 +5786,7 @@
           var seated = x.max > 2 ? x.n + ' of ' + x.max + ' seats are taken' : 'One seat is waiting for you';
           joinBox.appendChild(el('button', { type: 'button', class: 'k-join', 'aria-label': 'Join ' + poss(x.who) + ' table', onclick: function () { sfx('pop'); haptic('medium'); location.href = x.href; } }, [
             avMarked(x.who, 'var(--accent)'),
-            el('span', { class: 'k-join-tx' }, [el('b', { text: 'Join ' + poss(x.who) + ' table' }), el('small', { text: x.live ? (x.playing ? 'They are playing now' : 'They are waiting to start') : seated })]),
+            el('span', { class: 'k-join-tx' }, [el('b', { text: x.own ? 'Join the show on your TV' : 'Join ' + poss(x.who) + ' table' }), el('small', { text: x.own ? (x.playing ? 'It has already started' : 'It is waiting to start') : x.live ? (x.playing ? 'They are playing now' : 'They are waiting to start') : seated })]),
             el('span', { class: 'k-who-go', html: icon('right') })]));
         });
       });
@@ -7373,7 +7381,7 @@
   // The list (profile menu) opens a game's page with ?defaults=1: its normal setup screen, saving instead of
   // starting (see EDIT_DEFAULTS at the top). The choices land in gn_setup_<id>, the same place a game remembers
   // its last setup, with a short summary (sum) for the list. SETUP_PAGES: the pages that call Kit.setup.
-  var SETUP_PAGES = ['applestoapples', 'arrowjam', 'asteroids', 'axisallies-score', 'axisallies', 'baccarat', 'backgammon', 'boardwalk', 'battleship', 'bingo', 'blackjack', 'boggle', 'breakout', 'bridge', 'candymatch', 'carmen', 'centipede', 'checkers', 'chess', 'xiangqi', 'chinesecheckers', 'codebreaker', 'connectfour', 'conversation', 'craps', 'crazytower', 'cribbage', 'crossyroad', 'cubehopper', 'dealornodeal', 'dominoes', 'dotsboxes', 'euchre-ai', 'euchre', 'farkle', 'five-crowns', 'fivecrownss-ai', 'flappybird', 'flip7-ai', 'flip7', 'galaga', 'goblindefenders', 'gin-rummy-ai', 'junglehunt', 'gin-rummy', 'go', 'hangman', 'hearts-ai', 'hearts', 'horserace', 'hotdogstand', 'invaders', 'jokerrun', 'lorcana-play', 'lorcana', 'lrc', 'madlibs', 'mahjong', 'mahjong4', 'mancala', 'marbles', 'marblesolitaire', 'mathpuzzles', 'mazes', 'mysteries', 'oregon', 'logicgrid', 'truthlies', 'ciphers', 'riddles', 'memorymatch', 'minesweeper', 'minigolf', 'othello', 'lines-of-action', 'pacman', 'paddleball', 'paigow', 'peggle', 'phase10-ai', 'phase10', 'pinball', 'pinochle', 'plinko', 'poker', 'pokersquares', 'pressyourluck', 'riddlestories', 'rook-ai', 'rook', 'roulette', 'sandlot', 'scorecard', 'scrabble', 'shellgame', 'slidepuzzle', 'slots', 'snake', 'solitaire', 'spades-ai', 'spades', 'sudoku', 'tetris', 'mindmeld', 'monopoly', 'tetrinet', 'donkeykong', 'threecardpoker', 'tictactoe', 'trivia', 'wheeloffortune', 'willycrash', 'wizard-ai', 'wizard', 'wordscramble', 'wordsearch', 'wouldyourather', 'yahtzee', 'gofish', 'spanishone', 'war', 'canasta', 'crazy8s', 'waxpack', 'shogi', 'abalone', 'twixt', 'blokus', 'entropy', 'boku', 'kamisado', 'pacru', 'continuo'];
+  var SETUP_PAGES = ['applestoapples', 'arrowjam', 'asteroids', 'axisallies-score', 'axisallies', 'baccarat', 'backgammon', 'boardwalk', 'battleship', 'bingo', 'blackjack', 'boggle', 'breakout', 'bridge', 'candymatch', 'carmen', 'centipede', 'checkers', 'chess', 'xiangqi', 'chinesecheckers', 'codebreaker', 'connectfour', 'conversation', 'craps', 'crazytower', 'cribbage', 'crossyroad', 'cubehopper', 'dealornodeal', 'dominoes', 'dotsboxes', 'euchre-ai', 'euchre', 'farkle', 'five-crowns', 'fivecrownss-ai', 'flappybird', 'flip7-ai', 'flip7', 'galaga', 'goblindefenders', 'gin-rummy-ai', 'junglehunt', 'gin-rummy', 'go', 'hangman', 'hearts-ai', 'hearts', 'horserace', 'hotdogstand', 'invaders', 'jokerrun', 'lorcana-play', 'lorcana', 'lrc', 'madlibs', 'mahjong', 'mahjong4', 'mancala', 'marbles', 'marblesolitaire', 'mathpuzzles', 'mazes', 'mysteries', 'oregon', 'logicgrid', 'truthlies', 'ciphers', 'riddles', 'memorymatch', 'minesweeper', 'minigolf', 'othello', 'lines-of-action', 'pacman', 'paddleball', 'paigow', 'peggle', 'phase10-ai', 'phase10', 'pinball', 'pinochle', 'plinko', 'poker', 'pokersquares', 'pressyourluck', 'riddlestories', 'rook-ai', 'rook', 'roulette', 'sandlot', 'scorecard', 'scrabble', 'shellgame', 'slidepuzzle', 'slots', 'snake', 'solitaire', 'spades-ai', 'spades', 'sudoku', 'tetris', 'mindmeld', 'monopoly', 'tetrinet', 'donkeykong', 'threecardpoker', 'tictactoe', 'trivia', 'wheeloffortune', 'willycrash', 'wizard-ai', 'wizard', 'wordscramble', 'wordsearch', 'wouldyourather', 'yahtzee', 'gofish', 'spanishone', 'war', 'canasta', 'crazy8s', 'waxpack', 'shogi', 'abalone', 'twixt', 'blokus', 'entropy', 'boku', 'kamisado', 'pacru', 'continuo', 'wisecrackers', 'weighoff'];
   function setupPageOf(g) {
     if (g.play && SETUP_PAGES.indexOf(g.play) >= 0) return g.play;
     if (g.score && SETUP_PAGES.indexOf(g.score) >= 0) return g.score;

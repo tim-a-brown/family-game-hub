@@ -3471,3 +3471,7 @@ html.k-kb .setup.k-mix.k-mix > .k-seats{padding-bottom:12px;}
 .k-mxi-t .k-few:has(> :nth-child(7)) > *:not(:first-child){margin-left:calc(var(--s) * -.68);}
 @media (max-width:430px){.k-mxr:has(> :nth-child(5):last-child){flex-wrap:nowrap;gap:0;} .k-mxr:has(> :nth-child(5):last-child) .k-mxo{width:38px;} .k-mxr:has(> :nth-child(5):last-child) .botav{width:33px;height:33px;}}
 @media (max-width:340px){.k-mxl.k-mxl button{font-size:.72rem;letter-spacing:-.03em;padding-inline:1px;overflow-wrap:normal;}}
+/* on the TV: the phones that join, over the computer's row */
+.k-mxtv{display:flex;align-items:center;gap:12px;} .k-mxtv i{flex:none;width:104px;border-radius:12px;overflow:hidden;background:#93e3cf;line-height:0;} .k-mxtv i svg{width:100%;height:auto;} .k-mxtv b{font:800 1.05rem/1.2 var(--display);}
+.k-mxtv + .k-mxb{margin-top:12px;padding-top:12px;border-top:2px dashed var(--mdash);}
+.k-few .avatar.k-few-ph{background:#93e3cf;color:#0b0a1a;display:grid;place-items:center;} .k-few-ph .ico{width:62%;height:62%;}

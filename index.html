@@ -2007,7 +2007,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     var tix = [];
     tabs.forEach(function (x) {
       var seats = x.max > 2 ? x.n + ' of ' + x.max + ' seats taken' : 'One seat is waiting';
-      var t = Kit.ticket({ label: 'Join ' + Kit.poss(x.who) + ' table', p: { w: 'own' } }, x.live ? (x.playing ? 'Playing now' : 'Waiting to start') : seats, function () { Kit.sfx('pop'); leaving(); location.href = x.href; }, g.name);
+      var t = Kit.ticket({ label: x.own ? 'Join the show on your TV' : 'Join ' + Kit.poss(x.who) + ' table', p: { w: x.own ? 'tv' : 'own' } }, x.live ? (x.playing ? 'Playing now' : 'Waiting to start') : seats, function () { Kit.sfx('pop'); leaving(); location.href = x.href; }, g.name);
       t.classList.add('join'); t.setAttribute('aria-label', 'Join ' + Kit.poss(x.who) + ' ' + g.name + ' table, ' + seats); tix.push(t);
     });
     if (live) tix.push(Kit.ticket(live, ago(live.ts), function () { go(live.file || g.play); }, g.name));
@@ -2777,6 +2777,8 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     if (document.visibilityState === 'hidden') { ftStop(); return; }
     var L = FGHSync.links() || {}, others = L.others || {};
     var ppl = Object.keys(others).map(function (k) { return others[k]; }).filter(function (r) { return r && !r.off && !r.gone && r.code && r.hs; });
+    // (and a couch game this account has on a TV: the same person's phone finds it here too)
+    if (L.own && L.own.code) ppl.push({ code: L.own.code, name: (get('my_name', '') || '').trim() || 'Your', own: true });
     var key = ppl.map(function (p) { return p.code + ':' + p.name; }).sort().join('|');
     if (key === FT.key && (FT.unsub.length || FT.poll || FT.keys || !ppl.length)) { if (FT.keys && !FT.quick) ftQuick(key, FT_COLS); return; }   // nothing changed (log only changes); coming back: look at once
     ftStop(); FT.key = key; FT.keys = null;
@@ -2816,22 +2818,22 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     try { myDev = JSON.parse(get('online_dev', 'null')); } catch (e) {}
     ftDocs('arcadeRooms').forEach(function (x) {   // the online games: live tables with a seat free (some take players mid-game)
       var d = x.d, h = d.host || {};
-      if ((d.status !== 'open' && d.status !== 'playing') || h.dev === myDev || (d.n || 1) >= (d.max || 2) || now - (d.at || 0) > 90000 || !who[h.lk]) return;
+      if ((d.status !== 'open' && d.status !== 'playing') || h.dev === myDev || (d.n || 1) >= (d.max || 2) || now - (d.at || 0) > 90000 || !who[h.lk] || (who[h.lk].own && !/TV$/.test(h.name || ''))) return;
       if (newest[h.dev] && newest[h.dev].at >= (d.at || 0)) return;
       var g = findGame(d.game) || {};
-      newest[h.dev] = { at: d.at || 0, item: { id: d.game, code: x.code, at: d.at || 0, live: true, playing: d.status === 'playing', info: d.info || '', n: d.n || 1, max: d.max || 2, who: who[h.lk].name, href: 'games/' + (g.play || d.game) + '.html?online=1&join=' + x.code } };
+      newest[h.dev] = { at: d.at || 0, item: { id: d.game, code: x.code, at: d.at || 0, live: true, playing: d.status === 'playing', info: d.info || '', n: d.n || 1, max: d.max || 2, who: who[h.lk].name, own: !!who[h.lk].own, href: 'games/' + (g.play || d.game) + '.html?online=1&join=' + x.code } };
     });
     Object.keys(newest).forEach(function (k) { out.push(newest[k].item); });
     [['chessRooms', 'chess'], ['lorcanaRooms', 'lorcana']].forEach(function (z) {   // Chess and Lorcana tables wait for an opponent (days, even)
       ftDocs(z[0]).forEach(function (x) {
         var d = x.d, h = d.host || {};
-        if (d.status !== 'waiting' || d.guest || h.dev === myDev || !who[h.lk] || now - (d.at || 0) > 30 * 864e5) return;
+        if (d.status !== 'waiting' || d.guest || h.dev === myDev || !who[h.lk] || who[h.lk].own || now - (d.at || 0) > 30 * 864e5) return;
         out.push({ id: z[1], code: x.code, at: d.at || 0, live: false, who: who[h.lk].name, href: 'games/' + (z[1] === 'chess' ? 'chess' : 'lorcana-play') + '.html?online=1' });
       });
     });
     ftDocs('turnRooms').forEach(function (x) {   // turn-based tables (turnnet.js) taking players: no rush, they wait for days
       var d = x.d, h = (d.seats || [])[0] || {}, n = (d.seats || []).filter(function (st) { return st && !st.bot; }).length, g = findGame(d.game);
-      if (!g || d.status !== 'open' || h.dev === myDev || n >= (d.max || 2) || !who[d.lk] || now - (d.at || 0) > 7 * 864e5) return;
+      if (!g || d.status !== 'open' || h.dev === myDev || n >= (d.max || 2) || !who[d.lk] || who[d.lk].own || now - (d.at || 0) > 7 * 864e5) return;
       out.push({ id: d.game, code: x.code, at: d.at || 0, live: false, n: n, max: d.max || 2, who: who[d.lk].name, href: 'games/' + (g.play || d.game) + '.html?join=' + x.code });
     });
     out = out.filter(function (x) { return findGame(x.id); });

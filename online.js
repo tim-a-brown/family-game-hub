@@ -300,7 +300,7 @@
   var NAT_MSG = 'Couldn’t connect to the other device. Check that both devices are online, then try again.';
 
   // ── Host a table ────────────────────────────────────────────────────────
-  // opts: {game, name, max, info, accept(info) -> true | 'reason'}
+  // opts: {game, name, max, info, accept(info) -> true | 'reason', code (open this device's own table again)}
   function host(opts) {
     if (noRtc()) return Promise.reject(new Error('This browser can’t play online.'));
     var t = T(), me = dev(), max = opts.max || 2;
@@ -395,8 +395,17 @@
     }
     // the link tag and the check that the code is free run side by side (nothing waits on the other)
     var tagP = myTag(), tries = 0;
-    function attempt() {
-      var code = code4();
+    // (opts.code: a table this device already had, opened again under the same letters after its page was loaded again, so
+    // the people at it find it where it was; if the letters have gone to somebody else, a new code)
+    function reopen() {
+      return t.get(opts.code).then(function (r) {
+        if (!r || r.game !== opts.game || !r.host || r.host.dev !== me) { var c = opts.code; opts.code = null; return r ? attempt() : attempt(c); }
+        return t.update(opts.code, { status: 'open', n: 1, at: Date.now(), by: me }).then(function () { return opts.code; });
+      });
+    }
+    function attempt(want) {
+      if (opts.code) return reopen();
+      var code = want || code4();
       var data = tagP.then(function (lk) {
         var h = { name: String(opts.name || 'Player').slice(0, 20), dev: me };
         if (lk) h.lk = lk;   // so the people linked to you see it's your table
