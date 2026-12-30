@@ -1248,7 +1248,7 @@ html.bk{--tabg:#1d1940;--tabi:var(--ink);}
 .home{--padr:calc(var(--safe-r) + var(--tabw) + 12px);padding-left:max(12px,var(--safe-l));padding-right:var(--padr);}
 .filters{margin-left:calc(0px - max(12px,var(--safe-l)));padding-left:max(12px,var(--safe-l));margin-right:calc(0px - var(--padr));padding-right:var(--padr);}
 @media (min-width:700px){:root:not(.hdk) .home{max-width:none;padding-left:max(20px,var(--safe-l));--padr:calc(var(--safe-r) + var(--tabw) + 18px);} :root:not(.hdk) .filters{margin-left:calc(0px - max(20px,var(--safe-l)));padding-left:max(20px,var(--safe-l));}}
-#tabs{position:fixed;z-index:30;right:0;top:calc(var(--safe-t) + var(--dh));bottom:0;box-sizing:border-box;width:calc(var(--tabw) + var(--safe-r));padding:8px 0 max(12px,calc(var(--safe-b) - 6px)) 0;display:flex;flex-direction:column;gap:3px;background:var(--tabg);box-shadow:inset 2px 0 0 var(--tabi);touch-action:none;-webkit-user-select:none;user-select:none;}
+#tabs{position:sticky;top:calc(var(--safe-t) + var(--dh));height:calc(100vh - var(--safe-t) - var(--dh));height:calc(100dvh - var(--safe-t) - var(--dh));pointer-events:auto;box-sizing:border-box;width:calc(var(--tabw) + var(--safe-r));padding:8px 0 max(12px,calc(var(--safe-b) - 6px)) 0;display:flex;flex-direction:column;gap:3px;background:var(--tabg);box-shadow:inset 2px 0 0 var(--tabi);touch-action:none;-webkit-user-select:none;user-select:none;}
 #tabs[hidden]{display:none;}
 /* (a finger on the tabs never scrolls the page: Tim, 2026-12-30. The phone's own scroll bar would lie over them, and holding
    it scrolls too, so a touch screen shows none; the tab you are in says where you are) */
@@ -1309,7 +1309,7 @@ html.bk{--tabg:#1d1940;--tabi:var(--ink);}
 @media (max-width:360px){.filters .srow .surprise .lbl{display:none;}}
 @media (min-width:640px){.secb{padding:0 14px;gap:8px;} .secb:not(.on) > b{display:inline;}}
 /* the ways to play, a picture each, and the daily puzzles at the row's end */
-.ways{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:2px 0 4px;}
+.ways{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:2px 6px 4px 0;}
 .wayb,.ways .dlbtn.dlbtn.dlbtn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--text);font:700 .76rem/1.1 var(--font);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:visible;}
 .wayb i,.dlbtn i.dlp{display:grid;place-items:center;width:100%;height:46px;box-sizing:border-box;border:var(--mb);border-color:var(--ink,rgba(0,0,0,.4));border-radius:12px;background:var(--wc);box-shadow:var(--ms);overflow:hidden;font-style:normal;color:#0b0a1a;}
 .wayb i .k-way{width:100%;height:100%;}
@@ -1320,7 +1320,7 @@ html.bk{--tabg:#1d1940;--tabi:var(--ink);}
 .dlbtn i.dlp .ico{width:19px;height:19px;color:inherit !important;}
 .dlbtn i.dlp::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:var(--p,0%);background:#22c55e;}
 .dlbtn.all-done i.dlp{background:#9df0bb;}
-@media (min-width:640px){.ways{gap:12px;margin:4px 0 8px;} .wayb i,.dlbtn i.dlp{height:64px;} .wayb,.ways .dlbtn.dlbtn.dlbtn{font-size:.92rem;}}
+@media (min-width:640px){.ways{gap:12px;margin:4px 6px 8px 0;} .wayb i,.dlbtn i.dlp{height:64px;} .wayb,.ways .dlbtn.dlbtn.dlbtn{font-size:.92rem;}}
 @media (min-width:900px){.ways{grid-auto-columns:minmax(0,132px);justify-content:start;}}
 @media (max-height:500px) and (min-width:600px){.wayb i,.dlbtn i.dlp{height:42px;}}
 
@@ -1378,10 +1378,12 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
    drawer front's height, --dpad the room under it at the foot of the screen, clear of the rounded corners. */
 :root{--dh:90px;--dpad:max(calc(var(--safe-b) + 6px),18px);--drl:var(--w12,rgba(255,255,255,.14));}
 html[data-theme="light"]{--drl:rgba(20,16,50,.2);} html[data-theme="parchment"]{--drl:rgba(60,40,10,.24);} html.bk{--drl:var(--ink);}
-/* the drawer's one flat color (Tim, 2026-12-30: "just like a different color or something, just so it was distinctive from the other
-   background color"): the logo's teal, deep on a dark page and pale on a light one, plum on Forest's green. No texture. */
-:root{--drw:#134f53;--tabg:#0c3538;} html.bk{--drw:#0e7270;--tabg:#094f4e;} html[data-theme="forest"]{--drw:#46306b;--tabg:#2f1f4b;}
-html[data-theme="light"]{--drw:#a9ded8;--tabg:#86c4bd;} html[data-theme="parchment"]{--drw:#a5cdc0;--tabg:#83b1a3;}
+/* the drawer's one flat color, a dark blue in every theme (Tim, 2026-12-30: "just like a different color or something", then
+   "instead of teal, do a dark blue"). What stands on it is light, on a light page too. */
+:root{--drw:#153f80;--tabg:#0d2856;} html.bk{--drw:#103f86;--tabg:#0a2857;} html[data-theme="forest"]{--drw:#1a4287;--tabg:#112c5c;}
+html[data-theme="light"]{--drw:#234f96;--tabg:#173768;} html[data-theme="parchment"]{--drw:#28497f;--tabg:#1a3158;}
+html:is([data-theme="light"],[data-theme="parchment"]) :is(.grip,.wayb,#dlbtn,#list > .sec > .sec-h > h2,.drawer .foot,.drawer .empty){color:#fff;}
+html:is([data-theme="light"],[data-theme="parchment"]) #list > .sec > .sec-h > :is(.n,.sec-ed,.sec-ed .ico){color:rgba(255,255,255,.82);}
 .home{--hl:max(12px,var(--safe-l));--hr:var(--padr);--fpad:max(14px,var(--safe-l),var(--safe-r));padding-top:0;padding-bottom:0;overflow-anchor:none;max-width:none;}
 @media (min-width:700px){:root:not(.hdk) .home{--hl:max(20px,var(--safe-l));--fpad:max(24px,var(--safe-l),var(--safe-r));}}
 :root.hdk .home{--hl:var(--dk-pad,32px);--hr:var(--dk-padr,70px);--fpad:32px;}
@@ -1392,6 +1394,7 @@ html[data-theme="light"]{--drw:#a9ded8;--tabg:#86c4bd;} html[data-theme="parchme
   margin:0 calc(0px - var(--hr)) 0 calc(0px - var(--hl));padding:calc(var(--safe-t) + 12px) max(var(--fpad),calc((100% - 1320px) / 2)) var(--fgap);}
 .front > *{flex:none;} .front > .lk-banner{margin:0;} .front > .lk-banner b{white-space:normal;}
 html.dr-up .front{visibility:hidden;}
+.front > :is(.mine,.tray,.lk-banner){opacity:var(--fro,1);}   /* (they fade as the drawer rises, so no tile or ribbon stands over its edge) */
 .fr-dim{position:absolute;inset:0;z-index:9;background:#05040f;opacity:0;pointer-events:none;}
 
 /* the twelve: three across and four down on a phone, as tall as the screen gives them; four by three on a tablet held upright,
@@ -1451,8 +1454,8 @@ html.bk .tray{background:#1a1638;}
 #filters{position:sticky;top:var(--safe-t);bottom:var(--dpad);z-index:20;display:block;box-sizing:border-box;pointer-events:auto;margin:0 calc(0px - var(--hr)) 0 calc(0px - var(--hl));padding:0 max(16px,var(--safe-r)) 12px max(16px,var(--safe-l));
   border-radius:26px 26px 0 0;background:var(--drw);box-shadow:0 -2px 0 var(--drl),0 -14px 26px -14px rgba(0,0,0,.7);}
 #filters::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:calc(var(--dpad) + 2px);background:var(--drw);transition:opacity .16s;}
-html.dr-on #filters::after{opacity:0;pointer-events:none;}
-html.dr-up #filters{border-radius:0;box-shadow:0 2px 0 var(--drl);}
+html.dr-mv #filters::after{opacity:0;pointer-events:none;}
+html.dr-up #filters{border-radius:0;box-shadow:none;} html.dr-in #filters{box-shadow:0 10px 12px -10px rgba(0,0,0,.6);}
 #dr-cap{position:fixed;z-index:19;left:0;right:0;top:0;height:calc(var(--safe-t) + 1px);background:var(--drw);opacity:0;pointer-events:none;} html.dr-up #dr-cap{opacity:1;pointer-events:auto;}
 .grip{display:grid;place-items:center;width:100%;height:30px;margin:0;padding:0;border:0;background:none;color:var(--text);cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;}
 .grip::before{content:"";position:absolute;inset:-12px 0 -2px;}
@@ -1464,17 +1467,20 @@ html.dr-on .grip svg{transform:rotateX(180deg);animation:none;}
 html:root:not(.bk):not(.ng-x) #filters .search .input,html:not(.bk) #filters .secb:not(.on),html:not(.bk) #filters .secs button:not(.on){background:var(--bg-2);}
 html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{cursor:text;}
 @media (max-width:899px){#filters .secs{padding-right:calc(var(--tabw) - 4px);}}
-.drawer{position:relative;z-index:10;box-sizing:border-box;min-height:100vh;min-height:100lvh;margin:0 calc(0px - var(--hr)) 0 calc(0px - var(--hl));padding:12px var(--hr) calc(var(--safe-b) + 40px) var(--hl);background:var(--drw);}
+.drawer{position:relative;z-index:10;box-sizing:border-box;min-height:100vh;min-height:100lvh;margin:-3px calc(0px - var(--hr)) 0 calc(0px - var(--hl));padding:15px var(--hr) calc(var(--safe-b) + 40px) var(--hl);background:var(--drw);}   /* (3px up under its front, so no line shows between the two) */
 .drawer #list > .sec:first-child{margin-top:18px;}
 /* (typing: what it finds comes straight under the search) */
 .drawer.finding > .ways:not(:has(.on)){display:none;}
-#tabs{transition:transform .22s cubic-bezier(.3,.7,.2,1),visibility 0s;} html:not(.dr-on) #tabs{transform:translateX(calc(100% + 12px));visibility:hidden;transition:transform .18s ease-in,visibility 0s .18s;}
-@media (prefers-reduced-motion:reduce){#tabs,html:not(.dr-on) #tabs{transition:none;}}
+/* the binder tabs are fixed to the drawer and ride with it, under its front, so they never lie over the search row or past its
+   edge at any point on the way (Tim, 2026-12-30: "some overlapping issues with the drawer and sidebar"). #tabrail runs from the
+   drawer's top (drMeasure) to the end of the page and the strip is sticky inside it, so the phone moves both as one */
+.home{position:relative;} #tabrail{position:absolute;z-index:25;right:0;bottom:0;box-sizing:border-box;width:calc(var(--tabw) + var(--safe-r));padding-top:var(--dh);pointer-events:none;}
+#tabs{transition:opacity .14s,visibility 0s;} html:not(.dr-mv) #tabs{opacity:0;visibility:hidden;transition:opacity .1s,visibility 0s .1s;}
 /* a phone held sideways: a slimmer front, the tabs the whole height beside it, the tray's name beside its cards */
 @media (max-height:500px){
   :root{--dh:70px;--dpad:max(calc(var(--safe-b) - 4px),12px);}
   .grip{height:18px;} .grip svg{height:11px;} #filters{padding-bottom:6px;border-radius:20px 20px 0 0;} #filters .srow{height:46px;} .filters .srow :is(.surprise,.secb){min-height:46px;}
-  html.dr-on #filters{padding-right:calc(var(--hr) + 4px);} #filters .secs{padding-right:0;} #tabs{top:0;}
+  #filters{padding-left:calc(var(--hr) + 4px);padding-right:calc(var(--hr) + 4px);} #filters .secs{padding-right:0;} #tabrail{padding-top:0;} #tabs{top:0;height:100vh;height:100dvh;border-radius:0 20px 0 0;} html.dr-up #tabs{border-radius:0;}
   .front{gap:9px;padding-top:7px;} .front .top :is(.vbtn,.me,.logo){width:34px;height:34px;} :root:not(.ng-x) .front .top h1{font-size:1.35rem;} .front .top .hi{display:none;}
   .mine > .sec > .sec-h{top:5px;height:36px;} .front > .mine{--tg:10px;--tmin:62px;--tmax:130px;--tf:1;--tn:27px;} .front:has(> .tray:not([hidden])) > .mine{--gp:8px;} .mine .mt{border-radius:14px;} .mine .mt .gi{padding-bottom:3px;} .mine .mt .tx{border-radius:0 0 13px 13px;} html.bk .mine .mt .tx{border-radius:0 0 11px 11px;}
   .tray{display:flex;align-items:center;gap:12px;padding:0 10px 0 12px;} .tray[hidden]{display:none;} :root .tray .sec-h{flex:none;margin:0;} :root:root .tray .sec-h::before{display:none;} .tray .rail{flex:1;min-width:0;} .tray .sec-h :is(.n,h2){display:none;} html.bk:root:root .tray .sec-h h2{display:none;}
@@ -1524,9 +1530,9 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
     <div class="empty" id="empty">No games match that. Try another search.</div>
     <div class="foot">games.timbrown.xyz</div>
   </div>
+  <div id="tabrail"><nav id="tabs" aria-label="Sections" hidden></nav></div>
 </div>
 <i id="dr-cap" aria-hidden="true"></i>
-<nav id="tabs" aria-label="Sections" hidden></nav>
 
 <script src="diag.js" defer></script>
 <script>
@@ -2044,6 +2050,7 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
   function tabMeasure() {
     var key = tabSig + '|' + innerWidth + 'x' + innerHeight; if (tabRects && key === tabRectKey) return tabRects;
     var c = tabNav.cloneNode(true), B = [].slice.call(c.children); c.setAttribute('aria-hidden', 'true'); c.style.visibility = 'hidden';
+    var L = tabNav.getBoundingClientRect(); c.style.position = 'fixed'; c.style.top = L.top + 'px'; c.style.height = L.height + 'px';
     B.forEach(function (b) { b.removeAttribute('aria-current'); }); document.body.appendChild(c);
     tabRects = B.map(function (b) { b.setAttribute('aria-current', 'true'); var r = b.getBoundingClientRect(); b.removeAttribute('aria-current'); return [r.top, r.bottom]; });
     c.remove(); tabRectKey = key; return tabRects;
@@ -2160,7 +2167,7 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
     DR.top = parseFloat(cs.top) || 0; DR.d = Math.round(h - DR.top);
     DR.s = Math.max(0, Math.round(h - (innerHeight - DR.head - (parseFloat(cs.bottom) || 0))));
     if (DR.s < 3) DR.s = 0;
-    $('front').style.top = -DR.s + 'px';
+    $('front').style.top = -DR.s + 'px'; $('tabrail').style.top = h + 'px';
     if (was && was !== DR.d && y >= was - 1) window.scrollTo(0, y + DR.d - was);   // (the home screen behind it grew or shrank: what you are looking at stays)
     drFrame();
   }
@@ -2170,7 +2177,9 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
     if (Math.abs(y - DR.y) > .5) DR.dir = y > DR.y ? 1 : -1;
     DR.y = y;
     $('fr-dim').style.opacity = (p * .6).toFixed(3);
+    $('front').style.setProperty('--fro', Math.max(0, Math.min(1, (.72 - p) / .42)).toFixed(3));
     var on = p > .82, up = y >= DR.d - 1;
+    root.classList.toggle('dr-mv', y > DR.s + 3); root.classList.toggle('dr-in', y > DR.d + 6);
     if (on !== root.classList.contains('dr-on')) {
       root.classList.toggle('dr-on', on);
       $('grip').setAttribute('aria-expanded', String(on)); $('grip').setAttribute('aria-label', on ? 'Back to the home screen' : 'All games');
@@ -2208,6 +2217,8 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
   ['touchstart', 'touchend', 'touchcancel'].forEach(function (t) {
     window.addEventListener(t, function (e) {
       DR.touch = e.touches.length;
+      // (a tile drawn again under the finger takes its touchend with it, off the page: hear it there too, or the drawer waits for ever)
+      if (t === 'touchstart') ['touchend', 'touchcancel'].forEach(function (u) { e.target.addEventListener(u, function (x) { if (e.target.isConnected) return; DR.touch = x.touches.length; clearTimeout(DR.t); DR.t = setTimeout(drSettle, 110); }, { once: true, passive: true }); });
       if (t === 'touchstart') { if (DR.run) { cancelAnimationFrame(DR.run); DR.run = 0; } }
       else if (!DR.touch) { clearTimeout(DR.t); DR.t = setTimeout(drSettle, 110); }
     }, { passive: true, capture: true });

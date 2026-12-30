@@ -1196,9 +1196,13 @@ Underlying principles for everything:
   - The tray (`#cont-sec`, `renderRail`, `kpLayout`) is one row of cards that slides: your move online (gold), a linked friend's open
     table (green, `tableBox`), then games left part way and online games waiting on someone (`netBox`), newest first. Hidden when
     empty. It took the place of the open tables' banner, the online games' bars and Keep playing's two rows.
-  - **The drawer is one flat color, and nothing else on the page has it** (Tim, 2026-12-30: "make the drawer look distinct from
-    grid", then of a wood one, "Gross ... just like a different color or something"): teal in the default look (`--drw`, with
-    `--tabg` for the tabs' strip), deep on a dark page and pale on a light one, plum on Forest's green. No grain, no fittings.
+  - **The drawer is one flat dark blue in every theme, and nothing else on the page is** (Tim, 2026-12-30: "make the drawer look
+    distinct from grid", of a wood one "Gross ... just like a different color or something", of a teal one "instead of teal, do a dark
+    blue"): `--drw`, with `--tabg` for the tabs' strip. What stands straight on it is white, on Light and Parchment too. No grain, no fittings.
+  - **The tabs are part of the drawer** (Tim, 2026-12-30: "some overlapping issues with the drawer and sidebar"): `#tabs` is sticky in
+    `#tabrail`, which starts at the drawer's top (`drMeasure`), so the two move as one and the strip stands under the search row at
+    every point of the way (held sideways it stands beside it, and `#filters` keeps that width clear on both sides). Never put it back to
+    `position:fixed`. The tiles behind fade as the drawer rises (`--fro`), and `.drawer` tucks 3px up under its front so no line shows.
   - **Clear page over the drawer** (Tim, 2026-12-30: "so that it's clear that their tiles don't continue underneath the drawer"):
     `--fgap` under the last thing on the front, and only whole rows: `frontRows` counts how many fit (`DR.n`: twelve, or nine or six
     on a small phone with the tray showing), and the favorites past them lead the drawer. The front itself never scrolls.
