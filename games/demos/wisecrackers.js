@@ -43,7 +43,7 @@
       await D.wait(1500);
       await D.set(function () { on(); });
       await D.wait(4200);
-      await D.say('Every slice went to you. That’s a total crumble, worth 250 points more.', { pos: 'bottom', wait: 3600 }); D.clear();
+      await D.say('Every slice went to you, and that’s worth 250 points more.', { pos: 'bottom', wait: 3600 }); D.clear();
       await D.set(function () { on(); });
       await D.wait(3000);
       await D.set(function () { on(); X.core.act(G(), 1, { t: 'vote', v: 1 }); X.changed(); });

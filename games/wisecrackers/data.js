@@ -990,6 +990,8 @@ Write the review your kids would leave of you|One star, said “we’ll see”|G
 Whisper something at the very fancy wedding, during the vows|I dated both of them|Is it bad luck to eat now?|Blink twice, Jeremy|I bet fifty on the bride running|Her “something borrowed” is my dress|My tights are leaving without me
 `;
   function rows(s) { return s.split('\n').filter(function (l) { return l.trim(); }).map(function (l) { return l.split('|').map(function (x) { return x.trim(); }); }); }
-  var D = { prompts: rows(P + PG), dips: rows(F + FG), nP: rows(P).length, nF: rows(F).length };
+  var D = { prompts: rows(P + PG), dips: rows(F + FG), nP: rows(P).length, nF: rows(F).length,
+    // what the big letters say over a cracker that lost every vote (one apiece in a game: core.js, G.calls)
+    calls: ['Total|crumble!', 'Clean|plate!', 'Crumb|city!', 'Burnt|toast!', 'Snack|attack!', 'All the|cheese!', 'Flat as|bread!', 'Crunch|time!', 'Dust|bunny!', 'Half|baked!', 'Bye-bye|biscuit!', 'Extra|crispy!', 'Broom,|please!', 'One big|bite!', 'Upper|crust!', 'Cheese|storm!'] };
   if (typeof module === 'object' && module.exports) module.exports = D; else root.WISE_DATA = D;
 })(typeof self !== 'undefined' ? self : this);

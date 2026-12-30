@@ -8,19 +8,19 @@
 //   .off() / .set(on); .stop(); .left() ms of the line being said now
 (function () {
   'use strict';
-  var KEY = 'couch_voice_dev', HEARD = 'couch_heard_dev', gid = '', said = {}, heard = null, raw = {}, now = null, tries = 0, lastPick = '';
+  var KEY = 'couch_voice_dev', HEARD = 'couch_heard_dev', gid = '', said = {}, heard = null, raw = {}, now = null, tries = 0;
   function id(t) { var h = 0x811c9dc5, i; for (i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return ((h >>> 0) % 60466176).toString(36); }
   function off() { try { return localStorage.getItem(KEY) === '0'; } catch (e) { return false; } }
   function pool(keys) { var L = window.CouchLines || {}, l = []; [].concat(keys).forEach(function (k) { l = l.concat((L[gid] || {})[k] || [], (L.all || {})[k] || []); }); return l; }
   function when() { if (!heard) { try { heard = JSON.parse(localStorage.getItem(HEARD) || '{}'); } catch (e) { heard = {}; } } return heard; }
-  // Never the same line twice in a game while there are others; between games, the ones heard longest ago come first
+  // Never the same line twice in a game (with none left, nothing is said); between games, the ones heard longest ago come first
   function pick(keys) {
     var l = pool(keys), W = when(); if (!l.length) return '';
-    var f = l.filter(function (t) { return !said[t]; }); if (!f.length) { l.forEach(function (t) { delete said[t]; }); f = l.filter(function (t) { return t !== lastPick; }); if (!f.length) f = l; }
+    var f = l.filter(function (t) { return !said[t]; }); if (!f.length) return '';
     f = f.map(function (t) { return [t, W[id(t)] || 0, Math.random()]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2]; }).slice(0, Math.max(3, Math.ceil(f.length / 2)));
     return f[Math.floor(Math.random() * f.length)][0];
   }
-  function note(t) { said[t] = 1; lastPick = t; var W = when(), n = (W._ || 0) + 1; W._ = n; W[id(t)] = n; try { localStorage.setItem(HEARD, JSON.stringify(W)); } catch (e) {} }
+  function note(t) { said[t] = 1; var W = when(), n = (W._ || 0) + 1; W._ = n; W[id(t)] = n; try { localStorage.setItem(HEARD, JSON.stringify(W)); } catch (e) {} }
   function get(t) { var k = id(t); if (raw[k]) return raw[k]; return raw[k] = fetch('couch/voice/' + k + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(function (e) { delete raw[k]; if (!e) raw[k] = Promise.resolve(null); return null; }); }
   function warm() { if (off() || tries++) return; var l = []; [gid, 'all'].forEach(function (g) { var L = (window.CouchLines || {})[g] || {}; Object.keys(L).forEach(function (k) { l = l.concat(L[k]); }); }); var go = function () { var t = l.shift(); if (t && !off()) get(t).then(function () { setTimeout(go, 60); }); }; go(); go(); }
   function est(t) { return 700 + t.length * 58; }

@@ -15,7 +15,7 @@
   function mult(G) { return G.round === 2 ? 2 : 1; }
   function begin(G) {
     G.rounds = +G.opts.rounds === 1 ? 1 : 2; G.round = 0; G.used = G.used || []; G.best = []; G.stat = {};
-    G.players.forEach(function (p, i) { p.score = 0; p.was = 0; p.from = 0; G.stat[i] = { sweep: 0, swept: 0, v: 0, m: 0, store: 0 }; });
+    G.calls = null; G.players.forEach(function (p, i) { p.score = 0; p.was = 0; p.from = 0; G.stat[i] = { sweep: 0, swept: 0, v: 0, m: 0, store: 0 }; });
     nextRound(G);
   }
   function nextRound(G) {
@@ -87,7 +87,7 @@
     if (m.jinx) {} else if (m.walk !== null) m.pts[m.walk] = POT * x;
     else if (t) [0, 1].forEach(function (s) {
       m.pts[s] = Math.round(POT * x * v[s].length / t / 10) * 10;
-      if (v[s].length === t && t >= 2) { m.sweep = s; m.pts[s] += SWEEP * x; stat(G, m.p[s]).sweep++; stat(G, m.p[1 - s]).swept++; }
+      if (v[s].length === t && t >= 2) { m.sweep = s; if (!G.calls || !G.calls.length) G.calls = C.shuffle(C.range(D.calls.length)); m.call = G.calls.pop(); m.pts[s] += SWEEP * x; stat(G, m.p[s]).sweep++; stat(G, m.p[1 - s]).swept++; }
       else if (v[s].length > v[1 - s].length) m.pts[s] += WIN * x;
     });
     [0, 1].forEach(function (s) {
@@ -176,7 +176,7 @@
     else if (G.phase === 'match' || G.phase === 'vote' || G.phase === 'tally') {
       var m = G.m[G.at];
       P.sk = 'm' + G.round + '-' + G.at; P.q = m.text; P.a = m.ans; P.store = m.store; P.jinx = m.jinx; P.walk = m.walk; P.voters = voters(G); P.voted = Object.keys(m.votes).map(Number); P.n = [G.at + 1, G.m.length]; P.miss = m.told ? G.miss : 0;
-      if (G.phase === 'tally') { P.by = m.p; P.v = m.v; P.pts = m.pts; P.sweep = m.sweep; }
+      if (G.phase === 'tally') { P.by = m.p; P.v = m.v; P.pts = m.pts; P.sweep = m.sweep; P.call = m.call; }
     } else if (/^dip/.test(G.phase)) {
       var d = G.pot; P.sk = 'dip'; P.q = d.text; P.items = d.order.map(function (i) { return { i: i, a: d.ans[i], store: d.store[i] }; }); P.voted = Object.keys(d.votes).map(Number); P.at = d.at; P.miss = G.phase === 'dip' ? G.miss : 0;
       if (G.phase === 'dipped') { P.rank = d.rank; P.pts = d.pts; P.got = d.got; P.rankAt = d.rankAt; }

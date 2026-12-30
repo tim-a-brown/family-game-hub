@@ -551,3 +551,4 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .tall .wc-rest.two{right:calc(var(--u)*13);gap:calc(var(--u)*.8) 0;}.tall .wc-rest.two .wc-rr{width:calc(var(--u)*6.8);}.tall .wc-rest.two .wc-rr i{font-size:calc(var(--u)*2.3);}
 .squat .wc-aw{top:auto;bottom:calc(var(--u)*17);left:calc(var(--u)*3);width:calc(var(--u)*50);}
 .squat .wc-rest.two ~ .wc-aw,.squat .wc-crown:has(.wc-rest.two) .wc-aw{display:none;}
+.tall .wc-tc{top:calc(var(--u)*70);z-index:12;}.tall .wc-tc.l{top:calc(var(--u)*32);}.squat .wc-tc{top:calc(var(--u)*47);}.squat .wc-tc.l{top:calc(var(--u)*24);}

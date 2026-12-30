@@ -1655,7 +1655,9 @@ Underlying principles for everything:
   author earns up to 1,000 by the share of guesses within a notch.
 - **What the host says** (`lines.js`): `S.say(key)` picks a line nobody has heard this game and the longest ago before
   that; the words are always in the bubble, so sound is never needed. Muting the announcer is the microphone button or V.
-  Reword a line and it needs a new clip: `scripts/couch-voice.md`; `node scripts/couch-sim.js voice` lists what's missing.
+  Tim, hearing the same shout too often: "way too many 'total crumble!' quotes". So no line comes back in a game (`pick`: with
+  none left the host stays quiet), no two lines for a moment open with the same words, and the big letters for a cracker
+  that lost every vote take a different callout each time (`calls` in data.js, dealt by the core). Reword a line and it needs a new clip: `scripts/couch-voice.md`; `node scripts/couch-sim.js voice` lists what's missing.
 - **Prompts** (`data.js`): the family-friendly ones come first (`nF`, `nP`, `nW`, `nR` mark where they end). With the
   switch off, up to half of a show comes from the grown-up ones. What was shown is kept by the hash of its words
   (`couch_seen_<id>`, merged across his devices in sync.js), and a show takes unseen prompts first, then the ones seen
