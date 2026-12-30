@@ -2023,29 +2023,71 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   // A finger on the tabs is read here from start to end and never left to the browser's own tap, which an iPhone drops as
   // soon as a finger rolls a few px on a page that holds the drag back (Tim, 2026-12-30: "the binder tabs don't register
   // touches in most of the space"). The tab is the one under the finger as it lands, by height alone, so the gaps, the edge
-  // of the screen and a tab's rim all count; it goes there when the finger lifts near where it landed or still on that tab.
-  // A drag along the tabs scrolls nothing and goes nowhere. A mouse, a key and VoiceOver come by the click.
+  // of the screen and a tab's rim all count; it goes there when the finger lifts. A mouse, a key and VoiceOver come by the click.
+  // **A finger that slides** (Tim, 2026-12-30: "as I slide up and down, the tab would switch from one category to the other")
+  // takes the lit tab with it and the page stands at each section as it changes, once a frame, with no glide. By height
+  // alone: past the first or last tab it stays on that one, and well off to the side (80px) it waits for the finger to come back. A
+  // dimmed tab is passed over. The tab it is on holds on for 4px past its step, so a finger resting between two never flickers.
   var tabTap = 0, tabF = null;
   function tabHit(id) { Kit.sfx('tap'); Kit.haptic('light'); tabGo(id); }
-  function tabUnder(y) {
-    var best = null, far = 12;
+  function tabUnder(y, reach) {
+    var best = null, far = reach || 12;
     [].forEach.call(tabNav.children, function (b) { var r = b.getBoundingClientRect(), d = Math.max(r.top - y, y - r.bottom, 0); if (d < far) { far = d; best = b; } });
     return best;
   }
+  // (the lit tab is the tall one with its name, so the others move under the finger as it goes. The slide never reads the
+  // live tabs: a hidden copy of the strip is lit tab by tab once, and each step ends where the finger is on the lit tab both
+  // before and after the change)
+  var tabRects = null, tabRectKey = '';
+  function tabMeasure() {
+    var key = tabSig + '|' + innerWidth + 'x' + innerHeight; if (tabRects && key === tabRectKey) return tabRects;
+    var c = tabNav.cloneNode(true), B = [].slice.call(c.children); c.setAttribute('aria-hidden', 'true'); c.style.visibility = 'hidden';
+    B.forEach(function (b) { b.removeAttribute('aria-current'); }); document.body.appendChild(c);
+    tabRects = B.map(function (b) { b.setAttribute('aria-current', 'true'); var r = b.getBoundingClientRect(); b.removeAttribute('aria-current'); return [r.top, r.bottom]; });
+    c.remove(); tabRectKey = key; return tabRects;
+  }
+  function tabMap(f) {
+    var R = tabMeasure(), n = R.length, B = f.B = [].slice.call(tabNav.children), i = B.indexOf(f.b || tabUnder(f.y, 1e9)), j;
+    f.E = R.map(function (r, k) { return k < n - 1 ? R[k + 1][0] + (r[1] - R[k + 1][0]) * (k + 1) / n : 1e9; });
+    // (the tab it came down on keeps the finger for a little way, so a tap that rolls stays with it)
+    var g = Math.min(24, (R[n - 1][1] - R[0][0]) / n * .7);
+    if (i < n - 1) { f.E[i] = Math.max(f.E[i], f.y + g); for (j = i + 1; j < n - 1; j++) f.E[j] = Math.max(f.E[j], f.E[j - 1] + 12); }
+    if (i > 0) { f.E[i - 1] = Math.min(f.E[i - 1], f.y - g); for (j = i - 2; j >= 0; j--) f.E[j] = Math.min(f.E[j], f.E[j + 1] - 12); }
+  }
+  function tabAlong(f, y) {
+    var k = 0, at = f.B.indexOf(f.at); while (y >= f.E[k]) k++;
+    return at >= 0 && y > (at ? f.E[at - 1] : -1e9) - 4 && y < f.E[at] + 4 ? f.at : f.B[k];
+  }
+  function tabSlide() {
+    var f = tabF; if (!f) return; f.run = 0;
+    if (f.at && f.px < tabNav.getBoundingClientRect().left - 80) return;
+    var b = tabAlong(f, f.py); if (!b || b === f.at || b.disabled || !b.isConnected) return;
+    var id = b.dataset.tab;
+    cancelAnimationFrame(tabRun); f.at = b; tabHold = id; tabSnap = Date.now() + 1400; tabLight(id); Kit.haptic('light');
+    tabRead(); window.scrollTo(0, Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, Math.round(tabTops[tabIds.indexOf(id)] - tabHead - 8))));
+  }
+  function tabFinger(e) { return tabF && [].filter.call(e.changedTouches, function (t) { return t.identifier === tabF.n; })[0]; }
   tabNav.addEventListener('touchstart', function (e) {
     if (e.cancelable) e.preventDefault();
-    if (e.touches.length > 1) { tabF = null; return; }
-    var t = e.changedTouches[0]; tabF = { n: t.identifier, x: t.clientX, y: t.clientY, b: tabUnder(t.clientY) };
+    if (tabF && [].some.call(e.touches, function (t) { return t.identifier === tabF.n; })) return;   // (a second finger changes nothing)
+    var t = e.changedTouches[0]; tabF = { n: t.identifier, x: t.clientX, y: t.clientY, px: t.clientX, py: t.clientY, b: tabUnder(t.clientY), at: null, on: false, run: 0 };
   }, { passive: false });
-  tabNav.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  tabNav.addEventListener('touchmove', function (e) {
+    if (e.cancelable) e.preventDefault();
+    var t = tabFinger(e), f = tabF; if (!t) return;
+    f.px = t.clientX; f.py = t.clientY;
+    if (!f.on && Math.abs(f.py - f.y) > 10) { f.on = true; tabMap(f); }
+    if (f.on && !f.run) f.run = requestAnimationFrame(tabSlide);
+  }, { passive: false });
   tabNav.addEventListener('touchend', function (e) {
     if (e.cancelable) e.preventDefault();
-    var f = tabF, t = e.changedTouches[0]; tabF = null; tabTap = Date.now();
-    if (!f || !f.b || f.b.disabled || t.identifier !== f.n) return;
-    var dx = Math.abs(t.clientX - f.x), dy = Math.abs(t.clientY - f.y);
-    if (dx < 44 && (dy < 24 || tabUnder(t.clientY) === f.b)) tabHit(f.b.dataset.tab);
+    var t = tabFinger(e), f = tabF; if (!t) return;
+    tabTap = Date.now();
+    if (f.on) { cancelAnimationFrame(f.run); f.px = t.clientX; f.py = t.clientY; tabSlide(); }
+    else if (f.b && !f.b.disabled && Math.abs(t.clientX - f.x) < 44) tabHit(f.b.dataset.tab);
+    tabF = null;
   }, { passive: false });
-  tabNav.addEventListener('touchcancel', function () { tabF = null; });
+  tabNav.addEventListener('touchcancel', function (e) { if (tabFinger(e)) { cancelAnimationFrame(tabF.run); tabF = null; } });
   var tabT = 0;
   window.addEventListener('scroll', function () { if (!tabT) tabT = requestAnimationFrame(function () { tabT = 0; tabSpy(); }); }, { passive: true });
   function tabMoved() {

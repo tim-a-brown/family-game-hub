@@ -1200,11 +1200,15 @@ Underlying principles for everything:
     section, a dimmed one for a section with nothing to show for the search, the way or the number of players. The page's
     right padding (`--padr`, `--dk-padr`) keeps every tile clear of them, so a tap or a swipe on a tile is never a tab's.
     `tabRead` measures where each section starts once and again only when the page changes size, never as it scrolls; a tap
-    (`tabGo`) keeps its tab lit until you scroll yourself, and any touch stops a jump. **A finger dragged on the tabs scrolls
-    nothing** (Tim, 2026-12-30: "it enables the vertical scroll, which needs to be disabled in that area"): `touch-action:none`
+    (`tabGo`) keeps its tab lit until you scroll yourself, and any touch stops a jump. **A finger dragged on the tabs never scrolls
+    the page by itself** (Tim, 2026-12-30: "it enables the vertical scroll, which needs to be disabled in that area"): `touch-action:none`
     and the strip's own touch handlers, so every tab must always fit with no scrolling. **A touch on the strip never waits for
     the browser's click** ("the binder tabs don't register touches in most of the space"): `touchstart` picks the tab at that
-    height, gaps and screen edge included, and `touchend` goes there; `onclick` is for a mouse, a key and VoiceOver. A tab is
+    height, gaps and screen edge included, and `touchend` goes there; `onclick` is for a mouse, a key and VoiceOver. **A finger that
+    slides up or down switches from tab to tab** (Tim, 2026-12-30: "as I slide up and down, the tab would switch from one
+    category to the other"), and the page stands at each section with no glide (`tabSlide`, once a frame). The lit tab is
+    the tall one, so the others move as it changes: `tabMeasure` reads a hidden copy lit tab by tab, `tabMap` sets where
+    each step ends, and the live tabs are never read mid-slide, or a still finger flickers and a tab gets skipped. A tab is
     drawn out to the screen's edge, past the side inset of a phone on its side; a touch screen shows no scroll
     bar on the home page, since the phone's own lies over the tabs. A mouse wheel there still scrolls. The sections filter is gone
     (`gn_home_cats` is left as saved and read by nothing); how many are playing is the people button (`#secbtn`, `gn_home_who`).
