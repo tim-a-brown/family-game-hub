@@ -1200,7 +1200,10 @@ Underlying principles for everything:
     section, a dimmed one for a section with nothing to show for the search, the way or the number of players. The page's
     right padding (`--padr`, `--dk-padr`) keeps every tile clear of them, so a tap or a swipe on a tile is never a tab's.
     `tabRead` measures where each section starts once and again only when the page changes size, never as it scrolls; a tap
-    (`tabGo`) keeps its tab lit until you scroll yourself, and any touch stops a jump. The sections filter is gone
+    (`tabGo`) keeps its tab lit until you scroll yourself, and any touch stops a jump. **A finger dragged on the tabs scrolls
+    nothing** (Tim, 2026-12-30: "it enables the vertical scroll, which needs to be disabled in that area"): `touch-action:none`
+    plus a `touchmove` that stops past 5px, so every tab must always fit with no scrolling; a touch screen shows no scroll
+    bar on the home page, since the phone's own lies over the tabs. A mouse wheel there still scrolls. The sections filter is gone
     (`gn_home_cats` is left as saved and read by nothing); how many are playing is the people button (`#secbtn`, `gn_home_who`).
 - **Keep playing stands in an alley of its own** (Tim, 2026-12-13: "its own gutter/alley with a bit darker bgcolor"):
   `#cont-sec` is a band edge to edge of the window a shade darker than the page (`--alley`; in Blocks #211d44 ruled in ink

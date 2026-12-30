@@ -1368,9 +1368,12 @@ html.bk{--tabg:#1d1940;--tabi:var(--ink);}
 .home{--padr:calc(var(--safe-r) + var(--tabw) + 12px);padding-left:max(12px,var(--safe-l));padding-right:var(--padr);}
 .filters{margin-left:calc(0px - max(12px,var(--safe-l)));padding-left:max(12px,var(--safe-l));margin-right:calc(0px - var(--padr));padding-right:var(--padr);}
 @media (min-width:700px){:root:not(.hdk) .home{max-width:none;padding-left:max(20px,var(--safe-l));--padr:calc(var(--safe-r) + var(--tabw) + 18px);} :root:not(.hdk) .filters{margin-left:calc(0px - max(20px,var(--safe-l)));padding-left:max(20px,var(--safe-l));}}
-#tabs{position:fixed;z-index:30;right:0;top:0;bottom:0;box-sizing:border-box;width:calc(var(--tabw) + var(--safe-r));padding:calc(var(--safe-t) + 8px) var(--safe-r) max(12px,calc(var(--safe-b) - 6px)) 0;display:flex;flex-direction:column;gap:3px;background:var(--tabg);box-shadow:inset 2px 0 0 var(--tabi);touch-action:pan-y;-webkit-user-select:none;user-select:none;}
+#tabs{position:fixed;z-index:30;right:0;top:0;bottom:0;box-sizing:border-box;width:calc(var(--tabw) + var(--safe-r));padding:calc(var(--safe-t) + 8px) var(--safe-r) max(12px,calc(var(--safe-b) - 6px)) 0;display:flex;flex-direction:column;gap:3px;background:var(--tabg);box-shadow:inset 2px 0 0 var(--tabi);touch-action:none;-webkit-user-select:none;user-select:none;}
 #tabs[hidden]{display:none;}
-.tab{flex:1 1 38px;min-height:0;min-width:0;max-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin:0 0 0 5px;padding:0;border:2px solid var(--tabi);border-right:0;border-radius:10px 0 0 10px;background:color-mix(in srgb,var(--tc) 74%,#1d1940);color:#0b0a1a;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:margin .16s,background-color .16s;}
+/* (a finger on the tabs never scrolls the page: Tim, 2026-12-30. The phone's own scroll bar would lie over them, and holding
+   it scrolls too, so a touch screen shows none; the tab you are in says where you are) */
+@media (hover:none) and (pointer:coarse){:root:has(#tabs:not([hidden])){scrollbar-width:none;} :root:has(#tabs:not([hidden]))::-webkit-scrollbar{display:none;width:0;height:0;}}
+.tab{flex:1 1 38px;min-height:0;min-width:0;max-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin:0 0 0 5px;padding:0;border:2px solid var(--tabi);border-right:0;border-radius:10px 0 0 10px;background:color-mix(in srgb,var(--tc) 74%,#1d1940);color:#0b0a1a;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;transition:margin .16s,background-color .16s;}
 .tab i{display:block;line-height:0;} .tab .ico{width:20px;height:20px;}
 .tab span{display:none;writing-mode:vertical-rl;font:800 1rem/1.1 var(--display);white-space:nowrap;}
 .tab[aria-current]{flex:0 0 auto;max-height:none;min-height:38px;margin-left:-7px;padding:10px 0;background:var(--tc);box-shadow:-3px 3px 0 var(--tabi);}
@@ -2015,6 +2018,13 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(function (t) {
     window.addEventListener(t, function (e) { if (!tabHold || (e.target.closest && e.target.closest('#tabs') && t !== 'wheel')) return; cancelAnimationFrame(tabRun); tabHold = ''; tabSnap = 0; }, { passive: true, capture: true });
   });
+  // (a finger dragged along the tabs moves nothing: touch-action says so, and this holds where a browser lets a drag through.
+  // A tap that slips a few px is left alone, so it still goes to its section)
+  var tabY = 0, tabX = 0;
+  tabNav.addEventListener('touchstart', function (e) { tabX = e.touches[0].clientX; tabY = e.touches[0].clientY; }, { passive: true });
+  tabNav.addEventListener('touchmove', function (e) {
+    var t = e.touches[0]; if (e.cancelable && (e.touches.length > 1 || Math.abs(t.clientY - tabY) > 5 || Math.abs(t.clientX - tabX) > 5)) e.preventDefault();
+  }, { passive: false });
   var tabT = 0;
   window.addEventListener('scroll', function () { if (!tabT) tabT = requestAnimationFrame(function () { tabT = 0; tabSpy(); }); }, { passive: true });
   function tabMoved() {
