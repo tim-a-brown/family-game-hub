@@ -1352,8 +1352,9 @@ html.bk .mt.cart{background:#25213f;}
 html:is([data-theme="light"],[data-theme="parchment"]) .sbox{--mtf:#fff;--mti:var(--text);}
 :root.look:not(.ng-x):not(.bk) :is(.sbox .nm,.sbox .nm.two){background:var(--mtf);color:var(--mti);}
 :root.look:not(.ng-x):not(.bk) .sbox .nm .st.ft{color:var(--mti);opacity:.78;}
-html.bk.look:not(.ng-x) :is(.sbox,.shelf.two .sbox){box-sizing:border-box;border:var(--bk-line);border-radius:12px;box-shadow:var(--bk-sh2);}
-html.bk.look:not(.ng-x) :is(.sbox .nm,.sbox .nm.two){margin:0;}
+html.bk.look:not(.ng-x) :is(.sbox,.shelf.two .sbox){box-sizing:border-box;border:var(--bk-line);gap:0;border-radius:12px;box-shadow:var(--bk-sh2);}
+html.bk.look:not(.ng-x) :is(.sbox .nm,.sbox .nm.two){margin:0;padding-top:2px;}
+html.bk.look:not(.ng-x) .sbox .art{box-sizing:border-box;background:var(--h);}
 :root.look:not(.ng-x) .shelf-w > .shelf{margin:0 -3px 0 -2px;padding:2px 3px 6px 2px;scroll-padding-left:2px;}
 /* (more games to the right: the arrow stands in the room beside the cards, over none of them) */
 :root.look:not(.ng-x) .shelf-more{top:0;bottom:6px;right:-11px;width:22px;background:none !important;justify-items:end;}
