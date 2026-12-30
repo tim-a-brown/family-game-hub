@@ -118,6 +118,11 @@
         at: function (ms, fn) { sc.t.push(setTimeout(function () { if (!sc.gone) { try { fn(); } catch (e) { console.error(e); } } }, ms)); },
         fit: function (e, hi, lo, o) { o = o || {}; var f = { e: e, hi: hi, lo: lo || 1.6, box: o.box, px: (o.px || 0) * U, py: (o.py || 0) * U, h: o.h }; fits.push(f); doFit(f); return e; },
         refit: function () { fits.forEach(doFit); },
+        // what the host says, as big as its bubble has room for: --mh is the most it may be high (in u), --mf the largest type
+        bubble: function (b) {
+          var cs = getComputedStyle(b), mh = parseFloat(cs.getPropertyValue('--mh')) || 0, f = parseFloat(cs.getPropertyValue('--mf')) || 4, sp = b.firstChild;
+          for (; f >= 2; f -= .15) { b.style.fontSize = f * U + 'px'; var r = b.getBoundingClientRect(); if ((!mh || b.offsetHeight <= mh * U + 1) && sp.scrollWidth <= sp.clientWidth + 1 && (mh || r.top > U)) break; }
+        },
         // (with less motion asked for, everything is simply where it ends up)
         anim: function (e, kf, o) {
           if (!e || !e.animate) return null; o = Object.assign({ duration: 500, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'both' }, o || {});

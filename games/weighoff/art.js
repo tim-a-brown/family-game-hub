@@ -90,9 +90,9 @@
   function gear(n) { var d = '', i, a, R = 100, q = 82; for (i = 0; i < n; i++) { a = i * 2 * Math.PI / n; [[q, -.5], [R, -.3], [R, .3], [q, .5]].forEach(function (z, k) { var b = a + z[1] * Math.PI / n * 1.1; d += (i || k ? 'L' : 'M') + (100 + Math.cos(b) * z[0]).toFixed(1) + ' ' + (100 + Math.sin(b) * z[0]).toFixed(1); }); } return '<svg viewBox="0 0 200 200" aria-hidden="true"><path fill-rule="evenodd" d="' + d + 'ZM100 38a62 62 0 1 0 .1 0zM100 80a20 20 0 1 1-.1 0z"/><path d="M94 30h12v140H94zM30 94h140v12H30z"/></svg>'; }
 
   function logo() {
-    return '<svg class="tlogo" viewBox="-10 -6 580 300" role="img" aria-label="Weigh Off"><path d="M280-20V60" stroke="#1b1836" stroke-width="16"/><path d="M280-20V60" stroke="#c9cfe6" stroke-width="6" stroke-dasharray="12 8"/><g class="tl-b">' +
+    return '<svg class="tlogo" viewBox="-24 -6 612 300" role="img" aria-label="Weigh Off"><path d="M280-20V60" stroke="#1b1836" stroke-width="16"/><path d="M280-20V60" stroke="#c9cfe6" stroke-width="6" stroke-dasharray="12 8"/><g class="tl-b">' +
       '<path d="M52 66v40M508 66v26" stroke="#1b1836" stroke-width="10"/><rect x="20" y="52" width="520" height="24" rx="12" fill="#f7b52c" stroke="#1b1836" stroke-width="8"/><circle cx="280" cy="64" r="22" fill="#e8402a" stroke="#1b1836" stroke-width="8"/><circle cx="280" cy="64" r="7" fill="#1b1836"/>' +
-      '<g class="tl-w"><text class="b" x="166" y="196" text-anchor="middle">WEIGH</text><text x="166" y="184" text-anchor="middle">WEIGH</text></g><g class="tl-f"><text class="b o" x="452" y="234" text-anchor="middle">OFF</text><text class="o" x="452" y="222" text-anchor="middle">OFF</text></g></g></svg>';
+      '<g class="tl-w"><text class="b" x="154" y="196" text-anchor="middle">WEIGH</text><text x="154" y="184" text-anchor="middle">WEIGH</text></g><g class="tl-f"><text class="b o" x="466" y="234" text-anchor="middle">OFF</text><text class="o" x="466" y="222" text-anchor="middle">OFF</text></g></g></svg>';
   }
   window.WeighArt = { char: char, host: host, beam: beam, slide: slide, stand: stand, gear: gear, logo: logo, looks: 12, K: K };
 })();

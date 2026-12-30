@@ -245,7 +245,7 @@
 .wp-two{display:flex;flex-direction:column;gap:18px;width:100%;}
 .wp-ans{position:relative;min-height:clamp(120px,24vh,230px);width:100%;padding:18px 26px !important;display:grid !important;place-items:center;color:var(--ink) !important;transition:transform .1s;}
 .wp-ans .bg{position:absolute;inset:0;border-radius:26px;background:radial-gradient(circle,#a8641f 0 3px,transparent 3.6px) 18px 14px/64px 46px,#f7c96f;border:4px solid var(--ink);box-shadow:inset 0 0 0 6px #dc9a3d,0 7px 0 var(--ink);}
-.wp-ans .tx{position:relative;font:400 clamp(1.25rem,5.6vw,2.2rem)/1.14 var(--disp);text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 0 6px #f7c96f,0 0 6px #f7c96f,0 0 10px #f7c96f;}
+.wp-ans .tx{position:relative;font:400 clamp(1.25rem,5.6vw,2.2rem)/1.14 var(--disp);text-wrap:balance;overflow-wrap:break-word;max-width:100%;min-width:0;text-shadow:0 0 6px #f7c96f,0 0 6px #f7c96f,0 0 10px #f7c96f;}
 .wp-ans:active{transform:translateY(5px);}
 .wp-slap{position:absolute;width:96px;height:96px;right:6%;top:50%;margin-top:-48px;animation:wpslap .3s cubic-bezier(.3,1.5,.5,1) both;}
 .wp-slap svg{width:100%;height:100%;}
@@ -552,3 +552,79 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .squat .wc-aw{top:auto;bottom:calc(var(--u)*17);left:calc(var(--u)*3);width:calc(var(--u)*50);}
 .squat .wc-rest.two ~ .wc-aw,.squat .wc-crown:has(.wc-rest.two) .wc-aw{display:none;}
 .tall .wc-tc{top:calc(var(--u)*70);z-index:12;}.tall .wc-tc.l{top:calc(var(--u)*32);}.squat .wc-tc{top:calc(var(--u)*47);}.squat .wc-tc.l{top:calc(var(--u)*24);}
+.wc-say > span{display:block;}
+
+/* ── Nothing on top of anything that is read (Tim, 2026-12-30: "a lot of text overlapped by stuff or breaking out of its
+   bounds"). What sits on a cracker sits on its edges: who wrote it along the top, the slices along the bottom, and the
+   words keep the middle. What the Big Cheese says has a strip of its own. scripts/couch-look.js checks. ── */
+.wide{container-type:inline-size;}
+.wc-ck .ck-by,.wide .wc-ck:not(.g) .ck-by,.wide .wc-duel .wc-ck:first-child .ck-by,.wide .wc-ck.g .ck-by,.wide .wc-ck.g.gold .ck-by,.tall .wc-dip .wc-ck.g .ck-by{top:calc(var(--u)*-4.4);left:calc(var(--u)*1);right:auto;padding:0;justify-content:flex-start;}
+.ck-by .wc-guy,.wide .ck-by .wc-guy,.wide .wc-ck.g .ck-by .wc-guy,.tall .ck-by .wc-guy,.tall .wc-ck.g .ck-by .wc-guy{container-type:normal;width:auto;flex-direction:row;align-items:center;}
+.ck-by .wc-guy .wc-sn{width:calc(var(--u)*8.4);flex:none;}
+.ck-by .wc-guy > b,.wide .wc-ck:not(.g) .ck-by .wc-guy > b{margin:0 0 0 calc(var(--u)*-1);font-size:min(calc(var(--u)*4.6),calc(var(--u)*24/(var(--l,6)*.56 + 1)));}
+.wc-ck:not(.g) .ck-w,.tallied .wc-ck:not(.g) .ck-w{inset:calc(var(--u)*5) 7% calc(var(--u)*9.6);transform:none;}
+.wide .wc-duel{top:calc(var(--u)*29.5);height:calc(var(--u)*36);}
+.wc-ck.g .ck-by,.wide .wc-ck.g .ck-by,.wide .wc-ck.g.gold .ck-by{top:calc(var(--u)*-3.6);left:calc(var(--u)*-.6);}
+.wc-ck.g .ck-by .wc-sn{width:calc(var(--u)*6.4);}
+.wide .wc-ck.g .ck-by .wc-guy > b{font-size:min(calc(var(--u)*4),calc(var(--u)*17/(var(--l,6)*.56 + 1)));}
+.wc-ck.g .wc-pts{top:calc(var(--u)*-2.8);}
+.wc-ck.g .ck-sl{bottom:calc(var(--u)*-3.4);}
+.tallied .wc-ck.g .ck-w,.tall .tallied .wc-ck.g .ck-w,.tall .wc-dip.tallied .wc-ck.g .ck-w{transform:scale(.8);}
+.wc-tc,.wide .wc-tc,.tall .wc-tc,.squat .wc-tc{display:flex;flex-direction:column;justify-content:center;}.wc-tc .wc-big{line-height:1.12;}
+.boxy .wc-tc .wc-big{font-size:calc(var(--u)*9);}
+/* what he says */
+.wide .wc-say{--mf:4.2;}
+.wide .wc-lobby .wc-say{--mh:14;}
+.wide .wc-dip .wc-say{--mh:6.6;--mf:4;right:103%;bottom:calc(var(--u)*1);max-width:calc(var(--u)*92);padding:.2em .7em .26em;}
+.wide .wc-dip.tk .wc-foot .wc-guy{opacity:0;}
+.wide .wc-write .wc-say{--mh:34;max-width:calc(var(--u)*22.4);}
+.wide .wc-match .wc-say{--mh:30;max-width:calc(var(--u)*23);}
+.boxy .wc-write .wc-counter{right:calc(var(--u)*25);}
+.boxy .wc-write.two .wc-counter .wc-guy{width:calc(var(--u)*18);--tw:17;}.boxy .wc-write.two .wc-sn{width:calc(var(--u)*14.6);}
+.wide .wc-crown .wc-say{--mh:20;}
+/* the others at the end: each name has the width of two places, and the row keeps off the edges */
+.wide .wc-crown .wc-rest{left:calc(var(--u)*7);right:calc(var(--u)*7);}
+.wide .wc-rr{width:auto;flex:1 1 0;min-width:0;max-width:calc(var(--u)*24);}
+.wide .wc-rest.two .wc-rr .wc-guy > b{font-size:min(calc(var(--u)*4.4),calc((200cqw - var(--u)*28)/var(--n)/(var(--l,6)*.56 + 1.4)));}
+.wide .wc-rest:not(.two) .wc-rr .wc-guy > b{font-size:min(calc(var(--u)*4.4),calc((100cqw - var(--u)*14)/var(--n)/(var(--l,6)*.56 + 1.4)));}
+/* held upright */
+.tall .wc-say{--mf:3.3;--mh:14;}
+.tall .wc-dip .wc-say{right:97%;bottom:16%;max-width:calc(var(--u)*34);}
+.tall .wc-match .wc-say{--mh:12;}
+.tall .wc-match.tk .wc-foot{opacity:0;}.wc-foot{transition:opacity .2s;}
+.tall .ck-by .wc-guy .wc-sn{width:calc(var(--u)*6.4);}
+.tall .wc-ck .ck-by,.tall .wc-dip .wc-ck.g .ck-by{top:calc(var(--u)*-3.4);}
+.tall .wc-ck .ck-by .wc-guy > b{font-size:min(calc(var(--u)*2.8),calc(var(--u)*17/(var(--l,6)*.56 + 1)));}
+.tall .wc-ck.g .ck-by .wc-guy .wc-sn{width:calc(var(--u)*4.6);}
+.tall .wc-ck.g .ck-by .wc-guy > b{font-size:min(calc(var(--u)*2.2),calc(var(--u)*9/(var(--l,6)*.56 + 1)));}
+.tall .wc-ck.g .wc-pts{top:calc(var(--u)*-2.2);}
+.tall .wc-ck.g .ck-sl{bottom:calc(var(--u)*-2);}
+.tall .wc-ck:not(.g) .ck-w,.tall .tallied .wc-ck:not(.g) .ck-w{inset:calc(var(--u)*4) 7% calc(var(--u)*6.4);}
+.squat .wc-lobby .wc-say{--mh:8.5;--mf:2.8;}.squat .wc-write .wc-say{--mh:10;--mf:2.8;}
+.wc-ck.g .wc-pts,.tall .wc-ck.g .wc-pts{top:auto;bottom:calc(var(--u)*-2.6);right:calc(var(--u)*-.6);}
+.boxy .ck-pc.pts{font-size:calc(var(--u)*5);}
+.boxy .wc-ck:not(.g) .ck-by .wc-guy > b{font-size:min(calc(var(--u)*4.2),calc(var(--u)*16/(var(--l,6)*.56 + 1)));}
+.wide .wc-write.two .wc-counter .wc-guy > b{font-size:min(calc(var(--u)*4.4),calc(var(--u)*21/(var(--l,6)*.56 + 1.4)));}
+.boxy .wc-write.two .wc-counter .wc-guy > b{font-size:min(calc(var(--u)*4.4),calc(var(--u)*16.6/(var(--l,6)*.56 + 1.4)));}
+.tall .wc-code i{font-size:calc(var(--u)*3) !important;}.squat .wc-code i{font-size:calc(var(--u)*3.6) !important;}
+.squat .wc-crown .wc-host{width:calc(var(--u)*11);}
+.wide .wc-ck:not(.g) .ck-w,.wide .tallied .wc-ck:not(.g) .ck-w{inset:calc(var(--u)*5) 7% calc(var(--u)*12.4);}
+.short .wc-match .wc-setup{height:calc(var(--u)*15);top:calc(var(--u)*1.6);}
+.short .wc-duel{top:calc(var(--u)*22.6);height:calc(var(--u)*29.5);}
+.short .wc-ck:not(.g) .ck-w,.short .tallied .wc-ck:not(.g) .ck-w{inset:calc(var(--u)*4.6) 6% calc(var(--u)*6.4);}
+.short .wc-match .wc-egg{top:calc(var(--u)*1.4);}
+.short .wc-crown .wc-say{right:102%;bottom:20%;--mh:22;max-width:calc(var(--u)*27);}
+.short .wc-crown .wc-say::after{right:calc(var(--u)*-1.5);bottom:calc(var(--u)*3);border-width:calc(var(--u)*.45) calc(var(--u)*.45) 0 0;}
+.wide .wc-code i{font-size:calc(var(--u)*4.4) !important;}
+.wide .wc-ck.top .wc-pts{bottom:auto;top:calc(100% - var(--u)*1.6);right:calc(var(--u)*1);}
+.short .wc-crown .wc-wn{font-size:calc(var(--u)*5.6);max-width:calc(var(--u)*76);}
+.short .wc-crown .wc-host{width:calc(var(--u)*17);right:calc(var(--u)*2);}
+.short .wc-crown .wc-say{right:-6%;bottom:106%;--mh:16;max-width:calc(var(--u)*52);}
+.short .wc-crown .wc-say::after{right:22%;bottom:calc(var(--u)*-1.5);border-width:0 calc(var(--u)*.45) calc(var(--u)*.45) 0;}
+.short .wc-crown .ttl{font-size:calc(var(--u)*9.4);left:0;right:calc(var(--u)*0);}
+.short .wc-aw{max-width:calc(var(--u)*48);}
+.wp-ans .tx.lw{font-size:clamp(1.05rem,4.7vw,1.9rem);}
+.short .wc-ck.g .ck-w{inset:9% 8% 13%;}
+.tall .wc-ck.top .wc-pts{bottom:auto;top:calc(100% - var(--u)*1);right:calc(var(--u)*.4);}
+.squat .wc-lobby .wc-say{--mh:7.4;max-width:calc(var(--u)*36);}
+.short .wc-pod .wc-guy{width:min(calc(var(--u)*22),calc(var(--u)*50/var(--w)));}
