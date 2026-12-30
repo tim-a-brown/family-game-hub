@@ -1368,20 +1368,20 @@ html.bk{--tabg:#1d1940;--tabi:var(--ink);}
 .home{--padr:calc(var(--safe-r) + var(--tabw) + 12px);padding-left:max(12px,var(--safe-l));padding-right:var(--padr);}
 .filters{margin-left:calc(0px - max(12px,var(--safe-l)));padding-left:max(12px,var(--safe-l));margin-right:calc(0px - var(--padr));padding-right:var(--padr);}
 @media (min-width:700px){:root:not(.hdk) .home{max-width:none;padding-left:max(20px,var(--safe-l));--padr:calc(var(--safe-r) + var(--tabw) + 18px);} :root:not(.hdk) .filters{margin-left:calc(0px - max(20px,var(--safe-l)));padding-left:max(20px,var(--safe-l));}}
-#tabs{position:fixed;z-index:30;right:0;top:0;bottom:0;box-sizing:border-box;width:calc(var(--tabw) + var(--safe-r));padding:calc(var(--safe-t) + 8px) var(--safe-r) max(12px,calc(var(--safe-b) - 6px)) 0;display:flex;flex-direction:column;gap:3px;background:var(--tabg);box-shadow:inset 2px 0 0 var(--tabi);touch-action:none;-webkit-user-select:none;user-select:none;}
+#tabs{position:fixed;z-index:30;right:0;top:0;bottom:0;box-sizing:border-box;width:calc(var(--tabw) + var(--safe-r));padding:calc(var(--safe-t) + 8px) 0 max(12px,calc(var(--safe-b) - 6px)) 0;display:flex;flex-direction:column;gap:3px;background:var(--tabg);box-shadow:inset 2px 0 0 var(--tabi);touch-action:none;-webkit-user-select:none;user-select:none;}
 #tabs[hidden]{display:none;}
 /* (a finger on the tabs never scrolls the page: Tim, 2026-12-30. The phone's own scroll bar would lie over them, and holding
    it scrolls too, so a touch screen shows none; the tab you are in says where you are) */
 @media (hover:none) and (pointer:coarse){:root:has(#tabs:not([hidden])){scrollbar-width:none;} :root:has(#tabs:not([hidden]))::-webkit-scrollbar{display:none;width:0;height:0;}}
-.tab{flex:1 1 38px;min-height:0;min-width:0;max-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin:0 0 0 5px;padding:0;border:2px solid var(--tabi);border-right:0;border-radius:10px 0 0 10px;background:color-mix(in srgb,var(--tc) 74%,#1d1940);color:#0b0a1a;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;transition:margin .16s,background-color .16s;}
+.tab{flex:1 1 38px;min-height:0;min-width:0;max-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin:0 0 0 5px;padding:0 var(--safe-r) 0 0;border:2px solid var(--tabi);border-right:0;border-radius:10px 0 0 10px;background:color-mix(in srgb,var(--tc) 74%,#1d1940);color:#0b0a1a;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;transition:margin .16s,background-color .16s;}
 .tab i{display:block;line-height:0;} .tab .ico{width:20px;height:20px;}
 .tab span{display:none;writing-mode:vertical-rl;font:800 1rem/1.1 var(--display);white-space:nowrap;}
-.tab[aria-current]{flex:0 0 auto;max-height:none;min-height:38px;margin-left:-7px;padding:10px 0;background:var(--tc);box-shadow:-3px 3px 0 var(--tabi);}
+.tab[aria-current]{flex:0 0 auto;max-height:none;min-height:38px;margin-left:-7px;padding:10px var(--safe-r) 10px 0;background:var(--tc);box-shadow:-3px 3px 0 var(--tabi);}
 .tab[aria-current] span{display:block;}
 .tab:disabled{opacity:.32;cursor:default;}
 @media (hover:hover){.tab:not(:disabled):not([aria-current]):hover{margin-left:1px;background:var(--tc);}}
 @media (min-width:700px){.tab .ico{width:24px;height:24px;} .tab span{font-size:1.1rem;}}
-@media (max-height:600px){.tab[aria-current]{flex:1 1 38px;min-height:0;padding:0;} .tab[aria-current] span{display:none;} .tab .ico{width:18px;height:18px;} #tabs{gap:2px;padding-top:calc(var(--safe-t) + 4px);padding-bottom:4px;}}
+@media (max-height:600px){.tab[aria-current]{flex:1 1 38px;min-height:0;padding:0 var(--safe-r) 0 0;} .tab[aria-current] span{display:none;} .tab .ico{width:18px;height:18px;} #tabs{gap:2px;padding-top:calc(var(--safe-t) + 4px);padding-bottom:4px;}}
 @media (prefers-reduced-motion:reduce){.tab{transition:none;}}
 /* ==/TABS== */
 
@@ -1969,7 +1969,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     if (sig !== tabSig) {
       tabSig = sig; tabNav.innerHTML = ''; tabNav.hidden = !l.length; tabAt = '';
       l.forEach(function (x) {
-        tabNav.appendChild(el('button', { type: 'button', class: 'tab', 'data-tab': x.id, disabled: x.off ? '' : null, 'aria-label': x.t, title: x.t, style: { '--tc': x.c }, onclick: function () { Kit.sfx('tap'); Kit.haptic('light'); tabGo(x.id); } }, [el('i', { html: Kit.icon(x.ic) }), el('span', { text: x.t })]));
+        tabNav.appendChild(el('button', { type: 'button', class: 'tab', 'data-tab': x.id, disabled: x.off ? '' : null, 'aria-label': x.t, title: x.t, style: { '--tc': x.c }, onclick: function () { if (Date.now() - tabTap > 700) tabHit(x.id); } }, [el('i', { html: Kit.icon(x.ic) }), el('span', { text: x.t })]));
       });
       tabIds = l.filter(function (x) { return !x.off; }).map(function (x) { return x.id; });
     }
@@ -2020,13 +2020,32 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(function (t) {
     window.addEventListener(t, function (e) { if (!tabHold || (e.target.closest && e.target.closest('#tabs') && t !== 'wheel' && t !== 'keydown')) return; cancelAnimationFrame(tabRun); tabHold = ''; tabSnap = 0; }, { passive: true, capture: true });
   });
-  // (a finger dragged along the tabs moves nothing: touch-action says so, and this holds where a browser lets a drag through.
-  // A tap that slips a few px is left alone, so it still goes to its section)
-  var tabY = 0, tabX = 0;
-  tabNav.addEventListener('touchstart', function (e) { tabX = e.touches[0].clientX; tabY = e.touches[0].clientY; }, { passive: true });
-  tabNav.addEventListener('touchmove', function (e) {
-    var t = e.touches[0]; if (e.cancelable && (e.touches.length > 1 || Math.abs(t.clientY - tabY) > 5 || Math.abs(t.clientX - tabX) > 5)) e.preventDefault();
+  // A finger on the tabs is read here from start to end and never left to the browser's own tap, which an iPhone drops as
+  // soon as a finger rolls a few px on a page that holds the drag back (Tim, 2026-12-30: "the binder tabs don't register
+  // touches in most of the space"). The tab is the one under the finger as it lands, by height alone, so the gaps, the edge
+  // of the screen and a tab's rim all count; it goes there when the finger lifts near where it landed or still on that tab.
+  // A drag along the tabs scrolls nothing and goes nowhere. A mouse, a key and VoiceOver come by the click.
+  var tabTap = 0, tabF = null;
+  function tabHit(id) { Kit.sfx('tap'); Kit.haptic('light'); tabGo(id); }
+  function tabUnder(y) {
+    var best = null, far = 12;
+    [].forEach.call(tabNav.children, function (b) { var r = b.getBoundingClientRect(), d = Math.max(r.top - y, y - r.bottom, 0); if (d < far) { far = d; best = b; } });
+    return best;
+  }
+  tabNav.addEventListener('touchstart', function (e) {
+    if (e.cancelable) e.preventDefault();
+    if (e.touches.length > 1) { tabF = null; return; }
+    var t = e.changedTouches[0]; tabF = { n: t.identifier, x: t.clientX, y: t.clientY, b: tabUnder(t.clientY) };
   }, { passive: false });
+  tabNav.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  tabNav.addEventListener('touchend', function (e) {
+    if (e.cancelable) e.preventDefault();
+    var f = tabF, t = e.changedTouches[0]; tabF = null; tabTap = Date.now();
+    if (!f || !f.b || f.b.disabled || t.identifier !== f.n) return;
+    var dx = Math.abs(t.clientX - f.x), dy = Math.abs(t.clientY - f.y);
+    if (dx < 44 && (dy < 24 || tabUnder(t.clientY) === f.b)) tabHit(f.b.dataset.tab);
+  }, { passive: false });
+  tabNav.addEventListener('touchcancel', function () { tabF = null; });
   var tabT = 0;
   window.addEventListener('scroll', function () { if (!tabT) tabT = requestAnimationFrame(function () { tabT = 0; tabSpy(); }); }, { passive: true });
   function tabMoved() {

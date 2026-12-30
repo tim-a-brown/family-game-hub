@@ -1202,7 +1202,10 @@ Underlying principles for everything:
     `tabRead` measures where each section starts once and again only when the page changes size, never as it scrolls; a tap
     (`tabGo`) keeps its tab lit until you scroll yourself, and any touch stops a jump. **A finger dragged on the tabs scrolls
     nothing** (Tim, 2026-12-30: "it enables the vertical scroll, which needs to be disabled in that area"): `touch-action:none`
-    plus a `touchmove` that stops past 5px, so every tab must always fit with no scrolling; a touch screen shows no scroll
+    and the strip's own touch handlers, so every tab must always fit with no scrolling. **A touch on the strip never waits for
+    the browser's click** ("the binder tabs don't register touches in most of the space"): `touchstart` picks the tab at that
+    height, gaps and screen edge included, and `touchend` goes there; `onclick` is for a mouse, a key and VoiceOver. A tab is
+    drawn out to the screen's edge, past the side inset of a phone on its side; a touch screen shows no scroll
     bar on the home page, since the phone's own lies over the tabs. A mouse wheel there still scrolls. The sections filter is gone
     (`gn_home_cats` is left as saved and read by nothing); how many are playing is the people button (`#secbtn`, `gn_home_who`).
 - **Keep playing stands in an alley of its own** (Tim, 2026-12-13: "its own gutter/alley with a bit darker bgcolor"):
