@@ -253,7 +253,8 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
   .cp.sp-draw{display:grid;grid-template-columns:minmax(0,25vw) minmax(0,1fr);gap:12px;align-items:center;--dh:28px;}.sp-draw .sp-ends span{font-size:.92rem;padding:2px 7px 4px;}.sp-draw .cp-q.sm{font-size:1.1rem;}.sp-draw .sp-sc{margin-top:36px;}}
 .tall.squat .wo-how{display:none;}
 @media (max-width:360px){.sp-big{padding:4px 9px 4px 5px !important;}.sp-big .f{width:30px;height:30px;}.sp-big .t b{font-size:1rem;}}
-.short .wo-ready :is(.wo-host,.wo-how){display:none;}
+.short .wo-ready .wo-how{display:none;}
+.short .wo-ready .wo-host{width:calc(var(--u)*24);bottom:calc(var(--u)*21);right:calc(var(--u)*4);top:auto;}
 
 /* The show on a phone held upright (Play online) */
 .tall .wo-logo{left:50%;translate:-50% 0;width:calc(var(--u)*46);}

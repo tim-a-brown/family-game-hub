@@ -4293,7 +4293,7 @@
             out.push({ who: who[d.lk], at: d.at || 0, live: false, n: n, max: d.max || 2, href: page + '?join=' + x.id });
           } else if (col === 'arcadeRooms') {
             if (d.game !== gid || (d.status !== 'open' && d.status !== 'playing') || h.dev === myDev || (d.n || 1) >= (d.max || 2) || now - (d.at || 0) > 90000 || !who[h.lk] || (h.lk === mine && !/TV$/.test(h.name || ''))) return;
-            out.push({ who: who[h.lk], at: d.at || 0, live: true, playing: d.status === 'playing', n: d.n || 1, max: d.max || 2, href: page + '?online=1&join=' + x.id });
+            out.push({ who: who[h.lk], own: h.lk === mine, at: d.at || 0, live: true, playing: d.status === 'playing', n: d.n || 1, max: d.max || 2, href: page + '?online=1&join=' + x.id });
           } else {
             if (d.status !== 'waiting' || d.guest || h.dev === myDev || !who[h.lk] || now - (d.at || 0) > 30 * 864e5) return;
             out.push({ who: who[h.lk], at: d.at || 0, live: false, n: 1, max: 2, href: page + '?online=1' });
@@ -5271,7 +5271,7 @@
           var seated = x.max > 2 ? x.n + ' of ' + x.max + ' seats are taken' : 'One seat is waiting for you';
           joinBox.appendChild(el('button', { type: 'button', class: 'k-join', 'aria-label': 'Join ' + poss(x.who) + ' table', onclick: function () { sfx('pop'); haptic('medium'); location.href = x.href; } }, [
             avMarked(x.who, 'var(--accent)'),
-            el('span', { class: 'k-join-tx' }, [el('b', { text: 'Join ' + poss(x.who) + ' table' }), el('small', { text: x.live ? (x.playing ? 'They are playing now' : 'They are waiting to start') : seated })]),
+            el('span', { class: 'k-join-tx' }, [el('b', { text: x.own ? 'Join the show on your TV' : 'Join ' + poss(x.who) + ' table' }), el('small', { text: x.own ? (x.playing ? 'It has already started' : 'It is waiting to start') : x.live ? (x.playing ? 'They are playing now' : 'They are waiting to start') : seated })]),
             el('span', { class: 'k-who-go', html: icon('right') })]));
         });
         if (list.length) setTimeout(fitFold, 30);
