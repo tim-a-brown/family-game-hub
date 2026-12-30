@@ -3300,7 +3300,7 @@ html.k-insheet.k-insheet{--font:"Schibsted Grotesk",system-ui,-apple-system,"Seg
 html.k-insheet .setup.k-mix.k-mix{inset:0;padding:4px 20px 0;}
 html.k-insheet body:has(.setup.k-mix){height:100% !important;overflow:hidden;}
 @keyframes kMxIn{from{opacity:0;}to{opacity:1;}}
-html:root.k-insheet .setup.k-mix.k-mix:has(.k-mxg input:focus) > .k-mxq{display:none;}   /* (typing a name: the room goes to the faces) */
+html:root.k-insheet .setup.k-mix.k-mix:has(.k-mxg) > .k-mxq{display:none;}   /* (typing a name: the room goes to the faces) */
 .setup.k-mix.k-mxin > :is(.k-mxq,.k-seats,.modes,.k-opts,:not(.k-mxk):not(.k-desk)){animation:kMxIn .16s ease-out both;}
 @media (prefers-reduced-motion:reduce){.setup.k-mix.k-mxin > *{animation:none !important;}}
 /* the head on the game's own page: its icon, its name, and its demo and rules */

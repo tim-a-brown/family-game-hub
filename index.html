@@ -1561,6 +1561,9 @@ html.bk:not(.ng-x) .g.gr:not(.tl) .lv.y{color:var(--paperi);}
 .secb em{position:absolute;right:-7px;top:-7px;min-width:21px;height:21px;box-sizing:border-box;border-radius:11px;background:#ff5a6e;color:#fff;border:2px solid var(--ink,#0b0a1a);font:800 .8rem/17px var(--display);text-align:center;}
 .secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px 4px;margin:10px 0 0;padding:14px 8px 12px;border:var(--mb);border-radius:16px;background:var(--bg-2);box-shadow:var(--ms);}
 .secs[hidden]{display:none;}
+@media (max-width:350px){html:root .ways .wayb > span,html:root .ways .dlbtn > span{font-size:.64rem;letter-spacing:-.03em;}}
+.secs-n{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:2px 4px 0;padding:12px 0 0;border-top:2px dashed var(--mdash,rgba(255,255,255,.25));} .secs-n > span .ico{width:26px;height:26px;display:block;}
+.secs-n button{flex:1;min-width:0;height:44px;margin:0;border:var(--mb);border-radius:12px;background:var(--mw);color:var(--mwi);font:800 1rem var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent;} .secs-n button.on{background:var(--ma);color:var(--mai);box-shadow:var(--ms);}
 .secs-b{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;margin:0;padding:0;border:0;background:none;color:var(--text);font:700 .82rem/1.12 var(--font);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .secs-b i{display:grid;place-items:center;width:52px;height:46px;border-radius:13px;background:var(--sc);color:#0b0a1a;border:2px solid var(--ink,#0b0a1a);box-shadow:2px 2px 0 var(--ink,rgba(0,0,0,.4));}
 .secs-b i .ico{width:27px;height:27px;}
@@ -1683,7 +1686,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   function get(k, d) { try { var v = LS.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function set(k, v) { try { LS.setItem(k, v); } catch (e) {} if (window.FGHSync && FGHSync.noteWrite) FGHSync.noteWrite(k); }
 
-  var state = { cats: readCats(), way: '', q: '' };
+  var state = { cats: readCats(), who: get('gn_home_who', 'any'), way: '', q: '' };
   if (deskHome()) document.documentElement.classList.add('hdk');   // (a large window, before anything is drawn: ==DESK==)
   // the kinds of games shown (Tim, 2026-11-14: "a multi-select dropdown since there's so much to scroll"): category ids
   // and 'fav'; none chosen is every game. The one kind chosen before (gn_home_cat) carries over once.
@@ -1719,12 +1722,17 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   // ── Filtering ─────────────────────────────────────────────────────────────
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function fitsWay(g) { return !state.way || String(g.ways || '').indexOf(state.way) >= 0; }   // (the row of ways to play)
+  // how many are playing (the sections' panel): 1, 2, or 3 and more
+  function fitsWho(g) {
+    var n = +state.who; if (!n) return true; var max = g.max === 0 ? 99 : g.max;
+    return n === 3 ? max >= 3 : g.min <= n && max >= n;
+  }
   function fitsQ(g) {
     if (!state.q) return true;
     var hay = norm(g.name + ' ' + g.tag + ' ' + g.cat);
     return norm(state.q).split(/\s+/).every(function (t) { return hay.indexOf(t) >= 0; });
   }
-  function visibleGames() { return GAMES.filter(function (g) { return !g.hidden && (!Kit.catOn || Kit.catOn(g.cat)) && (!Kit.gameOn || Kit.gameOn(g)) && fitsWay(g) && fitsQ(g); }); }   // (sections switched off in Preferences leave)
+  function visibleGames() { return GAMES.filter(function (g) { return !g.hidden && (!Kit.catOn || Kit.catOn(g.cat)) && (!Kit.gameOn || Kit.gameOn(g)) && fitsWay(g) && fitsWho(g) && fitsQ(g); }); }   // (sections switched off in Preferences leave)
 
   // ── Game rows ─────────────────────────────────────────────────────────────
   // gn_resume {game id: {ts, label, file, keys?}}; a game taken off the list stays as {ts, x: 1} so other devices drop
@@ -2029,7 +2037,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     GS = null;
     if (!sp) { stage.classList.add('plain'); stage.appendChild(ask || foot()); }
     else {
-      var src = function (page, w) { return 'games/' + page + '.html?defaults=1&sheet=1' + (w ? '&way=' + w : ''); };
+      var src = function (page, w) { return 'games/' + page + '.html?defaults=1&sheet=1' + (w ? '&way=' + w : '') + (+state.who ? '&np=' + state.who : ''); };
       var mk = function (page, w) { return el('iframe', { class: 'gx-frame', title: g.name + ', start a game', src: src(page, w) }); };
       var p0 = way === 'score' && g.score ? g.score : sp, wait = el('div', { class: 'gx-wait', 'aria-hidden': 'true', html: '<span></span><span></span><span></span><i></i>' });
       GS = { frame: mk(p0, way), next: null, on: false, h: GXH[g.id] || 0, inner: 0, setup: !ask, start: start,
@@ -2105,20 +2113,26 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     Kit.cats().forEach(function (c) { var n = vis.filter(function (g) { return g.cat === c.id; }).length; if (n) items.push({ id: c.id, label: c.name, n: n, ic: c.id, color: 'hsl(' + c.hue + ' ' + Math.max(c.sat, 60) + '% 66%)' }); });
     return items;
   }
+  var WHOS = { 1: ['1', '1 player'], 2: ['2', '2 players'], 3: ['3+', '3 or more'] };
   function renderChips() {
     renderWays(); renderDaily();
     var items = secItems(), ids = items.map(function (i) { return i.id; });
     // a kind that has gone (switched off, or no favorites left) drops out of the choice
     if (!state.q && !state.way) { var keep = state.cats.filter(function (id) { return ids.indexOf(id) >= 0; }); if (keep.length !== state.cats.length) { state.cats = keep; saveCats(); } }
     var ch = items.filter(function (i) { return state.cats.indexOf(i.id) >= 0; }), one = state.cats.length === 1 && ch[0], b = $('secbtn'), strip = $('secs');
-    b.className = 'secb' + (state.cats.length ? ' on' : '') + (secsOpen ? ' op' : '');
+    var wh = +state.who ? WHOS[state.who] : null;
+    b.className = 'secb' + (state.cats.length || wh ? ' on' : '') + (secsOpen ? ' op' : '');
     if (one) b.style.setProperty('--sc', one.color); else b.style.removeProperty('--sc');
-    b.setAttribute('aria-expanded', String(secsOpen)); b.setAttribute('aria-label', 'Sections: ' + (ch.length ? ch.map(function (i) { return i.label; }).join(', ') : 'all games'));
-    b.innerHTML = Kit.icon(one ? one.ic : 'tiles') + '<span>' + Kit.esc(one ? one.label : state.cats.length ? state.cats.length + ' sections' : 'All games') + '</span>' + Kit.icon('down') + (state.cats.length > 1 ? '<em>' + state.cats.length + '</em>' : '');
+    b.setAttribute('aria-expanded', String(secsOpen)); b.setAttribute('aria-label', 'Sections: ' + (ch.length ? ch.map(function (i) { return i.label; }).join(', ') : 'all games') + (wh ? ', ' + wh[1] : ''));
+    b.innerHTML = Kit.icon(one ? one.ic : wh && !state.cats.length ? 'users' : 'tiles') + '<span>' + Kit.esc(one ? one.label : state.cats.length ? state.cats.length + ' sections' : wh ? wh[1] : 'All games') + '</span>' + Kit.icon('down') + (state.cats.length > 1 ? '<em>' + state.cats.length + '</em>' : '');
     strip.hidden = !secsOpen; if (!secsOpen) return;
     strip.innerHTML = '';
     strip.appendChild(sec({ id: '', label: 'All games', ic: 'tiles', color: '#fff' }, !state.cats.length));
     items.forEach(function (i) { strip.appendChild(sec(i, state.cats.indexOf(i.id) >= 0)); });
+    strip.appendChild(el('div', { class: 'secs-n', role: 'group', 'aria-label': 'How many are playing' }, [el('span', { html: Kit.icon('users') })].concat(['any', '1', '2', '3'].map(function (k) {
+      var on = k === 'any' ? !+state.who : state.who === k;
+      return el('button', { type: 'button', class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': k === 'any' ? 'Any number' : WHOS[k][1], text: k === 'any' ? 'Any' : WHOS[k][0], onclick: function () { state.who = k; set('gn_home_who', k); Kit.sfx('tap'); Kit.haptic('light'); render(); topOfList(); } });
+    }))));
     function sec(i, on) {
       return el('button', { type: 'button', class: 'secs-b' + (on ? ' on' : ''), 'aria-pressed': String(on), style: { '--sc': i.color }, onclick: function () {
         if (!i.id) state.cats = []; else { var k = state.cats.indexOf(i.id); if (k >= 0) state.cats.splice(k, 1); else state.cats.push(i.id); }
@@ -3196,7 +3210,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     Kit.cats().forEach(function (c) {
       if (!on(c.id)) return;
       var gs = vis.filter(function (g) { return g.cat === c.id; });
-      var hid = c.id === 'console' || !offs.length ? [] : GAMES.filter(function (g) { return g.cat === c.id && !g.hidden && !g.cart && offs.indexOf(g.id) >= 0 && !pcLocked(g) && fitsWay(g) && fitsQ(g); });
+      var hid = c.id === 'console' || !offs.length ? [] : GAMES.filter(function (g) { return g.cat === c.id && !g.hidden && !g.cart && offs.indexOf(g.id) >= 0 && !pcLocked(g) && fitsWay(g) && fitsWho(g) && fitsQ(g); });
       // Consoles stays even with everything hidden, so its Edit button can bring things back
       if (gs.length || (c.id === 'console' && !state.q && (!Kit.catOn || Kit.catOn('console')))) box.appendChild(section(c.name, c.id, gs, secExtra(c.id), false, hid));
     });
