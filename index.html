@@ -2970,9 +2970,11 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   function placeCuts(t) {
     var out = [t], w;
     var add = function (x) { x = x.replace(/[\s,·:;–-]+$/, '').trim(); if (x && out.indexOf(x) < 0) out.push(x); };
-    add(t.replace(/\bpoints\b/g, 'pts').replace(/\bplayers\b/g, 'pl'));
+    // ("You have 0 books" is "0 books", and "Round 3 · you have 45" is "Round 3 · 45 pts")
+    add(t.replace(/^you have (?=\d)/i, '').replace(/ · you have (-?\d+)$/i, ' · $1 pts').replace(/\bpoints\b/g, 'pts').replace(/\bplayers\b/g, 'pl'));
     add(out[out.length - 1].replace(/ of (\d)/, '/$1'));
     add(out[out.length - 1].replace(/\/\d+/, '').replace(/ of \d+/, ''));
+    add(out[out.length - 1].split(' · ')[0]);   // (then the whole second half goes, never "Round 3 · you")
     w = out[out.length - 1].split(' ');
     // (then words off the end, never leaving one that needs the next: "of", "to", "the")
     for (var n = w.length - 1; n >= 1; n--) { var c = w.slice(0, n); while (c.length > 1 && /^(of|to|the|a|an|and|in|on|at|for|with|vs|&)$/i.test(c[c.length - 1])) c.pop(); add(c.join(' ')); }
