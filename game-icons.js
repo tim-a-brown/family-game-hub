@@ -601,6 +601,10 @@ var GameIcon = (function () {
     plinko: [function () { return [[4, 19], [12, 19], [20, 19], [8, 12], [16, 12]].map(function (p) { return circ(p[0], p[1], 2.3, K); }).join('') + circ(12, 4.6, 3.6, R) + circ(12, 4.6, 1.5, W); }, [1.7, 1, 22.3, 21.3]],
     peggle: [function () { return circ(3.6, 18.6, 3.1, O) + circ(12, 18.6, 3.1, '#7aa8ff') + circ(20.4, 18.6, 3.1, O) + circ(7.8, 11.4, 3.1, '#7aa8ff') + circ(16.2, 11.4, 3.1, O) + circ(12, 4, 3.3, W); }, [.5, .7, 23.5, 21.7]],
     crazytower: [function () { return rect(9.5, 1, 9.5, 4.6, 1, '#ff5cc8') + rect(5, 6.6, 10.5, 4.6, 1, Y) + rect(8, 12.2, 10, 4.6, 1, '#38e1ff') + rect(4.5, 17.8, 14, 4.6, 1, '#b28bff'); }, [4.5, 1, 19, 22.4]],
+    abalone: [function () { return path('M6.6 2h10.8L23 12l-5.6 10H6.6L1 12z', '#8a4b1f') + circ(12, 7.4, 3.9, W) + circ(7.7, 14.8, 3.9, K) + circ(16.3, 14.8, 3.9, K); }, [1, 2, 23, 22]],
+    boku: [function () { return [[3.4, 20], [7.7, 16], [12, 12], [16.3, 8], [20.6, 4]].map(function (q, i) { return circ(q[0], q[1], 3, i === 2 ? Y : K); }).join(''); }, [.4, 1, 23.6, 23]],
+    wordsearch: [function () { var s = rect(.5, 12.4, 23, 9.8, 4.9, Y); 'QXKHEY'.split('').forEach(function (l, i) { s += txt(l, 8.8, i < 3 ? '#1273b8' : K, i < 3 ? 6 : 17.4, 4.9 + i % 3 * 7.1); }); return s; }, [.5, 1.8, 23.5, 22.2]],
+    marblesolitaire: [function () { return path('M8 1h8v7h7v8h-7v7H8v-7H1V8h7z', '#8a4b1f') + circ(12, 12, 2.3, '#4a2508') + circ(12, 4.9, 2.9, R) + circ(4.9, 12, 2.9, '#3ddc84') + circ(19.1, 12, 2.9, Y) + circ(12, 19.1, 2.9, '#4db8ff'); }, [1, 1, 23, 23]],
     paddleball: [function () { return rect(1.5, 3, 4.6, 13, 2, W) + circ(12, 11, 2.7, Y) + rect(17.9, 8, 4.6, 13, 2, '#38e1ff'); }, [1.5, 3, 22.5, 21]]
   };
   var STK = {};
