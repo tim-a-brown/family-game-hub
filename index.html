@@ -15,7 +15,6 @@
 <script src="sync.js"></script>
 <script src="games.js"></script>
 <script src="game-icons.js"></script>
-<script src="tile-glow.js"></script>
 <script src="kit.js"></script>
 <script src="ai-pass.js"></script>
 <script src="players.js"></script>
@@ -516,7 +515,7 @@ html[data-theme="light"] .tiles .g,html[data-theme="parchment"] .tiles .g{
 .sec.wiggle .list > .g.hid > .wig-x{color:var(--gold-ink,#2b1a00);}
 .sec.wiggle .list > .g.hid > .wig-x::before{background:linear-gradient(180deg,var(--gold-hi,#ffe27a),var(--gold-lo,#f0b429));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 12px var(--litg,rgba(255,200,61,.5)),0 3px 8px rgba(0,0,0,.5);}
 /* (a row in the list view: the mark sits on its icon's top left corner) */
-.sec.wiggle .list > .g.gr:not(.tl) > .wig-x{top:-2px;left:-2px;right:auto;}   /* a list row's star stands at its right, so its mark takes the top left */
+   /* a list row's star stands at its right, so its mark takes the top left */
 .wig-undo{position:fixed;z-index:60;left:50%;bottom:max(calc(env(safe-area-inset-bottom,0px) + 10px),18px);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 34px);min-height:44px;padding:0 6px 0 16px;border-radius:16px;
   background:rgba(22,21,46,.96);box-shadow:inset 0 1px 0 rgba(255,211,77,.45),inset 0 0 0 1px rgba(255,255,255,.14),0 14px 30px rgba(0,0,0,.55);color:var(--text);font-weight:650;font-size:.9rem;
   opacity:0;transform:translate(-50%,12px);transition:opacity .22s ease,transform .26s var(--spring,ease);}
@@ -850,7 +849,7 @@ html:not([data-theme="light"]):not([data-theme="parchment"]) .cont-clear{color:#
 :root:not(.ng-x) .top .hi{color:var(--text-2);font-weight:550;font-size:.92rem;line-height:1.2;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px;}
 :root:not(.ng-x) .top h1{font-family:var(--display);font-weight:800;font-size:2.15rem;line-height:1.04;letter-spacing:-.03em;white-space:nowrap;}
 @media (max-width:440px){:root:not(.ng-x) .top{gap:6px;} :root:not(.ng-x) .top :is(.vbtn,.me,.logo){width:36px;height:36px;}
-  :root:not(.ng-x) .top h1{font-size:clamp(1.1rem,calc((100vw - 208px) / 5.45),2.15rem);}}
+  :root:not(.ng-x) .top h1{font-size:clamp(1.1rem,calc((100vw - 240px) / 5.45),2.15rem);}}
 :root:not(.ng-x) .logo{border-radius:14px;box-shadow:inset 0 0 0 1px var(--gl-line),0 10px 22px -12px rgba(0,0,0,.85);}
 :root:not(.ng-x) .vbtn{border-radius:14px;background:var(--gl);color:var(--text-2);box-shadow:inset 0 0 0 1px var(--gl-line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);}
 :root:not(.ng-x) .vbtn:active{background:var(--gl-2);}
@@ -876,15 +875,16 @@ html:not([data-theme="light"]):not([data-theme="parchment"]) .cont-clear{color:#
    buttons keep their look, each with an invisible margin of tap around it (::after) that reaches 44. */
 
     /* (an icon centered in its box, not sitting on the text's baseline: level with the letters) */
-:root:not(.ng-x) :is(.chips .chip,.top .vbtn,.top .me,.sec-h .cont-edit,.sec-h .hs-link,.g.gr.tl .fav,.cs-sort button){position:relative;}
+
 :root:not(.ng-x) :is(.chips .chip,.sec-h .cont-edit,.sec-h .hs-link)::after{content:"";position:absolute;inset:-2px 0;}
 :root:not(.ng-x) .sec-h :is(.cont-edit,.hs-link){min-height:40px;}
+:root:not(.ng-x) :is(.chips .chip,.top .vbtn,.top .me,.sec-h .cont-edit,.sec-h .hs-link,.cs-sort button){position:relative;}
 :root:not(.ng-x) .top :is(.vbtn,.me)::after{content:"";position:absolute;inset:-3px;border-radius:inherit;}
-:root:not(.ng-x) .g.gr.tl .fav::after{content:"";position:absolute;inset:-5px;}
+
 :root:not(.ng-x) .cs-sort button{min-height:38px;padding:0 12px;}
 :root:not(.ng-x) .sec-h .bank .bank-amt{min-height:44px;}
 @media (max-width:440px){:root:not(.ng-x) .top :is(.vbtn,.me){width:38px;height:38px;}
-  :root:not(.ng-x) .top h1{font-size:clamp(1.1rem,calc((100vw - 214px) / 5.45),2.15rem);}}
+  :root:not(.ng-x) .top h1{font-size:clamp(1.1rem,calc((100vw - 246px) / 5.45),2.15rem);}}
 
 /* the Which games? sheet: a row for each kind, its icon in the kind's color, how many games, and a tick at the right */
 
@@ -906,9 +906,9 @@ html:not([data-theme="light"]):not([data-theme="parchment"]) .cont-clear{color:#
 @media (min-width:720px) and (max-height:520px){
   :root:not(.ng-x) .filters{position:relative;grid-template-columns:minmax(0,1fr) auto auto;}
   :root:not(.ng-x) .filters .search{grid-column:1;grid-row:2;}
-  
+
   :root:not(.ng-x) .filters .surprise{grid-column:3;grid-row:2;}
-  
+
 }
 
 /* Keep playing: small glass cards side by side (the game's icon, its name, where you are), two across on a phone */
@@ -1039,97 +1039,10 @@ html:not([data-theme="light"]):not([data-theme="parchment"]) .cont-clear{color:#
 :root:not(.ng-x) .sec.favs + .sec{margin-top:22px;}
 :root:not(.ng-x) .sec.arr .wig-done{border-radius:12px;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);font-weight:750;}
 
-/* the games: one row each, many columns of rows where there is room */
-:root:not(.ng-x) .list.rows{grid-template-columns:minmax(0,1fr);gap:7px;}
-@media (min-width:640px){:root:not(.ng-x) .list.rows{grid-template-columns:repeat(auto-fill,minmax(256px,1fr));gap:8px 10px;}}
-:root:not(.ng-x) .g.gr{align-items:center;min-height:58px;border-radius:20px;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--h) 22%,transparent),rgba(255,255,255,.05) 70%);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 40%,rgba(255,255,255,.1)),0 10px 24px -18px rgba(0,0,0,.9);}
-:root:not(.ng-x) .g.gr:hover{background:linear-gradient(135deg,color-mix(in srgb,var(--h) 30%,transparent),var(--gl) 70%);}
-:root:not(.ng-x) .g.gr .go{align-self:stretch;align-items:center;gap:11px;padding:8px 2px 8px 8px;border-radius:20px;}
-:root:not(.ng-x) .g.gr .go:active{transform:scale(.985);}
-:root:not(.ng-x) .g.gr .gi{flex:none;position:relative;width:42px;height:42px;border-radius:12px;overflow:hidden;
-  box-shadow:0 0 0 1px rgba(255,255,255,.14),0 8px 18px -10px rgba(0,0,0,.8);transition:transform .35s var(--spring);}
-:root:not(.ng-x) .g.gr .gi .gicon{display:block;width:100%;height:100%;transform:none;}
-:root:not(.ng-x) .g.gr .gi .gicon.ct-ic{border-radius:0;box-shadow:none;}
-:root:not(.ng-x) .g.gr:hover .gi{transform:rotate(-4deg) scale(1.05);}
-:root:not(.ng-x) .g.gr .go:active .gi{transform:scale(.9) rotate(-6deg);}
-:root:not(.ng-x) .g.gr .tx{flex:1 1 auto;min-width:auto;display:flex;flex-direction:column;}
-:root:not(.ng-x) .g.gr .tx b{font-family:var(--display);font-weight:800;font-size:1.05rem;line-height:1.15;letter-spacing:-.015em;}
-:root:not(.ng-x) .g.gr .tx small{margin-top:2px;font-size:.8rem;font-weight:500;line-height:1.2;color:var(--text-2);}
-:root:not(.ng-x) .g.gr .lv{flex:0 1 auto;min-width:0;max-width:min(10.5em,44%);display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-style:normal;text-align:right;font-size:.8rem;font-weight:550;line-height:1.25;color:var(--text-2);}
-:root:not(.ng-x) .g.gr .lv:empty{display:none;}
-:root:not(.ng-x) .g.gr .lv.y{color:var(--lit-ink);font-weight:700;text-shadow:0 0 12px rgba(255,190,60,.25);}
-:root:not(.ng-x) .g.gr .fav{width:38px;align-self:stretch;border-radius:0 20px 20px 0;color:var(--text-3);}
-:root:not(.ng-x) .g.gr .fav .ico{width:17px;height:17px;}
-:root:not(.ng-x) .g.gr .fav:not(.on){opacity:.55;}
-:root:not(.ng-x) .g.gr .fav.on{color:var(--lit);opacity:1;filter:drop-shadow(0 0 6px var(--litg));}
-:root:not(.ng-x) .ppl{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:auto;color:var(--text-2);font-size:.8rem;font-weight:650;line-height:1;font-variant-numeric:tabular-nums;}
-:root:not(.ng-x) .ppl:empty{display:none;}
-:root:not(.ng-x) .ppl .ico{width:14px;height:14px;flex:none;color:color-mix(in srgb,var(--h) 55%,#fff);}
-/* the tile view (the view button at the top): an app grid where each game's own colorful icon is the tile (Tim,
-   2026-11-15: "the main game tiles should focus more on the colorful tiles -- all that empty space looks not fun to look
-   through"). No glass box: the icon stands large on the sky with a glow of its category's color under it, the name
-   under the icon, how many play on a small pill at the icon's lower corner, the star beside its upper corner and a
-   game waiting on you a gold light on its other corner. Three across on a phone, more where there is room. */
-:root:not(.ng-x) .list.rows.gtiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px;}
-@media (min-width:520px){:root:not(.ng-x) .list.rows.gtiles{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:18px 8px;}}
-:root.tl2:not(.ng-x) .list.rows.gtiles{row-gap:8px;}   /* (the names' second line of room is space enough between the rows) */
-@media (min-width:520px){:root.tl2:not(.ng-x) .list.rows.gtiles{row-gap:12px;}}
-:root:not(.ng-x) .g.gr.tl{container-type:inline-size;--ti:min(66cqw,92px);--tp:7px;--tfs:.88rem;position:relative;align-items:stretch;min-height:0;border-radius:18px;background:none;box-shadow:none;}
-:root:not(.ng-x) .g.gr.tl:hover{background:none;}
-:root:not(.ng-x) .g.gr.tl .go{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:var(--tp) 2px 4px;border-radius:18px;width:100%;text-align:center;}
-:root:not(.ng-x) .g.gr.tl .go:active{transform:none;}
-:root:not(.ng-x) .g.gr.tl .gi{width:var(--ti);height:var(--ti);border-radius:calc(var(--ti) * .24);
-  box-shadow:0 0 0 1px rgba(255,255,255,.16),0 14px 24px -14px color-mix(in srgb,var(--h) 85%,transparent),0 7px 14px -8px rgba(0,0,0,.75);}
-:root:not(.ng-x) .g.gr.tl .tx{display:contents;}
-:root:not(.ng-x) .g.gr.tl .tx b{width:100%;padding:0 1px;font-size:var(--tfs);line-height:1.15;overflow-wrap:normal;word-break:normal;text-wrap:balance;}
-:root:not(.ng-x) .g.gr.tl .tx b.l1{font-size:.8rem;}
 .nw{white-space:nowrap;}
-/* every tile the same height (Tim, 2026-11-15: "make sure that all of the game tiles heights are all the same height"),
-   and no taller than it must be ("make all the game tiles tighter"): the name has one line of room, or two on every tile
-   when some name on the screen needs two at this width (markWraps sets html.tl2) */
-:root:not(.ng-x) .g.gr.tl .tx b{min-height:calc(var(--tfs) * 1.15);}
-:root.tl2:not(.ng-x) .g.gr.tl .tx b{min-height:calc(var(--tfs) * 2.3);}
-/* how many play: a small pill of smoked glass hung on the icon's lower right corner */
-:root:not(.ng-x) .g.gr.tl .ppl{position:absolute;z-index:2;top:calc(var(--tp) + var(--ti) - 15px);right:calc(50% - var(--ti) / 2 - 7px);margin:0;gap:3px;height:20px;padding:0 7px 0 5px;border-radius:999px;
-  background:rgba(13,13,32,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.17),0 3px 8px rgba(0,0,0,.45);
-  color:#fff;font-size:.68rem;font-weight:700;line-height:1;white-space:nowrap;}
-:root:not(.ng-x) .g.gr.tl .ppl .ico{width:11px;height:11px;color:color-mix(in srgb,var(--h) 45%,#fff);}
-/* (what is happening in a game stays on its sheet; a game waiting on you is a gold light on the icon's upper left corner) */
-:root:not(.ng-x) .g.gr.tl .lv{display:none;}
-:root:not(.ng-x) .g.gr.tl .lv.y{display:block;position:absolute;z-index:2;top:calc(var(--tp) - 4px);left:calc(50% - var(--ti) / 2 - 4px);width:12px;height:12px;max-width:none;padding:0;border-radius:50%;font-size:0;
-  background:var(--lit);box-shadow:0 0 0 2px #141430,0 0 12px var(--litg);}
-/* the star stands in the room beside the icon's upper right corner (its tap area reaches 44px with the ::after below) */
-:root:not(.ng-x) .g.gr.tl .fav{position:absolute;top:calc(var(--tp) - 8px);left:calc(75% + var(--ti) / 4 - 17px);width:34px;height:34px;border-radius:12px;align-self:auto;}
-:root:not(.ng-x) .g.gr.tl .fav .ico{width:15px;height:15px;}
-@media (max-width:359px){:root:not(.ng-x) .g.gr.tl{--ti:min(68cqw,92px);--tp:6px;--tfs:.8rem;} :root:not(.ng-x) .g.gr.tl .go{gap:7px;} :root:not(.ng-x) .g.gr.tl .fav .ico{width:13px;height:13px;}
-  :root:not(.ng-x) .g.gr.tl .ppl{height:18px;padding:0 6px 0 4px;font-size:.62rem;right:calc(50% - var(--ti) / 2 - 5px);top:calc(var(--tp) + var(--ti) - 13px);} :root:not(.ng-x) .g.gr.tl .ppl .ico{width:10px;height:10px;}}
-/* a console game is its cartridge, in its console's own plastic, standing in the icon's place (the tile and list views
-   alike, the label's picture whole on the cartridge instead of cropped to a square) */
-:root:not(.ng-x) .g.gr .gi.gi-ct{display:grid;place-items:center;overflow:visible;border-radius:0;background:none;box-shadow:none;}
-:root:not(.ng-x) .g.gr .gi.gi-ct .gicon.mini-ct{position:relative;display:block;width:88%;height:100%;filter:drop-shadow(0 5px 7px rgba(0,0,0,.5));}
-:root:not(.ng-x) .g.gr .gi.gi-ct .gicon.mini-ct.ct-snes{width:100%;}
-/* (a Genesis cartridge is wider than it is tall, as the real one is: Tim, 2026-11-15; it stands on the same floor) */
-:root:not(.ng-x) .g.gr .gi.gi-ct .gicon.mini-ct.ct-genesis{width:100%;height:80%;}
-:root:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct.ct-genesis{align-self:end;}
 .mini-ct.ct-genesis .ct-lab{left:17%;right:17%;top:7%;}
 .mini-ct.ct-genesis .ct-body::after{content:"";position:absolute;left:24%;right:24%;bottom:5%;height:9%;background:repeating-linear-gradient(180deg,rgba(255,255,255,.13) 0 1px,transparent 1px 3px);border-radius:2px;}
-:root:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct{filter:drop-shadow(0 9px 10px rgba(0,0,0,.55));}
-@media (max-width:359px){:root:not(.ng-x) .g.gr .go{gap:9px;} :root:not(.ng-x) .g.gr .lv{max-width:46%;font-size:.76rem;} :root:not(.ng-x) .g.gr .fav{width:32px;}}
-/* every list row the same shape (Tim, 2026-11-15: "verify tile and detail views"): the name has the row's whole width on
-   the first line, and what is happening in the game (gold when it waits on you) sits on the second line at the right,
-   level with how many play, instead of squeezing the name onto two lines */
-:root:not(.ng-x) .g.gr:not(.tl) .go{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"gi nm nm" "gi pl lv";column-gap:11px;row-gap:2px;align-items:center;}
-:root:not(.ng-x) .g.gr:not(.tl) .go > :first-child{grid-area:gi;}
-:root:not(.ng-x) .g.gr:not(.tl) .tx{display:contents;}
-:root:not(.ng-x) .g.gr:not(.tl) .tx b{grid-area:nm;align-self:end;}
-:root:not(.ng-x) .g.gr:not(.tl) .tx small{grid-area:pl;align-self:start;margin-top:0;}
-:root:not(.ng-x) .g.gr:not(.tl) .lv{grid-area:lv;align-self:start;max-width:none;flex-direction:row;flex-wrap:nowrap;gap:8px;white-space:nowrap;}
-:root:not(.ng-x) .g.gr:not(.tl) .lv:empty{display:none;}
-:root:not(.ng-x) .g.gr:not(.tl) .tx small{min-width:0;}
-/* (and when a row still needs more room at this width, every row takes that height: markWraps sets --row-h) */
-:root:not(.ng-x) #list .g.gr:not(.tl){min-height:var(--row-h,0px);}
+
 :root:not(.ng-x) .sec.wiggle .list > .g.lift{box-shadow:inset 0 0 0 1.5px rgba(255,211,77,.6),0 16px 30px rgba(0,0,0,.55);}
 
 /* friends' open tables: a gold-ringed glass banner */
@@ -1175,61 +1088,10 @@ html:not([data-theme="light"]):not([data-theme="parchment"]) .cont-clear{color:#
 :root:not(.ng-x) .mv-tile small{font-size:.76rem;font-weight:650;}
 :root:not(.ng-x) .al-day{font-size:.8rem;font-weight:650;}
 /* ==LOOKS== */
-/* ── The game tiles' look: the art up close (Tim, 2026-11-15) ──
-   Tim: "I don't wanna use that exact look, but I do kind of like how those tiles cap things organized, and want the
-   main tiles to look more like this, with that text space in the bottom incorporated into the icon. The tiles can be a
-   little tighter than that." Every look keeps the old Keep playing cards' capped shape (the game's color as the tile,
-   the name inside it) in Night glass. Each is scoped under html.look-N; list view is unchanged. */
-.lv .lvs{display:none;}
-/* (the tile color: the game's own, lit at the top as its icon is; a console game's is the Consoles color, deep) */
-:root.look:not(.ng-x) .g.gr.tl,:root.look:not(.ng-x) .sbox{--gc1:color-mix(in srgb,var(--gc) 84%,#fff);--gc2:color-mix(in srgb,var(--gc) 78%,#000);--gcg:linear-gradient(172deg,var(--gc1),var(--gc2));}
-:root.look:not(.ng-x) .g.gr.tl .tx b{display:flex;flex-direction:column;justify-content:flex-end;}
-:root.look:not(.ng-x) .g.gr.tl .tx b > .bn,:root.look:not(.ng-x) .sbox .nm > .bn{display:block;}
-:root.look:not(.ng-x) .g.gr.tl .lv.y .lvs,:root.look:not(.ng-x) .sbox .lvs{display:inline;font-style:normal;}
+:root.look:not(.ng-x) .sbox{--gc1:color-mix(in srgb,var(--gc) 84%,#fff);--gc2:color-mix(in srgb,var(--gc) 78%,#000);--gcg:linear-gradient(172deg,var(--gc1),var(--gc2));}
 
-/* ── the vertical looks (1 to 5): a tile with the art up top and the name in its lower part ── */
-:root.look:not(.ng-x) .list.rows.gtiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 8px;}
-:root.look:not(.ng-x).tl2 .list.rows.gtiles{row-gap:9px;}
-@media (min-width:520px){:root.look:not(.ng-x) .list.rows.gtiles{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:11px 10px;} :root.look:not(.ng-x).tl2 .list.rows.gtiles{row-gap:11px;}}
-:root.look:not(.ng-x) .g.gr.tl{--tfs:.84rem;--ah:60cqw;--ai:68cqw;overflow:hidden;isolation:isolate;border-radius:20px;background:var(--gcg);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.22),0 12px 22px -16px color-mix(in srgb,var(--gc) 80%,transparent),0 8px 16px -10px rgba(0,0,0,.8);}
-:root.look:not(.ng-x) .g.gr.tl:hover{background:var(--gcg);}
-:root.look:not(.ng-x) .g.gr.tl .go{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto var(--mr,25px);align-items:stretch;justify-items:stretch;gap:0;padding:0;text-align:left;border-radius:inherit;}
-:root.look:not(.ng-x) .g.gr.tl .go:active{transform:scale(.97);}
-:root.look:not(.ng-x) .g.gr.tl .tx{display:contents;}
-:root.look:not(.ng-x).tl2 .g.gr.tl .tx b{min-height:calc(var(--tfs) * 2.3 + var(--bpt,7px) + var(--bpb,0px));}
-:root.look:not(.ng-x) .g.gr.tl .gi{grid-row:1;grid-column:1;z-index:0;width:auto;height:var(--ah,58cqw);border-radius:0;box-shadow:none;overflow:visible;background:none;display:grid;place-items:center;}
-:root.look:not(.ng-x) .g.gr.tl .gi > svg.gicon{width:var(--ai,74cqw);height:var(--ai,74cqw);flex:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.28));}
-:root.look:not(.ng-x) .g.gr.tl .gi > svg.gicon > rect:nth-of-type(-n+2){display:none;}
-:root.look:not(.ng-x) .g.gr.tl .tx b{grid-row:2;grid-column:1;z-index:2;align-self:end;box-sizing:border-box;width:auto;padding:var(--bpt,7px) 9px var(--bpb,0px);min-height:calc(var(--tfs) * 1.15 + var(--bpt,7px) + var(--bpb,0px));color:#fff;text-align:left;font-size:var(--tfs);letter-spacing:-.01em;}
-:root.look:not(.ng-x) .g.gr.tl .ppl{grid-row:3;grid-column:1;z-index:2;position:static;justify-content:flex-start;justify-self:start;align-self:start;height:17px;margin:0;padding:0 9px;gap:4px;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
-  color:rgba(255,255,255,.78);font-size:.7rem;font-weight:650;}
-:root.look:not(.ng-x) .g.gr.tl .ppl .ico{width:12px;height:12px;color:rgba(255,255,255,.7);}
-:root.look:not(.ng-x) .g.gr.tl .ppl:empty{display:flex;}
-:root.look:not(.ng-x) .g.gr.tl .ppl:empty::before{content:"\200b";}   /* (a console game or a tool says no count, and keeps the line's room) */
-:root.look:not(.ng-x) .g.gr.tl .lv{display:none;}
-:root.look:not(.ng-x) .g.gr.tl .lv.y{grid-row:3;grid-column:1;z-index:3;position:static;display:flex;flex-direction:row;align-items:center;gap:5px;justify-self:start;align-self:start;font-style:normal;width:auto;height:17px;max-width:none;margin:0;padding:0 9px;border-radius:0;background:none;box-shadow:none;
-  font-size:min(.72rem,10.4cqw);font-weight:750;line-height:1;color:var(--lit-ink);white-space:nowrap;}
-@media (max-width:359px){:root.look:not(.ng-x) .g.gr.tl .lv.y{gap:4px;padding:0 6px;} :root.look:not(.ng-x) .g.gr.tl .lv.y::before{width:6px;height:6px;} :root.look:not(.ng-x) .g.gr.tl .tx b{padding-left:7px;padding-right:7px;} :root.look:not(.ng-x) .g.gr.tl .ppl{padding:0 7px;}}
-:root.look:not(.ng-x) .g.gr.tl .lv.y > span{display:none;}
-:root.look:not(.ng-x) .g.gr.tl .lv.y::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--lit);box-shadow:0 0 8px var(--litg);}
-:root.look:not(.ng-x) .g.gr.tl:has(.lv.y) .ppl{visibility:hidden;}
-:root.look:not(.ng-x) .g.gr.tl .fav{z-index:4;top:2px;right:2px;left:auto;width:44px;height:44px;border-radius:14px;color:#fff;}
-:root.look:not(.ng-x) .g.gr.tl .fav:not(.on){opacity:.6;}
-:root.look:not(.ng-x) .g.gr.tl .fav .ico{width:23px;height:23px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));}
-:root.look:not(.ng-x) .g.gr.tl .fav.on{color:var(--lit);}
-/* (your turn: the tile's edge lit in gold) */
-:root.look:not(.ng-x) .g.gr.tl:has(.lv.y){box-shadow:inset 0 0 0 2px var(--lit),0 0 18px -2px var(--litg),0 8px 16px -10px rgba(0,0,0,.8);}
-/* a console game: its cartridge standing in the color */
-:root.look:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct{width:52cqw;height:66cqw;align-self:end;margin-bottom:-14cqw;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));}
-:root.look:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct.ct-snes{width:62cqw;height:62cqw;}
-:root.look:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct.ct-genesis{width:66cqw;height:54cqw;margin-bottom:-12cqw;}
-:root.look:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct.ct-atari2600{width:52cqw;height:64cqw;}
-/* (a console game says no count: its name takes the count's line too, so it sits as low as every other name's line pair) */
-:root.look:not(.ng-x) .g.gr.tl.cart .ppl{display:none;}
-:root.look:not(.ng-x) .g.gr.tl.cart .tx b{grid-row:2 / 4;padding-bottom:calc(var(--mr,25px) - 17px);min-height:calc(var(--tfs) * 1.15 + var(--bpt,7px) + var(--bpb,0px) + var(--mr,25px));}
-:root.look:not(.ng-x).tl2 .g.gr.tl.cart .tx b{min-height:calc(var(--tfs) * 2.3 + var(--bpt,7px) + var(--bpb,0px) + var(--mr,25px));}
-:root.look:not(.ng-x) .g.gr.tl.cart{background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--h) 34%,#1d2236),#10131f 80%);}
+:root.look:not(.ng-x) .sbox .nm > .bn{display:block;}
+:root.look:not(.ng-x) .sbox .lvs{display:inline;font-style:normal;}
 
 /* Keep playing in the vertical looks: one row of the same capped cards, the art and where you are on the color, the
    name below (two rows only in look 6) */
@@ -1267,43 +1129,6 @@ html:not([data-theme="light"]):not([data-theme="parchment"]) .cont-clear{color:#
 :root.look:not(.ng-x) .shelf.kp2s{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:var(--kpw,148px);}
 :root.look:not(.ng-x) .shelf:is(.kp2,.kp2s) .sbox{width:auto;}
 
-/* ═══ Look 3. The art up close: the art drawn large and tilted, running off the tile's top right corner, and the name at
-   the lower left on the color, with how many play under it. A cartridge leans out of the corner with its label showing. ═══ */
-:root.look:not(.ng-x) .g.gr.tl{--tfs:.87rem;--ah:56cqw;--ai:162cqw;border-radius:20px;background:linear-gradient(150deg,var(--gc1),var(--gc2) 85%);}
-:root.look:not(.ng-x) .g.gr.tl:hover{background:linear-gradient(150deg,var(--gc1),var(--gc2) 85%);}
-:root.look:not(.ng-x) .g.gr.tl .gi{place-items:start end;}
-:root.look:not(.ng-x) .g.gr.tl .gi > svg.gicon{margin:-40cqw -30cqw 0 0;transform:rotate(-12deg);filter:drop-shadow(-4px 8px 10px rgba(0,0,0,.3));}
-/* (a puzzle's icon is a jigsaw piece with its knob on top, so its picture sits low: the piece stands higher and further in,
-   so the picture clears the glass band; Tim, 2026-11-16: "all the puzzle icons should move up and left a little bit") */
-:root.look:not(.ng-x) .g.gr.tl[data-cat="puzzle"] .gi > svg.gicon{margin:-49cqw -21cqw 0 0;}
-:root.look:not(.ng-x) .g.gr.tl:hover .gi{transform:none;}
-:root.look:not(.ng-x) .g.gr.tl .go:active .gi{transform:scale(.96);}
-:root.look:not(.ng-x) .g.gr.tl .go::before{content:"";grid-row:1;grid-column:1;z-index:0;pointer-events:none;background:linear-gradient(to top,rgba(6,4,20,.3),transparent 45%);}
-/* the foot of the tile is a band of Night glass, as the list's rows are (Tim, 2026-11-15: "style the bottom part of the
-   tiles and name of the game to look more like the other night glass styling"): smoked frosted glass with a hairline lit
-   along its top, the name in white and how many play in the quieter gray under it.
-   (The frosting is baked, not a live backdrop blur: some 130 blurred layers made the home screen stutter as it scrolled
-   on an iPad mini, 2026-11-16. The art stops at the band's top edge, and under the band's tint lies the game's glow, the
-   part of its art under the band blurred and saturated as the live blur did, from one picture made beforehand
-   (scripts/build-tile-glow.js; glowOn in the script sets .gl and data-gl, and a rule for each glow says where it lies). A game with no glow yet has a
-   soft light at the band's upper right instead.) */
-:root.look:not(.ng-x) .g.gr.tl .go::after{content:"";display:block;grid-row:2 / 4;grid-column:1;z-index:1;pointer-events:none;background:radial-gradient(60% 80% at 84% 0%,rgba(255,255,255,.075),transparent 75%),linear-gradient(180deg,rgba(24,22,46,.84),rgba(15,14,32,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.13);}
-:root.look:not(.ng-x) .g.gr.tl.gl .go::after{background:linear-gradient(180deg,rgba(24,22,46,.84),rgba(15,14,32,.92)),var(--glow) 0 0 / var(--gls) no-repeat;}
-:root.look:not(.ng-x) .g.gr.tl .gi{clip-path:inset(-100vmax -100vmax 0 -100vmax);}
-:root.look:not(.ng-x) .g.gr.tl{--bpt:7px;}
-:root.look:not(.ng-x) .g.gr.tl .tx b{min-height:calc(var(--tfs) * 1.42 + var(--bpt,7px));line-height:1.12;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;text-align:left;}
-:root.look:not(.ng-x) .g.gr.tl.cart .tx b{min-height:calc(var(--tfs) * 1.42 + var(--bpt,7px) + var(--mr,25px));justify-content:center;padding-bottom:var(--bpt,7px);}
-:root.look:not(.ng-x) .g.gr.tl .tx b{text-shadow:none;}
-:root.look:not(.ng-x) .g.gr.tl .ppl{color:var(--text-2);font-weight:550;}
-:root.look:not(.ng-x) .g.gr.tl .ppl .ico{color:var(--text-3);}
-
-:root.look:not(.ng-x) .g.gr.tl .tx b{padding-left:10px;padding-right:10px;text-shadow:0 1px 3px rgba(0,0,0,.4);}
-:root.look:not(.ng-x) .g.gr.tl .ppl,:root.look:not(.ng-x) .g.gr.tl .lv.y{padding:0 10px;}
-:root.look:not(.ng-x) .g.gr.tl .fav{left:2px;right:auto;}
-:root.look:not(.ng-x) .g.gr.tl .gi.gi-ct{place-items:start end;}
-:root.look:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct{width:74cqw;height:92cqw;align-self:start;margin:-14cqw -6cqw 0 0;transform:rotate(-10deg);}
-:root.look:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct.ct-genesis{width:92cqw;height:74cqw;margin:-10cqw -12cqw 0 0;}
-:root.look:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct.ct-snes{width:86cqw;height:86cqw;margin-top:-12cqw;}
 :root.look:not(.ng-x) .sbox .art .gicon{left:auto;top:auto;right:-30cqw;top:-36cqw;width:156cqw;height:156cqw;transform:rotate(-12deg);}
 /* (the art strip is shorter since 2026-12-12, so the icon is drawn smaller and higher, its picture in view) */
 :root.look:not(.ng-x) .sbox .art .gicon{right:-16cqw;top:-26cqw;width:98cqw;height:98cqw;}
@@ -1313,15 +1138,13 @@ html:not([data-theme="light"]):not([data-theme="parchment"]) .cont-clear{color:#
 :root.look:not(.ng-x) .sbox.ct .art .gicon.mini-ct.ct-nes{top:-4cqw;}
 :root.look:not(.ng-x) .sbox.ct .art .gicon.mini-ct.ct-snes{width:104cqw;height:92cqw;top:-4cqw;right:-26cqw;}
 :root.look:not(.ng-x) .sbox.ct .art .gicon.mini-ct.ct-atari2600{top:-4cqw;}
-:root.look:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct.ct-nes{margin-top:4cqw;}
+
 /* (an Atari cartridge is narrow and nearly all label: it comes in further from the corner and larger, so it fills its tile as the others do) */
-:root.look:not(.ng-x) .g.gr.tl .gi.gi-ct .gicon.mini-ct.ct-atari2600{width:64cqw;height:80cqw;margin:-4cqw 5cqw 0 0;}
+
 :root.look:not(.ng-x) .sbox .ago{left:auto;right:auto;}
 :root.look:not(.ng-x) .sbox,:root.look:not(.ng-x) .shelf.two .sbox{background:linear-gradient(to top,rgba(6,4,20,.62),rgba(6,4,20,.18) 48%,transparent 66%),linear-gradient(150deg,var(--gc1),var(--gc2) 85%);}
 :root.look:not(.ng-x) .sbox.ct{background:linear-gradient(to top,rgba(6,4,20,.62),rgba(6,4,20,.18) 48%,transparent 66%),radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--h) 34%,#1d2236),#10131f 80%);}
 :root.look:not(.ng-x) .sbox .nm,:root.look:not(.ng-x) .sbox .nm.two{background:linear-gradient(180deg,rgba(24,22,46,.84),rgba(15,14,32,.92));-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.13);text-shadow:none;}
-/* (no live blur: the game's baked glow lies under the name's tint, as under a tile's band) */
-:root.look:not(.ng-x) .sbox.gl .nm,:root.look:not(.ng-x) .sbox.gl .nm.two{background:linear-gradient(180deg,rgba(24,22,46,.84),rgba(15,14,32,.92)),var(--glow) 0 0 / var(--gls) no-repeat;}
 :root.look:not(.ng-x) .sbox .art::after{display:block;z-index:0;height:60%;background:linear-gradient(to top,rgba(6,4,20,.55),rgba(6,4,20,.2) 50%,transparent);}
 /* (the art lies over the shade, never under it, so every game's art is as bright as its own icon: Tim, 2026-11-15, "I don't
    want that dark haze over the logos"; the words keep a shadow of their own where they cross the art) */
@@ -1378,20 +1201,6 @@ html:not([data-theme="light"]):not([data-theme="parchment"]) .cont-clear{color:#
 :root.look:not(.ng-x) .sbox:not(.snap) .kbadge{position:absolute;z-index:2;left:7px;top:7px;width:30px;height:30px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.88),0 3px 8px rgba(0,0,0,.5);}
 :root.look:not(.ng-x) .sbox:not(.snap) .art:has(.kbadge) .ago{left:auto;right:10px;}
 :root.look:not(.ng-x) .sbox.snap .ago,:root.look:not(.ng-x) .sbox.snap.ct .ago{left:auto;right:9px;top:8px;}
-:root.hdk.look:not(.ng-x) .sbox.snap .kbadge{width:calc(30px * var(--dk-kf,1));height:calc(30px * var(--dk-kf,1));border-radius:calc(9px * var(--dk-kf,1));}
-:root.hdk.look:not(.ng-x) .sbox:not(.snap) .kbadge{width:calc(30px * var(--dk-kf,1));height:calc(30px * var(--dk-kf,1));border-radius:calc(9px * var(--dk-kf,1));}
-
-/* ── The game's own art stamped faintly into a tile's empty color (Tim, 2026-11-16, chosen from three textures:
-   "definitely do art stamped in but more subtle"): the icon very large and turned the other way at the lower left, its
-   light parts pressed in darker and its dark marks lighter, the stamp's lower edge catching the light. Paint in the
-   tile's own layer: nothing that changes, nothing moving. A console game keeps its plain tile, its cartridge's label
-   fills that part of it. ── */
-:root.look:not(.ng-x) .g.gr.tl .emb{grid-row:1;grid-column:1;z-index:0;position:relative;overflow:hidden;pointer-events:none;}
-:root.look:not(.ng-x) .sbox .art .emb{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
-:root.look:not(.ng-x) .g.gr.tl .emb > svg.gicon,:root.look:not(.ng-x) .sbox .art .emb > svg.gicon{position:absolute;inset:auto auto -52cqw -34cqw;width:120cqw;height:120cqw;margin:0;z-index:auto;transform:rotate(16deg);opacity:var(--emb-o,.05);
-  filter:grayscale(1) invert(1) drop-shadow(0 -1px 0 #000) drop-shadow(0 1px 0 #fff);}
-:root.look:not(.ng-x) .sbox .art .emb > svg.gicon{inset:auto auto -46cqw -30cqw;width:104cqw;height:104cqw;}
-:root.look:not(.ng-x) .emb > svg.gicon > rect:nth-of-type(-n+2){display:none;}
 
 /* ==/LOOKS== */
 
@@ -1432,38 +1241,10 @@ html.bk:not(.ng-x) .sec-h :is(.sec-ed,.hs-link,.cont-edit) .ico{color:var(--ink)
 html.bk:not(.ng-x) .sec.arr .wig-done{background:var(--acc);color:var(--acci);border:2px solid var(--ink);box-shadow:var(--bk-sh2);}
 
 /* the tiles: the section's color, flat with faint stripes, an ink edge and a hard shadow; the name on a paper label */
-html.bk.look:not(.ng-x) .g.gr.tl{--tc:var(--h);border-radius:15px;overflow:visible;
-  background:repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),var(--tc);
-  box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
-html.bk.look:not(.ng-x) .g.gr.tl:hover{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),var(--tc);}
-html.bk.look:not(.ng-x) .g.gr.tl .go{overflow:hidden;border-radius:15px;}
-html.bk.look:not(.ng-x) .g.gr.tl .go:active{transform:translate(2px,2px);}
-html.bk.look:not(.ng-x) .g.gr.tl:has(.go:active){box-shadow:inset 0 0 0 var(--bw) var(--ink),1px 1px 0 var(--ink);}
-html.bk.look:not(.ng-x) .g.gr.tl .emb{display:none;}
-html.bk.look:not(.ng-x) .g.gr.tl .go::before{display:none;}
-html.bk.look:not(.ng-x) .g.gr.tl .gi > svg.gicon{filter:drop-shadow(2px 3px 0 rgba(11,10,26,.35));}
-html.bk.look:not(.ng-x) .g.gr.tl .gi{clip-path:inset(-100vmax -100vmax 4px -100vmax);}
+
 /* the label: a paper box inset from the tile's edges, the name in ink and how many play under it */
-html.bk.look:not(.ng-x) .g.gr.tl .go::after,html.bk.look:not(.ng-x) .g.gr.tl.gl .go::after{margin:0 7px 7px;border-radius:10px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink);}
-html.bk.look:not(.ng-x) .g.gr.tl .tx b{color:var(--paperi);text-shadow:none;font-family:var(--display);font-weight:800;padding-left:15px;padding-right:15px;}
-html.bk.look:not(.ng-x) .g.gr.tl .ppl,html.bk.look:not(.ng-x) .g.gr.tl .lv.y{padding:0 15px;color:var(--paper-2);font-weight:700;}
-html.bk.look:not(.ng-x) .g.gr.tl .ppl .ico{color:var(--paper-3);}
-html.bk.look:not(.ng-x) .g.gr.tl{--mr:31px;}
-html.bk.look:not(.ng-x) .g.gr.tl .lv.y{color:var(--paperi);}
-html.bk.look:not(.ng-x) .g.gr.tl .lv.y::before{background:var(--acc);box-shadow:0 0 0 2px var(--ink);}
-html.bk.look:not(.ng-x) .g.gr.tl:has(.lv.y){box-shadow:inset 0 0 0 var(--bw) var(--ink),0 0 0 3px var(--acc),4px 4px 0 3px var(--ink);}
-html.bk.look:not(.ng-x) .g.gr.tl .fav{color:#fff;}
-html.bk.look:not(.ng-x) .g.gr.tl .fav .ico{filter:drop-shadow(1.5px 1.5px 0 var(--ink));}
-html.bk.look:not(.ng-x) .g.gr.tl .fav.on{color:var(--acc);opacity:1;}
-html.bk.look:not(.ng-x) .g.gr.tl .fav.on .ico{fill:currentColor;}
-html.bk.look:not(.ng-x) .g.gr.tl.cart{--tc:#25213f;}
-@media (max-width:359px){html.bk.look:not(.ng-x) .g.gr.tl .tx b{padding-left:12px;padding-right:12px;} html.bk.look:not(.ng-x) .g.gr.tl :is(.ppl,.lv.y){padding:0 12px;}
-  html.bk.look:not(.ng-x) .g.gr.tl .go::after{margin:0 5px 5px;}}
+
 /* at a desk the tile's words step up with the tile (--dk-f), and the paper label's padding with them */
-html.bk.hdk.look:not(.ng-x) .g.gr.tl{--mr:calc(31px * var(--dk-f,1));}
-html.bk.hdk.look:not(.ng-x) .g.gr.tl .tx b{padding-left:calc(15px * var(--dk-f,1));padding-right:calc(15px * var(--dk-f,1));}
-html.bk.hdk.look:not(.ng-x) .g.gr.tl :is(.ppl,.lv.y){padding:0 calc(15px * var(--dk-f,1));}
-html.bk.hdk.look:not(.ng-x) .g.gr.tl .go::after{margin:0 calc(7px * var(--dk-f,1)) calc(7px * var(--dk-f,1));border-radius:calc(10px * var(--dk-f,1));}
 
 /* Keep playing: index cards, the color (or the picture of the table) over a paper foot */
 html.bk.look:not(.ng-x) :is(.sbox,.shelf.two .sbox){border-radius:14px;overflow:hidden;
@@ -1472,9 +1253,8 @@ html.bk.look:not(.ng-x) :is(.sbox,.shelf.two .sbox){border-radius:14px;overflow:
 html.bk.look:not(.ng-x) .shelf{padding-top:2px;padding-bottom:8px;}
 html.bk.look:not(.ng-x) .sbox.ct{background:#25213f;}
 html.bk.look:not(.ng-x) .sbox .art{border-bottom:var(--bk-line);}
-html.bk.look:not(.ng-x) .sbox .art .emb{display:none;}
 html.bk.look:not(.ng-x) .sbox .art .gicon{filter:drop-shadow(2px 3px 0 rgba(11,10,26,.35));}
-html.bk.look:not(.ng-x) :is(.sbox .nm,.sbox .nm.two,.sbox.gl .nm,.sbox.gl .nm.two){background:var(--paper);color:var(--paperi);box-shadow:none;font-family:var(--display);font-weight:800;margin:0 var(--bw) var(--bw);}
+html.bk.look:not(.ng-x) :is(.sbox .nm,.sbox .nm.two){background:var(--paper);color:var(--paperi);box-shadow:none;font-family:var(--display);font-weight:800;margin:0 var(--bw) var(--bw);}
 html.bk.look:not(.ng-x) .sbox .nm .st.ft{color:var(--paper-2);}
 /* Keep playing stands in an alley of its own (Tim, 2026-12-13: "its own gutter/alley with a bit darker bgcolor"): a band a
    shade darker than the page, edge to edge of the window, ruled in ink top and bottom. The band is painted by border-image's
@@ -1491,11 +1271,7 @@ html.bk.look:not(.ng-x) .sbox.snap .art .shot{inset:0;}
 html.bk.look:not(.ng-x) .sbox .ago{text-shadow:0 1px 0 rgba(11,10,26,.55);font-weight:800;}
 
 /* list view: a paper row for each game, the icon in a block */
-html.bk:not(.ng-x) .g.gr:not(.tl){--text:var(--paperi);--text-2:var(--paper-2);--text-3:var(--paper-3);background:var(--paper);color:var(--paperi);border-radius:13px;box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh2);}
-html.bk:not(.ng-x) .g.gr:not(.tl):hover{background:var(--paper);}
-html.bk:not(.ng-x) .g.gr:not(.tl) .gi{box-shadow:0 0 0 2px var(--ink);border-radius:10px;}
-html.bk:not(.ng-x) .g.gr:not(.tl) .fav.on{color:#e39b00;}
-html.bk:not(.ng-x) .g.gr:not(.tl) .lv.y{color:var(--paperi);}
+
 /* a game's sheet: its rows paper blocks, Quick start and a game to go back to in your color, the Players card paper,
    Demo a round white block */
 
@@ -1504,29 +1280,122 @@ html.bk:not(.ng-x) .g.gr:not(.tl) .lv.y{color:var(--paperi);}
 
 /* ==/BLOCKS== */
 
+/* ==TILES== The games as small tiles (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons
+   appropriately so that the distinctive shapes and logos can be seen"): four across on a phone. The game's mark as a
+   sticker (GameIcon.sticker) on its section's color, how many play at the top left, the star at the top right, the name
+   on a foot with room for two lines (markWraps eases a long one down). A game waiting on you is ringed in gold with a
+   ribbon over its top edge, clear of the count and the star. */
+.mts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 7px;}
+@media (max-width:349px){.mts{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (min-width:560px){.mts{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:11px 9px;}}
+:root.hdk .mts{grid-template-columns:repeat(var(--sp,var(--dk-cols,8)),minmax(0,1fr));gap:calc(var(--dk-g,10px) + 2px) var(--dk-g,10px);}
+.mts .cs-div{margin-top:4px;}
+.mt{position:relative;display:flex;min-width:0;border-radius:12px;color:#fff;background:linear-gradient(172deg,color-mix(in srgb,var(--h) 88%,#fff),color-mix(in srgb,var(--h) 80%,#000));
+  --mtf:linear-gradient(180deg,#201e3c,#15142b);--mti:#fff;--mtl:rgba(255,255,255,.16);box-shadow:0 0 0 1px var(--mtl),0 6px 12px -8px rgba(0,0,0,.8);}
+.mt .go{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0;padding:0;border:0;border-radius:inherit;background:none;color:inherit;text-align:center;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .14s;}
+.mt .go:active{transform:scale(.94);}
+.mt .gi{flex:none;display:grid;place-items:center;height:calc(57px * var(--dk-f,1));padding:calc(15px * var(--dk-f,1)) 8px calc(3px * var(--dk-f,1));box-sizing:border-box;min-width:0;}
+.mt .gi svg.stk{display:block;width:100%;height:100%;min-height:0;filter:drop-shadow(1.5px 2px 0 rgba(11,10,26,.4));}
+.mt .gi-ct{position:relative;padding:0;overflow:hidden;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;background:#111;}
+.mt .gi-ct .ct-plain b{font-size:.72rem;}
+.mt.cart .fav{filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 3px #000);}
+.mt :is(b,.bn),.sbox .nm :is(.bn,.st){transition:none !important;}   /* (measured as they are sized) */
+.mt .tx{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:calc(31px * var(--dk-f,1));background:var(--mtf);color:var(--mti);border-top:1px solid var(--mtl);border-radius:0 0 11px 11px;}
+.mt .tx b{display:block;width:100%;box-sizing:border-box;padding:1px 3px 2px;font-family:var(--display);font-weight:800;font-size:calc(.75rem * var(--dk-f,1));line-height:1.08;letter-spacing:-.01em;word-spacing:.09em;text-align:center;text-wrap:balance;}
+.mt .ppl{position:absolute;left:5px;top:4px;display:flex;align-items:center;gap:2px;font:800 calc(.72rem * var(--dk-f,1))/1 var(--display);color:#fff;text-shadow:0 1px 0 var(--mts,rgba(0,0,0,.6)),0 0 2px var(--mts,rgba(0,0,0,.5));}
+.mt .ppl .ico{width:calc(11px * var(--dk-f,1));height:calc(11px * var(--dk-f,1));stroke-width:3;filter:drop-shadow(0 1px 0 var(--mts,rgba(0,0,0,.5)));}
+.mt .fav{position:absolute;right:0;top:0;width:30px;height:28px;margin:0;padding:4px 5px 0 0;display:flex;justify-content:flex-end;align-items:flex-start;border:0;border-radius:0 12px 0 12px;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mt .fav .ico{width:calc(13px * var(--dk-f,1));height:calc(13px * var(--dk-f,1));}
+.mt .fav:not(.on){opacity:.75;}
+.mt .fav.on{color:#ffe14d;} .mt .fav.on .ico{fill:currentColor;stroke:#0b0a1a;stroke-width:1.8;paint-order:stroke;}
+.mt .lv{display:none;font-style:normal;}
+.mt .lv.y{display:block;position:absolute;left:50%;top:-9px;transform:translateX(-50%);z-index:1;}
+.mt .lv.y > span{display:none;}
+.mt .lvs{display:block;padding:2px 6px;border-radius:6px;background:#ffd23f;color:#0b0a1a;font:800 .62rem/1.05 var(--display);font-style:normal;white-space:nowrap;box-shadow:0 0 0 1.5px #0b0a1a;}
+.mt:has(.lv.y){box-shadow:0 0 0 2px #ffd23f,0 6px 12px -8px rgba(0,0,0,.8);}
+html:is([data-theme="light"],[data-theme="parchment"]) .mt{--mtf:#fff;--mti:var(--text);--mtl:rgba(20,16,50,.18);}
+html.bk .mt{border:var(--bk-line);background:var(--h);box-shadow:var(--bk-sh2);--mtf:var(--paper);--mti:var(--paperi);--mtl:var(--ink);--mts:var(--ink);}
+html.bk .mt .tx{border-top-width:var(--bw);border-radius:0 0 9px 9px;}
+html.bk .mt:has(.lv.y){box-shadow:0 0 0 2px #ffd23f,0 0 0 3.5px var(--ink);}
+html.bk .mt.cart{background:#25213f;}
+/* arranging: the mark is the corner's whole target, a size a finger can hit on a small tile */
+.sec.wiggle .list > .mt > .wig-x{top:-6px;right:-6px;}
+.sec.wiggle .list > .mt > .fav{visibility:hidden;}
+
+.sec-h :is(h2,.hs-link,.cs-head,.cs-sort,button){transition:none !important;}   /* (measured as they change: fitHeads) */
+.sec-h .sec-ed{margin-right:-2px;} .sec-h.h-tight2 h2{font-size:1rem !important;}
+.sec-h.h-tight .cs-sort button{padding:0 6px;font-size:.74rem;} .sec-h.h-tight .cs-head{gap:5px;}
+.sec-console > .sec-h.h-tight2{flex-wrap:wrap;} .sec-console > .sec-h.h-tight2 > .sec-ed{margin-left:auto;} .sec-console > .sec-h.h-tight2 > .cs-head{order:2;flex:1 0 100%;margin:0;justify-content:space-between;}
+
+/* Keep playing at the tiles' size: the picture of the table (or the game's sticker) over the same two lines */
+:root.look:not(.ng-x) .shelf{gap:7px;}
+:root.look:not(.ng-x) .shelf:is(.kp2,.kp2s){gap:9px 7px;}
+@media (min-width:560px){:root.look:not(.ng-x) .shelf,:root.look:not(.ng-x) .shelf:is(.kp2,.kp2s){gap:9px;}}
+:root.look:not(.ng-x) .sbox,:root.look:not(.ng-x) .shelf.two .sbox{width:var(--kpw,80px);border-radius:12px;}
+:root.look:not(.ng-x) .sbox .art{aspect-ratio:auto;height:calc(46px * var(--dk-kh,1));padding:0;}
+:root.look:not(.ng-x) .sbox .art .gi{position:absolute;inset:0;display:grid;place-items:center;padding:4px 24%;box-sizing:border-box;}
+:root.look:not(.ng-x) .sbox .art .gi-ct{padding:0;background:#111;}
+:root.look:not(.ng-x) .sbox .art svg.gicon.stk{position:static;inset:auto;display:block;width:100%;height:100%;min-height:0;margin:0;transform:none;filter:drop-shadow(1.5px 2px 0 rgba(11,10,26,.4));}
+:root.look:not(.ng-x) .sbox:active .art svg.gicon.stk{transform:scale(.94);}
+:root.look:not(.ng-x) .sbox .art svg.gicon.stk > rect:nth-of-type(-n+2){display:inline;}
+:root.look:not(.ng-x) .sbox .ago,:root.look:not(.ng-x) .sbox.ct .ago,:root.look:not(.ng-x) .sbox.snap .ago,:root.look:not(.ng-x) .sbox.snap.ct .ago{left:auto;right:6px;top:5px;font-size:calc(.64rem * var(--dk-kt,1));font-weight:800;text-shadow:0 0 2px #0b0a1a,0 0 3px #0b0a1a,0 1px 2px rgba(0,0,0,.6);}
+:root.look:not(.ng-x) .sbox.snap .kbadge{left:4px;top:4px;width:calc(29px * var(--dk-kt,1));height:calc(27px * var(--dk-kt,1));border-radius:0;overflow:visible;box-shadow:none;}
+:root.look:not(.ng-x) .sbox.snap .art .kbadge svg.gicon.stk{width:100%;height:100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));}
+:root.look:not(.ng-x) .sbox.snap .kbadge.ct{width:calc(26px * var(--dk-kt,1));height:calc(24px * var(--dk-kt,1));border-radius:7px;overflow:hidden;box-shadow:0 0 0 1.5px #fff,0 2px 5px rgba(0,0,0,.5);}
+:root.look:not(.ng-x) .sbox .nm,:root.look:not(.ng-x) .sbox .nm.two{font-size:.75rem;height:calc(2.32em + 7px);padding:2px 4px 3px;text-align:center;}
+:root.look:not(.ng-x) .shelf.n3 .sbox .nm{height:calc(3.5em + 7px);}
+:root.look:not(.ng-x) .sbox .nm .st.ft{align-self:stretch;text-align:center;font-size:.9em;letter-spacing:-.01em;}
+
+/* (in every theme the foot is a tile's foot) */
+.sbox{--mtf:linear-gradient(180deg,#201e3c,#15142b);--mti:#fff;}
+html:is([data-theme="light"],[data-theme="parchment"]) .sbox{--mtf:#fff;--mti:var(--text);}
+:root.look:not(.ng-x):not(.bk) :is(.sbox .nm,.sbox .nm.two){background:var(--mtf);color:var(--mti);}
+:root.look:not(.ng-x):not(.bk) .sbox .nm .st.ft{color:var(--mti);opacity:.78;}
+html.bk.look:not(.ng-x) :is(.sbox,.shelf.two .sbox){box-sizing:border-box;border:var(--bk-line);border-radius:12px;box-shadow:var(--bk-sh2);}
+html.bk.look:not(.ng-x) :is(.sbox .nm,.sbox .nm.two){margin:0;}
+:root.look:not(.ng-x) .shelf-w > .shelf{margin:0 -3px 0 -2px;padding:2px 3px 6px 2px;scroll-padding-left:2px;}
+/* (more games to the right: the arrow stands in the room beside the cards, over none of them) */
+:root.look:not(.ng-x) .shelf-more{top:0;bottom:6px;right:-11px;width:22px;background:none !important;justify-items:end;}
+:root.look:not(.ng-x) .shelf-more svg{width:9px;height:34px;}
+
+/* ==TABS== binder tabs down the right edge: the page keeps clear of them, so no tile ever lies under one */
+:root{--tabw:36px;--safe-r:env(safe-area-inset-right,0px);--safe-l:env(safe-area-inset-left,0px);--tabg:color-mix(in srgb,var(--bg) 70%,#000);--tabi:rgba(0,0,0,.45);}
+html:is([data-theme="light"],[data-theme="parchment"]){--tabg:color-mix(in srgb,var(--bg) 88%,#4a3f7a);}
+html.bk{--tabg:#1d1940;--tabi:var(--ink);}
+@media (min-width:700px){:root{--tabw:46px;}}
+.home{--padr:calc(var(--safe-r) + var(--tabw) + 12px);padding-left:max(12px,var(--safe-l));padding-right:var(--padr);}
+.filters{margin-left:calc(0px - max(12px,var(--safe-l)));padding-left:max(12px,var(--safe-l));margin-right:calc(0px - var(--padr));padding-right:var(--padr);}
+@media (min-width:700px){:root:not(.hdk) .home{max-width:none;padding-left:max(20px,var(--safe-l));--padr:calc(var(--safe-r) + var(--tabw) + 18px);} :root:not(.hdk) .filters{margin-left:calc(0px - max(20px,var(--safe-l)));padding-left:max(20px,var(--safe-l));}}
+#tabs{position:fixed;z-index:30;right:0;top:0;bottom:0;box-sizing:border-box;width:calc(var(--tabw) + var(--safe-r));padding:calc(var(--safe-t) + 8px) var(--safe-r) max(12px,calc(var(--safe-b) - 6px)) 0;display:flex;flex-direction:column;gap:3px;background:var(--tabg);box-shadow:inset 2px 0 0 var(--tabi);touch-action:pan-y;-webkit-user-select:none;user-select:none;}
+#tabs[hidden]{display:none;}
+.tab{flex:1 1 38px;min-height:0;min-width:0;max-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin:0 0 0 5px;padding:0;border:2px solid var(--tabi);border-right:0;border-radius:10px 0 0 10px;background:color-mix(in srgb,var(--tc) 74%,#1d1940);color:#0b0a1a;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:margin .16s,background-color .16s;}
+.tab i{display:block;line-height:0;} .tab .ico{width:20px;height:20px;}
+.tab span{display:none;writing-mode:vertical-rl;font:800 1rem/1.1 var(--display);white-space:nowrap;}
+.tab[aria-current]{flex:0 0 auto;max-height:none;min-height:38px;margin-left:-7px;padding:10px 0;background:var(--tc);box-shadow:-3px 3px 0 var(--tabi);}
+.tab[aria-current] span{display:block;}
+.tab:disabled{opacity:.32;cursor:default;}
+@media (hover:hover){.tab:not(:disabled):not([aria-current]):hover{margin-left:1px;background:var(--tc);}}
+@media (min-width:700px){.tab .ico{width:24px;height:24px;} .tab span{font-size:1.1rem;}}
+@media (max-height:600px){.tab[aria-current]{flex:1 1 38px;min-height:0;padding:0;} .tab[aria-current] span{display:none;} .tab .ico{width:18px;height:18px;} #tabs{gap:2px;padding-top:calc(var(--safe-t) + 4px);padding-bottom:4px;}}
+@media (prefers-reduced-motion:reduce){.tab{transition:none;}}
+/* ==/TABS== */
+
 /* ==DESK== The home screen in a large window (a computer: html.hdk, set by deskHome() only in a window no phone or tablet
    has, so their pixels never change). The page takes the window's width; a tile is sized from the window (--dk-tw,
-   124 to 216px, the columns filling the width exactly) with its words stepping up with it (--dk-f); the sections lie
+   87 to 151px, the columns filling the width exactly) with its words stepping up with it (--dk-f); the sections lie
    side by side where they fit in whole tile columns (--sp, deskLay), so a section of four games doesn't leave a row of
    air; the search, the kinds, Daily puzzles, open tables and Surprise stand in one bar; Keep playing lays every game in
    progress out at once, larger than a tile, and the online games share the row's width. Nothing scales the page. */
-:root.hdk .home{max-width:none;padding-left:var(--dk-pad,32px);padding-right:var(--dk-pad,32px);}
-:root.hdk .filters{margin-left:calc(0px - var(--dk-pad,32px));margin-right:calc(0px - var(--dk-pad,32px));padding-left:var(--dk-pad,32px);padding-right:var(--dk-pad,32px);}
+:root.hdk .home{max-width:none;padding-left:var(--dk-pad,32px);padding-right:var(--dk-padr,70px);}
+:root.hdk .filters{margin-left:calc(0px - var(--dk-pad,32px));margin-right:calc(0px - var(--dk-padr,70px));padding-left:var(--dk-pad,32px);padding-right:var(--dk-padr,70px);}
 :root.hdk:not(.ng-x) #list{display:grid;grid-template-columns:repeat(var(--dk-cols,8),var(--dk-tw,124px));column-gap:var(--dk-g,10px);align-items:start;}
 :root.hdk:not(.ng-x) #list > .sec{grid-column:span var(--sp,1);min-width:0;}
 :root.hdk:not(.ng-x) #list.dk-rows{display:block;}
 :root.hdk:not(.ng-x) #list > .sec.favs + .sec{margin-top:22px;}
-:root.hdk.look:not(.ng-x) .list.rows.gtiles{grid-template-columns:repeat(var(--sp,1),var(--dk-tw,124px));gap:calc(var(--dk-g,10px) + 1px) var(--dk-g,10px);}
-:root.hdk.look:not(.ng-x).tl2 .list.rows.gtiles{row-gap:calc(var(--dk-g,10px) + 1px);}
-:root.hdk:not(.ng-x) .list.rows:not(.gtiles){grid-template-columns:repeat(auto-fill,minmax(calc(256px * var(--dk-f,1)),1fr));}
+:root.hdk:not(.ng-x) #cont-sec:not([hidden]) + #list > .sec.favs + .sec{margin-top:26px;}
+
 /* (a tile's words and its foot step up with the tile; the art is drawn in the tile's own units already) */
-:root.hdk.look:not(.ng-x) .g.gr.tl{--tfs:calc(.87rem * var(--dk-f,1));--mr:calc(25px * var(--dk-f,1));border-radius:calc(20px * var(--dk-r,1));}
-:root.hdk.look:not(.ng-x) .g.gr.tl .tx b{padding-left:calc(9px * var(--dk-f,1));padding-right:calc(9px * var(--dk-f,1));}
-:root.hdk.look:not(.ng-x) .g.gr.tl :is(.ppl,.lv.y){height:calc(17px * var(--dk-f,1));padding:0 calc(9px * var(--dk-f,1));font-size:calc(.7rem * var(--dk-f,1));}
-:root.hdk.look:not(.ng-x) .g.gr.tl .ppl .ico{width:calc(12px * var(--dk-f,1));height:calc(12px * var(--dk-f,1));}
-:root.hdk.look:not(.ng-x) .g.gr.tl .fav{width:calc(44px * var(--dk-r,1));height:calc(44px * var(--dk-r,1));}
-:root.hdk.look:not(.ng-x) .g.gr.tl .fav .ico{width:calc(23px * var(--dk-r,1));height:calc(23px * var(--dk-r,1));}
-:root.hdk:not(.ng-x) .g.gr:not(.tl) .tx b{font-size:calc(1rem * var(--dk-f,1));}
+
 /* (the bar: one row from 1800 wide; the open tables' banner beside the search instead of over it) */
 @media (min-width:1800px){
   :root.hdk:not(.ng-x) .filters{grid-template-columns:minmax(300px,600px) minmax(260px,1fr) auto auto auto;column-gap:12px;align-items:center;}
@@ -1534,45 +1403,36 @@ html.bk:not(.ng-x) .g.gr:not(.tl) .lv.y{color:var(--paperi);}
 
   :root.hdk:not(.ng-x) .filters .otb{grid-column:4;grid-row:1;width:auto;max-width:560px;min-height:48px;margin:0;padding-top:4px;padding-bottom:4px;}
   :root.hdk:not(.ng-x) .filters .surprise{grid-column:5;grid-row:1;}
-  
+
 }
 /* Keep playing: every game in progress at once, as cards a step larger than a tile, wrapping instead of sliding */
 :root.hdk.look:not(.ng-x) .shelf,:root.hdk.look:not(.ng-x) .shelf.two{display:grid;grid-template-columns:repeat(var(--dk-kc,4),var(--dk-kw,150px));grid-template-rows:none;grid-auto-flow:row;grid-auto-columns:auto;gap:var(--dk-g,10px);overflow:visible;scroll-snap-type:none;}
-:root.hdk.look:not(.ng-x) .sbox,:root.hdk.look:not(.ng-x) .shelf.two .sbox{width:auto;border-radius:calc(20px * var(--dk-r,1));}
+:root.hdk.look:not(.ng-x) .sbox,:root.hdk.look:not(.ng-x) .shelf.two .sbox{width:auto;}
 :root.hdk.look:not(.ng-x) .shelf-more{display:none;}
 :root.hdk.look:not(.ng-x) .shelf.kp2s{grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:var(--dk-kw,150px);overflow-x:auto;scroll-snap-type:x proximity;}
 :root.hdk.look:not(.ng-x) .shelf-w:has(> .shelf.kp2s) .shelf-more{display:grid;}
-:root.hdk.look:not(.ng-x) .sbox .nm,:root.hdk.look:not(.ng-x) .sbox .nm.two{font-size:calc(.86rem * var(--dk-kf,1));height:calc(2.29em + 12px);padding-left:calc(10px * var(--dk-kf,1));padding-right:calc(10px * var(--dk-kf,1));}
-:root.hdk.look:not(.ng-x) .sbox .art{padding-left:calc(10px * var(--dk-kf,1));padding-right:calc(10px * var(--dk-kf,1));}
-:root.hdk.look:not(.ng-x) .sbox .art .st{font-size:calc(.74rem * var(--dk-kf,1));}
-:root.hdk.look:not(.ng-x) .sbox .ago{font-size:calc(.72rem * var(--dk-kf,1));}
+:root.hdk.look:not(.ng-x) .sbox .nm,:root.hdk.look:not(.ng-x) .sbox .nm.two{font-size:calc(.75rem * var(--dk-kt,1));}
 :root.hdk:not(.ng-x) .nstack{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));}
 /* ==/DESK== */
 /* ═══ The bar at the top, the ways to play and a game's sheet (Tim, 2026-12-30: "The Mix") ═══ */
-/* the bar stays in view: search, the sections, Surprise; the strip of sections opens under them */
+/* the bar stays in view: search, how many are playing, Surprise; the row of numbers opens under them */
 .filters.k-stick{position:sticky;display:block;top:0;}
 .filters .srow{display:flex;gap:9px;align-items:stretch;}
 .filters .srow .search{flex:1 1 auto;min-width:0;}
 .filters .srow :is(.surprise,.secb){flex:none;min-height:48px;margin:0;}
 .secb{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-width:60px;padding:0 9px;border:var(--mb);border-radius:14px;background:var(--mw);color:var(--mwi);font:800 1rem var(--display);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .secb.on{background:var(--sc,var(--ma));color:#0b0a1a;}
-.secb > span{display:none;}
-.secb > .ico{width:24px;height:24px;} .secb > .ico:last-of-type{width:16px;height:16px;transition:rotate .15s;} .secb.op > .ico:last-of-type{rotate:180deg;}
-.secb em{position:absolute;right:-7px;top:-7px;min-width:21px;height:21px;box-sizing:border-box;border-radius:11px;background:#ff5a6e;color:#fff;border:2px solid var(--ink,#0b0a1a);font:800 .8rem/17px var(--display);text-align:center;}
-.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px 4px;margin:10px 0 0;padding:14px 8px 12px;border:var(--mb);border-radius:16px;background:var(--bg-2);box-shadow:var(--ms);}
+.secb > .ico{width:23px;height:23px;} .secb > .ico:last-of-type{width:14px;height:14px;transition:rotate .15s;} .secb.op > .ico:last-of-type{rotate:180deg;}
+.secb > b{font-weight:800;}
+.secb:not(.on) > b{display:none;}
+.secs{display:flex;gap:8px;margin:10px 0 0;}
 .secs[hidden]{display:none;}
 @media (max-width:350px){html:root .ways .wayb > span,html:root .ways .dlbtn > span{font-size:.64rem;letter-spacing:-.03em;}}
-.secs-n{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:2px 4px 0;padding:12px 0 0;border-top:2px dashed var(--mdash,rgba(255,255,255,.25));} .secs-n > span .ico{width:26px;height:26px;display:block;}
-.secs-n button{flex:1;min-width:0;height:44px;margin:0;border:var(--mb);border-radius:12px;background:var(--mw);color:var(--mwi);font:800 1rem var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent;} .secs-n button.on{background:var(--ma);color:var(--mai);box-shadow:var(--ms);}
-.secs-b{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;margin:0;padding:0;border:0;background:none;color:var(--text);font:700 .82rem/1.12 var(--font);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.secs-b i{display:grid;place-items:center;width:52px;height:46px;border-radius:13px;background:var(--sc);color:#0b0a1a;border:2px solid var(--ink,#0b0a1a);box-shadow:2px 2px 0 var(--ink,rgba(0,0,0,.4));}
-.secs-b i .ico{width:27px;height:27px;}
-.secs-b.on i{outline:4px solid var(--ma);outline-offset:1px;}
-.secs-b:active i{transform:translate(2px,2px);box-shadow:none;}
+.secs button{flex:1;min-width:0;height:46px;margin:0;border:var(--mb);border-radius:12px;background:var(--mw);color:var(--mwi);font:800 1.05rem var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent;} .secs button.on{background:var(--ma);color:var(--mai);box-shadow:var(--ms);}
 @media (max-width:719px){.filters .srow .surprise{padding:0 12px;gap:6px;font-size:1rem;} .search .input{padding-left:38px;padding-right:6px;} .search.has-q .input{padding-right:38px;} .search svg{left:13px;width:19px;height:19px;} .search .x{right:4px;width:34px;height:34px;}}
 @media (max-width:380px){.filters .srow{gap:7px;} .filters .srow .surprise{padding:0 10px;font-size:.95rem;} .search .input{padding-left:34px;} .search svg{left:10px;width:18px;height:18px;} .secb{min-width:54px;padding:0 6px;gap:3px;}}
 @media (max-width:360px){.filters .srow .surprise .lbl{display:none;}}
-@media (min-width:640px){.secb{padding:0 14px;gap:8px;} .secb > span{display:inline;}}
+@media (min-width:640px){.secb{padding:0 14px;gap:8px;} .secb:not(.on) > b{display:inline;}}
 /* the ways to play, a picture each, and the daily puzzles at the row's end */
 .ways{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:2px 0 4px;}
 .wayb,.ways .dlbtn.dlbtn.dlbtn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--text);font:700 .76rem/1.1 var(--font);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:visible;}
@@ -1589,8 +1449,7 @@ html.bk:not(.ng-x) .g.gr:not(.tl) .lv.y{color:var(--paperi);}
 @media (min-width:900px){.ways{grid-auto-columns:minmax(0,132px);justify-content:start;}}
 @media (max-height:500px) and (min-width:600px){.wayb i,.dlbtn i.dlp{height:42px;}}
 :root.hdk .filters.k-stick{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;}
-:root.hdk .filters.k-stick .srow{grid-column:1;max-width:760px;} :root.hdk .filters.k-stick .otb{grid-column:2;grid-row:1;width:auto;max-width:560px;min-height:48px;margin:0;padding-top:4px;padding-bottom:4px;} :root.hdk .filters.k-stick .secs{grid-column:1/-1;max-width:1100px;}
-html.bk:not(.ng-x) .secs{background:var(--bk-sheet);}
+:root.hdk .filters.k-stick .srow{grid-column:1;max-width:760px;} :root.hdk .filters.k-stick .otb{grid-column:2;grid-row:1;width:auto;max-width:560px;min-height:48px;margin:0;padding-top:4px;padding-bottom:4px;} :root.hdk .filters.k-stick .secs{grid-column:1/-1;max-width:760px;}
 
 /* a game's sheet: its name and help, the games under way, its start screen (kit.css "The start screen") */
 html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the frame's own color, so the sheet is one piece) */
@@ -1661,7 +1520,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
       <button class="secb" id="secbtn" type="button"></button>
       <button class="btn btn-yellow surprise" id="surprise" type="button" aria-label="Surprise me: spin a wheel to pick a game"><span class="d" id="surprise-ic"></span><span class="lbl">Surprise</span></button>
     </div>
-    <div class="secs" id="secs" role="group" aria-label="Sections" hidden></div>
+    <div class="secs" id="secs" role="group" aria-label="How many are playing" hidden></div>
   </div>
   <div class="ways" id="ways" role="group" aria-label="Ways to play"><button class="dlbtn" id="dlbtn" type="button" hidden></button></div>
 
@@ -1675,6 +1534,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   <div class="empty" id="empty">No games match that. Try another search.</div>
   <div class="foot">games.timbrown.xyz</div>
 </div>
+<nav id="tabs" aria-label="Sections" hidden></nav>
 
 <script src="diag.js" defer></script>
 <script>
@@ -1686,17 +1546,8 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   function get(k, d) { try { var v = LS.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function set(k, v) { try { LS.setItem(k, v); } catch (e) {} if (window.FGHSync && FGHSync.noteWrite) FGHSync.noteWrite(k); }
 
-  var state = { cats: readCats(), who: get('gn_home_who', 'any'), way: '', q: '' };
+  var state = { who: get('gn_home_who', 'any'), way: '', q: '' };
   if (deskHome()) document.documentElement.classList.add('hdk');   // (a large window, before anything is drawn: ==DESK==)
-  // the kinds of games shown (Tim, 2026-11-14: "a multi-select dropdown since there's so much to scroll"): category ids
-  // and 'fav'; none chosen is every game. The one kind chosen before (gn_home_cat) carries over once.
-  function readCats() {
-    try { var a = JSON.parse(get('gn_home_cats', 'null')); if (Array.isArray(a)) return a.filter(function (x) { return typeof x === 'string'; }); } catch (e) {}
-    var o = get('gn_home_cat', 'all'); return o && o !== 'all' ? [o] : [];
-  }
-  function saveCats() { set('gn_home_cats', JSON.stringify(state.cats)); }
-  function inCats(g) { return !state.cats.length || state.cats.some(function (id) { return id === 'fav' ? isFav(g) : g.cat === id; }); }
-
   // ── Favourites (hrefs like "games/hearts-ai.html", shared with sync) ──────
   function favList() { try { var a = JSON.parse(get('fav_games', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function isFav(g) {
@@ -1790,7 +1641,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
       r0.appendChild(ct[1]); r0.appendChild(star0);
       return r0;
     }
-    if (glassOn()) return glassRow(g, fav, tiles);
+    if (glassOn()) return miniTile(g, fav);
     // the tile frame is one colour per section (the icon keeps the game's own shade)
     var cat = GAME_CATS.filter(function (x) { return x.id === g.cat; })[0];
     var r = el('div', { class: 'g', 'data-id': g.id, 'data-cat': g.cat, style: { '--c': cat ? 'hsl(' + cat.hue + ' ' + cat.sat + '% 46%)' : g.color } });
@@ -1861,8 +1712,8 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     var r = resumeMap[g.id];
     if (r) { var p = String(r.label || 'Game in progress').split(' · ').map(function (q) { return q.trim(); }).filter(Boolean).slice(-2); return { t: p.length ? p : ['Game in progress'] }; }
     var dl = dailyOf(g.id);
-    if (dl === 'new') return { t: ['New puzzle today'], y: 1, s: 'New puzzle' };
-    if (dl === 'going') return { t: ['You’re partway through today’s puzzle'], y: 1, s: 'Puzzle going' };
+    if (dl === 'new') return { t: ['New puzzle today'], y: 1, s: 'New' };
+    if (dl === 'going') return { t: ['You’re partway through today’s puzzle'], y: 1, s: 'Going' };
     if (dl === 'done') return { t: ['You solved today’s puzzle'] };
     var b = bestOf(g); if (b) return { t: ['The best score is ' + b.toLocaleString()] };
     try { var h = window.GameHistory ? GameHistory.load(g.id) : []; if (h && h[0] && h[0]._date) return { t: ['Last played ' + whenSaid(h[0]._date)] }; } catch (e) {}
@@ -1883,45 +1734,16 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   function wholeWords(t) {
     return String(t).split(/( )/).map(function (w) { return /\S-\S/.test(w) ? el('span', { class: 'nw', text: w }) : w; });
   }
-  // The baked frosting (Tim, 2026-11-16): a tile's glass band, and a Keep playing card's name, show the game's art
-  // glowing through them as it did under a live backdrop blur, from one picture made beforehand
-  // (scripts/build-tile-glow.js: img/tile-glow.webp, and where each game's glow lies in it, tile-glow.js). The glow
-  // lies under the glass's tint as a background, so nothing is blurred on the device. A game with no glow yet keeps the
-  // glass's soft light.
-  // (Where each glow lies is one rule a glow, written once here, keyed by the tile's data-gl: a custom property set on
-  // each tile would be inherited by everything in it and cost every tile its shared styles.)
-  // (the class goes on the tile or card, data-gl on the element that draws the glass, so each rule checks that element alone)
-  function glowOn(e, glass, kind, key) {
-    var G = window.TILE_GLOW; if (!G || !G[kind] || !G[kind][key]) return;
-    e.classList.add('gl'); glass.setAttribute('data-gl', kind + '-' + key);
-  }
-  (function () {
-    var G = window.TILE_GLOW; if (!G) return;
-    var k = 100 / G.u, R = document.documentElement.style, css = [];   // (k: one pixel of the picture, in hundredths of the tile's width)
-    R.setProperty('--glow', 'url(' + G.src + ')'); R.setProperty('--gls', (G.w * k).toFixed(3) + 'cqw ' + (G.h * k).toFixed(3) + 'cqw');
-    var at = function (p) { return '0 0,' + (-p[0] * k).toFixed(3) + 'cqw ' + (-p[1] * k).toFixed(3) + 'cqw'; };
-    [['t', '.g.gr.tl.gl .go', '::after'], ['ct', '.g.gr.tl.gl .go', '::after'], ['s', '.sbox.gl .nm', ''], ['cs', '.sbox.gl .nm', '']].forEach(function (w) {
-      var m = G[w[0]] || {};
-      for (var id in m) css.push(':root.look:not(.ng-x) ' + w[1] + '[data-gl="' + w[0] + '-' + id + '"]' + w[2] + '{background-position:' + at(m[id]) + ';}');
-    });
-    document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css.join('\n') }));
-    try { new Image().src = G.src; } catch (e) {}   // (fetched now, so it is there when the tiles first paint)
-  })();
-  // (the game's own art stamped faintly into a tile's empty color; a console game keeps its plain color, its
-  // cartridge's label fills that part of the tile)
-  function embEl(g) {
-    if (g.cart) return null;
-    var e = el('span', { class: 'emb', 'aria-hidden': 'true' }); e.innerHTML = GameIcon(g.id);
-    return e;
-  }
-  function glassRow(g, fav, tile) {
-    var r = el('div', { class: 'g gr' + (tile ? ' tl' : '') + (g.cart ? ' cart' : ''), 'data-id': g.id, 'data-cat': g.cat, style: { '--h': catHsl(g, 58), '--c': catHsl(g, 46), '--gc': g.cart ? catHsl(g, 30) : g.color } });
-    // (a console game: its cartridge, the label's picture whole on it, where a game's icon stands)
-    var ic = g.cart ? el('span', { class: 'gi gi-ct' }, [el('span', { class: 'gicon mini-ct ct-' + g.sys }, [cartBody(g)])]) : el('span', { class: 'gi', html: GameIcon(g.id) });
-    var look = tile && document.documentElement.classList.contains('look');
+  // (a long one-word name that would have to shrink past reading on a small tile breaks at its own joint instead)
+  var JOINT = { Backgammon: 4, Mastermind: 6, Conversations: 6, Wisecrackers: 4, Sportsbook: 6, Minesweeper: 4, Randomizer: 6, Flashcards: 5, Scorecard: 5 };
+  // A game's tile (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons appropriately so that
+  // the distinctive shapes and logos can be seen"): the game's mark as a sticker on its section's color, how many play in
+  // the corner across from the star, the name on a paper foot with room for two lines. A console game shows its label.
+  function miniTile(g, fav) {
+    var r = el('div', { class: 'g mt' + (g.cart ? ' cart' : ''), 'data-id': g.id, 'data-cat': g.cat, style: { '--h': catHsl(g, 58) } });
+    var ic = g.cart ? el('span', { class: 'gi gi-ct' }, [cartLabel(g)]) : el('span', { class: 'gi', html: GameIcon.sticker(g.id) });
     var go = el('button', { type: 'button', class: 'go', 'aria-label': g.name + '. ' + g.tag + '. ' + playersSaid(g) }, [
-      look ? embEl(g, g.tile || g.name) : null, ic, el('span', { class: 'tx' }, [el('b', null, [el('span', { class: 'bn' }, wholeWords(tile && g.tile ? g.tile : g.name))]), tile ? seatsPic(g) : el('small', { text: playersSaid(g) })]), liveEl(g)]);
-    if (look) { if (g.cart) glowOn(r, go, 'ct', g.sys); else glowOn(r, go, 't', g.id); }
+      ic, seatsPic(g), liveEl(g), el('span', { class: 'tx' }, [el('b', null, [el('span', { class: 'bn', text: g.tile || g.name })])])]);
     go.addEventListener('click', function () { launch(g); });
     var star = el('button', { type: 'button', class: 'fav' + (fav ? ' on' : ''), 'aria-label': fav ? 'Remove ' + g.name + ' from favorites' : 'Add ' + g.name + ' to favorites', 'aria-pressed': String(fav), html: Kit.icon('star') });
     star.addEventListener('click', function () {
@@ -2103,49 +1925,104 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     b.innerHTML = '<i class="dlp">' + Kit.icon(c.total && c.done >= c.total ? 'check' : 'calendar') + '<span>' + c.done + '/' + c.total + '</span></i><span>Daily puzzles</span>';
     b.onclick = function () { Kit.sfx('tap'); Daily.open(); };
   }
-  // ── The bar at the top: search, the sections, Surprise ── (Tim, 2026-12-30: "search needs to always stay on the home
-  // screen", "add the section filter up with search and surprise too") The sections button wears the section's icon and
-  // color; it opens a strip of all of them under the bar, any number chosen, the list changing with each tap.
+  // ── The bar at the top: search, how many are playing, Surprise ── (Tim, 2026-12-30: "search needs to always stay on the
+  // home screen") The people button wears the number chosen and opens its row of numbers under the bar.
   var secsOpen = false;
-  function secItems() {
-    var vis = visibleGames(), items = [], fav = vis.filter(isFav).length;
-    if (fav) items.push({ id: 'fav', label: 'Favorites', n: fav, ic: 'star', color: 'hsl(44 92% 62%)' });
-    Kit.cats().forEach(function (c) { var n = vis.filter(function (g) { return g.cat === c.id; }).length; if (n) items.push({ id: c.id, label: c.name, n: n, ic: c.id, color: 'hsl(' + c.hue + ' ' + Math.max(c.sat, 60) + '% 66%)' }); });
-    return items;
-  }
-  var WHOS = { 1: ['1', '1 player'], 2: ['2', '2 players'], 3: ['3+', '3 or more'] };
+  var WHOS = { any: ['Any', 'Any number'], 1: ['1', '1 player'], 2: ['2', '2 players'], 3: ['3+', '3 or more'] };
   function renderChips() {
     renderWays(); renderDaily();
-    var items = secItems(), ids = items.map(function (i) { return i.id; });
-    // a kind that has gone (switched off, or no favorites left) drops out of the choice
-    if (!state.q && !state.way) { var keep = state.cats.filter(function (id) { return ids.indexOf(id) >= 0; }); if (keep.length !== state.cats.length) { state.cats = keep; saveCats(); } }
-    var ch = items.filter(function (i) { return state.cats.indexOf(i.id) >= 0; }), one = state.cats.length === 1 && ch[0], b = $('secbtn'), strip = $('secs');
-    var wh = +state.who ? WHOS[state.who] : null;
-    b.className = 'secb' + (state.cats.length || wh ? ' on' : '') + (secsOpen ? ' op' : '');
-    if (one) b.style.setProperty('--sc', one.color); else b.style.removeProperty('--sc');
-    b.setAttribute('aria-expanded', String(secsOpen)); b.setAttribute('aria-label', 'Sections: ' + (ch.length ? ch.map(function (i) { return i.label; }).join(', ') : 'all games') + (wh ? ', ' + wh[1] : ''));
-    b.innerHTML = Kit.icon(one ? one.ic : wh && !state.cats.length ? 'users' : 'tiles') + '<span>' + Kit.esc(one ? one.label : state.cats.length ? state.cats.length + ' sections' : wh ? wh[1] : 'All games') + '</span>' + Kit.icon('down') + (state.cats.length > 1 ? '<em>' + state.cats.length + '</em>' : '');
+    var k = +state.who ? state.who : 'any', b = $('secbtn'), strip = $('secs');
+    b.className = 'secb' + (k !== 'any' ? ' on' : '') + (secsOpen ? ' op' : '');
+    b.setAttribute('aria-expanded', String(secsOpen)); b.setAttribute('aria-label', 'How many are playing: ' + WHOS[k][1]);
+    b.innerHTML = Kit.icon('users') + '<b>' + WHOS[k][0] + '</b>' + Kit.icon('down');
     strip.hidden = !secsOpen; if (!secsOpen) return;
     strip.innerHTML = '';
-    strip.appendChild(sec({ id: '', label: 'All games', ic: 'tiles', color: '#fff' }, !state.cats.length));
-    items.forEach(function (i) { strip.appendChild(sec(i, state.cats.indexOf(i.id) >= 0)); });
-    strip.appendChild(el('div', { class: 'secs-n', role: 'group', 'aria-label': 'How many are playing' }, [el('span', { html: Kit.icon('users') })].concat(['any', '1', '2', '3'].map(function (k) {
-      var on = k === 'any' ? !+state.who : state.who === k;
-      return el('button', { type: 'button', class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': k === 'any' ? 'Any number' : WHOS[k][1], text: k === 'any' ? 'Any' : WHOS[k][0], onclick: function () { state.who = k; set('gn_home_who', k); Kit.sfx('tap'); Kit.haptic('light'); render(); topOfList(); } });
-    }))));
-    function sec(i, on) {
-      return el('button', { type: 'button', class: 'secs-b' + (on ? ' on' : ''), 'aria-pressed': String(on), style: { '--sc': i.color }, onclick: function () {
-        if (!i.id) state.cats = []; else { var k = state.cats.indexOf(i.id); if (k >= 0) state.cats.splice(k, 1); else state.cats.push(i.id); }
-        // (kept in the list's own order, so the sections and the button's words read the same way)
-        state.cats.sort(function (a, c) { return ids.indexOf(a) - ids.indexOf(c); });
-        saveCats(); Kit.sfx('tap'); Kit.haptic('light'); render(); topOfList();
-      } }, [el('i', { html: Kit.icon(i.ic) }), el('span', { text: i.label })]);
-    }
+    ['any', '1', '2', '3'].forEach(function (n) {
+      strip.appendChild(el('button', { type: 'button', class: n === k ? 'on' : '', 'aria-pressed': String(n === k), 'aria-label': WHOS[n][1], text: WHOS[n][0], onclick: function () { state.who = n; set('gn_home_who', n); Kit.sfx('tap'); Kit.haptic('light'); render(); topOfList(); } }));
+    });
   }
   // scrolled down the list: a new choice shows its games from the top
   function topOfList() { var f = $('filters'), y = f.offsetTop; if (window.scrollY > y) window.scrollTo({ top: y }); }
   function secsShow(on) { if (secsOpen === on) return; secsOpen = on; renderChips(); }
   document.addEventListener('pointerdown', function (e) { if (secsOpen && !e.target.closest('#filters')) secsShow(false); }, true);
+
+  // ==TABS== Binder tabs down the right edge (Tim, 2026-12-30: "a locked sidebar to jump to each section instead of a filter
+  // at top", then "Binder tabs" of the five shown): Keep playing, Favorites, then every section in his own order, each its
+  // section's color and icon. The one you are in is pulled out with its name; a tap goes to one. A section hidden in the
+  // Home screen sheet has no tab; one with no game for the search, the way or the number chosen is dimmed.
+  var tabNav = $('tabs'), tabSig = '', tabIds = [], tabAt = '', tabTops = null, tabHold = '', tabRun = 0, tabHead = 0, tabSnap = 0;
+  function tabSec(id) { return id === 'kp' ? $('cont-sec') : document.querySelector('#list > .sec[data-sid="' + id + '"]'); }
+  function renderTabs() {
+    var on = function (g) { return !g.hidden && (!Kit.catOn || Kit.catOn(g.cat)) && (!Kit.gameOn || Kit.gameOn(g)); }, all = GAMES.filter(on), l = [];
+    if (!$('cont-sec').hidden) l.push({ id: 'kp', t: 'Keep playing', ic: 'play', c: 'hsl(28 92% 58%)' });
+    if (all.some(isFav)) l.push({ id: 'fav', t: 'Favorites', ic: 'star', c: 'hsl(44 92% 60%)' });
+    Kit.cats().forEach(function (c) { if (tabSec(c.id) || all.some(function (g) { return g.cat === c.id; })) l.push({ id: c.id, t: c.name, ic: c.id, c: 'hsl(' + c.hue + ' ' + Math.max(c.sat, 60) + '% 64%)' }); });
+    tabTops = null;
+    l.forEach(function (x) { x.off = !tabSec(x.id); });
+    var sig = JSON.stringify(l);
+    if (sig !== tabSig) {
+      tabSig = sig; tabNav.innerHTML = ''; tabNav.hidden = !l.length; tabAt = '';
+      l.forEach(function (x) {
+        tabNav.appendChild(el('button', { type: 'button', class: 'tab', 'data-tab': x.id, disabled: x.off ? '' : null, 'aria-label': x.t, title: x.t, style: { '--tc': x.c }, onclick: function () { Kit.sfx('tap'); Kit.haptic('light'); tabGo(x.id); } }, [el('i', { html: Kit.icon(x.ic) }), el('span', { text: x.t })]));
+      });
+      tabIds = l.filter(function (x) { return !x.off; }).map(function (x) { return x.id; });
+    }
+    tabSpy();
+  }
+  // where every section starts: read once, then again only after the page's height or width changes, never as it scrolls
+  function tabRead() {
+    if (tabTops) return tabTops;
+    var f = $('filters'), y = window.scrollY;
+    tabHead = getComputedStyle(f).position === 'sticky' ? f.offsetHeight - ($('secs').hidden ? 0 : $('secs').offsetHeight) : 0;
+    return tabTops = tabIds.map(function (id) { var e = tabSec(id); return e ? e.getBoundingClientRect().top + y : 1e9; });
+  }
+  function tabTo(id) {
+    var e = tabSec(id), max = document.documentElement.scrollHeight - innerHeight; tabRead();
+    return e ? Math.max(0, Math.min(max, Math.round(e.getBoundingClientRect().top + window.scrollY - tabHead - 8))) : window.scrollY;
+  }
+  function tabLight(id) {
+    if (id === tabAt) return; tabAt = id;
+    [].forEach.call(tabNav.children, function (b) { if (b.dataset.tab === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  function tabSpy() {
+    if (!tabIds.length) return;
+    if (tabHold && tabIds.indexOf(tabHold) >= 0) return tabLight(tabHold);
+    var T = tabRead(), y = window.scrollY, line = y + tabHead + Math.min(120, innerHeight * .18), k = 0;
+    T.forEach(function (t, i) { if (t <= line) k = i; });
+    // (the last sections can be too short to reach the top: they light as the page nears its end)
+    var end = document.documentElement.scrollHeight - innerHeight - y;
+    if (y > 0 && end < 3) k = T.length - 1;
+    // (sections side by side, at a desk: the one lit stays lit while its row is the one in view)
+    var was = tabIds.indexOf(tabAt); if (was >= 0 && Math.abs(T[was] - T[k]) < 4) k = was; else while (k && end >= 3 && Math.abs(T[k - 1] - T[k]) < 4) k--;
+    tabLight(tabIds[k]);
+  }
+  function tabGo(id) {
+    cancelAnimationFrame(tabRun); tabHold = id; tabLight(id); tabSnap = Date.now() + 1400;
+    var y0 = window.scrollY, y1 = tabTo(id), t0 = 0, ms = Math.min(420, 180 + Math.abs(y1 - y0) / 12);
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) { window.scrollTo(0, y1); return; }
+    tabRun = requestAnimationFrame(function step(t) {
+      if (!t0) t0 = t;
+      var p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      if (p === 1) y1 = tabTo(id);
+      window.scrollTo(0, y0 + (y1 - y0) * e);
+      if (p < 1) tabRun = requestAnimationFrame(step);
+    });
+  }
+  // (a finger, a wheel or a key on the page takes over: the jump stops and the tabs follow the scroll again)
+  ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function (e) { if (!tabHold || (e.target.closest && e.target.closest('#tabs') && t !== 'wheel')) return; cancelAnimationFrame(tabRun); tabHold = ''; tabSnap = 0; }, { passive: true, capture: true });
+  });
+  var tabT = 0;
+  window.addEventListener('scroll', function () { if (!tabT) tabT = requestAnimationFrame(function () { tabT = 0; tabSpy(); }); }, { passive: true });
+  function tabMoved() {
+    tabTops = null;
+    // (the page changed height just after a jump, as when the tap also ended arranging: stand at the section again)
+    if (tabHold && Date.now() < tabSnap) { cancelAnimationFrame(tabRun); tabRun = requestAnimationFrame(function () { window.scrollTo(0, tabTo(tabHold)); }); }
+    if (!tabT) tabT = requestAnimationFrame(function () { tabT = 0; tabSpy(); });
+  }
+  window.addEventListener('resize', tabMoved);
+  if (window.ResizeObserver) { var tabRO = new ResizeObserver(tabMoved); tabRO.observe($('list')); tabRO.observe($('cont-sec')); tabRO.observe($('filters')); }
+  // ==/TABS==
   // Ways to play: a picture each (Kit.ways), for the games that can be played that way; a game opened while one is chosen
   // starts that way (its Mode already set)
   var WAY_ID = { s: 'solo', p: 'pass', o: 'own', t: 'tv', c: 'score' };
@@ -2174,7 +2051,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     if ((sc || favs) && Kit.homeSheet) h.appendChild(el('button', { type: 'button', class: 'sec-ed', 'aria-label': (favs ? 'Arrange your favorites' : 'Show, hide or arrange ' + title + ' games'), html: Kit.icon('pencil'), onclick: function () { Kit.sfx('tap'); Kit.haptic('light'); Kit.homeSheet(favs ? 'fav' : ic); } }));
     s.appendChild(h);
     // (Night: rows, or tiles in the tile view, the Consoles' cartridges in the same grid as every game)
-    var list = el('div', { class: 'list' + (gl ? (tiles ? ' rows gtiles' : ' rows') : tiles ? ' tiles' : '') });
+    var list = el('div', { class: 'list ' + (gl ? 'mts' : 'tiles') });
     // Favorites keep the order you arranged them in; other sections are A to Z
     var bySys = ic === 'console' && !favs && consoleSort() === 'sys';
     // (a section in an order of its own, arranged in the Home screen sheet, keeps it: Kit.sortCat)
@@ -2631,22 +2508,15 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
         // a console game's badge is its own label art, the title logo across the middle of it (Tim, 2026-11-29: "the keep
         // playing badges on console games need to focus more on the game logos"); a cartridge with no art keeps the cartridge
         ct ? (ct.art ? el('span', { class: 'kbadge ct lg' }, [el('i', { style: { 'background-image': 'url("' + ct.art + '")' } })])
-          : el('span', { class: 'kbadge ct' }, [el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)])])) : el('span', { class: 'kbadge', html: GameIcon(g.id) }),
+          : el('span', { class: 'kbadge ct' }, [el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)])])) : el('span', { class: 'kbadge', html: GameIcon.sticker(g.id) }),
         el('span', { class: 'ago', text: ago(x.r.ts, true) })
-      ] : [ct ? el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)]) : el('span', { html: GameIcon(g.id, { bare: !glassOn() }), style: { display: 'contents' } })].concat(ct && ct.art ? [el('span', { class: 'kbadge ct lg' }, [el('i', { style: { 'background-image': 'url("' + ct.art + '")' } })])] : [], [el('span', { class: 'ago', text: ago(x.r.ts, true) })])),
+      ] : [ct ? el('span', { class: 'gi gi-ct' }, [cartLabel(ct)]) : el('span', { class: 'gi', html: GameIcon.sticker(g.id) }), el('span', { class: 'ago', text: ago(x.r.ts, true) })]),
       el('span', { class: 'nm' }, [el('span', { class: 'bn' }, wholeWords(g.name)), el('span', { class: 'st ft', 'data-t': place, text: place })])
     ] : [
       el('span', { class: 'art' }, [ct ? el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)]) : el('span', { html: GameIcon(g.id, { bare: !glassOn() }), style: { display: 'contents' } })].concat([stLines(label)], [el('span', { class: 'ago', text: ago(x.r.ts, true) })])),
       el('span', { class: 'nm' }, [el('span', { class: 'bn' }, wholeWords(g.name))])
     ]);
-    // (the name's glass shows the art glowing through it, as a tile's band does; and the texture in the card's color,
-    // while there are three to choose from)
-    if (look) {
-      var nm = a.querySelector('.nm');
-      if (!sn) { if (ct) glowOn(a, nm, 'cs', ct.sys); else glowOn(a, nm, 's', g.id); }
-      var art = a.firstChild, emb = ct || sn ? null : embEl(g, g.name); if (emb) art.insertBefore(emb, art.firstChild);
-      a.dataset.cat = g.cat;
-    }
+    if (look) a.dataset.cat = g.cat;
     function gone(then) { a.style.transition = 'opacity .22s, transform .22s'; a.style.opacity = '0'; a.style.transform = 'scale(.8)'; setTimeout(then, 230); }
     if (editing) a.appendChild(el('button', { type: 'button', class: 'sdel', 'aria-label': 'Delete ' + g.name + ' game in progress', html: Kit.icon('trash'), onclick: function (e) {
       e.preventDefault(); e.stopPropagation();
@@ -2944,8 +2814,8 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     // every game with a Resume tag is here too; a category or a search narrows this to its own games, but online games
     // against someone (your move or theirs) stay at the top whatever you're looking at (friends' open tables are the
     // banner above the search)
-    var narrowed = !!state.q || state.cats.length > 0, vis = narrowed ? visibleGames() : null;
-    var items = currentItems().filter(function (x) { return !narrowed || (vis.indexOf(x.g) >= 0 && inCats(x.g)); });
+    var narrowed = !!state.q, vis = narrowed ? visibleGames() : null;
+    var items = currentItems().filter(function (x) { return !narrowed || vis.indexOf(x.g) >= 0; });
     railItems = items;
     refreshBadges();
     // online games: the latest move on top
@@ -3068,9 +2938,11 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
       shelf.classList.remove('two', 'peek', 'kp2', 'kp2s');
       if (root.classList.contains('hdk')) { deskKp(); return; }
       var b = shelf.querySelector('.sbox'); if (!b) return;
-      var cs = getComputedStyle(shelf), w = b.offsetWidth, g = 9;   // (offsetWidth: a card still sliding in is scaled)
+      var cs = getComputedStyle(shelf), g = parseFloat(cs.columnGap) || 7, w;
       var avail = shelf.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      if (!w || avail <= 0) { if (!shelf._kpT && (shelf._kpN = (shelf._kpN || 0) + 1) < 30) shelf._kpT = requestAnimationFrame(function () { shelf._kpT = 0; if (shelf.isConnected) kpLayout(shelf); }); return; }   // (not on the screen yet: laid out on the next frame)
+      // (a card is as wide as a game's tile, so the two line up)
+      var nc = innerWidth < 350 ? 3 : innerWidth < 560 ? 4 : Math.floor((avail + g) / (82 + g)); w = Math.floor((avail - (nc - 1) * g) / nc * 100) / 100;
+      if (avail <= 0) { if (!shelf._kpT && (shelf._kpN = (shelf._kpN || 0) + 1) < 30) shelf._kpT = requestAnimationFrame(function () { shelf._kpT = 0; if (shelf.isConnected) kpLayout(shelf); }); return; }   // (not on the screen yet: laid out on the next frame)
       var fits = function (c) { return c * w + (c - 1) * g <= avail + 0.5; }, c2 = Math.ceil(n / 2);
       var mode = fits(n) ? '' : fits(c2) ? 'kp2' : 'kp2s';
       if (mode) shelf.classList.add(mode);
@@ -3090,7 +2962,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   // The tile look's foot is always two lines, the name and where you are (Tim, 2026-11-21: "should always be one line for
   // the game name, one line for the 'where you are'"). A name too long for its line eases down to 80% of its size;
   // one that still can't fit takes two lines, and then every card in the row has the taller foot (.shelf.n3), so the
-  // feet stay one height. Where you are eases down to 84%, then says itself shorter ("Round 12 of 13" is "Round 12/13",
+  // feet stay one height. Where you are eases down to 92%, then says itself shorter ("Round 12 of 13" is "Round 12/13",
   // then "Round 12"), and never ends in "…" (placeCuts). Read everything, then write everything, a step at a time.
   function placeCuts(t) {
     var out = [t], w;
@@ -3111,7 +2983,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
       bns.forEach(function (b) { b.style.fontSize = ''; b.classList.remove('w2'); });
       fts.forEach(function (f) { f.style.fontSize = ''; if (f.dataset.t && f.textContent !== f.dataset.t) f.textContent = f.dataset.t; });
       var over = function (e) { return e.scrollWidth > e.clientWidth + 0.5; };
-      var jobs = bns.concat(fts).map(function (e) { var s = parseFloat(getComputedStyle(e).fontSize); return { e: e, s0: s, s: s, min: s * (e.classList.contains('bn') ? 0.8 : 0.84) }; });
+      var jobs = bns.concat(fts).map(function (e) { var s = parseFloat(getComputedStyle(e).fontSize); return { e: e, s0: s, s: s, min: s * (e.classList.contains('bn') ? 0.8 : 0.92) }; });
       // (all at once, half a pixel a step: read every one, then write every one)
       var left = jobs.filter(function (j) { return over(j.e); });
       while (left.length) {
@@ -3203,12 +3075,10 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     renderRail();
     var list = $('list'), box = document.createDocumentFragment();
     var vis = visibleGames();
-    var all = !state.cats.length, on = function (id) { return all || state.cats.indexOf(id) >= 0; };
     var favs = vis.filter(isFav);
-    if (favs.length && (all ? !state.q : on('fav'))) box.appendChild(section('Favorites', 'star', favs, null, true));
+    if (favs.length && !state.q) box.appendChild(section('Favorites', 'star', favs, null, true));
     var offs = offIds();
     Kit.cats().forEach(function (c) {
-      if (!on(c.id)) return;
       var gs = vis.filter(function (g) { return g.cat === c.id; });
       var hid = c.id === 'console' || !offs.length ? [] : GAMES.filter(function (g) { return g.cat === c.id && !g.hidden && !g.cart && offs.indexOf(g.id) >= 0 && !pcLocked(g) && fitsWay(g) && fitsWho(g) && fitsQ(g); });
       // Consoles stays even with everything hidden, so its Edit button can bring things back
@@ -3217,11 +3087,12 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     $('empty').classList.toggle('show', !vis.length);
     // (the icons number their gradients afresh each time they are drawn: the numbers are left out of the comparison)
     var sig = [].map.call(box.childNodes, function (n) { return n.outerHTML; }).join('').replace(/\b(g[ic])\d+\b/g, '$1');
-    if (soft && sig === listSig && list.firstChild) return;
+    if (soft && sig === listSig && list.firstChild) { renderTabs(); return; }
     listSig = sig;
     list.innerHTML = ''; list.appendChild(box);
     deskLay();   // (a large window: the sections' columns, before the names are fitted)
     markWraps();
+    renderTabs();
     // (the section that was wiggling has gone, its last game hidden by a filter or taken out: arranging ends)
     if (wiggling && !wigSec()) stopWiggle();
   }
@@ -3246,125 +3117,46 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   }
   function markWraps() {
     fitHeads();
-    // (game tiles: does any name on the screen need two lines at this width? then every tile keeps room for two)
-    // (a long name first eases its size down, to 74% at most, to stay on one line, so one long name doesn't make every tile taller)
-    // (Every name is measured together, step by step: all the names are read, then all the sizes that change are written,
-    // so the page lays out once a step instead of once a name. Read, write, read for each of some 140 names in turn laid
-    // the whole page out hundreds of times, and took seconds on an iPad mini. A name's size never changes a tile's width,
-    // so each name comes out exactly as it would on its own.)
-    var two = false, rg = document.createRange(), look = document.documentElement.classList.contains('look');
-    function lines(b) { rg.selectNodeContents(b.querySelector('.bn') || b); var ys = {}; [].forEach.call(rg.getClientRects(), function (r) { if (r.width > 1) ys[Math.round(r.top)] = 1; }); return Object.keys(ys).length; }
-    // (a name that runs past its own padding is too wide too: Safari and Chrome leave a name that only runs into the end
-    // padding out of scrollWidth, and in Blocks that padding is where the paper label ends, so "Conversations" ran over
-    // the label's edge on an iPad: Tim, 2026-12-15. The words' own boxes are measured against the content box.)
-    function wide(b) {
-      if (b.scrollWidth > b.clientWidth) return true;
-      rg.selectNodeContents(b.querySelector('.bn') || b);
-      var cs = getComputedStyle(b), br = b.getBoundingClientRect(), L = br.left + parseFloat(cs.paddingLeft) + (parseFloat(cs.borderLeftWidth) || 0) - .5, R = br.right - parseFloat(cs.paddingRight) - (parseFloat(cs.borderRightWidth) || 0) + .5;
-      return [].some.call(rg.getClientRects(), function (r) { return r.width > 1 && (r.right > R || r.left < L); });
+    // (every tile's name has room for two lines; one that needs more, or has a word too wide for the tile, eases down half
+    // a pixel at a time until it fits. Every name is read together, then every size that changes is written, so the page
+    // lays out once a step and not once a name: name by name, some 140 of them took seconds on an iPad mini.)
+    var rg = document.createRange(), names = [].slice.call(document.querySelectorAll('.mt .tx b'));
+    function over(b) {
+      var ys = {}, n = 0, br = b.getBoundingClientRect(), cs = getComputedStyle(b), L = br.left + parseFloat(cs.paddingLeft) - .5, R = br.right - parseFloat(cs.paddingRight) + .5, bad = false;
+      rg.selectNodeContents(b.firstChild);
+      [].forEach.call(rg.getClientRects(), function (r) { if (r.width <= 1) return; var y = Math.round(r.top); if (!ys[y]) { ys[y] = 1; n++; } if (r.right > R || r.left < L) bad = true; });
+      return bad || n > 2;
     }
-    function over(b) { return lines(b) > 1 || wide(b); }
-    function past2(b) { return lines(b) > 2 || wide(b); }
-    // (each job: a name easing down half a pixel at a time while go(name) holds and it is above its least size)
-    function shrinkAll(jobs) {
-      while (jobs.length) {
-        jobs = jobs.filter(function (j) { return j.go(j.b) && j.fs > j.min; });
-        jobs.forEach(function (j) { j.fs -= .5; j.b.style.fontSize = j.fs + 'px'; });
-      }
-    }
-    function jobFor(b, k, go) { var f = parseFloat(getComputedStyle(b).fontSize); return { b: b, fs0: f, fs: f, min: f * k, go: go }; }
-    var names = [].slice.call(document.querySelectorAll('.g.gr .tx b'));
-    names.forEach(function (b) { if (b.style.fontSize) b.style.fontSize = ''; });
-    // (a name measured before at this width, size and font state takes the size it found then, with nothing measured:
-    // a redraw for a search letter, a favorite or a sync costs one layout)
-    // (only once the names' own font has loaded: a size found with a stand-in font is never kept)
+    names.forEach(function (b) { if (b.style.fontSize) b.style.fontSize = ''; if (b.dataset.w) { b.firstChild.textContent = b.dataset.w; delete b.dataset.w; } });
+    function joint(b) { var t = b.textContent, k = JOINT[t]; b.dataset.w = t; b.firstChild.textContent = t.slice(0, k) + '\u00AD' + t.slice(k); }
+    // (a name measured before at this width and size takes the size it found then, with nothing measured: a redraw for a
+    // search letter, a favorite or a sync costs one layout. Only once the names' own font has loaded: a size found with a
+    // stand-in font is never kept)
     var seen = names.filter(function (b) { return b.offsetWidth; }).map(function (b) {
-      var cs = getComputedStyle(b);
-      return { b: b, k: [b.textContent, b.getBoundingClientRect().width.toFixed(2), cs.fontSize, b.closest('.tl') ? 1 : 0, b.closest('.cart') ? 1 : 0, look ? 1 : 0].join('|'), f: cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily };
+      var cs = getComputedStyle(b), f = parseFloat(cs.fontSize);
+      return { b: b, f0: f, f: f, k: [b.textContent, b.offsetWidth, cs.fontSize, cs.fontFamily].join('|'), font: cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily };
     });
-    var keep = false; try { keep = !!seen.length && !!document.fonts && document.fonts.check(seen[0].f); } catch (e) {}
-    if (!keep) seen.forEach(function (x) { x.k = ''; });
-    var fresh = seen.filter(function (x) { return (x.fresh = !x.k || !FIT[x.k]); });
-    var jobs = fresh.filter(function (x) { return over(x.b); }).map(function (x) { var j = jobFor(x.b, .74, over); j.k = x.k; return j; });
-    // (the half-pixel steps start just above the size the name's own width says it needs, so the ones that are surely
-    // too big are skipped: the name's lines laid end to end, without the spaces where it broke, are never wider than the
-    // name on one line, so the size worked out from them is never smaller than the size that fits)
-    jobs.forEach(function (j) {
-      var b = j.b, cs = getComputedStyle(b), room = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), need = 0;
-      rg.selectNodeContents(b.querySelector('.bn') || b); [].forEach.call(rg.getClientRects(), function (r) { if (r.width > 1) need += r.width; });
-      need = Math.max(need, b.scrollWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
-      if (room > 0 && need > room) {
-        var to = j.fs0 * room / need + .5, last = j.fs0 - Math.ceil((j.fs0 - j.min) / .5 - 1e-9) * .5;   // (last: where the steps would stop anyway)
-        j.start = Math.max(last, j.fs0 - Math.floor((j.fs0 - to) / .5) * .5);
-      }
-    });
-    jobs.forEach(function (j) { if (j.start && j.start < j.fs) { j.fs = j.start; j.b.style.fontSize = j.fs + 'px'; } });
-    seen.forEach(function (x) { var r = !x.fresh && FIT[x.k]; if (!r) return; if (r.fs) x.b.style.fontSize = r.fs + 'px'; if (r.two) two = true; });
-    fresh.forEach(function (x) { if (x.k) FIT[x.k] = { fs: 0 }; });
-    shrinkAll(jobs.slice());
-    // (and a name that fitted right where its steps started tries the sizes above, half a pixel at a time, until one is
-    // too big: it ends at the size the steps from the top would have found)
-    var up = jobs.filter(function (j) { return j.start && j.fs === j.start && j.fs < j.fs0; });
-    while (up.length) {
-      up.forEach(function (j) { j.fs += .5; j.b.style.fontSize = j.fs + 'px'; });
-      var back = up.filter(function (j) { return over(j.b); });
-      up = up.filter(function (j) { return back.indexOf(j) < 0 && j.fs < j.fs0; });
-      back.forEach(function (j) { j.fs -= .5; j.b.style.fontSize = j.fs + 'px'; });
+    var keep = false; try { keep = !!seen.length && !!document.fonts && document.fonts.check(seen[0].font); } catch (e) {}
+    var fresh = seen.filter(function (x) { var was = keep && FIT[x.k]; if (was) { if (was < 0) { joint(x.b); was = -was; } if (was < x.f0) x.b.style.fontSize = was + 'px'; return false; } return true; });
+    var jobs = fresh;
+    while (jobs.length) {
+      jobs = jobs.filter(function (x) { return x.f > x.f0 * .7 && over(x.b); });
+      jobs.forEach(function (x) {
+        if (!x.j && x.f <= x.f0 * .84 && JOINT[x.b.textContent]) { x.j = 1; x.f = x.f0; joint(x.b); x.b.style.fontSize = ''; return; }
+        x.f -= .5; x.b.style.fontSize = x.f + 'px';
+      });
     }
-    // (one word too long for the tile even at its least size, as "Conversations" on a 320-wide phone, can't take two lines:
-    // it eases on down, to 60%, until it fits)
-    shrinkAll(jobs.filter(function (j) { return lines(j.b) === 1 && wide(j.b); }).map(function (j) { j.min = j.fs0 * .6; j.go = wide; return j; }));
-    var twoJobs = [];
-    jobs.filter(function (j) { return lines(j.b) > 1; }).forEach(function (j) {
-      var b = j.b;
-      // (the tile look keeps its glass foot one name's height: Tim, 2026-11-15, "these bottom bands are too tall. Reduce
-      // them, and if text needs to go over two lines, just make that text smaller": a name that won't fit on one line
-      // takes two lines at a size that fits them in the same room)
-      if (b.closest('.tl') && look) {
-        // (a console game's name has the count's line too, so it takes two lines at its own size)
-        j.fs = b.closest('.cart') ? j.fs0 : Math.round(j.fs0 * .62 * 2) / 2; b.style.fontSize = j.fs + 'px';
-        j.min = j.fs0 * .5; j.go = past2; twoJobs.push(j);
-        return;
-      }
-      b.style.fontSize = ''; if (b.closest('.tl')) two = j.two = true;
-    });
-    shrinkAll(twoJobs);
-    jobs.forEach(function (j) { if (j.k) FIT[j.k] = { fs: parseFloat(j.b.style.fontSize) || 0, two: !!j.two }; });
-    // (list rows: every one as tall as the tallest, so the rows are all the same shape)
-    // (the games all share one height; the Tools, which say what each does instead of who plays, share their own)
-    var root = document.documentElement, tools = document.querySelector('#list .sec-tools');
-    root.style.removeProperty('--row-h'); if (tools) tools.style.removeProperty('--row-h');
-    function even(rows, on) { var rh = 0; rows.forEach(function (g) { if (g.offsetHeight > rh) rh = g.offsetHeight; }); if (rh && rows.some(function (g) { return g.offsetHeight !== rh; })) on.style.setProperty('--row-h', rh + 'px'); }
-    var rows = [].slice.call(document.querySelectorAll('#list .g.gr:not(.tl):not(.hid)'));
-    even(rows.filter(function (g) { return !g.closest('.sec-tools'); }), root);
-    if (tools) even(rows.filter(function (g) { return g.closest('.sec-tools'); }), tools);
-    if (two) {
-      var tl = [].slice.call(document.querySelectorAll('.g.gr.tl .tx b'));
-      tl.forEach(function (b) { b.style.fontSize = ''; });   // (room for two lines anyway: every name at its own size)
-      // (and none past two, so no tile is taller than the rest: a longer name, like a console game's, eases down)
-      shrinkAll(tl.filter(function (b) { return b.offsetWidth && past2(b); }).map(function (b) { return jobFor(b, .62, past2); }));
-    }
-    document.documentElement.classList.toggle('tl2', two);
-    document.querySelectorAll('.tiles .g').forEach(function (g) {
-      var b = g.querySelector('.txt b'); if (!b) return;
-      // a name too wide for the tile, or longer than two lines (Bungee is broad): shrink it just enough to fit, never below 70%
-      b.style.fontSize = '';
-      var fs0 = parseFloat(getComputedStyle(b).fontSize), fs = fs0;
-      while ((b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight + 2) && fs > fs0 * .7) { fs -= .5; b.style.fontSize = fs + 'px'; }
-      if (fs < fs0) b.style.fontSize = (fs - .5) + 'px';   // a hair of room, so high-density screens don't clip the last letter
-      var lh = parseFloat(getComputedStyle(b).lineHeight) || 16;
-      g.classList.toggle('wrap2', b.offsetHeight > lh * 1.4);
-    });
+    if (keep) fresh.forEach(function (x) { FIT[x.k] = x.j ? -x.f : x.f; });
   }
   // ==DESK== a large window (a computer's, any shape no phone or tablet has: the kit's test for a desk). The page takes
-  // the window's width, and a tile's size comes from the window: about a twelfth of its width or a ninth of its height,
-  // 124 to 216px, then as many columns as fit, widened a little so they end exactly at the page's edge. Each section
+  // the window's width, and a tile's size comes from the window: about a seventeenth of its width or a thirteenth of its height,
+  // 87 to 151px, then as many columns as fit, widened a little so they end exactly at the page's edge. Each section
   // takes as many of those columns as its games need (at least what its heading needs), and a section that fits in the
   // rest of a row stands beside the one before (a long one wraps into the rest of the row when that is at least half
   // its width), so a few favorites don't leave a row of air. Keep playing's cards are a step larger than a tile. Read
   // everything, then write everything; nothing here runs on a phone or a tablet, whose page is untouched.
   function deskHome() { var W = innerWidth, H = innerHeight; return W >= 480 && H > 520 && (Math.max(W, H) > 1024 || Math.min(W, H) > 768); }
-  var DKV = ['--dk-tw', '--dk-cols', '--dk-g', '--dk-f', '--dk-r', '--dk-kw', '--dk-kf', '--dk-kc', '--dk-pad'];
+  var DKV = ['--dk-tw', '--dk-cols', '--dk-g', '--dk-f', '--dk-kw', '--dk-kt', '--dk-kh', '--dk-kc', '--dk-pad', '--dk-padr'];
   function deskLay() {
     var root = document.documentElement, on = deskHome(), list = $('list');
     root.classList.toggle('hdk', on);
@@ -3372,12 +3164,12 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     if (!on) { DKV.forEach(function (p) { root.style.removeProperty(p); }); list.classList.remove('dk-rows'); secs.forEach(function (s) { s.style.removeProperty('--sp'); }); return; }
     var W = innerWidth, H = innerHeight;
     var pad = Math.round(Math.max(24, Math.min(64, W * 0.024)));
-    var avail = root.clientWidth - 2 * pad;
-    var want = Math.max(124, Math.min(216, W / 12, H * 0.11));
-    var g = Math.round(Math.max(10, Math.min(18, want * 0.08)));
+    var padR = 46 + Math.round(pad * .75), avail = root.clientWidth - pad - padR;   // (the tabs stand in the right margin)
+    var want = Math.max(87, Math.min(151, W / 17, H * 0.077));
+    var g = Math.round(Math.max(9, Math.min(14, want * 0.1)));
     var cols = Math.max(1, Math.floor((avail + g) / (want + g)));
     var tw = Math.floor((avail - (cols - 1) * g) / cols * 100) / 100;
-    var v = { '--dk-pad': pad + 'px', '--dk-tw': tw + 'px', '--dk-cols': cols, '--dk-g': g + 'px', '--dk-f': Math.min(1.4, Math.max(1, tw / 125)).toFixed(3), '--dk-r': Math.min(1.5, Math.max(1, tw / 125)).toFixed(3) };
+    var v = { '--dk-pad': pad + 'px', '--dk-padr': padR + 'px', '--dk-tw': tw + 'px', '--dk-cols': cols, '--dk-g': g + 'px', '--dk-f': Math.min(1.6, Math.max(1, tw / 87)).toFixed(3) };
     Object.keys(v).forEach(function (p) { root.style.setProperty(p, v[p]); });
     DK = { avail: avail, g: g, tw: tw, cols: cols }; deskKp();
     list.classList.toggle('dk-rows', !tiles);
@@ -3408,14 +3200,14 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     var root = document.documentElement;
     if (!DK || !root.classList.contains('hdk')) return;
     var n = document.querySelectorAll('#rail .sbox').length, avail = DK.avail, g = DK.g;
-    var kmin = Math.max(1, Math.floor((avail + g) / (Math.max(150, Math.min(280, DK.tw * 1.25)) + g))), kmax = Math.max(kmin, DK.cols);
+    var kmin = Math.max(1, Math.floor((avail + g) / (Math.max(98, Math.min(180, DK.tw * 1.15)) + g))), kmax = Math.max(kmin, DK.cols);
     // (one row while they fit, then two even rows, then two rows that scroll sideways: kpLayout's rule at a desk's sizes)
     var mode = n <= kmax ? '' : n <= 2 * kmax ? 'kp2' : 'kp2s';
     var kc = n <= kmin ? kmin : n <= kmax ? n : mode === 'kp2' ? Math.ceil(n / 2) : kmax, kcw = Math.max(kc, kmin);
     var kw = Math.floor((avail - (kcw - 1) * g) / kcw * 100) / 100;
     var shelf = document.querySelector('#rail .shelf');
     if (shelf) { shelf.classList.remove('two', 'peek', 'kp2', 'kp2s'); if (mode) shelf.classList.add(mode); }
-    root.style.setProperty('--dk-kc', kc); root.style.setProperty('--dk-kw', kw + 'px'); root.style.setProperty('--dk-kf', Math.min(1.5, Math.max(1, kw / 148)).toFixed(3));
+    root.style.setProperty('--dk-kc', kc); root.style.setProperty('--dk-kw', kw + 'px'); root.style.setProperty('--dk-kt', Math.min(1.5, Math.max(1, kw / 92)).toFixed(3)); root.style.setProperty('--dk-kh', Math.max(1, kw / 80).toFixed(3));
   }
   // (a window dragged to another size keeps the section you were looking at where it was)
   var dkT = 0;
@@ -3434,6 +3226,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   var wrapT = 0;
   window.addEventListener('resize', function () { clearTimeout(wrapT); wrapT = setTimeout(markWraps, 120); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(markWraps);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { markWraps(); fitNames($('rail')); });   // (measured again in their own letters)
 
   // ── Controls ──────────────────────────────────────────────────────────────
   // the top bar's pencil: every section and game, the same sheet as Home screen in the profile menu (Tim, 2026-11-17:

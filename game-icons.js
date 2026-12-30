@@ -562,6 +562,66 @@ var GameIcon = (function () {
       '<rect x="1" y="1" width="46" height="46" rx="12" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1"/>') +
       base[0] + '<g transform="' + base[1] + '">' + mark + '</g></svg>';
   }
+  // ── The mark as a sticker, for the home screen's small tiles (Tim, 2026-12-30: "adjust icons appropriately so that the
+  // distinctive shapes and logos can be seen"): the game's own mark alone, drawn as large as its box allows, with a white
+  // edge cut round it (an arcade game's is dark, as its screen was) in place of the category's card, board or chip. A mark
+  // that is only half there without its base (the pips of a die) keeps it.
+  // BOX: where each mark's ink lies on its 24 by 24 grid, left, top, right, bottom, strokes included (a new game's mark
+  // with no box takes the whole grid).
+  var BOX = {
+    hearts: [3.4, 4.8, 20.6, 21], spades: [3.8, 2.4, 20.2, 21.6], pinochle: [0.8, 2.8, 23, 21.2], euchre: [7.6, 4.4, 15.8, 22.4], bridge: [2.4, 5.4, 21, 19], cribbage: [2, 5, 22, 17.6],
+    gofish: [1.4, 2.4, 23.4, 23.2], war: [-0.4, 1, 24.4, 21.4], canasta: [4.4, 3.4, 20, 22], 'gin-rummy': [3.6, -0.6, 20.4, 25.4], crazy8s: [2.6, 2, 21.8, 22], wizard: [3, 2, 21, 20.2],
+    flip7: [6.4, 4.2, 17.6, 21.2], 'five-crowns': [1.4, 3.4, 22.6, 21.6], rook: [4, 5.8, 22, 19], spanishone: [0.2, 3.6, 23.8, 20.6], phase10: [2.8, 6, 20.8, 19], solitaire: [6.4, 3.2, 17.8, 22.4],
+    freecell: [1, 2, 23, 22], pyramid: [1.8, 2, 22.2, 22.2], jokerrun: [0.4, 0.2, 23.6, 21.8], pokersquares: [1.8, 1.8, 22.2, 22.2], sandlot: [1.8, 1.4, 21.8, 21.6], lorcana: [2.6, 1.6, 22.4, 21.8],
+    anoria: [2, 1, 22, 23], chess: [5.4, 2.4, 18.6, 22.4], xiangqi: [1.4, 1.4, 22.6, 24], checkers: [3, 6.8, 21, 20.2], connectfour: [1, 3, 23, 22], tictactoe: [2.2, 2.2, 21.8, 21.8],
+    chinesecheckers: [2.4, 1, 21.6, 23], codebreaker: [2, 3, 22, 21], dominoes: [-0.6, 2.2, 24.6, 21.8], marbles: [1.4, 1.4, 22.6, 22.6], axisallies: [2.4, 5, 22.6, 18.8], go: [1, 1, 23, 23],
+    linesofaction: [0.6, 0.8, 22.6, 22.2], shogi: [2, 1.8, 22.4, 22.6], abalone: [1.2, 2.4, 22.8, 21.6], twixt: [1.8, 4.8, 23.4, 22.4], blokus: [0.8, 0.8, 23, 23], boku: [0, 1.6, 24, 22.4],
+    pacru: [0.6, 0.6, 23.4, 23.4], continuo: [1, 1, 23, 23], kamisado: [1.4, 1.4, 22, 22], entropy: [1.4, 2, 22.6, 22], othello: [1, 3, 24, 20], backgammon: [1, 1, 22.8, 23],
+    battleship: [1.2, 5.4, 22.8, 22.4], dotsboxes: [2.2, 2.2, 21.8, 21.8], mancala: [1, 6, 23, 18], mahjong4: [3.2, 0.8, 20.8, 23.2], monopoly: [0.2, 5.6, 23.8, 22.2], scrabble: [0.4, 4, 23.4, 20.4],
+    yahtzee: [3.6, 3.6, 20.4, 20.4], plinko: [2, 3.4, 22, 22], wheeloffortune: [2, 0, 22, 22], dealornodeal: [2, 2.4, 22, 20.6], pressyourluck: [1.4, 0.6, 22.6, 22.4], shellgame: [1, 7.8, 23, 19.2],
+    farkle: [0.8, 2.4, 22.6, 20.2], lrc: [0, 2.6, 24, 22.6], fortune: [2, 5.4, 24, 20.4], '2048': [1.4, 5, 22.6, 19], marblesolitaire: [1, 1, 23, 23], slidepuzzle: [2, 2, 22, 22],
+    sudoku: [1, 1, 23, 23], memorymatch: [1.4, 3.2, 23.4, 19.8], mahjong: [2.2, 1.4, 21, 23.2], mathpuzzles: [1.8, 1.8, 22.2, 21.8], mazes: [1, -0.4, 23, 24.4], mysteries: [2.6, 2.6, 22.4, 22.4],
+    logicgrid: [2.4, 2.4, 21.6, 21.6], truthlies: [0.4, 4.4, 23.6, 21.6], ciphers: [4.4, 1.6, 19.6, 21.6], riddles: [3.8, 0.8, 20.2, 23.2], flashcards: [1.2, 1.2, 22.8, 21.8], wordle: [1, 1, 23, 23],
+    spellingbee: [2.4, 0.8, 21.6, 23.2], crossword: [1.4, 1.4, 23, 23], boggle: [1.4, 1.4, 22.6, 22.6], hangman: [2, 1.4, 19.4, 23], wordscramble: [2.2, 2.8, 21.8, 20.4], wordsearch: [1.2, 0.4, 23.6, 22.4],
+    arrowjam: [2.2, -0.2, 22.8, 22.8], trivia: [6.6, 3.8, 17.4, 21.4], wouldyourather: [1.4, 3.2, 22.2, 20.8], applestoapples: [4.4, 2, 19.6, 21], mindmeld: [1.8, 1.2, 23.8, 23.4], wisecrackers: [0.2, 0, 24, 23],
+    weighoff: [1, 2.4, 23.2, 22.2], madlibs: [2, 5, 24.6, 21.6], bingo: [2, 2, 22, 22], riddlestories: [2.2, 2.2, 23, 23], conversation: [2.4, 9.4, 21.6, 14.6], minigolf: [4, 1.6, 20, 23],
+    blackjack: [3, 0.2, 21, 23.8], poker: [-1.4, 2, 24.8, 22.6], roulette: [2, 2, 22, 22], slots: [1.6, 1.6, 23.4, 23.6], craps: [0.8, 5.4, 23, 18.6], baccarat: [3, 0.2, 21, 23.8],
+    horserace: [0, -1, 24, 25], stocks: [1.4, 2.8, 23, 22], sportsbook: [1.8, 3.4, 23, 22.8], threecardpoker: [0.6, 4, 23.4, 19.8], paigow: [1.8, 1.8, 22.2, 22.2], tetris: [3.8, 1.8, 23.6, 22.6],
+    tetrinet: [1.8, 3, 22, 23], snake: [2, 7, 22, 19.4], pacman: [-0.8, 3, 24, 21], donkeykong: [1, 2, 23, 19], breakout: [1, 1.8, 23, 22.4], flappybird: [3.4, 0, 22, 24],
+    crossyroad: [3, 3.4, 22.2, 22.2], willycrash: [2.4, 1.6, 23, 22.6], crazytower: [1.8, 2.2, 22.2, 21.2], centipede: [0.4, 4.2, 24.2, 20.2], junglehunt: [-3, -0.6, 27, 24.8], goblindefenders: [2.4, 1, 21.6, 21.6],
+    galaga: [1, 3, 23, 21], invaders: [1, 4, 23, 20], asteroids: [2, 2.4, 22, 21], peggle: [1.2, 0.8, 22.8, 22.8], cubehopper: [4, 1.4, 20, 19.6], paddleball: [2.4, 2, 21.6, 22],
+    pinball: [1.2, 2.8, 22.8, 23.2], boardwalk: [3.2, 0.6, 20.8, 23], minesweeper: [0.4, 0.4, 23.4, 23.4], carmen: [2.4, 1.8, 24, 24], hotdogstand: [0.6, 8.4, 23.4, 20], oregon: [-0.2, 4.2, 24, 21.2],
+    candymatch: [-1.2, 2.4, 25.2, 21.6], nes: [1, 6, 23, 18], snes: [2, 2, 22, 22], genesis: [2, 8.8, 22, 21], atari2600: [3, 1.8, 21, 22], scorecard: [2, 1.6, 23.4, 22],
+    'dice-roller': [2.4, 1.4, 21.6, 22.6], randomtools: [0.8, 1.8, 22.2, 21], ranker: [1.4, 6, 22.6, 22], players: [1.4, 3.8, 22.6, 21.6], history: [1.4, 2.4, 21.6, 21.6], hiscores: [2.6, 2.4, 21.4, 21.8]
+  };
+  // marks that keep their category's base, and the part of the 48 by 48 icon that shows
+  var BASED = { yahtzee: [8, 7.5, 40, 42], conversation: [6, 7, 42, 40.5] };
+  var STK = {};
+  function edge(svg, col, w) {
+    var st = [1], num = function (t) { var m = /scale\((-?[\d.]+)/.exec(t); return m ? Math.abs(+m[1]) || 1 : 1; };
+    return svg.replace(/<(\/?)(\w+)([^>]*?)(\/?)>/g, function (all, end, tag, at, self) {
+      if (tag === 'g') { if (end) st.pop(); else st.push(st[st.length - 1] * num(at)); return all.replace(/ opacity="[^"]*"/, ''); }
+      if (end) return all;
+      if (tag === 'image' || tag === 'defs') return '';
+      var k = st[st.length - 1] * num((/transform="([^"]*)"/.exec(at) || [0, ''])[1]), none = /fill="none"/.test(at) || /fill="null"/.test(at), sw = / stroke="(?!none)/.test(at) ? +(/stroke-width="([\d.]+)"/.exec(at) || [0, 1])[1] : 0;
+      if (none && !sw) return tag === 'text' ? all : '<g>' + (self ? '</g>' : '');
+      at = at.replace(/ (fill|stroke|stroke-width|stroke-opacity|opacity|paint-order|stroke-linejoin|stroke-linecap|stroke-dasharray)="[^"]*"/g, '');
+      return '<' + tag + at + ' fill="' + (none ? 'none' : col) + '" stroke="' + col + '" stroke-width="' + (sw + 2 * w / k).toFixed(2) + '" stroke-linejoin="round" stroke-linecap="round"' + self + '>';
+    });
+  }
+  render.sticker = function (id) {
+    if (STK[id]) return STK[id];
+    if (CART[id]) return STK[id] = cartIcon(id, {});
+    var g = (typeof findGame === 'function' && findGame(id)) || { id: id, cat: 'tools', color: '#8b55ff', name: id }, key = g.mark || g.id;
+    var open = function (b) { return '<svg class="gicon stk" viewBox="' + [b[0], b[1], b[2] - b[0], b[3] - b[1]].map(function (v) { return +v.toFixed(2); }).join(' ') + '" aria-hidden="true">'; };
+    if (PIC[g.id]) return STK[id] = open([0, 0, 24, 24]) + '<image href="' + PIC[g.id] + '" width="24" height="24" preserveAspectRatio="xMidYMid meet"/></svg>';
+    var mk = MARK[key], c = g.color, mark = mk ? mk(c) : txt(g.name.charAt(0), 18, c, 12.5), cat = g.base || g.cat;
+    if (BASED[key]) {
+      var ba = BASE[cat](c); return STK[id] = open(BASED[key]) + ba[0] + '<g transform="' + ba[1] + '">' + mark + '</g></svg>';
+    }
+    var b = BOX[key] || [1, 1, 23, 23], w = 1.7, dark = cat === 'arcade';
+    return STK[id] = open([b[0] - w, b[1] - w, b[2] + w, b[3] + w]) + edge(mark, dark ? K : W, w) + mark + '</svg>';
+  };
   // Just the game's own mark, large, on a plain white tile (no category shape): small places where the mark has to
   // read at a glance (High Scores)
   render.solo = function (id) {
