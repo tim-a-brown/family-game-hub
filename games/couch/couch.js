@@ -55,7 +55,7 @@
       var w = node.clientWidth || innerWidth, h = node.clientHeight || innerHeight, tall = w < h * .82, small = Math.min(w, h) < 500;
       U = tall ? Math.min(w / 58, h / 100) : Math.min(w / 160, h / 90) * (small ? 1.16 : w / h < 1.5 ? 1.1 : 1);
       node.style.setProperty('--u', U.toFixed(3) + 'px'); node.classList.toggle('tall', tall); node.classList.toggle('wide', !tall); node.classList.toggle('short', small && !tall);
-      node.classList.toggle('squat', tall && h / w < 1.75); node.classList.toggle('boxy', !tall && w / h < 1.5);
+      node.classList.toggle('squat', tall && h / w < 1.85); node.classList.toggle('boxy', !tall && w / h < 1.5);
       var dpr = Math.min(1.5, window.devicePixelRatio || 1); fxc.width = Math.round(w * dpr); fxc.height = Math.round(h * dpr); fxc._d = dpr;
     }
     function onSize() { size(); if (cur) { fits.forEach(doFit); if (cur.sc && cur.sc.lay) cur.sc.lay(); } }
@@ -65,7 +65,15 @@
     size();
 
     // Words as large as their box lets them be
+    // People in rows: when they don't fit in one, the rows come out as even as they can, each one in the middle
+    function doEven(b) {
+      if (!b.isConnected) return; b.style.paddingLeft = b.style.paddingRight = ''; var k = [].filter.call(b.children, function (x) { return x.offsetWidth && !x.classList.contains('go'); }); if (k.length < 3) return;
+      var rows = k.reduce(function (n, x, i) { return n + (i && x.offsetLeft < k[i - 1].offsetLeft ? 1 : 0); }, 1); if (rows < 2 || rows >= k.length) return;
+      var cs = getComputedStyle(b), gap = parseFloat(cs.columnGap) || 0, pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight), per = Math.ceil(k.length / rows), wide = Math.max.apply(null, k.map(function (x) { return x.offsetWidth; })), sp = (b.clientWidth - pl - pr - per * wide - (per - 1) * gap) / 2 - 2;
+      if (sp > 0) { b.style.paddingLeft = pl + sp + 'px'; b.style.paddingRight = pr + sp + 'px'; }
+    }
     function doFit(f) {
+      if (f.even) return doEven(f.even);
       if (!f.e.isConnected) return;
       var lo = f.lo, hi = f.hi, e = f.e, box = f.box || e.parentNode, w = box.clientWidth - f.px, h = f.h ? f.h() : box.clientHeight - f.py;
       e.style.overflowWrap = 'normal'; e.style.fontSize = hi * U + 'px';
@@ -118,6 +126,7 @@
         at: function (ms, fn) { sc.t.push(setTimeout(function () { if (!sc.gone) { try { fn(); } catch (e) { console.error(e); } } }, ms)); },
         fit: function (e, hi, lo, o) { o = o || {}; var f = { e: e, hi: hi, lo: lo || 1.6, box: o.box, px: (o.px || 0) * U, py: (o.py || 0) * U, h: o.h }; fits.push(f); doFit(f); return e; },
         refit: function () { fits.forEach(doFit); },
+        even: function (b) { if (!fits.some(function (f) { return f.even === b; })) fits.push({ even: b }); doEven(b); },
         // what the host says, as big as its bubble has room for: --mh is the most it may be high (in u), --mf the largest type
         bubble: function (b) {
           var cs = getComputedStyle(b), mh = parseFloat(cs.getPropertyValue('--mh')) || 0, f = parseFloat(cs.getPropertyValue('--mf')) || 4, sp = b.firstChild;

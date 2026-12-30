@@ -629,3 +629,4 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .boxy .wo-crd small{font-size:calc(var(--u)*2.8);}
 /* While drawing, the paper gets the room: the beam shrinks to its bar wherever it would push the paper or the button off the screen */
 @media (max-height:700px) and (orientation:portrait),(min-width:700px) and (min-height:521px){.cp.sp.sp-draw .sp-sc{display:none;}.cp.sp.sp-draw .sp-bar{display:block;}.cp.sp.sp-draw .sp-ends{align-items:center;margin:4px 0 0;}}
+.squat .wo-crown .jb.hung .pl{font-size:calc(var(--u)*2.1);}

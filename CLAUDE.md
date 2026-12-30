@@ -1671,6 +1671,10 @@ Underlying principles for everything:
   while something travels on it; names, votes, and points sit on a cracker's edges and the words keep its middle; the host's
   bubble has a strip of its own in every scene and shrinks its type to fit it (`S.bubble`, `--mh` its most height, `--mf` its
   largest type). `scripts/couch-look.js` finds what's covered or spilling: run it through every scene at the sizes it names.
+- **Centered** (Tim, 2026-12-30: "center wisecrackers responses vertically and horizontally", "center any uneven rows"): an
+  answer's letters sit in the exact middle of the cracker's face (`.ck-t` makes up for each font's own offset), votes run in one
+  row centered along the bottom edge, and a short last row of anything stands in the middle: crackers by `cols()`, people by
+  `S.even(box)`, which also splits them into rows as equal as they go.
 - **Checks**: `node scripts/couch-sim.js` plays about 1,700 whole games of both with every table size.
   `window.__couch` is the test hook (`tv`, `each`, `one`, `act`, `advance`, `hold`). TV keys: M mute, V the announcer, P pause, F full
   screen, N the next scene, Enter starts.

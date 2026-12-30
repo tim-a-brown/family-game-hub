@@ -256,10 +256,10 @@
 .wp-need i.used{opacity:.25;transform:scale(.7);}
 .wp-need svg{width:100%;height:100%;}
 .wp-list{display:flex;flex-direction:column;gap:12px;width:100%;}
-.wp-row{display:grid !important;grid-template-columns:1fr;align-items:center;min-height:64px;width:100%;padding:12px 18px !important;border-radius:20px;background:#f7c96f !important;border:4px solid var(--ink) !important;box-shadow:inset 0 0 0 4px #dc9a3d,0 5px 0 var(--ink);color:var(--ink) !important;text-align:left;}
+.wp-row{display:grid !important;grid-template-columns:1fr;align-items:center;min-height:64px;width:100%;padding:12px 18px !important;border-radius:20px;background:#f7c96f !important;border:4px solid var(--ink) !important;box-shadow:inset 0 0 0 4px #dc9a3d,0 5px 0 var(--ink);color:var(--ink) !important;text-align:center;}
 .wp-row .tx{font:400 1.14rem/1.16 var(--disp);overflow-wrap:anywhere;}
 .wp-row .sl{display:none;position:relative;}
-.wp-row.on{grid-template-columns:52px 1fr;gap:12px;background:#fff3d6 !important;}
+.wp-row.on{grid-template-columns:52px 1fr 52px;gap:12px;background:#fff3d6 !important;}
 .wp-row.on .sl{display:block;width:52px;height:52px;animation:wpslap .24s both;}
 .wp-row .sl svg{width:100%;height:100%;}
 .wp-row .sl b{position:absolute;inset:0;display:grid;place-items:center;font:400 1.5rem/1 var(--disp);}
@@ -628,3 +628,23 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .tall .wc-ck.top .wc-pts{bottom:auto;top:calc(100% - var(--u)*1);right:calc(var(--u)*.4);}
 .squat .wc-lobby .wc-say{--mh:7.4;max-width:calc(var(--u)*36);}
 .short .wc-pod .wc-guy{width:min(calc(var(--u)*22),calc(var(--u)*50/var(--w)));}
+
+/* ── An answer sits dead center on its cracker, both ways (Tim, 2026-12-30: "center wisecrackers responses vertically and
+   horizontally"): equal room above and below, and the lines are centered by their letters, not by the font's own spacing ── */
+.wc-ck:not(.g) .ck-w,.tallied .wc-ck:not(.g) .ck-w,.wide .wc-ck:not(.g) .ck-w,.wide .tallied .wc-ck:not(.g) .ck-w{inset:calc(var(--u)*6.4) 6%;}
+.tall .wc-ck:not(.g) .ck-w,.tall .tallied .wc-ck:not(.g) .ck-w{inset:calc(var(--u)*4.4) 6%;}
+.short .wc-ck:not(.g) .ck-w,.short .tallied .wc-ck:not(.g) .ck-w{inset:calc(var(--u)*5) 6%;}
+.short .wc-ck.g .ck-w{inset:11% 8%;}
+.ck-t,.wp-ans .tx,.wp-row .tx{text-align:center;}
+.wc-ck.g .ck-sl{left:4%;}
+/* a list in two columns: an odd one at the end stands in the middle */
+@media (min-width:900px) and (min-height:600px) and (orientation:landscape),(orientation:landscape) and (max-height:520px){.wp-list{grid-template-columns:repeat(4,minmax(0,1fr));}.wp-list .wp-row{grid-column:span 2;}.wp-list .wp-row:last-child:nth-child(odd){grid-column:2 / span 2;}}
+.ck-t,.wp-ans .tx,.wp-row .tx{position:relative;top:-.045em;}.wc-ck.g .ck-t{top:.08em;}   /* (Chango sits a little low in its line, Grandstander a little high) */
+/* the cracker's drawing in the exact middle of its seat */
+.ck-b .ck-bg{position:absolute;max-width:none;max-height:none;left:-12px;top:-12px;width:calc(100% + 24px);height:calc(100% + 24px);}
+.wide .wc-crown.many .wc-card:nth-child(n+2){display:none;}
+.boxy .wc-shelf.full .wc-guy{width:24.9%;}.boxy .wc-shelf.full .wc-sn{width:min(calc(var(--u)*15),100%);}
+.wide .wc-code i{font-size:calc(var(--u)*3.9) !important;}
+.boxy .wc-shelf.full .wc-guy > b{font-size:min(calc(var(--u)*4),calc(var(--u)*15.4/(var(--l,6)*.56 + 1)));}
+.boxy .wc-match .wc-setup{left:calc(var(--u)*5);width:calc(100% - var(--u)*26);}
+.boxy .wc-dip .wc-setup{left:calc(var(--u)*17.5);margin-left:0;width:calc(100% - var(--u)*35);}
