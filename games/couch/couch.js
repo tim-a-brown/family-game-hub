@@ -66,11 +66,14 @@
     function doFit(f) {
       if (!f.e.isConnected) return;
       var lo = f.lo, hi = f.hi, e = f.e, box = f.box || e.parentNode, w = box.clientWidth - f.px, h = f.h ? f.h() : box.clientHeight - f.py;
-      e.style.fontSize = hi * U + 'px';
-      var ok = function () { return e.scrollWidth <= w + 1 && e.offsetHeight <= h + 1; };
-      if (ok()) return;
-      for (var i = 0; i < 9; i++) { var m = (lo + hi) / 2; e.style.fontSize = m * U + 'px'; if (ok()) lo = m; else hi = m; }
-      e.style.fontSize = lo * U + 'px';
+      e.style.overflowWrap = 'normal'; e.style.fontSize = hi * U + 'px';
+      var mw = getComputedStyle(e).maxWidth !== 'none';   // (words with a widest line of their own may use all of it)
+      var ok = function () { return e.scrollWidth <= Math.max(w, mw && e.clientWidth <= box.clientWidth ? e.clientWidth : 0) + 1 && e.offsetHeight <= h + 1; };
+      var search = function () { var a = lo, b = hi; if (ok()) return hi; for (var i = 0; i < 9; i++) { var m = (a + b) / 2; e.style.fontSize = m * U + 'px'; if (ok()) a = m; else b = m; } return a; };
+      var z = search();
+      // (one enormous word: broken over lines, rather than the whole answer going tiny for it)
+      if (z < lo + (hi - lo) * .4 && /\S{13}/.test(e.textContent)) { e.style.overflowWrap = 'anywhere'; e.style.fontSize = hi * U + 'px'; z = Math.max(z, search()); }
+      e.style.fontSize = z * U + 'px';
     }
     // Bits that fly: a small particle system on one canvas, running only while something is in the air
     var SHAPE = {
@@ -367,6 +370,8 @@
       clearTimeout(botT);
       botT = setTimeout(function () { botT = 0; if (!G || G.paused) return; var a = core.need(G, who) === 'ready' ? { t: 'ready' } : core.bot(G, who); if (G.botAt) G.botAt[who] = 0; if (a && core.act(G, who, a)) { if (G.botAt) G.botAt[who] = Date.now() + 1200 + Math.random() * 5000; changed(); } else plan(); }, Math.max(60, next - now));
     }
+    // a big table (nine or more) doesn't sit through the whole clock for the last one or two: they get seven seconds more
+    if (G.ms && D.hurry && D.hurry[G.phase] && out.length && out.length <= 2 && !bots.length && G.players.filter(function (p) { return !p.left; }).length > 8 && G.t0 + G.ms - now > 7200) { G.t0 = now + 7000 - G.ms; setTimeout(function () { if (G) { paint(); cast(); } }, 0); }
     if (waits && !out.length && !bots.length) { clock = setTimeout(advance, G.phase === 'ready' ? 1700 : 900); return; }
     if (G.ms) clock = setTimeout(advance, Math.max(0, G.t0 + G.ms - now) + (waits && G.phase !== 'ready' ? 1100 : 0));   // (a second more for what a phone sends as its time runs out)
   }
@@ -470,7 +475,7 @@
     Kit.win({ title: top.length > 1 ? top.map(function (p) { return p.name; }).join(' and ') + ' tie!' : top[0].name + ' wins!', sub: r.sub, icon: 'trophy', quiet: true,
       rank: rk.map(function (p) { return { name: p.name, score: fmt(p.score), color: p.color, cpu: p.cpu, me: me && me.name === p.name }; }), pic: r.pic ? r.pic() : null,
       again: guest ? false : again, setup: guest ? null : toLobby, setupLabel: 'Change players', closeLabel: guest ? 'Leave the table' : 'Back to games', onClose: function () { leave(true); Kit.home(); } });
-    if (role === 'tv') [].forEach.call(doc.querySelectorAll('.k-win'), function (w) { w.style.zoom = Math.max(1, Math.min(3, innerHeight / 700)); });   // (read from the couch)
+    if (role === 'tv') [].forEach.call(doc.querySelectorAll('.k-win'), function (w) { var z = Math.max(1, Math.min(3, innerHeight / 700)), c = w.querySelector('.card'); w.style.zoom = z; if (c) { c.style.maxHeight = 'calc((100dvh - 40px) / ' + z + ')'; c.style.overflowY = 'auto'; } });   // (read from the couch)
   }
 
   // ═══ The table: online.js, with this device as the show or as one of the players ═══

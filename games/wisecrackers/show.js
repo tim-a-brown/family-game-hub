@@ -355,10 +355,10 @@
   window.WiseShow = { say: SAY, def: {
     id: 'wisecrackers', page: 'wisecrackers', core: window.WiseCore, looks: A.looks, colors: ['#ffc72c', '#22b8ad', '#ff7ab8', '#8fd14f', '#4aa3ff', '#ff9838', '#b07cff', '#f7e9c6', '#7be0c3', '#c98f5a', '#ffffff', '#d9b3ff'],
     char: A.char, logo: A.logo, edge: '#e8402a', scenes: SC, pads: PADS, wipe: wipe, wipes: function (P, prev) { return prev.phase !== 'lobby' || P.phase === 'ready'; },
-    waits: { ready: 1, write: 1, vote: 1, dipvote: 1 }, secret: { write: 1 },
+    waits: { ready: 1, write: 1, vote: 1, dipvote: 1 }, hurry: { vote: 1, dipvote: 1 }, secret: { write: 1 },
     music: { lobby: 'wc_lobby', ready: 'wc_vote', write: 'wc_write', match: 'wc_vote', vote: 'wc_vote', tally: 'wc_vote', scores: 'wc_lobby', dip: 'wc_dip', dipvote: 'wc_dip', dipped: 'wc_dip', crown: 'wc_win', over: 'wc_win' },
     options: [
-      { id: 'rounds', label: 'Length', value: '2', choices: [['2', 'Full show', 'Two rounds of matchups, then the Big Dip. About 20 minutes with six.'], ['1', 'Short show', 'One round of matchups, then the Big Dip. About 12 minutes with six.']] },
+      { id: 'rounds', label: 'Length', value: '2', choices: [['2', 'Full show', 'Two rounds of matchups, then the Big Dip. About 11 minutes with six.'], ['1', 'Short show', 'One round of matchups, then the Big Dip. About 6 minutes with six.']] },
       { id: 'timer', label: 'Writing time', value: '1', choices: [['1', '90 seconds', '90 seconds to write your punchlines.'], ['slow', '3 minutes', 'Twice as long, for younger players.'], ['0', 'No timer', 'The show waits until everyone is done.']] }
     ],
     rules: RULES, seenIn: function (G) { G.seenP = seenOf('p'); G.seenD = seenOf('d'); }, seen: function (G) { if (G.phase === 'write') { var o = {}; if (G.dip) o.d = G.newD || []; else o.p = G.newP || []; keep(o); } }, record: record

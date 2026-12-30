@@ -29,7 +29,7 @@
     G.jobs = {}; on.forEach(function (i) { G.jobs[i] = []; }); G.draft = {}; G.at = -1;
     if (G.dip) {
       var d = C.fresh(1, D.dips.length, G.seenD)[0]; G.newD = [d];
-      G.pot = { q: d, text: D.dips[d][0], ans: {}, store: {}, votes: {}, order: null };
+      G.pot = { q: d, text: fill(D.dips[d][0], someone(G, [])), ans: {}, store: {}, votes: {}, order: null };
       on.forEach(function (i) { G.jobs[i].push({ q: G.pot.text, d: 1 }); });
       return;
     }
