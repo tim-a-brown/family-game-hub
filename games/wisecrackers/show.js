@@ -347,9 +347,9 @@
   }
   var RULES = '<p class="goal">Write the funniest punchline and collect the most cheese. The Big Cheese runs the show on the TV, and everyone plays on their own phone.</p>' +
     '<h3>Joining</h3><ul><li>Tap <b>Play on the TV</b> on the device that will show the game. Point your phone’s camera at the code, or type the four letters at ' + location.host + '/join.</li><li>3 to 12 players. Computer players fill the empty seats.</li><li>The first person in starts the show.</li></ul>' +
-    '<h3>Rounds 1 and 2</h3><ul><li>You get two setups and write a punchline for each. One other player gets each of the same setups.</li><li>The two punchlines meet on the TV. Everyone else gives a slice of cheese to the one they like.</li><li>Each matchup is worth <b>600 points</b>, shared by how the votes split. In round 2 it’s <b>1,200</b>.</li><li><b>Total crumble</b>: win every vote (at least two) for <b>200 more</b>, or 400 in round 2.</li><li><b>Jinx</b>: if both players write the same thing, nobody scores.</li></ul>' +
+    '<h3>Rounds 1 and 2</h3><ul><li>You get two setups and write a punchline for each. One other player gets each of the same setups.</li><li>The two punchlines meet on the TV. Everyone else gives a slice of cheese to the one they like.</li><li>Each matchup is worth <b>1,000 points</b>, shared by how the votes split, and the winner gets <b>100 more</b>. Round 2 is worth double.</li><li><b>Total crumble</b>: win every vote (at least two) for <b>250 more</b> instead.</li><li><b>Jinx</b>: if both players write the same thing, nobody scores.</li></ul>' +
     '<h3>Store-bought</h3><p>Stuck? The half price sticker writes one for you. It scores half.</p>' +
-    '<h3>The Big Dip</h3><p>Everyone answers the same setup. Then you hand out a gold slice (<b>300</b>), a silver (<b>200</b>), and a bronze (<b>100</b>). You can’t pick your own.</p>' +
+    '<h3>The Big Dip</h3><p>Everyone answers the same setup. Then you hand out a gold slice (<b>300</b>), a silver (<b>200</b>), and a bronze (<b>100</b>). You can’t pick your own. With three or four players there’s no bronze.</p>' +
     '<h3>Winning</h3><p>The highest score at the end takes the Big Cheese’s hat.</p>';
 
   window.WiseShow = { say: SAY, def: {

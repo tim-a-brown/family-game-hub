@@ -4276,10 +4276,12 @@
     var page = location.pathname.replace(/^.*\//, '');
     var col = gid === 'chess' ? 'chessRooms' : gid === 'lorcana' ? 'lorcanaRooms' : window.TurnNet ? 'turnRooms' : window.Online ? 'arcadeRooms' : null;
     if (!col) return;
-    var others = (S2.links() || {}).others || {}, ppl = Object.keys(others).map(function (k) { return others[k]; }).filter(function (r) { return r && !r.off && !r.gone && r.code && r.hs; });
+    var others = (S2.links() || {}).others || {}, ppl = Object.keys(others).map(function (k) { return others[k]; }).filter(function (r) { return r && !r.off && !r.gone && r.code && r.hs; }), own = (S2.links() || {}).own;
+    // (and this account's own show on a TV, for the couch games: the host's phone joins it as a player)
+    if (col === 'arcadeRooms' && own && own.code) ppl.push({ code: own.code, name: (lsGet('my_name', '') || '').trim() || 'Your', own: true });
     if (!ppl.length) return;
     Promise.all(ppl.map(function (p) { return linkTag(p.code); })).then(function (tags) {
-      var who = {}; tags.forEach(function (t, i) { if (t) who[t] = ppl[i].name; });
+      var who = {}, mine = null; tags.forEach(function (t, i) { if (t) { who[t] = ppl[i].name; if (ppl[i].own) mine = t; } });
       var keys = Object.keys(who).slice(0, 10); if (!keys.length) return [];
       return S2.restQuery(col, col === 'turnRooms' ? 'lk' : 'host.lk', keys, 20).then(function (rows) {
         var now = Date.now(), out = [], myDev = null; try { myDev = JSON.parse(lsGet('online_dev', 'null')); } catch (e) {}
@@ -4290,7 +4292,7 @@
             if (d.game !== gid || d.status !== 'open' || hs.dev === myDev || n >= (d.max || 2) || !who[d.lk] || now - (d.at || 0) > 7 * 864e5) return;
             out.push({ who: who[d.lk], at: d.at || 0, live: false, n: n, max: d.max || 2, href: page + '?join=' + x.id });
           } else if (col === 'arcadeRooms') {
-            if (d.game !== gid || (d.status !== 'open' && d.status !== 'playing') || h.dev === myDev || (d.n || 1) >= (d.max || 2) || now - (d.at || 0) > 90000 || !who[h.lk]) return;
+            if (d.game !== gid || (d.status !== 'open' && d.status !== 'playing') || h.dev === myDev || (d.n || 1) >= (d.max || 2) || now - (d.at || 0) > 90000 || !who[h.lk] || (h.lk === mine && !/TV$/.test(h.name || ''))) return;
             out.push({ who: who[h.lk], at: d.at || 0, live: true, playing: d.status === 'playing', n: d.n || 1, max: d.max || 2, href: page + '?online=1&join=' + x.id });
           } else {
             if (d.status !== 'waiting' || d.guest || h.dev === myDev || !who[h.lk] || now - (d.at || 0) > 30 * 864e5) return;

@@ -43,7 +43,7 @@
     function lay() {
       var u = S.u(), W = node.clientWidth / u - (o.pad == null ? 6 : o.pad), s = S.tall() ? .56 : Math.min(1, W / 150) * (o.s || 1), H; W = Math.min(W, 154);
       if (D && Math.abs(D.w - W) < .2 && D.s === s) return false;
-      var cls = wrap.firstChild ? wrap.firstChild.getAttribute('class') : 'dog is-idle'; D = A.dog(W, s); wrap.innerHTML = D.svg; wrap.firstChild.setAttribute('class', cls); wrap.style.width = 'calc(var(--u)*' + W + ')'; wrap.style.height = 'calc(var(--u)*' + D.h + ')'; api.D = D; api.svg = wrap.firstChild; return true;
+      var cls = wrap.firstChild ? wrap.firstChild.getAttribute('class') : 'dog is-idle'; D = A.dog(W, s, o.no); wrap.innerHTML = D.svg; wrap.firstChild.setAttribute('class', cls); wrap.style.width = 'calc(var(--u)*' + W + ')'; wrap.style.height = 'calc(var(--u)*' + D.h + ')'; api.D = D; api.svg = wrap.firstChild; return true;
     }
     lay(); api.lay = lay;
     api.mood = function (m) { var c = api.svg.getAttribute('class').replace(/is-\w+/, 'is-' + m); api.svg.setAttribute('class', c); };
@@ -70,7 +70,7 @@
     };
     api.bands = function (v, x) { // how near is near: rings of color on his side
       var g = api.svg.querySelector('.dg-bands'), W = dd(), h = ''; function dd() { return D.x1 - D.x0; }
-      [['far', 28], ['near', 18], ['close', 10], ['spot', 4]].forEach(function (b, i) { var w = W * b[1] / 100 * 2; h += '<rect class="bd" style="--i:' + i + '" x="' + (D.x(v) - w / 2).toFixed(2) + '" y="0" width="' + w.toFixed(2) + '" height="' + D.h + '" fill="' + BANDC[b[0]] + '"/>'; }); g.innerHTML = h;
+      [['near', 25], ['close', 15], ['spot', 5]].forEach(function (b, i) { var w = W * b[1] / 100 * 2; h += '<rect class="bd" style="--i:' + i + '" x="' + (D.x(v) - w / 2).toFixed(2) + '" y="0" width="' + w.toFixed(2) + '" height="' + D.h + '" fill="' + BANDC[b[0]] + '"/>'; }); g.innerHTML = h;
       [].forEach.call(g.children, function (r, i) { r.style.transformOrigin = D.x(v) + 'px 0'; S.anim(r, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1.06)', offset: .7 }, { transform: 'none' }], { duration: 420, delay: i * 110 }); });
     };
     return api;
@@ -174,9 +174,9 @@
     var la = el('div', { class: 'ts-end a' }, [el('span', { text: P.a })]), lb = el('div', { class: 'ts-end b' }, [el('span', { text: P.b })]);
     var who = flea(by, 'idle', { cls: 'who' }), t = el('div', { class: 'ts-clock sm' }), num = el('div', { class: 'ts-num', html: C.range(P.n[1]).map(function (k) { return '<i' + (k < P.n[0] ? ' class="on"' : '') + '></i>'; }).join('') });
     n.appendChild(el('div', { class: 'ts-top' }, [card, ask, who])); n.appendChild(la); n.appendChild(lb); n.appendChild(num); n.appendChild(t); S.clock(t);
-    var d = spot(S, n), ride = el('div', { class: 'ts-ride gu' }), pen = el('div', { class: 'ts-pen' }), H = host(S, n), G = {}; d.el.appendChild(pen); d.el.appendChild(ride);
+    var F = {}, d = spot(S, n, { no: P.kind === 'mash' ? 'm' : 'n', s: .9 }), ride = el('div', { class: 'ts-ride gu' }), pen = el('div', { class: 'ts-pen' }), H = host(S, n), G = {};
     if (txt) S.fit(txt, 13, 3, { px: 7, py: 4, box: card }); if (ask) S.fit(ask.firstChild, 4, 2, { px: 5, py: 1, box: ask }); [la, lb].forEach(function (e) { S.fit(e.firstChild, 4.4, 1.7, { px: 3.4, py: 1.6, box: e }); });
-    P.guessers.forEach(function (i) { var g = G[i] = flea(P.players[i], 'think', { name: false }); pen.appendChild(g); }); pen.style.setProperty('--n', Math.max(5, P.guessers.length));
+    n.appendChild(pen); P.guessers.forEach(function (i) { var g = G[i] = flea(P.players[i], 'think'); pen.appendChild(g); }); pen.style.setProperty('--n', Math.max(5, P.guessers.length));
     if (P.kind !== 'write') (function g(k) { var s = Couch.artOf(P.art); if (s) card.appendChild(Couch.art(s, { ms: P.phase === 'show' ? 2900 : 0, wait: 900 })); else if (k < 40) S.at(200, function () { g(k + 1); }); })(0);
     var quick = P.phase !== 'show';
     S.anim(card, [{ transform: 'translateY(-130%) rotate(-9deg)' }, { transform: 'translateY(6%) rotate(3deg)', offset: .7 }, { transform: 'none' }], { duration: 620, delay: quick ? 0 : 500 }); if (!quick) S.at(880, function () { S.sfx('thump'); S.shake(.6); });
@@ -184,35 +184,68 @@
     S.anim(who, [{ transform: 'translateY(80%) scale(0)' }, { transform: 'none' }], { duration: 380, delay: quick ? 0 : 1100 }); S.anim(la, [{ transform: 'translateX(-130%)' }, { transform: 'none' }], { duration: 420, delay: quick ? 0 : 1500 }); S.anim(lb, [{ transform: 'translateX(130%)' }, { transform: 'none' }], { duration: 420, delay: quick ? 0 : 1650 });
     if (!quick) { S.at(1650, function () { S.sfx('slap', { vol: .5 }); }); S.at(1800, function () { S.sfx('slap', { vol: .5, rate: 1.2 }); }); if (P.kind === 'write') S.at(1150, function () { S.sfx('chime'); }); S.at(2300, function () { H.say(say('show'), 2400); }); }
     function guess() { d.mood('itch'); d.cls('wig', true); H.say(say('guess'), 3200); S.sfx('chime'); }
+    // ── The reveal. Every flea is on a leash: it leaps from its peg to its notch and grabs on, and fleas with the same
+    // answer catch hold of each other. The clue's own gold cord drops to the real spot, the leg gets there, and what each
+    // flea earned runs back down its leash to its name. The ones that missed are pulled home.
     function reveal(P) {
-      n.classList.add('rv'); d.cls('wig', false); d.mood('itch'); u = S.u(); var D = d.D, gs = P.g.slice().sort(function (a, b) { return a.v - b.v; }), F = {}, FW = S.tall() ? 5.6 : 8.6, hop = P.fast ? 42 : 70, pay = P.fast ? 50 : 90;
-      // (a crowd on one spot stands on each other's shoulders: the taller the tower, the smaller everybody in it)
-      var tw = S.tall(), slot = function (W) { var lv = [], rw = [], mx = 1, mr = 1, o = {}; gs.forEach(function (g) { var x = D.x(g.v), w = W * (g.big ? 1.42 : 1), L = 0, r = 0, need = P.players[g.i].name.length * (tw ? .85 : 1.2) + 2.4; while (lv[L] != null && x - lv[L] < w * .66) L++; lv[L] = x; while (rw[r] != null && x - need / 2 < rw[r]) r++; rw[r] = x + need / 2; mx = Math.max(mx, L + 1); mr = Math.max(mr, r + 1); o[g.i] = [L, r]; }); return { o: o, mx: mx, mr: mr }; };
-      var sl = slot(FW), roof = tw ? 24 : 33; if (sl.mx * FW * .84 > roof) { FW = Math.max(roof / sl.mx / .84, FW * .45); sl = slot(FW); } var rp = Math.min(tw ? 2.5 : 3.5, (tw ? 12 : 19) / sl.mr); ride.style.setProperty('--w', 'calc(var(--u)*' + FW.toFixed(2) + ')'); ride.style.setProperty('--rp', rp.toFixed(2)); ride.classList.toggle('crowd', sl.mx > 1);
+      n.classList.add('rv'); d.cls('wig', false); d.mood('itch'); var u = S.u(), W = S.world(n, { z: 6 }), tall = S.tall(), gs = P.g.slice().sort(function (a, b) { return a.v - b.v; }), at = {}, FW, D = d.D, hop = P.fast ? 62 : 105, pay = P.fast ? 62 : 110, dog = W.hold(d.svg, { k: 300, c: 12 }), floor = S.node.clientHeight - u * 1.2;
+      gs.forEach(function (g) { (at[g.v] = at[g.v] || []).push(g); }); var most = 0, wide = 1;
+      // up to three stand on each other's shoulders; more than that make a pyramid, two or three across
+      function pile(m) { var a = m <= 3 ? 1 : m <= 6 ? 2 : 3, l = []; while (m > 0) { var q = Math.min(m, a); l.push(q); m -= q; if (a > 1 && m > 0 && m < a * 2) a--; } return l; }
+      Object.keys(at).forEach(function (v) { var l = pile(at[v].length), k = 0; most = Math.max(most, l.length); wide = Math.max(wide, l[0]); l.forEach(function (m, r) { for (var q = 0; q < m; q++) { var g = at[v][k]; g.lv = r; g.ox = q - (m - 1) / 2; g.under = r ? at[v][k - q - l[r - 1] + Math.min(l[r - 1] - 1, q)] : null; k++; } }); });
+      FW = Math.min(tall ? 7 : 11, (tall ? 20 : 25) / (most * .8 + .2), (D.x1 - D.x0) / 10 * (wide === 1 ? 1.1 : wide === 2 ? .74 : .52)) * u; FW = Math.max(FW, (tall ? 3.6 : 5) * u);
+      function spotPx(v) { var m = d.px(v); return { x: m.x + dog.x, y: m.y + dog.y }; }
+      function peg(i) { var g = G[i] || pen, m = S.mid(g.firstChild && g.firstChild.getBoundingClientRect ? g.firstChild : g); return { x: m.x, y: m.t + m.h * .92 }; }
       gs.forEach(function (g, k) {
-        var p = P.players[g.i], f = F[g.i] = flea(p, 'shock', { cls: g.big ? 'bigf' : '' }), q0 = sl.o[g.i]; Object.assign(f.style, d.at(g.v)); f.style.setProperty('--lv', q0[0]); f.style.setProperty('--row', q0[1]); ride.appendChild(f);
-        var a = S.mid(G[g.i] || pen), b = S.mid(f.firstChild), sp = k % 2 ? 720 : -720;
-        S.anim(f.firstChild, [{ transform: 'translate(' + (a.x - b.x) + 'px,' + (a.y - b.y) + 'px)' }, { transform: 'translate(' + (a.x - b.x) * .4 + 'px,' + (-u * 26) + 'px) rotate(' + sp * .6 + 'deg)', offset: .55 }, { transform: 'rotate(' + sp + 'deg) scale(1.25,.66)', offset: .9 }, { transform: 'rotate(' + sp + 'deg)' }], { duration: 760, delay: k * hop, easing: 'linear' }); S.at(k * hop, function () { S.sfx('boing', { vol: .5, rate: 1 + k * .06 }); if (G[g.i]) G[g.i].style.opacity = 0; }); S.at(690 + k * hop, function () { S.sfx('pop', { vol: .5, rate: .9 + k * .05 }); f.classList.add('on'); });
+        var p = P.players[g.i], P0 = peg(g.i), f = flea(p, 'shock', { name: false, cls: g.big ? 'sure' : '' }), sz = FW * (g.big ? 1.16 : 1), b = F[g.i] = W.body(f, { x: P0.x, y: P0.y, w: sz, k: 330, c: 13 }); f.style.zIndex = 7; b.P0 = P0; b.sz = sz; b.g_ = g; g.b = b;
+        // where it holds on: the notch, or the shoulders of the flea below, wherever those have swayed to
+        var hold = function () { var o = g.under && g.under.b, q; if (o && o.held) return { x: o.x + (g.ox - g.under.ox) * FW * .84 + Math.sin(o.r * .0175) * o.sz * .8, y: o.y - o.sz * .8 * (1 + o.s) }; q = spotPx(g.v); return { x: q.x + g.ox * FW * .84, y: q.y - g.lv * FW * .8 }; }; b.hold = hold;
+        S.at(k * hop, function () {
+          if (G[g.i]) { G[g.i].classList.add('out'); } S.sfx('spring', { vol: .55, rate: .9 + k * .05 });
+          b.cord = W.cord({ a: function () { return P0; }, b: function () { return { x: b.x, y: b.y - b.sz * .24 }; }, w: u * (g.big ? 1.25 : .85), color: p.color, slack: 1.05, kind: 'bungee', floor: floor });
+          b.vs = 9; b.toss(hold, { T: P.fast ? .4 : .46, spin: (k % 2 ? 1 : -1) * 360, land: .22, hit: function () {
+            b.held = true; b.cord.slack(1.1); b.stiff(420, 15); b.cord.pluck((k % 2 ? 1 : -1) * u * 170, 0, .45); S.sfx(g.lv ? 'slap' : 'thump', { vol: .5, rate: 1 + g.lv * .16 }); S.sfx('pop', { vol: .5, rate: .85 + k * .06 }); f.querySelector('.ts-sn').innerHTML = A.char(p.look, p.color, 'smug');
+            dog.kick(0, u * 34, 0, -.5); var m = b.goal(); S.burst(m.x, m.y, { shape: g.lv ? 'star' : 'fur', color: g.lv ? CONF : FUR, n: g.lv ? 6 : 10, speed: 22, dir: -1.57, spread: 2.4, size: .7 });
+            var o = g.under && g.under.b; while (o) { o.kick((k % 2 ? 1 : -1) * u * 16, 0, (k % 2 ? 1 : -1) * 90, -3.4); o = o.g_.under && o.g_.under.b; }
+            var nt = d.svg.querySelector('.dg-nt[data-q="' + Math.floor(g.v / 10) + '"]'); if (nt) S.anim(nt, [{ transform: 'scale(1.7)' }, { transform: 'none' }], { duration: 700, easing: CouchJuice.spring(.3, 2.5), fill: 'none' });
+          } });
+        });
       });
-      var t1 = 1250 + gs.length * hop, far = function () { var v; do { v = 6 + Math.random() * 88; } while (Math.abs(v - P.spot) < 22); return v; }, f1 = far(), f2 = far();
-      S.at(t1 - 300, function () { S.sfx('roll', { dur: 2, vol: .7 }); });
+      function twang(v, f) { gs.forEach(function (g) { var q = Math.abs(g.v - v); if (g.b.cord) g.b.cord.pluck((g.v < v ? -1 : 1) * u * 200 * f / (1 + q / 14), 0, .7); if (g.b.held) g.b.kick((g.v < v ? -1 : 1) * u * 42 * f / (1 + q / 10), 0, (g.v < v ? -1 : 1) * 130 * f / (1 + q / 10), 0); }); }
+      var t1 = gs.length * hop + (P.fast ? 720 : 1050), far = function () { var v; do { v = 5 + 10 * C.rnd(10); } while (Math.abs(v - P.spot) < 25); return v; }, f1 = far(), f2 = far(), last = P.fast ? 1 : 2, gold = null;
+      S.at(t1 - 420, function () { S.sfx('roll', { dur: P.fast ? 1.3 : 2.1, vol: .7 }); });
       S.at(t1, function () {
-        var last = P.fast ? 1 : 2; d.scratch(P.fast ? [{ v: f1, t: 0 }, { v: P.spot, t: 800 }] : [{ v: f1, t: 0 }, { v: f2, t: 760 }, { v: P.spot, t: 1560 }], function (k) {
-          if (k < last && !S.calm) { S.sfx('scratch', { vol: .4 }); d.mood('itch'); return; }
+        d.scratch(P.fast ? [{ v: f1, t: 0 }, { v: P.spot, t: 780 }] : [{ v: f1, t: 0 }, { v: f2, t: 760 }, { v: P.spot, t: 1560 }], function (k) {
+          if (k < last && !S.calm) { S.sfx('scratch', { vol: .4 }); d.mood('itch'); dog.kick(0, u * 26, 0, 0); twang(k ? f2 : f1, .8); return; }
           // That's the spot
-          d.mood('bliss'); d.cls('joy', true); d.bands(P.spot); S.sfx('scratch', { dur: 1.4 }); S.sfx('pant', { at: 500 }); S.sfx('tada', { vol: .8 }); S.shake(1.2);
-          var q = d.px(P.spot); S.burst(q.x, q.y, { shape: 'fur', color: FUR, n: 50, speed: 46, size: 1.1, dir: -1.57, spread: 2.2, life: 1.4 }); S.at(300, function () { S.burst(q.x, q.y, { shape: 'fur', color: FUR, n: 30, speed: 38, size: 1, dir: -1.57, spread: 2.4 }); });
-          S.at(950, function () {
-            var hits = 0; gs.forEach(function (g, k) { var f = F[g.i], p = P.players[g.i]; if (g.tier === 'spot') hits++; S.at(k * pay, function () { setMood(f, p, g.tier === 'spot' ? 'win' : g.pts > 0 ? 'happy' : 'sad'); f.classList.add('t-' + g.tier); if (g.pts) { var b = el('b', { class: 'ts-pts' + (g.pts < 0 ? ' dn' : ''), text: (g.pts > 0 ? '+' : '−') + fmt(Math.abs(g.pts)) }); f.appendChild(b); S.anim(b, [{ transform: 'translate(-50%,80%) scale(.2)' }, { transform: 'translate(-50%,-14%) scale(1.25)', offset: .6 }, { transform: 'translate(-50%,0)' }], { duration: 400 }); S.sfx(g.pts > 0 ? 'coin' : 'womp', { vol: g.pts > 0 ? .5 : .3, rate: 1 + k * .05 }); } if (g.tier === 'spot') hopEl(S, f, 120); else if (g.tier === 'miss') { S.sfx('down', { vol: .3 }); S.anim(f.firstChild, [{ transform: 'none' }, { transform: 'rotate(-14deg)' }, { transform: 'rotate(10deg)' }, { transform: 'none' }], { duration: 500, fill: 'none' }); } }); });
-            S.at(gs.length * pay + 350, function () {
-              if (P.pts) { setMood(who, P.players[P.by], 'win'); var b = el('b', { class: 'ts-pts', text: '+' + fmt(P.pts) }); who.appendChild(b); S.anim(b, [{ transform: 'translate(-50%,80%) scale(.2)' }, { transform: 'translate(-50%,0)' }], { duration: 360 }); S.sfx('chime'); hopEl(S, who, 50); } else { setMood(who, P.players[P.by], 'sad'); S.sfx('womp', { vol: .7 }); }
-              var near = gs.some(function (g) { return g.tier === 'close'; }); H.say(say(hits ? 'bull' : near ? 'close' : 'lost')); if (hits) { S.sfx('cheer', { vol: .7, dur: 1.6 }); S.burst(q.x, q.y, { color: CONF, n: 60, speed: 74, dir: -1.57, spread: 1.9 }); }
+          d.mood('bliss'); d.cls('joy', true); d.bands(P.spot); S.sfx('scratch', { dur: 1.4 }); S.sfx('pant', { at: 500 }); S.sfx('tada', { vol: .8 }); S.shake(1.2); dog.kick(0, u * 60, 0, 0); twang(P.spot, 1.4);
+          var q = d.px(P.spot), hits = 0; S.burst(q.x, q.y, { shape: 'fur', color: FUR, n: 50, speed: 46, size: 1.1, dir: -1.57, spread: 2.2, life: 1.4 }); S.at(300, function () { S.burst(q.x, q.y, { shape: 'fur', color: FUR, n: 30, speed: 38, size: 1, dir: -1.57, spread: 2.4 }); });
+          gold = W.cord({ a: function () { var m = S.mid(who.firstChild); return { x: m.x, y: m.y + m.h * .2 }; }, b: function () { var z = spotPx(P.spot); return { x: z.x, y: z.y + u * 1.6 }; }, w: u * 1.15, color: '#ffc21a', kind: 'gold', slack: 1.1 }); gold.pluck(u * 420, u * 120, .5);
+          S.at(P.fast ? 650 : 900, function () {
+            var inn = gs.filter(function (g) { return g.pts > 0; }).sort(function (a, b) { return a.pts - b.pts; }), out = gs.filter(function (g) { return g.pts <= 0; }), z = 0;
+            // the ones that missed: the leash wins
+            out.forEach(function (g, k) { S.at(k * 70, function () { var b = g.b, p = P.players[g.i]; b.held = false; b.el.querySelector('.ts-sn').innerHTML = A.char(p.look, p.color, 'shock'); b.cord.slack(.9); b.vs = 6; S.sfx('zip', { vol: .4, rate: .8 }); b.toss(function () { return b.P0; }, { T: .42, spin: k % 2 ? -360 : 360, land: .1, hit: function () { S.sfx('plop', { vol: .45, rate: 1.1 + k * .05 }); b.cord.drop(); b.el.querySelector('.ts-sn').innerHTML = A.char(p.look, p.color, 'sad'); if (g.pts < 0) chip(g); } }); }); });
+            inn.forEach(function (g, k) { S.at(140 + k * pay, function () {
+              var b = g.b, p = P.players[g.i], full = g.tier === 'spot', near = full || g.tier === 'close'; if (full) hits++;
+              b.el.querySelector('.ts-sn').innerHTML = A.char(p.look, p.color, full ? 'win' : 'happy'); b.el.classList.add('t-' + g.tier); b.kick(0, -u * (full ? 60 : 24), 0, full ? 5 : 2);
+              if (near && gold) gold.send(1, 0, 420, { color: p.color, r: 1.5 }, function () { S.sfx('coin', { vol: .3, rate: 1.5 + k * .04 }); var m = S.mid(who.firstChild); S.burst(m.x, m.y, { shape: 'star', color: ['#ffd23f'], n: 4, speed: 20, size: .6 }); });
+              b.cord.send(1, 0, 380, { color: full ? '#fff' : p.color, r: full ? 2.1 : 1.5 }, function () { chip(g); });
+            }); });
+            S.at(140 + inn.length * pay + 620, function () {
+              if (P.pts) { setMood(who, P.players[P.by], 'win'); var b = el('b', { class: 'ts-pts', text: '+' + fmt(P.pts) }); who.appendChild(b); S.anim(b, [{ transform: 'translate(-50%,80%) scale(.2)' }, { transform: 'translate(-50%,0)' }], { duration: 700, easing: CouchJuice.spring(.4, 2) }); S.sfx('chime'); hopEl(S, who, 50); if (gold) gold.pluck(-u * 260, 0, .5); } else { setMood(who, P.players[P.by], 'sad'); S.sfx('womp', { vol: .7 }); if (gold) gold.snap(.4); }
+              H.say(say(hits ? 'bull' : gs.some(function (g) { return g.tier === 'close'; }) ? 'close' : 'lost')); if (hits) { S.sfx('cheer', { vol: .7, dur: 1.6 }); S.burst(q.x, q.y, { color: CONF, n: 60, speed: 74, dir: -1.57, spread: 1.9 }); }
             });
           });
         });
       });
+      // what it was worth, at the flea's own name
+      function chip(g) {
+        var box = G[g.i]; if (!box) return; var b = el('b', { class: 'ts-pts' + (g.pts < 0 ? ' dn' : ''), text: (g.pts > 0 ? '+' : '−') + fmt(Math.abs(g.pts)) }); box.appendChild(b); box.classList.add('paid');
+        S.anim(b, [{ transform: 'translate(-50%,60%) scale(.2)' }, { transform: 'translate(-50%,0)' }], { duration: 760, easing: CouchJuice.spring(.34, 2.4) }); S.anim(box.children[1], [{ transform: 'translateY(26%) scale(1.14,.8)' }, { transform: 'none' }], { duration: 700, easing: CouchJuice.spring(.3, 2.6), fill: 'none' });
+        S.sfx(g.pts > 0 ? 'coin' : 'womp', { vol: g.pts > 0 ? .5 : .3, rate: .9 + Math.min(1, Math.abs(g.pts) / 2000) }); var m = S.mid(b); if (g.pts > 0) S.burst(m.x, m.y, { shape: 'star', color: CONF, n: g.tier === 'spot' ? 12 : 5, speed: 26, size: .7, dir: -1.57, spread: 2.2 });
+      }
     }
-    return { lay: function () { if (d.lay()) { d.el.appendChild(pen); d.el.appendChild(ride); } }, poke: function (i) { var g = n.classList.contains('rv') ? ride.querySelector('.ts-fl[data-i="' + i + '"]') || (i === P.by ? who : null) : i === P.by ? who : G[i]; hopEl(S, g); },
+    return { lay: function () { d.lay(); }, poke: function (i) { hopEl(S, i === P.by ? who : F[i] ? F[i].el : G[i]); },
       update: function (P) {
         if (P.phase !== 'reveal') P.guessers.forEach(function (i) { var g = G[i]; if (!g) return; var on = P.locked.indexOf(i) >= 0; if (on && !g.classList.contains('lk')) { g.classList.add('lk'); if (P.big.indexOf(i) >= 0) g.classList.add('bigf'); S.sfx(P.big.indexOf(i) >= 0 ? 'gong' : 'pop', { vol: .5 }); hopEl(S, g, 40); } setMood(g, P.players[i], on ? 'smug' : 'think'); });
         if (st !== P.phase) { st = P.phase; n.classList.toggle('asking', st === 'guess'); if (st === 'guess') guess(); if (st === 'reveal') S.at(80, function () { reveal(P); }); }
@@ -291,7 +324,7 @@
       n.appendChild(y.text ? el('div', { class: 'sp-clue' }, [y.ask ? el('small', { text: y.ask }) : null, el('b', { text: y.text })]) : el('div', { class: 'sp-clue pic' }, [y.ask ? el('small', { text: y.ask }) : null]));
       if (y.art && y.mode !== 'tv') { var s = Couch.artOf(y.art); if (s) n.querySelector('.sp-clue').appendChild(Couch.art(s, {})); else n.querySelector('.sp-clue').remove(); } else if (!y.text) { if (y.ask) n.querySelector('.sp-clue').classList.remove('pic'); else n.querySelector('.sp-clue').remove(); }
       var sc = scale(n, y, { s: .52, v: 50, drag: function (v, end) { if (!moved) { moved = true; go.disabled = false; sc.box.classList.add('mv'); } if (end) H.send({ t: 'draft', v: v, big: big }); } });
-      var bt = el('button', { type: 'button', class: 'sp-big', role: 'switch', 'aria-checked': 'false', onclick: function () { big = !big; bt.classList.toggle('on', big); bt.setAttribute('aria-checked', big); sc.flea.classList.toggle('big', big); Kit.haptic('medium'); Kit.sfx(big ? 'good' : 'tap'); if (moved) H.send({ t: 'draft', v: sc.val(), big: big }); } }, [el('span', { class: 'f', html: A.char(y.me.look, y.me.color, 'smug') }), el('span', { class: 't' }, [el('b', { text: 'Big flea' }), el('span', { html: '<i class="up">+' + fmt(500 * y.x) + '</i><i class="dn">−' + fmt(300 * y.x) + '</i>' })])]);
+      var bt = el('button', { type: 'button', class: 'sp-big', role: 'switch', 'aria-checked': 'false', onclick: function () { big = !big; bt.classList.toggle('on', big); bt.setAttribute('aria-checked', big); sc.flea.classList.toggle('big', big); Kit.haptic('medium'); Kit.sfx(big ? 'good' : 'tap'); if (moved) H.send({ t: 'draft', v: sc.val(), big: big }); } }, [el('span', { class: 'f', html: A.char(y.me.look, y.me.color, 'smug') }), el('span', { class: 't' }, [el('b', { text: 'Confident' }), el('span', { html: '<i class="up">+' + fmt(1000 * y.x) + '</i><i class="dn">−' + fmt(500 * y.x) + '</i>' })])]);
       var go = el('button', { type: 'button', class: 'cp-go', disabled: true, html: Kit.icon('check') + '<span>Hop on</span>', onclick: function () { if (sent) return; sent = true; go.disabled = true; Kit.haptic('success'); Kit.sfx('pop'); sc.flea.classList.add('hop'); setTimeout(function () { H.send({ t: 'guess', v: sc.val(), big: big }); }, 260); } });
       n.appendChild(el('div', { class: 'cp-row' }, [bt, go])); return { timeUp: function () { if (!sent && moved) H.send({ t: 'draft', v: sc.val(), big: big }); } };
     }
@@ -311,9 +344,9 @@
   }
   var RULES = '<p class="goal">Spot is a very long dog with one very itchy spot. One player knows where it is and gives a clue. Everyone else sends a flea to find it.</p>' +
     '<h3>Joining</h3><ul><li>Tap <b>Play on the TV</b> on the device that will show the game. Point your phone’s camera at the code, or type the four letters at ' + location.host + '/join.</li><li>3 to 12 players. Computer players fill the empty seats.</li><li>The first person in starts the show.</li></ul>' +
-    '<h3>The scale</h3><p>Every clue is about a scale, from Spot’s nose to his tail. If the nose is <b>Heavenly</b> and the tail is <b>Run!</b>, a smell near the nose should be lovely, and one in the middle should be so-so.</p>' +
+    '<h3>The scale</h3><p>Every clue is about a scale, from Spot’s nose to his tail, with ten notches between them. If the nose is <b>Heavenly</b> and the tail is <b>Run!</b>, a smell near the nose should be lovely, and one in the middle should be so-so.</p>' +
     '<h3>Three rounds</h3><ul><li><b>Say it</b>: write one answer that belongs at your spot.</li><li><b>Draw it</b>: draw one that belongs there.</li><li><b>Mash it</b>: the nose and the tail are two different things. Draw one thing that’s as much of each as your spot says. Everything scores double.</li></ul>' +
-    '<h3>Scoring</h3><ul><li>Right on the spot: <b>500</b>. Next to it: <b>300</b>. Near: <b>150</b>. In the neighborhood: <b>50</b>.</li><li><b>Big flea</b>: bet on your guess. <b>500 more</b> if you’re on the spot or next to it, and <b>300 less</b> if you aren’t.</li><li>Good clues pay too: <b>100</b> for every flea on or next to your spot, and <b>50 more</b> for each one right on it.</li></ul>' +
+    '<h3>Scoring</h3><ul><li>Right on the spot: <b>1,000</b>. One notch off: <b>500</b>. Two notches off: <b>200</b>.</li><li><b>Confident</b>: bet on your guess. <b>1,000 more</b> if you’re on the spot or one notch off, and <b>500 less</b> if you miss by more.</li><li>Good clues pay too: up to <b>1,000</b>, for the share of the fleas that land within a notch of your spot.</li></ul>' +
     '<h3>Winning</h3><p>The highest score after three rounds is top flea.</p>';
 
   window.SpotShow = { say: SAY, scale: scale, def: {

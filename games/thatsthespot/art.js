@@ -63,7 +63,8 @@
 
   // Spot. W: how wide he is, s: the size of him, both in the show's units; the viewBox is W by 46 s. dog(W, s) returns
   // {svg, x(v), y(v), h, hip}: v from 0 (his collar) to 100 (his hips) is where on his back something is
-  function dog(W, s) {
+  // no: 'n' numbers his ten notches 1 to 10; 'm' marks how much of each end they are, 100 to 60 percent and back up
+  function dog(W, s, no) {
     var x0 = 27 * s, x1 = W - 17 * s, top = 19 * s, sag = 3.2 * s, bot = 33 * s, H = 46 * s, id = 'dg' + (++uid), K2 = '#1d1a3a', w = (.62 * Math.max(.75, s)).toFixed(2);
     var o = ' stroke="' + K2 + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"', F = '#f0a03c', FD = '#d98324', CR = '#fff1cf';
     function P(d, f, x) { return '<path d="' + d.replace(/-?\d+(\.\d+)?/g, function (n) { return n; }) + '" fill="' + f + '"' + (x == null ? o : x) + '/>'; }
@@ -87,8 +88,13 @@
       H1('M21.500 7C26 4.500 30.500 11 29 19c-.8 4.500-5 5-6.500 1.500-1.500-4-2-9-1-13.500z', FD) + '</g></g>';
     var nk = x0 - 3.4 * s, collar = P('M' + (nk - 1.6 * s) + ' ' + (19 * s) + 'q' + (4 * s) + ' ' + (7 * s) + ' ' + (1.6 * s) + ' ' + (14.4 * s) + 'l' + (3 * s) + ' ' + (.4 * s) + 'q' + (2.6 * s) + ' ' + (-8 * s) + ' ' + (-1.4 * s) + ' ' + (-15.4 * s) + 'z', '#c9243f') + '<circle cx="' + (nk + 2.6 * s) + '" cy="' + (35 * s) + '" r="' + (2.3 * s) + '" fill="#ffd23f"' + o + '/>';
     var y = function (v) { var t = v / 100; return top + 2 * t * (1 - t) * sag * 2; }, x = function (v) { return x0 + (x1 - x0) * v / 100; };
+    var nn = ''; if (no) for (var q = 0; q < 10; q++) {
+      var nx = x(q * 10 + 5), fs = Math.min(6.4 * s, (x1 - x0) / 10 * (no === 'm' ? .5 : .82)), pc = no === 'm' ? (q < 5 ? 100 - q * 10 : 10 + q * 10) : q + 1;
+      nn += '<g class="dg-nt" data-q="' + q + '" style="transform-origin:' + nx.toFixed(2) + 'px ' + (25.6 * s).toFixed(2) + 'px"><text x="' + nx.toFixed(2) + '" y="' + (y(q * 10 + 5) + 7.6 * s).toFixed(2) + '" font-size="' + fs.toFixed(2) + '" text-anchor="middle" font-family="Londrina,sans-serif" font-weight="900" fill="' + (no === 'm' && q > 4 ? '#7a3f10' : '#a85a12') + '">' + pc + '</text></g>';
+      if (q) { var tx = x(q * 10), ty = y(q * 10); nn += '<path d="M' + tx.toFixed(2) + ' ' + (ty + .3 * s).toFixed(2) + 'v' + ((no === 'm' && q === 5 ? 8.6 : 2.6) * s).toFixed(2) + '" fill="none" stroke="#b9661a" stroke-width="' + (.7 * s).toFixed(2) + '" stroke-linecap="round"/>'; }
+    }
     var svg = '<svg class="dog is-idle" viewBox="0 0 ' + W + ' ' + H + '" style="overflow:visible" aria-hidden="true"><defs><clipPath id="' + id + '"><path d="' + body + '"/></clipPath></defs><ellipse cx="' + (W / 2) + '" cy="' + (44.6 * s) + '" rx="' + (W * .47) + '" ry="' + (1.7 * s) + '" fill="#1d1a3a" opacity=".28"/>' + legs + tail +
-      '<g class="dg-body">' + P(body, F) + '<g clip-path="url(#' + id + ')"><path d="M0 ' + (30.5 * s) + 'Q' + W / 2 + ' ' + (36 * s) + ' ' + W + ' ' + (30.5 * s) + 'V' + H + 'H0z" fill="' + CR + '"/><g class="dg-bands"></g></g>' + P(body, 'none') + '</g>' + front + hind + collar + head + '<path class="dg-reach" d="" fill="none"/><g class="dg-paw"></g></svg>';
+      '<g class="dg-body">' + P(body, F) + '<g clip-path="url(#' + id + ')"><path d="M0 ' + (30.5 * s) + 'Q' + W / 2 + ' ' + (36 * s) + ' ' + W + ' ' + (30.5 * s) + 'V' + H + 'H0z" fill="' + CR + '"/><g class="dg-bands"></g><g class="dg-nos">' + nn + '</g></g>' + P(body, 'none') + '</g>' + front + hind + collar + head + '<path class="dg-reach" d="" fill="none"/><g class="dg-paw"></g></svg>';
     return { svg: svg, x: x, y: y, h: H, w: W, s: s, x0: x0, x1: x1, top: top, bot: bot, hip: [x1 + 3 * s, 30 * s] };
   }
   // The leg he scratches with, reaching from his hip over his back to a point on it

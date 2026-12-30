@@ -6,7 +6,7 @@
 //   D_ALL: [[setup, punchlines…], …] for the Big Dip
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('../couch/core.js'), require('./data.js')); else root.WiseCore = make(root.CouchCore, root.WISE_DATA); })(typeof self !== 'undefined' ? self : this, function (C, D) {
   'use strict';
-  var POT = 600, SWEEP = 200, MEDAL = [300, 200, 100], MAXLEN = 70;
+  var POT = 1000, WIN = 100, SWEEP = 250, MEDAL = [300, 200, 100], MAXLEN = 70;
   // (what goes with anything, for a full table of computer players at the Big Dip)
   var SPARE = ['Geese', 'My mother, again', 'Somehow, soup', 'Two raccoons in a coat', 'Ask me after lunch', 'A very confident pigeon', 'Whatever Gary did', 'Forty feet of yarn', 'Just the lid', 'Not in front of the ham'];
   function reading(s) { return Math.min(5200, 900 + String(s || '').length * 48); }
@@ -85,6 +85,7 @@
     else if (t) [0, 1].forEach(function (s) {
       m.pts[s] = Math.round(POT * x * v[s].length / t / 10) * 10;
       if (v[s].length === t && t >= 2) { m.sweep = s; m.pts[s] += SWEEP * x; stat(G, m.p[s]).sweep++; stat(G, m.p[1 - s]).swept++; }
+      else if (v[s].length > v[1 - s].length) m.pts[s] += WIN * x;
     });
     [0, 1].forEach(function (s) {
       if (m.store[s]) m.pts[s] = Math.round(m.pts[s] / 20) * 10;
@@ -100,7 +101,7 @@
     if (P.order.length < 2) { P.order.forEach(function (i) { G.players[i].score += MEDAL[0]; }); finish(G); return; }
     C.go(G, 'dip', 2600 + reading(P.text) + P.order.length * 900);
   }
-  function picks(G, i) { var P = G.pot, others = P.order.filter(function (x) { return x !== i; }).length; return Math.max(1, Math.min(3, others - (others > 1 ? 1 : 0))); }
+  function picks(G, i) { var P = G.pot, others = P.order.filter(function (x) { return x !== i; }).length; return Math.max(1, Math.min(others >= 4 ? 3 : 2, others)); }
   function dipped(G) {
     var P = G.pot; P.pts = {}; P.got = {};
     P.order.forEach(function (i) { P.pts[i] = 0; P.got[i] = []; });

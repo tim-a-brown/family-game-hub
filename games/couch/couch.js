@@ -120,8 +120,11 @@
         anim: function (e, kf, o) {
           if (!e || !e.animate) return null; o = Object.assign({ duration: 500, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'both' }, o || {});
           if (calm) { var z = Array.isArray(kf) ? kf[kf.length - 1] : kf, op = Array.isArray(kf) && kf[0].opacity != null; return e.animate([Object.assign({}, z, { opacity: op ? 0 : z.opacity == null ? 1 : z.opacity }), z], { duration: 200, delay: Math.min(o.delay || 0, 4000), fill: o.fill === 'none' ? 'none' : 'both' }); }
+          // "there, a little past, and back" is a spring: let it be a real one, with every wave of the settling
+          if (Array.isArray(kf) && kf.length === 3 && !arguments[2].easing && kf[1].offset >= .55 && !/scale/.test(kf[1].transform || '') && kf[0].opacity == null) { kf = [kf[0], kf[2]]; o.easing = CouchJuice.spring(.5, 2.6); o.duration *= 2.1; }
           return e.animate(kf, o);
         },
+        world: function (n, q) { return CouchJuice.world(this, n, q); },
         burst: burst, mid: mid, left: function () { return dl ? Math.max(0, dl - Date.now()) : 0; }, art: art,
         shake: function (n) { if (!calm) node.animate([0, 1, 2, 3, 4, 5, 6].map(function (i) { var k = (n || 1) * U * (1 - i / 6); return { transform: 'translate(' + (i % 2 ? k : -k) + 'px,' + (i % 3 ? -k : k) * .6 + 'px)' }; }).concat([{ transform: 'none' }]), { duration: 420 }); },
         // points that count up where they land

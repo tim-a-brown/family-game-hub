@@ -2,12 +2,15 @@
 // back: one player knows exactly where, and gives a clue that belongs at that spot. Everybody else sends a flea to where
 // they think it is; the closer the flea, the more it scores. Round 1 the clue is written, round 2 it is drawn, round 3 it
 // is one drawing that has to land between two different things, for double points.
-//   spot and guesses run from 0 (the nose, idea a) to 100 (the tail, idea b)
+//   His back has ten notches, 1 at the nose (idea a) to 10 at the tail (idea b). A spot or a guess is kept as the middle of
+//   its notch on a 0 to 100 line: 5, 15, ... 95. Scoring (Tim, 2026-12-30): right on it full points, one notch off half,
+//   two off a little, and a bet on yourself that pays on the spot or one notch off and costs you any farther away
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('../couch/core.js'), require('./data.js')); else root.SpotCore = make(root.CouchCore, root.SPOT_DATA); })(typeof self !== 'undefined' ? self : this, function (C, D) {
   'use strict';
-  var KINDS = ['', 'write', 'draw', 'mash'], MAXLEN = 60, BIG_WIN = 500, BIG_LOSE = 300;
-  // how far off, what it scores: right on the spot, next to it, near, in the neighborhood
-  var BANDS = [[4, 500, 'spot'], [10, 300, 'close'], [18, 150, 'near'], [28, 50, 'far']];
+  var KINDS = ['', 'write', 'draw', 'mash'], MAXLEN = 60, BIG_WIN = 1000, BIG_LOSE = 500, CLUE = 1000;
+  // how far off (ten to a notch), what it scores
+  var BANDS = [[4, 1000, 'spot'], [14, 500, 'close'], [24, 200, 'near']];
+  function snap(v) { return Math.max(0, Math.min(9, Math.floor(v / 10))) * 10 + 5; }
   function band(d) { for (var i = 0; i < BANDS.length; i++) if (d <= BANDS[i][0]) return BANDS[i]; return [100, 0, 'miss']; }
   function secs(G, a, b) { var t = String(G.opts.timer); return t === '0' ? 0 : (t === 'slow' ? b : a) * 1000; }
   function mult(G) { return G.round === 3 ? 2 : 1; }
@@ -18,7 +21,7 @@
   }
   function stat(G, i) { return G.stat[i] || (G.stat[i] = { spot: 0, off: 0, n: 0, clue: 0, big: 0 }); }
   function nextRound(G) { G.round++; G.kind = KINDS[G.round]; C.go(G, 'ready', 26000); }
-  function aSpot() { return 6 + C.rnd(89); }
+  function aSpot() { return 5 + 10 * C.rnd(10); }
   // More than eight at the table (Tim, 2026-12-30: up to 12): every clue still gets its turn, a little quicker each
   function big(G) { return C.dealt(G).length > 8; }
   function deal(G) {
@@ -29,7 +32,7 @@
       var w = C.fresh(on.length, D.write.length, G.seenW); G.newW = w;
       on.forEach(function (i, n) {
         var s = D.write[w[n]], c = { i: i, k: k, ask: s[0], a: s[1], b: s[2], spot: aSpot(), text: null };
-        if (G.players[i].cpu) { var x = C.pick(s.slice(3)); c.hint = x[0]; c.spot = Math.max(2, Math.min(98, x[1] + C.rnd(5) - 2)); }
+        if (G.players[i].cpu) { var x = C.pick(s.slice(3)); c.hint = x[0]; c.spot = snap(x[1]); }
         G.c.push(c);
       });
     } else if (k === 'draw') {
@@ -40,10 +43,10 @@
       var ids = C.fresh(people.length * 2, D.things.length, G.seenT), bm = C.shuffle(D.botMash).slice(0, bots.length); G.newT = ids;
       people.forEach(function (i, n) {
         var a = D.things[ids[n * 2]], b = D.things[ids[n * 2 + 1]];
-        // (15 to 85: a drawing has to have some of both in it)
-        G.c.push({ i: i, k: k, ask: '', a: a, b: b, spot: 15 + C.rnd(71), art: null });
+        // (never the very ends: a drawing has to have some of both in it)
+        G.c.push({ i: i, k: k, ask: '', a: a, b: b, spot: 15 + 10 * C.rnd(8), art: null });
       });
-      bots.forEach(function (i, n) { var s = bm[n % bm.length]; G.c.push({ i: i, k: k, ask: '', a: s[1], b: s[2], spot: 15 + C.rnd(71), art: null, bd: s[0] }); });
+      bots.forEach(function (i, n) { var s = bm[n % bm.length]; G.c.push({ i: i, k: k, ask: '', a: s[1], b: s[2], spot: 15 + 10 * C.rnd(8), art: null, bd: s[0] }); });
     }
     G.c = C.shuffle(G.c); G.c.forEach(function (c) { c.g = {}; });
   }
@@ -63,13 +66,13 @@
     Object.keys(c.g).forEach(function (i) {
       var g = c.g[i], d = Math.abs(g.v - c.spot), b = band(d);
       g.tier = b[2]; g.pts = b[1] * x;
-      if (g.big) g.pts += (d <= 10 ? BIG_WIN : -BIG_LOSE) * x;
-      if (d <= 4) hit++; if (d <= 10) near++;
+      if (g.big) g.pts += (d <= 14 ? BIG_WIN : -BIG_LOSE) * x;
+      if (d <= 4) hit++; if (d <= 14) near++;
       G.players[i].score = Math.max(0, G.players[i].score + g.pts);
-      var s = stat(G, i); s.off += d; s.n++; if (d <= 4) s.spot++; if (g.big && d <= 10) s.big++;
+      var s = stat(G, i); s.off += d; s.n++; if (d <= 4) s.spot++; if (g.big && d <= 14) s.big++;
     });
-    // a good clue pays the one who gave it: for every flea on the spot or next to it
-    c.pts = (near * 100 + hit * 50) * x;
+    // a good clue pays the one who gave it: the share of the fleas that came within a notch
+    var all = Object.keys(c.g).length; c.pts = all ? Math.round(CLUE * near / all / 10) * 10 * x : 0;
     G.players[c.i].score += c.pts; stat(G, c.i).clue += near;
     G.log.push({ r: G.round, i: c.i, a: c.a, b: c.b, ask: c.ask, t: c.text || '', s: c.spot, g: Object.keys(c.g).map(function (i) { return i + ':' + Math.round(c.g[i].v); }).join(',') });
     C.go(G, 'reveal', big(G) ? 7200 + 60 * Object.keys(c.g).length : 10200 + 130 * Object.keys(c.g).length);
@@ -94,7 +97,7 @@
     if (G.phase === 'guess') return i !== G.c[G.at].i && !G.c[G.at].g[i] ? 'guess' : null;
     return null;
   }
-  function num(v) { v = +v; return v >= 0 && v <= 100 ? Math.round(v * 10) / 10 : null; }
+  function num(v) { v = +v; return v >= 0 && v <= 100 ? snap(v) : null; }
   function act(G, i, a) {
     if (!a) return false;
     if (a.t === 'ready' && G.phase === 'ready') return C.readyAct(G, i);
@@ -117,7 +120,7 @@
     var n = need(G, i);
     if (n === 'write') return { t: 'ans', a: mine(G, i).hint };
     if (n === 'draw') return { t: 'bd' };
-    if (n === 'guess') { var s = G.c[G.at].spot, off = (Math.random() + Math.random() + Math.random() - 1.5) * 34; return { t: 'guess', v: Math.max(1, Math.min(99, s + off)), big: Math.random() < .14 }; }
+    if (n === 'guess') { var s = G.c[G.at].spot, off = (Math.random() + Math.random() + Math.random() - 1.5) * 34; return { t: 'guess', v: snap(Math.max(1, Math.min(99, s + off))), big: Math.random() < .14 }; }
     return null;
   }
   function botWait(G) { return G.phase === 'make' ? [3000, 14000] : [2000, 7500]; }
@@ -151,5 +154,5 @@
     }
     return y;
   }
-  return { MIN: 3, MAX: 12, MAXLEN: MAXLEN, BANDS: BANDS, band: band, begin: begin, next: next, need: need, act: act, bot: bot, botWait: botWait, pub: pub, you: you, awards: awards };
+  return { MIN: 3, MAX: 12, MAXLEN: MAXLEN, BANDS: BANDS, BET: [BIG_WIN, BIG_LOSE], band: band, snap: snap, begin: begin, next: next, need: need, act: act, bot: bot, botWait: botWait, pub: pub, you: you, awards: awards };
 });
