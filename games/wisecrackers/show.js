@@ -13,6 +13,8 @@
     });
     return { el: h, say: S.say };
   }
+  // two long names next to each other need the two rows sooner
+  function longish(l) { return l.some(function (p, k) { return k && p.name.length + l[k - 1].name.length > 15; }); }
   // A player standing somewhere on the show: jumps when that player taps their phone
   function guy(p, mood, o) {
     o = o || {}; var g = el('div', { class: 'wc-guy' + (p.gone ? ' zz' : '') + (o.cls ? ' ' + o.cls : ''), 'data-i': p.i, style: { '--c': p.color } }, [el('div', { class: 'wc-sn', html: A.char(p.look, p.color, p.gone ? 'sleep' : mood || 'idle', o.o) }), o.name === false ? null : el('b', { style: { '--l': p.name.length }, text: p.name })]);
@@ -77,7 +79,7 @@
     var stage = el('div', { class: 'wc-rs' }), tray = el('div', { class: 'wc-tray' }), prop = el('div', { class: 'wc-prop', html: P.dip ? BOARD : TOASTER }), top = el('div', { class: 'wc-in' });
     stage.appendChild(top); stage.appendChild(prop); n.appendChild(ttl); if (x2) n.appendChild(x2); n.appendChild(how); n.appendChild(stage); n.appendChild(tray);
     var H = host(S, n), G = {}, inn = {}, gone = false, last = 0, live = P.players.filter(function (p) { return !p.left; });
-    live.forEach(function (p) { var g = G[p.i] = guy(p, 'sleep'); tray.appendChild(g); }); tray.classList.toggle('two', live.length > (S.tall() ? 5 : 6));
+    live.forEach(function (p) { var g = G[p.i] = guy(p, 'sleep'); tray.appendChild(g); }); tray.classList.toggle('two', live.length > (S.tall() ? 5 : 6) || !S.tall() && longish(live));
     n.style.setProperty('--n', Math.max(5, live.length));
     [].forEach.call(ttl.children, function (c, i) { S.anim(c, [{ transform: 'translateY(-160%) rotate(' + (i % 2 ? 60 : -60) + 'deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 900, delay: 160 + i * 55, easing: CouchJuice.spring(.4, 2.4) }); S.at(300 + i * 55, function () { S.sfx('slap', { vol: .5, rate: .8 + i * .06 }); }); });
     [].forEach.call(how.children, function (h, i) { S.anim(h, [{ transform: 'translateX(60vw) rotate(260deg)' }, { transform: 'none' }], { duration: 620, delay: 900 + i * 240 }); S.at(1200 + i * 240, function () { S.sfx('pop', { rate: .8 + i * .2 }); }); });
@@ -160,7 +162,7 @@
     function lay() { two.forEach(function (c) { c.lay(); c._seat = seat(S, c); }); stuck.forEach(function (x) { x.el.style.setProperty('--jw', sz() + 'px'); }); }
     function sz() { return S.u() * (S.tall() ? 6 : 9.4); }
     two.forEach(function (c) { if (c.querySelector('.ck-t').textContent) S.fit(c.querySelector('.ck-t'), 7.8, 2.6, { box: c.querySelector('.ck-w') }); });
-    P.voters.forEach(function (i) { var g = G[i] = guy(P.players[i], 'idle'); foot.appendChild(g); }); foot.classList.toggle('two', P.voters.length > (S.tall() ? 4 : 5)); n.style.setProperty('--v', Math.max(5, P.voters.length));
+    P.voters.forEach(function (i) { var g = G[i] = guy(P.players[i], 'idle'); foot.appendChild(g); }); foot.classList.toggle('two', P.voters.length > (S.tall() ? 4 : 5) || !S.tall() && longish(P.voters.map(function (i) { return P.players[i]; }))); n.style.setProperty('--v', Math.max(5, P.voters.length));
     lay(); var u0 = S.u(); two.forEach(function (c, s) { var b = B[s] = W.hold(c, { k: 170, c: 13, kr: 150, cr: 9 }); b.tr = s ? 1.6 : -1.6; });
     S.anim(top, [{ transform: 'translateY(-160%) rotate(-5deg)' }, { transform: 'none' }], { duration: 1000, easing: CouchJuice.spring(.45, 2.2) }); S.sfx('whoosh');
     var late = P.phase !== 'match', d1 = late ? 40 : 900 + Math.min(2600, P.q.length * 34), d2 = late ? 140 : d1 + 600 + Math.min(2200, (P.a[0] || '').length * 34);

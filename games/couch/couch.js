@@ -59,6 +59,8 @@
       var dpr = Math.min(1.5, window.devicePixelRatio || 1); fxc.width = Math.round(w * dpr); fxc.height = Math.round(h * dpr); fxc._d = dpr;
     }
     function onSize() { size(); if (cur) { fits.forEach(doFit); if (cur.sc && cur.sc.lay) cur.sc.lay(); } }
+    // the lettering arrives on its own time: what was sized with a stand-in is sized again
+    if (document.fonts) { ['Chango', 'Grandstander', 'Shrikhand', 'Londrina', 'Gochi'].forEach(function (f) { document.fonts.load('900 20px ' + f).catch(function () {}); document.fonts.load('400 20px ' + f).catch(function () {}); }); document.fonts.addEventListener('loadingdone', function () { if (!dead) fits.forEach(doFit); }); }
     var ro = null; try { ro = new ResizeObserver(function () { requestAnimationFrame(function () { if (!dead) onSize(); }); }); ro.observe(node); } catch (e) { window.addEventListener('resize', onSize); }
     size();
 
