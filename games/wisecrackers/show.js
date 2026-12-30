@@ -298,22 +298,7 @@
     W.at(310, function () { swap(); }); W.at(380, function () { c.animate([{ transform: 'translateX(0) skewX(-14deg)' }, { transform: 'translateX(125%) skewX(-14deg)' }], { duration: 320, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }); }); W.at(710, done);
   }
 
-  // The music: a kitchen that swings
-  var T = window.CouchSound.track;
-  T('wc_lobby', { bpm: 132, per: 2, swing: .28, v: [
-    ['bass', 'C3 . E3 . G3 . A3 . F3 . A3 . C4 . A3 . D3 . F3 . A3 . C4 . G3 . B2 . D3 . F3 .', .8],
-    ['marimba', '. E4+G4 . . E4+A4 . G4 . . F4+A4 . . A4+C5 . F4 . . F4+A4 . . D5 . C5 A4 . G4+B4 . . F4 D4 B3 .', .62],
-    ['kick', 'x . . . x . . . x . . . x . . x', .6], ['clap', '. . x . . . x . . . x . . . x .', .5], ['hat', 'x o x o x o x x', .7]] });
-  T('wc_write', { bpm: 104, per: 2, swing: .3, v: [
-    ['bass', 'A2 . . E3 . . G3 . F2 . . C3 . . E3 . D3 . . A2 . . C3 . E3 . . B2 . . G#2 .', .62],
-    ['pluck', '. . C5 . E5 . . . . . A4 . C5 . . . . . F4 . A4 . . D5 . . G#4 . B4 . E4 .', .5],
-    ['block', 'x . . o x . o . ', .55], ['shake', 'o x o x', .7]] });
-  T('wc_vote', { bpm: 126, per: 2, swing: .2, v: [
-    ['bass', 'E2 . E2 E3 . E2 G2 . A2 . A2 A3 . G2 F#2 .', .75], ['clav', '. E4+B4 . . E4+B4 . . D4+A4 . E4+C5 . . E4+C5 . D4 .', .7], ['kick', 'x . x . x . x .', .55], ['snare', '. . x . . . x o', .5], ['hat', 'x x', .5]] });
-  T('wc_dip', { bpm: 112, per: 2, swing: .16, v: [
-    ['tuba', 'D2 . A2 . D2 . A2 . Bb1 . F2 . A1 . E2 .', .85], ['kazoo', 'D4_ . F4 E4 D4 . A4_ . Bb4 A4 G4 F4 E4_ . C#4 .', .7], ['marimba', '. D5 . F5 . A5 . F5 . D5 . F5 . C#5 . E5', .32], ['clap', '. . . . x . . . . . . . x . x .', .5], ['shake', 'x o', .7]] });
-  T('wc_win', { bpm: 144, per: 2, swing: .26, v: [
-    ['tuba', 'C2 . G2 . C2 . G2 . F2 . C3 . F2 . C3 . D2 . A2 . G2 . D3 . C2 . G2 . C2 G2 A2 B2', .9], ['kazoo', 'G4 . C5 . E5_ . D5 C5 A4 . C5 . F5_ . E5 D5 F5 . A5 . G5 . F5 . E5_ . C5_ . . . . .', .8], ['marimba', '. E5 . G5 . E5 . G5 . F5 . A5 . F5 . A5 . F5 . A5 . F5 . B5 . E5 . G5 . E5 . .', .4], ['kick', 'x . . . x . . .', .7], ['snare', '. . x . . . x x', .55], ['hat', 'x x', .6]] });
+  // (The music is in couch/music.js.)
 
   A.crackerRound = function () { var d = '', n = 34, r = 92, i, a; for (i = 0; i <= n; i++) { a = i * 2 * Math.PI / n; d += (i ? 'A9.2 9.200 0 0 1 ' : 'M') + (100 + Math.cos(a) * r).toFixed(1) + ' ' + (100 + Math.sin(a) * r).toFixed(1); } var h = ''; [[0, 1], [38, 6], [68, 12]].forEach(function (c) { for (i = 0; i < c[1]; i++) { a = i * 2 * Math.PI / c[1]; h += '<circle cx="' + (100 + Math.cos(a) * c[0]).toFixed(1) + '" cy="' + (100 + Math.sin(a) * c[0]).toFixed(1) + '" r="3.400" fill="#a8641f"/>'; } }); return '<svg viewBox="-4 -4 208 208" aria-hidden="true"><path d="' + d + 'Z" fill="#f7c96f" stroke="#2a1410" stroke-width="3"/><circle cx="100" cy="100" r="82" fill="none" stroke="#dc9a3d" stroke-width="3"/>' + h + '</svg>'; };
 

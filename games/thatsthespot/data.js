@@ -19,7 +19,7 @@ Name an excuse for being late|Believable|Come on|Traffic=6|I overslept=15|My sho
 Name a superpower|Useless|Unstoppable|Smelling the color beige=3|Very fast blinking=12|Talking to pigeons=36|Turning invisible=76|Stopping time=97
 Name a noise|Soothing|Make it stop|Gentle rain=4|A cat purring=9|A ticking clock=40|A car alarm=84|Forks on a plate, forever=97
 Name a hat|Sensible|Look at me!|A wool beanie=6|A baseball cap=14|A cowboy hat=50|A top hat with a bird in it=88|A hat on fire, on purpose=99
-Name a vacation|Relaxing|I need a vacation from it|A quiet beach=4|A cabin by a lake=14|A city bus tour=46|Camping with toddlers=84|Disney on spring break=92
+Name a vacation|Relaxing|I need a vacation from it|A quiet beach=4|A cabin by a lake=14|A city bus tour=46|Camping with toddlers=84|A theme park on spring break=92
 Name something a toddler says|Aww|Uh-oh|I love you, Moon=4|One more story=20|Why?=46|I fixed your phone=84|Guess what’s in the toilet=97
 Name a car|Grandma approves|Midlife crisis|A beige sedan=4|A minivan=12|A nice pickup=40|A convertible=78|A purple car with flames=98
 Name a vegetable|Dessert, basically|Punishment|Sweet corn=8|Carrots=24|Broccoli=52|Brussels sprouts=72|Boiled okra=94

@@ -55,7 +55,7 @@
       var w = node.clientWidth || innerWidth, h = node.clientHeight || innerHeight, tall = w < h * .82, small = Math.min(w, h) < 500;
       U = tall ? Math.min(w / 58, h / 100) : Math.min(w / 160, h / 90) * (small ? 1.16 : w / h < 1.5 ? 1.1 : 1);
       node.style.setProperty('--u', U.toFixed(3) + 'px'); node.classList.toggle('tall', tall); node.classList.toggle('wide', !tall); node.classList.toggle('short', small && !tall);
-      node.classList.toggle('boxy', !tall && w / h < 1.5);
+      node.classList.toggle('squat', tall && h / w < 1.75); node.classList.toggle('boxy', !tall && w / h < 1.5);
       var dpr = Math.min(1.5, window.devicePixelRatio || 1); fxc.width = Math.round(w * dpr); fxc.height = Math.round(h * dpr); fxc._d = dpr;
     }
     function onSize() { size(); if (cur) { fits.forEach(doFit); if (cur.sc && cur.sc.lay) cur.sc.lay(); } }
@@ -128,9 +128,9 @@
       };
     }
     function tickClock() {
-      if (!clockEl || !clockEl.isConnected) return;
+        if (!clockEl || !clockEl.isConnected) { Snd.hurry(false); return; }
       var l = dl ? Math.max(0, dl - Date.now()) : 0, s = Math.ceil(l / 1000), on = !!dl && !paused();
-      clockEl.classList.toggle('on', on); if (!on) return;
+      clockEl.classList.toggle('on', on); Snd.hurry(on && s <= 10 && s > 0 && D.waits[last.phase]); if (!on) return;
       if (s !== lastSec) {
         lastSec = s; clockEl.firstChild.textContent = s; clockEl.classList.toggle('hot', s <= 10);
         clockEl.style.setProperty('--p', last && last.ms ? Math.min(1, l / last.ms).toFixed(3) : 1);
