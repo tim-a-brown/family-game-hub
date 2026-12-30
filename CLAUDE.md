@@ -1209,7 +1209,8 @@ Underlying principles for everything:
     category to the other"), and the page glides after it on a spring (`tabFollow`; "a little more fluid between them"), while `tabLight`
     glides every tab to its new size from wherever it is; with Reduce Motion on both are instant. The lit tab is
     the tall one, so the others move as it changes: `tabMeasure` reads a hidden copy lit tab by tab, `tabMap` sets where
-    each step ends, and the live tabs are never read mid-slide, or a still finger flickers and a tab gets skipped. A tab is
+    each step ends, and the live tabs are never read mid-slide, or a still finger flickers and a tab gets skipped. The slide goes on until the
+    finger lifts, over the middle of the screen too, by its height alone, while a clear pane (`#tabpane`) keeps the page still. A tab is
     drawn out to the screen's edge, past the side inset of a phone on its side; a touch screen shows no scroll
     bar on the home page, since the phone's own lies over the tabs. A mouse wheel there still scrolls. The sections filter is gone
     (`gn_home_cats` is left as saved and read by nothing); how many are playing is the people button (`#secbtn`, `gn_home_who`).

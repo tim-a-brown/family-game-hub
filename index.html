@@ -1370,6 +1370,7 @@ html.bk{--tabg:#1d1940;--tabi:var(--ink);}
 @media (min-width:700px){:root:not(.hdk) .home{max-width:none;padding-left:max(20px,var(--safe-l));--padr:calc(var(--safe-r) + var(--tabw) + 18px);} :root:not(.hdk) .filters{margin-left:calc(0px - max(20px,var(--safe-l)));padding-left:max(20px,var(--safe-l));}}
 #tabs{position:fixed;z-index:30;right:0;top:0;bottom:0;box-sizing:border-box;width:calc(var(--tabw) + var(--safe-r));padding:calc(var(--safe-t) + 8px) 0 max(12px,calc(var(--safe-b) - 6px)) 0;display:flex;flex-direction:column;gap:3px;background:var(--tabg);box-shadow:inset 2px 0 0 var(--tabi);touch-action:none;-webkit-user-select:none;user-select:none;}
 #tabs[hidden]{display:none;}
+#tabpane{position:fixed;inset:0;z-index:29;touch-action:none;} #tabpane[hidden]{display:none;}
 /* (a finger on the tabs never scrolls the page: Tim, 2026-12-30. The phone's own scroll bar would lie over them, and holding
    it scrolls too, so a touch screen shows none; the tab you are in says where you are) */
 @media (hover:none) and (pointer:coarse){:root:has(#tabs:not([hidden])){scrollbar-width:none;} :root:has(#tabs:not([hidden]))::-webkit-scrollbar{display:none;width:0;height:0;}}
@@ -2037,7 +2038,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   }
   // (a finger, a wheel or a key on the page takes over: the jump stops and the tabs follow the scroll again)
   ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(function (t) {
-    window.addEventListener(t, function (e) { if (!tabHold || (e.target.closest && e.target.closest('#tabs') && t !== 'wheel' && t !== 'keydown')) return; cancelAnimationFrame(tabRun); tabGl = null; tabHold = ''; tabSnap = 0; }, { passive: true, capture: true });
+    window.addEventListener(t, function (e) { if (!tabHold || (e.target.closest && e.target.closest('#tabs,#tabpane') && t !== 'wheel' && t !== 'keydown')) return; cancelAnimationFrame(tabRun); tabGl = null; tabHold = ''; tabSnap = 0; }, { passive: true, capture: true });
   });
   // A finger on the tabs is read here from start to end and never left to the browser's own tap, which an iPhone drops as
   // soon as a finger rolls a few px on a page that holds the drag back (Tim, 2026-12-30: "the binder tabs don't register
@@ -2045,7 +2046,8 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   // of the screen and a tab's rim all count; it goes there when the finger lifts. A mouse, a key and VoiceOver come by the click.
   // **A finger that slides** (Tim, 2026-12-30: "as I slide up and down, the tab would switch from one category to the other")
   // takes the lit tab with it and the page glides after it (`tabFollow`). By height
-  // alone: past the first or last tab it stays on that one, and well off to the side (80px) it waits for the finger to come back. A
+  // alone: past the first or last tab it stays on that one, and it goes on wherever the finger wanders until it lifts ("even when I
+  // bring my finger back toward the middle of the screen, as long as I don't let go"), with a clear pane (`#tabpane`) over the page. A
   // dimmed tab is passed over. The tab it is on holds on for 4px past its step, so a finger resting between two never flickers.
   var tabTap = 0, tabF = null;
   function tabHit(id) { Kit.sfx('tap'); Kit.haptic('light'); tabGo(id); }
@@ -2058,14 +2060,16 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   // live tabs: a hidden copy of the strip is lit tab by tab once, and each step ends where the finger is on the lit tab both
   // before and after the change)
   var tabRects = null, tabRectKey = '';
+  function tabKey() { return tabSig + '|' + innerWidth + 'x' + innerHeight; }
   function tabMeasure() {
-    var key = tabSig + '|' + innerWidth + 'x' + innerHeight; if (tabRects && key === tabRectKey) return tabRects;
+    var key = tabKey(); if (tabRects && key === tabRectKey) return tabRects;
     var c = tabNav.cloneNode(true), B = [].slice.call(c.children); c.setAttribute('aria-hidden', 'true'); c.style.visibility = 'hidden';
     B.forEach(function (b) { b.removeAttribute('aria-current'); }); document.body.appendChild(c);
     tabRects = B.map(function (b) { b.setAttribute('aria-current', 'true'); var r = b.getBoundingClientRect(); b.removeAttribute('aria-current'); return [r.top, r.bottom]; });
     c.remove(); tabRectKey = key; return tabRects;
   }
   function tabMap(f) {
+    f.key = tabKey();
     var R = tabMeasure(), n = R.length, B = f.B = [].slice.call(tabNav.children), i = B.indexOf(f.b || tabUnder(f.y, 1e9)), j;
     f.E = R.map(function (r, k) { return k < n - 1 ? R[k + 1][0] + (r[1] - R[k + 1][0]) * (k + 1) / n : 1e9; });
     // (the tab it came down on keeps the finger for a little way, so a tap that rolls stays with it)
@@ -2079,7 +2083,8 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   }
   function tabSlide() {
     var f = tabF; if (!f) return; f.run = 0;
-    if (f.at && f.px < tabNav.getBoundingClientRect().left - 80) return;
+    // (the strip was drawn again or the screen turned under the finger: go on from the tab it is on)
+    if (f.key !== tabKey()) { var was = f.at && f.at.dataset.tab; f.y = f.py; f.at = f.b = null; tabMap(f); f.at = f.B.filter(function (b) { return b.dataset.tab === was; })[0] || null; }
     var b = tabAlong(f, f.py); if (!b || b === f.at || b.disabled || !b.isConnected) return;
     var id = b.dataset.tab;
     f.at = b; tabHold = id; tabSnap = Date.now() + 1400; tabLight(id); Kit.haptic('light'); tabFollow();
@@ -2102,27 +2107,40 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     });
   }
   function tabFinger(e) { return tabF && [].filter.call(e.changedTouches, function (t) { return t.identifier === tabF.n; })[0]; }
+  function tabDown(e) { return tabF && [].some.call(e.touches, function (t) { return t.identifier === tabF.n; }); }
+  function tabStop(e) { if (e.cancelable) e.preventDefault(); }
+  // (while the finger is down nothing under it or under a second finger answers: the pane takes it all)
+  var tabPane = el('div', { id: 'tabpane', hidden: '' }); document.body.appendChild(tabPane);
+  function tabUp() { if (tabF) { cancelAnimationFrame(tabF.run); tabF.off(); tabF = null; } tabPane.hidden = true; }
+  ['touchstart', 'touchmove', 'touchend'].forEach(function (t) { tabPane.addEventListener(t, function (e) { tabStop(e); if (t === 'touchstart' && !tabDown(e)) tabUp(); }, { passive: false }); });
   tabNav.addEventListener('touchstart', function (e) {
-    if (e.cancelable) e.preventDefault();
-    if (tabF && [].some.call(e.touches, function (t) { return t.identifier === tabF.n; })) return;   // (a second finger changes nothing)
-    var t = e.changedTouches[0]; tabF = { n: t.identifier, x: t.clientX, y: t.clientY, px: t.clientX, py: t.clientY, b: tabUnder(t.clientY), at: null, on: false, run: 0 };
+    tabStop(e);
+    if (tabDown(e)) return;   // (a second finger changes nothing)
+    tabUp();
+    var t = e.changedTouches[0], on = e.target, H = { touchmove: tabDrag, touchend: tabLift, touchcancel: tabLost };
+    // (listened for on the tab it landed on: that one gets every move until it lifts, even once the strip is drawn again)
+    Object.keys(H).forEach(function (k) { on.addEventListener(k, H[k], { passive: false }); });
+    tabF = { n: t.identifier, x: t.clientX, y: t.clientY, px: t.clientX, py: t.clientY, b: tabUnder(t.clientY), at: null, on: false, run: 0, off: function () { Object.keys(H).forEach(function (k) { on.removeEventListener(k, H[k]); }); } };
+    tabPane.hidden = false;
   }, { passive: false });
-  tabNav.addEventListener('touchmove', function (e) {
-    if (e.cancelable) e.preventDefault();
+  function tabDrag(e) {
+    tabStop(e);
     var t = tabFinger(e), f = tabF; if (!t) return;
     f.px = t.clientX; f.py = t.clientY;
     if (!f.on && Math.abs(f.py - f.y) > 10) { f.on = true; tabMap(f); }
     if (f.on && !f.run) f.run = requestAnimationFrame(tabSlide);
-  }, { passive: false });
-  tabNav.addEventListener('touchend', function (e) {
-    if (e.cancelable) e.preventDefault();
+  }
+  function tabLift(e) {
+    tabStop(e);
     var t = tabFinger(e), f = tabF; if (!t) return;
     tabTap = Date.now();
     if (f.on) { cancelAnimationFrame(f.run); f.px = t.clientX; f.py = t.clientY; tabSlide(); }
     else if (f.b && !f.b.disabled && Math.abs(t.clientX - f.x) < 44) tabHit(f.b.dataset.tab);
-    tabF = null;
-  }, { passive: false });
-  tabNav.addEventListener('touchcancel', function (e) { if (tabFinger(e)) { cancelAnimationFrame(tabF.run); tabF = null; } });
+    tabUp();
+  }
+  // (iOS took the touch, as when Control Center comes down: the page rests on the last section reached)
+  function tabLost(e) { if (tabFinger(e)) tabUp(); }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) tabUp(); });
   var tabT = 0;
   window.addEventListener('scroll', function () { if (!tabT) tabT = requestAnimationFrame(function () { tabT = 0; tabSpy(); }); }, { passive: true });
   function tabMoved() {
