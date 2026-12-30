@@ -3,13 +3,13 @@
 (function () {
   'use strict';
   var el = Kit.el, esc = Kit.esc, A = window.WeighArt, C = window.CouchCore, fmt = Couch.fmt;
-  var CONF = ['#ffc021', '#e8402a', '#2fb5a8', '#fff3d6', '#8f5bff'], DUST = ['#d8c7a2', '#f0e4c6', '#b89f72'], SPARK = ['#fff', '#ffe08a', '#ffc021'], HEAT = ['#ffc021', '#ff9a3d', '#ffb36b', '#ffcb97', '#ffe0c0', '#f3ead9'];
+  var INK = '#1b1836', CONF = ['#ffc021', '#e8402a', '#2fb5a8', '#fff3d6', '#8f5bff'], DUST = ['#d8c7a2', '#f0e4c6', '#b89f72'], SPARK = ['#fff', '#ffe08a', '#ffc021'], HEAT = ['#ffc021', '#ff9a3d', '#ffb36b', '#ffcb97', '#ffe0c0', '#f3ead9'];
   // Half-Ton Hal. What he says is in couch/lines.js; S.say(key) picks a line, plays it, and shows it here
   function host(S, box, mood) {
     var h = el('div', { class: 'wo-host' }, [el('div', { class: 'wo-ih', html: A.host(mood || 'idle') }), el('div', { class: 'wo-say' }, [el('span')])]), b = h.lastChild, k = 0; box.appendChild(h);
     S.host(function (txt, ms, pose) {
-      var n = ++k; b.firstChild.textContent = txt; b.classList.toggle('long', txt.length > 44); b.style.setProperty('--lw', Math.max.apply(0, txt.split(/[\s-]+/).map(function (w) { return w.length; }))); b.classList.add('on'); h.firstChild.innerHTML = A.host(pose || 'talk'); h.classList.add('talk'); if (!S.calm) b.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' }); S.sfx('squeak', { vol: .25, rate: .8 });
-      S.at(ms, function () { if (k === n) { h.classList.remove('talk'); h.firstChild.innerHTML = A.host('idle'); } }); S.at(ms + 900, function () { if (k === n) b.classList.remove('on'); });
+      var n = ++k; b.firstChild.textContent = txt; b.classList.toggle('long', txt.length > 44); b.style.setProperty('--lw', Math.max.apply(0, txt.split(/[\s-]+/).map(function (w) { return w.length; }))); b.classList.add('on'); box.classList.add('tk'); S.bubble(b); h.firstChild.innerHTML = A.host(pose || 'talk'); h.classList.add('talk'); if (!S.calm) b.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' }); S.sfx('squeak', { vol: .25, rate: .8 });
+      S.at(ms, function () { if (k === n) { h.classList.remove('talk'); h.firstChild.innerHTML = A.host('idle'); } }); S.at(ms + 900, function () { if (k === n) { b.classList.remove('on'); box.classList.remove('tk'); } });
     });
     return { el: h, say: S.say };
   }
@@ -32,7 +32,7 @@
   function rig(S, n, W, o) {
     o = o || {}; var node = S.node, wrap = el('div', { class: 'wo-rig' }), post = el('div', { class: 'wo-post', html: A.stand() }), arm = el('div', { class: 'wo-arm' }), bm = el('div', { class: 'wo-beam' }), pin = el('div', { class: 'wo-pin' }), D, u = 1, P = { x: 0, y: 0 }, a = 0, va = 0, on = [], lock = false, sl = null, sv = 50, sg = 50, svv = 0, was = 0, quiet = 0, bob = 0, vb = 0;
     arm.appendChild(bm); wrap.appendChild(post); wrap.appendChild(arm); wrap.appendChild(pin); n.appendChild(wrap);
-    var R = { el: wrap, arm: arm };
+    var R = { el: wrap, arm: arm, base: function () { return P.y / u + D.hy - D.h / 2; } };
     R.lay = function () {
       u = S.u(); var tall = S.tall(), w = Math.min(node.clientWidth / u - (tall ? 2.5 : 8), 158), s = tall ? .56 : Math.min(1, w / 140); if (!D || Math.abs(D.w - w) > .2 || D.s !== s) { D = A.beam(w, o.no, s); bm.innerHTML = D.svg; wrap.style.width = 'calc(var(--u)*' + w.toFixed(2) + ')'; arm.style.height = 'calc(var(--u)*' + D.h + ')'; bm.style.height = 'calc(var(--u)*' + D.full + ')'; wrap.style.setProperty('--s', s); R.D = D; if (sl) dress(); }
       var m = S.mid(wrap); P = { x: m.x, y: m.t + D.h / 2 * u }; post.style.height = Math.max(0, node.clientHeight - P.y - u * (o.foot == null ? 5 : o.foot)) + 'px'; W.wake();
@@ -78,25 +78,33 @@
   // last): from the middle outward, so it stays about level; every other one on a longer chain, so there is room for names
   var ORDER = [4, 5, 2, 7, 3, 6, 1, 8, 0, 9];
   function rack(S, n, W, rg, o) {
-    o = o || {}; var on = {}, k = 0, api = { on: on };
-    function spotOf(i, m) { var tall = S.tall(); if (i >= 10) return tall ? { v: i === 10 ? 5 : 95, low: i === 10 ? 2 : 1 } : { v: i === 10 ? -3.8 : 103.8, low: i === 10 ? 1 : 0 }; var q = ORDER[i]; return { v: q * 10 + 5, low: tall ? q % 3 : m > (o.low || 5) ? q % 2 : 0 }; }
-    function size(m) { return S.u() * (S.tall() ? (o.tall || 7.6) : (o.size || 12)); }
+    o = o || {}; var on = {}, k = 0, api = { on: on }, M = 1;
+    function avail(m) { var k = o.keep, u = S.u(); if (typeof k === 'function') k = k(); if (m > 10 && o.bots !== false) k = 3.5; return S.node.clientHeight / u - (k || 3.5) - rg.base(); }
+    function levels(m) { return m > 10 ? 3 : m < 2 ? 1 : S.tall() && m > 2 && avail(m) > 27 ? 3 : 2; }
+    function spotOf(i, m) { if (i >= 10) return { v: i === 10 ? 5 : 95, low: S.tall() && i > 10 ? 1 : 2 }; var q = ORDER[i]; return { v: q * 10 + 5, low: S.tall() || m < 11 ? q % levels(m) : q % 2 }; }
+    // how big they are, how far down the next row starts and how wide a name may be: worked out from the room there is, so a
+    // name never lies on the row below it or on the name beside it (Tim, 2026-12-30)
+    function geo(m) {
+      var u = S.u(), tall = S.tall(), n = levels(m), room = avail(m) / n, fs = tall ? (room < 9.5 ? 2.2 : 2.7) : room < 14.5 ? 3.7 : 4.4, sz = Math.max(tall ? 4 : 5.6, Math.min(tall ? 7.6 : o.size || 12, (room - 1.5 * fs) / .91));
+      return { sz: sz * u, fs: fs, drop: Math.min(sz * .91 + 1.5 * fs, room) * u, wide: (rg.D.x1 - rg.D.x0) / 10 * (tall ? n : 2) - 1.4 };
+    }
+    function dress(b) { var g = geo(M), e = b.el; e.classList.toggle('lf', b.pl.v > 88); b.sz = g.sz * (b.big || 1); b.drop_ = g.drop; e.style.setProperty('--jw', b.sz + 'px'); e.style.setProperty('--nf', Math.min(g.fs, g.wide / (b.p.name.length * .5 + 1.2)).toFixed(2)); }
     api.add = function (p, i, m, q) {
-      q = q || {}; if (on[p.i]) return on[p.i]; var u = S.u(), pl = spotOf(i, m), sz = size(m) * (q.big || 1), f = heavy(p, q.mood || 'shock', { cls: 'hung ' + (q.cls || '') + (p.cpu && o.bots !== false ? ' bot' : ''), o: q.o }), side = pl.v < 50 ? -1 : 1, fr = q.from || { x: S.node.clientWidth * (side < 0 ? -.12 : 1.12), y: S.node.clientHeight * (.2 + Math.random() * .3) };
-      var b = on[p.i] = W.body(f, { x: fr.x, y: fr.y, w: sz }); b.sz = sz; b.pl = pl; b.p = p; f.style.zIndex = 7 + pl.low; if (q.add) f.appendChild(q.add);
-      var at = function () { var h = rg.hook(b.pl.v), d = b.pl.low * u * (S.tall() ? 9.4 : o.drop || 11.5); return { x: h.x - Math.sin(b.lag || 0) * d, y: h.y + d }; }; b.lag = 0;
+      q = q || {}; if (on[p.i]) return on[p.i]; M = m; var u = S.u(), pl = spotOf(i, m), sz = geo(m).sz * (q.big || 1), f = heavy(p, q.mood || 'shock', { cls: 'hung ' + (q.cls || '') + (p.cpu && o.bots !== false ? ' bot' : ''), o: q.o }), side = pl.v < 50 ? -1 : 1, fr = q.from || { x: S.node.clientWidth * (side < 0 ? -.12 : 1.12), y: S.node.clientHeight * (.2 + Math.random() * .3) };
+      var b = on[p.i] = W.body(f, { x: fr.x, y: fr.y, w: sz }); b.big = q.big; b.pl = pl; b.p = p; dress(b); f.style.zIndex = 7 + pl.low; if (q.add) f.appendChild(q.add);
+      var at = function () { var h = rg.hook(b.pl.v), d = b.pl.low * b.drop_; return { x: h.x - Math.sin(b.lag || 0) * d, y: h.y + d }; }; b.lag = 0;
       if (pl.low) b.chain = null;
       b.toss(function () { var h = at(); return { x: h.x, y: h.y + b.sz * .91 }; }, { T: q.T || .55, spin: side * 360, land: 1, hit: function () {
         var vx = b.vx; b.phi = 0; b.vphi = Math.max(-8, Math.min(8, -vx / b.sz * 1.2)); hang(S, b, at); b.held = true; b.vs = -5; b.load = rg.load(b.pl.v, .55); rg.bump(b.pl.v, 1.2); var h = at(); S.burst(h.x, h.y, { shape: 'star', color: SPARK, n: 7, speed: 28, size: .7 });
-        S.sfx('clank', { vol: .6, rate: .9 + (k++ % 6) * .09 }); S.sfx('thump', { vol: .35 }); api.mood(p.i, q.then || 'happy'); if (pl.low) b.chain = W.cord({ a: function () { return rg.hook(b.pl.v); }, b: at, w: u * .9, color: '#c9cfe6', kind: 'chain', slack: 1.01, n: 7 }); if (q.hit) q.hit(b);
+        S.sfx('clank', { vol: .6, rate: .9 + (k++ % 6) * .09 }); S.sfx('thump', { vol: .35 }); api.mood(p.i, q.then || 'happy'); if (pl.low) b.chain = W.cord({ a: function () { return rg.hook(b.pl.v); }, b: at, w: u * .55, color: INK, kind: 'line', slack: 1, n: 6 }); if (q.hit) q.hit(b);
       } }); S.sfx('whoosh', { vol: .35, rate: 1.1 }); S.sfx('chain', { vol: .3, dur: .25 }); return b;
     };
     api.off = function (i) { var b = on[i]; if (!b) return; delete on[i]; if (b.load) rg.unload(b.load); if (b.chain) b.chain.drop(); b.held = false; S.sfx('down', { vol: .3 }); b.fall({ floor: S.node.clientHeight + b.sz * 1.4, vy: -S.u() * 30, vr: 140, vx: (Math.random() - .5) * S.u() * 40, bounce: 0, done: function () { b.el.remove(); b.drop(); } }); S.at(1600, function () { b.el.remove(); b.drop(); }); };
     api.mood = function (i, m, o2) { var b = on[i]; if (!b) return; var p = b.p; b.el.classList.toggle('zz', !!p.gone); b.el.firstChild.innerHTML = A.char(p.look, p.color, p.gone ? 'sleep' : m, o2 || b.o); b.el.mood = m; };
     api.poke = function (i) { var b = on[i]; if (!b) return false; S.sfx('boing', { vol: .45, rate: 1 + Math.random() * .7 }); if (b.held) { b.vphi += (Math.random() < .5 ? -1 : 1) * 7; b.vs = 6; rg.push((50 - b.pl.v) * .12); } return true; };
     // as more arrive some go onto a longer chain
-    api.spread = function (list) { list.forEach(function (p, i) { var b = on[p.i]; if (!b) return; var pl = spotOf(i, list.length); if (pl.v === b.pl.v && pl.low === b.pl.low) return; b.pl = pl; b.el.style.zIndex = 7 + pl.low; if (b.load) { rg.unload(b.load); b.load = rg.load(pl.v, .55); } if (b.held) { b.vphi += (Math.random() - .5) * 6; if (pl.low && !b.chain) b.chain = W.cord({ a: function () { return rg.hook(b.pl.v); }, b: b.at, w: S.u() * .9, color: '#c9cfe6', kind: 'chain', slack: 1.01, n: 7 }); else if (!pl.low && b.chain) { b.chain.drop(); b.chain = null; } } }); };
-    api.lay = function () { Object.keys(on).forEach(function (i) { var b = on[i]; b.sz = size(); b.el.style.setProperty('--jw', b.sz + 'px'); }); };
+    api.spread = function (list) { M = list.length; list.forEach(function (p, i) { var b = on[p.i]; if (!b) return; dress(b); var pl = spotOf(i, list.length); if (pl.v === b.pl.v && pl.low === b.pl.low) return; b.pl = pl; b.el.style.zIndex = 7 + pl.low; if (b.load) { rg.unload(b.load); b.load = rg.load(pl.v, .55); } if (b.held) { b.vphi += (Math.random() - .5) * 6; if (pl.low && !b.chain) b.chain = W.cord({ a: function () { return rg.hook(b.pl.v); }, b: b.at, w: S.u() * .55, color: INK, kind: 'line', slack: 1, n: 6 }); else if (!pl.low && b.chain) { b.chain.drop(); b.chain = null; } } }); };
+    api.lay = function () { Object.keys(on).forEach(function (i) { dress(on[i]); }); };
     return api;
   }
 
@@ -107,7 +115,7 @@
     shop(n, 1); n.classList.add('wo-lobby');
     n.appendChild(el('div', { class: 'wo-logo', html: A.logo() }));
     n.appendChild(el('div', { class: 'wo-scan' }, [el('div', { class: 'wo-q', html: P.code ? Couch.qr(P.code) : '' }), el('div', { class: 'wo-scan2' }, [el('span', { class: 'ph', html: PHONE }), el('small', { text: Couch.joinHost() }), el('div', { class: 'wo-code', 'aria-label': 'The code is ' + P.code }, String(P.code || '').split('').map(function (x) { return el('i', { text: x }); }))])]));
-    var W = S.world(n, { z: 6 }), rg = rig(S, n, W, { foot: 4 }), rk = rack(S, n, W, rg), H = host(S, n), first = true, here = 0;
+    var W = S.world(n, { z: 6 }), rg = rig(S, n, W, { foot: 4, max: 2.4 }), rk = rack(S, n, W, rg, { keep: function () { return S.tall() || S.node.classList.contains('short') ? 3 : 12; } }), H = host(S, n), first = true, here = 0;
     S.at(1500, function f() { H.say('lobby', { filler: 1 }); S.at(9500, f); }); S.at(5200, function f() { rg.push(Math.random() < .5 ? -7 : 7); S.at(6500 + Math.random() * 4000, f); });
     if (!S.calm) { S.anim(n.querySelector('.wo-logo'), [{ transform: 'translateY(-130%) rotate(-14deg)' }, { transform: 'none' }], { duration: 1100, delay: 100, easing: CouchJuice.spring(.42, 2.4) }); S.at(420, function () { S.sfx('chain', { vol: .6 }); S.sfx('clunk', { vol: .7 }); }); S.at(700, function () { S.sfx('tada', { vol: .5 }); }); }
     return {
@@ -147,7 +155,7 @@
     var ttl = letters('Round ' + P.round, 'ttl'), sub = letters(K.t, 'sub'), x2 = P.x > 1 ? el('div', { class: 'wo-x2' }, [el('b', { text: '×2' })]) : null;
     var how = el('div', { class: 'wo-how', html: HOW[P.round].map(function (h, i) { return '<i style="--k:' + i + '">' + sticker(h) + '</i>'; }).join('') });
     var rs = el('div', { class: 'wo-rs ' + K.k }, [K.k === 'balloon' ? el('div', { class: 'wo-env', html: BALLOON }) : null, el('div', { class: 'wo-pile' }), el('div', { class: 'wo-prop', html: PROP[K.k] })]), pile = rs.querySelector('.wo-pile'), tray = el('div', { class: 'wo-tray' });
-    n.appendChild(rs); n.appendChild(ttl); n.appendChild(sub); if (x2) n.appendChild(x2); n.appendChild(how); n.appendChild(tray); tray.classList.toggle('two', live.length > (S.tall() ? 5 : 7) || !S.tall() && live.some(function (p) { return p.name.length > 7; })); n.style.setProperty('--n', Math.max(5, live.length));
+    n.appendChild(rs); n.appendChild(ttl); n.appendChild(sub); if (x2) n.appendChild(x2); n.appendChild(how); n.appendChild(tray); tray.classList.toggle('two', live.length > (S.tall() ? 5 : 7) || !S.tall() && live.some(function (p) { return p.name.length > 7; })); n.style.setProperty('--n', Math.max(5, live.length)); S.even(tray);
     var H = host(S, n), G = {}, inn = {}, gone = false, cnt = 0, last = 0; live.forEach(function (p) { tray.appendChild(G[p.i] = heavy(p, 'sleep')); });
     dropIn(S, ttl, 160); S.anim(sub, [{ transform: 'scale(0) rotate(-20deg)' }, { transform: 'scale(1.2) rotate(4deg)', offset: .6 }, { transform: 'none' }], { duration: 420, delay: 900 }); S.at(1080, function () { S.sfx('stamp'); S.shake(.8); });
     if (x2) { S.anim(x2, [{ transform: 'scale(4) rotate(-90deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 1500 }); S.at(1860, function () { S.sfx('gong', { vol: .6 }); var m = S.mid(x2); S.burst(m.x, m.y, { shape: 'star', color: CONF, n: 26, speed: 44 }); }); }
@@ -181,7 +189,7 @@
   SC.make = function (n, P, S) {
     shop(n, P.round); n.classList.add('wo-make'); var wr = P.kind === 'write', W = S.world(n, { z: 6 });
     var t = el('div', { class: 'wo-clock' }); n.appendChild(el('div', { class: 'wo-wtop' }, [el('span', { class: 'ph', html: PHONE }), el('h2', { text: wr ? 'Clues, please!' : P.kind === 'mash' ? 'Mash them together!' : 'Draw your clue!' })])); n.appendChild(t); S.clock(t);
-    var rg = rig(S, n, W, { foot: 4 }), rk = rack(S, n, W, rg, { bots: false }), pen = el('div', { class: 'wo-pen mk' }), H = host(S, n), G = {}, dn = {}, live = P.players.filter(function (p) { return P.todo[p.i]; }); n.appendChild(pen); var tag = phoneTag(S); if (tag) n.appendChild(tag);
+    var rg = rig(S, n, W, { foot: 4, max: 2.4 }), rk = rack(S, n, W, rg, { bots: false, keep: function () { return (S.node.clientHeight - S.mid(pen).t) / S.u() + .6; } }), pen = el('div', { class: 'wo-pen mk' }), H = host(S, n), G = {}, dn = {}, live = P.players.filter(function (p) { return P.todo[p.i]; }); n.appendChild(pen); var tag = phoneTag(S); if (tag) n.appendChild(tag);
     var EASEL = '<svg viewBox="0 0 60 70" aria-hidden="true"><g stroke="#1b1836" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 68 30 8l14 60" fill="none" stroke="#8a5326" stroke-width="4"/><rect x="6" y="14" width="48" height="36" rx="3" fill="#fffdf6"/></g><path class="sq" d="M13 42q6-22 12-8t10-10 12 14" fill="none" stroke="#e8402a" stroke-width="4" stroke-linecap="round"/></svg>', NOTE = '<svg viewBox="0 0 60 70" aria-hidden="true"><g stroke="#1b1836" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 10h44v30H30L18 52V40H8z" fill="#fffdf6"/></g><g class="dt" fill="#1b1836"><circle cx="20" cy="25" r="3.4"/><circle cx="30" cy="25" r="3.4"/><circle cx="40" cy="25" r="3.4"/></g></svg>';
     live.forEach(function (p, k) { var g = G[p.i] = heavy(p, 'think'); g.appendChild(el('div', { class: 'wo-ez', html: wr ? NOTE : EASEL })); pen.appendChild(g); S.anim(g.firstChild, [{ transform: 'translateY(-90vh) rotate(-400deg)' }, { transform: 'none' }], { duration: 420, delay: 100 + k * 70, easing: 'cubic-bezier(.4,0,.9,.6)' }); S.at(520 + k * 70, function () { S.sfx('thump', { vol: .5, rate: .8 + k * .05 }); S.anim(g.firstChild, [{ transform: 'scale(1.3,.66)' }, { transform: 'none' }], { duration: 600, easing: CouchJuice.spring(.35, 2.4) }); }); }); pen.classList.toggle('two', !S.tall() && (pen.children.length > 7 || P.players.some(function (p) { return !p.left && p.name.length > 9; }))); pen.style.setProperty('--n', Math.max(5, live.length));
     S.at(900, function () { H.say('go'); }); S.at(13000, function f() { H.say('nag', { filler: 1 }); S.at(12000 + Math.random() * 6000, f); }); S.at(4000, function f() { rg.push(Math.random() < .5 ? -6 : 6); S.at(5000 + Math.random() * 5000, f); });
@@ -196,10 +204,10 @@
     if (P.kind === 'write') { txt = el('span', { class: 'cl', text: P.text }); card.appendChild(txt); } else card.classList.add('pic');
     var la = el('div', { class: 'wo-end a' }, [el('span', { text: P.a })]), lb = el('div', { class: 'wo-end b' }, [el('span', { text: P.b })]);
     var who = heavy(by, 'idle', { cls: 'who' }), t = el('div', { class: 'wo-clock sm' }), num = el('div', { class: 'wo-num', html: C.range(P.n[1]).map(function (k) { return '<i' + (k < P.n[0] ? ' class="on"' : '') + '></i>'; }).join('') });
-    n.appendChild(el('div', { class: 'wo-top' }, [card, ask, who])); n.appendChild(num); n.appendChild(t); S.clock(t);
+    n.appendChild(el('div', { class: 'wo-top' }, [card, ask])); n.appendChild(who); n.appendChild(num); n.appendChild(t); S.clock(t);
     var F = {}, rg = rig(S, n, W, { no: P.kind === 'mash' ? 'm' : 'n', foot: 9 }), pen = el('div', { class: 'wo-pen' }), H = host(S, n), G = {}; rg.arm.appendChild(la); rg.arm.appendChild(lb);
     if (txt) S.fit(txt, S.tall() ? 13 : 11.5, 3, { px: 7, py: S.tall() ? 6.5 : 5, box: card }); if (ask) S.fit(ask.firstChild, S.tall() ? 3.4 : 4, 2, { px: S.tall() ? 7 : 9, py: 1, box: ask }); [la, lb].forEach(function (e) { S.fit(e.firstChild, 4.4, 1.7, { px: 9, py: 1.8, box: e }); });
-    n.appendChild(pen); P.guessers.forEach(function (i) { var g = G[i] = heavy(P.players[i], 'think'); pen.appendChild(g); }); pen.classList.toggle('two', !S.tall() && (pen.children.length > 7 || P.players.some(function (p) { return !p.left && p.name.length > 9; }))); pen.style.setProperty('--n', Math.max(5, P.guessers.length));
+    n.appendChild(pen); P.guessers.forEach(function (i) { var g = G[i] = heavy(P.players[i], 'think'); pen.appendChild(g); }); pen.classList.toggle('two', !S.tall() && (pen.children.length > 7 || P.players.some(function (p) { return !p.left && p.name.length > 9; }))); pen.style.setProperty('--n', Math.max(5, P.guessers.length)); S.even(pen);
     if (P.kind !== 'write') (function g(k) { var s = Couch.artOf(P.art); if (s) card.appendChild(Couch.art(s, { ms: P.phase === 'show' ? 2900 : 0, wait: 900 })); else if (k < 40) S.at(200, function () { g(k + 1); }); })(0);
     var quick = P.phase !== 'show';
     S.anim(card, [{ transform: 'translateY(-130%) rotate(-9deg)' }, { transform: 'none' }], { duration: quick ? 500 : 900, delay: quick ? 0 : 500, easing: CouchJuice.spring(.5, 2) }); if (!quick) S.at(720, function () { S.sfx('chain', { vol: .7 }); S.sfx('thump'); S.shake(.6); rg.push(16); });
@@ -210,10 +218,10 @@
     if (!quick) { if (P.kind === 'write') S.at(1150, function () { S.sfx('chime'); }); S.at(250, function () { if (P.miss) H.say('missed'); H.say(P.n[0] === P.n[1] && P.n[1] > 2 && !P.miss ? 'last' : P.kind === 'write' ? 'next' : ['next', 'draw']); }); }
     function guess() { if (Math.random() < (P.fast ? .3 : .6)) H.say('guess', { filler: 1 }); S.sfx('bell'); rg.push(8); }
     S.at(3600, function f() { if (st === 'guess') rg.push(Math.random() < .5 ? -5 : 5); S.at(2600 + Math.random() * 2400, f); });
-    // ── The reveal. Every guess is a weight on a chain from its own place on the floor: it swings up, its ring catches the
-    // hook at its notch, and the beam tips under it. The same guess hooks onto the weight already there, so they hang in a
+    // ── The reveal. Every guess is a weight on a line from its own place on the floor: it swings up, its ring catches the
+    // hook at its notch, the line lets go and reels back in (nothing is left strung across the show), and the beam tips under it. The same guess hooks onto the weight already there, so they hang in a
     // string. The golden slide runs along the beam, tipping it too, and stops at the real notch with a clunk; the beam
-    // locks level, and every guess pays out down its chain, less the farther off it hangs. A
+    // locks level, and every guess pays out a coin, less the farther off it hangs. A
     // confident guess that missed lets go.
     // what there is to say about it: whatever stands out most
     function verdict(P, hits, gs) {
@@ -224,12 +232,14 @@
     }
     function reveal(P) {
       P.out.forEach(function (i) { if (G[i]) { setMood(G[i], P.players[i], 'sleep'); G[i].classList.add('zz'); } });
-      n.classList.add('rv'); var u = S.u(), tall = S.tall(), gs = P.g.slice().sort(function (a, b) { return a.v - b.v; }), at = {}, D = rg.D, hop = P.fast ? 85 : 170, pay = P.fast ? 62 : 110, FW;
+      n.classList.add('rv'); n.classList.toggle('hl', P.g.reduce(function (a, g) { return a + g.v - 50; }, 0) > 0); var u = S.u(), tall = S.tall(), gs = P.g.slice().sort(function (a, b) { return a.v - b.v; }), at = {}, D = rg.D, hop = P.fast ? 85 : 170, pay = P.fast ? 62 : 110, FW;
       rg.lay(); gs.forEach(function (g) { (at[g.v] = at[g.v] || []).push(g); });
       // up to four in a string; more than that branch out like a mobile
       function rows(m) { if (m <= 4) return C.range(m).map(function () { return 1; }); var l = [1, 2], z = m - 3; while (z > 0) { l.push(Math.min(3, z)); z -= 3; } return l; }
       Object.keys(at).forEach(function (v) { var k = 0, up = null; rows(at[v].length).forEach(function (m, r, l) { var row = at[v].slice(k, k + m); row.forEach(function (g, q) { g.lv = r; g.ox = q - (m - 1) / 2; g.on = up ? up.slice().sort(function (a, b) { return Math.abs(a.ox - g.ox) - Math.abs(b.ox - g.ox); })[0] : null; }); up = row; k += m; }); });
-      var hy = rg.hook(50).y, low = S.mid(pen).t + S.mid(pen).h * .66, nw = (D.x1 - D.x0) / 10 * u, big = u * (tall ? 8 : 14.5); Object.keys(at).forEach(function (v) { var l = at[v], d = l[l.length - 1].lv + 1, w = Math.max.apply(null, l.map(function (g) { return g.ox * 2 + 1; })); FW = Math.max(u * (tall ? 4.2 : 5.4), Math.min(big, nw * (w === 1 ? 1.16 : w === 2 ? .8 : .58), (low - hy) / (d * .86 + .14))); l.forEach(function (g) { g.sz = FW; g.w = w; }); });
+      var hy = rg.hook(50).y, low = S.mid(pen).t + S.mid(pen).h * .66, nw = (D.x1 - D.x0) / 10 * u, big = u * (tall ? 8 : 14.5); Object.keys(at).forEach(function (v) { var l = at[v], d = l[l.length - 1].lv + 1, w = Math.max.apply(null, l.map(function (g) { return g.ox * 2 + 1; })); FW = Math.max(u * (tall ? 4.2 : 5.4), Math.min(big, nw * (w === 1 ? 1.16 : w === 2 ? .8 : .58), (low - hy) / (d * .86 + .14))); l.forEach(function (g) { g.sz = FW; g.w = w; });
+        // (a wide one near either end of the beam leans in, so nobody is off the screen)
+        var hx = rg.hook(+v).x, lo = Math.min.apply(null, l.map(function (g) { return g.ox; })), hi = -lo, r = FW * .92, sh = Math.max(0, (u * 1.5 + FW * .55 - hx) / r - lo) + Math.min(0, (S.node.clientWidth - u * 1.5 - FW * .55 - hx) / r - hi); if (sh) l.forEach(function (g) { if (g.lv) g.ox += sh; }); });
       function place(i) { var m = S.mid(G[i].firstChild); return { x: m.x, y: m.t + m.h * .97 }; }
       function hookFor(g) { var o = g.on && g.on.b; if (o && o.held) { var q = o.under(); return { x: q.x + (g.ox - g.on.ox) * g.sz * .92, y: q.y + (g.w > 1 && g.ox !== g.on.ox ? g.sz * .1 : 0) }; } var h = rg.hook(g.v); return { x: h.x, y: h.y + g.lv * g.sz * .86 }; }
       var seq = gs.slice().sort(function (a, b) { return a.lv - b.lv || a.v - b.v; }); if (gs.length > 3) { var z = seq.filter(function (g) { return !g.lv; }), y = []; while (z.length) { y.push(z.shift()); if (z.length) y.push(z.pop()); } seq = y.concat(seq.filter(function (g) { return g.lv; })); }   // first from one end and then the other: it rocks
@@ -238,44 +248,46 @@
         var hook = function () { return hookFor(g); };
         S.at(k * hop, function () {
           G[g.i].classList.add('out'); S.sfx('chain', { vol: .5, rate: .9 + k * .04, dur: .34 }); S.sfx('whoosh', { vol: .4, rate: 1 + k * .05 });
-          b.cord = W.cord({ a: function () { return P0; }, b: function () { return b.held ? b.under(.8) : { x: b.x, y: b.y - b.sz * .1 }; }, w: u * (tall ? .8 : 1.15), color: p.color, slack: 1.04, kind: 'chain', floor: S.node.clientHeight - u * 1.2 });
+          b.cord = W.cord({ a: function () { return P0; }, b: function () { return b.held ? b.under(.8) : { x: b.x, y: b.y - b.sz * .1 }; }, w: u * (tall ? .6 : .9), color: p.color, slack: 1.02, kind: 'line', n: 9 });
           b.vs = 9; b.toss(function () { var h = hook(); return { x: h.x, y: h.y + b.sz * .91 }; }, { T: P.fast ? .42 : .52, spin: (k % 2 ? 1 : -1) * 360, land: 1, hit: function () {
-            var vx = b.vx, h = hook(), top = !g.lv; b.phi = 0; b.vphi = Math.max(-9, Math.min(9, -vx / b.sz * 1.5)); hang(S, b, hook); b.held = true; b.vs = -5; b.cord.slack(1.025); b.cord.pluck((k % 2 ? 1 : -1) * u * 150, 0, .45); dir = vx < 0 ? -1 : 1;
+            var vx = b.vx, h = hook(), top = !g.lv; b.phi = 0; b.vphi = Math.max(-9, Math.min(9, -vx / b.sz * 1.5)); hang(S, b, hook); b.held = true; b.vs = -5; S.at(110, function () { b.cord.reel(260); }); dir = vx < 0 ? -1 : 1;
             S.sfx('clank', { vol: top ? .7 : .85, rate: 1 + g.lv * .2 }); if (top) S.sfx('thump', { vol: .5 }); g.load = rg.load(g.v, .9); rg.bump(g.v); S.burst(h.x, h.y, { shape: 'star', color: SPARK, n: top ? 7 : 10, speed: 30, size: .7 });
             f.querySelector('.wo-sn').innerHTML = A.char(p.look, p.color, 'smug'); var o = g.on && g.on.b; while (o) { o.vphi += dir * -2.2; o.vs = -2.4; o = o.g_.on && o.g_.on.b; }
           } });
         });
         // (a mobile's arms: a bit of chain from the hook above to a ring that hangs beside it)
-        if (g.on && g.ox !== g.on.ox) S.at(k * hop + (P.fast ? 430 : 530), function () { g.link = W.cord({ a: function () { return g.on.b.under ? g.on.b.under() : hook(); }, b: function () { return b.held ? { x: b.hx, y: b.hy } : b; }, w: u * .7, color: '#c9cfe6', kind: 'chain', slack: 1.02, n: 5 }); });
+        if (g.on && g.ox !== g.on.ox) S.at(k * hop + (P.fast ? 430 : 530), function () { g.link = W.cord({ a: function () { return g.on.b.under ? g.on.b.under() : hook(); }, b: function () { return b.held ? { x: b.hx, y: b.hy } : b; }, w: u * .5, color: INK, kind: 'line', slack: 1.02, n: 5 }); });
       });
-      var t1 = gs.length * hop + (P.fast ? 900 : 1500), far = function (x) { var v; do { v = 5 + 10 * C.rnd(10); } while (Math.abs(v - P.spot) < 25 || (x != null && Math.abs(v - x) < 30 && Math.abs(P.spot - 50) < 25)); return v; }, f1 = far(), f2 = far(f1), step = P.fast ? 620 : 900, gold = null;
+      var t1 = gs.length * hop + (P.fast ? 900 : 1500), far = function (x) { var v; do { v = 5 + 10 * C.rnd(10); } while (Math.abs(v - P.spot) < 25 || (x != null && Math.abs(v - x) < 30 && Math.abs(P.spot - 50) < 25)); return v; }, f1 = far(), f2 = far(f1), step = P.fast ? 620 : 900;
       S.at(t1 - 500, function () { S.sfx('roll', { dur: P.fast ? 1.4 : 2.4, vol: .6 }); rg.slideIn(50); S.at(290, function () { S.sfx('clunk', { rate: 1.3 }); S.shake(.8); rg.push(-10); }); });
       S.at(t1, function () { S.sfx('zip', { vol: .5 }); rg.slideTo(f1); }); if (!P.fast) S.at(t1 + step, function () { S.sfx('zip', { vol: .5, rate: 1.1 }); rg.slideTo(f2); });
       var t2 = t1 + step * (P.fast ? 1 : 2); S.at(t2, function () { S.sfx('zip', { vol: .6, rate: 1.25 }); rg.slideTo(P.spot); });
       S.at(t2 + (S.calm ? 0 : 560), function () {
         // The notch
         rg.lock(); rg.bands(P.spot); S.sfx('clunk', { vol: 1.2, rate: .8 }); S.sfx('bell', { at: 90 }); S.sfx('bell', { at: 270 }); S.sfx('tada', { vol: .6, at: 120 }); S.shake(2); rg.sl.classList.add('hit'); var q = rg.slideAt(), hits = 0; S.burst(q.x, q.y, { shape: 'star', color: CONF, n: 40, speed: 60 }); S.burst(q.x, q.y + u * 6, { shape: 'fur', color: DUST, n: 30, speed: 40, size: 1.2 }); gs.forEach(function (g) { if (g.b.held) g.b.vphi += (Math.random() - .5) * 5; });
-        gold = W.cord({ a: function () { var m = S.mid(who.firstChild); return { x: m.x, y: m.y + m.h * .46 }; }, b: rg.slideAt, w: u * (tall ? .9 : 1.3), color: '#ffc021', kind: 'chain', slack: 1.12 }); gold.pluck(u * 420, u * 120, .5); S.sfx('chain', { vol: .6, dur: .5 });
+hopEl(S, who, 36);
         S.at(P.fast ? 750 : 1050, function () {
           var inn = gs.filter(function (g) { return !(g.big && g.off > 1); }).sort(function (a, b) { return a.pts - b.pts || b.lv - a.lv; }), out = gs.filter(function (g) { return g.big && g.off > 1; }).sort(function (a, b) { return b.lv - a.lv; });
           // a bet that missed is more than the hook can take: it lets go, lands hard, and hops back to where it came from
           out.forEach(function (g, k) { S.at(k * 90, function () {
             var b = g.b, p = P.players[g.i]; b.held = false; if (g.load) rg.unload(g.load); if (g.link) g.link.drop(); b.el.querySelector('.wo-sn').innerHTML = A.char(p.look, p.color, 'shock'); S.sfx('down', { vol: .22, rate: 1.4 }); b.fall({ floor: b.P0.y, vx: -(b.vphi || 0) * b.sz * .4, vy: -u * 20, vr: (k % 2 ? 1 : -1) * 90, bounce: .3 });
             S.at(330, function () { S.sfx('thump', { vol: .9, rate: .8 + k * .04 }); S.shake(.5); S.burst(b.x, b.P0.y, { shape: 'fur', color: DUST, n: 10, speed: 24, size: .9, dir: -1.57, spread: 2.6 }); });
-            S.at(620, function () { S.sfx('chain', { vol: .35, dur: .25 }); b.tr = 0; b.toss(function () { return b.P0; }, { T: .34, spin: 0, land: .1, hit: function () { S.sfx('plop', { vol: .4 }); b.cord.drop(); G[g.i].classList.add('home'); b.el.querySelector('.wo-sn').innerHTML = A.char(p.look, p.color, 'sad'); chip(g); } }); });
+            S.at(620, function () { S.sfx('chain', { vol: .35, dur: .25 }); b.tr = 0; b.toss(function () { return b.P0; }, { T: .34, spin: 0, land: .1, hit: function () { S.sfx('plop', { vol: .4 }); G[g.i].classList.add('home'); b.el.querySelector('.wo-sn').innerHTML = A.char(p.look, p.color, 'sad'); chip(g); } }); });
           }); });
           inn.forEach(function (g, k) { S.at(240 + k * pay, function () {
             var b = g.b, p = P.players[g.i], full = !g.off, near = g.off < 2; if (full) hits++; if (g.off > 1) b.size(Math.max(.62, 1 - g.off * .06));   // (the farther off, the less it weighs)
             b.el.querySelector('.wo-sn').innerHTML = A.char(p.look, p.color, full ? 'win' : near ? 'happy' : g.off < 5 ? 'idle' : 'think'); b.el.classList.add('t-' + g.tier); b.vs += full ? 5 : 2; b.vphi += (k % 2 ? 1 : -1) * (full ? 5 : 2.4);
-            if (near && gold) gold.send(1, 0, 420, { color: p.color, r: 1.4 }, function () { S.sfx('coin', { vol: .3, rate: 1.5 + k * .04 }); var m = S.mid(who.firstChild); S.burst(m.x, m.y, { shape: 'star', color: ['#ffc021'], n: 4, speed: 20, size: .6 }); });
-            b.cord.send(1, 0, 380 + g.off * 30, { color: full ? '#fff' : p.color, r: full ? 1.9 : Math.max(.6, 1.45 - g.off * .11) }, function () { chip(g); });
+            if (near) S.at(420, function () { S.sfx('coin', { vol: .3, rate: 1.5 + k * .04 }); var m = S.mid(who.firstChild); S.burst(m.x, m.y, { shape: 'star', color: ['#ffc021'], n: 4, speed: 20, size: .6 }); });
+            coin(g, full);
           }); });
           S.at(240 + inn.length * pay + 620, function () {
-            if (P.pts) { setMood(who, P.players[P.by], 'win'); plate(S, who.querySelector(':scope > b'), P.pts); S.sfx('chime'); hopEl(S, who, 50); if (gold) gold.pluck(-u * 260, 0, .5); } else { setMood(who, P.players[P.by], 'sad'); S.sfx('womp', { vol: .7 }); if (gold) gold.snap(.4); }
+            if (P.pts) { setMood(who, P.players[P.by], 'win'); plate(S, who.querySelector(':scope > b'), P.pts); S.sfx('chime'); hopEl(S, who, 50); } else { setMood(who, P.players[P.by], 'sad'); S.sfx('womp', { vol: .7 }); }
 H.say(verdict(P, hits, gs)); if (hits) { S.sfx('cheer', { vol: .7, dur: 1.6 }); S.burst(q.x, q.y, { color: CONF, n: 60, speed: 74, dir: -1.57, spread: 1.9 }); }
           });
         });
       });
+      // it pays out: a coin pops off the weight and drops into its player's name plate
+      function coin(g, full) { var b = g.b, c = el('i', { class: 'wo-coin' + (full ? ' full' : ''), style: { '--c': P.players[g.i].color } }), z = u * (tall ? 2 : 3) * (full ? 1.25 : 1), q = W.body(c, { x: b.x, y: b.y - b.sz * .3, w: z }); q.toss(function () { var m = S.mid(G[g.i].querySelector(':scope > b')); return { x: m.x, y: m.y + z / 2 }; }, { T: .46, spin: 540, land: 0, hit: function () { c.remove(); q.drop(); chip(g); } }); }
       // what it was worth: the player's name plate flips over to it, and back to the name once it has been read
       function chip(g) { var box = G[g.i]; if (!box) return; var b = box.querySelector(':scope > b'); plate(S, b, g.pts); S.sfx(g.pts > 0 ? 'coin' : 'womp', { vol: g.pts > 0 ? .5 : .3, rate: .9 + Math.min(1, Math.abs(g.pts) / 2000) }); var m = S.mid(b); if (g.pts > 0) S.burst(m.x, m.y, { shape: 'star', color: CONF, n: g.off ? Math.max(1, 6 - g.off) : 12, speed: 26, size: .7, dir: -1.57, spread: 2.2 }); }
     }
@@ -303,7 +315,7 @@ H.say(verdict(P, hits, gs)); if (hits) { S.sfx('cheer', { vol: .7, dur: 1.6 }); 
     shop(n, 3); n.classList.add('wo-crown'); var ps = P.players, w = P.order.filter(function (i) { return P.place[i] === 1; }), rest = P.order.filter(function (i) { return P.place[i] > 1 && !ps[i].left; }), W = S.world(n, { z: 6 });
     var ttl = letters(w.length > 1 ? 'Champions!' : 'Champion!', 'ttl'), pod = el('div', { class: 'wo-pod', style: { '--w': w.length } }), nm = el('div', { class: 'wo-wn' }, [el('b', { text: w.map(function (i) { return ps[i].name; }).join(' & ') }), el('span', { text: fmt(ps[w[0]].score) })]), aw = el('div', { class: 'wo-aw' });
     n.appendChild(el('div', { class: 'wo-beams' })); n.appendChild(ttl); w.forEach(function (i) { pod.appendChild(heavy(ps[i], 'win', { name: false, o: { crown: 1 } })); }); n.appendChild(aw);
-    var rg = rig(S, n, W, { foot: 4 }), rk = rack(S, n, W, rg, { size: 10.4, drop: 13.4, low: 1 }), H = host(S, n, 'up'); n.appendChild(pod); n.appendChild(nm);
+    var rg = rig(S, n, W, { foot: 4, max: 2.4 }), rk = rack(S, n, W, rg, { size: 10.4 }), H = host(S, n, 'up'); n.appendChild(pod); n.appendChild(nm);
     // second place in the middle, and the others farther out the lower they came
     rest.forEach(function (i, k) { S.at(3200 + k * 160, function () { rk.add(ps[i], k, rest.length, { add: el('i', { class: 'pl', text: Couch.ord(P.place[i]) }) }); }); });
     S.at(6400, function f() { rest.forEach(function (i, k) { var b = rk.on[i]; if (b) S.at(k * 60, function () { S.plate(b.el.querySelector(':scope > b'), fmt(ps[i].score), 'amt', 3400); }); }); S.at(7600, f); });

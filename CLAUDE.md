@@ -1634,8 +1634,9 @@ Underlying principles for everything:
   read is under about 4.2 of these units, with 12 players too, so long rows of names stagger in two (`.two`) and a name
   plate turns over to show a number (`S.plate`). Fine detail belongs on the phones.
 - **Motion** (`juice.js`): what moves has weight. `S.world()` holds bodies (`W.body`, `W.hold`, `.toss`, `.kick`) and
-  cords (`W.cord`, kinds `chain` and `cheese`) that swing, stretch, and drag; CSS easing is only for small things
-  (`CouchJuice.spring`). Weigh Off: guesses hang by a chain from the notch and matching ones hook onto each other.
+  cords (`W.cord`, kinds `line`, `chain`, and `cheese`) that swing, stretch, and drag; CSS easing is only for small things
+  (`CouchJuice.spring`). Weigh Off: guesses hook onto the notch, matching ones hook
+  onto each other, and the line each came up on reels away at once; points come back as a tossed coin.
   Wisecrackers: a vote is a slice thrown at a cracker, still joined to its voter by a string of melted cheese.
 - **Weigh Off's points** (`PAY`; Tim: "i think it scales smaller the farther you get from the right answer"): on the notch
   1,000, then 750, 500, 350, 250, 150, 100, 75, 50, and 25 at nine off. A confident guess adds 1,000 on the notch or next
@@ -1653,6 +1654,15 @@ Underlying principles for everything:
 - **Music** (`music.js`, `song()`): chords, a melody and players' parts written as text; nothing is downloaded. The writing
   and guessing tunes are puzzle music (plucked figures that keep turning, a music box, a clock in the drums) and speed up
   for the last ten seconds (`CouchSound.hurry`). M mutes; the levels (`MV`, `LV`) were measured, so a new sound needs its own.
+- **Nothing lies on anything anybody reads** (Tim, 2026-12-30: "the chains in weigh off are really busy design elements and i
+  see a lot of text overlapped by stuff or breaking of of its bounds in both games"): a cord is a thin plain line and only there
+  while something travels on it; names, votes, and points sit on a cracker's edges and the words keep its middle; the host's
+  bubble has a strip of its own in every scene and shrinks its type to fit it (`S.bubble`, `--mh` its most height, `--mf` its
+  largest type). `scripts/couch-look.js` finds what's covered or spilling: run it through every scene at the sizes it names.
+- **Centered** (Tim, 2026-12-30: "center wisecrackers responses vertically and horizontally", "center any uneven rows"): an
+  answer's letters sit in the exact middle of the cracker's face (`.ck-t` makes up for each font's own offset), votes run in one
+  row centered along the bottom edge, and a short last row of anything stands in the middle: crackers by `cols()`, people by
+  `S.even(box)`, which also splits them into rows as equal as they go.
 - **Checks**: `node scripts/couch-sim.js` plays about 1,700 whole games of both with every table size.
   `window.__couch` is the test hook (`tv`, `each`, `one`, `act`, `advance`, `hold`). TV keys: M mute, V the announcer, P pause, F full
   screen, N the next scene, Enter starts.

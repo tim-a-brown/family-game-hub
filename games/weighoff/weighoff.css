@@ -533,3 +533,100 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
   .wide > .wo-clue .wo-top{width:calc(100% - var(--u)*73);}
 }
 @media (max-aspect-ratio:3/2){.wide .wo-clue .wo-say.long{max-width:calc(var(--u)*27);}}
+
+/* ── Nothing on top of anything that is read (Tim, 2026-12-30: "a lot of text overlapped by stuff or breaking out of its
+   bounds"). Hal, what he says, whose clue it is and the clock each have a place of their own; scripts/couch-look.js checks. ── */
+.wo-gears{opacity:.42;}
+.wo-say{--mf:4.2;}.wo-say > span{display:block;}
+.jb.hung > b{font-size:calc(var(--u)*var(--nf,4.4)) !important;line-height:1.08;}
+.wo-coin{height:var(--jw);border-radius:50%;background:var(--c);border:calc(var(--u)*.5) solid var(--ink);box-shadow:inset 0 0 0 calc(var(--u)*.35) rgba(255,255,255,.75);box-sizing:border-box;z-index:12;}
+/* The door: Hal in front of the scale's foot, talking along the floor */
+.wide .wo-lobby .wo-host{left:50%;translate:-50% 0;top:auto;bottom:calc(var(--u)*1);width:calc(var(--u)*11.5);z-index:9;}
+.wide .wo-lobby .wo-say,.wide .wo-lobby .wo-say.long{--mh:9.4;--mf:4.2;left:112%;right:auto;translate:none;bottom:0;max-width:calc(var(--u)*46);line-height:1.02;transform-origin:0 70%;}
+.wide .wo-lobby .wo-say::after{right:auto;left:calc(var(--u)*-1.45);top:auto;bottom:calc(var(--u)*2.4);border-width:0 0 calc(var(--u)*.45) calc(var(--u)*.45);}
+/* Making clues */
+.wide .wo-make .wo-host{top:calc(var(--u)*6.5);width:calc(var(--u)*15);}
+.wide .wo-make .wo-say{--mh:18;--mf:4.2;top:0;bottom:auto;max-width:calc(var(--u)*32);}
+.wide .wo-make .wo-say::after{top:calc(var(--u)*7);}
+.boxy .wo-wtop{left:calc(var(--u)*22);right:calc(var(--u)*41);gap:calc(var(--u)*2);justify-content:flex-start;}.boxy .wo-wtop h2{font-size:calc(var(--u)*6.4);white-space:normal;text-align:left;}
+.boxy .wo-wtop .ph{width:calc(var(--u)*5.4);}
+.boxy .wo-make .wo-say{max-width:calc(var(--u)*21);--mf:3.8;}
+/* A clue: Hal and his bubble down one side, the clock and whose clue it is down the other */
+.wo-clue{--side:calc((100% - var(--card))/2);--card:calc(var(--u)*54);}
+.wide .wo-clue{--card:min(calc(var(--u)*80),calc(100% - var(--u)*66));}
+.wide > .wo-clue .wo-top{left:50%;width:var(--card);}
+.wide > .wo-clue:not(.write) .wo-top{width:calc(var(--u)*48);}
+.wide .wo-clue .wo-host{left:calc(var(--u)*2);top:calc(var(--u)*7.5);width:calc(var(--u)*13);}
+.wide .wo-clue .wo-say,.wide .wo-clue .wo-say.long{--mh:21;--mf:4.4;left:112%;top:0;max-width:calc((100cqw - var(--u)*80)/2 - var(--u)*18);}
+.wide{container-type:inline-size;}
+.boxy .wo-clue .wo-say,.boxy .wo-clue .wo-say.long{max-width:calc(var(--u)*15.5);}
+.wide .wo-clue .wo-say::after{top:calc(var(--u)*5);}
+.wo-clue .who > b{position:static;}
+.wide .wo-clue .who{left:auto;right:0;bottom:auto !important;top:calc(var(--u)*13);width:var(--side);--fs:4.4;}
+.wide .wo-clue .who .wo-sn{width:calc(var(--u)*10.5);}
+.wide .wo-clue .who > b{font-size:min(calc(var(--u)*4.4),calc(var(--u)*30/(var(--l,6)*.5 + 1)));}
+.wide .wo-num{top:calc(var(--u)*7);right:0;width:var(--side);flex-wrap:nowrap;gap:calc(var(--u)*.55);}
+.wide .wo-num i{width:calc(var(--u)*1.6);height:calc(var(--u)*1.6);flex:none;box-sizing:border-box;}
+.wide .wo-clue .wo-clock.sm{left:auto;right:calc(var(--u)*2);top:calc(var(--u)*11.5);}
+.wide .wo-clue .wo-clock.sm .cz-clock{width:calc(var(--u)*10.5);height:calc(var(--u)*10.5);}.wide .wo-clue .wo-clock.sm b{font-size:calc(var(--u)*4.6);}
+.wide .wo-clue.asking .who{translate:calc(var(--u)*-5) 0;}
+.wo-clue .who{transition:translate .35s cubic-bezier(.3,1.5,.5,1);}
+/* The scores and the champion */
+.wide .hs-up{bottom:calc(var(--u)*12.6 + (100% - var(--u)*18)*var(--h)*.86);}
+.wide .wo-crown .wo-say{--mh:15;--mf:4.2;max-width:calc(var(--u)*36);}
+.boxy .wo-crown .wo-say{max-width:calc(var(--u)*26);}
+.boxy .wo-crown .ttl{font-size:calc(var(--u)*9.6);}
+.wo-crd small{white-space:nowrap;}
+.boxy .wo-aw{width:calc(var(--u)*28);}.boxy .wo-crd small{font-size:calc(var(--u)*3.2);}.boxy .wo-crd b{font-size:calc(var(--u)*3.3);}
+.wide .wo-crown .jb.hung .pl{top:30%;right:-34%;font-size:calc(var(--u)*3.4);}
+.wo-ask{position:relative;z-index:2;}
+.wide .wo-lobby .wo-code i{font-size:calc(var(--u)*5.6);}
+.wide .wo-crown .jb.hung .pl,.tall .wo-crown .jb.hung .pl{left:84%;right:auto;top:26%;}
+/* Held upright: whose clue it is stands beside the card, and Hal talks from the side with nothing hanging on it */
+.tall .wo-say{--mh:14;--mf:3;}
+.tall .wo-clue .wo-top,.tall .wo-clue.draw .wo-top,.tall .wo-clue.mash .wo-top{left:calc(var(--u)*1.5);translate:none;width:calc(100% - var(--u)*15);}
+.tall .wo-ask{width:100%;}
+.tall .wo-clue .who,.tall .wo-clue:not(.write) .who{left:auto;right:calc(var(--u)*.6);bottom:auto !important;top:calc(var(--u)*17);width:calc(var(--u)*12.6);--fs:2.8;}
+.tall .wo-clue .who .wo-sn{width:calc(var(--u)*9);}
+.tall .wo-clue .who > b{font-size:min(calc(var(--u)*2.8),calc(var(--u)*11.6/(var(--l,6)*.5 + 1)));}
+.tall .wo-clue .wo-say{--mh:12;--mf:3;max-width:calc(var(--u)*21);}
+.tall .wo-clue.hl .wo-host{right:auto;left:calc(var(--u)*2);}
+.tall .wo-clue.hl .wo-say{right:auto;left:88%;}
+.tall .wo-clue.hl .wo-say::after{right:auto;left:calc(var(--u)*-1.45);border-width:0 0 calc(var(--u)*.45) calc(var(--u)*.45);}
+.tall .wo-make.tk .wo-wtop{opacity:0;}.wo-wtop{transition:opacity .2s;}
+.tall .wo-make .wo-say{--mh:14;--mf:3.4;top:0;bottom:auto;right:106%;max-width:calc(var(--u)*39);transform-origin:100% 50%;}
+.tall .wo-make .wo-say::after{right:calc(var(--u)*-1.45);top:calc(var(--u)*5);border-width:calc(var(--u)*.45) calc(var(--u)*.45) 0 0;}
+.squat .wo-make .wo-host{top:calc(var(--u)*21);width:calc(var(--u)*9);}
+.squat .wo-make .wo-wtop{top:calc(var(--u)*22.5);}
+.squat .wo-make .wo-say{--mh:10;--mf:3.2;}
+.squat .wo-make .wo-rig{top:calc(var(--u)*33);}
+.tall .wo-pen.mk{flex-wrap:nowrap;}.tall .wo-pen.mk .wo-fl{width:calc(100%/var(--n));}.tall .wo-pen.mk .wo-sn{width:min(calc(var(--u)*6),92%);}
+.tall .wo-pen.mk .wo-fl > b{font-size:min(calc(var(--u)*2.4),calc(100cqw/(var(--l,6)*.5 + 1)));}
+.tall .wo-tray .wo-fl,.tall .wo-tray.two .wo-fl{width:auto;container-type:normal;}.tall .wo-tray .wo-sn{width:calc(var(--u)*6);}
+.tall .wo-tray .wo-fl > b{font-size:calc(var(--u)*2.7);}
+.tall .wo-hs.two .hs-nm span{font-size:min(calc(var(--u)*2.6),calc(185cqw/(var(--l,6)*.5 + 1)));}
+.squat .wo-make .wo-wtop{right:calc(var(--u)*11);left:calc(var(--u)*2);}.squat .wo-make .wo-wtop h2{font-size:calc(var(--u)*4.7);white-space:nowrap;}
+.wo-crown .jb.hung.lf .pl{left:auto !important;right:84% !important;}
+/* A phone on its side has the least height: Hal takes the logo's place while he talks, and the champion stands lower */
+.short .wo-lobby .wo-host{left:calc(var(--u)*4);translate:none;top:calc(var(--u)*11);bottom:auto;width:calc(var(--u)*16);opacity:0;transition:opacity .2s;}
+.short .wo-lobby .wo-logo{transition:opacity .2s;}
+.short .wo-lobby.tk .wo-host{opacity:1;}.short .wo-lobby.tk .wo-logo{opacity:0;}
+.short .wo-lobby .wo-say,.short .wo-lobby .wo-say.long{--mh:20;--mf:5;max-width:calc(var(--u)*46);bottom:auto;top:0;}
+.short .wo-x2{right:calc(var(--u)*78);top:calc(var(--u)*21);}
+.short .wo-crown .ttl{top:calc(var(--u)*4.5);font-size:calc(var(--u)*8);}
+.short .wo-crown .wo-pod{top:calc(var(--u)*12);height:calc(var(--u)*17);}.short .wo-pod .wo-fl{width:min(calc(var(--u)*15),calc(var(--u)*60/var(--w)));}
+.short .wo-wn{top:calc(var(--u)*27.5);}.short .wo-crown .wo-rig{top:calc(var(--u)*37.5);}
+.short .wo-crown .wo-host{top:calc(var(--u)*13);width:calc(var(--u)*19);}
+.short .wo-crown .wo-say{right:104%;bottom:auto;top:calc(var(--u)*-6);max-width:calc(var(--u)*26);}
+.short .wo-crown .wo-say::after{right:calc(var(--u)*-1.45);top:calc(var(--u)*9);bottom:auto;border-width:calc(var(--u)*.45) calc(var(--u)*.45) 0 0;}
+.short .wo-x2{right:calc(var(--u)*90);top:calc(var(--u)*19);}
+.short .wo-crd:nth-child(n+3){display:none;}
+.wide .wo-clue .who{top:calc(var(--u)*9.6);}.wide .wo-clue .who .wo-sn{width:calc(var(--u)*10);}
+.wide .wo-clue .wo-clock.sm{top:calc(var(--u)*11);}
+.wide:not(.short) .wo-crown .ttl{top:calc(var(--u)*3.4);}
+.wide .wo-ready .wo-how{top:calc(var(--u)*38.4);}.wide .wo-ready .wo-how i{width:calc(var(--u)*18.4);height:calc(var(--u)*18.4);}
+.wide .wo-ready .wo-say{bottom:calc(var(--u)*-2);--mh:12;--mf:4.4;}
+.boxy .wo-crd small{font-size:calc(var(--u)*2.8);}
+/* While drawing, the paper gets the room: the beam shrinks to its bar wherever it would push the paper or the button off the screen */
+@media (max-height:700px) and (orientation:portrait),(min-width:700px) and (min-height:521px){.cp.sp.sp-draw .sp-sc{display:none;}.cp.sp.sp-draw .sp-bar{display:block;}.cp.sp.sp-draw .sp-ends{align-items:center;margin:4px 0 0;}}
+.squat .wo-crown .jb.hung .pl{font-size:calc(var(--u)*2.1);}
