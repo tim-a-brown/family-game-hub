@@ -221,3 +221,15 @@ html.k-kb .cp-join :is(.cp-logo,.cp-pick){display:none;}
 @media (max-height:640px) and (orientation:portrait){html.k-kb textarea.cp-in{height:3.5em;padding:11px 14px;}}
 .cz.calm *{animation-duration:.01s !important;animation-delay:0s !important;animation-iteration-count:1 !important;}
 .cz.calm .cz-busy i{animation:czspin 2.4s linear infinite !important;}
+/* The setup's picture: the show on the TV, the phones around it */
+.cs-ban{--h:150px;position:absolute;left:0;right:0;height:var(--h);display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--h)*.05);pointer-events:none;}
+.cs-ban .tv{position:relative;order:0;height:94%;aspect-ratio:1.62;margin-bottom:5%;}
+.cs-ban .scr{height:88%;display:grid;place-items:center;padding:4% 7%;box-sizing:border-box;border-radius:calc(var(--h)*.06);border:calc(var(--h)*.032) solid #120f22;background:radial-gradient(circle at 50% 40%,color-mix(in oklab,var(--edge,#e8402a) 80%,#fff),var(--edge,#e8402a) 70%);box-shadow:0 0 calc(var(--h)*.3) color-mix(in srgb,var(--edge,#e8402a) 55%,transparent);}
+.cs-ban .scr svg{display:block;width:100%;height:100%;max-height:100%;}
+.cs-ban .tv i{position:absolute;left:30%;right:30%;bottom:0;height:7%;border-radius:99px;background:#120f22;}.cs-ban .tv i:before{content:"";position:absolute;left:38%;right:38%;bottom:90%;height:90%;background:#120f22;}
+.cs-ban .ph{flex:none;display:grid;place-items:center;width:calc(var(--h)*.27);height:calc(var(--h)*.48);border-radius:calc(var(--h)*.05);border:calc(var(--h)*.02) solid #120f22;background:color-mix(in oklab,var(--c) 45%,#2b2650);box-sizing:border-box;animation:csph 3.4s ease-in-out infinite;}
+.cs-ban .ph svg{display:block;width:88%;height:80%;overflow:visible;}
+.cs-ban .p0{transform:rotate(-9deg);}.cs-ban .p1{height:calc(var(--h)*.42);width:calc(var(--h)*.24);animation-delay:-.8s;}.cs-ban .p2{height:calc(var(--h)*.42);width:calc(var(--h)*.24);animation-delay:-1.6s;}.cs-ban .p3{transform:rotate(9deg);animation-delay:-2.4s;}
+@keyframes csph{0%,82%,100%{translate:0 0;}88%{translate:0 -14%;}94%{translate:0 0;}97%{translate:0 -4%;}}
+@media (max-width:480px){.cs-ban .p1,.cs-ban .p2{display:none;}}
+@media (prefers-reduced-motion:reduce){.cs-ban *{animation:none !important;}}

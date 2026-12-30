@@ -10,7 +10,7 @@
 // the first visit. Total cache size ~3-5MB.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'v1104-2026-12-28-gofish-hivemind';
+const CACHE_VERSION = 'v1105-2026-12-30-couch-games';
 // Preview channels (familygames-da3e5--name-xyz.web.app) and local testing: pages and code always from the network
 const PREVIEW = self.location.hostname.includes('--') || /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const CACHE_NAME = 'game-night-' + CACHE_VERSION;
@@ -181,6 +181,12 @@ const PRECACHE_URLS = [
   '/diag.js',
   '/data/wordle-words.js',
   '/fonts/lilita-one.woff2',
+  '/fonts/chango.woff2',
+  '/fonts/grandstander.woff2',
+  '/fonts/shrikhand.woff2',
+  '/fonts/londrina-400.woff2',
+  '/fonts/londrina-900.woff2',
+  '/fonts/gochi-hand.woff2',
   '/fonts/baloo2-700.woff2',
   '/fonts/fredoka-600.woff2',
   '/fonts/patrick-hand.woff2',
@@ -697,6 +703,28 @@ const PRECACHE_URLS = [
   '/games/wordsearch.html',
   '/games/wouldyourather.html',
   '/games/applestoapples.html',
+  '/games/couch/core.js',
+  '/games/couch/couch.css',
+  '/games/couch/couch.js',
+  '/games/couch/music.js',
+  '/games/couch/sound.js',
+  '/games/thatsthespot.html',
+  '/games/thatsthespot/art.js',
+  '/games/thatsthespot/core.js',
+  '/games/thatsthespot/data.js',
+  '/games/thatsthespot/doodles.js',
+  '/games/thatsthespot/show.js',
+  '/games/thatsthespot/thatsthespot.css',
+  '/games/wisecrackers.html',
+  '/games/wisecrackers/art.js',
+  '/games/wisecrackers/core.js',
+  '/games/wisecrackers/data.js',
+  '/games/wisecrackers/show.js',
+  '/games/wisecrackers/wisecrackers.css',
+  '/games/demos/wisecrackers.js',
+  '/games/demos/thatsthespot.js',
+  '/hist/couch.js',
+  '/join/index.html',
   '/games/mindmeld.html',
   '/games/mindmeld-data.js',
   '/games/mindmeld-core.js',

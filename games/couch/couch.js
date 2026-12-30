@@ -349,8 +349,9 @@
     core.next(G); if (D.seen) D.seen(G, was);
     changed(true); if (G.phase === 'over') ended();
   }
+  var held = false;   // (a demo moves the show on itself)
   function plan() {
-    clearTimeout(clock); clearTimeout(goneT); if (!G || G.paused || G.phase === 'lobby' || G.phase === 'over') return;
+    clearTimeout(clock); clearTimeout(goneT); if (held || !G || G.paused || G.phase === 'lobby' || G.phase === 'over') return;
     var now = Date.now(), waits = D.waits[G.phase], on = people(), out = [], bots = [];
     if (waits) G.players.forEach(function (p, i) {
       if (!core.need(G, i)) return;
@@ -647,13 +648,26 @@
       modes: Kit.modes([{ id: 'solo' }, { id: 'cpu' }, { id: 'pass', kind: 'local' }, { id: 'online', desc: 'Everyone sees the show on their own screen' }]),
       players: { min: 1, max: core.MAX, count: 1, cpu: function (m) { return m === 'cpu' ? 'seats' : m === 'pass' ? 'mix' : false; }, range: function (m) { return m === 'solo' ? [1, 1] : m === 'cpu' ? [2, core.MAX] : m === 'pass' ? [2, core.MAX] : [1, 1]; }, onlineBots: true },
       options: D.options, start: 'Play on the TV',
-      alt: { label: 'This device only', icon: 'phone', onClick: function (c) { var s = st.seats(); startOne({ options: c.options, players: s.length ? s.map(function (p, i) { return { name: p.name || (i ? 'Player ' + (i + 1) : myName() || 'You'), cpu: !!p.cpu }; }) : [{ name: myName() || 'You' }] }); } },
+      alt: { label: 'One device', icon: 'phone', onClick: function (c) { var s = st.seats(); startOne({ options: c.options, players: s.length ? s.map(function (p, i) { return { name: p.name || (i ? 'Player ' + (i + 1) : myName() || 'You'), cpu: !!p.cpu }; }) : [{ name: myName() || 'You' }] }); } },
       onStart: function (cfg) {
         if (cfg.mode === 'online') { lobby(cfg); return; }
         hostTV({ options: cfg.options, bots: setupBots() });
       }
     });
-    if (D.setupExtra) D.setupExtra(app, st);
+    banner();
+  }
+  // Under the setup, where there is room for it: the show on a TV with everyone's phones around it, which is what
+  // Play on the TV means
+  function banner() {
+    var ph = function (k) { var n = C.pick(C.range(4)) * 3 + k, l = n % D.looks; return '<span class="ph p' + k + '" style="--c:' + D.colors[(k * 3 + 1) % D.colors.length] + '">' + D.char(l, D.colors[(k * 3 + 1) % D.colors.length], 'happy') + '</span>'; };
+    var b = el('div', { class: 'cs-ban', 'aria-hidden': 'true', style: { '--edge': D.edge }, html: ph(0) + ph(1) + '<div class="tv"><div class="scr">' + D.logo() + '</div><i></i></div>' + ph(2) + ph(3) }), box = app.querySelector('.setup'); if (!box) return; app.appendChild(b); if (getComputedStyle(app).position === 'static') app.style.position = 'relative';
+    function fit() {
+      if (!b.isConnected) { window.removeEventListener('resize', fit); return; }
+      b.style.display = 'none'; var low = 0; [].forEach.call(box.children, function (c) { if (c.offsetHeight) low = Math.max(low, c.getBoundingClientRect().bottom + window.scrollY); });
+      var f = Math.min(320, innerHeight - low - 26), dk = /k-dk/.test(box.className); if (f < 118 || dk) return;
+      b.style.display = ''; b.style.setProperty('--h', Math.min(f, innerWidth / (innerWidth <= 480 ? 2.3 : 3)) + 'px'); b.style.top = (low + 14 - app.getBoundingClientRect().top - window.scrollY) + 'px';
+    }
+    setTimeout(fit, 60); setTimeout(fit, 500); window.addEventListener('resize', fit);
   }
   function lobby(cfg) {
     app.innerHTML = ''; app.classList.add('stage');
@@ -669,7 +683,7 @@
     Kit.init({ id: KEY, codeBar: false, rules: D.rules, confirmNew: false, onNew: function () { if (!zone) return showSetup(); if (net.mode) askLeave(); else Kit.confirm('Change the game setup?', { ok: 'Change', body: 'The current game will be lost.' }).then(function (ok) { if (ok) { lsSet(SAVE, null); Kit.resume.clear(); showSetup(); } }); },
       snapHide: function () { return G && G.mode === 'one' && people().length > 1 ? '.cz-pad' : null; },
       menu: [{ icon: 'logout', label: 'Leave the show', when: function () { return !!net.mode; }, onClick: askLeave }] });
-    window.__couch = { G: function () { return G; }, set: function (g) { G = g; }, net: net, D: D, core: core, stage: function () { return stage; }, pad: function () { return pad; }, act: act, advance: advance, changed: changed, begin: begin, tv: hostTV, each: hostEach, one: startOne, join: joinPage, setup: showSetup, leave: leave, role: function () { return role; }, art: art, pause: pause, openZone: openZone, hold: function () { clearTimeout(clock); clearTimeout(botT); } };
+    window.__couch = { G: function () { return G; }, set: function (g) { G = g; }, net: net, D: D, core: core, stage: function () { return stage; }, pad: function () { return pad; }, act: act, advance: advance, changed: changed, begin: begin, tv: hostTV, each: hostEach, one: startOne, join: joinPage, setup: showSetup, leave: leave, role: function () { return role; }, art: art, pause: pause, openZone: openZone, hold: function (v) { if (v != null) held = v; clearTimeout(clock); clearTimeout(botT); } };
     if (window.__KIT_DEMO) { showSetup(); return; }
     var q = new URLSearchParams(location.search), j = q.get('join');
     if (j && /^[a-z]{4}$/i.test(j)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} joinPage(j.toUpperCase()); return; }
