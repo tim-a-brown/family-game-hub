@@ -1191,15 +1191,17 @@ Underlying principles for everything:
     `drGo` opens or shuts it, and `html.dr-on` / `html.dr-up` say it is nearly / fully open. A flick to the top is home.
   - The twelve (`renderMine`, sid `front`): his favorites in his order, whatever the drawer is narrowed to, then `POPULAR` games to fill,
     each with a hollow star to keep it. Hold to arrange works as in any section (`favSid`); one taken out isn't offered back
-    (`gn_pop_off`, this device). Past twelve, Favorites also leads the drawer with all of them (`favMore`). Three by four on
+    (`gn_pop_off`, this device). Past what the front holds (`DR.n`), Favorites also leads the drawer with all of them (`favMore`). Three by four on
     a phone, four by three on an upright tablet, six by two on anything wide.
   - The tray (`#cont-sec`, `renderRail`, `kpLayout`) is one row of cards that slides: your move online (gold), a linked friend's open
     table (green, `tableBox`), then games left part way and online games waiting on someone (`netBox`), newest first. Hidden when
     empty. It took the place of the open tables' banner, the online games' bars and Keep playing's two rows.
-  - **The drawer is wood, and nothing else on the page is** (Tim, 2026-12-30: "make the drawer look distinct from grid"): a grained
-    front with a brass pull over its edge (`.grip`), a dark lining behind, the tabs' strip in the same wood. Its colors are its own in
-    every theme (`--drf` front, `--drh` lit edge, `--dre` outline, `--drw` lining), never the page's.
-  - A screen too short for all of it (`html.fr-tall`) puts the tray above the twelve and lets the twelve scroll.
+  - **The drawer is one flat color, and nothing else on the page has it** (Tim, 2026-12-30: "make the drawer look distinct from
+    grid", then of a wood one, "Gross ... just like a different color or something"): teal in the default look (`--drw`, with
+    `--tabg` for the tabs' strip), deep on a dark page and pale on a light one, plum on Forest's green. No grain, no fittings.
+  - **Clear page over the drawer** (Tim, 2026-12-30: "so that it's clear that their tiles don't continue underneath the drawer"):
+    `--fgap` under the last thing on the front, and only whole rows: `frontRows` counts how many fit (`DR.n`: twelve, or nine or six
+    on a small phone with the tray showing), and the favorites past them lead the drawer. The front itself never scrolls.
   - What the search or a filter finds is in the drawer, so using either opens it first.
 - **Small tiles and binder tabs** (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons
   appropriately so that the distinctive shapes and logos can be seen"; "a locked sidebar to jump to each section instead of
@@ -1213,7 +1215,7 @@ Underlying principles for everything:
     whole grid. `SMALL` holds a simpler drawing for a mark too fine to read this small, `BASED` a mark that keeps its base.
   - Keep playing's cards (`shelfBox`, `.sbox`): the picture of the table with the sticker at its corner, or the sticker alone, over
     the name and where you are.
-  - The tabs (`#tabs`, `renderTabs`): Favorites (past twelve), then `Kit.cats()` in his order, no tab for a hidden or empty
+  - The tabs (`#tabs`, `renderTabs`): Favorites (past what the front holds), then `Kit.cats()` in his order, no tab for a hidden or empty
     section, a dimmed one for a section with nothing to show for the search, the way or the number of players. The page's
     right padding (`--padr`, `--dk-padr`) keeps every tile clear of them, so a tap or a swipe on a tile is never a tab's.
     `tabRead` measures where each section starts once and again only when the page changes size, never as it scrolls; a tap

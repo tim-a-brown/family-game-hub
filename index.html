@@ -1378,19 +1378,18 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
    drawer front's height, --dpad the room under it at the foot of the screen, clear of the rounded corners. */
 :root{--dh:90px;--dpad:max(calc(var(--safe-b) + 6px),18px);--drl:var(--w12,rgba(255,255,255,.14));}
 html[data-theme="light"]{--drl:rgba(20,16,50,.2);} html[data-theme="parchment"]{--drl:rgba(60,40,10,.24);} html.bk{--drl:var(--ink);}
-/* what the drawer is made of (Tim, 2026-12-30: "make the drawer look distinct from grid"): a wooden front with a brass pull, and
-   its lining behind, a wood of its own in every theme, so nothing of it is the page's color. --drf the front, --drh its lit
-   edge, --dre the line round it, --drw the lining */
-:root{--drf:#7d4a2a;--drh:#b97a4b;--dre:#1c0f07;--drw:#241812;--drg:rgba(28,12,2,.17);--tabg:#160e0a;}
-html.bk{--drf:#a5602f;--drh:#d99558;--dre:var(--ink);--drw:#2e1c15;--tabg:#1c110d;}
-html[data-theme="forest"]{--drf:#80502b;--drh:#b9824f;--drw:#21180f;}
-html[data-theme="light"]{--drf:#c98a50;--drh:#eab883;--dre:#5b3516;--drw:#f3e5d3;--drg:rgba(92,46,10,.13);--tabg:#e0c9ae;}
-html[data-theme="parchment"]{--drf:#96592c;--drh:#c98d58;--dre:#40240e;--drw:#dcc394;--tabg:#c4a672;}
+/* the drawer's one flat color (Tim, 2026-12-30: "just like a different color or something, just so it was distinctive from the other
+   background color"): the logo's teal, deep on a dark page and pale on a light one, plum on Forest's green. No texture. */
+:root{--drw:#134f53;--tabg:#0c3538;} html.bk{--drw:#0e7270;--tabg:#094f4e;} html[data-theme="forest"]{--drw:#46306b;--tabg:#2f1f4b;}
+html[data-theme="light"]{--drw:#a9ded8;--tabg:#86c4bd;} html[data-theme="parchment"]{--drw:#a5cdc0;--tabg:#83b1a3;}
 .home{--hl:max(12px,var(--safe-l));--hr:var(--padr);--fpad:max(14px,var(--safe-l),var(--safe-r));padding-top:0;padding-bottom:0;overflow-anchor:none;max-width:none;}
 @media (min-width:700px){:root:not(.hdk) .home{--hl:max(20px,var(--safe-l));--fpad:max(24px,var(--safe-l),var(--safe-r));}}
 :root.hdk .home{--hl:var(--dk-pad,32px);--hr:var(--dk-padr,70px);--fpad:32px;}
+/* (--fgap: clear page between the last thing on the home screen and the drawer. Tim, 2026-12-30: "so that it's clear that their tiles
+   don't continue underneath the drawer") */
+:root{--fgap:30px;} @media (min-width:600px){:root{--fgap:40px;}} @media (max-height:500px){:root{--fgap:18px;}}
 .front{position:sticky;top:0;z-index:1;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;min-height:calc(100vh - var(--dh) - var(--dpad));min-height:calc(100svh - var(--dh) - var(--dpad));
-  margin:0 calc(0px - var(--hr)) 0 calc(0px - var(--hl));padding:calc(var(--safe-t) + 12px) max(var(--fpad),calc((100% - 1320px) / 2)) 14px;}
+  margin:0 calc(0px - var(--hr)) 0 calc(0px - var(--hl));padding:calc(var(--safe-t) + 12px) max(var(--fpad),calc((100% - 1320px) / 2)) var(--fgap);}
 .front > *{flex:none;} .front > .lk-banner{margin:0;} .front > .lk-banner b{white-space:normal;}
 html.dr-up .front{visibility:hidden;}
 .fr-dim{position:absolute;inset:0;z-index:9;background:#05040f;opacity:0;pointer-events:none;}
@@ -1413,8 +1412,6 @@ html.dr-up .front{visibility:hidden;}
 .mine .mt:not(.pop) .fav{display:none;}
 .mine .mt.pop .fav{width:38px;height:36px;padding:6px 7px 0 0;opacity:.95;} .mine .mt.pop .fav .ico{width:17px;height:17px;}
 .mine > .sec.wiggle .mt.pop{opacity:.3;animation:none;pointer-events:none;}
-/* (a screen too short for it all: the tray goes above the twelve, so what is under way is never what is hidden) */
-html.fr-tall .front > :is(.top,.lk-banner){order:-2;} html.fr-tall .front > .tray{order:-1;} html.fr-tall .front > .mine{--tmin:96px !important;}
 @media (max-width:359px){.front{gap:9px;} .front > .mine{--tg:9px;--tf:1;--tn:30px;--tmin:70px;}}
 @media (min-width:600px){.front{gap:18px;} .front > .mine{--tc:4;--tr:3;--tg:18px;--tmax:236px;--tf:1.6;--tn:50px;} .mine .mt{border-radius:20px;} .mine .mt .tx{border-radius:0 0 19px 19px;} html.bk .mine .mt .tx{border-radius:0 0 17px 17px;}}
 @media (min-width:600px) and (min-aspect-ratio:11/10){.front > .mine{--tc:6;--tr:2;--tmax:250px;--tf:1.45;}}
@@ -1452,22 +1449,17 @@ html.bk .tray{background:#1a1638;}
 
 /* the drawer's front: a handle over the search, how many are playing and Surprise */
 #filters{position:sticky;top:var(--safe-t);bottom:var(--dpad);z-index:20;display:block;box-sizing:border-box;pointer-events:auto;margin:0 calc(0px - var(--hr)) 0 calc(0px - var(--hl));padding:0 max(16px,var(--safe-r)) 12px max(16px,var(--safe-l));
-  --grain:repeating-linear-gradient(177.6deg,var(--drg) 0 2px,transparent 2px 9px,var(--drg) 9px 10px,transparent 10px 23px);
-  border-radius:20px 20px 0 0;background:var(--grain),var(--drf);box-shadow:inset 0 3px 0 var(--drh),0 0 0 2.5px var(--dre),0 -9px 0 rgba(0,0,0,.34),0 -14px 18px -6px rgba(0,0,0,.6);}
-#filters::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:calc(var(--dpad) + 2px);background:var(--grain),var(--drf);transition:opacity .16s;}
+  border-radius:26px 26px 0 0;background:var(--drw);box-shadow:0 -2px 0 var(--drl),0 -14px 26px -14px rgba(0,0,0,.7);}
+#filters::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:calc(var(--dpad) + 2px);background:var(--drw);transition:opacity .16s;}
 html.dr-on #filters::after{opacity:0;pointer-events:none;}
-html.dr-up #filters{border-radius:0;box-shadow:0 2.5px 0 var(--dre),0 10px 14px -4px rgba(0,0,0,.45);}
-#dr-cap{position:fixed;z-index:19;left:0;right:0;top:0;height:calc(var(--safe-t) + 1px);background:var(--drf);opacity:0;pointer-events:none;} html.dr-up #dr-cap{opacity:1;pointer-events:auto;}
-.grip{display:grid;place-items:center;width:100%;height:30px;margin:0;padding:0;border:0;background:none;color:#2b1a00;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;}
-.grip::before{content:"";position:absolute;inset:-14px 0 -2px;}
-/* (the pull: a brass plate standing over the drawer's edge while it is shut, and on the front once it is open) */
-.grip > span{position:relative;display:grid;place-items:center;box-sizing:border-box;width:104px;height:28px;border:2.5px solid var(--dre);border-radius:9px 9px 14px 14px;background:linear-gradient(180deg,#ffe892 0 22%,#f5bd3c 22% 72%,#c98a1c 72%);box-shadow:0 4px 0 rgba(20,8,0,.4);transform:translateY(-11px);transition:transform .22s cubic-bezier(.3,.7,.2,1);}
-.grip > span::before,.grip > span::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:rgba(60,32,0,.6);} .grip > span::before{left:9px;} .grip > span::after{right:9px;}
-html.dr-on .grip > span{transform:translateY(-1px);} .grip:active > span{filter:brightness(.92);}
-.grip svg{width:32px;height:13px;overflow:visible;transition:transform .28s cubic-bezier(.3,1.4,.5,1);animation:gripUp 1.3s ease-in-out .9s 3;}
+html.dr-up #filters{border-radius:0;box-shadow:0 2px 0 var(--drl);}
+#dr-cap{position:fixed;z-index:19;left:0;right:0;top:0;height:calc(var(--safe-t) + 1px);background:var(--drw);opacity:0;pointer-events:none;} html.dr-up #dr-cap{opacity:1;pointer-events:auto;}
+.grip{display:grid;place-items:center;width:100%;height:30px;margin:0;padding:0;border:0;background:none;color:var(--text);cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;}
+.grip::before{content:"";position:absolute;inset:-12px 0 -2px;}
+.grip svg{width:34px;height:14px;overflow:visible;transition:transform .28s cubic-bezier(.3,1.4,.5,1);animation:gripUp 1.3s ease-in-out .9s 3;}
 html.dr-on .grip svg{transform:rotateX(180deg);animation:none;}
-@keyframes gripUp{0%,100%{translate:0 0;}45%{translate:0 -3px;}}
-@media (prefers-reduced-motion:reduce){.grip svg,.grip > span{animation:none;transition:none;}}
+@keyframes gripUp{0%,100%{translate:0 0;}45%{translate:0 -5px;}}
+@media (prefers-reduced-motion:reduce){.grip svg{animation:none;transition:none;}}
 #filters .srow{height:48px;max-width:760px;margin:0 auto;} #filters .secs{max-width:760px;margin:10px auto 2px;box-sizing:border-box;}
 html:root:not(.bk):not(.ng-x) #filters .search .input,html:not(.bk) #filters .secb:not(.on),html:not(.bk) #filters .secs button:not(.on){background:var(--bg-2);}
 html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{cursor:text;}
@@ -1481,10 +1473,10 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
 /* a phone held sideways: a slimmer front, the tabs the whole height beside it, the tray's name beside its cards */
 @media (max-height:500px){
   :root{--dh:70px;--dpad:max(calc(var(--safe-b) - 4px),12px);}
-  .grip{height:18px;} .grip > span{height:22px;transform:translateY(-8px);} html.dr-on .grip > span{height:18px;transform:translateY(0);} .grip svg{height:9px;} #filters{padding-bottom:6px;border-radius:20px 20px 0 0;} #filters .srow{height:46px;} .filters .srow :is(.surprise,.secb){min-height:46px;}
+  .grip{height:18px;} .grip svg{height:11px;} #filters{padding-bottom:6px;border-radius:20px 20px 0 0;} #filters .srow{height:46px;} .filters .srow :is(.surprise,.secb){min-height:46px;}
   html.dr-on #filters{padding-right:calc(var(--hr) + 4px);} #filters .secs{padding-right:0;} #tabs{top:0;}
-  .front{gap:9px;padding-top:7px;padding-bottom:9px;} .front .top :is(.vbtn,.me,.logo){width:34px;height:34px;} :root:not(.ng-x) .front .top h1{font-size:1.35rem;} .front .top .hi{display:none;}
-  .mine > .sec > .sec-h{top:5px;height:36px;} .front > .mine{--tg:10px;--tmin:70px;--tmax:130px;--tf:1;--tn:27px;} .front:has(> .tray:not([hidden])) > .mine{--gp:8px;} .mine .mt{border-radius:14px;} .mine .mt .gi{padding-bottom:3px;} .mine .mt .tx{border-radius:0 0 13px 13px;} html.bk .mine .mt .tx{border-radius:0 0 11px 11px;}
+  .front{gap:9px;padding-top:7px;} .front .top :is(.vbtn,.me,.logo){width:34px;height:34px;} :root:not(.ng-x) .front .top h1{font-size:1.35rem;} .front .top .hi{display:none;}
+  .mine > .sec > .sec-h{top:5px;height:36px;} .front > .mine{--tg:10px;--tmin:62px;--tmax:130px;--tf:1;--tn:27px;} .front:has(> .tray:not([hidden])) > .mine{--gp:8px;} .mine .mt{border-radius:14px;} .mine .mt .gi{padding-bottom:3px;} .mine .mt .tx{border-radius:0 0 13px 13px;} html.bk .mine .mt .tx{border-radius:0 0 11px 11px;}
   .tray{display:flex;align-items:center;gap:12px;padding:0 10px 0 12px;} .tray[hidden]{display:none;} :root .tray .sec-h{flex:none;margin:0;} :root:root .tray .sec-h::before{display:none;} .tray .rail{flex:1;min-width:0;} .tray .sec-h :is(.n,h2){display:none;} html.bk:root:root .tray .sec-h h2{display:none;}
   :root.look:not(.ng-x) .tray .sbox .art{height:36px;} :root.look:not(.ng-x) .tray .shelf-w > .shelf{padding-bottom:5px;} .sbox .nav .avatar{width:24px;height:24px;}
   .drawer.finding{padding-top:6px;} .drawer.finding #list > .sec:first-child{margin-top:0;} .drawer.finding .sec-h{margin-bottom:4px;} .drawer.finding .mts{padding-top:7px;}
@@ -2129,19 +2121,19 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
   // ==DRAWER== The home screen's twelve and the drawer (Tim, 2026-12-30: "Nine and a drawer", "more like 12 in a drawer with
   // a little smaller tiles"; the CSS's ==DRAWER== says how it lies). The page's own scroll is the drawer: at DR.s it is
   // shut and at DR.d its front is at the top of the screen. Let go in between and it goes on the way it was going.
-  var DR = { s: 0, d: 0, top: 0, head: 90, y: 0, dir: 0, touch: 0, t: 0, run: 0, raf: 0 }, FRONT_N = 12;
+  var DR = { s: 0, d: 0, top: 0, head: 90, y: 0, dir: 0, touch: 0, t: 0, run: 0, raf: 0, n: 12 };
   // what fills the home screen while there are fewer than twelve favorites: games most people know, of every kind
   var POPULAR = ['yahtzee', 'solitaire', 'wordle', 'poker', 'connectfour', 'spanishone', 'crossyroad', 'battleship', 'chess', 'trivia', 'spellingbee', 'monopoly', 'blackjack', 'pinball', 'farkle', 'flip7', 'checkers', 'sudoku', 'tetris', 'dominoes', 'phase10', 'hearts', 'minigolf', 'wheeloffortune', 'scrabble', 'roulette', 'mancala', 'boggle'];
   function shownAll() { return GAMES.filter(function (g) { return !g.hidden && (!Kit.catOn || Kit.catOn(g.cat)) && (!Kit.gameOn || Kit.gameOn(g)); }); }
-  function favMore() { return shownAll().filter(isFav).length > FRONT_N; }   // (more than the home screen holds: all of them lead the drawer)
+  function favMore() { return shownAll().filter(isFav).length > DR.n; }   // (more than the home screen holds: all of them lead the drawer)
   // (a favorite taken out by hand never comes straight back as one of the popular ones)
   function popOff(id, on) { var l = []; try { l = JSON.parse(get('gn_pop_off', '[]')); if (!Array.isArray(l)) l = []; } catch (e) { l = []; } if (id == null) return l; l = l.filter(function (x) { return x !== id; }); if (on) l.push(id); try { LS.setItem('gn_pop_off', JSON.stringify(l.slice(-40))); } catch (e) {} }
   var mineSig = '';
   function renderMine(soft) {
-    var all = shownAll(), favs = all.filter(isFav).sort(function (a, b) { return favIndex(a) - favIndex(b); }).slice(0, FRONT_N), by = {};
+    var all = shownAll(), favs = all.filter(isFav).sort(function (a, b) { return favIndex(a) - favIndex(b); }).slice(0, DR.n), by = {};
     all.forEach(function (g) { by[g.id] = g; });
     var out = popOff();
-    var pop = POPULAR.map(function (id) { return by[id]; }).filter(function (g) { return g && favs.indexOf(g) < 0 && out.indexOf(g.id) < 0; }).concat(all.filter(function (g) { return favs.indexOf(g) < 0 && out.indexOf(g.id) < 0 && POPULAR.indexOf(g.id) < 0 && g.cat !== 'tools'; })).slice(0, FRONT_N - favs.length);
+    var pop = POPULAR.map(function (id) { return by[id]; }).filter(function (g) { return g && favs.indexOf(g) < 0 && out.indexOf(g.id) < 0; }).concat(all.filter(function (g) { return favs.indexOf(g) < 0 && out.indexOf(g.id) < 0 && POPULAR.indexOf(g.id) < 0 && g.cat !== 'tools'; })).slice(0, DR.n - favs.length);
     var s = el('section', { class: 'sec favs', 'data-sid': 'front', 'aria-label': 'Favorites' }), h = el('div', { class: 'sec-h' }), list = el('div', { class: 'list mts' });
     favs.forEach(function (g) { list.appendChild(miniTile(g, true)); });
     pop.forEach(function (g) { var t = miniTile(g, false); t.classList.add('pop'); list.appendChild(t); });
@@ -2152,13 +2144,22 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
     if (soft && sig === mineSig && box.firstChild) return;
     mineSig = sig; box.innerHTML = ''; box.appendChild(s);
   }
+  // how many of the twelve this screen holds in whole rows, with the tray and the clear page over the drawer counted: a small
+  // phone shows nine or six and the rest of his favorites lead the drawer, so no tile is ever cut by its edge
+  function frontRows() {
+    var f = $('front'), m = $('mine'), l = m.querySelector('.mts'); if (!l) return;
+    var cs = getComputedStyle(l), cols = cs.gridTemplateColumns.split(' ').length, g = parseFloat(cs.rowGap) || 0, least = parseFloat(getComputedStyle(m).getPropertyValue('--tmin')) || 70;
+    var room = parseFloat(getComputedStyle(f).minHeight) - (f.offsetHeight - m.offsetHeight), full = Math.round(12 / cols), rows = Math.max(1, Math.min(full, Math.floor((room + g + 1) / (least + g))));
+    m.style.setProperty('--tr', rows);
+    if (rows * cols !== DR.n) { DR.n = rows * cols; render(); }
+  }
   function drMeasure() {
+    frontRows();
     var f = $('filters'), cs = getComputedStyle(f), was = DR.d, h = $('front').offsetHeight, y = window.scrollY;
     DR.head = f.offsetHeight - ($('secs').hidden ? 0 : $('secs').offsetHeight + 12);
     DR.top = parseFloat(cs.top) || 0; DR.d = Math.round(h - DR.top);
     DR.s = Math.max(0, Math.round(h - (innerHeight - DR.head - (parseFloat(cs.bottom) || 0))));
     if (DR.s < 3) DR.s = 0;
-    document.documentElement.classList.toggle('fr-tall', DR.s > 0);
     $('front').style.top = -DR.s + 'px';
     if (was && was !== DR.d && y >= was - 1) window.scrollTo(0, y + DR.d - was);   // (the home screen behind it grew or shrank: what you are looking at stays)
     drFrame();
@@ -2212,7 +2213,7 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
     }, { passive: true, capture: true });
   });
   window.addEventListener('wheel', function () { if (DR.run) { cancelAnimationFrame(DR.run); DR.run = 0; } }, { passive: true });
-  $('grip').innerHTML = '<span><svg viewBox="0 0 34 14" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 17 3l13 8"/></svg></span>';
+  $('grip').innerHTML = '<svg viewBox="0 0 34 14" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 17 3l13 8"/></svg>';
   $('grip').addEventListener('click', function () { var on = document.documentElement.classList.contains('dr-on'); Kit.sfx('tap'); Kit.haptic('light'); drGo(!on); });
   // the search on the home screen: the drawer comes up first, then the box is ready to type in, so nothing it finds is hidden
   $('search').addEventListener('click', function (e) { if (e.target.closest('.x') || document.activeElement === q) return; drOpen(function () { q.focus({ preventScroll: true }); }); });
@@ -3938,7 +3939,7 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
 
   document.addEventListener('fghsync:updated', function () { render(true); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) render(true); openDailyIfAsked(); });
-  render();
+  render(); drMeasure();
   // a daily puzzle's win screen sends players back here with "Daily puzzles": reopen the list
   function openDailyIfAsked() {
     var go = false; try { go = sessionStorage.getItem('fgh_open_daily') === '1'; sessionStorage.removeItem('fgh_open_daily'); } catch (e) {}
