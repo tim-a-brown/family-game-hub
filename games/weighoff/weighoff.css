@@ -411,3 +411,8 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .tall .wo-clue .wo-say{left:auto;right:88%;bottom:72%;max-width:calc(var(--u)*17);font-size:calc(var(--u)*2.6);}
 .tall .wo-clue .wo-say::after{left:auto;right:calc(var(--u)*-1.45);border-width:calc(var(--u)*.45) calc(var(--u)*.45) 0 0;}
 .tall .wo-clue .who{bottom:calc(var(--u)*-3) !important;}
+/* Read from the couch, fifteen feet from a fifty-inch TV: nothing that has to be read is under 4.4 units (53 px at 1080) */
+.wide .wo-pen .wo-fl{--fs:4.4;}
+.wide .wo-pen .wo-pts{font-size:min(calc(var(--u)*4.8),30cqw) !important;bottom:calc(100% - var(--u)*6.4) !important;}
+.wide .wo-pen .home .wo-pts{bottom:calc(100% - var(--u)*.4) !important;}
+.wide .wo-clue .who > b{font-size:calc(var(--u)*4);}
