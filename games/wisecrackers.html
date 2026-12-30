@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wisecrackers</title>
+<link rel="stylesheet" href="../kit.css">
+<link rel="stylesheet" href="couch/couch.css">
+<link rel="stylesheet" href="wisecrackers/wisecrackers.css">
+<script src="../sync.js"></script>
+<script src="../games.js"></script>
+<script src="../game-icons.js"></script>
+<script src="../kit.js"></script>
+<script src="../hist.js"></script>
+<script src="../players.js"></script>
+<script src="../online.js"></script>
+<script src="../qr.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<!-- Wisecrackers: a party game for the TV, with phones as the controllers. The shell is games/couch/; the rules, the
+     punchlines, the characters and the scenes are games/wisecrackers/ (CLAUDE.md, "The couch games"). -->
+<script src="couch/core.js"></script>
+<script src="couch/sound.js"></script>
+<script src="couch/couch.js"></script>
+<script src="wisecrackers/data.js"></script>
+<script src="wisecrackers/core.js"></script>
+<script src="wisecrackers/art.js"></script>
+<script src="wisecrackers/show.js"></script>
+<script>Couch.run(WiseShow.def);</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+// That's the Spot!, the rules (plain JSON, no page). A very long dog lies between two ideas and itches somewhere along his
+// back: one player knows exactly where, and gives a clue that belongs at that spot. Everybody else sends a flea to where
+// they think it is; the closer the flea, the more it scores. Round 1 the clue is written, round 2 it is drawn, round 3 it
+// is one drawing that has to land between two different things, for double points.
+//   spot and guesses run from 0 (the nose, idea a) to 100 (the tail, idea b)
+(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('../couch/core.js'), require('./data.js')); else root.SpotCore = make(root.CouchCore, root.SPOT_DATA); })(typeof self !== 'undefined' ? self : this, function (C, D) {
+  'use strict';
+  var KINDS = ['', 'write', 'draw', 'mash'], MAXLEN = 60, BIG_WIN = 500, BIG_LOSE = 300;
+  // how far off, what it scores: right on the spot, next to it, near, in the neighborhood
+  var BANDS = [[4, 500, 'spot'], [10, 300, 'close'], [18, 150, 'near'], [28, 50, 'far']];
+  function band(d) { for (var i = 0; i < BANDS.length; i++) if (d <= BANDS[i][0]) return BANDS[i]; return [100, 0, 'miss']; }
+  function secs(G, a, b) { var t = String(G.opts.timer); return t === '0' ? 0 : (t === 'slow' ? b : a) * 1000; }
+  function mult(G) { return G.round === 3 ? 2 : 1; }
+  function begin(G) {
+    G.round = 0; G.stat = {}; G.log = []; G.art = {};
+    G.players.forEach(function (p, i) { p.score = 0; p.was = 0; p.from = 0; stat(G, i); });
+    nextRound(G);
+  }
+  function stat(G, i) { return G.stat[i] || (G.stat[i] = { spot: 0, off: 0, n: 0, clue: 0, big: 0 }); }
+  function nextRound(G) { G.round++; G.kind = KINDS[G.round]; C.go(G, 'ready', 26000); }
+  function aSpot() { return 6 + C.rnd(89); }
+  function deal(G) {
+    var on = C.shuffle(C.dealt(G)), k = G.kind;
+    G.c = []; G.at = -1; G.draft = {}; G.art = {};
+    var people = on.filter(function (i) { return !G.players[i].cpu; }), bots = on.filter(function (i) { return G.players[i].cpu; });
+    if (k === 'write') {
+      var w = C.fresh(on.length, D.write.length, G.seenW); G.newW = w;
+      on.forEach(function (i, n) {
+        var s = D.write[w[n]], c = { i: i, k: k, ask: s[0], a: s[1], b: s[2], spot: aSpot(), text: null };
+        if (G.players[i].cpu) { var x = C.pick(s.slice(3)); c.hint = x[0]; c.spot = Math.max(2, Math.min(98, x[1] + C.rnd(5) - 2)); }
+        G.c.push(c);
+      });
+    } else if (k === 'draw') {
+      var dr = C.fresh(people.length, D.draw.length, G.seenR), bd = C.shuffle(D.botDraw).slice(0, bots.length); G.newR = dr;
+      people.forEach(function (i, n) { var s = D.draw[dr[n]]; G.c.push({ i: i, k: k, ask: s[0], a: s[1], b: s[2], spot: aSpot(), art: null }); });
+      bots.forEach(function (i, n) { var s = bd[n % bd.length]; G.c.push({ i: i, k: k, ask: s[1], a: s[2], b: s[3], spot: aSpot(), art: null, bd: s[0] }); });
+    } else {
+      var ids = C.fresh(people.length * 2, D.things.length, G.seenT), bm = C.shuffle(D.botMash).slice(0, bots.length); G.newT = ids;
+      people.forEach(function (i, n) {
+        var a = D.things[ids[n * 2]], b = D.things[ids[n * 2 + 1]];
+        // (15 to 85: a drawing has to have some of both in it)
+        G.c.push({ i: i, k: k, ask: '', a: a, b: b, spot: 15 + C.rnd(71), art: null });
+      });
+      bots.forEach(function (i, n) { var s = bm[n % bm.length]; G.c.push({ i: i, k: k, ask: '', a: s[1], b: s[2], spot: 15 + C.rnd(71), art: null, bd: s[0] }); });
+    }
+    G.c = C.shuffle(G.c); G.c.forEach(function (c) { c.g = {}; });
+  }
+  function mine(G, i) { return (G.c || []).filter(function (c) { return c.i === i; })[0]; }
+  function made(c) { return c.k === 'write' ? c.text !== null : c.art !== null; }
+  function nextClue(G) {
+    G.at++;
+    while (G.at < G.c.length && !(G.c[G.at].k === 'write' ? G.c[G.at].text : G.c[G.at].art)) G.at++;
+    if (G.at >= G.c.length) { if (G.round >= 3) finish(G); else C.go(G, 'scores', 7500 + 350 * G.players.length); return; }
+    var c = G.c[G.at];
+    C.go(G, 'show', c.k === 'write' ? 4200 + Math.min(2400, c.text.length * 40) : 5600);
+  }
+  function guessers(G) { var c = G.c[G.at]; return C.range(G.players.length).filter(function (i) { return !G.players[i].left && i !== c.i; }); }
+  function reveal(G) {
+    var c = G.c[G.at], x = mult(G), hit = 0, near = 0;
+    guessers(G).forEach(function (i) { var d = (G.draft[i] || {}).g; if (!c.g[i] && d) c.g[i] = { v: d.v, big: d.big }; });
+    Object.keys(c.g).forEach(function (i) {
+      var g = c.g[i], d = Math.abs(g.v - c.spot), b = band(d);
+      g.tier = b[2]; g.pts = b[1] * x;
+      if (g.big) g.pts += (d <= 10 ? BIG_WIN : -BIG_LOSE) * x;
+      if (d <= 4) hit++; if (d <= 10) near++;
+      G.players[i].score = Math.max(0, G.players[i].score + g.pts);
+      var s = stat(G, i); s.off += d; s.n++; if (d <= 4) s.spot++; if (g.big && d <= 10) s.big++;
+    });
+    // a good clue pays the one who gave it: for every flea on the spot or next to it
+    c.pts = (near * 100 + hit * 50) * x;
+    G.players[c.i].score += c.pts; stat(G, c.i).clue += near;
+    G.log.push({ r: G.round, i: c.i, a: c.a, b: c.b, ask: c.ask, t: c.text || '', s: c.spot, g: Object.keys(c.g).map(function (i) { return i + ':' + Math.round(c.g[i].v); }).join(',') });
+    C.go(G, 'reveal', 10200 + 130 * Object.keys(c.g).length);
+  }
+  function finish(G) { C.go(G, 'crown', 14000 + 600 * Math.min(8, G.players.length)); }
+  function next(G) {
+    switch (G.phase) {
+      case 'ready': G.players.forEach(function (p) { p.was = p.score; }); deal(G); C.go(G, 'make', G.kind === 'write' ? secs(G, 75, 150) : secs(G, 100, 200)); break;
+      case 'make': G.c.forEach(function (c) { if (!made(c)) { var d = G.draft[c.i] || {}; if (c.k === 'write') c.text = d.text || ''; else c.art = ''; } }); G.draft = {}; nextClue(G); break;
+      case 'show': C.go(G, 'guess', secs(G, 25, 50)); break;
+      case 'guess': reveal(G); G.draft = {}; break;
+      case 'reveal': nextClue(G); break;
+      case 'scores': nextRound(G); break;
+      case 'crown': C.go(G, 'over', 0); break;
+    }
+    return G;
+  }
+  function need(G, i) {
+    var p = G.players[i]; if (!p || p.left) return null;
+    if (G.phase === 'ready') return C.readyNeed(G, i);
+    if (G.phase === 'make') { var c = mine(G, i); return c && !made(c) ? (c.k === 'write' ? 'write' : 'draw') : null; }
+    if (G.phase === 'guess') return i !== G.c[G.at].i && !G.c[G.at].g[i] ? 'guess' : null;
+    return null;
+  }
+  function num(v) { v = +v; return v >= 0 && v <= 100 ? Math.round(v * 10) / 10 : null; }
+  function act(G, i, a) {
+    if (!a) return false;
+    if (a.t === 'ready' && G.phase === 'ready') return C.readyAct(G, i);
+    var n = need(G, i), c;
+    if (n === 'write') {
+      if (a.t === 'draft') { G.draft[i] = { text: C.clean(a.a, MAXLEN) }; return 'quiet'; }
+      if (a.t === 'ans' && C.clean(a.a)) { mine(G, i).text = C.clean(a.a, MAXLEN); return true; }
+    }
+    if (n === 'draw' && a.t === 'art' && typeof a.s === 'string' && a.s.length > 3 && a.s.length < 60000) {
+      c = mine(G, i); c.art = 'r' + G.round + 'p' + i; G.art[c.art] = a.s; return true;
+    }
+    if (n === 'draw' && a.t === 'bd') { c = mine(G, i); if (!c.bd) return false; c.art = 'r' + G.round + 'p' + i; G.art[c.art] = '*' + c.bd + ',' + c.spot + ',' + C.rnd(9999); return true; }
+    if (n === 'guess' && num(a.v) !== null) {
+      if (a.t === 'draft') { G.draft[i] = { g: { v: num(a.v), big: !!a.big } }; return 'quiet'; }
+      if (a.t === 'guess') { G.c[G.at].g[i] = { v: num(a.v), big: !!a.big }; return true; }
+    }
+    return false;
+  }
+  function bot(G, i) {
+    var n = need(G, i);
+    if (n === 'write') return { t: 'ans', a: mine(G, i).hint };
+    if (n === 'draw') return { t: 'bd' };
+    if (n === 'guess') { var s = G.c[G.at].spot, off = (Math.random() + Math.random() + Math.random() - 1.5) * 34; return { t: 'guess', v: Math.max(1, Math.min(99, s + off)), big: Math.random() < .14 }; }
+    return null;
+  }
+  function botWait(G) { return G.phase === 'make' ? [3000, 14000] : [2000, 7500]; }
+  function pub(G) {
+    var P = { phase: G.phase, k: G.k, sk: G.phase + G.k, round: G.round, rounds: 3, kind: G.kind, x: mult(G), players: G.players.map(function (p, i) { return Object.assign(C.face(G, i), { was: p.was, left: !!p.left }); }) };
+    if (G.phase === 'ready') P.ready = C.readyList(G);
+    else if (G.phase === 'make') { P.todo = {}; G.c.forEach(function (c) { P.todo[c.i] = [made(c) ? 1 : 0, 1]; }); }
+    else if (G.phase === 'show' || G.phase === 'guess' || G.phase === 'reveal') {
+      var c = G.c[G.at]; P.sk = 'c' + G.round + '-' + G.at; P.n = [G.at + 1, G.c.length]; P.by = c.i; P.ask = c.ask; P.a = c.a; P.b = c.b; P.text = c.text; P.art = c.art || null;
+      P.guessers = guessers(G); P.locked = Object.keys(c.g).map(Number); P.big = P.locked.filter(function (i) { return c.g[i].big; });
+      if (G.phase === 'reveal') { P.spot = c.spot; P.g = Object.keys(c.g).map(function (i) { return Object.assign({ i: +i }, c.g[i]); }); P.pts = c.pts; }
+    } else if (G.phase === 'crown' || G.phase === 'over') { P.sk = 'crown'; var r = C.ranks(G); P.order = r.order; P.place = r.place; P.awards = awards(G); }
+    return P;
+  }
+  function awards(G) {
+    var out = [], best = function (f, id, min) { var t = -1, w = -1, tie = false; G.players.forEach(function (p, i) { var x = f(stat(G, i), i); if (x > t) { t = x; w = i; tie = false; } else if (x === t) tie = true; }); if (w >= 0 && t >= min && !tie) out.push({ id: id, i: w, n: t }); };
+    best(function (s) { return s.spot; }, 'spot', 1);
+    best(function (s) { return s.clue; }, 'clue', 2);
+    best(function (s) { return s.big; }, 'big', 1);
+    best(function (s) { return s.n ? s.off / s.n : 0; }, 'lost', 22);
+    return out.slice(0, 3);
+  }
+  function you(G, i) {
+    var n = need(G, i), y = { need: n, round: G.round, kind: G.kind, x: mult(G) };
+    if (G.phase === 'make') { var m = mine(G, i); if (m) { y.ask = m.ask; y.a = m.a; y.b = m.b; y.spot = m.spot; y.max = MAXLEN; y.draft = (G.draft[i] || {}).text || ''; } }
+    else if (G.phase === 'show' || G.phase === 'guess' || G.phase === 'reveal') {
+      var c = G.c[G.at]; y.ask = c.ask; y.a = c.a; y.b = c.b; y.text = c.text; y.art = c.art || null; y.by = c.i; y.mine = c.i === i; y.byName = G.players[c.i].name;
+      if (c.g[i]) y.g = { v: c.g[i].v, big: c.g[i].big };
+      if (y.mine) y.spot = c.spot;
+      if (G.phase === 'reveal') { y.spot = c.spot; y.pts = y.mine ? c.pts : c.g[i] ? c.g[i].pts : 0; y.tier = c.g[i] ? c.g[i].tier : null; }
+    }
+    return y;
+  }
+  return { MIN: 3, MAX: 12, MAXLEN: MAXLEN, BANDS: BANDS, band: band, begin: begin, next: next, need: need, act: act, bot: bot, botWait: botWait, pub: pub, you: you, awards: awards };
+});

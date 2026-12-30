@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join a game</title>
+<link rel="stylesheet" href="../kit.css">
+<script src="../sync.js"></script>
+<script src="../games.js"></script>
+<script src="../game-icons.js"></script>
+<script src="../kit.js"></script>
+<script src="../online.js"></script>
+<style>
+/* games.timbrown.xyz/join: the four letters on somebody's screen, and straight into that game */
+.jn{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;box-sizing:border-box;}
+.jn .mk{width:92px;height:92px;}
+.jn form{display:flex;flex-direction:column;gap:18px;align-items:center;width:min(360px,100%);}
+.jn .cells{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;}
+.jn .cells i{display:grid;place-items:center;aspect-ratio:.86;border-radius:16px;border:3px solid #0b0a1a;background:#fff8ea;color:#0b0a1a;font:400 3rem/1 var(--display);font-style:normal;box-shadow:0 5px 0 #0b0a1a;}
+.jn .cells i.at{background:var(--acc,#ffd23f);}
+.jn .cells.no{animation:jnno .4s;}
+@keyframes jnno{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.jn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;}
+.jn .btn{width:100%;}
+html.k-kb .jn{min-height:var(--vvh,60dvh);gap:14px;padding:12px 24px;}
+html.k-kb .jn .mk{display:none;}
+@media (prefers-reduced-motion:reduce){.jn .cells.no{animation:none;}}
+</style>
+</head>
+<body>
+<main class="jn" data-osk-view>
+  <div class="mk" id="mk" aria-hidden="true"></div>
+  <form id="f" autocomplete="off">
+    <div class="cells" id="cells"><i></i><i></i><i></i><i></i><input id="c" type="text" maxlength="4" autocapitalize="characters" data-osk="letters" data-osk-space="off" enterkeyhint="go" aria-label="The four letters on the screen"></div>
+    <button class="btn btn-primary btn-lg" type="submit" id="go">Join</button>
+  </form>
+</main>
+<script>
+(function () {
+  'use strict';
+  var inp = document.getElementById('c'), cells = document.getElementById('cells'), go = document.getElementById('go'), busy = false;
+  document.getElementById('mk').innerHTML = '<img src="/img/home-icon-180.png" alt="" width="92" height="92" style="border-radius:22px;display:block">';
+  function paint() { var v = inp.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (inp.value !== v) inp.value = v; [].forEach.call(cells.querySelectorAll('i'), function (x, k) { x.textContent = v.charAt(k); x.className = k === v.length ? 'at' : ''; }); go.disabled = busy || v.length < 4; }
+  function no(msg) { busy = false; cells.classList.remove('no'); void cells.offsetWidth; cells.classList.add('no'); Kit.haptic('error'); Kit.toast(msg); inp.value = ''; paint(); inp.focus(); }
+  function join() {
+    var v = inp.value; if (busy || v.length < 4) return; busy = true; paint(); inp.blur();
+    Online.transport().get(v).then(function (r) {
+      var g = r && GAMES.filter(function (x) { return x.id === r.game; })[0];
+      if (!g || Date.now() - (r.at || 0) > 300000) return no('Nothing is playing under ' + v + '.');
+      Kit.sfx('good'); location.href = '/games/' + g.play + '.html?online=1&join=' + v;
+    }).catch(function (e) { no(Online.errText(e)); });
+  }
+  inp.addEventListener('input', function () { paint(); if (inp.value.length === 4) join(); });
+  document.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); join(); });
+  paint(); setTimeout(function () { inp.focus(); }, 300);
+})();
+</script>
+</body>
+</html>
