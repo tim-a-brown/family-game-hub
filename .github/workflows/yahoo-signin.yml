@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Keep the code out of the log
-        run: echo "::add-mask::${{ github.event.inputs.code }}"
+        run: jq -r '"::add-mask::" + (.inputs.code | gsub("\\s"; ""))' "$GITHUB_EVENT_PATH"
       - uses: actions/checkout@v4
       - name: Sign in and get the first scores
         run: node scripts/yahoo-fantasy.js

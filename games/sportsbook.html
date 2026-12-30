@@ -2664,15 +2664,23 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
     });
   }
   // ── Fantasy scores (Yahoo), pinned at the end of the strips ─────────────────
-  // fantasy/scores.json is written by the yahoo-fantasy Action every 15 minutes through game windows. One league at a
-  // time in the panel (several take turns); tap it for every matchup in every league.
-  var FURL = 'https://firebasestorage.googleapis.com/v0/b/familygames-da3e5.firebasestorage.app/o/fantasy%2Fscores.json?alt=media';
-  var FK2 = 'sb_fant_off', FANT = lsGet('sb_fant_cache', null), fantI = 0, fantT = 0;
+  // fantasy/owner/scores.json is written by the yahoo-fantasy Action every 15 minutes through game windows. Yahoo's
+  // agreement keeps its data to the owner, so storage.rules answers the owner's Google sign-in alone and the panel shows
+  // for nobody else. The scores stay in memory: nothing is kept on the device or synced. One league at a time in the
+  // panel (several take turns); tap it for every matchup in every league.
+  var FURL = 'https://firebasestorage.googleapis.com/v0/b/familygames-da3e5.firebasestorage.app/o/fantasy%2Fowner%2Fscores.json?alt=media';
+  var FK2 = 'sb_fant_off', FANT = null, fantNo = false, fantI = 0, fantT = 0;
   function fantOn() { try { return localStorage.getItem(FK2) !== '1'; } catch (e) { return true; } }
   function loadFant() {
-    return getJSON(FURL + '&t=' + Math.floor(Date.now() / 60000)).then(function (j) {
-      if (j && j.leagues) { FANT = j; try { localStorage.setItem('sb_fant_cache', JSON.stringify(j)); } catch (e) {} }
-    }, function () {}).then(paintFant);
+    var S = window.FGHSync;
+    if (DEMO || !S || !S.isGoogle || !S.isGoogle()) { FANT = null; paintFant(); return Promise.resolve(); }
+    if (fantNo) return Promise.resolve();
+    return S.idToken().then(function (t) {
+      return fetch(FURL, { cache: 'no-store', headers: { Authorization: 'Firebase ' + t } });
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) { fantNo = true; FANT = null; return null; }   // not the owner: don't ask again
+      return r.ok ? r.json() : null;
+    }).then(function (j) { if (j && j.leagues) FANT = j; }, function () {}).then(function () { paintFant(); });
   }
   function fantLeagues() { return FANT && FANT.leagues ? FANT.leagues.filter(function (L) { return L.matchups && L.matchups.some(function (m) { return m.teams.some(function (t) { return t.mine; }); }); }) : []; }
   function myMatch(L) { return L.matchups.filter(function (m) { return m.teams.some(function (t) { return t.mine; }); })[0]; }
@@ -2716,6 +2724,7 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
       if (L.url) g.appendChild(el('a', { class: 'open', href: L.url, target: '_blank', rel: 'noopener', text: 'Open in Yahoo' }));
       box.appendChild(g);
     });
+    box.appendChild(el('a', { class: 'open', href: 'https://sports.yahoo.com/fantasy/', target: '_blank', rel: 'noopener', text: 'Fantasy data from Yahoo Fantasy' }));
     if (FANT && FANT.at) box.appendChild(el('p', { class: 'muted', style: { fontSize: '.78rem', margin: '4px 0 0' }, text: 'Updated ' + new Date(FANT.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) }));
     Kit.sheet({ title: 'Fantasy', node: box, actions: [{ label: 'Done', cls: 'btn-soft' }] });
   }

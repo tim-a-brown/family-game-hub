@@ -33,11 +33,15 @@ service firebase.storage {
       allow read: if true;
       allow write: if false;
     }
-    // Fantasy scores for the Sportsbook's tickers (written by the yahoo-fantasy Action). Only the scores file: the
-    // Yahoo login beside it (fantasy/private/) matches no rule, so it stays closed to everyone but the service account
-    match /fantasy/scores.json {
-      allow read: if true;
-      allow write: if false;
+    // Fantasy scores for the Sportsbook's tickers (written by the yahoo-fantasy Action). Yahoo's agreement keeps its data
+    // to the owner, so the only reader is the owner's Google sign-in, known by the SHA-256 of its address (the same
+    // OWNER as functions/index.js). The Yahoo login (fantasy/private/) matches no rule: closed to every sign-in
+    match /fantasy/owner/scores.json {
+      allow get: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && hashing.sha256(request.auth.token.email.lower()).toHexString().lower() == 'b8736d5a5c9be8c59da9e6774384f87d92dfada0e77b86795b402ce390253016';
+      allow list, write: if false;
     }
     // TURN logins for online games (they expire within a day; written by the turn-credentials Action)
     match /online/ice.js {

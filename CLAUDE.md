@@ -4374,6 +4374,10 @@ Underlying principles for everything:
   (`online/ice.json`, refreshed every six hours by `turn-credentials.yml` from Cloudflare; secrets
   `CF_TURN_KEY_ID`, `CF_TURN_API_TOKEN`). It also holds every Sportsbook league's team list (`sportsbook/teams.json`, saved weekly by
   `sports-teams.yml` from ESPN, so My teams works out of season).
+  **Fantasy scores** (`scripts/yahoo-fantasy.js`, `yahoo-fantasy.yml`; Tim, 2026-12-30: "Yes, only for me"): Yahoo's
+  agreement keeps its data to the owner, so `fantasy/owner/scores.json` opens to the owner's Google sign-in alone
+  (storage.rules), the page keeps it in memory only, and the Action never prints anything Yahoo sent (its logs are
+  public). Never write a public copy.
 - Files that must not be public go in Firebase's `hosting.ignore` (`firebase.json`).
 - **Firebase Storage CORS**: the app reads files from Storage with `fetch` (console game lists and game files), which
   needs the bucket's CORS setting from `scripts/storage-cors.json` (applied 2026-10-17). The deploy service account

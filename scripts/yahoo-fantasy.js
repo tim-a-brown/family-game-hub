@@ -1,23 +1,27 @@
 #!/usr/bin/env node
 // Fantasy scores from Yahoo for the Sportsbook's tickers (games/sportsbook.html pins them beside the strips).
 // Every league on the signed-in Yahoo account (football, basketball, baseball, hockey), this week's matchups with
-// points and projections, saved to Firebase Storage fantasy/scores.json (public, read by the game).
+// points and projections, saved to Firebase Storage fantasy/owner/scores.json.
 //
-// The Yahoo login: one sign-in, then kept fresh here. The long-lived login
-// (Yahoo's refresh token) is kept in Storage at fantasy/private/yahoo.json, which nobody but this service account can
-// read (storage.rules has no rule for it, so it's closed).
+// Yahoo's agreement: read-only, for the owner's personal use, never shown to anyone else. So storage.rules opens the
+// scores file to the owner's Google sign-in alone, and nothing Yahoo sends (league, team or player names, scores, ids)
+// is ever printed: this repo and its Action logs are public.
+//
+// The Yahoo login: one sign-in, then kept fresh here. The long-lived login (Yahoo's refresh token) is kept in Storage
+// at fantasy/private/yahoo-data.json, which nobody but this service account can read (no rule matches it).
 //   CODE=<the code Yahoo shows after you approve>  node scripts/yahoo-fantasy.js   one-time sign-in, then a first run
 //   node scripts/yahoo-fantasy.js                                                  the regular run (yahoo-fantasy.yml)
-// The Yahoo app (United Haters League) is shared with the league manager app, so its secret lives in one place: Secret
-// Manager in the ffl-manager project (YAHOO_CLIENT_SECRET), read with this site's deploy service account
-// (claude-deploy@familygames-da3e5, given Secret Manager Secret Accessor on that secret). A YAHOO_CLIENT_SECRET
-// environment variable, when set, is used instead. Needs FIREBASE_SERVICE_ACCOUNT. DRY=1 prints instead of saving.
+// The Yahoo app is United Haters Data (Fantasy Sports, read only), the one Yahoo approved for the Fantasy API. The older
+// United Haters League app is the league manager's sign-in and has no Fantasy access. The secret is in Secret Manager in
+// the ffl-manager project (YAHOO_SCORES_SECRET), read with this site's deploy service account
+// (claude-deploy@familygames-da3e5, given Secret Manager Secret Accessor on that secret). A YAHOO_SCORES_SECRET
+// environment variable, when set, is used instead. Needs FIREBASE_SERVICE_ACCOUNT. DRY=1 prints instead of saving (never in an Action).
 const crypto = require('crypto');
-const BUCKET = 'familygames-da3e5.firebasestorage.app', OUT = 'fantasy/scores.json', TOKEN = 'fantasy/private/yahoo.json';
+const BUCKET = 'familygames-da3e5.firebasestorage.app', OUT = 'fantasy/owner/scores.json', TOKEN = 'fantasy/private/yahoo-data.json';
 // (the client ID isn't secret: it's in every sign-in link)
-const ID = process.env.YAHOO_CLIENT_ID || 'dj0yJmk9NlBURFJPVzYxRzM3JmQ9WVdrOU4xWXhSRVpaVmpnbWNHbzlNQT09JnM9Y29uc3VtZXJzZWNyZXQmc3Y9MCZ4PTkw';
-const SECRET_AT = 'projects/' + (process.env.FFL_PROJECT || 'ffl-manager') + '/secrets/YAHOO_CLIENT_SECRET/versions/latest';
-let SECRET = process.env.YAHOO_CLIENT_SECRET || null;
+const ID = 'dj0yJmk9R0R3cWlUekFFY0RSJmQ9WVdrOWQzaGxUbVJ1VmtrbWNHbzlNQT09JnM9Y29uc3VtZXJzZWNyZXQmc3Y9MCZ4PTAz';
+const SECRET_AT = 'projects/' + (process.env.FFL_PROJECT || 'ffl-manager') + '/secrets/YAHOO_SCORES_SECRET/versions/latest';
+let SECRET = process.env.YAHOO_SCORES_SECRET || null;
 const CODE = (process.env.CODE || '').trim();
 const API = 'https://fantasysports.yahooapis.com/fantasy/v2/';
 
@@ -34,7 +38,7 @@ async function google(scope) {
   if (!r.ok) throw new Error('Google token HTTP ' + r.status);
   return (gTok[scope] = (await r.json()).access_token);
 }
-// the Yahoo app's secret, from the league manager's Secret Manager
+// the Yahoo app's secret, from Secret Manager in the league manager's project
 async function secret() {
   if (SECRET) return SECRET;
   const r = await fetch('https://secretmanager.googleapis.com/v1/' + SECRET_AT + ':access', { headers: { Authorization: 'Bearer ' + await google('https://www.googleapis.com/auth/cloud-platform') } });
@@ -90,10 +94,10 @@ async function y(tok, path) {
   const r = await fetch(API + path + (path.includes('?') ? '&' : '?') + 'format=json', { headers: { Authorization: 'Bearer ' + tok, Accept: 'application/json' } });
   const t = await r.text();
   if (!r.ok) {
-    let why = t.slice(0, 600);
+    let why = 'no reason given';
     try { const e = JSON.parse(t).error; why = (e && (e.description || e.detail)) || why; } catch (e) {}
     const m = /<description>([\s\S]*?)<\/description>/.exec(t); if (m) why = m[1];
-    throw new Error('Yahoo ' + path + ' HTTP ' + r.status + ': ' + String(why).replace(/\s+/g, ' ').trim());
+    throw new Error('Yahoo ' + path.split('/').pop() + ' HTTP ' + r.status + ': ' + String(why).replace(/\s+/g, ' ').replace(/\d+\.l\.\d+[\w.]*/g, '(league)').trim().slice(0, 200));
   }
   return JSON.parse(t).fantasy_content;
 }
@@ -110,21 +114,15 @@ function teamOf(t) {
 
 (async () => {
   const tok = await login();
-  let u;
-  try { u = await y(tok, 'users;use_login=1/games;game_codes=nfl,nba,mlb,nhl/leagues'); }
-  catch (e) {
-    // which Fantasy calls this login can make, to tell a missing permission from a narrower refusal
-    for (const p of ['game/nfl', 'users;use_login=1', 'users;use_login=1/games', 'league/461.l.338028'])
-      await y(tok, p).then(() => console.log('probe ' + p + ': ok'), (x) => console.log('probe ' + x.message));
-    throw e;
-  }
+  const u = await y(tok, 'users;use_login=1/games;game_codes=nfl,nba,mlb,nhl/leagues');
   const user = rec(list(u.users)[0].user), leagues = [];
   list(user.games).forEach((g) => {
     const game = rec(g.game);
     list(game.leagues).forEach((l) => { const L = rec(l.league); if (L.league_key) leagues.push({ L, sport: game.code, season: game.season, over: game.is_game_over == 1 }); });
   });
-  console.log('leagues:', leagues.map((x) => x.sport + ' ' + x.L.name + (x.over ? ' (season over)' : '')).join(', ') || 'none');
+  console.log('leagues: ' + leagues.length);
   const out = [];
+  let failed = 0;
   for (const { L, sport, season, over } of leagues) {
     if (over || L.is_finished == 1) continue;
     try {
@@ -135,13 +133,13 @@ function teamOf(t) {
         return { st: mu.status || null, tie: mu.is_tied == 1, winner: mu.winner_team_key || null, teams };
       }).filter((m) => m.teams.length === 2);
       out.push({ key: L.league_key, name: L.name, sport, season, week: num(sb.week || L.current_week), url: L.url || null, scoring: L.scoring_type || null, matchups });
-    } catch (e) { console.log('skipped ' + L.name + ': ' + e.message); }
+    } catch (e) { failed++; console.log('skipped a league: ' + (/HTTP \d+/.exec(e.message) || ['unexpected answer'])[0]); }
   }
   // your matchup first in each league
   out.forEach((L) => L.matchups.sort((a, b) => (b.teams.some((t) => t.mine) ? 1 : 0) - (a.teams.some((t) => t.mine) ? 1 : 0)));
+  if (failed && !out.length) throw new Error('No league could be read; the last scores stay');
   const doc = { v: 1, at: Date.now(), leagues: out };
-  if (process.env.DRY) { console.log(JSON.stringify(doc, null, 1)); return; }
-  await put(OUT, JSON.stringify(doc), 'no-cache, max-age=0');
-  const mine = out.map((L) => { const m = L.matchups.find((x) => x.teams.some((t) => t.mine)); return m ? L.name + ': ' + m.teams.map((t) => t.name + ' ' + t.pts).join(' vs ') : L.name; });
-  console.log('saved ' + OUT + ': ' + (mine.join('; ') || 'no leagues in season'));
+  if (process.env.DRY && !process.env.GITHUB_ACTIONS) { console.log(JSON.stringify(doc, null, 1)); return; }
+  await put(OUT, JSON.stringify(doc), 'private, no-store');
+  console.log('saved the scores: ' + out.length + (out.length === 1 ? ' league' : ' leagues') + ' in season');
 })().catch((e) => { console.error(e.message); process.exit(1); });
