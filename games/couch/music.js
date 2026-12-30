@@ -61,18 +61,18 @@
 
   // ═══ Weigh Off: a very small brass band, and a music box for thinking ═══
   var MARCH = [['kick', 'x . . . x . . .', .5], ['snare', '. . x . . . x x', .38], ['hat', 'x x x x x x x x', .4]];
-  song('ts_lobby', { bpm: 140, swing: .12, order: 'A A B A', dr: MARCH, sec: {
+  song('wo_lobby', { bpm: 140, swing: .12, order: 'A A B A', dr: MARCH, sec: {
     A: { ch: 'F Dm Gm C7 F Dm C7 F', parts: [['tuba', 'oom', .85, 2], ['organ', 'off', .34, 4]], mel: [['marimba', 'F5 E5 F5 G5 A5 . C6 . | A5 . F5 . D5 . . . | Bb5 A5 G5 A5 Bb5 . D6 . | C6 . Bb5 . G5 . E5 . | F5 E5 F5 G5 A5 . C6 . | D6 . C6 . A5 . F5 . | G5 . E5 . C5 . E5 . | F5 . . . . . . .', .55]] },
     B: { ch: 'Bb Bdim F D7 G7 G7 C7 C7', parts: [['tuba', 'oom', .85, 2], ['organ', 'chop', .24, 4]], mel: [['kazoo', 'D5_ . F5 . Bb5_ . . . | B4_ . D5 . F5_ . . . | C5_ . F5 . A5_ . . . | F#5 . A5 . D5 . . . | B4 D5 F5 . B5 . F5 . | D5 . . . B4 . . . | Bb4 C5 E5 . G5 . E5 . | C5 . D5 . E5 . . .', .5]] } } });
   var CLOCK = [['block', 'x . o . x . o .', .4], ['shake', '. o . x . o . x', .5]];
-  song('ts_make', { bpm: 106, swing: .18, order: 'A B A C', dr: CLOCK, sec: {
+  song('wo_make', { bpm: 106, swing: .18, order: 'A B A C', dr: CLOCK, sec: {
     A: { ch: 'Dm A7 Dm Gm Dm Bb A7 Dm', parts: [['pluck', 'puz', .44, 3], ['bass', 'tip', .55, 2]], mel: [['bell', 'A5 . . . F5 . . . | G5 . . . E5 . C#5 . | D5 . F5 . A5 . . . | Bb5 . . . G5 . . . | . . A5 . . F5 . . | . . D5 . F5 . Bb5 . | A5 . G5 . E5 . C#5 . | D5 . . . . . . .', .5]] },
     B: { ch: 'F C Dm Am Bb F Gm A7', parts: [['marimba', 'turn', .36, 4], ['bass', 'walk', .5, 2]], mel: [['pluck', 'C5 . . A4 . . F4 . | G4 . . . E4 . . . | F4 . . A4 . . D5 . | C5 . . . . . . . | D5 . . Bb4 . . F4 . | A4 . . . C5 . . . | Bb4 . A4 . G4 . D4 . | E4 . . . A4 . . .', .48]] },
     C: { ch: 'Gm C F Bb Edim A7 Dm A7', parts: [['pluck', 'turn', .4, 3], ['bass', 'tip', .55, 2], ['bell', 'drip', .24, 4]], mel: [['marimba', '. . D5 . G5 . . . | . . E5 . G5 . . . | . . C5 . A5 . . . | . . D5 . F5 . . . | E5 . . G5 . . Bb5 . | A5 . . . E5 . . . | F5 . E5 . D5 . . . | . . . . . . . .', .4]] } } });
-  song('ts_guess', { bpm: 126, swing: .08, order: 'A A2', dr: [['kick', 'x . . . x . . .', .5], ['block', 'x . . x . . x .', .5], ['hat', 'x o x o x o x x', .55]], sec: {
+  song('wo_guess', { bpm: 126, swing: .08, order: 'A A2', dr: [['kick', 'x . . . x . . .', .5], ['block', 'x . . x . . x .', .5], ['hat', 'x o x o x o x x', .55]], sec: {
     A: { ch: 'Am G F E7', parts: [['bass', 'pulse', .7, 2], ['organ', 'stab', .3, 4]], mel: [['pluck', 'A4 . C5 . E5 . C5 . | G4 . B4 . D5 . B4 . | F4 . A4 . C5 . A4 . | G#4 . B4 . E5 . . .', .5]] },
     A2: { ch: 'Am G F E7 Dm Am B7 E7', parts: [['bass', 'pulse', .7, 2], ['organ', 'stab', .3, 4], ['marimba', 'puz', .22, 4]], mel: [['bell', 'E5 . . . . . A5 . | D5 . . . . . G5 . | C5 . . . . . F5 . | B4 . . D5 . . G#5 . | A5 . F5 . D5 . . . | E5 . C5 . A4 . . . | D#5 . F#5 . A5 . . . | G#5 . . . . . . .', .4]] } } });
-  song('ts_win', { bpm: 150, swing: .1, order: 'A B', dr: MARCH, sec: {
+  song('wo_win', { bpm: 150, swing: .1, order: 'A B', dr: MARCH, sec: {
     A: { ch: 'Bb Gm Eb F7 Bb G7 C7 F7', parts: [['tuba', 'oom', .9, 2], ['organ', 'off', .36, 4]], mel: [['kazoo', 'Bb4 . D5 F5 Bb5_ . A5 . | G5 . Bb5 . D5_ . . . | Eb5 . G5 . Bb5_ . G5 . | F5 . A5 . C5_ . . . | D5 . F5 . Bb5_ . A5 . | B5 . G5 . F5 . D5 . | E5 . G5 . C6 . Bb5 . | A5 . F5 . C5 . Eb5 .', .62]] },
     B: { ch: 'Eb Edim Bb G7 C7 F7 Bb Bb', parts: [['tuba', 'oom', .9, 2], ['organ', 'chop', .24, 4], ['bell', 'drip', .2, 4]], mel: [['kazoo', 'G5_ . . . Eb5 . Bb4 . | G5_ . . . E5 . C#5 . | F5_ . D5 . Bb4 . D5 . | F5 . D5 . B4 . . . | E5 . G5 . C6 . G5 . | A5 . F5 . Eb5 . C5 . | Bb4 . D5 . F5 . Bb5 . | Bb5_ . . . . . . .', .62]] } } });
   window.CouchMusic = { song: song };

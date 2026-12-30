@@ -2727,7 +2727,7 @@
     applestoapples:{ felt: ['#245069', '#173a4f', '#0f2a3a'], back: ['#b3122e', '#e4475d'], wood: ['#8a4b2a', '#5e2f18'] },
     mindmeld:    { felt: ['#2b3f73', '#1c2b55', '#131e3e'], wood: ['#c39563', '#8f6236'] },
     wisecrackers:{ felt: ['#8a3a22', '#5e2413', '#3d160b'], wood: ['#c98a45', '#8a5522'] },
-    weighoff:{ felt: ['#177f86', '#0f5a60', '#0a3d42'], wood: ['#e0a052', '#9c5a24'] },
+    weighoff:    { felt: ['#2450cf', '#1c3f9e', '#12286b'], wood: ['#c98743', '#7b4524'] },
     bridge:      { felt: ['#1e5a47', '#123d30', '#0b2a20'], back: ['#16264f', '#b48a3c'], wood: ['#5a3a24', '#34200f'] }
   };
   function applyTheme(id) {

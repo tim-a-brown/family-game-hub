@@ -1,17 +1,18 @@
-// Weigh Off, the rules (plain JSON, no page). A very long dog lies between two ideas and itches somewhere along his
-// back: one player knows exactly where, and gives a clue that belongs at that spot. Everybody else sends a flea to where
-// they think it is; the closer the flea, the more it scores. Round 1 the clue is written, round 2 it is drawn, round 3 it
-// is one drawing that has to land between two different things, for double points.
-//   His back has ten notches, 1 at the nose (idea a) to 10 at the tail (idea b). A spot or a guess is kept as the middle of
-//   its notch on a 0 to 100 line: 5, 15, ... 95. Scoring (Tim, 2026-12-30): right on it full points, one notch off half,
-//   two off a little, and a bet on yourself that pays on the spot or one notch off and costs you any farther away
+// Weigh Off, the rules (plain JSON, no page). A giant scale runs between two ideas, with ten notches along it: one player
+// knows the secret notch and gives a clue that belongs there. Everybody else hangs their weight on the notch they think it
+// is; the closer they hang, the more it pays. Round 1 the clue is written, round 2 it is drawn, round 3 it is one drawing
+// that has to land between two different things, for double points.
+//   Notch 1 is at idea a and notch 10 at idea b. A secret notch or a guess is kept as the middle of its notch on a 0 to 100
+//   line: 5, 15, ... 95. Scoring (Tim, 2026-12-30): right on it full points, one notch off less, and less again with every notch,
+//   and a bet on yourself that pays on the notch or one off and costs you any farther away
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('../couch/core.js'), require('./data.js')); else root.WeighCore = make(root.CouchCore, root.WEIGH_DATA); })(typeof self !== 'undefined' ? self : this, function (C, D) {
   'use strict';
   var KINDS = ['', 'write', 'draw', 'mash'], MAXLEN = 60, BIG_WIN = 1000, BIG_LOSE = 500, CLUE = 1000;
-  // how far off (ten to a notch), what it scores
-  var BANDS = [[4, 1000, 'spot'], [14, 500, 'close'], [24, 200, 'near']];
+  // what a guess pays by how many notches off it is, less the farther it hangs (Tim, 2026-12-30: "it scales smaller the
+  // farther you get from the right answer"). Change the numbers here and the show, the rules and the history follow
+  var PAY = [1000, 750, 500, 350, 250, 150, 100, 75, 50, 25];
   function snap(v) { return Math.max(0, Math.min(9, Math.floor(v / 10))) * 10 + 5; }
-  function band(d) { for (var i = 0; i < BANDS.length; i++) if (d <= BANDS[i][0]) return BANDS[i]; return [100, 0, 'miss']; }
+  function band(d) { var n = Math.max(0, Math.min(9, Math.round(d / 10))); return { n: n, pay: PAY[n], tier: n ? n === 1 ? 'close' : 'far' : 'spot' }; }
   function secs(G, a, b) { var t = String(G.opts.timer); return t === '0' ? 0 : (t === 'slow' ? b : a) * 1000; }
   function mult(G) { return G.round === 3 ? 2 : 1; }
   function begin(G) {
@@ -65,13 +66,13 @@
     guessers(G).forEach(function (i) { var d = (G.draft[i] || {}).g; if (!c.g[i] && d) c.g[i] = { v: d.v, big: d.big }; });
     Object.keys(c.g).forEach(function (i) {
       var g = c.g[i], d = Math.abs(g.v - c.spot), b = band(d);
-      g.tier = b[2]; g.pts = b[1] * x;
+      g.tier = b.tier; g.off = b.n; g.pts = b.pay * x;
       if (g.big) g.pts += (d <= 14 ? BIG_WIN : -BIG_LOSE) * x;
       if (d <= 4) hit++; if (d <= 14) near++;
       G.players[i].score = Math.max(0, G.players[i].score + g.pts);
       var s = stat(G, i); s.off += d; s.n++; if (d <= 4) s.spot++; if (g.big && d <= 14) s.big++;
     });
-    // a good clue pays the one who gave it: the share of the fleas that came within a notch
+    // a good clue pays the one who gave it: the share of the guesses that came within a notch
     var all = Object.keys(c.g).length; c.pts = all ? Math.round(CLUE * near / all / 10) * 10 * x : 0;
     G.players[c.i].score += c.pts; stat(G, c.i).clue += near;
     G.log.push({ r: G.round, i: c.i, a: c.a, b: c.b, ask: c.ask, t: c.text || '', s: c.spot, g: Object.keys(c.g).map(function (i) { return i + ':' + Math.round(c.g[i].v); }).join(',') });
@@ -154,5 +155,5 @@
     }
     return y;
   }
-  return { MIN: 3, MAX: 12, MAXLEN: MAXLEN, BANDS: BANDS, BET: [BIG_WIN, BIG_LOSE], band: band, snap: snap, begin: begin, next: next, need: need, act: act, bot: bot, botWait: botWait, pub: pub, you: you, awards: awards };
+  return { MIN: 3, MAX: 12, MAXLEN: MAXLEN, PAY: PAY, BET: [BIG_WIN, BIG_LOSE], band: band, snap: snap, begin: begin, next: next, need: need, act: act, bot: bot, botWait: botWait, pub: pub, you: you, awards: awards };
 });

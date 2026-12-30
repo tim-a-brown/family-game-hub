@@ -1,6 +1,6 @@
 // Weigh Off's demo (demo.js; CLAUDE.md, Demos): you against three computer players on one device, about a minute.
-// The curtain opens on round 1's get-ready scene; you send a clue that is already written for a spot near the nose, the
-// fleas hop on, and then you put your own flea on Spot for somebody else's clue. The two drawing rounds are shown by one
+// It opens on round 1's get-ready scene; you send a clue that is already written for a notch near the lovely end, the
+// others hang their weights, and then you hang yours for somebody else's clue. The two drawing rounds are shown by one
 // drawing from round 3.
 (function () {
   'use strict';
@@ -11,9 +11,9 @@
   function on() { X.advance(); }
 
   Kit.demoScript({
-    intro: 'Here’s how a round of Weigh Off goes. Spot is a very long dog with one very itchy spot, and your clue tells the fleas where it is.',
+    intro: 'Here’s how a round of Weigh Off goes. A giant scale runs from one idea to another, and your clue tells everyone which notch is yours.',
     beats: 9,
-    end: 'Three rounds: say it, draw it, and mash two things together for double points. The highest score is top flea.',
+    end: 'Three rounds: say it, draw it, and mash two things together for double points. The highest score is the heavyweight champion.',
     start: function () {
       X.hold(true);   // (the show goes on when the demo says so, not by its own clock)
       var me = (localStorage.getItem('my_name') || '').trim() || 'You';
@@ -25,27 +25,27 @@
       await D.you('.cp-rdy', 'Each round opens with a moment to get ready. Tap when you are.', { until: function () { return G().phase !== 'ready' || !!(G().ready && G().ready[0]); }, autoTap: q('.cp-rdy') });
       await D.set(function () {
         var g = G(); if (g.phase === 'ready') X.core.next(g);
-        g.c = [{ i: 0, k: 'write', ask: 'Something you might smell', a: 'Heavenly', b: 'Run!', spot: 12, text: null, g: {} }, { i: 2, k: 'write', ask: 'A way to get to work', a: 'Boring', b: 'Legendary', spot: 82, text: 'Riding an ostrich', g: {} }];
+        g.c = [{ i: 0, k: 'write', ask: 'Something you might smell', a: 'Heavenly', b: 'Run!', spot: 15, text: null, g: {} }, { i: 2, k: 'write', ask: 'A way to get to work', a: 'Boring', b: 'Legendary', spot: 85, text: 'Riding an ostrich', g: {} }];
         g.draft = { 0: { text: 'Warm cookies' } }; X.changed(true);
       });
       await D.wait(900);
-      await D.say('Only you can see where Spot itches. His nose is Heavenly and his tail is Run!, so this spot is a very good smell.', { at: '.sp-sc' });
+      await D.say('Only you can see your notch. 1 is Heavenly and 10 is Run!, so notch 2 is a very good smell.', { at: '.sp-sc' });
       await D.you('.cp-write-on .cp-go', 'Warm cookies belong right about there. Send your clue.', { until: function () { return G().c[0].text !== null; }, autoTap: q('.cp-write-on .cp-go') });
       await D.wait(500); await D.set(function () { if (G().phase === 'make') on(); });
       await D.wait(2600);
-      await D.set(function () { on(); var g = G(); [[1, 14, 0], [2, 21, 0], [3, 9, 1]].forEach(function (x) { X.core.act(g, x[0], { t: 'guess', v: x[1], big: !!x[2] }); }); X.changed(); });
-      await D.say('Everyone else sends a flea to the place your clue makes them think of.', { pos: 'bottom', wait: 3000 });
+      await D.set(function () { on(); var g = G(); [[1, 15, 0], [2, 35, 0], [3, 15, 1]].forEach(function (x) { X.core.act(g, x[0], { t: 'guess', v: x[1], big: !!x[2] }); }); X.changed(); });
+      await D.say('Everyone else hangs their weight on the notch your clue makes them think of.', { pos: 'bottom', wait: 3000 });
       await D.set(function () { on(); });
       await D.wait(6200);
-      await D.say('Close fleas score, and a clue that brings them close pays you too.', { pos: 'bottom', wait: 3600 }); D.clear();
+      await D.say('The closer they hang, the more they score, and a clue that brings them close pays you too.', { pos: 'bottom', wait: 3600 }); D.clear();
       await D.set(function () { on(); });
       await D.wait(2600);
-      await D.set(function () { on(); var g = G(); [[1, 70], [3, 88]].forEach(function (x) { X.core.act(g, x[0], { t: 'guess', v: x[1], big: false }); }); X.changed(); });
+      await D.set(function () { on(); var g = G(); [[1, 75], [3, 85]].forEach(function (x) { X.core.act(g, x[0], { t: 'guess', v: x[1], big: false }); }); X.changed(); });
       await D.wait(700);
       await D.say('Now somebody else has a clue. How legendary is riding an ostrich to work?', { at: '.sp-clue', wait: 3200 });
-      var aim = document.createElement('i'); aim.style.cssText = 'position:absolute;width:2px;height:2px;top:40%;left:76%;pointer-events:none'; document.querySelector('.sp-sc.drag').appendChild(aim);
-      await D.drag('.sp-fl', aim);
-      await D.you('.sp-guess .cp-go', 'That looks right. Tap to hop on.', { until: function () { return !!G().c[1].g[0]; }, autoTap: q('.sp-guess .cp-go') });
+      var aim = document.createElement('i'); aim.style.cssText = 'position:absolute;width:2px;height:2px;top:50%;left:77%;pointer-events:none'; document.querySelector('.sp-sc.drag').appendChild(aim);
+      await D.drag('.sp-w', aim);
+      await D.you('.sp-guess .cp-go', 'That looks right. Hang it there.', { until: function () { return !!G().c[1].g[0]; }, autoTap: q('.sp-guess .cp-go') });
       await D.wait(400); await D.set(function () { if (G().phase === 'guess') on(); });
       await D.wait(6400);
       await D.set(function () {   // round 3: a drawing that has to be some of both

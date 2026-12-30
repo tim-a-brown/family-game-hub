@@ -28,26 +28,18 @@
     return ui.wrap(out);
   });
 
-  // ── Weigh Off: every clue on its own very long dog, with the itch and where each flea landed ──
-  HistView.css('hv-spot',
-    '.sk{border-radius:14px;padding:12px 12px 10px;background:linear-gradient(#1d8b92,#12666d);color:#fff1cf;margin-bottom:10px;}' +
-    '.sk p{margin:0 0 2px;font-weight:700;font-size:.82rem;line-height:1.35;color:#bfe6e2;text-wrap:pretty;}.sk b.q{display:block;font-family:var(--display);font-weight:400;font-size:1.12rem;line-height:1.25;overflow-wrap:anywhere;text-wrap:balance;}' +
-    '.sk svg{display:block;width:100%;height:auto;margin:4px 0 2px;overflow:visible;}.sk-e{display:flex;justify-content:space-between;gap:14px;font-weight:800;font-size:.8rem;}.sk-e span{max-width:48%;overflow-wrap:anywhere;}.sk-e span:last-child{text-align:right;}' +
-    '.sk-n{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.8rem;margin-bottom:5px;}.sk-n i{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px #1d1a3a;}' +
+  // ── Weigh Off: every clue on its own scale, with the notch it was for and what hung where ──
+  HistView.css('hv-weigh',
+    '.sk{border-radius:14px;padding:12px 12px 10px;background:linear-gradient(#2f60e6,#1c41ae);color:#fff3d6;margin-bottom:10px;}' +
+    '.sk p{margin:0 0 2px;font-weight:700;font-size:.82rem;line-height:1.35;color:#cbd8ff;text-wrap:pretty;}.sk b.q{display:block;font-family:var(--display);font-weight:400;font-size:1.12rem;line-height:1.25;overflow-wrap:anywhere;text-wrap:balance;}' +
+    '.sk svg{display:block;width:100%;height:auto;margin:6px 0 2px;overflow:visible;}.sk-e{display:flex;justify-content:space-between;gap:14px;font-weight:800;font-size:.8rem;}.sk-e span{max-width:48%;overflow-wrap:anywhere;}.sk-e span:last-child{text-align:right;}' +
+    '.sk-n{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.8rem;margin-bottom:5px;}.sk-n i{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px #1b1836;}' +
     '.sk-h{font-family:var(--display);font-size:1.02rem;margin:12px 0 8px;}');
-  function dog(c, d, ui) {
-    var K = '#1d1a3a', T = '#e8a552', x = function (v) { return 34 + v * 2.36; }, s = '', high = 0;
-    s += '<path d="M268 34c12-2 20-9 23-20 6 9 2 26-14 30z" fill="' + T + '" stroke="' + K + '" stroke-width="2.2" stroke-linejoin="round"/>';
-    [52, 72, 238, 258].forEach(function (l) { s += '<path d="M' + l + ' 50v16h11V50z" fill="' + T + '" stroke="' + K + '" stroke-width="2.2" stroke-linejoin="round"/>'; });
-    s += '<rect x="30" y="28" width="248" height="28" rx="14" fill="' + T + '" stroke="' + K + '" stroke-width="2.2"/>';
-    s += '<path d="M44 30C42 16 32 10 22 12 14 13 12 20 6 24c-6 3-5 12 2 14 6 2 14 2 20 1z" fill="' + T + '" stroke="' + K + '" stroke-width="2.2" stroke-linejoin="round"/><path d="M28 13c8-3 16 4 15 18-1 6-9 6-11 0z" fill="#9c5a24" stroke="' + K + '" stroke-width="2.2"/><circle cx="19" cy="21" r="2.2" fill="' + K + '"/><circle cx="4.5" cy="28" r="3.4" fill="' + K + '"/>';
-    s += '<circle cx="' + x(c.s).toFixed(1) + '" cy="42" r="11" fill="#fff1cf"/><circle cx="' + x(c.s).toFixed(1) + '" cy="42" r="7.5" fill="#e8283f"/><circle cx="' + x(c.s).toFixed(1) + '" cy="42" r="3.2" fill="#fff1cf"/>';
-    var used = [];
-    String(c.g || '').split(',').filter(Boolean).map(function (g) { var a = g.split(':'); return [+a[0], +a[1]]; }).sort(function (a, b) { return a[1] - b[1]; }).forEach(function (g) {
-      var X = x(g[1]), lv = 0; while (used[lv] != null && X - used[lv] < 10) lv++; used[lv] = X; high = Math.max(high, lv);
-      s += '<line x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="28" y2="' + (22 - lv * 9) + '" stroke="' + K + '" stroke-width="1.6"/><circle cx="' + X.toFixed(1) + '" cy="' + (20 - lv * 9) + '" r="4.6" fill="' + (arr(d.cols)[g[0]] || ui.color(g[0])) + '" stroke="' + K + '" stroke-width="1.7"/>';
-    });
-    var up = Math.max(0, high * 9 - 14); return '<svg viewBox="0 ' + -up + ' 306 ' + (74 + up) + '" role="img" aria-label="The itch, and where the fleas landed">' + s + '</svg>';
+  function weighed(c, d, ui) {
+    var K = '#1b1836', at = {}, deep = 0, q0 = Math.floor(c.s / 10), s = '<rect x="3" y="3" width="300" height="25" rx="7" fill="#f7b52c" stroke="' + K + '" stroke-width="2.2"/>', q, X = function (q) { return 21.5 + q * 29.2; };
+    for (q = 0; q < 10; q++) { var on = q === q0; s += '<rect x="' + (X(q) - 11) + '" y="' + (on ? 1 : 6) + '" width="22" height="' + (on ? 29 : 19) + '" rx="4" fill="' + (on ? '#ffe08a' : '#fff3d6') + '" stroke="' + (on ? '#e8402a' : K) + '" stroke-width="' + (on ? 3.4 : 1.6) + '"/><text x="' + X(q) + '" y="' + (on ? 21.5 : 20.5) + '" text-anchor="middle" font-weight="800" font-size="' + (on ? 16 : 13) + '" fill="' + K + '" stroke="none">' + (q + 1) + '</text>'; }
+    String(c.g || '').split(',').filter(Boolean).forEach(function (g) { var a = g.split(':'), n = Math.max(0, Math.min(9, Math.floor(+a[1] / 10))), lv = at[n] = (at[n] || 0) + 1, y = 25 + lv * 14; deep = Math.max(deep, lv); s += '<path d="M' + X(n) + ' ' + (y - 14 + (lv === 1 ? 3 : 5)) + 'V' + y + '" stroke="' + K + '" stroke-width="2"/><circle cx="' + X(n) + '" cy="' + y + '" r="5.6" fill="' + (arr(d.cols)[+a[0]] || ui.color(+a[0])) + '" stroke="' + K + '" stroke-width="1.8"/>'; });
+    return '<svg viewBox="0 0 306 ' + (34 + Math.max(1, deep) * 14) + '" role="img" aria-label="Notch ' + (q0 + 1) + ', and where every guess hung">' + s + '</svg>';
   }
   R('weighoff', function (e, ui) {
     var el = ui.el, d = e.dt || {}, L = arr(d.log), N = arr(d.names), by = {}; N.forEach(function (n, i) { by[n] = arr(d.cols)[i]; });
@@ -56,7 +48,7 @@
       var l = L.filter(function (c) { return c.r === r[1]; }); if (!l.length) return;
       out.push(ui.section(r[0], l.map(function (c) {
         return el('div', { class: 'sk' }, [el('div', { class: 'sk-n' }, [el('i', { style: { '--c': arr(d.cols)[c.i] || ui.color(c.i) } }), el('span', { text: N[c.i] || '?' })]),
-          c.ask ? el('p', { text: c.ask }) : null, c.t ? el('b', { class: 'q', text: c.t }) : null, el('div', { html: dog(c, d, ui) }), el('div', { class: 'sk-e' }, [el('span', { text: c.a }), el('span', { text: c.b })])]);
+          c.ask ? el('p', { text: c.ask }) : null, c.t ? el('b', { class: 'q', text: c.t }) : null, el('div', { html: weighed(c, d, ui) }), el('div', { class: 'sk-e' }, [el('span', { text: c.a }), el('span', { text: c.b })])]);
       }), { icon: r[1] === 1 ? 'pencil' : 'star' }));
     });
     return ui.wrap(out);
