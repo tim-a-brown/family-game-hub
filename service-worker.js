@@ -10,7 +10,7 @@
 // the first visit. Total cache size ~3-5MB.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'v1104-2026-12-28-gofish-hivemind';
+const CACHE_VERSION = 'v1105-2026-12-30-start-screen-mix';
 // Preview channels (familygames-da3e5--name-xyz.web.app) and local testing: pages and code always from the network
 const PREVIEW = self.location.hostname.includes('--') || /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const CACHE_NAME = 'game-night-' + CACHE_VERSION;
@@ -70,6 +70,7 @@ const PRECACHE_URLS = [
   '/games/demos/pacman.js',
   '/games/demos/snake.js',
   '/games/demos/tetris.js',
+  '/games/demos/tetrinet.js',
   '/games/demos/logicgrid.js',
   '/games/demos/mysteries.js',
   '/games/demos/mazes.js',
@@ -87,6 +88,7 @@ const PRECACHE_URLS = [
   '/games/demos/crossword.js',
   '/games/demos/spellingbee.js',
   '/games/demos/wordle.js',
+  '/games/demos/flashcards.js',
   '/games/demos/riddles.js',
   '/games/demos/ciphers.js',
   '/games/demos/truthlies.js',

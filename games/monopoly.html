@@ -598,7 +598,7 @@ html[data-theme="light"] .pk-head b,html[data-theme="parchment"] .pk-head b{colo
       '<h3>House rules (in setup, off unless you choose them)</h3><ul><li><b>Free Parking jackpot</b>: taxes and fines pile up in the middle; land on Free Parking to take them.</li>' +
       '<li><b>$400 on Go</b>: landing exactly on Go pays double.</li><li><b>No auctions</b>: a property no one buys stays with the bank.</li>' +
       '<li><b>Game length</b>: after the time or the number of rounds, the round is finished and the richest player wins (cash, property at its price, half if mortgaged, and buildings at cost).</li></ul>' +
-      '<h3>Online</h3><ul><li><b>Play online</b>: open a table and 2 to 8 people join, each on their own device. You can add computer players in the setup.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b>: open a table and 2 to 8 people join, each on their own device. You can add computer players in the setup.</li>' +
       '<li>Take your turn whenever you like; the home screen shows when it’s your move. Building, mortgaging and trading happen on your own turn, and a trade or a bid waits for the player it’s for.</li>' +
       '<li>Moves can’t be taken back online. If someone leaves, the computer plays for them.</li></ul>' +
       '<h3>Playing here</h3><p>Tap any square to see its title deed; the deed of a square up for sale lies on the table while you decide. Tap a player at the top to light up everything they own on the board. Pinch to zoom, or tap + to zoom in on your piece. Build, Mortgage and Trade sit under the board; when you owe money, tap a deed in the row to mortgage it or sell a house.</p>'
@@ -2164,7 +2164,7 @@ html[data-theme="light"] .pk-head b,html[data-theme="parchment"] .pk-head b{colo
   function netBots() { try { var d = TurnNet._t.d; return Math.max(0, Math.min(3, +JSON.parse(d && d.opts || '{}').bots || 0)); } catch (e) { return 0; } }
   function netStart(players, opts, last) {
     var keep = !!(last && last.players && last.players.length === players.length && last.players.every(function (x) { return x.tok; }));
-    var st = M.newGame(players.map(function (p, i) { return { name: p.name, cpu: !!p.bot, tok: keep ? last.players[i].tok : M.TOKENS[i % 8] }; }), opts || {});
+    var st = M.newGame(players.map(function (p, i) { return { name: p.name, cpu: !!p.bot, level: p.level, tok: keep ? last.players[i].tok : M.TOKENS[i % 8] }; }), opts || {});
     if (!keep) { st.players.forEach(function (x) { x.tok = null; }); st.pick = 1; }   // a rematch keeps everyone's piece
     st.started = Date.now();
     return st;

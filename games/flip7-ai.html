@@ -322,7 +322,7 @@
       '<li><b>Second Chance</b>: keep it. If you flip a duplicate, throw away the duplicate and this card instead of busting. You can only hold one; if you flip another, give it to someone still in.</li>' +
       '<li><b>+2 to +10</b>: add to your score. <b>&times;2</b>: doubles your number cards (not the + cards).</li></ul>' +
       '<h3>Scoring</h3><p>Add your numbers, double them if you have &times;2, then add + cards and any Flip 7 bonus. The deck is not reshuffled between rounds, so watch what has gone by.</p>' +
-      '<h3>Online</h3><ul><li><b>Play online</b> beside the start button: open a table and up to 7 others join on their own devices. The computer plays any seat that nobody takes.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b> under Mode: open a table and up to 7 others join on their own devices. The computer plays any seat that nobody takes.</li>' +
       '<li>Your seat is the big one at the bottom. Take your turn whenever you like; the home screen shows when it’s your move, or when it’s yours to say who gets a Freeze or a Flip Three.</li>' +
       '<li>When a round ends, the next one is dealt at once, and everyone sees the scores for the round just played.</li>' +
       '<li>Moves can’t be taken back online.</li></ul>'
@@ -1255,7 +1255,7 @@
     var n = players.length, st = {
       target: +opts.target === 100 ? 100 : 200, round: 0, rounds: [], details: [], ev: [], started: Date.now(), online: 1,
       dealer: n - 1, deck: makeDeck(), discard: [],
-      players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.bot ? lvName(opts.level) : undefined, total: 0, bold: p.bot ? 0.95 + Math.random() * 0.45 : 1 }; })
+      players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.bot ? p.level || lvName(opts.level) : undefined, total: 0, bold: p.bot ? 0.95 + Math.random() * 0.45 : 1 }; })
     };
     withS(st, function () { newRoundCore(true); settle([]); });
     return st;

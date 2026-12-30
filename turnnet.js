@@ -570,7 +570,9 @@
     var def = (g.options && lvId && g.options[lvId]) || dflt || null, lv = g.levels || {};
     return rb.map(function (i) { return lv[i] != null ? lv[i] : def; });
   }
-  function host(me, bots) {
+  // lv: {robot's name: skill}, each robot's own from the setup; it travels in the table's options (bl) and reaches the
+  // game's start as players[i].level
+  function host(me, bots, lv) {
     if (!need()) return Promise.resolve();
     if (!me.name) { Kit.toast('Pick your name first'); return Promise.resolve(); }
     var tries = 0;
@@ -584,6 +586,7 @@
           if (tags[0]) seat.acct = tags[0];
           if (tags[1]) seat.lk = tags[1];
           var o = {}; try { o = G.opts ? G.opts() || {} : {}; } catch (e) {}
+          if (lv && Object.keys(lv).length) o = Object.assign({}, o, { bl: lv });
           var dd = { game: G.game, v: V, status: 'open', seats: [seat], accts: tags[0] ? [tags[0]] : [], turn: [], drive: 0, st: '', seq: 0, mv: null,
             opts: JSON.stringify(o), min: G.min || 2, max: G.max || 2, g: 1, t0: now, result: null, hb: { 0: now }, at: now, by: dev() };
           if (bots && bots.length) dd.bn = bots.slice(0, 9);   // (the robots named in the host's setup sit in the seats nobody takes)
@@ -632,6 +635,7 @@
       listen(code); return true;
     }).catch(function (e) { Kit.toast(errText(e)); return false; });
   }
+  function forStart(s, o) { var p = { name: s.name, bot: !!s.bot }; if (s.bot && o.bl && o.bl[s.name] != null) p.level = o.bl[s.name]; return p; }
   function start() {
     var code = T.code; if (!code) return Promise.resolve();
     return store().tx(code, function (d) {
@@ -643,7 +647,7 @@
       if (n > seats.length) (Kit.cpuNames ? Kit.cpuNames(n - seats.length, names, n >= 4 ? 8 : 0) : []).forEach(function (nm) { seats.push({ name: nm, bot: true }); });
       while (seats.length < n) seats.push({ name: 'Robot ' + seats.length, bot: true });
       var o = {}; try { o = JSON.parse(d.opts || '{}'); } catch (e) {}
-      var st = G.start(seats.map(function (s) { return { name: s.name, bot: !!s.bot }; }), o);
+      var st = G.start(seats.map(function (s) { return forStart(s, o); }), o);
       var p = patchFor(st, null, (d.seq || 0) + 1, -1, null);
       p.seats = seats; p.t0 = Date.now(); p.drive = 0; p.hs = hs.length; p.cov = {};
       var hb = {}; seats.forEach(function (s, i) { if (!s.bot) hb[i] = (d.hb || {})[d.seats.indexOf(s)] || Date.now(); }); p.hb = hb;
@@ -657,7 +661,7 @@
       if (!d || d.status !== 'over') return null;
       var o = {}; try { o = JSON.parse(d.opts || '{}'); } catch (e) {}
       var last = null; try { last = JSON.parse(d.st); } catch (e) {}
-      var st = G.start(d.seats.map(function (s) { return { name: s.name, bot: !!s.bot }; }), o, last);
+      var st = G.start(d.seats.map(function (s) { return forStart(s, o); }), o, last);
       var p = patchFor(st, null, (d.seq || 0) + 1, T.seat, d); p.g = (d.g || 1) + 1; p.t0 = Date.now(); p.cov = {};   // (anyone still away is noticed again in the new game)
       return p;
     }).then(function () { return true; }, function (e) { Kit.toast(errText(e)); return false; });
@@ -938,7 +942,7 @@
     if (!G) return false;
     var me = meName(); if (o && o.name && !me.name) { me.name = o.name; lsP('tn_me', { name: o.name }); }
     if (!ready() || !me.name) { lobby(); return true; }
-    ov(); host(me, o && o.bots);
+    ov(); host(me, o && o.bots, o && o.levels);
     return true;
   }
   window.TurnNet = {

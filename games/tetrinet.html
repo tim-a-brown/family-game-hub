@@ -52,7 +52,10 @@ html.tn-land .ar-ctl{width:52%;margin-left:auto;}
   html.tn-land .ar-key.hot{grid-column:2 / span 2;}
 }
 /* Waiting room: computer seats */
-.tn-bots{display:flex;gap:8px;}
+.tn-bots{display:flex;flex-wrap:wrap;gap:8px;}
+.tn-lvs{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px;}
+.tn-lvs button{display:grid;grid-template-columns:auto auto;column-gap:7px;align-items:center;justify-items:start;margin:0;padding:5px 11px 5px 6px;border:var(--mb);border-radius:12px;background:var(--mw);color:var(--mwi);font:inherit;cursor:pointer;}
+.tn-lvs .botav{grid-row:1/3;width:34px;height:34px;} .tn-lvs b{font-size:.86rem;line-height:1.1;} .tn-lvs small{font-size:.8rem;font-weight:700;line-height:1.1;opacity:.75;}
 .tn-bots .btn{flex:1;white-space:nowrap;}
 .tn-skip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:pop .35s var(--spring);}
 </style>
@@ -454,12 +457,12 @@ html.tn-land .ar-ctl{width:52%;margin-left:auto;}
   var M = null;       // the match
   var net = { mode: null, table: null, peer: null, roster: [], away: {}, lobby: null, wait: null, myPid: 0, hostName: '', botsN: 0 };
   function makeMatch(o) {
-    M = { mode: o.mode, me: o.me, seats: o.seats.map(function (s, i) { return { i: i, name: s.name, bot: !!s.bot, pid: s.pid, alive: true, b: newBoard(), lv: CFG.start, ln: 0, place: 0,
+    M = { mode: o.mode, me: o.me, seats: o.seats.map(function (s, i) { return { i: i, name: s.name, bot: !!s.bot, pid: s.pid, sk: s.sk, alive: true, b: newBoard(), lv: CFG.start, ln: 0, place: 0,
         u: {}, r: 0, sl: 0, hit: null, ko: -1, kk: '', outT: 0, fin: '' }; }),
       eng: {}, out: [], over: false, phase: 'ready', readyT: 0, t: 0, started: Date.now(), skill: o.skill || 'normal', shadow: o.shadow !== false, log: [], won: null, hx: [] };
     M.seats.forEach(function (s) {
       if (s.i === M.me || (s.bot && M.mode !== 'guest')) {
-        var e = new Eng(s.i, { bot: s.bot && s.i !== M.me, skill: M.skill });
+        var e = new Eng(s.i, { bot: s.bot && s.i !== M.me, skill: s.sk || M.skill });
         M.eng[s.i] = e; s.b = e.b;
         if (e.bot) e.think = 1 + Math.random() * 2;
       }
@@ -723,7 +726,7 @@ html.tn-land .ar-ctl{width:52%;margin-left:auto;}
       modes: Kit.modes([{ id: 'cpu', desc: 'You and 1 to 5 computer players' }, { id: 'online', desc: '2 to 6 players, each on their own device' }]),
       players: { min: 1, max: 6, count: 4, range: function (m) { return m === 'online' ? [1, 1] : [2, 6]; }, cpu: function (m) { return m === 'online' ? false : 'seats'; }, label: 'Who’s playing?' },
       options: [
-        { id: 'skill', robot: true, label: 'Computer players', value: 'normal', when: function (m) { return m !== 'online'; },
+        { id: 'skill', robot: true, each: true, label: 'Computer players', value: 'normal', when: function (m) { return m !== 'online'; },
           choices: [['easy', 'Easy', 'Slow and careless, and saves its specials too long.'], ['normal', 'Normal', 'A steady player who uses specials well.'], ['hard', 'Hard', 'Fast and sharp.'], ['expert', 'Expert', 'Faster still, and plans where the next block goes before it places this one.']] },
         { id: 'shadow', label: 'Landing shadow', value: 'on', help: 'The original TetriNET had no shadow. Turn it on to see where the block will land.',
           choices: [['on', 'On'], ['off', 'Off\nLike the original']] }
@@ -733,7 +736,7 @@ html.tn-land .ar-ctl{width:52%;margin-left:auto;}
         lsSet('tetrinet_opts', { shadow: cfg.options.shadow, skill: cfg.options.skill });
         var who = cfg.players[0] ? cfg.players[0].name : 'Player';
         if (cfg.mode === 'online') { if (who) lsSet('tetrinet_me', { name: who }); goLobby(); return; }
-        startLocal(cfg.players.map(function (p, i) { return { name: p.name || (i ? 'Computer' : 'You'), bot: i > 0 }; }), cfg.options.skill);
+        startLocal(cfg.players.map(function (p, i) { return { name: p.name || (i ? 'Computer' : 'You'), bot: i > 0, sk: i > 0 ? p.level : undefined }; }), cfg.options.skill);
       }
     });
     window.scrollTo(0, 0);
@@ -863,7 +866,7 @@ html.tn-land .ar-ctl{width:52%;margin-left:auto;}
   }
   // a player back at the match: their seat, every field as it stands now, and how far the match has gone
   function backMsg(S) {
-    return { t: 'start', seats: M.seats.map(function (x) { return { name: x.name, bot: x.bot, pid: x.pid }; }), you: S.i, skill: M.skill,
+    return { t: 'start', seats: M.seats.map(function (x) { return { name: x.name, bot: x.bot, pid: x.pid, sk: x.sk }; }), you: S.i, skill: M.skill,
       back: { bs: M.seats.map(function (x) { return bStr(M.eng[x.i] ? M.eng[x.i].b : x.b); }), al: M.seats.map(function (x) { return x.alive ? 1 : 0; }),
         lv: M.seats.map(function (x) { return M.eng[x.i] ? M.eng[x.i].lv : x.lv; }), ln: M.seats.map(function (x) { return M.eng[x.i] ? M.eng[x.i].lines : x.ln; }),
         fin: M.seats.map(function (x) { return x.fin || ''; }), out: M.out.slice(), t: M.t, st: M.started } };
@@ -888,9 +891,15 @@ html.tn-land .ar-ctl{width:52%;margin-left:auto;}
     botBox.innerHTML = '';
     botBox.appendChild(el('button', { type: 'button', class: 'btn btn-soft', disabled: n >= MAXP, html: Kit.icon('bot') + '<span>Add computer</span>', onclick: function () {
       var taken = net.roster.map(function (r) { return r.name; }), nm = Kit.cpuNames(1, taken, 8)[0] || 'Robot';
-      net.roster.push({ pid: 100 + (++net.botsN), name: nm, bot: true }); Kit.sfx('pop'); sendRoster();
+      var lb = net.roster[lastBot()]; net.roster.push({ pid: 100 + (++net.botsN), name: nm, bot: true, sk: lb ? lb.sk : opts().skill || 'normal' }); Kit.sfx('pop'); sendRoster();
     } }));
     if (bots) botBox.appendChild(el('button', { type: 'button', class: 'btn btn-ghost', text: 'Remove one', onclick: function () { var i = lastBot(); if (i >= 0) net.roster.splice(i, 1); Kit.sfx('tap'); sendRoster(); } }));
+    // each robot's own skill: a tap on one takes it to the next
+    var LV = ['easy', 'normal', 'hard', 'expert'];
+    if (bots) botBox.appendChild(el('div', { class: 'tn-lvs' }, net.roster.filter(function (r) { return r.bot; }).map(function (r) {
+      var sk = LV.indexOf(r.sk) < 0 ? 'normal' : r.sk, nm = sk.charAt(0).toUpperCase() + sk.slice(1);
+      return el('button', { type: 'button', 'aria-label': r.name + ' plays at ' + nm + '. Change', onclick: function () { r.sk = LV[(LV.indexOf(sk) + 1) % 4]; Kit.sfx('tap'); Kit.haptic('light'); paintBots(); } }, [Kit.botFace(nm, PCOL[net.roster.indexOf(r) % 6]), el('b', { text: r.name }), el('small', { text: nm })]);
+    })));
   }
   function showWait() {
     leaveGame(); closeLobby(); view = 'wait'; app.className = 'stage'; botBox = null;
@@ -909,7 +918,7 @@ html.tn-land .ar-ctl{width:52%;margin-left:auto;}
   }
   function hostStart() {
     if (net.roster.length < 2) { Kit.toast('Add a computer player or wait for someone to join'); return; }
-    var o = opts(), seats = net.roster.map(function (r) { return { name: r.name, bot: !!r.bot, pid: r.pid }; });
+    var o = opts(), seats = net.roster.map(function (r) { return { name: r.name, bot: !!r.bot, pid: r.pid, sk: r.sk }; });
     net.wait = null; botBox = null; clearAway();
     makeMatch({ mode: 'host', me: 0, seats: seats, skill: o.skill || 'normal', shadow: o.shadow !== 'off' });
     net.roster.forEach(function (r) { if (r.peer) r.peer.send({ t: 'start', seats: seats, you: M.seats.filter(function (s) { return s.pid === r.pid; })[0].i, skill: M.skill }, true); });
@@ -1228,6 +1237,7 @@ html.tn-land .ar-ctl{width:52%;margin-left:auto;}
   var simI = 0, raf = 0, lastT = 0;
   function simStart() { simStop(); lastT = 0; simI = setInterval(tick, 1000 / 60); raf = requestAnimationFrame(frame); }
   function simStop() { clearInterval(simI); simI = 0; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  var HOLD = false;   // (the demo holds every falling block in the air: window.__tn.hold)
   function tick() {
     var now = performance.now(), dt = lastT ? Math.min(1, (now - lastT) / 1000) : 0; lastT = now;
     if (!M || view !== 'game') return;
@@ -1252,6 +1262,7 @@ html.tn-land .ar-ctl{width:52%;margin-left:auto;}
     Object.keys(M.eng).forEach(function (s) {
       var e = M.eng[s];
       if (!e.alive || !e.cur) { if (e.dirty) sendField(e); return; }
+      if (HOLD) { if (e.dirty) sendField(e); return; }
       if (e.bot) botTick(e, dt); else myTick(e, dt);
       if (e.alive && e.cur) gravity(e, dt);
       if (e.dirty) sendField(e);
@@ -1686,6 +1697,13 @@ html.tn-land .ar-ctl{width:52%;margin-left:auto;}
     fast: function (k) { Object.keys(M.eng).forEach(function (s) { var e = M.eng[s]; if (e.bot) e.lv = k; }); },
     kill: function (s) { var e = M.eng[s == null ? M.me : s]; if (e) { e.die(); outLocal(e); } },
     lobby: goLobby, host: hostTable, join: joinTable, start: hostStart, addBot: function () { var nm = 'Bot' + (net.botsN + 1); net.roster.push({ pid: 100 + (++net.botsN), name: nm, bot: true }); sendRoster(); },
+    // (the demo, games/demos/tetrinet.js: seats with names, blocks held in the air, the next block, and where a part of the
+    // picture is on the screen: a field, or the bar of specials)
+    seats: function (names) { startLocal(names.map(function (n, i) { return { name: n, bot: i > 0 }; }), 'normal'); },
+    hold: function (on) { HOLD = !!on; }, next: function (t) { meE().next = t; },
+    set: function (s, rows) { var e = M.eng[s]; e.b = newBoard(); rows.forEach(function (r, i) { e.b[ROWS - rows.length + i] = r.split('').map(function (c) { return c === '.' ? '' : c; }); }); e.dirty = true; },
+    rect: function (s) { if (!cv || !LAY) return null; var r = cv.getBoundingClientRect(), q = s === 'bar' ? LAY.bar : rectOf(s); return { x: r.left + q.x, y: r.top + q.y, w: q.w, h: q.h }; },
+    canvas: function () { return cv; },
     pause: pauseGame, resume: resumeGame, layout: function () { return LAY; }, draw: function () { draw(); }
   };
 

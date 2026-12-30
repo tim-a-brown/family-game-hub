@@ -166,6 +166,7 @@
   }
   function svgDoc(w, h, body, k) { return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + style(k || '#ffcf4a') + body + '</svg>'; }
   function raster(key, w, h, svg) {
+    if (document.documentElement.classList.contains('k-insheet')) return;   // (its start screen in the home screen's sheet shows no cards)
     jobs.push(new Promise(function (res) {
       var img = new Image();
       img.onload = function () {

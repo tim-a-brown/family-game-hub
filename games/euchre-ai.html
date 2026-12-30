@@ -378,7 +378,7 @@ html.cdesk-on #app.stage > .cbar .bidbox .q{font-size:.95rem;line-height:1.25;}
       '<li>Going alone and winning all 5: <b>4 points</b>.</li>' +
       '<li>Makers win fewer than 3: they are <b>euchred</b> and the other team gets <b>2 points</b>.</li></ul>' +
       '<h3>Stick the dealer (optional)</h3><p>A popular house rule: if everyone passes in round 2, the dealer is <b>stuck</b> and must name a suit, so the hand is never thrown in.</p>' +
-      '<h3>Online</h3><ul><li><b>Play online</b>, beside the start button, opens a table that the others join on their own devices. Partners sit the way you seated them in the setup, and anyone else who joins takes an open seat. The computer plays every seat that nobody takes.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b>, under Mode, opens a table that the others join on their own devices. Partners sit the way you seated them in the setup, and anyone else who joins takes an open seat. The computer plays every seat that nobody takes.</li>' +
       '<li>Call and play whenever it’s your turn. The home screen shows when it’s your move, and each new hand deals itself.</li></ul>'
   });
 
@@ -1427,7 +1427,7 @@ html.cdesk-on #app.stage > .cbar .bidbox .q{font-size:.95rem;line-height:1.25;}
     opts = opts || {};
     var pos = last && last.pos && last.pos.length === players.length ? last.pos.slice() : netPlaces(players, opts), at = [];
     pos.forEach(function (q, i) { at[q] = i; });
-    var st = freshGame([0, 1, 2, 3].map(function (q) { var x = players[at[q]]; return { name: x.name, cpu: !!x.bot }; }),
+    var st = freshGame([0, 1, 2, 3].map(function (q) { var x = players[at[q]]; return { name: x.name, cpu: !!x.bot, level: x.level }; }),
       { target: +opts.target === 5 ? 5 : 10, stick: !!opts.stick, mode: 'online', level: lvName(opts.level), hints: opts.hints !== 'off' });
     st.online = 1; st.pos = pos; st.at = at; st.series = last && last.series ? last.series.slice() : [0, 0];
     st.dealer = Math.floor(Math.random() * 4);

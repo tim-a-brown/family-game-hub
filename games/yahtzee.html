@@ -865,7 +865,7 @@ html.yw .ylay .sc .lbl small{display:none;}
     return {
       mode: 'online', cur: first, first: first, round: 1, rolls: 0, busy: false, over: false,
       dice: [0, 0, 0, 0, 0], held: noHold(), hints: !(opts && opts.hints === false),
-      players: players.map(function (p, i) { return { name: p.name, cpu: !!p.bot, color: Kit.color(i), card: {}, yb: 0, log: [] }; }),
+      players: players.map(function (p, i) { return { name: p.name, cpu: !!p.bot, level: p.bot && p.level ? lvName(p.level) : undefined, color: Kit.color(i), card: {}, yb: 0, log: [] }; }),
       started: Date.now()
     };
   }

@@ -2094,7 +2094,7 @@ html.cm-land.cm-short .cm-goal .gi svg{width:22px;height:22px;}
       });
       tiles.push(t); grid.appendChild(t);
     })(n);
-    var pick = el('div', { class: 'cm-pick' }, [el('div', { class: 'cm-lvh' }, [el('div', { class: 'label', text: 'Choose a level' }), el('small', { text: cleared + ' cleared, with ' + starSum + ' stars' })]), grid]);
+    var pick = el('div', { class: 'cm-pick', 'data-mx': 'way' }, [el('div', { class: 'cm-lvh' }, [el('div', { class: 'label', text: 'Choose a level' }), el('small', { text: cleared + ' cleared, with ' + starSum + ' stars' })]), grid]);
     if (modesBox) modesBox.parentNode.insertBefore(pick, modesBox.nextSibling);
     function upd() {
       var m = s.state.mode;

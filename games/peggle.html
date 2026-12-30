@@ -1152,7 +1152,8 @@ html.pg-on #app.side.short{padding-left:max(17px,env(safe-area-inset-left));padd
     // (on a phone too short for thirty named tiles the tiles keep the picture and the number, and this line under them
     // names the level that is chosen: .k-snug in the styles)
     var about = el('div', { class: 'pg-about' });
-    function label() { if (startBtn) startBtn.textContent = 'Play level ' + sel;
+    var lvBox = null;
+    function label() { if (startBtn) startBtn.textContent = 'Play level ' + sel; if (lvBox) lvBox.setAttribute('data-mxv', 'Level ' + sel);
       var b = prog.best[sel]; about.innerHTML = ''; about.appendChild(el('b', { text: LEVELS[sel - 1].name })); about.appendChild(el('small', { class: b ? '' : 'none', text: b ? 'Best ' + fmt(b) : 'Not played' })); }
     LEVELS.forEach(function (def, i) {
       var n = i + 1, locked = n > prog.unlocked;
@@ -1175,7 +1176,7 @@ html.pg-on #app.side.short{padding-left:max(17px,env(safe-area-inset-left));padd
     var runl = el('div', { class: 'pg-runl', html: run && run.cur > 1
       ? '<b>Full game under way:</b> level ' + run.cur + ' of ' + NL + ' is next, ' + fmt(runTotal(run)) + ' points so far. Any other level ends it.'
       : 'For a <b>Full game</b> score, start at level 1 and clear all ' + NL + ' levels in order.' });
-    var box = el('div', { class: 'pg-pick' }, [head, runl, grid, about]);
+    var box = lvBox = el('div', { class: 'pg-pick', 'data-mx': 'way', 'data-mxq': 'Which level?', 'data-mxv': 'Level ' + sel }, [head, runl, grid, about]);
     seats.parentNode.insertBefore(box, seats.nextSibling);
     label();
     window.scrollTo(0, 0);

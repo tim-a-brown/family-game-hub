@@ -1367,7 +1367,7 @@
     return { seats: Math.max(2, Math.min(10, +g.count || 4)), to: o.to == null ? 500 : +o.to, stack: +o.stack === 1, until: +o.until === 1, seven: +o.seven === 1, four: o.four === 'free' ? 'free' : 'challenge', level: Core.lv(o.level) };
   }
   function netStart(players, opts) {
-    var pl = players.map(function (x) { return { name: x.name, cpu: !!x.bot, level: x.bot ? opts.level : undefined }; });
+    var pl = players.map(function (x) { return { name: x.name, cpu: !!x.bot, level: x.bot ? x.level || opts.level : undefined }; });
     var st = Core.newGame({ players: pl, to: opts.to, stack: opts.stack, until: opts.until, seven: opts.seven, four: opts.four, level: opts.level });
     st.online = 1; return st;
   }

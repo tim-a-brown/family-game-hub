@@ -497,7 +497,7 @@ html.ar-on .ar-cab{view-transition-name:ar-cab;} html.ar-on .ar-hud{view-transit
           var nm = cfg.players[0] && cfg.players[0].name;
           if (nm) try { localStorage.setItem('tetrinet_me', JSON.stringify({ name: nm })); } catch (e) {}
           if (cfg.mode === 'tnet-online') { location.href = 'tetrinet.html?online=1'; return; }
-          try { sessionStorage.setItem('tetrinet_go', JSON.stringify({ seats: cfg.players.map(function (p, i) { return { name: p.name || (i ? 'Computer' : 'You'), bot: i > 0 }; }) })); } catch (e) {}
+          try { sessionStorage.setItem('tetrinet_go', JSON.stringify({ seats: cfg.players.map(function (p, i) { return { name: p.name || (i ? 'Computer' : 'You'), bot: i > 0, sk: i > 0 ? p.level : undefined }; }) })); } catch (e) {}
           location.href = 'tetrinet.html'; return;
         }
         startGame({ who: cfg.players[0] ? cfg.players[0].name : 'Player', startLevel: +cfg.options.start || 1, classic: cfg.options.style === 'classic' });

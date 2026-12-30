@@ -12,7 +12,7 @@
   cv.id = 'jr-bg'; cv.setAttribute('aria-hidden', 'true'); cv.setAttribute('data-edge', '');   // (the top edge's color comes from it, kit.js)
   document.body.insertBefore(cv, document.body.firstChild);
   var gl = null;
-  try { gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: true }); } catch (e) {}
+  try { gl = document.documentElement.classList.contains('k-insheet') ? null : cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: true }); } catch (e) {}
   function hex(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255]; }
   var cur = [hex('#a8202e'), hex('#1f5a8a'), hex('#160a1e')], want = cur.map(function (c) { return c.slice(); });
   var on = true, running = false, last = 0, T = 20 + Math.random() * 60, speed = 1, raf = 0;

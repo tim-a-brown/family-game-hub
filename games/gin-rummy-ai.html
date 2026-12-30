@@ -344,7 +344,7 @@ html.cdesk-on #app.stage > .cbar .hint{font-size:1.02rem;}
       '<li>The deal takes turns each hand.</li>' +
       '<li>When someone reaches the target, they get a <b>100 game bonus</b>, and each player gets a <b>25 line bonus</b> for every hand they won.</li></ul>' +
       '<h3>Arranging your hand</h3><p>Your melds are found for you and grouped with a colored bracket. Drag cards to move them around. The switch above your hand sorts it by <b>Melds</b>, <b>Suit</b> or <b>Rank</b> (tap it again to tidy up after dragging). With Hints off in the setup, the melds aren’t found for you: sort by Suit or Rank, count your own deadwood, and Knock is offered with every discard.</p>' +
-      '<h3>Online</h3><ul><li><b>Play online</b>, beside the start button, opens a table that the other player joins on their own device. If someone leaves in the middle of a game, the computer takes their seat.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b>, under Mode, opens a table that the other player joins on their own device. If someone leaves in the middle of a game, the computer takes their seat.</li>' +
       '<li>Draw and discard whenever it’s your turn. The home screen shows when it’s your move, and each new hand deals itself.</li></ul>'
   });
 
@@ -1390,7 +1390,7 @@ html.cdesk-on #app.stage > .cbar .hint{font-size:1.02rem;}
   }
   function netStart(players, opts, last) {
     opts = opts || {};
-    var st = freshGame(players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: lvName(opts.level) }; }), +opts.target === 50 ? 50 : 100, 'online', opts.hints !== 'off');
+    var st = freshGame(players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: lvName(p.level || opts.level) }; }), +opts.target === 50 ? 50 : 100, 'online', opts.hints !== 'off');
     st.online = 1; st.series = last && last.series ? last.series.slice() : [0, 0];
     if (last && last.winner != null) st.dealer = last.winner;   // (the last game's winner deals the first hand)
     nDeal(st);

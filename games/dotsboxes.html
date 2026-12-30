@@ -118,7 +118,7 @@ html[data-o=land] .desk{padding:10px 10px 12px;}
       '<li>If your line finishes the fourth side of a box, the box is yours: it gets your initial, and you <b>must draw another line</b>.</li>' +
       '<li>If your line doesn\'t finish a box, your turn is over.</li>' +
       '<li>When every box is closed, the player with the most boxes wins.</li></ul>' +
-      '<h3>Online</h3><ul><li><b>Play online</b> opens a table for two to four people, each on their own device, on the grid chosen in the setup. Seats you gave the computer in the setup are played by the computer when nobody takes them. Take your turn whenever you like: the home screen shows when it’s your move.</li></ul>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b> opens a table for two to four people, each on their own device, on the grid chosen in the setup. Seats you gave the computer in the setup are played by the computer when nobody takes them. Take your turn whenever you like: the home screen shows when it’s your move.</li></ul>' +
       '<h3>Tips</h3><ul><li>Don\'t draw the third side of a box. That hands it to the next player.</li>' +
       '<li>Late in the game, boxes link up into <b>chains</b>. Try to make your opponent open the long ones.</li>' +
       '<li>Expert trick ("double-cross"): when taking a long chain, leave the last two boxes for your opponent. They take two, but then they have to open the next chain for you.</li></ul>'
@@ -619,7 +619,7 @@ html[data-o=land] .desk{padding:10px 10px 12px;}
   }
   function netStart(players, opts, last) {
     var n = opts && +opts.n || 4, keep = last && last.players && last.players.length === players.length, i;
-    var st = { mode: 'online', level: opts && opts.level || 'normal', n: n, players: players.map(function (p) { return { name: p.name, cpu: !!p.bot }; }),
+    var st = { mode: 'online', level: opts && opts.level || 'normal', n: n, players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.level }; }),
       first: keep ? last.first : 0, h: [], v: [], box: [], moves: [], run: 0, over: false, last: null, started: Date.now() };
     for (i = 0; i < (n + 1) * n; i++) st.h.push(0);
     for (i = 0; i < n * (n + 1); i++) st.v.push(0);

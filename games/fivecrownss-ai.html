@@ -510,7 +510,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
       '<h3>Going out</h3><p>If every card left in your hand is in a group after you discard, you <b>go out</b>! Everyone else gets <b>one more turn</b>, then lays down what they can.</p>' +
       '<h3>Scoring</h3><p>Cards left over (not in a group) count against you: <b>3 to 10</b> = their number, <b>Jack 11, Queen 12, King 13</b>, a <b>wild card 20</b> and a <b>Joker 50</b>. Going out scores 0.</p>' +
       '<h3>Tip</h3><p>Hang on to wild cards and Jokers. They are worth a lot if you get caught with them, but they fit in any group.</p>' +
-      '<h3>Online</h3><ul><li><b>Play online</b> beside the start button: open a table and up to 6 others join on their own devices. The computer plays any seat that nobody takes.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b> under Mode: open a table and up to 6 others join on their own devices. The computer plays any seat that nobody takes.</li>' +
       '<li>Each of you sees only your own hand. Take your turn whenever you like; the home screen shows when it’s your move.</li>' +
       '<li>When a round ends, the next one is dealt at once, and everyone sees how the round was counted.</li>' +
       '<li>Moves can’t be taken back online.</li></ul>'
@@ -1593,7 +1593,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
   }
   function netStart(players, opts) {
     var st = { mode: 'online', me: 0, len: +opts.len === 6 ? 6 : 11, hints: opts.hints !== 'off', round: 0, started: Date.now(), rounds: [], log: [],
-      players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.bot ? lvName(opts.level) : undefined, total: 0 }; }) };
+      players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.bot ? p.level || lvName(opts.level) : undefined, total: 0 }; }) };
     withS(st, dealRound);
     return st;
   }

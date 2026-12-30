@@ -605,11 +605,8 @@
         newGame();
       }
     });
-    // the start button says where online goes
-    var startLabel = function () { var b = su.el.querySelector('.k-start'); if (b) b.textContent = su.state.mode === 'online' ? 'Find a table' : "Let's play!"; };
-    su.el.addEventListener('click', startLabel); startLabel();
     // signed in: your online games (any device with your PIN), right under who's playing
-    if (netReady()) { var seats = su.el.querySelector('.k-seats'); su.el.insertBefore(mineBox('Your online games'), seats ? seats.nextSibling : su.el.firstChild); }
+    if (netReady()) { var seats = su.el.querySelector('.k-seats'); var mb = mineBox('Your online games'); mb.setAttribute('data-mx', 'way'); su.el.insertBefore(mb, seats ? seats.nextSibling : su.el.firstChild); }
   }
   function newGame(swap) {
     cancelThink();

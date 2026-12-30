@@ -1707,6 +1707,9 @@
   // a set changed on another device: draw again where we are (not mid-round)
   window.addEventListener('fghsync:updated', function () { if (view === 'lib' || view === 'set') show(view, cur && cur.id); });
 
+  // the demo (games/demos/flashcards.js): the Spanish sample set, open
+  if (window.__KIT_DEMO) window.__fc = { get: function () { return { view: view, cur: cur, S: S }; }, open: function () { var s = samples(1); s.shuf = 0; saveSet(s); go('set', s.id, true); } };
+
   var st = history.state || {};
   if (st.fcv && st.id && getSet(st.id) && (st.fcv === 'set')) show('set', st.id); else go('lib', null, true);
 })();

@@ -639,7 +639,7 @@
       '<li><b>Partners</b> (4 players): you team up with the player across from you and share a score. When either of you dominoes, your team scores both opponents\' dots.</li></ul>' +
       '<h3>Pass and play</h3><p>Your tiles are secret. Between turns a screen asks you to pass the device. The next player holds the button for 2 seconds to see their tiles.</p>' +
       '<h3>Undo</h3><p>Undo takes back the tile you just played, as long as the next player hasn\'t moved yet.</p>' +
-      '<h3>Online</h3><ul><li><b>Play online</b> beside the start button: open a table and up to 3 others join on their own devices. The computer plays any seat that nobody takes.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b> under Mode: open a table and up to 3 others join on their own devices. The computer plays any seat that nobody takes.</li>' +
       '<li>With partners, the people you seated in the setup sit where you put them, so your partner is still across from you.</li>' +
       '<li>Each of you sees only your own tiles. Take your turn whenever you like; the home screen shows when it’s your move.</li>' +
       '<li>When a hand ends, the next one is dealt at once, and everyone sees how the hand was counted. Tiles can’t be taken back online.</li></ul>';
@@ -2058,7 +2058,7 @@
     var v = opts.variant === 'block' || opts.variant === 'fives' ? opts.variant : 'draw';
     var st = {
       v: 1, mode: 'online', variant: v, target: TARGETS[v][opts.target === 'long' ? 'long' : 'short'], teams: teams, ps: ps,
-      players: ps.map(function (j, pos) { var x = players[j]; return { name: x.name, cpu: !!x.bot, level: x.bot ? lvName(opts.level) : undefined, color: Kit.color(pos), hand: [] }; }),
+      players: ps.map(function (j, pos) { var x = players[j]; return { name: x.name, cpu: !!x.bot, level: x.bot ? x.level || lvName(opts.level) : undefined, color: Kit.color(pos), hand: [] }; }),
       score: [], hand: 0, bone: [], line: null, cur: 0, viewer: -1, passes: 0, phase: 'deal',
       last: null, lacks: [], handPts: [], rounds: [], res: null, undo: null, undoBy: -1, started: Date.now(),
       hl: { dom: {}, spare: null, bigPlay: null, block: null, bigHand: null, draw: null, fives: {} }

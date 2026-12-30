@@ -1536,7 +1536,7 @@
   }
   function netStart(players, opts, last) {
     var n = players.length, pl = [];
-    for (var p = 0; p < n; p++) { var x = players[PS({ n: n }, p)] || { name: 'Robot', bot: true }; pl.push({ name: x.name, cpu: !!x.bot, level: x.bot ? opts.level : undefined }); }
+    for (var p = 0; p < n; p++) { var x = players[PS({ n: n }, p)] || { name: 'Robot', bot: true }; pl.push({ name: x.name, cpu: !!x.bot, level: x.bot ? x.level || opts.level : undefined }); }
     var st = Core.newGame({ kind: kindFor(n), players: pl, target: opts.to, passN: opts.pass, level: opts.level });
     st.online = 1; st.hints = opts.hints !== 'off'; st.series = last && last.series && last.series.length === Core.nSides(st) ? last.series.slice() : [0, 0, 0].slice(0, Core.nSides(st));
     return st;

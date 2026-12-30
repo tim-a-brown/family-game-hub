@@ -327,7 +327,7 @@ html.ct-dk .tag.pt{font-size:calc(1rem * var(--dk));}
       '<li>With hints on, the points your card would score stand over it; point at the number, or press and hold it, and each chain it counts lights with its own length.</li></ul>' +
       '<h3>The end</h3><ul><li>The game ends when the last card is down. The highest score wins, and equal scores share the win.</li>' +
       '<li>Playing alone, try to beat your best score.</li></ul>' +
-      '<h3>Online</h3><ul><li><b>Play online</b> opens a table, and the others join on their own devices. Seats nobody takes are played by the computer.</li></ul>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b> opens a table, and the others join on their own devices. Seats nobody takes are played by the computer.</li></ul>' +
       '<h3>Tips</h3><ul><li>Join chains: two chains of 8 joined by one card score 16 or more at once.</li><li>Think about what you leave the next player: a long chain left open at its end is points for whoever extends it.</li></ul>' +
       '<p class="src">These are the rules in the published game. Two details here come from no rule sheet that could be read: a card that fits nowhere goes under the deck, and the Cards in hand choice of three is a house rule.</p>' +
       '<p class="credit">' + CREDIT + '</p>';
@@ -1509,7 +1509,7 @@ html.ct-dk .tag.pt{font-size:calc(1rem * var(--dk));}
     return o;
   }
   function netStart(players, opts, last) {
-    var ps = players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: (opts && opts.level) || 'normal' }; });
+    var ps = players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.level || (opts && opts.level) || 'normal' }; });
     var rot = last && last.rot != null ? (last.rot + 1) % ps.length : 0;
     var st = C.newGame({ np: ps.length, hand: (opts && +opts.hand) || 1, first: rot });
     st.mode = 'online'; st.players = ps; st.rot = rot; st.hints = !(opts && opts.hints === 'off'); st.started = Date.now();

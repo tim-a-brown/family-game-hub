@@ -310,7 +310,8 @@ function showSetup() {
   // (on a phone too short for six full cards the cards keep only the picture and the name, and this panel under them
   // says the rest about the table that is chosen: .k-snug in the styles)
   const about = el('div', { class: 'pb-about' }), abouts = {};
-  const label = () => { if (startBtn) startBtn.textContent = 'Play ' + TABLES[sel].name; about.innerHTML = ''; if (abouts[sel]) abouts[sel]().forEach(x => about.appendChild(x)); about.style.setProperty('--c', TABLES[sel].color || '#ffc83d'); };
+  const label = () => { if (startBtn) startBtn.textContent = 'Play ' + TABLES[sel].name; about.innerHTML = ''; if (abouts[sel]) abouts[sel]().forEach(x => about.appendChild(x)); about.style.setProperty('--c', TABLES[sel].color || '#ffc83d'); if (box) box.setAttribute('data-mxv', TABLES[sel].name); };
+  let box = null;
   IDS.forEach(id => {
     const bd = TABLES[id], best = ArcadeHi.best('pinball_' + id);
     // a pre-rendered picture of the table (games/pinball/tools/thumbs.js makes them); the live offscreen render
@@ -329,7 +330,7 @@ function showSetup() {
     cards.push(card); grid.appendChild(card);
   });
   const seats = s.el.querySelector('.k-seats');   // the table picker goes under who's playing
-  const box = el('div', null, [el('div', { class: 'pb-head' }, [el('div', { class: 'label', text: 'Choose a table' }), el('small', { text: IDS.length + ' tables' })]), grid, about]);
+  box = el('div', { 'data-mx': 'way', 'data-mxq': 'Which table?', 'data-mxv': TABLES[sel].name }, [el('div', { class: 'pb-head' }, [el('div', { class: 'label', text: 'Choose a table' }), el('small', { text: IDS.length + ' tables' })]), grid, about]);
   seats.parentNode.insertBefore(box, seats.nextSibling);
   label();
   window.scrollTo(0, 0);

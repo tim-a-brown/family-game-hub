@@ -253,7 +253,7 @@
     '<h3>Getting on the board</h3><p>If the 500 minimum is on, you need at least 500 in one turn before you can bank for the first time.</p>' +
     '<h3>Three farkles in a row</h3><p>If the penalty is on, farkling three turns in a row costs 1,000 points (never below 0).</p>' +
     '<h3>The end</h3><p>When someone banks 10,000 or more, everyone else gets <b>one last turn</b> to beat them. Highest score wins.</p>' +
-    '<h3>Online</h3><p><b>Play online</b> opens a table, and the others join from their own phones or tablets. Everyone rolls on their own device when it’s their turn and sees each roll as it happens. The computer plays any seats you gave it.</p>';
+    '<h3>Online</h3><p><b>Own devices</b> opens a table, and the others join from their own phones or tablets. Everyone rolls on their own device when it’s their turn and sees each roll as it happens. The computer plays any seats you gave it.</p>';
 
   Kit.init({
     id: KEY,
@@ -1136,7 +1136,7 @@
     return {
       mode: 'online', rules: { dbl: o.scoring === 'dbl', entry: o.entry == null ? 500 : +o.entry, target: +o.target || 10000, pen: o.pen !== 'off' },
       players: players.map(function (p, i) {
-        return { name: p.name, cpu: !!p.bot, level: p.bot ? lvName(o.level) : undefined, color: Kit.color(i), score: 0, on: false, fk: 0, risk: 0.85 + Math.random() * 0.35,
+        return { name: p.name, cpu: !!p.bot, level: p.bot ? p.level || lvName(o.level) : undefined, color: Kit.color(i), score: 0, on: false, fk: 0, risk: 0.85 + Math.random() * 0.35,
           st: { farkles: 0, best: 0, hot: 0, maxHotTurn: 0, lostMax: 0, banks: 0 } };
       }),
       cur: first, first: first, round: 1, phase: 'start', dice: freshDice(), turn: 0, sets: [], hot: 0, rolls: 0,

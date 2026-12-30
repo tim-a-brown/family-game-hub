@@ -2481,7 +2481,7 @@ body{overflow-x:hidden;}
       }
     });
     var startBtn = s.el.querySelector('.k-start'), modesBox = s.el.querySelector('.modes');
-    var board = el('div', { class: 'cb' }), tabs = el('div', { class: 'cb-tabs', role: 'tablist' }), grid = el('div', { class: 'cb-grid' });
+    var board = el('div', { class: 'cb', 'data-mx': 'way' }), tabs = el('div', { class: 'cb-tabs', role: 'tablist' }), grid = el('div', { class: 'cb-grid' });
     board.appendChild(el('div', { class: 'cb-sum' }, [el('div', { class: 'label', style: { margin: 0 }, text: 'Choose a case' }), el('small', { text: done + ' of ' + total + ' closed' })]));
     board.appendChild(tabs); board.appendChild(grid);
     function paintBoard() {

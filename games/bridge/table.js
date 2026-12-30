@@ -57,7 +57,7 @@
       '<h3>Help while you play</h3><ul>' +
       '<li>The computer bids by Standard American: tap any bid in the auction to see what it means. A blue dot marks a bid that doesn\'t mean the suit it names.</li>' +
       '<li>The number by your hand is its high-card points: ace 4, king 3, queen 2, jack 1. The light bulb in the bidding box suggests a bid.</li></ul>' +
-      '<h3>Online</h3><ul><li><b>Play online</b>, beside the start button, opens a table. The first two people to sit are partners, and the computer plays any empty seat.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b>, under Mode, opens a table. The first two people to sit are partners, and the computer plays any empty seat.</li>' +
       '<li>Bid and play whenever it\'s your turn. A declarer plays the dummy\'s cards from their own device.</li></ul>'
   });
 

@@ -328,7 +328,7 @@
       '<li>Tap one of your marbles to see every hole it can reach. Lines show the hop routes. Tap a hole to move there.</li>' +
       '<li>If you have no move at all, your turn is skipped.</li>' +
       '<li>In pass &amp; play the board can turn so the player whose turn it is sits at the bottom.</li></ul>' +
-      '<h3>Online</h3><ul><li><b>Play online</b> opens a table for two to six people, each on their own device, with your home point at the bottom of your screen. Seats you gave the computer in the setup are played by the computer when nobody takes them. Take your turn whenever you like: the home screen shows when it’s your move.</li></ul>'
+      '<h3>Online</h3><ul><li><b>Own devices</b> opens a table for two to six people, each on their own device, with your home point at the bottom of your screen. Seats you gave the computer in the setup are played by the computer when nobody takes them. Take your turn whenever you like: the home screen shows when it’s your move.</li></ul>'
   });
 
   function showSetup() {
@@ -847,7 +847,7 @@
   function netStart(players, opts, last) {
     var n = players.length, st0 = E.start(n), first = last && last.players && last.players.length === n ? ((last.firstWas || 0) + 1) % n : 0;
     return { mode: 'online', level: opts && LEVEL_NAME[opts.level] ? opts.level : 'normal', places: !!(opts && opts.places) && n > 2, nostay: !!(opts && opts.nostay), spin: false,
-      players: players.map(function (p, i) { return { name: p.name, cpu: !!p.bot, col: COLORS[i] }; }), pts: st0.pts, b: st0.b, turn: first, firstWas: first, round: 1,
+      players: players.map(function (p, i) { return { name: p.name, cpu: !!p.bot, level: p.level, col: COLORS[i] }; }), pts: st0.pts, b: st0.b, turn: first, firstWas: first, round: 1,
       cnt: players.map(function () { return 0; }), fin: [], won: [], last: null, st: { chains: players.map(function () { return 0; }), big: [] }, rk: {}, hist: [],
       over: false, started: Date.now(), rot: 0, ml: '' };
   }
@@ -881,7 +881,7 @@
     NET.act(function (st) { return netApply(st, f, t, path); });
   }
   function netBot(st, seat) {
-    var lv = LEVELS[st.level] || LEVELS.normal, o = { depth: lv.depth, beam: lv.beam, noise: lv.noise, wild: lv.wild, recent: st.rk[seat] || {} };
+    var lv = LEVELS[(st.players[seat] && st.players[seat].level) || st.level] || LEVELS.normal, o = { depth: lv.depth, beam: lv.beam, noise: lv.noise, wild: lv.wild, recent: st.rk[seat] || {} };
     return new Promise(function (res) {
       think({ b: st.b, pts: st.pts, nostay: st.nostay }, seat, o, function (m) {
         if (m) return res(netApply(st, m.f, m.t, m.path));

@@ -541,7 +541,7 @@ html.cbd-tall #app.stage > .cdk-panel{margin-top:8px;}
       '<h3>Winning</h3><p>The game ends the moment someone reaches 121, even in the middle of a hand. If the loser hasn\'t passed the <b>skunk line</b> (91), they\'re skunked. Under 61 is a double skunk.</p>' +
       '<p>With three players, each pegs their own track. With four, partners peg together on one track, so every point either partner makes moves your side\'s pegs.</p>' +
       '<p class="muted">Pegs leap-frog: the back peg jumps ahead of the front peg by the points scored, so you can always see your last score.</p>' +
-      '<h3>Online</h3><ul><li><b>Play online</b>, beside the start button, opens a table for as many players as you set up, and the others join on their own devices. The computer plays any seat nobody takes, and takes the seat of anyone who leaves in the middle of a game.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b>, under Mode, opens a table for as many players as you set up, and the others join on their own devices. The computer plays any seat nobody takes, and takes the seat of anyone who leaves in the middle of a game.</li>' +
       '<li>Everyone chooses their crib cards at the same time, then pegs whenever it’s their turn. The home screen shows when it’s your move. Each player steps through the counting at their own pace, and the next hand deals itself.</li></ul>'
   });
 
@@ -1901,7 +1901,7 @@ html.cbd-tall #app.stage > .cdk-panel{margin-top:8px;}
     opts = opts || {};
     var n = players.length, k = n === 4 ? 2 : n;
     var st = {
-      online: 1, mode: 'online', level: lvName(opts.level), players: players.map(function (p) { return { name: p.name, cpu: !!p.bot }; }),
+      online: 1, mode: 'online', level: lvName(opts.level), players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.level }; }),
       score: zeros(k), pegs: newPegs(k), dealer: 0, hand: 0, phase: 'discard', rounds: [], started: Date.now(), viewer: 0, revealed: true,
       stats: newStats(n), series: last && last.series && last.series.length === k ? last.series.slice() : zeros(k)
     };

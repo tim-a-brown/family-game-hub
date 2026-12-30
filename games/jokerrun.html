@@ -23,6 +23,7 @@
   --sb:200px; --jw:56px; --cw:60px; --pw:56px;
 }
 html,body{background:#120a18;}
+html.k-insheet,html.k-insheet body{background:transparent;} html.k-insheet :is(#jr-bg,.jr-crt){display:none;}   /* (its setup in the home screen's sheet) */
 body{overflow:hidden;}
 #jr-bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;}
 #jr-bg.static{background:radial-gradient(120% 80% at 30% 20%,#7a1a2a 0%,transparent 60%),radial-gradient(100% 80% at 80% 90%,#14506a 0%,transparent 60%),#160a1e;}

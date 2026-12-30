@@ -837,7 +837,7 @@ function GoEngine() {
       { icon: 'history', label: 'Past games', onClick: function () { Kit.history(KEY, { title: 'Go: past games' }); } },
       { icon: 'close', label: 'Resign', onClick: function () { if (NET) netResign(); else resign(); } }
     ]),
-    rules: RULES + '<h3>Online</h3><ul><li><b>Play online</b> opens a table, and the other player joins on their own device, on the board, handicap, komi and scoring chosen in the setup. Whoever opens the table plays the color chosen in the setup in the first game; colors swap each game when there is no handicap.</li>' +
+    rules: RULES + '<h3>Online</h3><ul><li><b>Own devices</b> opens a table, and the other player joins on their own device, on the board, handicap, komi and scoring chosen in the setup. Whoever opens the table plays the color chosen in the setup in the first game; colors swap each game when there is no handicap.</li>' +
       '<li>After two passes in a row, either of you can tap a group to mark it dead or alive. The game is counted when you both agree to the count.</li></ul>'
   });
 

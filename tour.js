@@ -715,17 +715,17 @@ var Tour = (function () {
           acts.changePin ? ['key', 'Change PIN', acts.changePin] : null]) : [['key', 'Sign in', function () { location.href = '/gate.html'; }]]
       },
       together: {
-        lead: 'Every game starts with the people who played it last. Tap them to change who’s playing: people, computer players, or both.',
+        lead: 'Every game starts with the people who played it last. <b>Who</b>, <b>Mode</b> and <b>Rules</b> show what’s chosen: tap one to change it.',
         parts: [
           ['user', 'On your own', ['Use one seat. Good for puzzles, solitaire, arcade games and the daily puzzles.']],
           ['bot', 'Against the computer', [
-            'Tap who’s playing, tap a seat, and switch on <b>Computer</b>. Each computer player gets its own name.',
-            'How well it plays is right under the switch.']],
+            'Tap <b>Who</b>, then plus and minus add and take away robots.',
+            'Easy to Expert is right under them. Tap one robot to give it a level of its own.']],
           ['phone', 'Pass and play', [
-            'Tap who’s playing, then tap everyone at the table: each tap seats one more. Then pass the phone around.',
+            'Tap <b>Who</b>, then everyone at the table. <b>Guest</b> adds somebody new for tonight, and the star keeps them for next time. Then pass the phone around.',
             'In card games your hand is covered up before the next person takes the phone.']],
           ['globe', 'Online', [
-            'Tap <b>Play online</b> next to the start button. Friends join from their own phones with the four-letter code.',
+            'Tap <b>Mode</b>, then <b>Own devices</b>. Friends join from their own phones with the four-letter code.',
             'If you’re linked with someone, the games you start show up on their home screen.',
             'Turn-based games can go on for days. When it’s your move you’ll see <b>Your turn</b> under Keep playing, and in Notifications.']],
           ['history', 'Keep playing', [

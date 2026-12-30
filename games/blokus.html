@@ -247,7 +247,7 @@
       '<li>The highest score wins.</li></ul>' +
       '<h3>Two and three players</h3><ul><li><b>Two players:</b> one plays Blue and Red, the other Yellow and Green, and each adds their two colors’ scores together.</li>' +
       '<li><b>Three players:</b> each plays one color, and Green is shared. Green’s turns go to each player in turn, and Green’s score doesn’t count for anyone.</li></ul>' +
-      '<h3>Online</h3><ul><li><b>Play online</b> opens a table, and the others join on their own devices. Seats nobody takes are played by the computer. Take your turn whenever you like: the home screen shows when it’s your move.</li></ul>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b> opens a table, and the others join on their own devices. Seats nobody takes are played by the computer. Take your turn whenever you like: the home screen shows when it’s your move.</li></ul>' +
       '<h3>Tips</h3><ul><li>Play your big pieces early, while there is room for them.</li>' +
       '<li>Head for the middle of the board, and keep plenty of corners open for yourself.</li>' +
       '<li>A piece laid across the corners another color needs can shut it in.</li></ul>' +
@@ -1197,7 +1197,7 @@
     return o;
   }
   function netStart(players, opts, last) {
-    var ps = players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: (opts && opts.level) || 'normal' }; });
+    var ps = players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.level || (opts && opts.level) || 'normal' }; });
     var st = C.newGame(ps.length);
     st.mode = 'online'; st.players = ps; st.rot = last && last.rot != null ? (last.rot + 1) % ps.length : 0;
     // the seats move round one each game: seat rot plays the first player's colors

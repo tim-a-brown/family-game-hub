@@ -365,7 +365,7 @@ html.cdesk-on #app .bidbar > .btn{width:auto;}
       '<h3>Scoring</h3><ul><li>If the bidding team captures at least its bid, it scores every point it took.</li>' +
       '<li>If not, it is <b>set</b>: the bid is subtracted from its score.</li>' +
       '<li>The other team always scores the points it took.</li></ul>' +
-      '<h3>Online</h3><ul><li><b>Play online</b>, beside the start button, opens a table that the others join on their own devices. Partners sit the way you seated them in the setup, and anyone else who joins takes an open seat. The computer plays every seat that nobody takes.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b>, under Mode, opens a table that the others join on their own devices. Partners sit the way you seated them in the setup, and anyone else who joins takes an open seat. The computer plays every seat that nobody takes.</li>' +
       '<li>Bid and play whenever it’s your turn. The home screen shows when it’s your move, and each new hand deals itself.</li></ul>'
   });
 
@@ -1447,7 +1447,7 @@ html.cdesk-on #app .bidbar > .btn{width:auto;}
     opts = opts || {};
     var pos = last && last.pos && last.pos.length === players.length ? last.pos.slice() : netPlaces(players, opts), at = [];
     pos.forEach(function (q, i) { at[q] = i; });
-    var st = freshGame(+opts.target === 300 ? 300 : 500, [0, 1, 2, 3].map(function (q) { var x = players[at[q]]; return { name: x.name, cpu: !!x.bot }; }), 'online', opts.level, opts.hints !== 'off');
+    var st = freshGame(+opts.target === 300 ? 300 : 500, [0, 1, 2, 3].map(function (q) { var x = players[at[q]]; return { name: x.name, cpu: !!x.bot, level: x.level }; }), 'online', opts.level, opts.hints !== 'off');
     st.online = 1; st.pos = pos; st.at = at; st.series = last && last.series ? last.series.slice() : [0, 0];
     st.dealer = Math.floor(Math.random() * 4);
     nDeal(st);

@@ -247,28 +247,15 @@ Underlying principles for everything:
   **The setup and the results card at a desk, for every game** (kit.js "The desk" and the last section of kit.css; every
   rule hangs off `.k-dk`, which kit.js sets only in a window wider than 1024 or more than 768 the shorter way, taller
   than 520 and 480 wide at least: `deskShape`, `winShape`, `Kit.desk()`. The devices are drawn by the rules they always
-  were). `Kit.setup` is composed for the window, its parts still direct children of `.setup`, so whatever a game adds
-  to its setup keeps working: the **band** (1100 or more wide, 900 or more tall: the game's name at the left, the
-  options and the cards for the kinds of play in columns in the middle with anything the game adds, the Players card
-  over the start buttons at the right; under the band, across the window, the room), the **rail** (900 or more wide,
-  under 900 tall: the room at the left under the name, the setup as a column at the right with the start buttons at
-  its foot; a setup too long for the rail takes the band), the **col** (480 to 1099 wide, 900 or more tall: the setup
-  as a column, the room under it). **The room** (`deskAside`) holds what this game has for someone about to play, on
-  glass panels sized by `--dk` (1 to 1.75, from the window): Last game, the newest record as its history view draws it
-  (`historyDetail`); Past games, a row each, a click showing that game in the first panel; Wins, who has won how
-  often; High scores, where the game has a board (`deskBoards` finds a game's boards by their keys); How to play, the
-  game's own `rules`, with Watch a demo. A game never played shows How to play alone. `A.lay` shares the columns out
-  the way that fills the room best; a list gives up its last rows and a record its last parts whole, never cut through.
-  The options stand open with what the chosen one means under each (`k-dk-help`), close to the ? next and fold to rows
-  last (`deskPlan`, `deskTier`); a setup no composition holds goes back to the tablet's (`noDesk`). **The plan only
-  ever goes on to a closer way** (`deskStates`, `deskRe`): a part of the game's own that comes back and grows a moment
-  after the options are drawn again (Marble Solitaire's board, Arrow Jam's levels) sent a plan that started over round
-  for ever, so only a press, a key or a new window size starts it from the most open way again. The setup's own
-  controls step up gently in the largest windows (`--dkc`, 1 to 1.35, still 1 at 1512 by 982: a button stays a
-  button), and a game's own parts of its setup can size by `--dkc` too. `Kit.setup`'s `desk: false`, or
-  `<html class="k-own-desk">` (Arvela, which lays out its own setup at a desk), keeps the kit out. A page with a layout
-  of its own for the setup on an iPad held sideways (Canasta, Go Fish, Pinochle, UNO) lets go of it at a desk:
-  the rules for `.setup.k-dk.k-dk` are written to outweigh it. **`Kit.win` at a desk** (`deskWin`): the card a size up
+  were). **The setup** is the start screen (Who, Mode, Rules, Play:
+  "Same start screen" under the setup rules below) as a column at the right, and **the room** (`deskAside`, `k-mxd2`) at its left holds what
+  this game has for someone about to play, on glass panels sized by `--dk` (1 to 1.75, from the window): Last game, the
+  newest record as its history view draws it (`historyDetail`); Past games, a row each, a click showing that game in
+  the first panel; Wins, who has won how often; High scores, where the game has a board (`deskBoards` finds a game's
+  boards by their keys); How to play, the game's own `rules`, with Watch a demo. A game never played shows How to play
+  alone. `A.lay` shares the columns out the way that fills the room best; a list gives up its last rows and a record its
+  last parts whole, never cut through. `Kit.setup`'s `desk: false`, or `<html class="k-own-desk">` (Arvela, which lays out
+  its own setup at a desk), keeps the kit out. **`Kit.win` at a desk** (`deskWin`): the card a size up
   and, beside the standings (under them in a tall narrow window), This game: the record `Kit.record` has just made,
   drawn by its history view, so a finished game's score sheet, board or hands are on the card. In a short wide window
   (1160 or more wide, under 600 tall), and wherever the standings with the buttons under them are too tall for the
@@ -1359,39 +1346,52 @@ Underlying principles for everything:
 - Player setup goes through `Kit.setup` (name picker, regulars, robot names for
   computer players). Every game passes `undo` to `Kit.init` when moves can be
   taken back. The game menu always has Frequent players.
-- **Same setup, same results card, every game.** Ways to play are declared with `Kit.modes([...])` (`solo`,
-  `cpu`, `local`, `online`; a game keeps its own mode ids with `kind`), but **no mode cards are shown** for these:
-  the setup shows who's playing on a card (the people who played last; seat 1 starts as the signed-in player), and a
-  tap opens the **players sheet** (`Kit.playersSheet`): the seats as tokens up top with one chosen, and under them, on
-  a glass panel lit along its top in the chosen seat's color with a notch that glides to the chosen token and that seat
-  again small at its head (its name and "Seat 2"), what can sit there: a row of the computer players themselves, each
-  skill's robot face (`botFace`, in the seat's color) with the game's word for the skill under it, the one seated there
-  lit gold (Tim, 2026-11-15: "having a toggle here is kind of a weird UI decision ... just have easy medium and hard
-  computer players selectable"). The New names dice are gone (Tim, 2026-11-27): a tap on another skill where a robot sits
-  changes its skill and gives it a new name no robot at the table has, the name turning over (where every robot plays at
-  one skill, they all change and all get new names). Four skills: Easy (green), Normal (gold), Hard (red, no flame) and
-  Expert (red with the flame), the face read from the skill's word (`botLevel`); a game with no
-  skill choice shows one face, Computer; a seat where the game seats no robots has no row); then everyone you play
-  with as chips. One language says what is chosen (Tim, 2026-12-22: "tough to figure out what's being selected"): the
-  chosen seat, robot and name are filled in your color, a name still open is a white block to tap, and a name already in
-  another seat lies flat with that seat under it, "Seat 2" in the seat's color, inside its own chip. **The computer's skill is never a row among the game's options** (Tim, 2026-11-17, of Pong's Tunnel: "cpu
-  skill should be tied to the player picker not in game options"): the option a game marks `robot: true` is chosen on
-  the computer's seat and shown on its tile wherever the computer has a seat, a fixed one too (`lvTiles` in kit.js); a
-  one-player game's own Difficulty (Centipede, Mastermind, Hangman) is the game's, and stays an option. A tap on a robot or a chip seats them and moves to the next open seat (at a full table it adds a
-  seat); a tap on another face where a robot already sits changes only its skill; a person's chip or Remove seat takes
-  a robot away. A game never draws its own seat list; one that shows something per seat reads
-  `setup.seats()` (Axis & Allies' countries). Who's playing is shown as a **Players card** above the game's options
-  (`.k-who`: its title, "Players", a label a step smaller in a muted ink tinted by the category color so the names under it are the white ones, Tim 2026-11-16; each seat a token in its seat's color with the name under it; there are 24 seat colors (`--p1` to `--p24` in kit.css, `Kit.color(i)`, Tim 2026-11-14: "a set of 24 colors that you assign to either humans or AI", the most players any game seats), the first eight as they always were and every one at least 8 apart from every other in OKLab, and an avatar's letter is white or dark by its color's contrast (`inkFor`); a robot's token is ringed in its seat's color, the color that player has in the game, as a person's token is that color (Tim, 2026-11-14: "it's helpful if the player color matches the ring around the player, whether it's computer or human"), and shows its skill in the robot's face and a glow just inside the ring, past a thin dark gap: Easy smiles with green eyes inside a green glow, under a green antenna tip, Normal looks on with gold eyes inside a gold glow, under a gold tip, Hard glares with red eyes inside a fiery one, under a short flame rising from behind its head (`botFace`), in even columns, partners on one plate and the sides across "vs" (`whoChips`, Tim 2026-11-14: "looks more organized"); a tap opens the players sheet; where the count can change, a dial like a briefcase lock's number wheel sits under the title at the card's left, so the players have the whole right side (`countStepper`, Tim 2026-11-16: "move the player count ... to the left side under the word players", then "a vertical dial that functions like a briefcase lock dial" and "a horizontal version"): numbers on the flat faces of a glass wheel, a groove cut between one face and the next (Tim, the same day: "flatter where the numbers are with grooves between the numbers they click into place"), drawn in 3D once so that turning it moves one transform, behind a window lit in the game's gold; under a finger it holds at each number and then gives to the next (`detent`), a tick and a haptic for each number that passes; a drag or flick turns it, a tap on the number before or after the window turns it one, and the count changes when it comes to rest. Past the first and the last number is a hatched end stop (Tim, the same day: "make it clear when dials can't go any further"): turned or tapped against it, the wheel gives a little and springs back, the stop lights and the phone gives a firm tick. It always stands upright under the title at the card's left, in a column just wider than itself with "Players" centered over it, so it never moves as the count is turned (Tim, the same day: "jumping around like this is no good", then "there should be no orientation where the dial is at the top either ... primarily it should be a vertical oriented dial"; `fitDial`, placed before the first paint). It is 64 by 124 ("a little thicker"), so the card is that tall; a crowd of players beside it takes smaller tokens instead of more rows (`evenToks`: `crowd` past two rows, `crowd2` past three). The count changes as each number reaches the window, not when the wheel comes to rest, and the players bubble in and out (Tim, the same day: "make player icons pop in and out kind of like bubbles ... i'm imagining quick swipes up and down on the dial and want the visuals to keep up"): the card and its dial stay on the page while only the players are swapped (`renderSeats` keeps the `.k-whobox`, the home sheet keeps `whoN`, the dial's `__set`), and `Kit.bubbleSwap` glides each player already seated to their new place, pops a new one up with a little overshoot and shrinks one who leaves, measured from the screen mid-glide too, so quick turns chain. One or two players stand larger to fill it (`few`, Tim, the same day: "make the player or players larger if it's just one or two"; two only where they fit side by side, 200px). It changes the count at once: a seat added is filled as the players sheet fills one, the last seat is the one that leaves; the home sheet's card has the same, sent to the setup in its frame with `kitSheet: 'step'`). On the
-  home screen's game sheet the sheet draws that card itself (`.gs-who` in index.html; the framed setup says who is
-  seated with `kitSheet: 'who'` and draws none). A game's extras (Lorcana's online games) go under the options. One seat is Just me, robots in
-  every other seat is vs Computer, people (and robots where the game mixes them, `cpu: 'mix'`) is Pass & play, and
-  `onStart` still gets the matching mode id. Play online is a smaller button beside the start button (`Kit.setup`
-  does all this itself; a game's own extra way to play, like Bingo's Call only, uses `alt`). Only games with
-  their own kinds of play (Trivia's Buzz in, Sandlot's Derby) still show cards. A game with no pass and play (Just me
-  or vs Computer, and online: Centipede, TetriNET) is one table too, its other seats the computer's. The robots keep
-  their names from one setup to the next (`bots` in `gn_setup_*`), so the robots named on the home sheet are the ones
-  that sit down. Every page that calls `Kit.setup` is in `SETUP_PAGES` (kit.js), or its home sheet has no setup in
-  it. **A button a game adds to its own setup that starts play** (Mazes', Mysteries' and Word Search's daily puzzle) says
+- **Same start screen, same results card, every game: Who, Mode, Rules, Play** ("The Mix", Tim, 2026-12-30: "Build it"; he
+  picked it from ten concepts because "all the different options that are getting added to games" had piled up). `Kit.setup`
+  draws it all: **one question at a time** in the room over three tiles that never move, and Play under them. A tile's name is
+  fixed (Who, Mode, Rules) and under it is what is chosen now, in two or three words (Tim: "give each button a label ... and
+  then each button itself should have a very short descriptor of maybe what has already been selected"). A tile with nothing
+  to choose is not there. **Nothing under a finger moves when a panel opens** (Tim: "a little weird rubber banding"): the
+  panel changes over the tiles, and the home sheet's stage changes height in one glide. Kept in `mix*` functions in kit.js,
+  drawn by "The start screen" at the end of kit.css (`.k-mx*` parts, `.k-fc` a face, `.k-tk` a ticket).
+  - **Who**: a face for everyone you play with, a tap in and a tap out; **Guest** takes a name for tonight only (kept in
+    `gn_guests` for the evening), or with its star for good (`frequent_players`). Under them the robots: plus and minus, a tap
+    on **All** or on one robot, and the game's levels, so each robot can have a level of its own. A game reads it as
+    `cfg.players[i].level` (or its `robot: true` option's `each`); online it travels in the table's `opts.bl` and comes back
+    as `players[i].level` in `start()` (`forStart` in turnnet.js). A game with an option marked `robot: true` never shows it
+    among the rules. A game never draws its own seat list; one that shows something per seat reads `setup.seats()`.
+  - **Mode**: Just me, Pass & play, Own devices, Keep score (`WAYS` in kit.js, a picture and a color each, the same everywhere),
+    built from what the game declares with `Kit.modes([...])` (`solo`, `cpu`, `local`, `online`; a game keeps its own mode
+    ids with `kind`), `alt` (Bingo's Call only) and `score` in games.js. Choosing Pass & play with one person seats
+    a second; `onStart` still gets the matching mode id. A game with kinds of play of its own (Sandlot, Trivia, Poker) shows
+    them here. A picker a game draws itself goes here with `data-mx="way"` (and `data-mxq` for its question: Pinball's
+    tables, Peggle's levels). **On the TV has its place**: `Kit.setup({ tv: { onStart: fn(cfg) } })` adds it, with
+    `t` in the game's `ways`.
+  - **Rules**: the game's `options`, one row each. Two to four short choices are buttons on the row (`inlineKind`), a longer list
+    opens under it, and words about a setting come up only from its ? (Tim, 2026-11-16). A row whose name and choices don't
+    fit side by side takes two lines (`mixFit`). An option that only matters at one device says `local: true`.
+  - **Demo and rules** are a pair at the top of every start screen and every home sheet (Tim, 2026-12-30: "games all should
+    have demo/rules options"; `Kit.helpPair`): every game has `rules` and a demo script in `games/demos/`.
+  - **`ways` in games.js** says which kinds of play a game has (`s` just me, `p` pass & play, `o` own devices, `c` keep score,
+    `t` on the TV). The home screen's row of ways to play filters by it, so a game that gains or loses one changes it there. The frame says what it
+    found (`w` in its `mix` message).
+  - **On the home screen** the sheet (`launch` in index.html, `.gx`) holds the same start screen in a frame
+    (`?defaults=1&sheet=1`, `&way=` for the kind of play). A game with something going opens on **tickets** first ("Keep going?"),
+    one for each game saved, a friend's open table and your online games among them, with New game under them. Every page that
+    calls `Kit.setup` is in `SETUP_PAGES` (kit.js), or its home sheet has no setup in it. A page with a look of its own
+    (Lorcana, Balatro, Plinko) takes the home screen's look in the sheet.
+  - **Several games kept at once** (Tim, 2026-12-30: "need to handle resume existing game(s)"): starting a new one puts
+    the game in progress aside whole (`Kit.kept`: `gn_kept_<game>_<n>` its ticket, `gn_keptd_<game>_<n>` its save, synced)
+    and a ticket brings it back, the one in its place put aside in turn. It copies the keys the game's resume entry names, so
+    a game that saves under a new key must be listed there. The casino games and the console cartridges keep one.
+  - Sides: a partnership game gives `players.teams` ([[seats], [seats]], or a function of the count and options), and the
+    Who panel says who is with whom, partners joined by "&", sides by "vs"; `setup.redraw()` draws it again when
+    they change. `players.vs: false` for people who play together (Mad Libs, Would You Rather). There are 24 seat colors (`--p1` to
+    `--p24`, `Kit.color(i)`), and a robot's face shows its level (`botFace`).
+  - The robots keep their names from one setup to the next (`bots` in `gn_setup_*`). In a large window on its own page the
+    start screen stands at the right with How to play, past games and wins beside it (`k-mxd2`, `deskAside`).
+
+  **A button a game adds to its own setup that starts play** (Mazes', Mysteries' and Word Search's daily puzzle) says
   `data-sheet-go="<name>"`: on the home screen's sheet the kit catches it and starts the game on its own page as the start
   button does, and there presses it (`el:<name>` in `kit_go`; Tim, 2026-11-16: "The maze game never breaks out of the game
   setup panel"). Without it the game plays inside the sheet's small frame; the scratchpad's `kp/sheetscan.js` lists every
@@ -1406,25 +1406,13 @@ Underlying principles for everything:
   with `Kit.handoff` between people only. The start button
   stays in view (the kit's `.k-startdock`; insert game extras before the dock, not before `.k-start`), 18px off the
   bottom and at least 17px in from each side of the screen whatever the page's own padding (`dockInset`).
-  **Sides** (Tim, 2026-11-11): the Players card and the players sheet say who is with whom the way people do:
-  partners joined by "&" and the sides by "vs" ("Tim & Jamie vs Pete & Pam"; two seats are "Tim vs Huey"). A
-  partnership game gives `players.teams` ([[seats], [seats]], or a function of the count and options when partners
-  are a choice: Dominoes, Marbles, or of what the setup shows: Axis & Allies' sides follow the countries each seat
-  commands, and `setup.redraw()` draws the card again when they change); `players.vs: false` for people who play
-  together (Mad Libs, Would You Rather). A partner's "&" stays on the line with that partner. On the Players card partners share a plate with "&" between them, and sides that wrap stack with "vs" on its own line between them; rows of players wrap evenly (six are three and three, five three and two: `evenToks`), and so do the players sheet's seats (Tim, 2026-11-15). `Kit.whoChips` draws them, on
-  the home sheet too. **Play online** is on every game whose tables are TurnNet's (not only ones that list online
+  **Own devices** is on every game whose tables are TurnNet's (not only ones that list online
   among their ways to play) and takes what is chosen: a **review** first (`goOnline` in kit.js: who will be at the
   table, the rules as set, choices that only matter online), (pressed on the home screen's game sheet, the review opens over the game's own page, so Cancel goes back to the home screen with that game's sheet open again, `HOME_BACK` in kit.js and `#sheet=<game>` in index.html; Tim, 2026-11-16: "why'd the menu look different when i cancelled"), then Open the table opens it at once
   (`TurnNet.host`) or Find a table goes to the lobby; a game on `online.js` (Centipede, TetriNET, Mind Meld, Apples
-  to Apples) gets the same review, and both buttons open its lobby. **A friend's open table** in a game is the first
-  row of that game's sheet on the home screen ("Join Pete's table", from `friendTables` in index.html), and the
-  separate Play online rows from games.js hide once the setup offers it. The game's own setup shows it too, as a card
-  above the Players card (`friendTables` in kit.js reads the linked people's tables once when the setup opens and
-  again when the page comes back into view: TurnNet's, `online.js`'s, Chess's and Lorcana's). **Keep score stands in the
-  row with Play and Play online** (Tim, 2026-12-25), on the setup and on the home screen's sheet, for every game with a
-  score keeper (`score` in games.js); there (`.has-keep`) the smaller buttons have their icon over their words. **A setup that would not fit the screen folds its options** into
-  one-line rows (`fitFold`), as the home sheet shows them, so nothing scrolls where that can be helped. A folded row whose setting is On and Off is a switch on the row, and one with two to four short choices (a score
-  target) is a row of buttons on it, with a ? at the end that opens what it means (`inlineKind` in kit.js; Tim, 2026-11-15);
+  to Apples) gets the same review, and both buttons open its lobby. **A friend's open table** in a game is a ticket on that game's sheet on the home screen, and a card over the
+  tiles in the game's own setup (`friendTables` in kit.js reads the linked people's tables once when the setup opens and
+  again when the page comes back into view: TurnNet's, `online.js`'s, Chess's and Lorcana's). In Rules,
   longer choices keep the row that opens them (it stays open, its choices and their words in view, until its own head is
   tapped again; several can be open at once: Tim, 2026-11-16, "keep the game options visible until the user collapses it
   back manually"; `scOpen`), with the same ? at its end when the setting has words about it, which come up

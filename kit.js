@@ -127,13 +127,13 @@
   function themeRec(id) { for (var i = 0; i < THEME_LIST.length; i++) if (THEME_LIST[i].id === id) return THEME_LIST[i]; return THEME_LIST[0]; }
   function themeGet() { return themeRec(lsGet('fgh_theme', 'night')).id; }
   function themeApply(id) {
-    // Pages with their own fixed backdrop (<html data-theme-fixed>, e.g. Lorcana's night sky) stay on Night
-    var t = themeRec(root.hasAttribute('data-theme-fixed') ? 'night' : id);
+    // Pages with their own fixed backdrop (<html data-theme-fixed>, e.g. Lorcana's night sky) stay on Night (not in the home screen's sheet, which has a look of its own)
+    var t = themeRec(root.hasAttribute('data-theme-fixed') && !IN_SHEET ? 'night' : id);
     if (t.id === 'night') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t.id);
     // Blocks (Tim, 2026-12-09, from the Flashcards look: ink outlines, hard shadows, flat colors, an accent of your own) is
     // the default theme's look; Arvela (Gallery stone) and the pages with a fixed backdrop of their own (data-no-bk:
     // Lorcana) keep theirs. The class goes on <html> before first paint; kit.css's last section hangs off it.
-    var bk = !!t.blocky && !root.classList.contains('k-own-desk') && !root.hasAttribute('data-no-bk');
+    var bk = !!t.blocky && (IN_SHEET || !root.classList.contains('k-own-desk') && !root.hasAttribute('data-no-bk'));
     root.classList.toggle('bk', bk);
     if (bk) accentApply(accentGet());
     root.style.setProperty('--theme-accent', t.a);   // the theme's own accent (games set --accent to their colour)
@@ -1131,6 +1131,8 @@
       var was = all[id] && !all[id].x ? all[id] : null;
       all[id] = { ts: Date.now(), label: label || 'In progress', file: (o && o.file) || pageKey() };
       if (o && o.keys) all[id].keys = o.keys;   // saved-game keys, so home can delete it
+      // p: how it is being played, for its ticket on the home screen: {w: the way (WAYS), h: the people, b: each robot's skill}
+      if (startInfo && id === game.id) all[id].p = startInfo; else if (was && was.p) all[id].p = was.p;
       // s: when this game in progress first showed in Keep playing; a picture of the table older than that belongs to
       // a game before it and is never shown (snap)
       if (!was) { all[id].s = Date.now(); snapDrop(id); } else if (was.s) all[id].s = was.s;
@@ -1144,6 +1146,61 @@
       snapDrop(id);
     }
   };
+
+  // ── Several games of one kind kept at once ──────────────────────────────────
+  // (Tim, 2026-12-30: "need to handle resume existing game(s)") A game's page knows one save, its own keys. When a new game
+  // starts from the home screen while one is going, that save is put by whole: gn_kept_<game>_<when> is its ticket {id, r:
+  // its Keep playing entry} and gn_keptd_<game>_<when> what it saved {key: text}. Going back to it puts the keys back and
+  // puts by whichever game was going, so nothing is lost either way. Both follow the PIN like any save (sync.js).
+  // A casino game's money is on its table and a console cartridge keeps its own place, so those keep one game each.
+  var startInfo = null;
+  function resumeAll() { try { return JSON.parse(lsGet('gn_resume', '{}')) || {}; } catch (e) { return {}; } }
+  function saveKeysOf(id, r) {
+    var g = findGameSafe(id) || {}, file = String(r && r.file || g.play || id).replace(/[.?#].*$/, ''), SK = (window.FGHSync && FGHSync.saveKeys) || {}, out = [];
+    [].concat(r && r.keys || [], SK[file] || [], SK[id] || [], [file + '_state', id + '_state', 'gn_snap_' + String(id).replace(/[^A-Za-z0-9]/g, '_')]).forEach(function (k) { if (out.indexOf(k) < 0) out.push(k); });
+    return out;
+  }
+  function canKeep(id) { var g = findGameSafe(id); return !!g && g.cat !== 'casino' && !g.cart; }
+  function keptGames(id) {
+    var out = [];
+    try { for (var i = 0; i < LS.length; i++) {
+      var k = LS.key(i); if (!k || k.indexOf('gn_kept_') !== 0) continue;
+      var m = null; try { m = JSON.parse(LS.getItem(k)); } catch (e) {}
+      if (!m || !m.id || !m.r || (id && m.id !== id) || LS.getItem(k.replace('gn_kept_', 'gn_keptd_')) == null) continue;
+      out.push({ key: k, id: m.id, r: m.r });
+    } } catch (e) {}
+    return out.sort(function (a, b) { return (b.r.ts || 0) - (a.r.ts || 0); });
+  }
+  // the game going now is put by; true when there was one and it is safe
+  function keepGame(id) {
+    var all = resumeAll(), r = all[id]; if (!r || r.x || !canKeep(id)) return false;
+    var data = {}, n = 0, keys = saveKeysOf(id, r), snap = 'gn_snap_' + String(id).replace(/[^A-Za-z0-9]/g, '_');
+    keys.forEach(function (k) { var v = lsGet(k, null); if (v != null) { data[k] = v; if (k !== snap) n++; } });
+    if (!n) return false;
+    var t = Date.now(), k = 'gn_kept_' + String(id).replace(/[^A-Za-z0-9]/g, '_') + '_' + t.toString(36), dk = k.replace('gn_kept_', 'gn_keptd_');
+    try { LS.setItem(dk, JSON.stringify(data)); LS.setItem(k, JSON.stringify({ id: id, r: r })); } catch (e) { try { LS.removeItem(dk); LS.removeItem(k); } catch (e2) {} return false; }
+    keys.forEach(function (q) { try { LS.removeItem(q); } catch (e) {} });
+    all[id] = { ts: t, x: 1 }; lsSet('gn_resume', JSON.stringify(all));
+    try { if (window.FGHSync && FGHSync.noteWrite) { FGHSync.noteWrite(k); FGHSync.noteWrite(dk); } } catch (e) {}
+    return true;
+  }
+  // back to one put by: returns its Keep playing entry, or null when it isn't on this device
+  function takeGame(key) {
+    var m = null, data = null, dk = key.replace('gn_kept_', 'gn_keptd_');
+    try { m = JSON.parse(LS.getItem(key)); data = JSON.parse(LS.getItem(dk)); } catch (e) {}
+    if (!m || !data) return null;
+    var live = resumeAll()[m.id]; if (live && !live.x && !keepGame(m.id)) return null;
+    try { Object.keys(data).forEach(function (k) { LS.setItem(k, data[k]); }); } catch (e) { return null; }
+    var all = resumeAll(); m.r.ts = Date.now(); all[m.id] = m.r; lsSet('gn_resume', JSON.stringify(all));
+    try { LS.removeItem(key); LS.removeItem(dk); } catch (e) {}
+    try { if (window.FGHSync && FGHSync.noteWrite) { Object.keys(data).concat([key, dk]).forEach(function (k) { FGHSync.noteWrite(k); }); } } catch (e) {}
+    return m.r;
+  }
+  function dropGame(key) {
+    var dk = key.replace('gn_kept_', 'gn_keptd_'), back = { key: key, m: lsGet(key, null), d: lsGet(dk, null) };
+    try { LS.removeItem(key); LS.removeItem(dk); if (window.FGHSync && FGHSync.noteWrite) { FGHSync.noteWrite(key); FGHSync.noteWrite(dk); } } catch (e) {}
+    return back;
+  }
 
   // ── Keep playing's picture of the table (gn_snap_<id>) ─────────────────────
   // A game in progress keeps a small picture of its play area as it was when last played, which its Keep playing card
@@ -2459,6 +2516,32 @@
   }
   // (a game with its own guide, opts.guide, opens that from the ? button and the menu; Kit.rules() is still the sheet)
   function help() { if (typeof opts.guide === 'function') opts.guide(); else rules(); }
+  // Demo and rules, joined, at the head of a game's start screen and of its sheet on the home screen (Tim, 2026-12-30:
+  // "games all shoild have demo/rules options"). The demo half glows until the demo has been watched, for a game never played.
+  function helpPair(g, onRules, onDemo, fresh) {
+    if (DEMO) return null;
+    var box = el('span', { class: 'k-hp' });
+    if (g && hasDemo(g)) box.appendChild(el('button', { type: 'button', class: 'k-hp-d' + (fresh && !demoSeen(g.id) ? ' new' : ''), 'aria-label': 'Watch a demo of ' + g.name, title: 'Watch a demo', html: icon('demo'), onclick: function () { sfx('pop'); haptic('light'); (onDemo || demo)(); } }));
+    if (onRules) box.appendChild(el('button', { type: 'button', 'aria-label': 'How to play' + (g ? ' ' + g.name : ''), title: 'How to play', html: icon('book'), onclick: function () { sfx('pop'); haptic('light'); onRules(); } }));
+    return box.firstChild ? box : null;
+  }
+  function rulesText() { try { return typeof opts.rules === 'function' ? opts.rules() : opts.rules || ''; } catch (e) { return ''; } }
+  // the home screen's sheet asks a game's page, in its frame, for its rules (kitSheet 'rules?'), or opens the page just
+  // for them (&rules=1: a game with no setup)
+  function rulesOut() {
+    // (css: the page's own rules for the classes its rules use, which the home screen doesn't have)
+    var say = function () {
+      var h = rulesText(), css = '', cl = {};
+      (h.match(/class="[^"]+"/g) || []).forEach(function (m) { m.slice(7, -1).split(/\s+/).forEach(function (c) { if (c) cl['.' + c] = 1; }); });
+      cl = Object.keys(cl);
+      if (cl.length) [].forEach.call(doc.styleSheets, function (ss) {
+        try { if (!ss.ownerNode || ss.ownerNode.tagName !== 'STYLE') return; [].forEach.call(ss.cssRules, function (r) { if (r.selectorText && cl.some(function (c) { return r.selectorText.indexOf(c) >= 0; })) css += r.cssText; }); } catch (e) {}
+      });
+      try { parent.postMessage({ kitSheet: 'rules', html: h, css: css, page: pageKey() }, location.origin); } catch (e) {}
+    };
+    window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.kitSheet === 'rules?') say(); });
+    if (/[?&]rules=1(&|$)/.test(location.search)) say();
+  }
   function rules() {
     if (!opts.rules) return;
     sfx('pop');
@@ -3216,6 +3299,7 @@
     opts = o || {};
     if (!IN_SHEET) startFitLock();
     game = findGameSafe(opts.id || pageKey());
+    if (IN_SHEET) rulesOut();
     if (game && !IN_SHEET && !DEMO && !SNAP_MODE && !QUIT) setTimeout(turnWatch, 0);
     if (game && !IN_SHEET && !DEMO && !QUIT) { if (SNAP_MODE) snapFrame(); else snapFirst(); }
     if (opts.orient && !IN_SHEET) orientGate(opts.orient, opts.orientTablets);
@@ -3459,7 +3543,7 @@
       have[k] = true; fp.push(b);
     });
     Object.keys(hist).forEach(function (k) {
-      if (!have[k] && hidden.indexOf(k) < 0) { fp.push(hist[k].n); have[k] = true; changed = true; }
+      if (!have[k] && hidden.indexOf(k) < 0 && !guestMap()[k]) { fp.push(hist[k].n); have[k] = true; changed = true; }   // (a guest for one night stays off the list)
     });
     if (changed) fpWrite(fp);
     var counts = nameCounts();
@@ -3469,6 +3553,23 @@
     return list.sort(function (a, b) { return plays(b) - plays(a) || order[a.toLowerCase()] - order[b.toLowerCase()]; });
   }
   function playsOf(n) { var k = String(n).toLowerCase(), h = historyNames(); return (nameCounts()[k] || 0) + (h[k] ? h[k].c : 0); }
+
+  // ── Guests ── someone who plays tonight and isn't kept on the frequent players list (Tim, 2026-12-30: "each game setup
+  // needs an option to add additional human guests or saved human frequent players"). gn_guests {name key: {n, t: when
+  // added}}: offered in every setup for GUEST_MS after that; the record stays, so the games they are in never put them on
+  // the list. The star beside a new name saves them there instead.
+  var GUEST_MS = 14 * 36e5;
+  function guestMap() { try { var m = JSON.parse(lsGet('gn_guests', '{}')); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; } catch (e) { return {}; } }
+  function guestTonight(n) { var r = guestMap()[avKey(n)]; return !!r && Date.now() - r.t < GUEST_MS; }
+  function guestGone(n) { var k = avKey(n); return !!guestMap()[k] && !guestTonight(n) && !fpRead().some(function (x) { return avKey(x) === k; }); }
+  function guestNames() { var m = guestMap(); return Object.keys(m).filter(function (k) { return guestTonight(k); }).sort(function (a, b) { return m[a].t - m[b].t; }).map(function (k) { return m[k].n; }); }
+  function guestDrop(n) { var m = guestMap(), k = avKey(n); if (m[k]) { delete m[k]; lsSet('gn_guests', JSON.stringify(m)); } }
+  // someone new, from a setup: kept on the list (keep) or here for tonight
+  function addPerson(n, keep) {
+    n = String(n || '').trim(); if (!isPersonName(n)) return;
+    if (keep) { if (!fpRead().some(function (x) { return avKey(x) === avKey(n); })) fpWrite(fpRead().concat([n])); unhide(n, true); guestDrop(n); }
+    else if (!fpRead().some(function (x) { return avKey(x) === avKey(n); })) { var m = guestMap(); m[avKey(n)] = { n: n, t: Date.now() }; lsSet('gn_guests', JSON.stringify(m)); }
+  }
 
   // Sheet: pick one of the regulars (the 5 who play most on top, then everyone else A to Z), or type a new name.
   function pickName(onPick, o) {
@@ -3530,6 +3631,7 @@
     var h = hiddenNames().filter(function (x) { return x.toLowerCase() !== k; });
     lsSet('gn_hidden_names', JSON.stringify(h));
     if (was || added) plMark(n, false);
+    if (added) guestDrop(n);
   }
   // Frequent players editor: add, rename, remove. Used in a sheet (game menu,
   // home menu, name picker) and full-page on games/players.html.
@@ -3693,10 +3795,65 @@
   //            onPick:(value, options) runs when a choice is tapped and may set other options too (a preset).
   //   intro:   (no longer shown: the setup screen shows just the game's name)
   //   start:   button label
-  //   alt:     {label, icon, onClick(cfg)}  a smaller second start button to the right of the main one
+  //   alt:     {label, icon, onClick(cfg)}  another way in of the game's own (Bingo's Call only): a picture behind Mode
+  //   net:     fn(cfg)  a game with an online lobby of its own (Lorcana): Own devices opens it
+  //   tv:      {onStart(cfg)}  On the TV: this device shows the game, everyone plays from their own (behind Mode)
+  //   The start screen (Tim, 2026-12-30, "Build it"): up to three tiles, Who, Mode and Rules, over one Play button. A tile's
+  //   choices open above the tiles, which never move; anything a game adds to its setup shows with the rules, or
+  //   behind Mode when it says data-mx="way" (and data-mxv, the few words for the Mode tile).
   //   onStart: function(cfg)   cfg = {mode, players:[{name,cpu,color}], options:{}}
   // })
   // "Phone" in setup text reads oddly on an iPad: say what the device is
+  // ── Ways to play ────────────────────────────────────────────────────────────
+  // How a game is played, the same five everywhere (Tim, 2026-12-30, from the concept he picked, "The Mix"): each is a
+  // little picture on a color of its own. games.js gives every game its ways (`ways`), the home screen filters by them,
+  // and a setup shows them behind its Mode tile. tv: a game whose setup passes `tv` (Kit.setup) has it.
+  var WAYS = {
+    solo:  { t: 'Just me', c: '#8fd0ff' },
+    pass:  { t: 'Pass & play', c: '#ffb0bd' },
+    own:   { t: 'Own devices', c: '#93e3cf' },
+    tv:    { t: 'On the TV', c: '#c9b8ff' },
+    score: { t: 'Keep score', c: '#ffc988' }
+  };
+  var WAY_INK = 'stroke="#0b0a1a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+  function wayMan(x, y, c, s, back) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')"><path d="M-17 31v-5q0-14 17-14t17 14v5z" fill="' + c + '" ' + WAY_INK + '/><circle r="11" fill="' + c + '" ' + WAY_INK + '/>' +
+      (back ? '' : '<circle cx="-4" cy="-1" r="1.5"/><circle cx="4" cy="-1" r="1.5"/><path d="M-4 4q4 3.5 8 0" fill="none" stroke="#0b0a1a" stroke-width="1.7" stroke-linecap="round"/>') + '</g>';
+  }
+  function wayTel(x, y, r, s, f) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ')"><rect x="-9" y="-15" width="18" height="30" rx="4" fill="#0b0a1a"/><rect x="-6.5" y="-12" width="13" height="24" rx="2" fill="' + f + '"/></g>'; }
+  function wayCard(x, y, r, t, c) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><rect x="-10" y="-15" width="20" height="30" rx="3" fill="#fff" ' + WAY_INK + '/><text y="6" text-anchor="middle" font-family="var(--display)" font-weight="800" font-size="16" fill="' + c + '">' + t + '</text></g>'; }
+  // Kit.wayPic('pass', {c: [the people's colors], bot: 'e' | 'n' | 'h' | 'x' or '' (nobody to beat)}) -> the picture (SVG text)
+  function wayPic(w, o) {
+    o = o || {};
+    var cs = (o.c && o.c.length > 1 ? o.c : ['#ffcf33', '#4aa3ff', '#ff7ab0']).slice(0, 5), n = cs.length, sc = n > 3 ? .82 : 1, b = '', me = o.c && o.c[0] || '#ffcf33';
+    var X = function (i) { return 80 + (i - (n - 1) / 2) * Math.min(44, 140 / n); };
+    var floor = '<rect y="84" width="160" height="20" fill="rgba(11,10,26,.13)"/>', table = '<path d="M14 88h132l8 16H6z" fill="#b8763a" stroke="#0b0a1a" stroke-width="2.4" stroke-linejoin="round"/>';
+    if (w === 'solo') b = floor + wayMan(48, 54, me, 1.25) + '<path d="M62 84l22-10" ' + WAY_INK + ' fill="none"/><rect x="82" y="26" width="42" height="66" rx="8" fill="#0b0a1a"/><rect x="87" y="32" width="32" height="54" rx="4" fill="#3e3779"/>' +
+      (o.bot === '' ? '<path d="M97 47l15 12-15 12z" fill="#ffd23f"/>' : '<svg x="88" y="42" width="30" height="30" viewBox="0 0 24 24">' + botHead(o.bot || 'n').replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</svg>');
+    else if (w === 'pass') b = cs.map(function (c, i) { return wayMan(X(i), 50, c, sc); }).join('') + table + wayTel(X(0) + 10, 95, 78, .8, '#ffd23f') + '<path d="M' + (X(0) + 30) + ' 95H' + (X(n - 1) + 8) + 'm-8-5l8 5-8 5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
+    else if (w === 'own') b = floor + cs.map(function (c, i) { return wayMan(X(i), 52, c, sc) + wayTel(X(i), 82, 0, .72, '#fff'); }).join('') + cs.slice(1).map(function (c, i) { var m = (X(i) + X(i + 1)) / 2; return '<path d="M' + (m - 8) + ' 24q8-8 16 0M' + (m - 4) + ' 30q4-4 8 0" fill="none" ' + WAY_INK + '/><circle cx="' + m + '" cy="35" r="1.8"/>'; }).join('');
+    else if (w === 'tv') b = '<rect x="34" y="6" width="92" height="56" rx="6" fill="#0b0a1a"/><rect x="39" y="11" width="82" height="46" rx="3" fill="#ffd23f"/><path d="M70 22l24 12-24 12z" fill="#0b0a1a"/><path d="M66 68h28" ' + WAY_INK + '/>' + floor + cs.map(function (c, i) { return wayMan(X(i), 82, c, sc * .86, 1) + wayTel(X(i) + 17 * sc, 88, 18, .5, '#fff'); }).join('');
+    else if (w === 'score') b = '<path d="M4 70h152l4 34H0z" fill="#b8763a" stroke="#0b0a1a" stroke-width="2.4"/>' + cs.slice(0, 3).map(function (c, i) { return wayMan([34, 80, 126][i], 34, c, .95); }).join('') + '<path d="M4 70h152" ' + WAY_INK + '/>' + wayCard(30, 78, -16, '7', '#e5263f') + wayCard(48, 75, -2, '3', '#1f66e0') + wayCard(66, 79, 13, '9', '#10a650') +
+      '<g transform="translate(116 80) rotate(6)"><rect x="-22" y="-19" width="44" height="38" rx="5" fill="#0b0a1a"/><rect x="-18" y="-15" width="36" height="30" rx="2" fill="#fff"/><path d="M-12 -8v14M-7 -8v14M-2 -8v14M3 -8v14M-15 4L6 -6M12 -8v14" fill="none" stroke="#e5263f" stroke-width="2.2" stroke-linecap="round"/></g>';
+    return '<svg class="k-way" viewBox="0 0 160 104" aria-hidden="true">' + b + '</svg>';
+  }
+  // the faces of a game under way, from its Keep playing entry's p ({w, h: names, b: skills}): overlapping, for a ticket
+  function partyFaces(p, max) {
+    var box = el('span', { class: 'k-few' }), i = 0; if (!p) return box;
+    (p.h || []).forEach(function (n) { if (i < (max || 6)) box.appendChild(n ? avEl(n, null, playerColor(i)) : el('span', { class: 'avatar', style: { '--c': playerColor(i), color: inkFor(playerColor(i)) }, text: String(i + 1) })); i++; });
+    (p.b || []).forEach(function (t) { if (i < (max || 6)) box.appendChild(botFace(t, playerColor(i))); i++; });
+    if (i > (max || 6)) box.appendChild(el('span', { class: 'k-few-n', text: '+' + (i - (max || 6)) }));
+    return box;
+  }
+  // a paused game's ticket: how it is being played on the way's color, where it stands, when, and who is in it.
+  // r: a Keep playing entry ({label, ts, p}); said: the words for when (the home screen's "2 h ago")
+  function ticket(r, said, fn, name) {
+    var p = r.p || null, w = p && WAYS[p.w] ? p.w : null, lab = factParts(r.label || 'In progress');
+    return el('button', { type: 'button', class: 'k-tk', 'aria-label': 'Keep playing ' + (name ? name + ', ' : '') + lab.join(', ') + ', ' + said, onclick: fn }, [
+      el('span', { class: 'k-tk-w', style: { '--wc': w ? WAYS[w].c : 'color-mix(in srgb,var(--h,#8b7cff) 60%,#fff)' }, html: w ? wayPic(w, { c: (p.h || []).map(function (n, i) { return playerColor(i); }), bot: p.b && p.b.length ? botLevel(p.b[0]) : '' }) : icon('play') }),
+      el('span', { class: 'k-tk-m' }, [el('b', { text: lab[0] || 'In progress' }), el('small', { text: [lab[1], said].filter(Boolean).join(', ') }), p ? partyFaces(p) : null]),
+      el('span', { class: 'k-tk-go', html: icon('play') })]);
+  }
   var bigScreen = Math.min(screen.width || 0, screen.height || 0) >= 700;
   function devWord(t) { return bigScreen && typeof t === 'string' ? t.replace(/\b(the|this|one|a) phone\b/gi, function (m, a) { return a + ' iPad'; }) : t; }
   // ── Who's playing, as chips ───────────────────────────────────────────────
@@ -3835,15 +3992,18 @@
     '<linearGradient id="kBotF2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb02e"/><stop offset="1" stop-color="#ffe98a"/></linearGradient></defs>' +
     '<g class="fg"><path fill="url(#kBotF1)" d="M20 1.5c1.6 5.6 7 8.4 8.6 14.4 1-2.4.6-4.6-.4-6.8 4.8 3.6 7 9.6 6 15.4C33 32 27 37 20 37S7 32 6 24.6c-.6-5 1.8-9.4 5-12.2-.2 3 .6 5.2 2.6 6.6-.8-7 2.4-12.6 6.4-17.5z"/>' +
     '<path fill="url(#kBotF2)" d="M20.4 12.5c1 4.4 5.6 7 5.6 12.2 0 4.2-2.8 7.3-6 7.3s-6-2.8-6-6.4c0-3.2 1.8-5.4 3.6-6.8 0 2 .8 3.2 2 3.6-.6-3.8.2-7 .8-9.9z"/></g></svg>';
-  function botFace(tag, color) {
-    var lv = botLevel(tag), ink = '#1b1c2e', eyes = lv === 'e'
+  function botHead(lv) {
+    var ink = '#1b1c2e', eyes = lv === 'e'
       ? '<path d="M7.6 12.4q1.4-1.5 2.8 0M13.6 12.4q1.4-1.5 2.8 0" fill="none" stroke="#10a650" stroke-width="1.7" stroke-linecap="round"/><path d="M10.2 15.1q1.8 1.2 3.6 0" fill="none" stroke="' + ink + '" stroke-width="1.3" stroke-linecap="round"/>'
       : lv === 'n'
         ? '<circle cx="9" cy="12" r="1.6" fill="#e8a200"/><circle cx="15" cy="12" r="1.6" fill="#e8a200"/><path d="M10.2 15.2h3.6" stroke="' + ink + '" stroke-width="1.3" stroke-linecap="round"/>'
         : '<path d="M7.2 9.7l3.4 1.3M16.8 9.7l-3.4 1.3" stroke="' + ink + '" stroke-width="1.5" stroke-linecap="round"/><circle cx="9.1" cy="12.6" r="1.45" fill="#ff3b1f"/><circle cx="14.9" cy="12.6" r="1.45" fill="#ff3b1f"/><path d="M10.2 15.9q1.8-1 3.6 0" fill="none" stroke="' + ink + '" stroke-width="1.3" stroke-linecap="round"/>';
-    var head = '<svg class="hd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4v2.4" stroke="#f3f1fb" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="2.9" r="1.6" fill="' + (lv === 'h' || lv === 'x' ? '#ff5a2a' : lv === 'e' ? '#5cff9f' : '#ffd34d') + '"/>' +
+    return '<svg class="hd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4v2.4" stroke="#f3f1fb" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="2.9" r="1.6" fill="' + (lv === 'h' || lv === 'x' ? '#ff5a2a' : lv === 'e' ? '#5cff9f' : '#ffd34d') + '"/>' +
       '<rect x="2.6" y="10" width="2.2" height="4.4" rx="1" fill="#d9d7e6"/><rect x="19.2" y="10" width="2.2" height="4.4" rx="1" fill="#d9d7e6"/>' +
       '<rect x="4.4" y="6" width="15.2" height="12.2" rx="4.2" fill="#f3f1fb"/>' + eyes + '</svg>';
+  }
+  function botFace(tag, color) {
+    var lv = botLevel(tag), head = botHead(lv);
     return el('span', { class: 'avatar botav bot-' + lv, style: { '--c': color }, title: tag || null, html:
       '<i class="glow"></i>' + (lv === 'x' ? BOT_FLAME : '') + head });
   }
@@ -4582,8 +4742,17 @@
     // (opened by the home screen's sheet's Play, kit_go: the kind of play just chosen there, even on a page that otherwise
     // always opens on one, modeLocked: Candy Match's Pick a level started a run)
     if (saved.mode && (!o.modeLocked || GO) && o.modes && o.modes.some(function (m) { return m.id === saved.mode; })) state.mode = saved.mode;
+    // (first time and not signed in: the first kind of play that works here, not a table that asks for a PIN: Poker)
+    else if (o.modes && o.modes.length > 1 && !o.mode && /^(net|online)$/.test(o.modes[0].id) && !(window.FGHSync && FGHSync.isPin && FGHSync.isPin())) state.mode = o.modes[1].id;
     (o.options || []).forEach(function (op) { state.options[op.id] = saved.options && saved.options[op.id] != null ? saved.options[op.id] : op.value; });
-    var names = (saved.names || []).map(function (n) { return isPersonName(n) ? n : ''; });
+    // ── the start screen: which way (own, tv, score, alt; null: here, as the seats say), and which tile is open
+    var mix = !EDIT_DEFAULTS || IN_SHEET, way = null, panel = null;
+    var scorer = !!(game && game.score && game.score === pageKey() && game.play && game.play !== game.score);
+    var savedAll = saved; if (mix && scorer && saved.sc) saved = Object.assign({}, saved, saved.sc, { robots: [], mode: null });   // (a score keeper's own settings stand beside its game's: saveSetup)
+    if (scorer) (o.options || []).forEach(function (op) { state.options[op.id] = saved.sc && saved.sc.options && saved.sc.options[op.id] != null ? saved.sc.options[op.id] : op.value; });
+    var names = (saved.names || []).map(function (n) { return isPersonName(n) && !guestGone(n) ? n : ''; });
+    // (the people chosen on this game's other page, Keep score's or the game's, a moment ago)
+    (function () { var c = null; try { c = JSON.parse(sessionStorage.getItem('gn_ppl') || 'null'); } catch (e) {} if (mix && c && game && c.id === game.id && c.to === pageKey() && Date.now() - c.t < 20000) { names = c.names.slice(); saved = Object.assign({}, saved, { count: Math.max(c.count || 0, names.length), robots: c.robots || [], names: names }); if (c.p) panel = c.p; } })();
     // The first seat starts as whoever is signed in on this device, rather than an empty "Player 1" (unless that
     // seat was last played by someone else, or they sit somewhere else at this table)
     (function () {
@@ -4669,6 +4838,7 @@
     wrap.appendChild(el('div', { class: 'setup-hero' + (game && window.GameIcon && !EDIT_DEFAULTS ? ' k-row' : '') }, [
       game && window.GameIcon ? el('div', { class: 'k-hero-ic', html: GameIcon(game.id) }) : null,
       el('h1', { text: o.title || (game && game.name) || '' }),
+      mix && !IN_SHEET ? helpPair(game, opts.guide || opts.rules ? help : null) : null,
       EDIT_DEFAULTS && !IN_SHEET ? el('p', { text: 'Set how this game starts. Saved on this device.' }) : null   // (just the name: no tagline)
     ]));
     if (EDIT_DEFAULTS && !IN_SHEET) wrap.firstChild.insertBefore(el('div', { class: 'k-defs-tag', text: 'Defaults' }), wrap.firstChild.querySelector('h1'));
@@ -4677,12 +4847,13 @@
     // Games that add their own pickers put them after .k-seats (options live in .k-opts).
     var seatsBox = el('div', { class: 'stack k-seats' });
     wrap.appendChild(seatsBox);
-    var modesBox = null;
-    if (o.modes && o.modes.length > 1 && !merged) {
+    if (mix) { wrap.classList.add('k-mix', 'k-folded'); [wrap.firstChild, seatsBox].forEach(function (c) { c.classList.add('k-mxk'); }); }
+    var modesBox = null, ownModes = !!(o.modes && o.modes.length > 1 && !merged);
+    if (ownModes || mix) {
       modesBox = el('div', { class: 'modes' });
       wrap.appendChild(modesBox);
     }
-    var optsBox = el('div', { class: 'stack k-opts' });
+    var optsBox = el('div', { class: 'stack k-opts' + (mix ? ' k-mxk' : '') });
     wrap.appendChild(optsBox);
 
     function cpuFor() {
@@ -4742,6 +4913,7 @@
     function cpuOf2(m) { return P && typeof P.cpu === 'function' ? P.cpu(m) : (P && P.cpu) || false; }
     function renderModes() {
       if (!modesBox) return;
+      if (mix) { mixModes(); mixTiles(); return; }
       modesBox.innerHTML = '';
       modesBox.classList.toggle('k-open', foldModes && modesOpen);
       if (foldModes) {   // (folded to fit the screen: one row that names the kind of play chosen)
@@ -4768,10 +4940,9 @@
     // are in view without scrolling (Tim, 2026-11-11). Once folded it stays folded.
     // If that is not enough, the title and the Players card draw in (k-snug), and last the cards for the kinds of play
     // fold into one row that names the chosen one (a tap opens the cards again).
-    var fold = false, snug = false, foldModes = false, modesOpen = false;
+    var fold = mix, snug = false, foldModes = false, modesOpen = false;
     function fitFold() {
-      if (dk) return;   // (at a desk the desk's own plan decides: deskPlan)
-      if (IN_SHEET || !wrap.isConnected || Object.keys(scOpen).length || modesOpen) return;
+      if (mix || IN_SHEET || !wrap.isConnected || Object.keys(scOpen).length || modesOpen) return;
       var se = document.scrollingElement || document.documentElement;
       for (var i = 0; i < 3 && se.scrollHeight > se.clientHeight + 1; i++) {
         if (!fold && (o.options || []).length) { fold = true; wrap.classList.add('k-folded'); renderOptions(); }
@@ -4781,6 +4952,9 @@
       }
     }
     function renderOptions() {
+      drawOptions(); if (mix) mixTiles();
+    }
+    function drawOptions() {
       optsBox.innerHTML = '';
       (o.options || []).forEach(function (op) {
         if (op.when && !op.when(state.mode, state.options, state.count)) return;
@@ -4848,7 +5022,7 @@
             onclick: function () { openHelp[op.id] = !hOpen; sfx('tap'); renderOptions(); } }, [el('span', { text: '?' })])]) : row;
           var scBox = el('div', { class: 'k-opt k-sc' + (openNow ? ' k-open' : '') + (hOpen ? ' k-hon' : '') }, [head, seg].concat(hOpen ? [el('p', { class: 'k-help', text: note })] : []));
           optsBox.appendChild(scBox);
-          if (openNow) setTimeout(function () { try { scBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 30);
+          if (openNow && !mix) setTimeout(function () { try { scBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 30);
           return;
         }
         var box = el('div', { class: 'k-opt' + (openHelp[op.id] ? ' help-on' : '') }, [lab, seg]);
@@ -4935,12 +5109,13 @@
       [].slice.call(seatsBox.childNodes).forEach(function (c) { if (c !== keepBox) seatsBox.removeChild(c); });
       function dropKeep() { if (keepBox && keepBox.parentNode) keepBox.parentNode.removeChild(keepBox); keepBox = keepDial = null; }
       seatsBox.style.display = '';
-      if (!P) { dropKeep(); renderOptions(); tellWho(null); return; }
+      if (!P) { dropKeep(); renderOptions(); if (mix) mixModes(); mixTiles(); return; }
       var r = range(), cpu = cpuFor();
       if (!state.count) state.count = Math.min(r[1], Math.max(r[0], saved.count || P.count || r[0]));
       state.count = Math.min(r[1], Math.max(r[0], state.count));
       if (merged) { state.mode = resolved(); if (!robotsOk(state.count)) robots = {}; cpu = cpuFor(); }
       autoHints(); renderOptions();
+      if (mix) { dropKeep(); mixWho(); mixModes(); mixTiles(); return; }
       if (r[1] === 0) { dropKeep(); tellWho(null); return; }   // a mode with nobody to seat (Bingo's caller)
       var label = el('div', { class: 'label grow', style: { margin: 0 }, text: P.label || "Who's playing?" });
       if (P.names === false) {   // nobody is named: just how many
@@ -4994,6 +5169,369 @@
       } else if (r[1] > lo) { dropKeep(); seatsBox.appendChild(el('div', { class: 'k-whobox has-n' }, [card, countStepper(state.count, lo, r[1], stepSeats)])); }
       else { dropKeep(); seatsBox.appendChild(card); }
     }
+    // ══ The start screen: Who, Mode, Rules, Play ══════════════════════════════
+    // (Tim, 2026-12-30: ten concepts, then "i'm partial to 1 in general but there are parts of 5/6/8 that i like", then
+    // "give each button a label, like who, mode, rules, and then each button itself should have a very short descriptor",
+    // then "Build it".) The tiles and Play stand still at the bottom at one size; the tile that is open shows its choices
+    // above them. The parts of the setup stay direct children of .setup, so a game that adds its own keeps working: what
+    // isn't marked k-mxk belongs to Rules, or to Mode when it says data-mx="way" (kit.css shows them by data-p).
+    var mxQ = el('h3', { class: 'k-mxq k-mxk', 'aria-live': 'polite' }), mxT = el('div', { class: 'k-mxt' }), startBtn = null;
+    var botSel = -1, adding = false, starred = false, swapSel = -1, moreWho = false, took = {}, lastBots = [], roster = null;
+    // the table as a list, seat by seat, and back
+    function table() {
+      var L = []; for (var i = 0; i < state.count; i++) { var c = seatCpu(i); L.push(c ? { bot: 1, lv: levels[i], nm: bots[i - 1] } : { n: String(names[i] || '').trim() }); }
+      return L;
+    }
+    function setTable(L) {
+      var bn = L.map(function (x, i) { return i && x.bot ? x.nm : null; }), used = bn.filter(Boolean);
+      var spare = bots.filter(function (b) { return used.indexOf(b) < 0; }), nb = [];
+      for (var i = 1; i < Math.max(9, L.length); i++) { var want = bn[i]; if (want && nb.indexOf(want) < 0) nb.push(want); else nb.push(spare.length ? spare.shift() : cpuNames(1, nb.concat(used))[0] || 'Computer'); }
+      bots = nb; state.count = L.length; names = L.map(function (x) { return x.bot ? '' : x.n || ''; });
+      robots = {}; levels = {};
+      L.forEach(function (x, i) { if (x.bot) { robots[i] = true; if (x.lv != null) levels[i] = x.lv; } });
+      if (L.some(function (x) { return x.bot; })) lastBots = L.filter(function (x) { return x.bot; }).map(function (x) { return x.lv; });
+      swapSel = -1; if (botSel >= L.length || (botSel > 0 && !L[botSel].bot)) botSel = -1;
+      renderSeats();
+    }
+    function cpuAt(n) { var k = state.count; state.count = n; var c = cpuFor(); state.count = k; return c; }
+    function fixedCpu(c) { return !!c && c !== 'mix'; }
+    function maxHere() { if (merged) return MK.local ? modeRange(MK.local)[1] : 1; var c = P ? cpuFor() : false; return fixedCpu(c) ? 1 : P ? range()[1] : 1; }
+    var together = merged && !!MK.local && !localMix;   // (this game seats people or robots, never both)
+    function fillTo(L, n) {   // up to n seats: robots where the computer can sit, open seats otherwise
+      while (L.length < n) { var c = cpuAt(n), ppl = L.filter(function (x) { return !x.bot; }).length, k = L.filter(function (x) { return x.bot; }).length; L.push(c && !(together && ppl > 1) ? { bot: 1, lv: lastBots[k] } : { n: '' }); }
+      return L;
+    }
+    function join(name) {
+      var L = table(), r = range(), k = avKey(name), hiP = maxHere();
+      if (hiP <= 1) { L[0] = { n: name }; return setTable(L); }
+      var open = -1, bot = -1; L.forEach(function (x, i) { if (i && !x.bot && !x.n && open < 0) open = i; if (x.bot && bot < 0) bot = i; });
+      if (open > 0) L[open].n = name;
+      else if (together && bot > 0) { L = L.filter(function (x) { return !x.bot; }).concat([{ n: name }]); }
+      else if (bot > 0) { took[k] = L[bot]; L[bot] = { n: name }; }
+      else if (L.length < r[1]) L.push({ n: name });
+      else if (r[1] === 2) L[1] = { n: name };
+      else return toast('Every seat is taken');
+      setTable(fillTo(L, r[0]));
+    }
+    function leave(i) {
+      var L = table(), x = L[i], ppl = L.filter(function (q) { return !q.bot; }).length, r = range(); if (!x || x.bot || ppl < 2) return;
+      var back = took[avKey(x.n)]; delete took[avKey(x.n)];
+      if (back && cpuAt(L.length) === 'mix') L[i] = back; else L.splice(i, 1);
+      if (L[0].bot) { var p = 0; while (L[p].bot) p++; L.unshift(L.splice(p, 1)[0]); }
+      if (together && ppl === 2 && MK.cpu) L = fillTo(L.slice(0, 1), Math.max(modeRange(MK.cpu)[0], Math.min(modeRange(MK.cpu)[1], 1 + (lastBots.length || 1))));
+      setTable(fillTo(L, r[0]));
+    }
+    function moreBots(d) {
+      var L = table(), r = range(), n = L.length + d; if (n < r[0] || n > r[1]) return;
+      if (d > 0) { var c = cpuAt(n), last = L.filter(function (x) { return x.bot; }).pop(); if (!c) return; L.push({ bot: 1, lv: last ? last.lv : lastBots[0] }); }
+      else { var at = botSel; if (at < 1) for (var i = L.length - 1; i > 0; i--) if (L[i].bot) { at = i; break; } if (at < 1) return; L.splice(at, 1); botSel = -1; }
+      setTable(L);
+    }
+    function setLevel(v) {
+      var L = table(), at = botSel > 0 && L[botSel] && L[botSel].bot ? [botSel] : L.map(function (x, i) { return x.bot ? i : 0; }).filter(Boolean), sel = botSel;
+      if (at.every(function (i) { return String(levelOf(i)) === String(v); })) return;
+      if (sel < 1) state.options[lvOp.id] = v;
+      // (a new skill brings a new robot, with a name of its own: Tim, 2026-11-27)
+      var fresh = cpuNames(at.length, bots, L.length >= 4 ? 8 : 0);
+      at.forEach(function (i, k) { L[i].lv = sel < 1 ? null : v; if (fresh[k]) L[i].nm = fresh[k]; });
+      setTable(L); botSel = sel; mixWho();
+    }
+    // Just me and Pass & play are what the seats say; the other ways are chosen
+    function hereWay() { if (!P) return 'solo'; for (var i = 1; i < state.count; i++) if (!seatCpu(i)) return 'pass'; return 'solo'; }
+    function nowWay() { return scorer ? 'score' : way || hereWay(); }
+    function setSolo() {
+      way = null; if (!P) return renderModes();
+      var L = table().slice(0, 1), r = range(), first = merged && o.modes[0].kind, def = P.count || 2;
+      var want = r[0]; if (cpuAt(Math.max(r[0], 2)) && !(first === 'solo' && !lastBots.length)) want = Math.max(r[0], Math.min(r[1], lastBots.length ? 1 + lastBots.length : def));
+      setTable(fillTo(L, Math.max(1, want)));
+    }
+    function setPass() { way = null; if (hereWay() !== 'pass') join(''); else renderSeats(); }
+    // every way this game can be played, in order
+    var netOk = false, ownNet = false, ownPick = false;
+    function wayList() {
+      var L = [], cat = game && game.ways || '', pg = scorer;
+      if (pg) { if (/s/.test(cat)) L.push('solo'); if (/p/.test(cat)) L.push('pass'); if (/o/.test(cat)) L.push('own'); if (/t/.test(cat)) L.push('tv'); L.push('score'); return L; }
+      if (!ownModes) {
+        if (!P) L.push('solo');
+        else {
+          var hi = maxHere(), one = merged ? !!(MK.solo || MK.cpu || localMix) : !!cpuFor() || range()[0] <= 1;
+          if (one) L.push('solo'); if (hi > 1) L.push('pass');
+        }
+      }
+      if (netOk) L.push('own'); if (o.tv) L.push('tv'); if (o.alt) L.push('alt');
+      if (game && game.score && game.score !== pageKey() && !DEMO) L.push('score');
+      return L;
+    }
+    var KW = { solo: 'solo', cpu: 'solo', local: 'pass', online: 'own', buzz: 'pass' }, HUES = ['#8fd0ff', '#ffb0bd', '#93e3cf', '#c9b8ff', '#ffc988', '#f7e08a'];
+    function ownWay(m) { return KW[m.kind] || (/^(net|.*online)$/i.test(String(m.id)) ? 'own' : null); }
+    function pplColors() { var c = []; for (var i = 0; i < state.count; i++) if (!seatCpu(i)) c.push(playerColor(i)); return c; }
+    function wayPicNow(w) {
+      var b = ''; if (P) for (var i = 1; i < state.count; i++) if (seatCpu(i)) { b = lvOp ? botLevel(lvWord(i)) : 'n'; break; }
+      return wayPic(w, { c: pplColors(), bot: w === 'solo' && !b && P && cpuAt(Math.max(2, range()[0])) && !(merged && MK.solo) ? 'n' : b });
+    }
+    function lvWord(i) { if (!lvOp) return ''; var v = String(levelOf(i)), c = (lvChoices() || []).filter(function (x) { return String(x[0]) === v; })[0]; return c ? chText(c) : ''; }
+    // Keep score has a page of its own: the setup changes to that page's, the people coming along, and back again
+    function swapTo(page, w) {
+      var ppl = [], rb = []; for (var i = 0; i < state.count; i++) if (!seatCpu(i)) ppl.push(names[i] || '');
+      var c = { id: game.id, to: page, t: Date.now(), names: ppl, count: ppl.length, robots: rb, p: 'way' };
+      if (w === 'solo') { c = null; } else if (w === 'pass' && ppl.length < 2) { ppl.push(''); c.count = 2; }
+      saveSetup();
+      if (IN_SHEET) { try { parent.postMessage({ kitSheet: 'swap', page: page, way: w, ppl: c }, location.origin); } catch (e) {} return; }
+      try { if (c) sessionStorage.setItem('gn_ppl', JSON.stringify(c)); } catch (e) {}
+      root.classList.add('k-going'); location.href = page + '.html?way=' + w;
+    }
+    function pickWay(w) {
+      sfx('tap'); haptic('light');
+      if (scorer) { if (w !== 'score') swapTo(game.play, w); return; }
+      if (w === 'score') return swapTo(game.score, 'score');
+      if (w === 'solo') setSolo(); else if (w === 'pass') setPass(); else { way = w; renderSeats(); }
+      setPanel(null, true);
+    }
+    function mixModes() {
+      if (!modesBox) return;
+      modesBox.innerHTML = '';
+      var L = wayList(), n = 0;
+      function card(pic, c, t, on, fn, d) {
+        n++; modesBox.appendChild(el('button', { type: 'button', class: 'mode' + (on ? ' on' : ''), 'aria-pressed': String(!!on), 'aria-label': t + (d ? '. ' + d : ''), style: { '--wc': c }, onclick: fn }, [el('span', { class: 'e', html: pic }), el('span', { class: 't', text: t })]));
+      }
+      if (ownModes) o.modes.forEach(function (m, i) {
+        var k = MODE_KINDS[m.kind || m.id] || {}, w = ownWay(m), t = m.title || k.title || m.id;
+        card(w && !(m.icon && !KW[m.kind]) ? wayPic(w) : icon(m.icon || k.icon || 'sparkle'), w ? WAYS[w].c : HUES[i % HUES.length], t, !way && state.mode === m.id, function () { way = null; state.mode = m.id; sfx('tap'); haptic('light'); renderSeats(); setPanel(null, true); }, devWord(modeDesc(m)));
+      });
+      ownPick = extras().some(function (c) { return c.getAttribute('data-mxq'); });
+      if (ownPick) L = L.filter(function (w) { return w !== 'solo' && w !== 'pass'; });
+      L.forEach(function (w) {
+        if (w === 'alt') card(icon(o.alt.icon || 'sparkle'), '#f7e08a', o.alt.label, way === 'alt', function () { pickWay('alt'); });
+        else card(wayPicNow(w), WAYS[w].c, WAYS[w].t, ownModes ? way === w : nowWay() === w, function () { pickWay(w); });
+      });
+      modesBox.className = 'modes k-mxk k-mxm n' + n; if (n < (ownPick ? 1 : 2)) modesBox.innerHTML = '';
+      var cm = ownModes && !way && o.modes.filter(function (m) { return m.id === state.mode; })[0], d = cm ? devWord(modeDesc(cm)) : '';
+      if (d) modesBox.appendChild(el('p', { class: 'k-mxd', text: d }));
+    }
+    // ── Who ──
+    function rosterNow() {
+      if (roster) return roster;
+      var me = lsGet('my_name', '').trim(), out = [], have = {};
+      [isPersonName(me) ? me : ''].concat(knownNames(), guestNames()).forEach(function (n) { var k = avKey(n); if (k && !have[k]) { have[k] = 1; out.push(n); } });
+      return (roster = out);
+    }
+    function moneyOf(i) {
+      if (seatCpu(i)) return null;
+      try {
+        var stk = P && typeof P.stake === 'function' ? P.stake(state.mode, state.options, state.count) : null, nm = String(names[i] || '').trim();
+        if (stk && stk.table) return +stk.table;
+        if (stk !== false && typeof Casino !== 'undefined' && Casino && typeof Casino.peek === 'function') { var bk = Casino.peek(nm); return stk && stk.buyin ? Math.min(+stk.buyin, bk) : bk; }
+      } catch (e) {}
+      return null;
+    }
+    function face(n, i, off) {   // a person: seated (i, in their seat's color) or not (-1)
+      var c = i >= 0 ? playerColor(i) : 'transparent', lbl = n || (i === 0 ? 'You' : 'Player ' + (i + 1)), mo = i >= 0 ? moneyOf(i) : null;
+      var av = n ? avEl(n, null, i >= 0 ? c : null) : el('span', { class: 'avatar', style: { '--c': c, color: inkFor(c) }, text: i === 0 ? 'Y' : String(i + 1) });
+      return el('button', { type: 'button', class: 'k-fc' + (i >= 0 ? ' on' : ' off') + (lbl.length > 6 ? ' lg' : ''), disabled: off || null, 'aria-pressed': String(i >= 0), 'aria-label': lbl, onclick: function () {
+        sfx(i >= 0 ? 'tap' : 'pop'); haptic('light');
+        if (maxHere() <= 1) { var L = table(); L[0].n = i === 0 ? '' : n; if (i !== 0 || (n && !rosterNow().length)) setTable(L); return; }
+        if (i >= 0) leave(i); else join(n);
+      } }, [el('span', { class: 'k-fc-a' }, [av, i >= 0 ? el('span', { class: 'k-fc-ck', html: icon('check') }) : null]), el('b', { text: lbl }), mo != null ? el('small', { text: '$' + Math.round(mo).toLocaleString('en-US') }) : null]);
+    }
+    function newPerson(inp) {
+      var v = String(inp.value || '').trim().replace(/[<>&"]/g, ''), base = v || 'Guest', k = 1;
+      if (v && !isPersonName(v)) { toast('Pick a different name'); return; }
+      var taken = function (x) { return rosterNow().some(function (q) { return avKey(q) === avKey(x); }); };
+      if (!v) while (taken(v = base + (k > 1 ? ' ' + k : ''))) k++;
+      var same = rosterNow().filter(function (q) { return avKey(q) === avKey(v); })[0]; if (same) v = same;
+      if (!same) { if (IN_SHEET) try { parent.postMessage({ kitSheet: 'person', name: v, keep: starred }, location.origin); } catch (e) {} else addPerson(v, starred); rosterNow().push(v); }
+      adding = false; starred = false; moreWho = true; sfx('pop'); haptic('light'); inp.blur();
+      var at = -1; table().forEach(function (x, i) { if (!x.bot && avKey(x.n) === avKey(v)) at = i; });
+      if (at < 0) join(v); else mixWho();
+    }
+    function mixWho() {
+      seatsBox.innerHTML = '';
+      if (!P) return;
+      var r = range(), L = table(), hiP = maxHere(), cpu = cpuFor();
+      if (r[1] === 0) return;
+      var card = el('div', { class: 'k-mxw' });
+      if (P.names === false) {   // nobody is named: just how many
+        if (r[1] > r[0]) card.appendChild(el('div', { class: 'k-mxb' }, [stepBtn('minus', 'Fewer players', state.count > r[0], function () { state.count--; renderSeats(); }), el('output', { class: 'k-mxn', text: String(state.count) }), stepBtn('plus', 'More players', state.count < r[1], function () { state.count++; renderSeats(); })]));
+        if (card.firstChild) seatsBox.appendChild(card); return;
+      }
+      // the people: everyone you play with, the ones at the table in their seat's color
+      var grid = el('div', { class: 'k-mxf', role: 'group', 'aria-label': 'People' }), seatAt = {}, all = rosterNow().slice(), full = L.length >= r[1] && !L.some(function (x) { return x.bot || !x.n; }) && r[1] > 2 && hiP > 1;
+      L.forEach(function (x, i) { if (!x.bot && x.n) { seatAt[avKey(x.n)] = i; if (!all.some(function (n) { return avKey(n) === avKey(x.n); })) all.push(x.n); } });
+      var faces = []; L.forEach(function (x, i) { if (!x.bot && !x.n) faces.push(face('', i)); });
+      var blanks = faces.length, cut = all.length + blanks > 9 && !moreWho ? 8 - blanks : 1e9, shown = 0, hidden = 0;
+      all.forEach(function (n) { var at = seatAt[avKey(n)]; if (at == null && shown >= cut) { hidden++; return; } shown++; var f = face(n, at == null ? -1 : at, at == null && full); if (at === 0) faces.unshift(f); else faces.push(f); });
+      faces.forEach(function (f) { grid.appendChild(f); });
+      if (hidden) grid.appendChild(el('button', { type: 'button', class: 'k-fc off k-fc-more', 'aria-label': hidden + ' more people', onclick: function () { moreWho = true; sfx('tap'); mixWho(); } }, [el('span', { class: 'k-fc-a' }, [el('span', { class: 'avatar', text: '+' + hidden })]), el('b', { text: 'More' })]));
+      grid.appendChild(el('button', { type: 'button', class: 'k-fc add' + (adding ? ' on' : ''), 'aria-expanded': String(adding), 'aria-label': 'Add someone new', disabled: full || null, onclick: function () { adding = !adding; starred = false; sfx('tap'); haptic('light'); mixWho(); if (adding) { var f = seatsBox.querySelector('.k-mxg input'); if (f) f.focus(); } } }, [el('span', { class: 'k-fc-a' }, [el('span', { class: 'avatar', html: icon('plus') })]), el('b', { text: 'Guest' })]));
+      if (adding) {
+        var inp = el('input', { class: 'input', maxlength: 14, placeholder: 'Name', 'aria-label': 'Name', 'data-osk': 'name', enterkeyhint: 'done', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'words', spellcheck: 'false' });
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') newPerson(inp); });
+        var st = el('button', { type: 'button', class: 'k-mxs' + (starred ? ' on' : ''), 'aria-pressed': String(starred), 'data-osk-keep': '1', html: icon('star') + '<span>Save</span>', onclick: function () { starred = !starred; st.classList.toggle('on', starred); st.setAttribute('aria-pressed', String(starred)); sfx('tap'); haptic('light'); } });
+        grid.appendChild(el('div', { class: 'k-mxg' }, [inp, st, el('button', { type: 'button', class: 'k-mxa', 'data-osk-keep': '1', 'aria-label': 'Add', html: icon('check'), onclick: function () { newPerson(inp); } })]));
+      }
+      card.appendChild(grid);
+      // partners: who sits with whom; one seat, then another, and the two change places
+      var sides = teamsAt(state.count);
+      if (sides && sides.some(function (x) { return x.length > 1; })) {
+        var row = el('div', { class: 'k-mxv', role: 'group', 'aria-label': 'Sides' });
+        sides.forEach(function (sd, k) {
+          if (k) row.appendChild(el('i', { text: 'vs' }));
+          row.appendChild(el('span', null, sd.map(function (i) {
+            var x = L[i] || {}, c = playerColor(i), nm = x.bot ? bots[i - 1] : x.n || (i === 0 ? 'You' : 'Player ' + (i + 1));
+            return el('button', { type: 'button', class: swapSel === i ? 'on' : '', 'aria-label': nm + ', change places', 'aria-pressed': String(swapSel === i), onclick: function () {
+              sfx('tap'); haptic('light');
+              if (swapSel < 0 || swapSel === i) { swapSel = swapSel === i ? -1 : i; mixWho(); return; }
+              var T = table(), a = T[swapSel]; T[swapSel] = T[i]; T[i] = a;
+              if (T[0].bot) { swapSel = -1; toast('The first seat is a person'); mixWho(); return; }
+              sfx('pop'); setTable(T);
+            } }, [x.bot ? botFace(lvWord(i), c) : x.n ? avEl(x.n, null, c) : el('span', { class: 'avatar', style: { '--c': c, color: inkFor(c) }, text: i === 0 ? 'Y' : String(i + 1) })]);
+          })));
+        });
+        card.appendChild(row);
+      }
+      // the computer: how many, and how well each plays (one of them, or all)
+      var bs = []; L.forEach(function (x, i) { if (x.bot) bs.push(i); });
+      var canAdd = L.length < r[1] && !!cpuAt(L.length + 1) && !(together && L.length - bs.length > 1), anyCpu = !!cpu || canAdd;
+      if (anyCpu && !scorer) {
+        var lvs = lvOp ? lvChoices() || [] : [], each = bs.length > 1 && lvs.length > 1 && (cpu === 'mix' || (lvOp && lvOp.each)); if (!each) botSel = -1;
+        var mid = el('span', { class: 'k-mxr' }), canCut = bs.length > 0 && L.length > r[0];
+        if (each) mid.appendChild(el('button', { type: 'button', class: 'k-mxall' + (botSel < 1 ? ' on' : ''), 'aria-pressed': String(botSel < 1), text: 'All', onclick: function () { botSel = -1; sfx('tap'); mixWho(); } }));
+        bs.forEach(function (i) {
+          var f = botFace(lvWord(i), playerColor(i)), lab = (bots[i - 1] || 'Computer') + (lvOp ? ', ' + lvWord(i) : '');
+          mid.appendChild(each ? el('button', { type: 'button', class: 'k-mxo' + (botSel === i ? ' on' : ''), 'aria-pressed': String(botSel === i), 'aria-label': lab, title: lab, onclick: function () { botSel = botSel === i ? -1 : i; sfx('tap'); haptic('light'); mixWho(); } }, [f]) : f);
+        });
+        if (!bs.length) mid.appendChild(el('span', { class: 'k-mxoff' }, [botFace('', 'var(--text-3)')]));
+        if (canAdd || canCut || bs.length > 1) card.appendChild(el('div', { class: 'k-mxb' }, [stepBtn('minus', 'Fewer robots', canCut, function () { moreBots(-1); }), mid, stepBtn('plus', 'More robots', canAdd, function () { moreBots(1); })]));
+        else if (bs.length && lvs.length < 2) card.appendChild(el('div', { class: 'k-mxb' }, [mid]));
+        if (bs.length && lvs.length > 1) card.appendChild(el('div', { class: 'k-mxl', role: 'group', 'aria-label': 'Computer skill' }, lvs.map(function (c) {
+          var at = botSel > 0 ? [botSel] : bs, on = at.every(function (i) { return String(levelOf(i)) === String(c[0]); });
+          return el('button', { type: 'button', class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': chText(c) + (c[2] ? '. ' + c[2] : ''), title: c[2] || null, onclick: function () { sfx('pop'); haptic('light'); setLevel(c[0]); } }, [botFace(chText(c), botSel > 0 ? playerColor(botSel) : 'var(--k-mxbot,#ff8a4c)'), el('b', { text: chText(c) })]);
+        })));
+      }
+      seatsBox.appendChild(card);
+    }
+    function stepBtn(ic, lab, ok, fn) { return el('button', { type: 'button', class: 'k-mxp', 'aria-label': lab, disabled: ok ? null : true, html: icon(ic), onclick: function () { sfx(ic === 'plus' ? 'pop' : 'whoosh'); haptic('light'); fn(); } }); }
+    // ── the tiles ──
+    function whoSays() {
+      var L = table(), n = L.filter(function (x) { return !x.bot; }).length, b = L.length - n;
+      if (P.names === false) return state.count + (state.count === 1 ? ' player' : ' players');
+      var rb = b + (b === 1 ? ' robot' : ' robots'), me = avKey(lsGet('my_name', '')), first = L[0].n && avKey(L[0].n) !== me ? L[0].n : '';
+      if (n === 1) return b ? (first && first.length < 6 ? first : first ? '1' : 'You') + ' + ' + rb : first || 'Just you';
+      if (b) return n + ' + ' + rb;
+      var two = n === 2 && L[1].n && L[1].n.length < 9 && !first ? L[1].n : '';
+      return two ? 'You + ' + two : n + ' people';
+    }
+    // what the game added to its setup (a line of words, a game's credit, comes along but is no choice)
+    function extras() { return [].filter.call(wrap.children, function (c) { return !c.classList.contains('k-mxk') && !c.classList.contains('k-desk') && !c.hidden && c.tagName !== 'P' && !!c.firstChild; }); }
+    function shownOpts() { return (o.options || []).filter(function (op) { return !(op.when && !op.when(state.mode, state.options, state.count)) && !(op.robot && lvTiles()); }); }
+    function rulesSay() {
+      var ch = [], goal = '';
+      shownOpts().forEach(function (op) {
+        if (op.render) return; var cs = choicesOf(op) || [], v = String(state.options[op.id]), c = cs.filter(function (x) { return String(x[0]) === v; })[0]; if (!c) return;
+        var t = chText(c), l = String(op.label);
+        if (!goal && /^(play|first|race|win) to$/i.test(l) && t.length < 9 && /\d/.test(t)) goal = l.charAt(0).toUpperCase() + l.slice(1) + ' ' + t;
+        if (v !== String(op.value)) ch.push(/^on$/i.test(t) ? l : /^off$/i.test(t) ? 'No ' + l.charAt(0).toLowerCase() + l.slice(1) : l + ' ' + t);
+      });
+      return { n: ch.length, t: ch.length > 1 ? ch.length + ' changed' : ch.length ? (ch[0].length < 15 ? ch[0] : '1 changed') : goal || 'Usual' };
+    }
+    function modeSays() {
+      var x = [].filter.call(wrap.children, function (c) { return c.getAttribute('data-mx') === 'way' && c.getAttribute('data-mxv'); })[0]; if (x && !way) return { t: x.getAttribute('data-mxv') };
+      if (way === 'alt') return { t: o.alt.label, ic: o.alt.icon || 'sparkle', c: '#f7e08a' };
+      if (ownModes && !way) { var i = o.modes.map(function (m) { return m.id; }).indexOf(state.mode), m = o.modes[Math.max(0, i)], k = MODE_KINDS[m.kind || m.id] || {}, w = ownWay(m); return { t: m.title || k.title || m.id, w: w && !(m.icon && !KW[m.kind]) ? w : null, ic: m.icon || k.icon || 'sparkle', c: w ? WAYS[w].c : HUES[Math.max(0, i) % HUES.length] }; }
+      var q = nowWay(); return { t: WAYS[q].t, w: q, c: WAYS[q].c };
+    }
+    // a game's own picker behind Mode asks its own question (data-mxq: "Which table?"), and stands in for Just me and Pass & play, which the seats already say
+    function wayQ() { var x = extras().filter(function (c) { return c.getAttribute('data-mx') === 'way' && c.getAttribute('data-mxq'); })[0]; return x ? x.getAttribute('data-mxq') : 'Which mode?'; }
+    // a setting whose choices leave no room for its name has them on a line of their own
+    function mixFit() {
+      if (panel !== 'rules') return;
+      var rs = optsBox.querySelectorAll('.k-inrow'); [].forEach.call(rs, function (r) { r.classList.remove('wide'); });
+      [].forEach.call(rs, function (r) { var l = r.firstChild; if (r.offsetParent && l.scrollWidth > l.clientWidth + 1) r.classList.add('wide'); });
+    }
+    function mixTiles() {
+      if (!mix || !startBtn) return;
+      if (extras().some(function (c) { return c.getAttribute('data-mxq'); }) !== ownPick) mixModes();
+      var T = [], pw = extras().some(function (c) { return c.getAttribute('data-mx') === 'way'; });
+      if (P && range()[1] > 0 && !(P.names === false && range()[0] === range()[1])) {
+        var L = table(), f = el('span', { class: 'k-few' }), top = L.length > 5 ? 4 : 5;
+        L.forEach(function (x, i) { if (i >= top) return; var c = playerColor(i); f.appendChild(x.bot ? botFace(lvWord(i), c) : x.n ? avEl(x.n, null, c) : el('span', { class: 'avatar', style: { '--c': c, color: inkFor(c) }, text: i === 0 && P.names !== false ? 'Y' : String(i + 1) })); });
+        if (L.length > top) f.appendChild(el('span', { class: 'k-few-n', text: '+' + (L.length - top) }));
+        T.push(['who', 'Who', f, whoSays()]);
+      }
+      if (modesBox.children.length || pw) {
+        var ms = modeSays(); T.push(['way', 'Mode', el('span', { class: 'k-mxi' + (ms.w ? '' : ' ic'), style: { '--wc': ms.c || '#f7e08a' }, html: ms.w ? wayPicNow(ms.w) : icon(ms.ic || 'tiles') }), ms.t]);
+      }
+      var ex = extras().filter(function (c) { return c.getAttribute('data-mx') !== 'way'; }), real = !!(optsBox.children.length || ex.length);
+      if (real || (o.options || []).some(function (op) { return !op.robot; }) && T.length) {
+        var rs = rulesSay(), off = !real; if (!optsBox.children.length && ex.length) rs.t = ex[0].getAttribute('data-mxv') || 'Choose';
+        T.push(['rules', 'Rules', el('span', { class: 'k-mxu' }, [el('span', { html: icon('sliders') }), rs.n && !off ? el('em', { text: String(rs.n) }) : null]), off ? 'None' : rs.t, off]);
+      }
+      if (panel && !T.some(function (t) { return t[0] === panel && !t[4]; })) panel = null;
+      if (!panel && !IN_SHEET && T.length) panel = T.filter(function (t) { return !t[4]; })[0][0];
+      if (T.length === 1) panel = T[0][0];   // (one kind of choice: it stands open, with no tile)
+      wrap.classList.toggle('k-mx1', T.length === 1);
+      mxT.innerHTML = ''; mxT.style.setProperty('--n', Math.max(1, T.length)); mxT.hidden = T.length < 2;
+      if (T.length > 1) T.forEach(function (t) {
+        mxT.appendChild(el('button', { type: 'button', class: 'k-mxi-t' + (panel === t[0] ? ' on' : ''), 'data-t': t[0], disabled: t[4] || null, 'aria-expanded': String(panel === t[0]), 'aria-label': t[1] + ': ' + t[3], onclick: function () { sfx('tap'); haptic('light'); setPanel(panel === t[0] ? null : t[0]); } }, [el('b', { text: t[1] }), el('span', { class: 'k-mxi-p' }, [t[2]]), el('small', { text: t[3] })]));
+      });
+      wrap.setAttribute('data-p', panel || '');
+      mxQ.textContent = panel === 'who' ? (P && P.names === false ? 'How many?' : 'Who’s playing?') : panel === 'way' ? wayQ() : panel === 'rules' ? (game && /^(cards|specialty|board|dice)$/.test(game.cat) ? 'House rules' : 'Your rules') : '';
+      mixFit();
+      mixTell();
+    }
+    // the tiles over Play, in the setup's own dock (a game may set Play's words: "Play level 12")
+    function mixDock(press) {
+      ownNet = ownModes && o.modes.some(function (m) { return m.kind === 'online' || /net|online/i.test(String(m.id)); });
+      netOk = !!o.net && !DEMO || !o.noOnline && !DEMO && !scorer && !!((merged && MK.online) || (!ownNet && window.TurnNet));
+      startBtn = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block k-start' + (scorer ? ' k-pen' : ''), text: scorer ? 'Keep score' : /\d/.test(o.start || '') ? o.start : 'Play', onclick: press });
+      wrap.insertBefore(mxQ, seatsBox);
+      wrap.appendChild(el('div', { class: 'k-startdock k-mxk' }, [mxT, startBtn]));
+    }
+    // first drawn: the way it was played last, or the one asked for (?way=, the home screen's row of ways and Keep score)
+    function mixStart() {
+      var ask = null; try { ask = new URLSearchParams(location.search).get('way'); } catch (e) {}
+      if (P && !state.count) state.count = Math.min(range()[1], Math.max(range()[0], saved.count || P.count || range()[0]));
+      var L = wayList(), want = ask || (/^(own|alt|tv)$/.test(saved.way || '') ? saved.way : null);
+      renderSeats();
+      if (want && !scorer && L.indexOf(want) >= 0) { if (want === 'solo') { if (hereWay() !== 'solo') setSolo(); } else if (want === 'pass') setPass(); else if (want !== 'score') { way = want; renderSeats(); } }
+      else if (ask && ownModes) { var om = o.modes.filter(function (m) { return ownWay(m) === ask; })[0]; if (om) { state.mode = om.id; renderSeats(); } }
+    }
+    function setPanel(p, soft) {
+      if (soft && !IN_SHEET) { mixTiles(); return; }   // (on the game's own page the open choices stay open: nothing moves)
+      var was = panel; panel = p; adding = false; botSel = -1; swapSel = -1; Object.keys(scOpen).forEach(function (k) { delete scOpen[k]; });
+      if (p === 'who') mixWho();
+      drawOptions(); mixTiles();
+      if (panel !== was) { wrap.scrollTop = 0; wrap.classList.remove('k-mxin'); void wrap.offsetWidth; wrap.classList.add('k-mxin'); }
+    }
+    // a part the game adds later, or whose few words change (data-mxv): the tiles say so; one that changes size is told
+    function mixWatch() {
+      try {
+        var ro = new ResizeObserver(mixTell), seen = [], mo = new MutationObserver(look);
+        function look() {
+          [].forEach.call(wrap.children, function (c) { if (seen.indexOf(c) >= 0) return; seen.push(c); ro.observe(c); if (!c.classList.contains('k-mxk')) new MutationObserver(function () { mixTiles(); }).observe(c, { attributes: true, attributeFilter: ['data-mxv', 'data-mx', 'hidden'] }); });
+          mixTiles();
+        }
+        mo.observe(wrap, { childList: true }); look();
+      } catch (e) {}
+    }
+    // the letters games.js keeps for this game's ways (ways), as this setup has them (a test holds the two together)
+    function waysNow() {
+      var m = { solo: 's', pass: 'p', own: 'o', tv: 't', score: 'c' }, L = wayList().concat(ownModes ? o.modes.map(function (x) { return ownWay(x) || (x.kind ? '' : 'solo'); }) : []);
+      return Object.keys(m).filter(function (k) { return L.indexOf(k) >= 0; }).map(function (k) { return m[k]; }).join('');
+    }
+    // in the home screen's sheet: how tall this is now (the sheet grows from its bottom to match, once per change)
+    var tellT = 0;
+    function mixTell() {
+      if (!IN_SHEET || tellT) return;
+      tellT = requestAnimationFrame(function () {
+        tellT = 0; if (!wrap.isConnected) return;
+        var first = [].filter.call(wrap.children, function (c) { return c.offsetParent !== null || getComputedStyle(c).position === 'sticky' && c.offsetHeight; })[0], pt = parseFloat(getComputedStyle(wrap).paddingTop) || 0;
+        var h = wrap.scrollHeight > wrap.clientHeight + 1 ? wrap.scrollHeight : wrap.clientHeight - (first ? first.offsetTop : 0) + pt;
+        if (root.classList.contains('k-kb')) h += parseFloat(root.style.getPropertyValue('--kb')) || 0;   // (typing: the keyboard stands under the box)
+        try { parent.postMessage({ kitSheet: 'mix', h: Math.ceil(h), page: pageKey(), w: waysNow() }, location.origin); } catch (e) {}
+      });
+    }
+
     // a short line for the Game defaults list: the mode, the player count and each option shown
     function summary() {
       var bits = [];
@@ -5029,7 +5567,9 @@
     }
     function saveSetup() {
       var q = quickInfo();
-      lsSet('gn_setup_' + (game ? game.id : pageKey()), JSON.stringify({ mode: state.mode, count: state.count, options: state.options, names: names.map(function (n) { return isPersonName(n) ? n : ''; }), robots: Object.keys(robots).filter(function (k) { return robots[k]; }).map(Number), levels: levels, bots: bots.slice(0, 8), sum: summary(), who: q.who, top: q.top, mt: q.mt }));
+      // (a score keeper's own count, names and settings stand beside its game's, under sc: they used to overwrite them)
+      if (scorer) { lsSet('gn_setup_' + game.id, JSON.stringify(Object.assign({}, savedAll, { sc: { count: state.count, names: names.slice(0, state.count), options: state.options } }))); return; }
+      lsSet('gn_setup_' + (game ? game.id : pageKey()), JSON.stringify({ mode: state.mode, count: state.count, options: state.options, names: names.map(function (n) { return isPersonName(n) ? n : ''; }), robots: Object.keys(robots).filter(function (k) { return robots[k]; }).map(Number), levels: levels, bots: bots.slice(0, 8), sum: summary(), who: q.who, top: q.top, mt: q.mt, way: way || undefined, sc: savedAll.sc }));
     }
     // In the home screen's sheet: the same start buttons, but the game starts on its own page (sheetGo)
     if (IN_SHEET) {
@@ -5057,19 +5597,14 @@
           try { parent.postMessage({ kitSheet: 'pick', taken: names.slice(0, state.count).filter(function (x, q) { return x && q !== nj; }), title: state.count > 1 ? 'Player ' + (nj + 1) : 'Who’s playing?' }, location.origin); } catch (e) {}
           return;
         }
-        if (how === 'online') state.mode = MK.online; else if (merged && how === 'start') state.mode = resolved();
+        if (how === 'online') state.mode = MK.online || state.mode; else if (merged && how === 'start') state.mode = resolved();
         saveSetup(); sfx('pop'); haptic('medium');
         var cv = {}, any = false;
         Object.keys(CARRY).forEach(function (k) { try { var v = CARRY[k](); if (v != null) { cv[k] = v; any = true; } } catch (e) {} });
         try { if (any) sessionStorage.setItem('kit_carry', JSON.stringify({ page: pageKey(), t: Date.now(), v: cv })); else sessionStorage.removeItem('kit_carry'); } catch (e) {}
         try { parent.postMessage({ kitSheet: 'go', how: how, page: pageKey() }, location.origin); } catch (e) {}
       };
-      var sDock = [el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block k-start', text: o.start || "Let's play!", onclick: function () { sheetGo('start'); } })];
-      // (Play online: a game that lists it among its ways to play, or whose online tables are TurnNet's)
-      var sNet = !o.noOnline && ((merged && MK.online) || (window.TurnNet && !(!merged && (o.modes || []).some(function (m) { return m.kind === 'online' || /net|online/i.test(String(m.id)); }))));
-      var sAlt = o.alt ? o.alt : sNet ? { label: 'Play online', icon: 'globe', online: true } : null;
-      if (sAlt) sDock.push(el('button', { type: 'button', class: 'btn btn-soft btn-lg k-start-alt', html: (sAlt.icon ? icon(sAlt.icon) : '') + '<span>' + esc(sAlt.label) + '</span>', onclick: function () { sheetGo(sAlt.online ? 'online' : 'alt'); } }));
-      wrap.appendChild(el('div', { class: 'k-startdock' + (sAlt ? ' has-alt' : '') }, sDock));
+      mixDock(function () { sheetGo(way === 'own' ? 'online' : way || 'start'); });
       // (a button a game adds to its own setup that starts play, like Mazes' daily maze, says data-sheet-go="<name>":
       // here it starts the game on its own page as the start button does, and there it is pressed. Tim, 2026-11-16: "The
       // maze game never breaks out of the game setup panel")
@@ -5079,24 +5614,14 @@
         e.preventDefault(); e.stopPropagation(); sheetGo('el:' + t.getAttribute('data-sheet-go'));
       }, true);
       host.appendChild(wrap);
-      renderModes(); renderSeats();
-      // the sheet sizes its frame to the whole setup (one scroll, the sheet's) and shows these start buttons pinned
-      // at its own bottom (the dock here stays hidden; the sheet's buttons press it, kitSheet 'press')
-      var sdock = wrap.querySelector('.k-startdock');
-      var tell = function () {
-        var st = sdock.querySelector('.k-start'), al = sdock.querySelector('.k-start-alt');
-        try { parent.postMessage({ kitSheet: 'h', h: Math.ceil(wrap.getBoundingClientRect().height + wrap.offsetTop + Math.max(8, parseFloat(getComputedStyle(wrap.parentElement).paddingBottom) || 0)), page: pageKey(),   // (the page's own bottom padding too, or the sheet's frame scrolls by that much and the options slide under the Players card)
-         
-          start: st ? st.textContent : '', alt: al ? al.textContent : '', altIcon: sAlt && sAlt.icon || '',
-          look: st ? (function (cs) { return { bg: cs.backgroundImage !== 'none' ? cs.backgroundImage : cs.backgroundColor, fg: cs.color, sh: cs.boxShadow }; })(getComputedStyle(st)) : null }, location.origin); } catch (e) {}
-      };
+      mixStart();
       window.addEventListener('message', function (e) {
-        if (e.origin !== location.origin || !e.data || e.data.kitSheet !== 'press') return;
-        if (e.data.which === 'who') return;
-        var b = sdock.querySelector(e.data.which === 'alt' ? '.k-start-alt' : '.k-start'); if (b) b.click();
+        if (e.origin !== location.origin || !e.data || !wrap.isConnected) return;
+        if (e.data.kitSheet === 'tell') mixTell();
+        if (e.data.kitSheet === 'close') { if (panel) setPanel(null); }
       });
-      tell(); setTimeout(tell, 0);
-      try { new ResizeObserver(tell).observe(wrap); new MutationObserver(tell).observe(sdock, { childList: true, characterData: true, subtree: true }); } catch (e) { setInterval(tell, 500); }
+      mixWatch();
+      window.addEventListener('resize', function () { mixFit(); mixTell(); });
       return { el: wrap, state: state, seats: seatList, redraw: renderSeats };
     }
     if (EDIT_DEFAULTS) {
@@ -5112,10 +5637,6 @@
       renderModes(); renderSeats();
       return { el: wrap, state: state, seats: seatList, redraw: renderSeats };
     }
-    var startBtn = el('button', {
-      type: 'button', class: 'btn btn-primary btn-lg btn-block k-start', text: o.start || "Let's play!",
-      onclick: function () { go(false); }
-    });
     // online: the merged screen's Play online button (just your own seat; the others join from their devices)
     // net: which button of the Play online review sent it, 'open' (Open the table) or 'find' (Find a table to
     // join), passed on to onStart as cfg.net for a game that opens its own tables (online.js: Pong, Space Invaders)
@@ -5142,18 +5663,21 @@
             var isCpu = cpu === 'seats' ? i > 0 : cpu === 'mix' ? !!robots[i] : (cpu && i > 0);
             var v = String((isCpu ? bots[i - 1] : names[i]) || '').trim();
             players.push({ name: v || (isCpu ? 'Computer' : (i === 0 && cpu ? 'You' : 'Player ' + (i + 1))), cpu: !!isCpu, color: playerColor(i), seat: i });
-            if (isCpu && lvOp && cpu === 'mix') players[i].level = levelOf(i);
-            if (!isCpu && isPersonName(v)) { picked.push(v); unhide(v); if (!fpRead().some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) fpWrite(fpRead().concat([v])); }
+            if (isCpu && lvOp && (cpu === 'mix' || lvOp.each)) players[i].level = levelOf(i);
+            if (!isCpu && isPersonName(v)) { if (guestMap()[avKey(v)]) { addPerson(v, false); continue; } picked.push(v); unhide(v); if (!fpRead().some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) fpWrite(fpRead().concat([v])); }
           }
         }
         if (picked.length) countPlays(picked);
-        // (a game with one skill for all its robots plays the first robot's)
-        var firstBot = players.filter(function (q) { return q.level != null; })[0];
-        if (firstBot && lvOp) state.options[lvOp.id] = firstBot.level;
         autoHints();
+        startInfo = { w: scorer ? 'score' : online || way === 'own' ? 'own' : way === 'tv' ? 'tv' : players.filter(function (q) { return !q.cpu; }).length > 1 ? 'pass' : 'solo', h: players.filter(function (q) { return !q.cpu; }).map(function (q) { return isPersonName(q.name) ? q.name : ''; }), b: players.filter(function (q) { return q.cpu; }).map(function (q, i) { return lvWord(q.seat); }) };
         curPlayers = players.filter(function (p) { return !p.cpu; }).map(function (p) { return p.name; });
         saveSetup();
+        // (a game with one skill for all its robots plays the first robot's; after the save, so the robots without a level of
+        // their own keep the one they were given)
+        var firstBot = players.filter(function (q) { return q.level != null; })[0];
+        if (firstBot && lvOp) state.options[lvOp.id] = firstBot.level;
         sfx('pop'); haptic('medium');
+        if (net === 'tv' && o.tv && o.tv.onStart) { o.tv.onStart({ mode: state.mode, players: players, options: state.options }); return; }
         o.onStart && o.onStart({ mode: state.mode, players: players, options: state.options, net: online ? net || 'open' : undefined });
     }
     // Play online takes what is chosen here to an online table. First a review (Tim, 2026-11-11: "review rules and
@@ -5220,9 +5744,10 @@
       }
       paint();
       // the table itself: opened here and now where the game's tables are TurnNet's, by the game's own lobby otherwise
-      function openTable() { setTimeout(function () { if (tn && tn.host && !MK.online) { saveSetup(); sfx('pop'); haptic('medium'); tn.host({ name: String(names[0] || '').trim(), bots: botNames() }); } else if (tn && tn.host) { state.mode = MK.online; saveSetup(); sfx('pop'); haptic('medium'); tn.host({ name: String(names[0] || '').trim(), bots: botNames() }); } else go(true, 'open'); }, 0); }
+      function openTable() { setTimeout(function () { if (tn && tn.host && !MK.online) { saveSetup(); sfx('pop'); haptic('medium'); tn.host({ name: String(names[0] || '').trim(), bots: botNames(), levels: botLevels() }); } else if (tn && tn.host) { state.mode = MK.online; saveSetup(); sfx('pop'); haptic('medium'); tn.host({ name: String(names[0] || '').trim(), bots: botNames(), levels: botLevels() }); } else go(true, 'open'); }, 0); }
       // (the robots the review shows keep their names at the table, in the seats nobody takes)
       function botNames() { return lastWho && info && info.bots ? lastWho.seats.filter(function (t) { return t.cpu; }).map(function (t) { return t.name; }) : []; }
+      function botLevels() { var m = {}; if (lvOp) for (var i = 1; i < state.count; i++) if (seatCpu(i) && bots[i - 1]) m[bots[i - 1]] = levelOf(i); return m; }
       function findTable() { setTimeout(function () { if (tn) { saveSetup(); tn.open(); } else go(true, 'find'); }, 0); }
       var chose = false;
       sh = sheet({ title: 'Play online', node: box, actions: [{ label: 'Open the table', primary: true, onClick: function () { chose = true; HOME_BACK = null; openTable(); } }, { label: 'Find a table to join', cls: 'btn-soft', onClick: function () { chose = true; HOME_BACK = null; findTable(); } }, { label: 'Cancel', cls: 'btn-ghost' }],
@@ -5230,34 +5755,20 @@
     }
     function resolvedMode() { return merged ? resolved() : state.mode; }
     function listAnd(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
-    // (the rules are the "? Rules" button in the bar above); the start button stays in view at the bottom whatever's above it
-    // o.alt: a smaller second way to start, beside the main button (Bingo's "Call only"; Play online on a merged screen)
-    // (a game whose tables are TurnNet's has the button too, whether or not it lists online among its ways to play;
-    // not one that shows a card of its own for it, like Poker's Online table)
-    var ownNetCard = !merged && (o.modes || []).some(function (m) { return m.kind === 'online' || /net|online/i.test(String(m.id)); });
-    // (a game with a second way of its own, like Bingo's Call only, gets Play online as well, on a row with it under the start button)
-    var netAlt = !o.noOnline && ((merged && MK.online) || (!ownNetCard && window.TurnNet && (!EDIT_DEFAULTS || IN_SHEET))) ? { label: 'Play online', icon: 'globe', onClick: function () { goOnline(); }, own: true } : null;
-    if (!o.alt && netAlt) { o.alt = netAlt; netAlt = null; }
-    if (o.alt && o.alt.own) netAlt = null;
-    var dock = [startBtn];
-    if (o.alt) dock.push(el('button', { type: 'button', class: 'btn btn-soft btn-lg k-start-alt', html: (o.alt.icon ? icon(o.alt.icon) : '') + '<span>' + esc(o.alt.label) + '</span>',
-      onclick: function () {
-        if (o.alt.own) return o.alt.onClick();
-        saveSetup(); sfx('pop'); haptic('medium'); o.alt.onClick && o.alt.onClick({ mode: state.mode, players: [], options: state.options });
-      } }));
-    if (netAlt) dock.push(el('button', { type: 'button', class: 'btn btn-soft btn-lg k-start-alt', html: icon(netAlt.icon) + '<span>' + esc(netAlt.label) + '</span>', onclick: function () { netAlt.onClick(); } }));
-    // Keep score: a game with a score keeper for its real cards (games.js `score`) has it in this row, on every setup and on
-    // the home screen's sheet (Tim, 2026-12-25: "put the keep score option in the play/play online row"). It opens the sheet
-    // already going, if there is one. (Not on the score keeper's own setup.)
-    var keeps = !!(game && game.score && game.score !== pageKey() && !DEMO);
-    if (keeps) dock.push(el('button', { type: 'button', class: 'btn btn-soft btn-lg k-start-alt k-keep', html: icon('pencil') + '<span>Keep score</span>', onclick: function () { sfx('pop'); haptic('medium'); location.href = game.score + '.html'; } }));
-    wrap.appendChild(el('div', { class: 'k-startdock' + (o.alt || keeps ? ' has-alt' : '') + (netAlt ? ' has-alt2' : '') + (keeps ? ' has-keep' : '') }, dock));
+    // Play: here, at an online table, on the TV, or the game's own other way in
+    mixDock(function () {
+      if (way === 'own' && o.net) { saveSetup(); sfx('pop'); haptic('medium'); o.net({ mode: state.mode, options: state.options }); return; }
+      if (way === 'own') return goOnline();
+      if (way === 'alt') { saveSetup(); sfx('pop'); haptic('medium'); if (o.alt.onClick) o.alt.onClick({ mode: state.mode, players: [], options: state.options }); return; }
+      if (way === 'tv') return go(false, 'tv');
+      go(false);
+    });
     host.appendChild(wrap);
     winPeekClear();
-    renderModes(); renderSeats();
+    mixStart();
     // A friend has a table open in this game: joining it is the first thing on the setup, above the Players card,
     // the way it is the first row of the game's sheet on the home screen
-    var joinBox = el('div', { class: 'k-joins' });
+    var joinBox = el('div', { class: 'k-joins k-mxk' });
     wrap.insertBefore(joinBox, seatsBox);
     function showJoins() {
       if (!wrap.isConnected || !game) return;
@@ -5270,202 +5781,32 @@
             el('span', { class: 'k-join-tx' }, [el('b', { text: 'Join ' + poss(x.who) + ' table' }), el('small', { text: x.live ? (x.playing ? 'They are playing now' : 'They are waiting to start') : seated })]),
             el('span', { class: 'k-who-go', html: icon('right') })]));
         });
-        if (list.length) setTimeout(fitFold, 30);
       });
     }
     showJoins();
     doc.addEventListener('visibilitychange', function onVis() { if (!wrap.isConnected) doc.removeEventListener('visibilitychange', onVis); else if (doc.visibilityState === 'visible') showJoins(); });
-    // Nothing you tap in a rounded screen corner: the start buttons sit at least 17px in from each side of the screen,
-    // whatever padding the game's page has (the dock reaches out to the page's edges for its fade)
-    function dockInset() {
-      var d = wrap.querySelector('.k-startdock'); if (!d || !wrap.isConnected) return;
-      if (dk) { wrap.classList.remove('k-pad'); d.style.paddingLeft = d.style.paddingRight = d.style.marginLeft = d.style.marginRight = ''; return; }   // (at a desk the start buttons stand in the composition, far from any corner)
-      // (a game page whose own frame has no padding, Press Your Luck's: the setup keeps 16px off the screen's edges)
-      var hl = parseFloat(getComputedStyle(host).paddingLeft) || 0, wl = wrap.getBoundingClientRect().left;
-      wrap.classList.toggle('k-pad', hl < 8 && wl < 8);
-      d.style.paddingLeft = d.style.paddingRight = d.style.marginLeft = d.style.marginRight = '';
-      // (the dock reaches out over the page's padding, but never past the screen's edge: a page with less padding than
-      // 16px made the whole page a few pixels too wide)
-      var W = doc.documentElement.clientWidth || innerWidth, r0 = d.getBoundingClientRect(), cs0 = getComputedStyle(d);
-      if (r0.left < 0) d.style.marginLeft = (parseFloat(cs0.marginLeft) - r0.left) + 'px';
-      if (r0.right > W) d.style.marginRight = (parseFloat(cs0.marginRight) + r0.right - W) + 'px';
-      var r = d.getBoundingClientRect(), cs = getComputedStyle(d);
-      var l = r.left + parseFloat(cs.paddingLeft), rt = W - (r.right - parseFloat(cs.paddingRight));
-      if (l < 17) d.style.paddingLeft = (parseFloat(cs.paddingLeft) + 17 - l) + 'px';
-      if (rt < 17) d.style.paddingRight = (parseFloat(cs.paddingRight) + 17 - rt) + 'px';
+    // The game's own page: the start screen stands under the game bar, its tiles and Play at the foot of it. In a large
+    // window (a laptop, a tablet on its side) what this game has to show stands at its left (deskAside: the last game,
+    // past games, wins, high scores, how to play).
+    var aside = null;
+    function mixPlace() {
+      if (!wrap.isConnected) { window.removeEventListener('resize', mixPlace); return; }
+      var bar = doc.querySelector('.gbar'), top = bar && bar.offsetHeight ? Math.max(0, bar.getBoundingClientRect().bottom) : 0, W = window.innerWidth, H = window.innerHeight, big = W >= 900 && H >= 600 && !DEMO && o.desk !== false;
+      wrap.style.setProperty('--mx-top', Math.round(top) + 'px');
+      if (big && !aside) { aside = deskAside(game); }
+      var on = !!(big && aside && aside.has); wrap.classList.toggle('k-mxd2', on);
+      if (on) { wrap.style.setProperty('--dk', deskUnit().toFixed(3)); if (aside.el.parentNode !== wrap) wrap.appendChild(aside.el); aside.lay(); }
+      else if (aside && aside.el.parentNode) aside.el.parentNode.removeChild(aside.el);
     }
-    // ── The desk: this setup in a large window (deskShape, above). The setup's own parts stay where they are in the
-    // page, direct children of .setup, so a game that adds its own keeps working; the desk only places them: in the
-    // band the name, the friend's table, the Players card and the start buttons are set at the two ends (their places
-    // worked out here, in deskPlace), and everything else, the game's own parts too, flows in the middle.
-    var dk = null, noDesk = '';
-    function deskParts() {
-      var hero = wrap.querySelector(':scope > .setup-hero'), dock = wrap.querySelector(':scope > .k-startdock');
-      return { hero: hero, dock: dock, flow: [].filter.call(wrap.children, function (c) { return c !== hero && c !== dock && c !== joinBox && c !== seatsBox && c !== dk.A.el && c.offsetParent !== null; }) };
-    }
-    // set the places for the room there is; true when everything fits the window
-    function deskPlace() {
-      if (!dk || !wrap.isConnected) return true;
-      var W = doc.documentElement.clientWidth, H = window.innerHeight, u = deskUnit(), sh = dk.shape, A = dk.A.el, bare = wrap.classList.contains('k-dk-bare');
-      var pad = Math.round(Math.max(16, Math.min(44, W * .0145))), gap = Math.round(14 + 6 * u), minA = Math.round(250 * u);
-      var st = wrap.style;
-      var c = deskCtl();
-      st.setProperty('--dk', u.toFixed(3)); st.setProperty('--dkc', c.toFixed(3)); st.setProperty('--dk-pad', pad + 'px'); st.setProperty('--dk-gap', gap + 'px');
-      var P = deskParts(), top = wrap.getBoundingClientRect().top + window.scrollY, pt = parseFloat(getComputedStyle(wrap).paddingTop) || 0, avail = Math.floor(H - top - pt - pad);
-      var heroH = P.hero ? P.hero.offsetHeight : 0, fits = true;
-      A.style.marginTop = '0px';
-      if (sh === 'band') {
-        var rw = Math.round(Math.max(400 * c, Math.min(560 * c, W * .27)));
-        st.setProperty('--dk-rw', rw + 'px');
-        st.setProperty('--dk-hw', (P.hero ? Math.ceil(P.hero.getBoundingClientRect().width) : 0) + 'px');
-        var jh = joinBox.offsetHeight, sT = jh ? jh + Math.round(gap * .6) : 0, sH = seatsBox.offsetHeight, dT = sT + sH + (sH ? Math.round(gap * .8) : 0), rightH = dT + (P.dock ? P.dock.offsetHeight : 0);
-        st.setProperty('--dk-st', sT + 'px'); st.setProperty('--dk-dt', dT + 'px');
-        // the middle: the cards for the kinds of play and the options in as many columns as the room has (each 280 wide
-        // at least), the fewest rows first and the columns evened out; whatever the game adds is as wide as they are
-        var cs = getComputedStyle(wrap), midW = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), cg = 14;
-        var maxC = Math.max(1, Math.floor((midW + cg) / (280 * c + cg))), cols = 1, grids = [modesBox, optsBox].filter(function (b) { return b && b.children.length; });
-        grids.forEach(function (b) { var m = b.children.length, oc = Math.ceil(m / Math.ceil(m / maxC)); b.style.setProperty('--dk-oc', oc); cols = Math.max(cols, oc); });
-        if (!grids.length) cols = Math.min(2, maxC);
-        var cw = Math.floor(Math.min(392 * c, (midW - (cols - 1) * cg) / cols));
-        st.setProperty('--dk-cw', cw + 'px'); st.setProperty('--dk-mw', (cols * cw + (cols - 1) * cg) + 'px');
-        var wr = wrap.getBoundingClientRect(), midH = 0;
-        P.flow.forEach(function (c) { midH = Math.max(midH, c.getBoundingClientRect().bottom - wr.top - pt); });
-        var bandH = Math.ceil(Math.max(midH, rightH, heroH));
-        if (bare) { st.setProperty('--dk-min', bandH + 'px'); fits = bandH <= avail; }
-        else {
-          var aH = avail - bandH - gap; fits = aH >= minA;
-          st.setProperty('--dk-min', '0px');
-          A.style.marginTop = Math.round(bandH + gap - (A.getBoundingClientRect().top - wr.top - pt)) + 'px';
-          A.style.height = Math.max(minA, aH) + 'px';
-        }
-      } else if (sh === 'rail') {
-        var rw2 = Math.round(Math.max(380 * c, Math.min(520 * c, W * .3)));
-        st.setProperty('--dk-rw', rw2 + 'px'); st.setProperty('--dk-lw', Math.max(0, W - 2 * pad - rw2 - Math.round(gap * 1.6)) + 'px');
-        st.setProperty('--dk-min', '0px');
-        var nat = wrap.offsetHeight - pt - pad;
-        fits = nat <= avail + 1;
-        st.setProperty('--dk-min', avail + 'px');
-        st.setProperty('--dk-at', (heroH + gap) + 'px');
-        A.style.height = Math.max(120, avail - heroH - gap) + 'px';
-      } else {
-        st.setProperty('--dk-min', '0px');
-        if (bare) fits = wrap.offsetHeight - pt - pad <= avail + 1;
-        else {
-          A.style.height = '0px';
-          var colH = A.getBoundingClientRect().top - wrap.getBoundingClientRect().top - pt, aH2 = Math.floor(avail - colH); fits = aH2 >= minA;
-          A.style.height = Math.max(minA, aH2) + 'px';
-        }
-      }
-      return fits;
-    }
-    // how open the options stand: 0 with what each choice means under it, 1 as on a tablet (the ? opens it), 2 folded to rows
-    function deskTier(t) {
-      wrap.classList.toggle('k-dk-help', t === 0);
-      if (fold !== (t === 2)) { fold = t === 2; wrap.classList.toggle('k-folded', fold); renderOptions(); }
-    }
-    // the ways the setup can stand here, the most open first: each shape with the room's panels and then without,
-    // its options open, closed to the ? and folded
-    function deskStates() {
-      var shapes = [dk.want], out = [];
-      // (a rail too short for a long setup: the band, its options in columns)
-      if (dk.want === 'rail' && window.innerWidth >= 1100) shapes.push('band');
-      shapes.forEach(function (s) { for (var b = dk.A.has ? 0 : 1; b < 2; b++) for (var t = 0; t < 3; t++) out.push([s, b, t]); });
-      return out;
-    }
-    // the first way that fits, from the most open one, or (from) from the one after the way that stopped fitting
-    function deskPlan(from) {
-      if (!dk || !wrap.isConnected) return;
-      dk.busy = true;
-      var S = deskStates(), ok = false, i = from > 0 ? from : 0;
-      if (from > 0) dk.late = true;
-      for (; i < S.length; i++) {
-        if (dk.shape !== S[i][0]) { wrap.classList.remove('k-dk-band', 'k-dk-rail', 'k-dk-col'); wrap.classList.add('k-dk', 'k-dk-' + S[i][0]); dk.shape = S[i][0]; }
-        wrap.classList.toggle('k-dk-bare', !!S[i][1]);
-        deskTier(S[i][2]);
-        if (deskPlace()) { ok = true; break; }
-      }
-      // (a setup too long for this window however it is composed: the tablet's setup, which folds further and scrolls)
-      if (!ok) { noDesk = window.innerWidth + 'x' + window.innerHeight; dk.busy = false; deskOff(); setTimeout(fitFold, 0); setTimeout(dockInset, 0); return; }
-      dk.at = i; dk.size = window.innerWidth + 'x' + window.innerHeight; dk.fresh = false;
-      dk.A.lay();
-      // (the Players card is another width here, and its tokens another size where the controls step up: they are
-      // arranged again, and the names fitted again only when their size has changed)
-      var cNow = deskCtl(), refit = Math.abs(cNow - (dk.c || 1)) > .001; dk.c = cNow;
-      [].forEach.call(seatsBox.querySelectorAll('.k-toks'), function (b) { evenToks(b); if (refit) fitTokNames(b); });
-      dk.busy = false;
-      // (a part of the game's own that comes back a moment after the options are drawn again, Marble Solitaire's board
-      // or Arrow Jam's levels, is measured once it is there)
-      clearTimeout(dk.chk); dk.chk = setTimeout(deskRe, 120);
-    }
-    // something in the setup changed size (a choice, the players, a part the game added): the places follow. When
-    // what is there no longer fits, the plan goes on from where it stands to a closer way, never back to an opener
-    // one, which a part that grows again after every redraw would send round for ever; only a press, a key or a new
-    // window size starts the plan from the most open way again.
-    function deskRe() {
-      if (!dk || dk.busy || dk.raf) return;
-      dk.raf = requestAnimationFrame(function () {
-        if (!dk) return; dk.raf = 0;
-        if (!wrap.isConnected) { deskOff(); return; }
-        if (dk.fresh || dk.size !== window.innerWidth + 'x' + window.innerHeight) deskPlan(0);
-        else if (!deskPlace()) deskPlan(dk.at + 1);
-        else dk.A.lay();
-      });
-    }
-    ['click', 'pointerup', 'keyup'].forEach(function (ev) { wrap.addEventListener(ev, function () { if (dk) dk.fresh = true; }, true); });
-    function deskOff() {
-      if (!dk) return;
-      if (dk.raf) cancelAnimationFrame(dk.raf);
-      clearTimeout(dk.chk);
-      try { dk.ro && dk.ro.disconnect(); dk.mo && dk.mo.disconnect(); } catch (e) {}
-      if (dk.A.el.parentNode) dk.A.el.parentNode.removeChild(dk.A.el);
-      var was = dk.was || {}; was.c = dk.c;
-      wrap.classList.remove('k-dk', 'k-dk-band', 'k-dk-rail', 'k-dk-col', 'k-dk-help', 'k-dk-bare');
-      ['--dk', '--dkc', '--dk-pad', '--dk-gap', '--dk-rw', '--dk-lw', '--dk-hw', '--dk-st', '--dk-dt', '--dk-min', '--dk-at', '--dk-cw', '--dk-mw'].forEach(function (p) { wrap.style.removeProperty(p); });
-      [wrap, modesBox, optsBox].forEach(function (b) { if (!b) return; b.style.removeProperty('--dk-oc'); if (!b.getAttribute('style')) b.removeAttribute('style'); });
-      dk = null;
-      // (the window is a phone's or a tablet's again: the setup is as folded as it was before the desk, and is fitted
-      // from there as it is on one)
-      fold = !!was.fold; snug = !!was.snug; foldModes = !!was.fm;
-      wrap.classList.toggle('k-folded', fold); wrap.classList.toggle('k-snug', snug);
-      if (wrap.isConnected) {
-        renderOptions(); renderModes();
-        [].forEach.call(seatsBox.querySelectorAll('.k-toks'), function (b) { evenToks(b); if (Math.abs((was.c || 1) - 1) > .001) fitTokNames(b); });
-        // (a name that was fitted before the desk is the size it was fitted to)
-        if (was.fs) was.fs.forEach(function (x) { if (x[0].isConnected) { x[0].style.fontSize = x[1]; if (!x[0].getAttribute('style')) x[0].removeAttribute('style'); } });
-      }
-    }
-    function deskSync() {
-      var shape = wrap.isConnected && o.desk !== false ? deskShape() : null;
-      if (shape && noDesk === window.innerWidth + 'x' + window.innerHeight) shape = null;
-      if (!shape) { deskOff(); return; }
-      noDesk = '';
-      if (!dk) {
-        dk = { A: deskAside(game), shape: '', was: { fold: fold, snug: snug, fm: foldModes, fs: [].map.call(seatsBox.querySelectorAll('.k-tok b'), function (b) { return [b, b.style.fontSize]; }) } };
-        if (snug) { snug = false; wrap.classList.remove('k-snug'); }
-        if (foldModes) { foldModes = false; renderModes(); }
-        try {
-          dk.ro = new ResizeObserver(deskRe);
-          var watch = function () { [].forEach.call(wrap.children, function (c) { if (dk && c !== dk.A.el) dk.ro.observe(c); }); };
-          watch();
-          dk.mo = new MutationObserver(function () { if (dk) { watch(); deskRe(); } });
-          dk.mo.observe(wrap, { childList: true });
-        } catch (e) {}
-      }
-      if (!dk.A.has) shape = 'col';   // (nothing to show beside it: the setup as a column, its options open)
-      dk.want = shape;
-      if (!dk.shape) { wrap.classList.add('k-dk', 'k-dk-' + shape); dk.shape = shape; }
-      if (dk.A.el.parentNode !== wrap) wrap.appendChild(dk.A.el);
-      deskPlan();
-    }
-    deskSync();
-    setTimeout(fitFold, 0); setTimeout(fitFold, 400); setTimeout(dockInset, 0); setTimeout(dockInset, 400);
-    if (dk) { setTimeout(deskRe, 0); setTimeout(function () { if (dk && dk.at > 0 && !dk.late) deskPlan(0); else deskRe(); }, 400); }   // (once the game has added its own parts, and the fonts are in)
-    window.addEventListener('resize', function () { deskSync(); setTimeout(fitFold, 60); setTimeout(dockInset, 60); });
+    mixPlace(); setTimeout(mixPlace, 60); setTimeout(mixPlace, 400);
+    window.addEventListener('resize', function () { mixPlace(); mixFit(); });
+    mixWatch();
     // started from the home screen's sheet: press start (or Play online) once the game has added its own parts
     if (GO && Date.now() - GO.at < 15000) {
-      var how = GO.how, own = /^el:/.test(how); if (how !== 'start' && !own && GO.id) HOME_BACK = GO.id; GO = null;
+      var how = GO.how, own = /^el:/.test(how); if (how === 'online' && GO.id) HOME_BACK = GO.id; GO = null;
+      if (!own) { way = how === 'online' ? 'own' : how === 'alt' || how === 'tv' ? how : null; renderSeats(); }
       setTimeout(function () {
-        var b = own ? doc.querySelector('[data-sheet-go="' + how.slice(3).replace(/"/g, '') + '"]') : wrap.querySelector(how === 'start' ? '.k-start' : '.k-start-alt');
+        var b = own ? doc.querySelector('[data-sheet-go="' + how.slice(3).replace(/"/g, '') + '"]') : startBtn;
         root.classList.remove('k-going');
         if (b && wrap.isConnected) b.click();
       }, 0);
@@ -7032,7 +7373,7 @@
   // The list (profile menu) opens a game's page with ?defaults=1: its normal setup screen, saving instead of
   // starting (see EDIT_DEFAULTS at the top). The choices land in gn_setup_<id>, the same place a game remembers
   // its last setup, with a short summary (sum) for the list. SETUP_PAGES: the pages that call Kit.setup.
-  var SETUP_PAGES = ['applestoapples', 'arrowjam', 'asteroids', 'axisallies-score', 'axisallies', 'baccarat', 'backgammon', 'boardwalk', 'battleship', 'bingo', 'blackjack', 'boggle', 'breakout', 'bridge', 'candymatch', 'carmen', 'centipede', 'checkers', 'chess', 'xiangqi', 'chinesecheckers', 'codebreaker', 'connectfour', 'conversation', 'craps', 'crazytower', 'cribbage', 'crossyroad', 'cubehopper', 'dealornodeal', 'dominoes', 'dotsboxes', 'euchre-ai', 'euchre', 'farkle', 'five-crowns', 'fivecrownss-ai', 'flappybird', 'flip7-ai', 'flip7', 'galaga', 'goblindefenders', 'gin-rummy-ai', 'junglehunt', 'gin-rummy', 'go', 'hangman', 'hearts-ai', 'hearts', 'horserace', 'hotdogstand', 'invaders', 'lorcana-play', 'lorcana', 'lrc', 'madlibs', 'mahjong', 'mahjong4', 'mancala', 'marbles', 'marblesolitaire', 'mathpuzzles', 'mazes', 'mysteries', 'oregon', 'logicgrid', 'truthlies', 'ciphers', 'riddles', 'memorymatch', 'minesweeper', 'minigolf', 'othello', 'lines-of-action', 'pacman', 'paddleball', 'paigow', 'peggle', 'phase10-ai', 'phase10', 'pinball', 'pinochle', 'plinko', 'poker', 'pokersquares', 'pressyourluck', 'riddlestories', 'rook-ai', 'rook', 'roulette', 'sandlot', 'scorecard', 'scrabble', 'shellgame', 'slidepuzzle', 'slots', 'snake', 'solitaire', 'spades-ai', 'spades', 'sudoku', 'tetris', 'mindmeld', 'monopoly', 'tetrinet', 'donkeykong', 'threecardpoker', 'tictactoe', 'trivia', 'wheeloffortune', 'willycrash', 'wizard-ai', 'wizard', 'wordscramble', 'wordsearch', 'wouldyourather', 'yahtzee', 'gofish', 'spanishone', 'war', 'canasta', 'crazy8s', 'waxpack', 'shogi', 'abalone', 'twixt', 'blokus', 'entropy', 'boku', 'kamisado', 'pacru', 'continuo'];
+  var SETUP_PAGES = ['applestoapples', 'arrowjam', 'asteroids', 'axisallies-score', 'axisallies', 'baccarat', 'backgammon', 'boardwalk', 'battleship', 'bingo', 'blackjack', 'boggle', 'breakout', 'bridge', 'candymatch', 'carmen', 'centipede', 'checkers', 'chess', 'xiangqi', 'chinesecheckers', 'codebreaker', 'connectfour', 'conversation', 'craps', 'crazytower', 'cribbage', 'crossyroad', 'cubehopper', 'dealornodeal', 'dominoes', 'dotsboxes', 'euchre-ai', 'euchre', 'farkle', 'five-crowns', 'fivecrownss-ai', 'flappybird', 'flip7-ai', 'flip7', 'galaga', 'goblindefenders', 'gin-rummy-ai', 'junglehunt', 'gin-rummy', 'go', 'hangman', 'hearts-ai', 'hearts', 'horserace', 'hotdogstand', 'invaders', 'jokerrun', 'lorcana-play', 'lorcana', 'lrc', 'madlibs', 'mahjong', 'mahjong4', 'mancala', 'marbles', 'marblesolitaire', 'mathpuzzles', 'mazes', 'mysteries', 'oregon', 'logicgrid', 'truthlies', 'ciphers', 'riddles', 'memorymatch', 'minesweeper', 'minigolf', 'othello', 'lines-of-action', 'pacman', 'paddleball', 'paigow', 'peggle', 'phase10-ai', 'phase10', 'pinball', 'pinochle', 'plinko', 'poker', 'pokersquares', 'pressyourluck', 'riddlestories', 'rook-ai', 'rook', 'roulette', 'sandlot', 'scorecard', 'scrabble', 'shellgame', 'slidepuzzle', 'slots', 'snake', 'solitaire', 'spades-ai', 'spades', 'sudoku', 'tetris', 'mindmeld', 'monopoly', 'tetrinet', 'donkeykong', 'threecardpoker', 'tictactoe', 'trivia', 'wheeloffortune', 'willycrash', 'wizard-ai', 'wizard', 'wordscramble', 'wordsearch', 'wouldyourather', 'yahtzee', 'gofish', 'spanishone', 'war', 'canasta', 'crazy8s', 'waxpack', 'shogi', 'abalone', 'twixt', 'blokus', 'entropy', 'boku', 'kamisado', 'pacru', 'continuo'];
   function setupPageOf(g) {
     if (g.play && SETUP_PAGES.indexOf(g.play) >= 0) return g.play;
     if (g.score && SETUP_PAGES.indexOf(g.score) >= 0) return g.score;
@@ -8116,6 +8457,8 @@
     orient: function (want, tablets) { orientGate(want, tablets); },
     theme: { list: THEME_LIST, get: themeGet, set: themeSet, name: function () { return themeRec(themeGet()).name; }, pick: themePick },
     spotifyOwns: spotifyOwns, music: spotifySheet, musicMini: spotifyMini, offline: offlineSheet, offlineTag: offlineTag,
+    ways: WAYS, wayPic: wayPic, ticket: ticket, partyFaces: partyFaces, helpPair: helpPair, addPerson: addPerson, guests: guestNames,
+    kept: { list: keptGames, keep: keepGame, take: takeGame, drop: dropGame, can: canKeep, keys: saveKeysOf },
     whoChips: whoChips, whoSaid: whoSaid, countStepper: countStepper, bubbleSwap: bubbleSwap, botFace: botFace,
     desk: deskShape, facts: facts, factParts: factParts, titleSwitch: titleSwitch, resume: resume, rules: rules, record: record, tickets: tickets, gameStart: gameStart, history: history, historyDetail: historyDetail, loadHistView: loadHistView, fmtDate: fmtDate, knownNames: knownNames, pickName: pickName, playersSheet: playersSheet, managePlayers: managePlayers, playersPanel: playersPanel, cpuNames: cpuNames, home: goHome, handoff: handoff, game: function () { return game; }
   };

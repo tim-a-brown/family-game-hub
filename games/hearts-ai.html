@@ -280,7 +280,7 @@ html.cdesk-on #app .cseat.s .tag > span:last-child{max-width:none;}
       '<tr><td>5</td><td>2♣ 2♦</td><td>10</td><td>3♣</td></tr>' +
       '<tr><td>6</td><td>2♣ 3♣ 2♦ 3♦</td><td>8</td><td>4♣</td></tr></table>' +
       '<p>With 6, across is the player straight opposite you.</p>' +
-      '<h3>Online</h3><ul><li><b>Play online</b>, beside the start button, opens a table for as many players as you set up, and the others join on their own devices. Empty seats are played by the computer.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b>, under Mode, opens a table for as many players as you set up, and the others join on their own devices. Empty seats are played by the computer.</li>' +
       '<li>Everyone picks their 3 cards to pass at the same time, then play goes round the table. Take your turn whenever you like; the home screen shows when it’s your move.</li>' +
       '<li>Moves can’t be taken back online.</li></ul>'
   });
@@ -962,7 +962,7 @@ html.cdesk-on #app .cseat.s .tag > span:last-child{max-width:none;}
   function netStart(players, opts, last) {
     var st = { online: 1, target: opts && +opts.target === 50 ? 50 : 100, level: lvName(opts && opts.level), hints: !(opts && opts.hints === 'off'), round: 0, rounds: [], highlights: [], hx: [], started: Date.now(),
       qs: zeros(players.length), moons: zeros(players.length), wins: last && last.wins && last.wins.length === players.length ? last.wins.slice() : zeros(players.length),
-      players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, total: 0 }; }) };
+      players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.level, total: 0 }; }) };
     netDeal(st);
     return st;
   }

@@ -309,7 +309,7 @@
       '<li>When a move puts a marker down, the fields it can go on pulse. Tap one.</li>' +
       '<li>To turn a chevron, tap it, choose how far, then tap the markers you will take off, or let the game choose them.</li>' +
       '<li>A red pulsing ring round one of your chevrons means two of another player’s chevrons attack it.</li></ul>' +
-      '<h3>Online</h3><ul><li><b>Play online</b> opens a table, and the others join on their own devices. Seats nobody takes are played by the computer.</li></ul>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b> opens a table, and the others join on their own devices. Seats nobody takes are played by the computer.</li></ul>' +
       '<h3>Tips</h3><ul><li>Markers in a borderland give every chevron there more reach, so build up the borderlands you use.</li>' +
       '<li>A long connection can turn a whole row your color at once.</li>' +
       '<li>Watch for two of another player’s chevrons lining up on one of yours.</li></ul>' +
@@ -1256,7 +1256,7 @@
     return o;
   }
   function netStart(players, opts, last) {
-    var ps = players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: (opts && opts.level) || 'normal' }; });
+    var ps = players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.level || (opts && opts.level) || 'normal' }; });
     var rot = last && last.rot != null ? (last.rot + 1) % ps.length : 0;
     // the seats move round one each game: the players' list is turned so a different person moves first
     var order = ps.map(function (p, i) { return (i + rot) % ps.length; });

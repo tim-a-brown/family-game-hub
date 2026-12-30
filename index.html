@@ -197,19 +197,6 @@ document.addEventListener('visibilitychange', function () {
 .filters .srow{display:contents;}
 .filters .search{grid-column:1;grid-row:2;}
 .filters .surprise{grid-column:2;grid-row:2;}
-.filters .chips{grid-column:1;grid-row:3;}
-.dlbtn{grid-column:2;grid-row:3;align-self:stretch;margin-top:10px;margin-bottom:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;padding:8px 10px;
-  border:0;border-radius:20px;cursor:pointer;color:var(--text);font:inherit;text-align:center;
-  background:color-mix(in srgb,var(--blue,#3b82f6) 13%,var(--bg));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--blue,#3b82f6) 40%,transparent),0 3px 0 color-mix(in srgb,var(--blue,#3b82f6) 30%,transparent);transition:transform .12s var(--spring);}
-.dlbtn:active{transform:translateY(2px) scale(.98);}
-.dlbtn .ico{width:24px;height:24px;color:var(--blue,#3b82f6);}
-.dlbtn b{font-weight:900;font-size:.95rem;line-height:1.1;}
-.dlbtn .ct{font-weight:800;font-size:.78rem;color:var(--text-2);font-variant-numeric:tabular-nums;}
-.dlbtn .bar{width:80%;height:6px;border-radius:3px;background:color-mix(in srgb,var(--blue,#3b82f6) 18%,transparent);overflow:hidden;}
-.dlbtn .bar i{display:block;height:100%;border-radius:3px;background:var(--blue,#3b82f6);transition:width .5s var(--spring);}
-.dlbtn.all-done{background:color-mix(in srgb,var(--green) 15%,var(--bg));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--green) 45%,transparent),0 3px 0 color-mix(in srgb,var(--green) 30%,transparent);}
-.dlbtn.all-done .ico,.dlbtn.all-done .bar i{color:var(--green);background-color:var(--green);}
-.dlbtn.all-done .ico{background:none;}
 
 /* Search + filters (sticky) */
 .filters{position:sticky;top:0;z-index:20;margin:calc(10px - var(--safe-t)) -16px 0;pointer-events:none;padding:calc(var(--safe-t) + 8px) 16px 10px;background:transparent;transition:background-color .2s, box-shadow .2s;}
@@ -222,34 +209,14 @@ document.addEventListener('visibilitychange', function () {
 .search .input{padding-left:46px;padding-right:44px;min-height:48px;border-radius:999px;}
 .search .x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:var(--w1);color:var(--text-2);font-weight:900;display:none;}
 .search.has-q .x{display:block;}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0 0 2px;}
-.chips .chip{--cc:var(--text-2);min-height:32px;padding:0 11px 0 9px;gap:6px;font-size:.84rem;
-  background:color-mix(in srgb,var(--cc) 18%,transparent);color:var(--text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc) 35%,transparent);}
-.chips .chip .ico{width:15px;height:15px;color:var(--cc);}
-.chips .chip.on{background:var(--cc);color:#fff;box-shadow:none;}
-.chips .chip.on .ico{color:#fff;}
-.chips .chip.all.on .ico{color:var(--bg);}
-.chips .chip.on .n{opacity:.8;}
-.chips .chip.all{--cc:var(--text);}
-.chips .chip.all.on{color:var(--bg);}
-.chips .chip.all.on .ico{color:var(--bg);}
-.chips .chip.fav{--cc:var(--yellow);}
-.chips .chip.fav.on{color:#2b1a00;}
-.chips .chip.fav.on .ico{color:#2b1a00;}
-.chips .chip.who{--cc:var(--blue);}
+
 /* Phones: a narrower right column and compact chips, so two or three chips still fit on a row */
 @media (max-width:520px){
   .surprise{padding:0 12px;font-size:.95rem;gap:6px;}
-  .dlbtn{padding:8px 6px;}
-  .chips{gap:5px;}
-  .chips .chip{min-height:30px;padding:0 8px 0 7px;gap:4px;font-size:.78rem;}
-  .chips .chip .ico{width:13px;height:13px;}
+
 }
-.chips::-webkit-scrollbar{display:none;}
+
 .chip .ico{width:16px;height:16px;}
-.chip.who{background:color-mix(in srgb,var(--blue) 22%,transparent);color:var(--text);}
-.chip.who.set{background:var(--blue);color:#03182f;}
-.chips .sep{flex:none;width:1px;margin:8px 2px;background:var(--line-2);}
 
 /* Section headings */
 .sec{margin-top:22px;}
@@ -765,93 +732,19 @@ html:not([data-theme="light"]):not([data-theme="parchment"]) .cont-clear{color:#
 .foot{text-align:center;color:var(--text-3);font-size:.8rem;font-weight:700;margin-top:36px;}
 
 /* Mode chooser */
-.pick{display:flex;flex-direction:column;gap:12px;margin-top:10px;}
-.pick button{display:flex;align-items:center;gap:14px;padding:16px;border:0;border-radius:var(--r-lg);text-align:left;color:var(--text);
-  background:var(--surface-2);box-shadow:0 5px 0 rgba(0,0,0,.3);transition:transform .1s, box-shadow .1s;}
-.pick button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.3);}
-.pick-note{margin:2px 4px 0;font-size:.82rem;line-height:1.35;}
-.pick button.resume{box-shadow:inset 0 0 0 2px var(--yellow);}
-.pick button.resume .e{background:var(--yellow-fill,var(--yellow));color:#16102e;}
-.pick button.join{box-shadow:inset 0 0 0 2px var(--green,#3ddc84);}
-.pick button.join .e{background:var(--green,#3ddc84);color:#0c2416;}
-.pick .e{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--w08);color:var(--text-2);flex:none;}
-.pick .e .ico{width:24px;height:24px;}
-.pick .t{font-weight:900;font-size:1.1rem;}
-.pick .d{color:var(--text-2);font-size:.9rem;}
 
 /* The game sheet: condensed rows, Quick start first, then the game's own setup in a frame */
-.pick.gsheet{gap:9px;margin-top:4px;}
+
 /* a game's sheet may rise nearly to the top of the screen before it scrolls (Tim, 2026-11-15: "especially when there aren't tons of
    options ... there's no need to do a scroll, just make the new game dialog taller") */
-.k-sheet:has(.gsheet){max-height:calc(100dvh - max(env(safe-area-inset-top), 0px) - 14px);}
-html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
+
 /* a phone held sideways: the game, its Players card and the start buttons at the left, its options at the right, so a
    setup with a few options needs no scroll (the sheet is wider; the dock still runs along the bottom) */
-@media (orientation:landscape) and (max-height:520px) and (min-width:640px){
-  .k-sheet:has(.gsheet .gs-wrap){max-width:min(920px,calc(100vw - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right),16px)));}
-  .pick.gsheet:has(.gs-wrap){display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-auto-rows:min-content;grid-auto-flow:row dense;column-gap:20px;row-gap:0;align-items:start;}
-  .pick.gsheet:has(.gs-wrap) > *{grid-column:1;margin-bottom:9px;}
-  .pick.gsheet .gs-wrap{display:contents;}
-  .pick.gsheet .gs-wrap > .gs-h{grid-column:1;margin:0 0 4px;}
-  .pick.gsheet .gs-wrap > .gs-whobox{grid-column:1;}
-  .pick.gsheet .gs-whobox button.gs-who{width:100%;margin:0 0 9px;}
-  .gs-whobox .k-wn{top:9px;right:12px;}
-  .pick.gsheet .gs-wrap > .gs-right{grid-column:2;grid-row:1 / span 30;display:flex;flex-direction:column;gap:9px;}
-  .pick.gsheet .gs-right > .gs-fb{margin:0 -20px 0 -6px;}
-  .pick.gsheet .gs-right > button.alt{margin:0;}
-  .pick.gsheet:has(.gs-wrap) > .gs-dock{grid-column:1 / -1;}
-}
-.pick.gsheet button{padding:11px 12px;gap:12px;box-shadow:0 4px 0 rgba(0,0,0,.3);}
-.pick.gsheet .e{width:40px;height:40px;border-radius:12px;}
-.pick.gsheet .e .ico{width:21px;height:21px;}
-.pick.gsheet .tx{min-width:0;flex:1;}
-.pick.gsheet .t{font-size:1.02rem;}
-.pick.gsheet .d{font-size:.84rem;}
-.pick .d.rs{display:flex;justify-content:space-between;gap:10px;}
-.pick .d.rs .ago{flex:none;color:var(--text-3);font-weight:700;}
-.pick button.quick{background:color-mix(in srgb,var(--yellow-fill,#ffc83d) 16%,var(--surface-2));box-shadow:0 4px 0 rgba(0,0,0,.3),inset 0 0 0 2px color-mix(in srgb,var(--yellow-fill,#ffc83d) 70%,transparent);}
-.pick button.quick .e{background:var(--yellow-fill,var(--yellow));color:#2b1a00;}
-.pick button.alt{background:var(--w06);box-shadow:none;}
-.qs{display:flex;flex-direction:column;gap:4px;margin-top:5px;}
-.qs-chips{display:flex;flex-wrap:wrap;gap:5px;}
-.qs-chip.bot{display:inline-flex;align-items:center;gap:4px;}
-.qs-chip.bot .ico{width:13px;height:13px;}
-.qs-kv{display:flex;align-items:baseline;gap:8px;font-size:.84rem;line-height:1.3;}
-.qs-kv i{flex:none;font-style:normal;font-size:.62rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);}
-.qs-kv b{min-width:0;font-weight:800;color:var(--text-2);}
-.qs-chip{padding:3px 9px;border-radius:999px;background:var(--w08);color:var(--text-2);font-size:.76rem;font-weight:800;line-height:1.3;}
-.qs-chip.who{background:color-mix(in srgb,var(--yellow-fill,#ffc83d) 26%,transparent);color:var(--text);}
-.gs-wrap{margin:6px -20px 0;}
+
 /* the start buttons stay in view at the bottom of the sheet while the setup scrolls under them */
-.gs-dock{position:sticky;bottom:calc(-1 * (var(--safe-b) + 20px));z-index:3;display:flex;gap:10px;margin:-6px -20px calc(-1 * (var(--safe-b) + 20px));padding:16px 20px calc(var(--safe-b) + 16px);
-  background:linear-gradient(rgba(0,0,0,0),var(--bg-2) 34%);}
-.gs-dock:empty{display:none;}
-.gs-dock .gs-start{flex:1;min-width:0;margin:0;}
-.gs-dock .gs-alt{flex:none;width:auto;padding:0 14px;gap:6px;white-space:nowrap;font-size:.92rem;}
-.gs-dock .gs-alt .ico{width:18px;height:18px;}
-.pick.gsheet button.gs-who{width:calc(100% - 40px);margin:6px 20px 8px;background:var(--surface-2);box-shadow:0 4px 0 rgba(0,0,0,.3),inset 0 0 0 1.5px var(--w12);}
-.pick.gsheet button.gs-who[hidden]{display:none;}
-.gs-whobox .k-wn{top:15px;right:32px;}
-.pick.gsheet .gs-whobox .k-wn-b{display:grid;place-items:center;justify-content:center;width:36px;height:34px;min-height:0;margin:0;padding:0;border-radius:11px;background:transparent;box-shadow:none;font-size:1rem;}
-.pick.gsheet .gs-whobox .k-wn-b:active:not(:disabled){background:var(--gl-2);}
-.gs-whobox.has-n .gs-who .t{padding-right:130px;min-height:44px;display:flex;align-items:center;}
-.gs-who .qs-chips{margin-top:5px;}
-.gs-who .qs-chip.bot i{font-style:normal;font-weight:700;color:var(--text-3);margin-left:2px;}
-.gs-who-go{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--w08);color:var(--text-2);}
-.gs-who-go .ico{width:16px;height:16px;}
-.gs-h{margin:0 20px 2px;font-size:.72rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);}
-.gs-fb{position:relative;}
-.gs-frame{display:block;width:100%;border:0;background:transparent;opacity:0;transition:opacity .25s;}
-.gs-wrap.on .gs-frame{opacity:1;}
-.gs-spin{position:absolute;left:50%;top:60px;width:28px;height:28px;margin-left:-14px;border-radius:50%;border:3px solid var(--w2);border-top-color:var(--text-2);animation:gsSpin .8s linear infinite;}
-.gs-wrap.on .gs-spin{display:none;}
-.gs-fb .gs-open{margin:14px 20px 6px;width:calc(100% - 40px);gap:8px;}
+
 @keyframes gsSpin{to{transform:rotate(360deg);}}
 /* Mode chooser header */
-.pick-h{display:flex;align-items:center;gap:14px;margin-bottom:6px;}
-.pick-h .gicon{width:64px;height:64px;flex:none;}
-.pick-h b{display:block;font-family:var(--display);font-weight:400;font-size:1.6rem;}
-.pick-h span{color:var(--text-2);font-size:.92rem;}
 
 /* Recent games */
 .recent{display:flex;flex-direction:column;gap:6px;}
@@ -949,7 +842,6 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 .shelf-more svg{width:12px;height:46px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));}
 .shelf-more.off{opacity:0;pointer-events:none;}
 .shelf-more:active svg{transform:translateX(2px);}
-.pick-h .pk-tag{display:none;}
 
 /* ═══ Night glass in color (Tim, 2026-11-14): the Night theme's home. Frosted glass on the night sky, each category's
    color tinting its games (--h), gold for what is yours or happening now, Schibsted Grotesk throughout, no tracked
@@ -964,8 +856,7 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 :root:not(.ng-x) .vbtn:active{background:var(--gl-2);}
 :root:not(.ng-x) .me{padding:0;font-weight:800;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 18px -10px rgba(255,190,60,.6);}
 :root:not(.ng-x) .bell-n{background:var(--lit);color:var(--gold-ink);box-shadow:0 0 0 2px #14152a,0 0 10px var(--litg);}
-:root:not(.ng-x) .chips .chip.on,:root:not(.ng-x) .chips .chip.all.on{background:rgba(255,211,77,.14);color:var(--lit-ink);box-shadow:inset 0 0 0 1px rgba(255,211,77,.6),0 0 16px rgba(255,190,60,.18);}
-:root:not(.ng-x) .chips .chip.on .ico,:root:not(.ng-x) .chips .chip.all.on .ico{color:var(--lit-ink);}
+
 :root:not(.ng-x) .lk-banner{border-radius:20px;background:linear-gradient(160deg,rgba(255,211,77,.13),var(--gl) 62%);box-shadow:inset 0 0 0 1.5px rgba(255,211,77,.6),0 0 20px rgba(255,190,60,.16);}
 :root:not(.ng-x) .lk-banner b{font-weight:750;}
 :root:not(.ng-x) .lk-banner .lk-rev{border-radius:12px;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);font-weight:750;}
@@ -977,17 +868,14 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 :root:not(.ng-x) .search .x{background:var(--gl-line);}
 :root:not(.ng-x) .search svg{z-index:1;}
 :root:not(.ng-x) .surprise{border-radius:16px;}
-:root:not(.ng-x) .chips .chip{font-weight:650;}
+
 /* Players and Games: two dropdowns; Games takes the rest of the row and says what is shown */
-:root:not(.ng-x) .chips .chip.kinds{flex:1 1 auto;min-width:0;justify-content:flex-start;}
-:root:not(.ng-x) .chips .chip.kinds .kl{min-width:0;overflow-wrap:normal;line-height:1.15;text-align:left;white-space:normal;}
-:root:not(.ng-x) .chips .chip.kinds > span:last-child{margin-left:auto;}
+
 /* Tap targets (Tim, 2026-11-15: "some of the tap targets are probably smaller than they should be (notably, the filters
    on the home screen)"): everything you tap on home answers to at least 44 x 44. The filters are 40 tall and the small
    buttons keep their look, each with an invisible margin of tap around it (::after) that reaches 44. */
-:root:not(.ng-x) .chips .chip{min-height:40px;padding:0 13px 0 11px;font-size:.9rem;}
-:root:not(.ng-x) .chips .chip .ico{width:16px;height:16px;}
-:root:not(.ng-x) .chips .chip > span:has(> svg){display:flex;align-items:center;} :root:not(.ng-x) .chips .chip svg{display:block;}   /* (an icon centered in its box, not sitting on the text's baseline: level with the letters) */
+
+    /* (an icon centered in its box, not sitting on the text's baseline: level with the letters) */
 :root:not(.ng-x) :is(.chips .chip,.top .vbtn,.top .me,.sec-h .cont-edit,.sec-h .hs-link,.g.gr.tl .fav,.cs-sort button){position:relative;}
 :root:not(.ng-x) :is(.chips .chip,.sec-h .cont-edit,.sec-h .hs-link)::after{content:"";position:absolute;inset:-2px 0;}
 :root:not(.ng-x) .sec-h :is(.cont-edit,.hs-link){min-height:40px;}
@@ -997,89 +885,30 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 :root:not(.ng-x) .sec-h .bank .bank-amt{min-height:44px;}
 @media (max-width:440px){:root:not(.ng-x) .top :is(.vbtn,.me){width:38px;height:38px;}
   :root:not(.ng-x) .top h1{font-size:clamp(1.1rem,calc((100vw - 214px) / 5.45),2.15rem);}}
-:root:not(.ng-x) .chips .chip:is(.kinds,.who).set{background:rgba(255,211,77,.14);color:var(--lit-ink);box-shadow:inset 0 0 0 1px rgba(255,211,77,.6),0 0 16px rgba(255,190,60,.18);}
-:root:not(.ng-x) .chips .chip:is(.kinds,.who).set .ico{color:var(--lit-ink);}
-/* the Which games? sheet: a row for each kind, its icon in the kind's color, how many games, and a tick at the right */
-:root:not(.ng-x) .kpick{gap:6px;}
-:root:not(.ng-x) .kpick .kr{gap:12px;padding:8px 12px 8px 8px;min-height:58px;border-radius:16px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);}
-:root:not(.ng-x) .kpick .kr:active{transform:scale(.985);box-shadow:inset 0 0 0 1px var(--gl-line);}
-:root:not(.ng-x) .kpick .kr .e{width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--kc) 18%,transparent);color:var(--kc);}
-:root:not(.ng-x) .kpick .kr .e .ico{width:21px;height:21px;}
-:root:not(.ng-x) .kpick .kt{flex:1;min-width:0;display:flex;flex-direction:column;}
-:root:not(.ng-x) .kpick .kt .t{font-weight:750;font-size:1rem;}
-:root:not(.ng-x) .kpick .kt small{font-size:.8rem;color:var(--text-2);font-weight:500;}
-:root:not(.ng-x) .kpick .ck{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--gl-line);color:transparent;transition:background .15s,color .15s,box-shadow .15s;}
-:root:not(.ng-x) .kpick .ck .ico{width:16px;height:16px;stroke-width:3;}
-:root:not(.ng-x) .kpick .kr.on{background:linear-gradient(160deg,color-mix(in srgb,var(--kc) 14%,transparent),var(--gl) 70%);box-shadow:inset 0 0 0 1.5px rgba(255,211,77,.6);}
-:root:not(.ng-x) .kpick .kr.on .ck{background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);box-shadow:0 0 12px rgba(255,190,60,.4);}
 
-:root:not(.ng-x) .chips .chip .n{color:var(--text-3);font-weight:600;}
-.dlbtn .dn{display:none;} @media (min-width:360px) and (max-width:719px){:root:not(.ng-x) .filters .dlbtn .dn{display:inline;}}
-:root:not(.ng-x) .chips .chip.on .n{color:inherit;opacity:.75;}
-:root:not(.ng-x) .dlbtn{--dh:hsl(205 78% 62%);border-radius:20px;font-weight:700;
-  background:linear-gradient(160deg,color-mix(in srgb,var(--dh) 22%,transparent),rgba(255,255,255,.05) 65%);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dh) 42%,rgba(255,255,255,.1)),0 10px 24px -16px rgba(0,0,0,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);}
-:root:not(.ng-x) .dlbtn:active{transform:scale(.98);}
-:root:not(.ng-x) .dlbtn .ico{color:var(--dh);}
-:root:not(.ng-x) .dlbtn b{font-weight:800;}
-:root:not(.ng-x) .dlbtn .ct{font-weight:600;}
-:root:not(.ng-x) .dlbtn .bar{height:4px;background:rgba(255,255,255,.12);}
-:root:not(.ng-x) .dlbtn .bar i{background:var(--dh);box-shadow:0 0 8px var(--dh);}
-:root:not(.ng-x) .dlbtn.all-done{--dh:var(--lit);box-shadow:inset 0 0 0 1.5px rgba(255,211,77,.55),0 0 18px rgba(255,190,60,.14);}
-:root:not(.ng-x) .dlbtn.all-done .ico{background:none;color:var(--lit);}
-:root:not(.ng-x) .dlbtn.all-done .bar i{background:var(--lit);}
+/* the Which games? sheet: a row for each kind, its icon in the kind's color, how many games, and a tick at the right */
+
 /* a slim Daily puzzles row: the name and how many are done side by side, the bar under them */
-@media (max-width:719px),(max-height:520px){
-  :root:not(.ng-x) .dlbtn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:7px;min-height:0;padding:10px 14px 11px;text-align:left;}
-  :root:not(.ng-x) .dlbtn b br{display:none;}
-  :root:not(.ng-x) .dlbtn .ico{width:20px;height:20px;}
-  :root:not(.ng-x) .dlbtn b{font-size:.95rem;}
-  :root:not(.ng-x) .dlbtn .ct{font-size:.84rem;color:var(--text-2);}
-  :root:not(.ng-x) .dlbtn .bar{grid-column:1/-1;width:100%;}
-  /* the chips in one row that slides sideways, fading at the edge where there are more */
-  :root:not(.ng-x) .filters .chips{flex-wrap:nowrap;}
-}
-@media (max-width:719px){
-  :root:not(.ng-x) .filters .chips{grid-column:1/-1;}
-  :root:not(.ng-x) .filters .dlbtn{grid-column:1/-1;grid-row:4;margin:8px 0 0;}
-  /* (the pinned bar kept tight, Tim 2026-11-15: Daily puzzles is one line as tall as the chips, its progress a thin line
-     along its foot) */
-  :root:not(.ng-x) .filters .dlbtn{position:relative;display:flex;flex-direction:row;align-items:center;gap:9px;min-height:40px;padding:0 14px;border-radius:14px;overflow:hidden;}
-  :root:not(.ng-x) .filters .dlbtn .ico{width:18px;height:18px;flex:none;}
-  :root:not(.ng-x) .filters .dlbtn b{font-size:.9rem;white-space:nowrap;}
-  :root:not(.ng-x) .filters .dlbtn .ct{margin-left:auto;white-space:nowrap;}
-  :root:not(.ng-x) .filters .dlbtn .bar{position:absolute;left:12px;right:12px;bottom:5px;width:auto;height:3px;}
-}
+
 /* a phone held upright from 360 wide: Daily puzzles is a short pill at the end of the filters' row ("Daily 0 of 12"), so the
    bar at the top is two rows */
 @media (min-width:360px) and (max-width:719px){
   :root:not(.ng-x) .filters{grid-template-columns:minmax(0,1fr) auto auto;}
   :root:not(.ng-x) .filters .search{grid-column:1;}
   :root:not(.ng-x) .filters .surprise{grid-column:2/4;}
-  :root:not(.ng-x) .filters .chips{grid-column:1/3;}
-  :root:not(.ng-x) .filters .dlbtn{grid-column:3;grid-row:3;margin:10px 0 0;padding:0 12px;gap:6px;}
-  :root:not(.ng-x) .filters .dlbtn b{display:none;}
-  :root:not(.ng-x) .filters .dlbtn .dw{display:none;}
-  :root:not(.ng-x) .filters .dlbtn .ct{margin-left:0;color:var(--text);font-weight:700;}
+
 }
 /* an iPad or a wide window: Daily puzzles is a slim pill as tall as the chips, under Surprise (Tim, 2026-11-15: "make the
    locked filters at the top tighter ... maybe by tightening up the daily puzzles into a collapsed version"): the icon,
    the name and how many are done in one line, the day's progress a thin line along its foot */
-@media (min-width:720px) and (min-height:521px){
-  :root:not(.ng-x) .filters .dlbtn{position:relative;flex-direction:row;gap:8px;min-height:40px;margin:10px 0 0;padding:0 14px;border-radius:14px;align-self:start;overflow:hidden;}
-  :root:not(.ng-x) .dlbtn b br{display:none;}
-  :root:not(.ng-x) .dlbtn .ico{width:18px;height:18px;flex:none;}
-  :root:not(.ng-x) .dlbtn b{font-size:.9rem;font-weight:700;white-space:nowrap;}
-  :root:not(.ng-x) .dlbtn .ct{font-size:.84rem;white-space:nowrap;}
-  :root:not(.ng-x) .dlbtn .bar{position:absolute;left:12px;right:12px;bottom:5px;width:auto;height:3px;}
-}
+
 /* a phone held sideways: Daily puzzles beside the search, the chips under them, nothing pinned */
 @media (min-width:720px) and (max-height:520px){
   :root:not(.ng-x) .filters{position:relative;grid-template-columns:minmax(0,1fr) auto auto;}
   :root:not(.ng-x) .filters .search{grid-column:1;grid-row:2;}
-  :root:not(.ng-x) .filters .dlbtn{grid-column:2;grid-row:2;align-self:center;margin:0;min-width:230px;padding:7px 14px 8px;row-gap:5px;}
+  
   :root:not(.ng-x) .filters .surprise{grid-column:3;grid-row:2;}
-  :root:not(.ng-x) .filters .chips{grid-column:1/-1;grid-row:3;}
+  
 }
 
 /* Keep playing: small glass cards side by side (the game's icon, its name, where you are), two across on a phone */
@@ -1321,70 +1150,23 @@ html.k-kb .k-sheet:has(.gsheet){max-height:calc(var(--vvh,100vh) - 12px);}
 
 /* a game's sheet: glass rows, Quick start and a game to go back to ringed in gold, the setup's Players card in the
    category's color */
-:root:not(.ng-x) .pick button{border-radius:18px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);}
-:root:not(.ng-x) .pick button:active{transform:scale(.985);box-shadow:inset 0 0 0 1px var(--gl-line);}
-:root:not(.ng-x) .pick .e{border-radius:12px;background:var(--gl-3);color:var(--lit-ink);}
-:root:not(.ng-x) .pick .t{font-weight:750;}
-:root:not(.ng-x) .pick .d{color:var(--text-2);}
-:root:not(.ng-x) .pick button:is(.quick,.resume){background:linear-gradient(160deg,rgba(255,211,77,.13),var(--gl) 60%);box-shadow:inset 0 0 0 1.5px rgba(255,211,77,.6),0 0 18px rgba(255,190,60,.14);}
-:root:not(.ng-x) .pick button.join{background:linear-gradient(160deg,color-mix(in srgb,var(--h) 22%,transparent),var(--gl) 62%);box-shadow:inset 0 0 0 1.5px rgba(255,211,77,.6),0 0 20px rgba(255,190,60,.18);}
-:root:not(.ng-x) .pick button:is(.quick,.resume,.join) .e{background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));color:var(--gold-ink);}
-:root:not(.ng-x) .pick button.alt{background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-3);}
-:root:not(.ng-x) .pick.gsheet button.gs-who{background:linear-gradient(160deg,color-mix(in srgb,var(--h) 18%,transparent),var(--gl) 62%);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 42%,rgba(255,255,255,.1)),0 10px 24px -16px rgba(0,0,0,.9);}
-:root:not(.ng-x) .gs-who-go{border-radius:10px;}
+
 /* the Players card in two rows (Tim, 2026-11-15: "the header section of top should only be reserved for the word players
    and the +/- for the number of players"): the title across the top, beside the − and +; the people icon, the players and
    the arrow on the row under it, the icon and the arrow level with the middle of the players */
-:root:not(.ng-x) .pick.gsheet button.gs-who{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"t t t" "e c go";align-items:center;column-gap:12px;row-gap:6px;}
-:root:not(.ng-x) .gs-who > .tx{display:contents;}
-:root:not(.ng-x) .gs-who > .tx > .t{grid-area:t;}
+
 /* the title is a label over the players (kit.css, .k-who .k-who-t) */
-:root:not(.ng-x) .pick.gsheet .gs-who > .tx > .t{font-size:.95rem;font-weight:700;color:color-mix(in srgb,var(--h,#8b7cff) 38%,var(--text-2,#c6c4da));}
-:root:not(.ng-x) .gs-who > .tx > :not(.t){grid-area:c;min-width:0;margin-top:0;}
-:root:not(.ng-x) .gs-who > .e{grid-area:e;margin:0;}
-:root:not(.ng-x) .gs-who > .gs-who-go{grid-area:go;}
+
 /* with a count to change, the count stands under the title at the left and the players have the rest of the card, as in
    every game's setup (kit.css; Tim, 2026-11-16). The people icon steps aside; the stepper's top is the card's padding,
    the title's 28px row and the gap (45px), its left the card's margin and padding */
-:root:not(.ng-x) .pick.gsheet .gs-whobox.has-n button.gs-who{grid-template-columns:112px minmax(0,1fr) auto;grid-template-rows:28px 46px 1fr;grid-template-areas:"t c go" "s c go" ". c go";}
-:root:not(.ng-x) .gs-whobox.has-n .gs-who::before{content:"";grid-area:s;height:46px;}
-:root:not(.ng-x) .gs-whobox.has-n.dial-v .gs-who::before{height:124px;}
-:root:not(.ng-x) .pick.gsheet .gs-whobox.has-n button.gs-who{grid-template-rows:28px auto 1fr;}
-:root:not(.ng-x) .gs-whobox.has-n .gs-who > .e{display:none;}
-:root:not(.ng-x) .gs-whobox.has-n .gs-who .t{padding:0;min-height:0;line-height:28px;white-space:nowrap;justify-self:center;text-align:center;}
-:root:not(.ng-x) .pick.gsheet .gs-whobox.has-n .k-wn{top:45px;left:32px;right:auto;}
-:root:not(.ng-x) .pick.gsheet .gs-whobox.has-n.dial-v .k-wn{left:42px;}
-:root:not(.ng-x) .pick.gsheet .gs-whobox.has-n.dial-v button.gs-who{grid-template-columns:84px minmax(0,1fr) auto;}
-:root:not(.ng-x) .gs-whobox.has-n.dial-v .gs-who .t{width:max-content;}
-@media (orientation:landscape) and (max-height:520px) and (min-width:640px){
-  :root:not(.ng-x) .pick.gsheet .gs-whobox.has-n .k-wn{top:45px;left:12px;}
-  :root:not(.ng-x) .pick.gsheet .gs-whobox.has-n.dial-v .k-wn{left:22px;}
-}
-:root:not(.ng-x) .gs-h{text-transform:none;letter-spacing:0;font-size:.88rem;font-weight:600;color:var(--text-2);}
-:root:not(.ng-x) .qs-kv i{text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:600;}
-:root:not(.ng-x) .qs-chip{border-radius:10px;background:var(--gl-3);color:var(--text);font-weight:650;}
-:root:not(.ng-x) .qs-chip.who{background:rgba(255,211,77,.16);box-shadow:inset 0 0 0 1px rgba(255,211,77,.45);}
-:root:not(.ng-x) .pick-h{gap:14px;margin-bottom:8px;}
-:root:not(.ng-x) .pick-h .gicon{width:58px;height:58px;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--h) 50%,transparent)) drop-shadow(0 8px 14px rgba(0,0,0,.35));}
-:root:not(.ng-x) .pick-h b{font-weight:800;font-size:1.7rem;line-height:1.05;letter-spacing:-.03em;}
-:root:not(.ng-x) .pick-h .pk-tag{display:block;margin-top:4px;font-size:.88rem;line-height:1.3;color:var(--text-2);}
-:root:not(.ng-x) .pick-h > div{flex:1;min-width:0;}
+
 /* the game's demo: a small round button at the header's top right (Tim, 2026-11-16); it glows until the game is played or
    its demo watched (a ring that grows and fades on ::before: transform and opacity only) */
-:root .pick.gsheet button.pk-demo{position:relative;flex:none;align-self:flex-start;display:grid;place-items:center;width:42px;height:42px;margin:2px -4px 0 0;padding:0;border:0;border-radius:50%;
-  background:var(--gl);box-shadow:inset 0 0 0 1px var(--gl-line);color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s;}
-:root .pick.gsheet button.pk-demo .ico{width:22px;height:22px;}
-:root .pick.gsheet button.pk-demo:active{transform:scale(.92);box-shadow:inset 0 0 0 1px var(--gl-line);}
-:root .pick.gsheet button.pk-demo.new{color:var(--lit-ink,#ffe28a);background:rgba(255,211,77,.12);box-shadow:inset 0 0 0 1px rgba(255,211,77,.55),0 0 16px rgba(255,190,60,.35);}
-:root .pick.gsheet button.pk-demo.new::before{content:"";position:absolute;inset:-1px;border-radius:50%;box-shadow:0 0 0 2px var(--lit,#ffd34d);opacity:0;animation:pkDemo 2.2s ease-out infinite;pointer-events:none;}
+
 @keyframes pkDemo{0%{opacity:.8;transform:scale(1);}70%,100%{opacity:0;transform:scale(1.45);}}
-@media (prefers-reduced-motion:reduce){:root .pick.gsheet button.pk-demo.new::before{animation:none;}}
+
 /* (the word under the button, small: Tim, 2026-11-16, "write the word demo underneath the demo play button in a small font") */
-:root .pick.gsheet button.pk-demo{margin-bottom:14px;}
-:root .pick.gsheet button.pk-demo .pk-dl{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);font-size:.68rem;font-weight:650;line-height:1;color:var(--text-2);white-space:nowrap;pointer-events:none;}
-:root .pick.gsheet button.pk-demo.new .pk-dl{color:var(--lit-ink,#ffe28a);}
-:root:not(.ng-x) .gs-dock{background:linear-gradient(transparent,var(--sheet-solid) 34%);}
 
 /* the profile and its sheets: plain sentence-case labels */
 :root:not(.ng-x) .acct-name{font-weight:800;letter-spacing:-.02em;}
@@ -1632,12 +1414,7 @@ html.bk:not(.ng-x) .search .input::placeholder{color:rgba(23,20,46,.55);}
 html.bk:not(.ng-x) .search svg{color:var(--paperi);opacity:.7;}
 html.bk:not(.ng-x) .search .x{background:rgba(23,20,46,.12);color:var(--paperi);}
 html.bk:not(.ng-x) .surprise{border-radius:13px;}
-html.bk:not(.ng-x) .chips .chip{background:rgba(255,255,255,.1);color:var(--text);border:2px solid rgba(255,255,255,.32);box-shadow:none;border-radius:10px;font-weight:800;}
-html.bk:not(.ng-x) .chips .chip .ico{color:var(--text-2);}
-html.bk:not(.ng-x) .filters .dlbtn{background:rgba(255,255,255,.1);color:var(--text);border:2px solid rgba(255,255,255,.32);box-shadow:none;border-radius:10px;backdrop-filter:none;-webkit-backdrop-filter:none;}
-html.bk:not(.ng-x) .filters .dlbtn.on{background:var(--acc);color:var(--acci);border-color:var(--ink);box-shadow:var(--bk-sh2);}
-html.bk:not(.ng-x) :is(.chips .chip.on,.chips .chip.all.on,.chips .chip.set){background:var(--acc);color:var(--acci);border-color:var(--ink);box-shadow:var(--bk-sh2);}
-html.bk:not(.ng-x) :is(.chips .chip.on,.chips .chip.all.on,.chips .chip.set) .ico{color:var(--acci);}
+
 html.bk:not(.ng-x) .otb{background:#22c55e;color:var(--ink);border:var(--bk-line);box-shadow:var(--bk-sh);--text:var(--ink);--text-2:rgba(11,10,26,.72);}
 html.bk:not(.ng-x) .otb-go{background:#fff;color:var(--ink);border:2px solid var(--ink);}
 html.bk:not(.ng-x) .lk-banner{background:var(--paper);color:var(--paperi);border:var(--bk-line);box-shadow:var(--bk-sh);--text:var(--paperi);--text-2:var(--paper-2);}
@@ -1721,30 +1498,10 @@ html.bk:not(.ng-x) .g.gr:not(.tl) .fav.on{color:#e39b00;}
 html.bk:not(.ng-x) .g.gr:not(.tl) .lv.y{color:var(--paperi);}
 /* a game's sheet: its rows paper blocks, Quick start and a game to go back to in your color, the Players card paper,
    Demo a round white block */
-html.bk:not(.ng-x) .pick button{--text:var(--paperi);--text-2:var(--paper-2);--text-3:var(--paper-3);--lit-ink:var(--paperi);
-  background:var(--paper);color:var(--paperi);border-radius:14px;box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
+
 /* the Which games? sheet: each kind a paper row like every other sheet's rows, its icon on a block of the kind's color,
    the tick an ink ring that fills with your color (it was glass with the paper's ink words: dark on dark) */
-html.bk:not(.ng-x) .kpick .kr{background:var(--paper);color:var(--paperi);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
-html.bk:not(.ng-x) .kpick .kr .kt small{color:var(--paper-2);font-weight:650;}
-html.bk:not(.ng-x) .kpick .kr .e{background:var(--kc);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);}
-html.bk:not(.ng-x) .kpick .kr:first-child .e{background:#fff;}
-html.bk:not(.ng-x) .kpick .kr .ck{box-shadow:inset 0 0 0 2px var(--ink);background:#fff;}
-html.bk:not(.ng-x) .kpick .kr.on{background:color-mix(in srgb,var(--acc) 34%,var(--paper));box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
-html.bk:not(.ng-x) .kpick .kr.on .ck{background:var(--acc);color:var(--acci);box-shadow:inset 0 0 0 2px var(--ink);}
-html.bk:not(.ng-x) .kpick .kr:active{transform:translate(2px,2px);box-shadow:inset 0 0 0 var(--bw) var(--ink),1px 1px 0 var(--ink);}
-html.bk:not(.ng-x) .kpick{gap:9px;padding-bottom:10px;}
-html.bk:not(.ng-x) .pick button:active{transform:translate(2px,2px);box-shadow:inset 0 0 0 var(--bw) var(--ink),1px 1px 0 var(--ink);}
-html.bk:not(.ng-x) .pick .e{background:#fff;color:var(--ink);border-radius:10px;box-shadow:inset 0 0 0 2px var(--ink);}
-html.bk:not(.ng-x) .pick button:is(.quick,.resume,.join){background:color-mix(in srgb,var(--acc) 30%,var(--paper));box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
-html.bk:not(.ng-x) .pick button:is(.quick,.resume,.join) .e{background:var(--acc);color:var(--acci);}
-html.bk:not(.ng-x) .pick button.alt{background:var(--paper);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
-html.bk:not(.ng-x) .pick.gsheet button.gs-who{background:var(--paper);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh);}
-html.bk:not(.ng-x) .pick.gsheet .gs-who-go{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);}
-html.bk:not(.ng-x) .pick.gsheet button.pk-demo{border-radius:50%;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh2);}
-html.bk:not(.ng-x) .pick.gsheet button.pk-demo.new{background:var(--acc);color:var(--acci);box-shadow:inset 0 0 0 var(--bw) var(--ink),var(--bk-sh2);}
-html.bk:not(.ng-x) .pick.gsheet .pk-dl{color:#fff;}
-html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink));}
+
 /* ==/BLOCKS== */
 
 /* ==DESK== The home screen in a large window (a computer: html.hdk, set by deskHome() only in a window no phone or tablet
@@ -1774,11 +1531,10 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
 @media (min-width:1800px){
   :root.hdk:not(.ng-x) .filters{grid-template-columns:minmax(300px,600px) minmax(260px,1fr) auto auto auto;column-gap:12px;align-items:center;}
   :root.hdk:not(.ng-x) .filters .search{grid-column:1;grid-row:1;}
-  :root.hdk:not(.ng-x) .filters .chips{grid-column:2;grid-row:1;margin:0;flex-wrap:nowrap;}
-  :root.hdk:not(.ng-x) .filters .dlbtn{grid-column:3;grid-row:1;margin:0;align-self:stretch;min-height:48px;}
+
   :root.hdk:not(.ng-x) .filters .otb{grid-column:4;grid-row:1;width:auto;max-width:560px;min-height:48px;margin:0;padding-top:4px;padding-bottom:4px;}
   :root.hdk:not(.ng-x) .filters .surprise{grid-column:5;grid-row:1;}
-  :root.hdk:not(.ng-x) .filters .chips .chip{min-height:48px;border-radius:999px;padding:0 16px 0 14px;}
+  
 }
 /* Keep playing: every game in progress at once, as cards a step larger than a tile, wrapping instead of sliding */
 :root.hdk.look:not(.ng-x) .shelf,:root.hdk.look:not(.ng-x) .shelf.two{display:grid;grid-template-columns:repeat(var(--dk-kc,4),var(--dk-kw,150px));grid-template-rows:none;grid-auto-flow:row;grid-auto-columns:auto;gap:var(--dk-g,10px);overflow:visible;scroll-snap-type:none;}
@@ -1792,6 +1548,90 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
 :root.hdk.look:not(.ng-x) .sbox .ago{font-size:calc(.72rem * var(--dk-kf,1));}
 :root.hdk:not(.ng-x) .nstack{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));}
 /* ==/DESK== */
+/* ═══ The bar at the top, the ways to play and a game's sheet (Tim, 2026-12-30: "The Mix") ═══ */
+/* the bar stays in view: search, the sections, Surprise; the strip of sections opens under them */
+.filters.k-stick{position:sticky;display:block;top:0;}
+.filters .srow{display:flex;gap:9px;align-items:stretch;}
+.filters .srow .search{flex:1 1 auto;min-width:0;}
+.filters .srow :is(.surprise,.secb){flex:none;min-height:48px;margin:0;}
+.secb{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-width:60px;padding:0 9px;border:var(--mb);border-radius:14px;background:var(--mw);color:var(--mwi);font:800 1rem var(--display);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.secb.on{background:var(--sc,var(--ma));color:#0b0a1a;}
+.secb > span{display:none;}
+.secb > .ico{width:24px;height:24px;} .secb > .ico:last-of-type{width:16px;height:16px;transition:rotate .15s;} .secb.op > .ico:last-of-type{rotate:180deg;}
+.secb em{position:absolute;right:-7px;top:-7px;min-width:21px;height:21px;box-sizing:border-box;border-radius:11px;background:#ff5a6e;color:#fff;border:2px solid var(--ink,#0b0a1a);font:800 .8rem/17px var(--display);text-align:center;}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px 4px;margin:10px 0 0;padding:14px 8px 12px;border:var(--mb);border-radius:16px;background:var(--bg-2);box-shadow:var(--ms);}
+.secs[hidden]{display:none;}
+.secs-b{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;margin:0;padding:0;border:0;background:none;color:var(--text);font:700 .82rem/1.12 var(--font);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.secs-b i{display:grid;place-items:center;width:52px;height:46px;border-radius:13px;background:var(--sc);color:#0b0a1a;border:2px solid var(--ink,#0b0a1a);box-shadow:2px 2px 0 var(--ink,rgba(0,0,0,.4));}
+.secs-b i .ico{width:27px;height:27px;}
+.secs-b.on i{outline:4px solid var(--ma);outline-offset:1px;}
+.secs-b:active i{transform:translate(2px,2px);box-shadow:none;}
+@media (max-width:719px){.filters .srow .surprise{padding:0 12px;gap:6px;font-size:1rem;} .search .input{padding-left:38px;padding-right:6px;} .search.has-q .input{padding-right:38px;} .search svg{left:13px;width:19px;height:19px;} .search .x{right:4px;width:34px;height:34px;}}
+@media (max-width:380px){.filters .srow{gap:7px;} .filters .srow .surprise{padding:0 10px;font-size:.95rem;} .search .input{padding-left:34px;} .search svg{left:10px;width:18px;height:18px;} .secb{min-width:54px;padding:0 6px;gap:3px;}}
+@media (max-width:360px){.filters .srow .surprise .lbl{display:none;}}
+@media (min-width:640px){.secb{padding:0 14px;gap:8px;} .secb > span{display:inline;}}
+/* the ways to play, a picture each, and the daily puzzles at the row's end */
+.ways{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:2px 0 4px;}
+.wayb,.ways .dlbtn.dlbtn.dlbtn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--text);font:700 .76rem/1.1 var(--font);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:visible;}
+.wayb i,.dlbtn i.dlp{display:grid;place-items:center;width:100%;height:46px;box-sizing:border-box;border:var(--mb);border-color:var(--ink,rgba(0,0,0,.4));border-radius:12px;background:var(--wc);box-shadow:var(--ms);overflow:hidden;font-style:normal;color:#0b0a1a;}
+.wayb i .k-way{width:100%;height:100%;}
+.wayb.on i{outline:4px solid var(--ma);outline-offset:1px;}
+.wayb:active i,.dlbtn:active i.dlp{transform:translate(2px,2px);box-shadow:none;}
+.dlbtn[hidden]{display:none !important;}
+.dlbtn i.dlp{position:relative;background:#fff;grid-template-columns:auto;align-content:center;gap:0;font:800 .84rem/1 var(--display);}
+.dlbtn i.dlp .ico{width:19px;height:19px;color:inherit !important;}
+.dlbtn i.dlp::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:var(--p,0%);background:#22c55e;}
+.dlbtn.all-done i.dlp{background:#9df0bb;}
+@media (min-width:640px){.ways{gap:12px;margin:4px 0 8px;} .wayb i,.dlbtn i.dlp{height:64px;} .wayb,.ways .dlbtn.dlbtn.dlbtn{font-size:.92rem;}}
+@media (min-width:900px){.ways{grid-auto-columns:minmax(0,132px);justify-content:start;}}
+@media (max-height:500px) and (min-width:600px){.wayb i,.dlbtn i.dlp{height:42px;}}
+:root.hdk .filters.k-stick{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;}
+:root.hdk .filters.k-stick .srow{grid-column:1;max-width:760px;} :root.hdk .filters.k-stick .otb{grid-column:2;grid-row:1;width:auto;max-width:560px;min-height:48px;margin:0;padding-top:4px;padding-bottom:4px;} :root.hdk .filters.k-stick .secs{grid-column:1/-1;max-width:1100px;}
+html.bk:not(.ng-x) .secs{background:var(--bk-sheet);}
+
+/* a game's sheet: its name and help, the games under way, its start screen (kit.css "The start screen") */
+html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the frame's own color, so the sheet is one piece) */
+.gx{position:relative;}
+.gx-h{display:flex;align-items:center;gap:12px;margin:0 0 12px;}
+.gx-i{flex:none;display:block;width:52px;height:52px;} .gx-i .gicon{width:52px;height:52px;}
+.gx-h b{flex:1;min-width:0;font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1.04;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:break-word;}
+.gx-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;}
+.gx-tools button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin:0;padding:0 10px;border:var(--mb);border-radius:12px;background:var(--mp);color:var(--mi);box-shadow:var(--ms);font:800 .95rem/1.1 var(--display);cursor:pointer;}
+.gx-tools .ico{width:20px;height:20px;flex:none;}
+.gx-tools button:active{transform:translate(2px,2px);box-shadow:none;}
+.gx-stage{position:relative;margin:0 -20px -20px;overflow:hidden;transition:height .22s cubic-bezier(.3,.7,.2,1);contain:layout paint;}
+.gx-stage.plain{margin:0;overflow:visible;contain:none;}
+@media (prefers-reduced-motion:reduce){.gx-stage{transition:none;}}
+.gx-frame{position:absolute;left:0;bottom:0;width:100%;height:var(--fh,600px);border:0;background:transparent;opacity:0;pointer-events:none;transition:opacity .14s;color-scheme:normal;}
+.gx-stage.on.setup > .gx-frame:not(.next){opacity:1;pointer-events:auto;}
+.gx-ask{position:absolute;left:0;right:0;bottom:0;padding:0 20px 20px;box-sizing:border-box;transition:opacity .14s;}
+.gx-stage.plain .gx-ask{position:static;padding:0;}
+.gx-stage.setup > .gx-ask{opacity:0;pointer-events:none;}
+.gx-ask h3{margin:2px 0 12px;font-family:var(--display);font-weight:800;font-size:1.62rem;line-height:1.05;letter-spacing:-.01em;text-align:center;color:var(--text);}
+.gx-tix{display:flex;flex-direction:column;gap:10px;padding:0 3px 4px 0;max-height:min(46vh,420px);overflow:hidden auto;scrollbar-width:none;}
+.gx-tix::-webkit-scrollbar{display:none;}
+.gx .k-tk{flex:none;} .gx .k-tk.join{background:var(--ma);color:var(--mai);} .gx .k-tk.join small{color:inherit;opacity:.8;}
+.gx-foot{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+.gx-foot .btn{display:flex;align-items:center;justify-content:center;gap:9px;margin:0;min-height:56px;font-size:1.25rem;} .gx-foot .btn .ico{width:22px;height:22px;} .gx-foot .btn-soft{font-size:1.05rem;min-height:50px;}
+.gx-note{margin:10px 0 0;text-align:center;font-size:.9rem;color:var(--text-2);}
+.gx-ask-f{position:absolute;width:320px;height:480px;left:-9999px;top:0;border:0;visibility:hidden;}
+/* until the start screen is in: its tiles and Play, empty, where they will stand */
+.gx-wait{position:absolute;left:20px;right:20px;bottom:18px;display:none;grid-template-columns:repeat(3,1fr);gap:12px 10px;animation:gxW 1s ease-in-out .15s infinite alternate;}
+.gx-stage.setup:not(.on) > .gx-wait{display:grid;}
+.gx-wait :is(span,i){height:108px;border-radius:14px;background:var(--w08);} .gx-wait i{grid-column:1/-1;height:56px;}
+@keyframes gxW{to{opacity:.55;}}
+.k-sheet:has(> .gx){max-height:calc(100dvh - max(var(--safe-t,0px),0px) - 14px);}
+@media (min-width:640px) and (min-height:601px){.gx-wait span{height:122px;}}
+/* a larger window: the sheet stands on one spot and grows upward, so its buttons never move */
+@media (min-width:700px) and (min-height:601px){
+  .k-scrim:has(> .k-sheet > .gx){align-items:flex-end;padding-bottom:max(20px,calc(50vh - 340px));}
+  .k-sheet:has(> .gx){max-height:calc(100dvh - max(20px,calc(50vh - 340px)) - 20px);}
+}
+@media (max-height:500px) and (min-width:600px){
+  .k-sheet:has(> .gx){max-width:min(880px,calc(100vw - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right),16px)));padding-top:10px;}
+  .k-sheet:has(> .gx) .grab{margin-bottom:8px;} .gx-h{margin-bottom:8px;} .gx-i,.gx-i .gicon{width:38px;height:38px;} .gx-h b{font-size:1.3rem;}
+  .gx-tix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));} .gx-ask h3{font-size:1.25rem;margin-bottom:8px;} .gx-wait span,.gx-wait i{height:50px;}
+}
 </style>
 </head>
 <body>
@@ -1815,11 +1655,12 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
         <input class="input" id="q" type="search" placeholder="Find a game" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Find a game">
         <button class="x" id="qx" type="button" aria-label="Clear search">✕</button>
       </div>
+      <button class="secb" id="secbtn" type="button"></button>
       <button class="btn btn-yellow surprise" id="surprise" type="button" aria-label="Surprise me: spin a wheel to pick a game"><span class="d" id="surprise-ic"></span><span class="lbl">Surprise</span></button>
     </div>
-    <div class="chips" id="chips" role="tablist" aria-label="Categories"></div>
-    <button class="dlbtn" id="dlbtn" type="button" hidden></button>
+    <div class="secs" id="secs" role="group" aria-label="Sections" hidden></div>
   </div>
+  <div class="ways" id="ways" role="group" aria-label="Ways to play"><button class="dlbtn" id="dlbtn" type="button" hidden></button></div>
 
   <section class="sec" id="cont-sec" hidden>
     <div class="sec-h"><span class="kp-ic" id="kp-ic"></span><h2>Keep playing</h2><span class="n" id="cont-n"></span><button type="button" class="sec-ed" id="cont-edit" aria-label="Edit Keep playing" hidden></button></div>
@@ -1842,7 +1683,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
   function get(k, d) { try { var v = LS.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function set(k, v) { try { LS.setItem(k, v); } catch (e) {} if (window.FGHSync && FGHSync.noteWrite) FGHSync.noteWrite(k); }
 
-  var state = { cats: readCats(), who: get('gn_home_who', 'any'), q: '' };
+  var state = { cats: readCats(), way: '', q: '' };
   if (deskHome()) document.documentElement.classList.add('hdk');   // (a large window, before anything is drawn: ==DESK==)
   // the kinds of games shown (Tim, 2026-11-14: "a multi-select dropdown since there's so much to scroll"): category ids
   // and 'fav'; none chosen is every game. The one kind chosen before (gn_home_cat) carries over once.
@@ -1877,18 +1718,13 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
 
   // ── Filtering ─────────────────────────────────────────────────────────────
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
-  function fitsWho(g) {
-    if (state.who === 'any') return true;
-    var n = +state.who, max = g.max === 0 ? 99 : g.max;
-    if (n === 3) return max >= 3;
-    return g.min <= n && max >= n;
-  }
+  function fitsWay(g) { return !state.way || String(g.ways || '').indexOf(state.way) >= 0; }   // (the row of ways to play)
   function fitsQ(g) {
     if (!state.q) return true;
     var hay = norm(g.name + ' ' + g.tag + ' ' + g.cat);
     return norm(state.q).split(/\s+/).every(function (t) { return hay.indexOf(t) >= 0; });
   }
-  function visibleGames() { return GAMES.filter(function (g) { return !g.hidden && (!Kit.catOn || Kit.catOn(g.cat)) && (!Kit.gameOn || Kit.gameOn(g)) && fitsWho(g) && fitsQ(g); }); }   // (sections switched off in Preferences leave)
+  function visibleGames() { return GAMES.filter(function (g) { return !g.hidden && (!Kit.catOn || Kit.catOn(g.cat)) && (!Kit.gameOn || Kit.gameOn(g)) && fitsWay(g) && fitsQ(g); }); }   // (sections switched off in Preferences leave)
 
   // ── Game rows ─────────────────────────────────────────────────────────────
   // gn_resume {game id: {ts, label, file, keys?}}; a game taken off the list stays as {ts, x: 1} so other devices drop
@@ -2092,10 +1928,8 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
   try { new MutationObserver(function () { railSig = ''; render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
 
   // ── Launch (with "phone or real game?" for games that have a scorekeeper) ─
-  // fresh: a new game, so the players filter (Just me / Two of us / Three or more) goes along as ?np= for its setup screen
-  function go(file, fresh) {
+  function go(file) {
     Kit.sfx('pop'); var h = String(file).split('#'), f = /\.html/.test(h[0]) ? h[0] : h[0] + '.html';
-    if (fresh && state.who && state.who !== 'any') f += (f.indexOf('?') >= 0 ? '&' : '?') + 'np=' + state.who;
     window.__leaving = true; setTimeout(function () { window.__leaving = false; }, 4000);   // (an app update waits: see swGo)
     location.href = 'games/' + f + (h[1] ? '#' + h[1] : '');
   }
@@ -2108,168 +1942,146 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
       DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') localStorage.setItem('lorc_tilt', '1'); }).catch(function () {});
     } catch (e) {}
   }
-  // Every game opens in a sheet: the game you left (Resume), Quick start (your last setup, one tap), its other ways
-  // in (Keep score, Lorcana's cards), then the game's whole setup, its own page in a frame (Kit setup ?sheet=1),
-  // whose start button opens the game and drops straight into play (kit_go)
+  // ── A game's sheet (Tim, 2026-12-30: ten concepts, "i'm partial to 1 in general but there are parts of 5/6/8 that i
+  // like", then "Build it") ── its name with the demo and the rules beside it; "Keep going?" with a ticket for each game
+  // of it still under way (several of one game can wait: Kit.kept); then its own page's start screen (Kit.setup) in a
+  // frame: Who, Mode and Rules over Play. The frame is one tall height from the moment it opens and stands on the sheet's
+  // bottom edge, so the tiles and Play never move; only the window onto it (.gx-stage) grows and shrinks, once per change.
   var GS = null;
   window.addEventListener('message', function (e) {
-    if (!GS || e.origin !== location.origin || !GS.frame || e.source !== GS.frame.contentWindow) return;
-    var d = e.data || {};
-    if (d.kitSheet === 'h') { GS.fh = d.h; GS.fit(); GS.frame.closest('.gs-wrap').classList.add('on'); if (d.start != null) GS.dock(d); }
-    else if (d.kitSheet === 'inner') {   // a sheet opened inside the setup: give it room, and move the start buttons out of its way
-      GS.inner = d.on ? d.h : 0; GS.fit(); var dk = GS.frame.closest('.gsheet').querySelector('.gs-dock'); if (dk) dk.style.display = d.on ? 'none' : '';
-      if (d.on) setTimeout(function () { try { GS.frame.scrollIntoView({ block: 'end', behavior: 'smooth' }); } catch (e) {} }, 50);
-    }
-    else if (d.kitSheet === 'who') GS.who(d);
+    if (!GS || e.origin !== location.origin) return;
+    var d = e.data || {}, w = e.source;
+    if (d.kitSheet === 'rules') { GS.rules(d, w); return; }
+    if (GS.next && w === GS.next.contentWindow) { if (d.kitSheet === 'mix') GS.swapped(d); return; }
+    if (!GS.frame || w !== GS.frame.contentWindow) return;
+    if (d.kitSheet === 'mix') GS.size(d);
+    else if (d.kitSheet === 'inner') { GS.inner = d.on ? d.h : 0; GS.fit(); }   // (a sheet opened inside the setup: room for it)
     else if (d.kitSheet === 'go') GS.start(d.how, d.page);
-    else if (d.kitSheet === 'players') {   // the setup's players sheet, shown here over the game sheet; every change goes back to the frame
-      var pw = GS.frame.contentWindow;
-      Kit.playersSheet(d.m, { onChange: function (m) { try { pw.postMessage({ kitSheet: 'players', m: m }, location.origin); } catch (e) {} } });
-    }
+    else if (d.kitSheet === 'swap') GS.swap(d);
+    else if (d.kitSheet === 'person') Kit.addPerson(d.name, d.keep);
     else if (d.kitSheet === 'pick') {   // an arcade seat needs a name before it starts
-      var w = GS.frame.contentWindow, got = '';
+      var got = '';
       Kit.pickName(function (n) { got = n; w.postMessage({ kitSheet: 'name', name: n }, location.origin); }, { taken: d.taken || [], title: d.title, onClose: function () { setTimeout(function () { if (!got) w.postMessage({ kitSheet: 'name', name: '' }, location.origin); }, 0); } });
     }
   });
-  // Quick start's detail: who's playing (names, then how many robots) and the first two choices with their names,
-  // so it reads on its own; older saves without that show the names and the player count
-  function setupChips(g, sp) {
-    var saved = Kit.defaults && Kit.defaults.get ? Kit.defaults.get(g.id) || Kit.defaults.get(sp) : null;
-    if (!saved || !(saved.sum || saved.who)) return null;
-    var box = el('span', { class: 'qs' }), row = el('span', { class: 'qs-chips' });
-    var who = saved.who, ppl, bots = 0;
-    if (who) { ppl = (who.p || []).map(function (n, i) { return n || (i === 0 ? 'You' : 'Player ' + (i + 1)); }); bots = who.b || 0; }
-    else ppl = (saved.names || []).slice(0, saved.count || 0).filter(function (n) { return n; });
-    if (who && ppl.length === 1 && !bots) ppl = [ppl[0] === 'You' ? 'Just you' : ppl[0]];
-    ppl.forEach(function (n) { row.appendChild(el('span', { class: 'qs-chip who', text: n })); });
-    if (bots) row.appendChild(el('span', { class: 'qs-chip bot', html: Kit.icon('bot') + '<span>' + bots + (bots === 1 ? ' robot' : ' robots') + '</span>' }));
-    if (!who && saved.count > 1) row.appendChild(el('span', { class: 'qs-chip', text: saved.count + ' players' }));
-    if (saved.mt) row.appendChild(el('span', { class: 'qs-chip', text: saved.mt }));
-    if (row.firstChild) box.appendChild(row);
-    (saved.top || []).forEach(function (t) { box.appendChild(el('span', { class: 'qs-kv' }, [el('i', { text: t[0] }), el('b', { text: t[1] })])); });
-    return box.firstChild ? box : null;
-  }
+  // how tall each game's start screen was when it last opened, so the next one opens at its size
+  var GXH = {};
+  function leaving() { window.__leaving = true; setTimeout(function () { window.__leaving = false; }, 4000); }
   function launch(g) {
+    var sp = Kit.setupPage ? Kit.setupPage(g) : null, live = resumeRead()[g.id] || null, kept = Kit.kept.list(g.id);
+    var nets = netTurns.filter(function (x) { return x.id === g.id; }), tabs = friendTables.filter(function (x) { return x.id === g.id; });
+    // a tool with nothing to choose just opens
+    if (!sp && g.cat === 'tools' && !g.launch) return go(g.play);
     Kit.haptic('light'); Kit.sfx('pop');
     if (g.id === 'lorcana') askMotion();
-    var live = resumeRead()[g.id] || null, nw = live ? '#new' : '';
-    var sp = Kit.setupPage ? Kit.setupPage(g) : null;
-    var box = el('div', { class: 'pick gsheet', style: { '--h': catHsl(g, 58) } }), s;
-    function opt(e, t, d, act, cls) {
-      var b = el('button', { type: 'button', class: cls || '', onclick: function () { s.close(); act(); } }, [
-        el('span', { class: 'e', html: Kit.icon(e) }), el('span', { class: 'tx' }, [el('div', { class: 't', text: t })].concat(d ? [typeof d === 'string' ? el('div', { class: 'd', text: d }) : d] : []))
-      ]);
-      box.appendChild(b); return b;
-    }
+    var box = el('div', { class: 'gx', style: { '--h': catHsl(g, 58) } }), s, rulesAsked = 0, guide = null;
+    var tools = (g.launch || []).filter(function (o) { if (o.tool && /guide=1/.test(o.file)) { guide = o; return false; } return o.tool; });
+    // the game's own ways in that its start screen doesn't have (one with no start screen: Arvela's Play online)
+    var more = sp ? [] : (g.launch || []).filter(function (o) { return !o.tool; });
+    var way = state.way && String(g.ways || '').indexOf(state.way) >= 0 ? WAY_ID[state.way] : '';
+
+    // a new game: the one going now is put by first (a casino table's money and a console's place can't be: those start over)
+    function fresh() { return !live || Kit.kept.keep(g.id) ? '' : '#new'; }
     function start(how, page) {
+      var to = page && page === g.score ? g.score : g.play;
       try { sessionStorage.setItem('kit_go', JSON.stringify({ page: page || sp, id: g.id, how: how || 'start', t: Date.now() })); } catch (e) {}
-      s.close(); go(g.play + nw, false);
+      var h = fresh(); s.close(); go(to + h);
     }
-    var head = el('div', { class: 'pick-h', html: GameIcon(g.id) + '<div><b>' + Kit.esc(g.name) + '</b><span class="pk-tag">' + Kit.esc(g.tag || '') + '</span></div>' });
-    box.appendChild(head);
-    // the game's demo, at the header's top right; it glows for a game you have never played and whose demo you haven't watched
-    if (Kit.hasDemo && Kit.hasDemo(g)) {
-      var played = !!live; try { var gh = JSON.parse(localStorage.getItem('gh_' + g.id) || '[]'); if (Array.isArray(gh) && gh.length) played = true; } catch (e) {}
-      var db = el('button', { type: 'button', class: 'pk-demo' + (!played && !Kit.demoSeen(g.id) ? ' new' : ''), 'aria-label': 'Watch a demo of ' + g.name, title: 'Watch a demo', html: Kit.icon('demo') + '<span class="pk-dl" aria-hidden="true">Demo</span>',
-        onclick: function () { Kit.haptic('light'); Kit.sfx('pop'); Kit.demoSeen(g.id, true); s.close(); window.__leaving = true; setTimeout(function () { window.__leaving = false; }, 4000); location.href = 'games/' + Kit.demoHref(g, 'home'); } });
-      head.appendChild(db);
+    function plain(file) { var h = fresh(); s.close(); go(file + h); }
+
+    // ── the head
+    function askRules() {
+      if (guide) { s.close(); go(guide.file); return; }
+      rulesAsked = Date.now();
+      if (sp && GS && GS.frame && GS.on) return GS.frame.contentWindow.postMessage({ kitSheet: 'rules?' }, location.origin);
+      var f = el('iframe', { class: 'gx-ask-f', 'aria-hidden': 'true', tabindex: '-1', src: 'games/' + g.play + '.html?defaults=1&sheet=1&rules=1' });
+      box.appendChild(f); setTimeout(function () { f.remove(); if (rulesAsked) { rulesAsked = 0; Kit.toast('The rules didn’t load. Try again.'); } }, 9000);
     }
-    // a friend has a table open in this game: joining it is the first thing offered (Tim, 2026-11-11)
-    friendTables.filter(function (x) { return x.id === g.id; }).forEach(function (x) {
-      var seated = x.max > 2 ? x.n + ' of ' + x.max + ' seats are taken' : 'One seat is waiting for you';
-      var b = opt('users', 'Join ' + Kit.poss(x.who) + ' table', el('div', { class: 'd rs' }, [el('span', { text: x.live ? (x.playing ? 'They are playing now' : 'They are waiting to start') : seated }), x.live ? el('span', { class: 'ago', text: seated }) : el('span', { class: 'ago', text: 'opened ' + ago(x.at) })]),
-        function () { Kit.sfx('pop'); window.__leaving = true; location.href = x.href; }, 'resume join');
-      b.setAttribute('aria-label', 'Join ' + Kit.poss(x.who) + ' ' + g.name + ' table');
+    var played = !!live || !!kept.length; try { var gh = JSON.parse(localStorage.getItem('gh_' + g.id) || '[]'); if (Array.isArray(gh) && gh.length) played = true; } catch (e) {}
+    var hasRules = !g.cart && !!g.play && !/^(players|history|hiscores)$/.test(g.play);
+    var pair = Kit.helpPair(g, hasRules ? askRules : null, function () { Kit.demoSeen(g.id, true); s.close(); leaving(); location.href = 'games/' + Kit.demoHref(g, 'home'); }, !played);
+    box.appendChild(el('div', { class: 'gx-h' }, [el('span', { class: 'gx-i', html: GameIcon(g.id) }), el('b', { text: g.name }), pair]));
+    if (tools.length) box.appendChild(el('div', { class: 'gx-tools' }, tools.map(function (o) { return el('button', { type: 'button', html: Kit.icon(o.icon) + '<span>' + Kit.esc(o.title) + '</span>', onclick: function () { s.close(); go(o.file); } }); })));
+
+    // ── a friend's open table, then the games under way
+    var tix = [];
+    tabs.forEach(function (x) {
+      var seats = x.max > 2 ? x.n + ' of ' + x.max + ' seats taken' : 'One seat is waiting';
+      var t = Kit.ticket({ label: 'Join ' + Kit.poss(x.who) + ' table', p: { w: 'own' } }, x.live ? (x.playing ? 'Playing now' : 'Waiting to start') : seats, function () { Kit.sfx('pop'); leaving(); location.href = x.href; }, g.name);
+      t.classList.add('join'); t.setAttribute('aria-label', 'Join ' + Kit.poss(x.who) + ' ' + g.name + ' table, ' + seats); tix.push(t);
     });
-    if (live) opt('play', 'Resume game', el('div', { class: 'd rs' }, [Kit.facts(el('span'), live.label || 'In progress'), el('span', { class: 'ago', text: ago(live.ts) })]), function () { go(live.file || g.play, false); }, 'resume');
-    // (no Quick start row: the setup below already holds the last game's choices, and its own Play starts them: Tim,
-    // 2026-11-15, "Quick start just defaults to the last selections made, so it's kind of redundant")
-    if (!sp) opt('play', live ? 'New game' : 'Play', live ? 'Start over' : g.tag, function () { go(g.play + nw, true); }, 'quick');
-    var board = g.cat === 'board';
-    if (g.launch) g.launch.forEach(function (o) {
-      if (o.tool || (sp && o.file === sp + '.html')) return;   // (playing on this device: that's the setup below)
-      if (sp && g.score && o.file === g.score) return;   // (Keep score: in the row with Play and Play online, below)
-      var row = opt(o.icon, o.title, o.desc, function () { go(o.file + nw, true); }, 'alt');
-      if (/[?&]online=1/.test(o.file)) row.setAttribute('data-net', '1');   // (hidden once the setup below offers Play online itself: one way in, not two)
-    });
-    else if (g.score && !sp) opt('pencil', board ? 'Table companion' : 'Keep score', board ? 'Playing on the real board? Track turns, money and roll the battles here' : 'Playing with real cards? Track the points here', function () { go(g.score + nw, true); }, 'alt');
-    if (g.launch) g.launch.forEach(function (o) { if (o.tool) opt(o.icon, o.title, o.desc, function () { go(o.file, false); }, 'alt tool'); });
-    if (live) box.appendChild(el('p', { class: 'muted pick-note', text: 'A new game drops the unfinished one.' }));
+    if (live) tix.push(Kit.ticket(live, ago(live.ts), function () { go(live.file || g.play); }, g.name));
+    kept.forEach(function (k) { tix.push(Kit.ticket(k.r, ago(k.r.ts), function () { var r = Kit.kept.take(k.key); if (r) go(r.file || g.play); else Kit.toast('That game couldn’t be opened on this device.'); }, g.name)); });
+    nets.forEach(function (x) { tix.push(Kit.ticket({ label: x.mine ? 'Your turn' : 'Their turn', p: { w: 'own' } }, (x.vs ? 'with ' + x.vs + ', ' : '') + ago(x.at), function () { leaving(); Kit.badgeAsk().then(function () { location.href = x.href; }); }, g.name)); });
+
+    var stage = el('div', { class: 'gx-stage' }), ask = null; box.appendChild(stage);
+    function foot(first) {   // a game with nothing to set up: Play, and its other ways in
+      var f = el('div', { class: 'gx-foot' }, [el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block gx-play', html: Kit.icon('play') + '<span>' + (first ? 'New game' : g.cat === 'tools' ? 'Open' : 'Play') + '</span>', onclick: function () { plain(g.play); } })]);
+      more.forEach(function (o) { f.appendChild(el('button', { type: 'button', class: 'btn btn-soft btn-lg btn-block', html: Kit.icon(o.icon) + '<span>' + Kit.esc(o.title) + '</span>', onclick: function () { plain(o.file); } })); });
+      return f;
+    }
+    var once = live && !Kit.kept.can(g.id) ? el('p', { class: 'gx-note', text: 'A new game ends this one.' }) : null;
+    if (tix.length) {
+      ask = el('div', { class: 'gx-ask' }, [el('h3', { text: live || kept.length || nets.length ? 'Keep going?' : 'A table is open' }), el('div', { class: 'gx-tix' }, tix), once]);
+      if (sp) ask.appendChild(el('div', { class: 'gx-foot' }, [el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block gx-new', html: Kit.icon('plus') + '<span>New game</span>', onclick: function () { Kit.sfx('tap'); Kit.haptic('light'); GS.open(); } })]));
+      else ask.appendChild(foot(true));
+    }
     GS = null;
-    if (sp) {
-      var np = state.who && state.who !== 'any' ? '&np=' + state.who : '';
-      var frame = el('iframe', { class: 'gs-frame', title: g.name + ' setup', src: 'games/' + sp + '.html?defaults=1&sheet=1' + np });
-      // Who's playing is a card of the sheet's own, above the game's options: the people already chosen as chips, and a
-      // tap opens the players sheet over this one (the setup in the frame says who is seated, kitSheet 'who')
-      var whoChips = el('span', { class: 'qs-chips' }), whoT = el('div', { class: 't', text: 'Players' });
-      var whoCard = el('button', { type: 'button', class: 'alt gs-who', hidden: true, onclick: function () { Kit.sfx('tap'); Kit.haptic('light'); frame.contentWindow.postMessage({ kitSheet: 'press', which: 'who' }, location.origin); } }, [
-        el('span', { class: 'e', html: Kit.icon('users') }), el('span', { class: 'tx' }, [whoT, whoChips]), el('span', { class: 'gs-who-go', html: Kit.icon('right') })]);
-      var whoBox = el('div', { class: 'k-whobox gs-whobox' }, [whoCard]), whoN = null;
-      var gsRight = el('div', { class: 'gs-right' }, [el('div', { class: 'gs-fb' }, [el('span', { class: 'gs-spin' }), frame])]);
-      var fw = el('div', { class: 'gs-wrap' }, [el('div', { class: 'gs-h', text: live ? 'Set up a new game' : 'Set up' }), whoBox, gsRight]);
-      box.appendChild(fw);
-      // a phone held sideways lays the sheet in two columns: the other ways in (Keep score, the tools) stand under the
-      // options at the right, and go back above the setup when the phone is turned upright
-      (function () {
-        var mq = window.matchMedia('(orientation: landscape) and (max-height: 520px) and (min-width: 640px)');
-        function place() {
-          var rows = [].slice.call(box.querySelectorAll(':scope > button.alt:not(.gs-who), .gs-right > button.alt'));
-          if (mq.matches) rows.forEach(function (r) { gsRight.appendChild(r); });
-          else { var at = box.querySelector(':scope > .pick-note') || fw; rows.forEach(function (r) { box.insertBefore(r, at); }); }
-        }
-        setTimeout(place, 0);
-        try { mq.addEventListener('change', place); } catch (e) { try { mq.addListener(place); } catch (e2) {} }
-      })();
-      // the setup's start buttons, pinned to the bottom of the sheet (they press the frame's own), and Keep score beside
-      // them for a game with a score keeper (Tim, 2026-12-25: "put the keep score option in the play/play online row")
-      var keepBtn = function (cls) { return el('button', { type: 'button', class: cls, html: Kit.icon('pencil') + '<span>Keep score</span>', onclick: function () { s.close(); go(g.score + nw, true); } }); };
-      var dockEl = el('div', { class: 'gs-dock' }), dockSig = '';
-      box.appendChild(dockEl);
-      GS = { frame: frame, fh: 0, start: start,
-        who: function (d) {
-          var seats = d.seats; whoCard.hidden = !seats || !seats.length; if (whoCard.hidden) return;
-          whoT.textContent = d.one ? 'Player' : 'Players';
-          // how many are playing: the dial (the setup in the frame does the change, kitSheet 'step'). The dial stays while
-          // the count changes, so a finger turning it keeps hold, and the players bubble in and out (Kit.bubbleSwap)
-          var many = !d.one && d.hi > d.lo && Kit.countStepper;
-          whoBox.classList.toggle('has-n', !!many);
-          var keep = many && whoN && +whoN.getAttribute('aria-valuemin') === d.lo && +whoN.getAttribute('aria-valuemax') === d.hi;
-          var chips = Kit.whoChips(seats, d.teams, 'qs');
-          if (keep && Kit.bubbleSwap && whoChips.isConnected) Kit.bubbleSwap(whoChips, chips); else whoChips.parentNode.replaceChild(chips, whoChips);
-          whoChips = chips;
-          if (keep) whoN.__set(d.count || seats.length);
-          else {
-            if (whoN) { whoN.remove(); whoN = null; }
-            if (many) { whoN = Kit.countStepper(d.count || seats.length, d.lo, d.hi, function (k) { frame.contentWindow.postMessage({ kitSheet: 'step', d: k }, location.origin); }); whoBox.appendChild(whoN); }
-          }
-          whoCard.setAttribute('aria-label', (d.one ? 'Change who is playing: ' : 'Change the players: ') + Kit.whoSaid(seats, d.teams));
+    if (!sp) { stage.classList.add('plain'); stage.appendChild(ask || foot()); }
+    else {
+      var src = function (page, w) { return 'games/' + page + '.html?defaults=1&sheet=1' + (w ? '&way=' + w : ''); };
+      var mk = function (page, w) { return el('iframe', { class: 'gx-frame', title: g.name + ', start a game', src: src(page, w) }); };
+      var p0 = way === 'score' && g.score ? g.score : sp, wait = el('div', { class: 'gx-wait', 'aria-hidden': 'true', html: '<span></span><span></span><span></span><i></i>' });
+      GS = { frame: mk(p0, way), next: null, on: false, h: GXH[g.id] || 0, inner: 0, setup: !ask, start: start,
+        // (as tall as the screen lets it, or as the sheet's own most: a card in the middle of an iPad stops short of the edges)
+        room: function () {
+          var sh = box.closest('.k-sheet'), cs = getComputedStyle(sh), most = innerHeight - GS.top() + 20, mx = parseFloat(cs.maxHeight);
+          if (/px$/.test(cs.maxHeight) && mx < most) most = mx - (parseFloat(cs.borderBottomWidth) || 0);
+          return Math.max(300, Math.floor(most - (stage.getBoundingClientRect().top - sh.getBoundingClientRect().top + sh.scrollTop) - (parseFloat(cs.paddingBottom) || 0)));
         },
-        fit: function () { var h = Math.max(GS.fh || 360, GS.inner || 0, 8); frame.style.height = (GS.fh && GS.fh <= 40 && !GS.inner ? 0 : h) + 'px'; },   // (a setup with nothing but its players (the card above) takes no room)   // (as tall as the setup says: with the players on their own card, some setups have nothing else)
-        dock: function (d) {
-          if (/online/i.test(d.alt || '')) [].forEach.call(box.querySelectorAll('[data-net]'), function (b) { b.hidden = true; });
-          var sig = (d.start || '') + '|' + (d.alt || '') + '|' + (d.altIcon || '') + '|' + JSON.stringify(d.look || ''); if (sig === dockSig) return; dockSig = sig;
-          dockEl.innerHTML = ''; var keep = !!g.score && g.score !== sp; dockEl.classList.toggle('has-alt', !!d.alt || keep); dockEl.classList.toggle('has-keep', keep);
-          function press(which) { return function () { frame.contentWindow.postMessage({ kitSheet: 'press', which: which }, location.origin); }; }
-          var sb = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block gs-start', text: d.start || 'Let’s play!', onclick: press('start') });
-          if (d.look) { sb.style.background = d.look.bg; sb.style.color = d.look.fg; if (d.look.sh && d.look.sh !== 'none') sb.style.boxShadow = d.look.sh; }   // (the game's own colours)
-          dockEl.appendChild(sb);
-          if (d.alt) dockEl.appendChild(el('button', { type: 'button', class: 'btn btn-soft btn-lg gs-alt', html: (d.altIcon ? Kit.icon(d.altIcon) : '') + '<span>' + Kit.esc(d.alt) + '</span>', onclick: press('alt') }));
-          if (keep) dockEl.appendChild(keepBtn('btn btn-soft btn-lg gs-alt'));
-        } };
+        top: function () { return (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t')) || 0) + 14; },
+        // the frame's one height: all the room the sheet can give it
+        lay: function () { var r = GS.room(); stage.style.setProperty('--fh', r + 'px'); GS.fit(); },
+        fit: function () {
+          var r = parseFloat(stage.style.getPropertyValue('--fh')) || 600, h = GS.setup ? Math.min(r, Math.max(GS.h || 214, GS.inner)) : ask.offsetHeight;
+          stage.style.height = Math.round(h) + 'px';
+        },
+        size: function (d) {
+          GS.h = d.h; if (!GS.on) GXH[g.id] = d.h;
+          if (!GS.on) { GS.on = true; stage.classList.add('on'); }
+          GS.fit();
+        },
+        open: function () { GS.setup = true; stage.classList.add('setup'); ask.setAttribute('inert', ''); GS.frame.removeAttribute('inert'); GS.fit(); },
+        // Keep score lives on a page of its own: that page's start screen loads behind this one and takes its place
+        swap: function (d) {
+          if (GS.next) return;
+          try { if (d.ppl) sessionStorage.setItem('gn_ppl', JSON.stringify(d.ppl)); else sessionStorage.removeItem('gn_ppl'); } catch (e) {}
+          GS.next = mk(d.page, d.way); GS.next.classList.add('next'); stage.appendChild(GS.next);
+          var n = GS.next; setTimeout(function () { if (GS && GS.next === n) { n.remove(); GS.next = null; Kit.toast('That didn’t load. Try again.'); } }, 8000);
+        },
+        swapped: function (d) { var old = GS.frame; GS.frame = GS.next; GS.next = null; GS.frame.classList.remove('next'); setTimeout(function () { old.remove(); }, 40); GS.size(d); },
+        rules: function () {} };
+      if (ask) { GS.frame.setAttribute('inert', ''); stage.appendChild(ask); } else stage.classList.add('setup');
+      stage.appendChild(wait); stage.appendChild(GS.frame);
     }
-    s = Kit.sheet({ node: box, onClose: function () { GS = null; } });
-    if (GS) {
-      frame.style.height = '360px';
-      // a setup that never shows up (a page that didn't load): offer the game's own page instead of a spinner
-      var gsNow = GS; setTimeout(function () {
-        if (GS !== gsNow || fw.classList.contains('on')) return;
-        var fb = fw.querySelector('.gs-fb'); fb.innerHTML = '';
-        fb.appendChild(el('button', { type: 'button', class: 'btn btn-soft btn-block gs-open', html: Kit.icon('play') + '<span>Open ' + Kit.esc(g.name) + ' to set up</span>', onclick: function () { s.close(); go(g.play + nw, true); } }));
-        if (g.score && g.score !== sp) fb.appendChild(keepBtn('btn btn-soft btn-block'));
-      }, 6000);
+    var me = GS || { rules: null }; GS = me;
+    me.rules = function (d) {
+      if (!rulesAsked) return; rulesAsked = 0;
+      if (!d.html) { Kit.toast('This one has no written rules yet.'); return; }
+      Kit.sheet({ title: 'How to play', html: (d.css ? '<style>' + d.css + '</style>' : '') + '<div class="rules">' + d.html + '</div>', actions: [{ label: 'Got it', primary: true }] });
+    };
+    s = Kit.sheet({ node: box, onClose: function () { if (GS === me) GS = null; } });
+    if (me.frame) {
+      me.lay();
+      // a start screen that never shows up (a page that didn't load): the game's own page instead of a wait
+      setTimeout(function () {
+        if (GS !== me || me.on) return;
+        me.frame.remove(); me.on = true; stage.classList.add('on', 'plain'); stage.style.height = '';
+        if (ask) ask.remove(); stage.appendChild(foot());
+      }, 8000);
     }
   }
-  window.addEventListener('resize', function () { if (GS) GS.fit(); });
+  window.addEventListener('resize', function () { if (GS && GS.lay) GS.lay(); });
 
   // ── Render ────────────────────────────────────────────────────────────────
   // Daily puzzles: under Surprise, as tall as the chips, with how many of today's are done
@@ -2279,69 +2091,60 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     var c = Daily.count(), pct = c.total ? Math.round(100 * c.done / c.total) : 0;
     b.hidden = false; b.classList.toggle('all-done', c.total > 0 && c.done >= c.total);
     b.setAttribute('aria-label', 'Daily puzzles: ' + c.done + ' of ' + c.total + ' done today');
-    b.innerHTML = Kit.icon(c.total && c.done >= c.total ? 'check' : 'calendar') + '<b>Daily <br>puzzles</b><span class="ct">' + c.done + '<span class="dw"> of </span><span class="dn">/</span>' + c.total + '<span class="dw"> done</span></span><span class="bar"><i style="width:' + pct + '%"></i></span>';
+    b.style.setProperty('--p', pct + '%');
+    b.innerHTML = '<i class="dlp">' + Kit.icon(c.total && c.done >= c.total ? 'check' : 'calendar') + '<span>' + c.done + '/' + c.total + '</span></i><span>Daily puzzles</span>';
     b.onclick = function () { Kit.sfx('tap'); Daily.open(); };
   }
+  // ── The bar at the top: search, the sections, Surprise ── (Tim, 2026-12-30: "search needs to always stay on the home
+  // screen", "add the section filter up with search and surprise too") The sections button wears the section's icon and
+  // color; it opens a strip of all of them under the bar, any number chosen, the list changing with each tap.
+  var secsOpen = false;
+  function secItems() {
+    var vis = visibleGames(), items = [], fav = vis.filter(isFav).length;
+    if (fav) items.push({ id: 'fav', label: 'Favorites', n: fav, ic: 'star', color: 'hsl(44 92% 62%)' });
+    Kit.cats().forEach(function (c) { var n = vis.filter(function (g) { return g.cat === c.id; }).length; if (n) items.push({ id: c.id, label: c.name, n: n, ic: c.id, color: 'hsl(' + c.hue + ' ' + Math.max(c.sat, 60) + '% 66%)' }); });
+    return items;
+  }
   function renderChips() {
-    renderDaily();
-    var vis = visibleGames(), favCount = vis.filter(isFav).length;
-    var items = [];
-    if (favCount) items.push({ id: 'fav', label: 'Favorites', n: favCount, ic: 'star', color: 'var(--lit)' });
-    Kit.cats().forEach(function (c) {
-      var n = vis.filter(function (g) { return g.cat === c.id; }).length;
-      if (n) items.push({ id: c.id, label: c.name, n: n, ic: c.id, color: 'hsl(' + c.hue + ' ' + c.sat + '% 58%)' });
-    });
+    renderWays(); renderDaily();
+    var items = secItems(), ids = items.map(function (i) { return i.id; });
     // a kind that has gone (switched off, or no favorites left) drops out of the choice
-    var ids = items.map(function (i) { return i.id; }), kept = state.cats.filter(function (id) { return ids.indexOf(id) >= 0; });
-    if (kept.length !== state.cats.length) { state.cats = kept; saveCats(); }
-    var box = $('chips'); box.innerHTML = '';
-    box.appendChild(whoChip());
-    box.appendChild(kindsChip(items, vis.length));
+    if (!state.q && !state.way) { var keep = state.cats.filter(function (id) { return ids.indexOf(id) >= 0; }); if (keep.length !== state.cats.length) { state.cats = keep; saveCats(); } }
+    var ch = items.filter(function (i) { return state.cats.indexOf(i.id) >= 0; }), one = state.cats.length === 1 && ch[0], b = $('secbtn'), strip = $('secs');
+    b.className = 'secb' + (state.cats.length ? ' on' : '') + (secsOpen ? ' op' : '');
+    if (one) b.style.setProperty('--sc', one.color); else b.style.removeProperty('--sc');
+    b.setAttribute('aria-expanded', String(secsOpen)); b.setAttribute('aria-label', 'Sections: ' + (ch.length ? ch.map(function (i) { return i.label; }).join(', ') : 'all games'));
+    b.innerHTML = Kit.icon(one ? one.ic : 'tiles') + '<span>' + Kit.esc(one ? one.label : state.cats.length ? state.cats.length + ' sections' : 'All games') + '</span>' + Kit.icon('down') + (state.cats.length > 1 ? '<em>' + state.cats.length + '</em>' : '');
+    strip.hidden = !secsOpen; if (!secsOpen) return;
+    strip.innerHTML = '';
+    strip.appendChild(sec({ id: '', label: 'All games', ic: 'tiles', color: '#fff' }, !state.cats.length));
+    items.forEach(function (i) { strip.appendChild(sec(i, state.cats.indexOf(i.id) >= 0)); });
+    function sec(i, on) {
+      return el('button', { type: 'button', class: 'secs-b' + (on ? ' on' : ''), 'aria-pressed': String(on), style: { '--sc': i.color }, onclick: function () {
+        if (!i.id) state.cats = []; else { var k = state.cats.indexOf(i.id); if (k >= 0) state.cats.splice(k, 1); else state.cats.push(i.id); }
+        // (kept in the list's own order, so the sections and the button's words read the same way)
+        state.cats.sort(function (a, c) { return ids.indexOf(a) - ids.indexOf(c); });
+        saveCats(); Kit.sfx('tap'); Kit.haptic('light'); render(); topOfList();
+      } }, [el('i', { html: Kit.icon(i.ic) }), el('span', { text: i.label })]);
+    }
   }
-  // Games: one button that says what is shown ("All games", "Classic Cards", "Classic Cards and Dice & Luck", "4 kinds of
-  // games") and opens a sheet where any number of kinds are ticked; the list behind changes with each tick
-  function kindsSaid(items) {
-    var ch = items.filter(function (i) { return state.cats.indexOf(i.id) >= 0; });
-    if (!ch.length) return 'All games';
-    if (ch.length === 1) return ch[0].label;
-    if (ch.length === 2) return ch[0].label + ' and ' + ch[1].label;
-    return ch.length + ' kinds of games';
-  }
-  function kindsChip(items, nAll) {
-    var said = kindsSaid(items), set1 = state.cats.length > 0;
-    var b = el('button', { type: 'button', class: 'chip kinds' + (set1 ? ' set' : ''), 'aria-label': 'Games shown: ' + said, 'aria-haspopup': 'dialog' },
-      [el('span', { html: Kit.icon(set1 && state.cats.length === 1 ? (state.cats[0] === 'fav' ? 'star' : state.cats[0]) : 'tiles') }), el('span', { class: 'kl', text: said }), el('span', { html: Kit.icon('down') })]);
-    b.addEventListener('click', function () {
-      Kit.sfx('pop');
-      var box = el('div', { class: 'pick kpick' }), s, rows = {}, wrap = el('div', null, [box]);
-      function paint() {
-        var all = !state.cats.length;
-        rows.all.classList.toggle('on', all); rows.all.setAttribute('aria-checked', String(all));
-        items.forEach(function (i) { var on = state.cats.indexOf(i.id) >= 0; rows[i.id].classList.toggle('on', on); rows[i.id].setAttribute('aria-checked', String(on)); });
-        done.textContent = all ? 'Show all ' + nAll + ' games' : 'Show ' + shownCount() + (shownCount() === 1 ? ' game' : ' games');
-      }
-      function shownCount() { return visibleGames().filter(inCats).length; }
-      function row(id, label, n, ic, color) {
-        var r = el('button', { type: 'button', role: 'checkbox', class: 'kr', style: color ? { '--kc': color } : null }, [
-          el('span', { class: 'e', html: Kit.icon(ic) }), el('span', { class: 'kt' }, [el('span', { class: 't', text: label }), el('small', { text: n === 1 ? '1 game' : n + ' games' })]),
-          el('span', { class: 'ck', html: Kit.icon('check') })]);
-        r.addEventListener('click', function () {
-          if (id === 'all') state.cats = [];
-          else { var k = state.cats.indexOf(id); if (k >= 0) state.cats.splice(k, 1); else state.cats.push(id); }
-          // (kept in the list's own order, so the sections and the button's words read the same way)
-          var order = items.map(function (i) { return i.id; }); state.cats.sort(function (a, c) { return order.indexOf(a) - order.indexOf(c); });
-          saveCats(); Kit.sfx('tap'); Kit.haptic('light'); paint(); render();
-        });
-        rows[id] = r; box.appendChild(r);
-      }
-      row('all', 'All games', nAll, 'tiles', 'var(--text-2)');
-      items.forEach(function (i) { row(i.id, i.label, i.n, i.ic, i.color); });
-      var done = el('button', { type: 'button', class: 'btn btn-primary btn-block kdone', onclick: function () { s.close(); var f = $('filters'); if (window.scrollY > f.offsetTop) window.scrollTo({ top: f.offsetTop, behavior: 'smooth' }); } });
-      wrap.appendChild(el('div', { class: 'k-acts' }, [done]));
-      paint();
-      s = Kit.sheet({ title: 'Which games?', node: wrap });
+  // scrolled down the list: a new choice shows its games from the top
+  function topOfList() { var f = $('filters'), y = f.offsetTop; if (window.scrollY > y) window.scrollTo({ top: y }); }
+  function secsShow(on) { if (secsOpen === on) return; secsOpen = on; renderChips(); }
+  document.addEventListener('pointerdown', function (e) { if (secsOpen && !e.target.closest('#filters')) secsShow(false); }, true);
+  // Ways to play: a picture each (Kit.ways), for the games that can be played that way; a game opened while one is chosen
+  // starts that way (its Mode already set)
+  var WAY_ID = { s: 'solo', p: 'pass', o: 'own', t: 'tv', c: 'score' };
+  function renderWays() {
+    var box = $('ways'); [].slice.call(box.querySelectorAll('.wayb')).forEach(function (n) { n.remove(); });
+    var db = $('dlbtn');
+    Object.keys(WAY_ID).forEach(function (k) {
+      if (!GAMES.some(function (g) { return !g.hidden && String(g.ways || '').indexOf(k) >= 0; })) return;
+      var w = WAY_ID[k], on = state.way === k;
+      box.insertBefore(el('button', { type: 'button', class: 'wayb' + (on ? ' on' : ''), 'aria-pressed': String(on), style: { '--wc': Kit.ways[w].c }, onclick: function () {
+        state.way = on ? '' : k; Kit.sfx('tap'); Kit.haptic('light'); render();
+      } }, [el('i', { html: Kit.wayPic(w) }), el('span', { text: Kit.ways[w].t })]), db);
     });
-    return b;
   }
 
   // (hid: the section's games hidden from the home screen, which stand in their places, dimmed, only while it wiggles)
@@ -2710,6 +2513,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
   var SAVE_KEYS = (window.FGHSync && FGHSync.saveKeys) || {};   // each game file's save keys (sync.js)
   // Returns what it removed, so Undo can put it back
   function deleteSaved(x) {
+    if (x.k) return { id: x.g.id, keys: {}, resume: null, kept: Kit.kept.drop(x.k) };
     var file = x.r.file || x.g.play, back = { id: x.g.id, keys: {}, resume: null };
     // the game's listed save keys, plus the usual <game>_state name, so a game missing from the list still goes
     var keys = (x.r.keys || []).concat(SAVE_KEYS[file] || [], SAVE_KEYS[x.g.id] || [], [file + '_state', x.g.id + '_state', snapKey(x.g.id)]);   // (and its picture: snapOf)
@@ -2730,6 +2534,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     try {
       var all = JSON.parse(get('gn_resume', '{}')) || {};
       list.forEach(function (b) {
+        if (b.kept) { try { LS.setItem(b.kept.key, b.kept.m); LS.setItem(b.kept.key.replace('gn_kept_', 'gn_keptd_'), b.kept.d); } catch (e) {} if (window.FGHSync && FGHSync.noteWrite) { FGHSync.noteWrite(b.kept.key); FGHSync.noteWrite(b.kept.key.replace('gn_kept_', 'gn_keptd_')); } return; }
         Object.keys(b.keys).forEach(function (k) { try { LS.setItem(k, b.keys[k]); } catch (e) {} }); if (b.resume) all[b.id] = b.resume;
         if (b.cst && window.ConsoleLib) { b.cst.at = Date.now(); ConsoleLib.tx('states', 'readwrite', function (s) { s.put(b.cst); }).catch(function () {}); }   // (newer than its gone mark)
       });
@@ -2834,7 +2639,11 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
       var back = deleteSaved(x); Kit.haptic('success'); Kit.sfx('tap');
       gone(function () { offerUndo((undoList || []).concat([back]), g.name + ' game deleted'); renderRail(); });
     } }));
-    a.addEventListener('click', function (e) { if (editing) e.preventDefault(); });
+    a.addEventListener('click', function (e) {
+      if (editing) return e.preventDefault();
+      if (!x.k) return;
+      e.preventDefault(); var r = Kit.kept.take(x.k); if (r) go(r.file || g.play); else Kit.toast('That game couldn’t be opened on this device.');
+    });
     a.addEventListener('dragstart', function (e) { e.preventDefault(); });
     a.addEventListener('contextmenu', function (e) {
       e.preventDefault(); if (editing) return;
@@ -3105,10 +2914,13 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
   // a redraw only rebuilds the row when something in it changed, and a box only slides in the first time it shows
   // (a sync arriving redraws home; the row used to replay its entrance each time)
   var railSig = '', railSeen = {};
+  // a game put by keeps its picture with what it saved
+  function keptSnap(k) { try { var s = JSON.parse(JSON.parse(LS.getItem(k.key.replace('gn_kept_', 'gn_keptd_')))[snapKey(k.id)]); return s && String(s.d).indexOf('data:image/') === 0 ? s : null; } catch (e) { return null; } }
   function currentItems() {
     resumeMap = resumeRead();
     snapTidy();
     return Object.keys(resumeMap).map(function (id) { return { g: findGame(id), r: resumeMap[id], sn: snapOf(id, resumeMap[id]) }; })
+      .concat(Kit.kept.list().map(function (k) { return { g: findGame(k.id), r: k.r, sn: keptSnap(k), k: k.key }; }))   // (the games put by when a new one was started)
       .filter(function (x) { return x.g && x.r; })
       .sort(function (a, b) { return b.r.ts - a.r.ts; });
   }
@@ -3124,7 +2936,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     var nets = netTurns.map(function (x) { return { g: findGame(x.id), n: x }; }).filter(function (x) { return x.g; }).sort(function (a, b) { return (b.n.at || 0) - (a.n.at || 0); });
     if (!items.length && !nets.length) editing = false;
     var nets0 = netTurns.map(function (x) { return x.id + ':' + x.code + ':' + (x.at || 0) + ':' + (x.mine ? 1 : 0) + ':' + (x.vs || ''); });
-    var sig = JSON.stringify([editing, !!undoList, Math.floor(Date.now() / 6e4), items.map(function (x) { return x.g.id + ':' + x.r.ts + ':' + (x.r.label || '') + ':' + (x.r.file || '') + ':' + (x.sn ? x.sn.ts : 0); }), nets0]);
+    var sig = JSON.stringify([editing, !!undoList, Math.floor(Date.now() / 6e4), items.map(function (x) { return x.g.id + ':' + (x.k || '') + ':' + x.r.ts + ':' + (x.r.label || '') + ':' + (x.r.file || '') + ':' + (x.sn ? x.sn.ts : 0); }), nets0]);
     if (sig === railSig) return;
     railSig = sig;
     var rail = $('rail'), was = rail.querySelector('.shelf'), sx = was ? was.scrollLeft : 0;
@@ -3135,7 +2947,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     else { eb.className = 'sec-ed'; eb.innerHTML = Kit.icon('pencil'); eb.setAttribute('aria-label', 'Edit Keep playing'); }
     if (items.length) {
       var shelf = el('div', { class: 'shelf' });
-      items.forEach(function (x) { var bx = shelfBox(x); if (railSeen[x.g.id]) bx.classList.add('seen'); railSeen[x.g.id] = 1; shelf.appendChild(bx); });
+      items.forEach(function (x) { var bx = shelfBox(x); var sid = x.k || x.g.id; if (railSeen[sid]) bx.classList.add('seen'); railSeen[sid] = 1; shelf.appendChild(bx); });
       // the arrow at the right edge: there while there's more to the right; a tap slides the shelf along
       var more = el('button', { type: 'button', class: 'shelf-more off', 'aria-label': 'More games in progress',
         html: '<svg viewBox="0 0 12 46" aria-hidden="true"><path d="M2 2l8 21-8 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -3172,7 +2984,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     clearTimeout(FILL.t);
     if (FILL.on || FILL.n >= 6 || !LS || document.hidden || !document.documentElement.classList.contains('look')) return;
     if (navigator.connection && navigator.connection.saveData) return;
-    var x = railItems.filter(function (x) { return !x.sn && !FILL.tried[x.g.id]; })[0]; if (!x) return;
+    var x = railItems.filter(function (x) { return !x.sn && !x.k && !FILL.tried[x.g.id]; })[0]; if (!x) return;
     // (a console cartridge: its own screen from the save of your place, which has its picture; no emulator started)
     if (x.g.cart) {
       FILL.tried[x.g.id] = 1;
@@ -3382,7 +3194,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     Kit.cats().forEach(function (c) {
       if (!on(c.id)) return;
       var gs = vis.filter(function (g) { return g.cat === c.id; });
-      var hid = c.id === 'console' || !offs.length ? [] : GAMES.filter(function (g) { return g.cat === c.id && !g.hidden && !g.cart && offs.indexOf(g.id) >= 0 && !pcLocked(g) && fitsWho(g) && fitsQ(g); });
+      var hid = c.id === 'console' || !offs.length ? [] : GAMES.filter(function (g) { return g.cat === c.id && !g.hidden && !g.cart && offs.indexOf(g.id) >= 0 && !pcLocked(g) && fitsWay(g) && fitsQ(g); });
       // Consoles stays even with everything hidden, so its Edit button can bring things back
       if (gs.length || (c.id === 'console' && !state.q && (!Kit.catOn || Kit.catOn('console')))) box.appendChild(section(c.name, c.id, gs, secExtra(c.id), false, hid));
     });
@@ -3620,23 +3432,7 @@ html.bk:not(.ng-x) .pick .pick-h .gicon{filter:drop-shadow(2px 2px 0 var(--ink))
     if (e.key === 'Enter') { var v = visibleGames(); if (v.length === 1) launch(v[0]); q.blur(); }
   });
   $('qx').addEventListener('click', function () { q.value = ''; q.dispatchEvent(new Event('input')); q.focus(); });
-  var WHO = [['any', 'Any number', 'users'], ['1', 'Just me', 'user'], ['2', 'Two of us', 'users'], ['3', 'Three or more', 'users']];
-  function whoChip() {
-    var cur = WHO.filter(function (w) { return w[0] === state.who; })[0] || WHO[0];
-    var b = el('button', { type: 'button', class: 'chip who' + (state.who !== 'any' ? ' set' : ''), 'aria-label': 'Players: ' + cur[1] },
-      [el('span', { html: Kit.icon(cur[2]) }), el('span', { text: state.who === 'any' ? 'Players' : cur[1] }), el('span', { html: Kit.icon('down') })]);
-    b.addEventListener('click', function () {
-      Kit.sfx('pop');
-      var box = el('div', { class: 'pick' }), s;
-      WHO.forEach(function (w) {
-        box.appendChild(el('button', { type: 'button', onclick: function () {
-          state.who = w[0]; set('gn_home_who', state.who); s.close(); Kit.sfx('tap'); render();
-        } }, [el('span', { class: 'e', html: Kit.icon(w[0] === state.who ? 'check' : w[2]) }), el('span', null, [el('div', { class: 't', text: w[1] })])]));
-      });
-      s = Kit.sheet({ title: "How many are playing?", node: box });
-    });
-    return b;
-  }
+  $('secbtn').addEventListener('click', function () { Kit.sfx('tap'); Kit.haptic('light'); secsShow(!secsOpen); });
 
   // Games with a save, as shown in Keep playing: id -> file to open
   function goingGames() {

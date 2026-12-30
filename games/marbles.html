@@ -317,7 +317,7 @@ html[data-o=land] .tray-in{flex-wrap:wrap;}
       '<li><b>Aggravation:</b> if a marble <b>starts its turn on a star</b> (inside corner) it may hop star to star; each hop counts as one. The <b>center hole</b> counts as one step past any star; leave it only with a 1, hopping out to any star.</li>' +
       '<li><b>Wahoo:</b> no star hops; the center hole still works. <b>Wahoo, no center:</b> no shortcuts.</li></ul>' +
       '<h3>Boards</h3><p>Two to four players use the cross board. Five or six players use the six-sided board.</p>' +
-      '<h3>Online</h3><ul><li><b>Play online</b> beside the start button: open a table and up to 5 others join on their own devices, with the rules you chose. The computer plays any seat that nobody takes.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b> under Mode: open a table and up to 5 others join on their own devices, with the rules you chose. The computer plays any seat that nobody takes.</li>' +
       '<li>With partners, the people you seated in the setup sit where you put them, so your partner is still straight across from you.</li>' +
       '<li>In the card game each of you sees only your own cards. Take your turn whenever you like; the home screen shows when it’s your move.</li>' +
       '<li>Moves can’t be taken back online.</li></ul>'
@@ -1815,7 +1815,7 @@ html[data-o=land] .tray-in{flex-wrap:wrap;}
     var arms = armsFor(n), rules = RULES[opts.rules] ? opts.rules : 'cards';
     var st = {
       mode: 'online', rules: rules, teams: teams, B: n <= 4 ? 4 : 6, ps: ps,
-      players: ps.map(function (j, pos) { var x = players[j]; return { name: x.name, cpu: !!x.bot, level: x.bot ? lvName(opts.level) : undefined, color: Kit.color(pos), arm: arms[pos], m: [-1, -1, -1, -1], st: newStats() }; }),
+      players: ps.map(function (j, pos) { var x = players[j]; return { name: x.name, cpu: !!x.bot, level: x.bot ? x.level || lvName(opts.level) : undefined, color: Kit.color(pos), arm: arms[pos], m: [-1, -1, -1, -1], st: newStats() }; }),
       cur: 0, phase: 'roll', die: 0, sixRun: 0, turns: 0, started: Date.now(), hist: [], last: null, ml: '', viewer: -1
     };
     st.mlp = st.players.map(function (P) { return P.m.join(','); }).join('|');

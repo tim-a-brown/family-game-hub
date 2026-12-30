@@ -401,7 +401,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
       '<li>Miss: <b>lose 10 points for each trick</b> you were off, over or under.</li></ul>' +
       '<h3>On the table</h3><ul><li>A chip like <b>1 of 2</b> means that player has won 1 trick and bid 2. It turns green when they have exactly their bid.</li>' +
       '<li>Trump cards in your hand have a <b>gold edge</b>. <b>D</b> marks the dealer.</li></ul>' +
-      '<h3>Online</h3><ul><li><b>Play online</b>, beside the start button, opens a table that up to five others join on their own devices. The table has as many seats as you chose in the setup, and the computer plays every seat that nobody takes.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b>, under Mode, opens a table that up to five others join on their own devices. The table has as many seats as you chose in the setup, and the computer plays every seat that nobody takes.</li>' +
       '<li>Bid and play whenever it’s your turn. The home screen shows when it’s your move, and each new round deals itself.</li></ul>'
   });
 
@@ -1367,7 +1367,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
       nRounds: opts.len === 'half' ? Math.ceil(full / 2) : full,
       round: 0, dealer: Math.floor(Math.random() * n), rounds: [], detail: [], highlights: [], started: Date.now(),
       wizPlayed: players.map(function () { return 0; }), wins: last && last.wins ? last.wins.slice() : players.map(function () { return 0; }),
-      players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, total: 0 }; })
+      players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.level, total: 0 }; })
     };
     nRound(st);
     return st;

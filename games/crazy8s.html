@@ -229,7 +229,7 @@
       '<h3>Scoring</h3><ul><li>The player who goes out scores the cards everyone else is still holding: <b>50 for an 8</b>, 10 for a king, queen, jack or 10, 1 for an ace, and every other card its number.</li>' +
       '<li>If nobody can play or draw, the hand is blocked. The player holding the fewest points wins it and scores the difference to each other hand.</li>' +
       '<li>The game is to 100 points, or 200, or a single hand.</li></ul>' +
-      '<h3>Online</h3><ul><li><b>Play online</b>, beside the start button, opens a table for as many players as you set up. The others join on their own devices, and the computer plays any empty seat.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b>, under Mode, opens a table for as many players as you set up. The others join on their own devices, and the computer plays any empty seat.</li>' +
       '<li>Take your turn whenever you like; the home screen shows when it’s your move. Moves can’t be taken back online.</li></ul>'
   });
 
@@ -931,7 +931,7 @@
     return { seats: Math.max(2, Math.min(7, +g.count || 2)), to: o.to == null ? 100 : +o.to, draw: o.draw === 'one' ? 'one' : 'until', twos: o.twos === 'on' ? 1 : 0, qs: o.qs === 'on' ? 1 : 0, level: Core.lv(o.level), hints: o.hints === 'off' ? 'off' : 'on' };
   }
   function netStart(players, opts) {
-    var st = Core.newGame({ players: players.map(function (x) { return { name: x.name, cpu: !!x.bot, level: x.bot ? opts.level : undefined }; }), target: opts.to, draw: opts.draw, twos: opts.twos, qs: opts.qs, level: opts.level });
+    var st = Core.newGame({ players: players.map(function (x) { return { name: x.name, cpu: !!x.bot, level: x.bot ? x.level || opts.level : undefined }; }), target: opts.to, draw: opts.draw, twos: opts.twos, qs: opts.qs, level: opts.level });
     st.online = 1; st.hints = opts.hints !== 'off'; return st;
   }
   function netTurn(st) { var p = Core.turn(st); return p < 0 ? [] : [p]; }

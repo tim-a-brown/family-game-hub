@@ -7320,12 +7320,13 @@ html.lc-dk .lp-panel .dk-log .logbox{flex:1;min-height:0;overflow:hidden;backgro
       ],
       intro: 'The Disney Lorcana card game, with the real cards',
       start: 'Choose decks',
+      net: function () { location.href = 'lorcana-play.html?online=1'; },
       onStart: function (cfg) { lastCfg = cfg; showDeckPick(cfg); }
     });
     var start = $('.k-start', st.el);
     // (the game's extras go under its options, above the start button: among the options they pushed them down as they loaded)
     var lib = libLine(); st.el.insertBefore(lib, $('.k-startdock', st.el));
-    st.el.insertBefore(mineBox('Your online games'), lib);   // signed in: your games going online
+    var mb = mineBox('Your online games'); mb.setAttribute('data-mx', 'way'); st.el.insertBefore(mb, lib);   // signed in: your games going online
     netPeek(st.el, lib);   // a linked person's open table, if any
     setTimeout(maybeNewPack, 900);
   }

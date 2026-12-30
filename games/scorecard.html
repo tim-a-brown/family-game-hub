@@ -268,7 +268,7 @@ table.sct{width:100%;border-collapse:collapse;table-layout:fixed;}
       start: 'Start scoring',
       onStart: function (c) { start(cfg, c.players); }
     });
-    var block = el('div', { class: 'stack' });
+    var block = el('div', { class: 'stack', 'data-mx': 'way', 'data-mxq': 'Which game?', 'data-mxv': cfg.name || 'Any game' });
     var seats = su.el.querySelector('.k-seats');   // what you're playing goes under who's playing
     su.el.insertBefore(block, seats.nextSibling);
 
@@ -278,12 +278,12 @@ table.sct{width:100%;border-collapse:collapse;table-layout:fixed;}
     block.appendChild(el('div', null, [el('div', { class: 'label', text: 'What are you playing?' }), nameIn, chips]));
     block.appendChild(rulesBox);
 
-    nameIn.addEventListener('input', function () { cfg.name = nameIn.value; paintChips(); });
+    nameIn.addEventListener('input', function () { cfg.name = nameIn.value; block.setAttribute('data-mxv', cfg.name || 'Any game'); paintChips(); });
     nameIn.addEventListener('change', function () { var s = findSettings(nameIn.value); if (s) apply(s, true); });
     nameIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') nameIn.blur(); });
 
     function apply(s, quiet) {
-      cfg.name = s.name; nameIn.value = s.name;
+      cfg.name = s.name; nameIn.value = s.name; block.setAttribute('data-mxv', s.name);
       cfg.low = !!s.low; cfg.end = s.end || 'open';
       if (s.target) cfg.target = s.target;
       if (s.rounds) cfg.rounds = s.rounds;

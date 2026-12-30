@@ -389,7 +389,7 @@ body{overflow-x:hidden;}
     });
     var day = today(), dc = dailyCase(day), done = dailyDone(day);
     if (!dc || !st || !st.el) return;
-    var card = el('div', { class: 'ms-daily' }, [
+    var card = el('div', { class: 'ms-daily', 'data-mx': 'way' }, [
       el('div', { class: 'cal', 'aria-hidden': 'true' }, [el('small', { text: new Date().toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase() }), el('b', { text: String(new Date().getDate()) })]),
       el('div', { class: 'tx' }, [
         el('b', { text: 'Daily case' }),

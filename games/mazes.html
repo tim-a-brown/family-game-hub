@@ -367,7 +367,7 @@ svg.mzs{display:block;touch-action:none;user-select:none;-webkit-user-select:non
     });
     // Today's maze, on top
     var day = today(), dm = MC.daily(day), done = dailyDone(day), sk = streak();
-    var card = el('div', { class: 'daily' }, [
+    var card = el('div', { class: 'daily', 'data-mx': 'way' }, [
       el('div', { class: 'dcal', 'aria-hidden': 'true' }, [el('small', { text: new Date(day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase() }), el('b', { text: String(+day.slice(8)) })]),
       el('div', { class: 'tx' }, [
         el('b', { text: 'Daily maze' }),

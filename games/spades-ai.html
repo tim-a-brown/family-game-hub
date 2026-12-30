@@ -1319,7 +1319,7 @@ html.cdesk-on #app.stage > .cbar .blindbox .btn{flex:1 1 9.5em;width:auto;}
     return { target: +o.target === 300 ? 300 : 500, blind: +o.blind === 1, bags: +o.bags !== 0, level: lvName(o.level), hints: o.hints === 'off' ? 'off' : 'on' };
   }
   function netStart(players, opts, last) {
-    var pl = [0, 1, 2, 3].map(function (p) { var x = players[PS[p]] || { name: 'Robot', bot: true }; return { name: x.name, cpu: !!x.bot }; });
+    var pl = [0, 1, 2, 3].map(function (p) { var x = players[PS[p]] || { name: 'Robot', bot: true }; return { name: x.name, cpu: !!x.bot, level: x.level }; });
     var st = freshGame(pl, +opts.target || 500, !!opts.blind, opts.bags !== false, null, opts.level, opts.hints !== 'off');
     st.series = last && last.series ? last.series.slice() : [0, 0];
     nDeal(st);

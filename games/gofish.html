@@ -370,7 +370,7 @@
       '<li>With the pond empty, a “Go fish!” just passes the turn, and a player with no cards left is out.</li></ul>' +
       '<h3>Who goes next</h3><p>The standard rule passes the turn to your left after a Go fish. Some families play that the player who said “Go fish!” takes the next turn instead, which you can choose in the setup.</p>' +
       '<h3>Decks</h3><p>Besides the standard deck there are ten themed decks: Space, Cats, Dogs, Zoo Animals, Food, Flowers, Sports, Jobs, US States and Countries. Choose one under Deck in the setup.</p>' +
-      '<h3>Online</h3><ul><li><b>Play online</b>, beside the start button, opens a table, and the others join on their own devices. The computer plays any empty seat. Everyone plays with the deck the host chose.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b>, under Mode, opens a table, and the others join on their own devices. The computer plays any empty seat. Everyone plays with the deck the host chose.</li>' +
       '<li>Take your turn whenever you like; the home screen shows when it’s your move.</li></ul>' +
       '<h3>Pairs</h3><p>Some families collect pairs instead of books. Choose Pairs under Collect in the setup to play that way.</p>';
     }
@@ -390,7 +390,7 @@
       '<li>With the pond empty, a “Go fish!” just passes the turn, and a player with no cards left is out.</li></ul>' +
       '<h3>Who goes next</h3><p>The standard rule passes the turn to your left after a Go fish. Some families play that the player who said “Go fish!” takes the next turn instead, which you can choose in the setup.</p>' +
       '<h3>Books</h3><p>The standard game collects books, all four cards of a ' + kind + '. Choose Books of four under Collect in the setup to play that way.</p>' +
-      '<h3>Online</h3><ul><li><b>Play online</b>, beside the start button, opens a table, and the others join on their own devices. The computer plays any empty seat. Everyone plays with the deck and the way of collecting the host chose.</li>' +
+      '<h3>Online</h3><ul><li><b>Own devices</b>, under Mode, opens a table, and the others join on their own devices. The computer plays any empty seat. Everyone plays with the deck and the way of collecting the host chose.</li>' +
       '<li>Take your turn whenever you like; the home screen shows when it’s your move.</li></ul>';
   }
 
@@ -1519,7 +1519,7 @@
     return { seats: Math.max(2, Math.min(6, +g.count || 3)), next: o.next === 'asked' ? 'asked' : 'left', level: Core.lv(o.level), theme: Core.theme(o.deck), col: o.col === 'pairs' ? 'pairs' : 'books', hints: o.hints === 'off' ? 'off' : 'on' };
   }
   function netStart(players, opts) {
-    var st = Core.newGame({ players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.bot ? opts.level : undefined }; }), level: opts.level, next: opts.next, theme: opts.theme, col: opts.col });
+    var st = Core.newGame({ players: players.map(function (p) { return { name: p.name, cpu: !!p.bot, level: p.bot ? p.level || opts.level : undefined }; }), level: opts.level, next: opts.next, theme: opts.theme, col: opts.col });
     st.online = 1; st.hints = opts.hints !== 'off';
     return st;
   }
