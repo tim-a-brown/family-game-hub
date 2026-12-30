@@ -585,19 +585,10 @@ Underlying principles for everything:
   `deskKp`, and the styles at the end of the page's stylesheet). `deskHome` is the kit's test for a desk (480 wide
   and over 520 tall at least, and over 1024 the long way or over 768 the short way), so a phone and a tablet never
   get the class and their pages are unchanged; it is set before anything is drawn and again on every resize. The
-  page takes the window's width (the 1240px column is gone, the sides padded by `--dk-pad`, 24 to 64px). A tile is
-  sized from the window, about a seventeenth of its width or a thirteenth of its height, 87 to 151px, and the columns are
-  widened a hair so they end exactly at the page's edge (`--dk-tw`, `--dk-cols`, `--dk-g`); the tile's name, its
-  player count, its star and its art step up with it (`--dk-f`). The sections lie in one grid of those
-  columns (`deskLay`, `--sp` on each section): each takes as many columns as its games need, at least what its
-  heading needs (measured all at once), and stands beside the one before when it fits in the rest of the row; a
-  longer one wraps into the rest of a row when that is at least half its width, so Favorites' four tiles and Classic
-  Cards share a row instead of leaving one of air; the Consoles always take the whole width. Keep playing lays every
-  game in progress out at once, wrapping instead of sliding (no arrow): cards a step larger than a tile while they
-  fit in a row, then down toward a tile's size so they share whole rows evenly (`deskKp`, `--dk-kc`, `--dk-kw`,
-  `--dk-kt` its words, `--dk-kh` its picture); the online games fill the row's width in columns of 380px or more. From 1800 wide the search, Players
-  and the kinds of games, Daily puzzles, the open tables' banner and Surprise stand in one bar. List view keeps its
-  sections one under another, its rows in columns from 256px times `--dk-f`. A resize lays it all out again in a
+  tiles come out of the room there is, 86px or wider in up to ten columns, widened to end exactly at the edge
+  (`--dk-cols`, `--dk-g`), and their words, counts, stars and art step up with them (`--dk-f`); every section has the same
+  columns, one section to a row (the packing side by side of before 2026-12-30 is gone). From 1240px wide the drawer is a sheet
+  (`html.dks`: "The home screen is twelve favorites" below). A resize lays it all out again in a
   frame and keeps the section you were looking at where it was on the screen. The game sheet stays the kit's 560px
   sheet (chrome keeps its size); its framed setup is the tablet's. The scratchpad's `big/home/` has the scripts:
   `lib.js` (the page seeded: games in progress, favorites, online games and friends' tables through `__homeSeed`, a
@@ -1206,6 +1197,11 @@ Underlying principles for everything:
   - **Clear page over the drawer** (Tim, 2026-12-30: "so that it's clear that their tiles don't continue underneath the drawer"):
     `--fgap` under the last thing on the front, and only whole rows: `frontRows` counts how many fit (`DR.n`: twelve, or nine or six
     on a small phone with the tray showing), and the favorites past them lead the drawer. The front itself never scrolls.
+  - **On a computer the drawer is a sheet** (Tim, 2026-12-30: "app drawer looks messy on desktop"): from 1240px wide (`html.dks`,
+    `deskLay`) it stands in the middle, 1240px at most, over the darkened home screen (`#dr-back`, a click there shuts it), and the
+    binder tabs stand out from its right side with every name showing. Over a phone's size, everything in the drawer shares one left and
+    one right edge (search row, ways to play, sections), each section is a panel the full width, one to a row, with the same columns
+    (ten at most) and its pencil at the same place. Never lay two sections side by side again.
   - What the search or a filter finds is in the drawer, so using either opens it first.
 - **Small tiles and binder tabs** (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons
   appropriately so that the distinctive shapes and logos can be seen"; "a locked sidebar to jump to each section instead of

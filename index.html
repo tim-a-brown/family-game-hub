@@ -1169,7 +1169,7 @@ html.bk.look:not(.ng-x) .sbox .ago{text-shadow:0 1px 0 rgba(11,10,26,.55);font-w
 .mts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 7px;}
 @media (max-width:349px){.mts{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media (min-width:560px){.mts{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:11px 9px;}}
-:root.hdk .mts{grid-template-columns:repeat(var(--sp,var(--dk-cols,8)),minmax(0,1fr));gap:calc(var(--dk-g,10px) + 2px) var(--dk-g,10px);}
+:root.hdk .mts{grid-template-columns:repeat(var(--dk-cols,8),minmax(0,1fr));gap:calc(var(--dk-g,10px) + 2px) var(--dk-g,10px);}
 .mts .cs-div{margin-top:4px;}
 .mt{position:relative;display:flex;min-width:0;border-radius:12px;color:#fff;background:linear-gradient(172deg,color-mix(in srgb,var(--h) 88%,#fff),color-mix(in srgb,var(--h) 80%,#000));
   --mtf:linear-gradient(180deg,#201e3c,#15142b);--mti:#fff;--mtl:rgba(255,255,255,.16);box-shadow:0 0 0 1px var(--mtl),0 6px 12px -8px rgba(0,0,0,.8);}
@@ -1265,29 +1265,11 @@ html.bk{--tabg:#1d1940;--tabi:var(--ink);}
 @media (prefers-reduced-motion:reduce){.tab{transition:none;}}
 /* ==/TABS== */
 
-/* ==DESK== The home screen in a large window (a computer: html.hdk, set by deskHome() only in a window no phone or tablet
-   has, so their pixels never change). The page takes the window's width; a tile is sized from the window (--dk-tw,
-   87 to 151px, the columns filling the width exactly) with its words stepping up with it (--dk-f); the sections lie
-   side by side where they fit in whole tile columns (--sp, deskLay), so a section of four games doesn't leave a row of
-   air; the search, the kinds, Daily puzzles, open tables and Surprise stand in one bar; Keep playing lays every game in
-   progress out at once, larger than a tile, and the online games share the row's width. Nothing scales the page. */
+/* ==DESK== The home screen in a large window (html.hdk, set by deskHome() only in a window no phone has). A tile is sized from
+   the room there is (--dk-tw, the columns filling it exactly) with its words stepping up with it (--dk-f), and every section
+   has the same columns. deskLay does the sums; the drawer as a sheet in the middle of the page is under ==DRAWER==. */
 :root.hdk .home{max-width:none;padding-left:var(--dk-pad,32px);padding-right:var(--dk-padr,70px);}
-:root.hdk .filters{margin-left:calc(0px - var(--dk-pad,32px));margin-right:calc(0px - var(--dk-padr,70px));padding-left:var(--dk-pad,32px);padding-right:var(--dk-padr,70px);}
-:root.hdk:not(.ng-x) #list{display:grid;grid-template-columns:repeat(var(--dk-cols,8),var(--dk-tw,124px));column-gap:var(--dk-g,10px);align-items:start;}
-:root.hdk:not(.ng-x) #list > .sec{grid-column:span var(--sp,1);min-width:0;}
-:root.hdk:not(.ng-x) #list.dk-rows{display:block;}
-:root.hdk:not(.ng-x) #list > .sec.favs + .sec{margin-top:22px;}
-
-/* (a tile's words and its foot step up with the tile; the art is drawn in the tile's own units already) */
-
-/* (the bar: one row from 1800 wide; the open tables' banner beside the search instead of over it) */
-@media (min-width:1800px){
-  :root.hdk:not(.ng-x) .filters{grid-template-columns:minmax(300px,600px) minmax(260px,1fr) auto auto auto;column-gap:12px;align-items:center;}
-  :root.hdk:not(.ng-x) .filters .search{grid-column:1;grid-row:1;}
-
-  :root.hdk:not(.ng-x) .filters .surprise{grid-column:5;grid-row:1;}
-
-}
+:root.hdk:not(.ng-x) #list{display:block;}
 /* ==/DESK== */
 /* ═══ The bar at the top, the ways to play and a game's sheet (Tim, 2026-12-30: "The Mix") ═══ */
 /* the drawer's front: search, how many are playing, Surprise; the row of numbers opens under them */
@@ -1476,6 +1458,28 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
    drawer's top (drMeasure) to the end of the page and the strip is sticky inside it, so the phone moves both as one */
 .home{position:relative;} #tabrail{position:absolute;z-index:25;right:0;bottom:0;box-sizing:border-box;width:calc(var(--tabw) + var(--safe-r));padding-top:var(--dh);pointer-events:none;}
 #tabs{transition:opacity .14s,visibility 0s;} html:not(.dr-mv) #tabs{opacity:0;visibility:hidden;transition:opacity .1s,visibility 0s .1s;}
+/* wider than a phone: one pair of edges for everything (Tim, 2026-12-30: "app drawer looks messy on desktop"). The search row, the ways
+   to play and every section start and end on the same two lines, and a section is a panel, so a short last row still ends squarely */
+@media (min-width:700px) and (min-height:501px){
+  #filters{padding-left:var(--hl);padding-right:var(--hr);} #filters .srow,#filters .secs{max-width:none;} #filters .secs{padding-right:0;}
+  .drawer .ways{grid-auto-columns:minmax(0,1fr);justify-content:stretch;margin:4px 0 0;}
+  :root .drawer #list > .sec{box-sizing:border-box;margin:16px 0 0;padding:12px var(--dk-sp,14px) 16px;border-radius:20px;background:rgba(255,255,255,.07);box-shadow:none;}
+}
+/* a computer (html.dks, deskLay): the drawer is a sheet in the middle of the page, never wider than 1240px, with the home screen dark
+   behind it (#dr-back: a click there shuts it). The binder tabs stand out from its right side, with room for every name */
+#dr-back{display:none;}
+html.dks{--dkb:color-mix(in srgb,var(--bg) 48%,#030208);} html.dks:is([data-theme="light"],[data-theme="parchment"]){--dkb:color-mix(in srgb,var(--bg) 62%,#2b2440);}
+html.dks #dr-back{display:block;position:fixed;z-index:7;inset:0;background:var(--dkb);opacity:0;pointer-events:none;} html.dks.dr-on #dr-back{pointer-events:auto;}
+html.dks .fr-dim{display:none;}
+html.dks #filters{top:28px;margin:0 calc(0px - var(--dk-in));padding-left:var(--dk-in);padding-right:var(--dk-in);} html.dks.dr-up #filters{border-radius:26px 26px 0 0;}
+html.dks .drawer{margin:-3px calc(0px - var(--dk-in)) 0;padding-left:var(--dk-in);padding-right:var(--dk-in);}
+html.dks #dr-cap{height:58px;background:var(--dkb);}
+html.dks #tabrail{z-index:8;right:calc(var(--dk-pad) - var(--dk-in) - var(--dk-side));width:var(--dk-side);padding-top:44px;}
+html.dks #tabs{top:72px;height:calc(100vh - 72px);width:100%;padding:0;gap:6px;background:none;box-shadow:none;pointer-events:none;}
+html.dks .tab{flex:0 1 44px;flex-direction:row;justify-content:flex-start;gap:7px;width:172px;min-height:0;margin:0 0 0 -10px;padding:0 4px 0 18px;border:2px solid var(--tabi);border-left:0;border-radius:0 12px 12px 0;pointer-events:auto;transition:width .16s,background-color .16s;}
+html.dks .tab span{display:block;writing-mode:horizontal-tb;font-size:.85rem;letter-spacing:-.015em;white-space:nowrap;} html.dks .tab i{flex:none;} html.dks .tab .ico{width:19px;height:19px;}
+html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:0 4px 0 25px;box-shadow:3px 3px 0 var(--tabi);}
+@media (hover:hover){html.dks .tab:not(:disabled):not([aria-current]):hover{width:176px;margin-left:-10px;}}
 /* a phone held sideways: a slimmer front, the tabs the whole height beside it, the tray's name beside its cards */
 @media (max-height:500px){
   :root{--dh:70px;--dpad:max(calc(var(--safe-b) - 4px),12px);}
@@ -1532,6 +1536,7 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
   </div>
   <div id="tabrail"><nav id="tabs" aria-label="Sections" hidden></nav></div>
 </div>
+<i id="dr-back" aria-hidden="true"></i>
 <i id="dr-cap" aria-hidden="true"></i>
 
 <script src="diag.js" defer></script>
@@ -2050,7 +2055,7 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
   function tabMeasure() {
     var key = tabSig + '|' + innerWidth + 'x' + innerHeight; if (tabRects && key === tabRectKey) return tabRects;
     var c = tabNav.cloneNode(true), B = [].slice.call(c.children); c.setAttribute('aria-hidden', 'true'); c.style.visibility = 'hidden';
-    var L = tabNav.getBoundingClientRect(); c.style.position = 'fixed'; c.style.top = L.top + 'px'; c.style.height = L.height + 'px';
+    var L = tabNav.getBoundingClientRect(); c.style.position = 'fixed'; c.style.top = L.top + 'px'; c.style.height = L.height + 'px'; c.style.width = L.width + 'px';
     B.forEach(function (b) { b.removeAttribute('aria-current'); }); document.body.appendChild(c);
     tabRects = B.map(function (b) { b.setAttribute('aria-current', 'true'); var r = b.getBoundingClientRect(); b.removeAttribute('aria-current'); return [r.top, r.bottom]; });
     c.remove(); tabRectKey = key; return tabRects;
@@ -2176,7 +2181,7 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
     var y = window.scrollY, p = Math.max(0, Math.min(1, (y - DR.s) / Math.max(1, DR.d - DR.s))), root = document.documentElement;
     if (Math.abs(y - DR.y) > .5) DR.dir = y > DR.y ? 1 : -1;
     DR.y = y;
-    $('fr-dim').style.opacity = (p * .6).toFixed(3);
+    $('fr-dim').style.opacity = (p * .6).toFixed(3); $('dr-back').style.opacity = p.toFixed(3);
     $('front').style.setProperty('--fro', Math.max(0, Math.min(1, (.72 - p) / .42)).toFixed(3));
     var on = p > .82, up = y >= DR.d - 1;
     root.classList.toggle('dr-mv', y > DR.s + 3); root.classList.toggle('dr-in', y > DR.d + 6);
@@ -2226,6 +2231,7 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
   window.addEventListener('wheel', function () { if (DR.run) { cancelAnimationFrame(DR.run); DR.run = 0; } }, { passive: true });
   $('grip').innerHTML = '<svg viewBox="0 0 34 14" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 17 3l13 8"/></svg>';
   $('grip').addEventListener('click', function () { var on = document.documentElement.classList.contains('dr-on'); Kit.sfx('tap'); Kit.haptic('light'); drGo(!on); });
+  ['dr-back', 'dr-cap'].forEach(function (id) { $(id).addEventListener('click', function () { if (document.documentElement.classList.contains('dks')) drGo(false); }); });
   // the search on the home screen: the drawer comes up first, then the box is ready to type in, so nothing it finds is hidden
   $('search').addEventListener('click', function (e) { if (e.target.closest('.x') || document.activeElement === q) return; drOpen(function () { q.focus({ preventScroll: true }); }); });
   $('q').addEventListener('focus', function () { if (window.scrollY < DR.d - 1 && !DR.run) { window.scrollTo(0, DR.d); drFrame(); } });
@@ -3331,49 +3337,22 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
     }
     if (keep) fresh.forEach(function (x) { FIT[x.k] = x.j ? -x.f : x.f; });
   }
-  // ==DESK== a large window (a computer's, any shape no phone or tablet has: the kit's test for a desk). The page takes
-  // the window's width, and a tile's size comes from the window: about a seventeenth of its width or a thirteenth of its height,
-  // 87 to 151px, then as many columns as fit, widened a little so they end exactly at the page's edge. Each section
-  // takes as many of those columns as its games need (at least what its heading needs), and a section that fits in the
-  // rest of a row stands beside the one before (a long one wraps into the rest of the row when that is at least half
-  // its width), so a few favorites don't leave a row of air. Keep playing's cards are a step larger than a tile. Read
-  // everything, then write everything; nothing here runs on a phone or a tablet, whose page is untouched.
+  // ==DESK== a large window (a computer's or a large tablet's: the kit's test for a desk). From 1240px wide the drawer is a sheet
+  // in the middle (html.dks): --dk-in its own margin, --dk-side the room beside it for the tabs and their names, the same
+  // on the left so it stands centered. Tiles are 86px or wider, in as many columns as fit up to ten, widened to end
+  // exactly at the edge; every section has the same columns.
   function deskHome() { var W = innerWidth, H = innerHeight; return W >= 480 && H > 520 && (Math.max(W, H) > 1024 || Math.min(W, H) > 768); }
-  var DKV = ['--dk-tw', '--dk-cols', '--dk-g', '--dk-f', '--dk-pad', '--dk-padr'];
+  var DKV = ['--dk-cols', '--dk-g', '--dk-f', '--dk-pad', '--dk-padr', '--dk-in', '--dk-side', '--dk-sp'];
   function deskLay() {
-    var root = document.documentElement, on = deskHome(), list = $('list');
-    root.classList.toggle('hdk', on);
-    var secs = [].filter.call(list.children, function (s) { return s.classList.contains('sec'); });
-    if (!on) { DKV.forEach(function (p) { root.style.removeProperty(p); }); list.classList.remove('dk-rows'); secs.forEach(function (s) { s.style.removeProperty('--sp'); }); return; }
-    var W = innerWidth, H = innerHeight;
-    var pad = Math.round(Math.max(24, Math.min(64, W * 0.024)));
-    var padR = 46 + Math.round(pad * .75), avail = root.clientWidth - pad - padR;   // (the tabs stand in the right margin)
-    var want = Math.max(87, Math.min(151, W / 17, H * 0.077));
-    var g = Math.round(Math.max(9, Math.min(14, want * 0.1)));
-    var cols = Math.max(1, Math.floor((avail + g) / (want + g)));
-    var tw = Math.floor((avail - (cols - 1) * g) / cols * 100) / 100;
-    var v = { '--dk-pad': pad + 'px', '--dk-padr': padR + 'px', '--dk-tw': tw + 'px', '--dk-cols': cols, '--dk-g': g + 'px', '--dk-f': Math.min(1.6, Math.max(1, tw / 87)).toFixed(3) };
+    var root = document.documentElement, on = deskHome(), sheet = on && innerWidth >= 1240, list = $('list');
+    root.classList.toggle('hdk', on); root.classList.toggle('dks', sheet);
+    if (!on) { DKV.forEach(function (p) { root.style.removeProperty(p); }); return; }
+    var W = root.clientWidth, H = innerHeight, side = 184, inn = 30, sp = 14, wide = Math.min(1240, W - 2 * side);
+    var pad = sheet ? (W - wide) / 2 + inn : Math.round(Math.max(24, W * 0.024));
+    var padR = sheet ? pad : 46 + Math.round(pad * .75), avail = W - pad - padR - 2 * sp;   // (not a sheet: the tabs stand in the right margin)
+    var g = 10, cols = Math.max(1, Math.min(10, Math.floor((avail + g) / (86 + g)))), tw = (avail - (cols - 1) * g) / cols;
+    var v = { '--dk-pad': pad + 'px', '--dk-padr': padR + 'px', '--dk-in': inn + 'px', '--dk-side': side + 'px', '--dk-sp': sp + 'px', '--dk-cols': cols, '--dk-g': g + 'px', '--dk-f': Math.min(1.6, Math.max(1, tw / 87)).toFixed(3) };
     Object.keys(v).forEach(function (p) { root.style.setProperty(p, v[p]); });
-        list.classList.toggle('dk-rows', !tiles);
-    if (!tiles) { secs.forEach(function (s) { s.style.removeProperty('--sp'); }); return; }
-    // (what each heading needs: its parts at their own widths, all read at once)
-    var hs = secs.map(function (s) { return s.querySelector('.sec-h'); });
-    hs.forEach(function (h) { if (h) h.style.width = 'max-content'; });
-    var hw = hs.map(function (h) { return h ? h.getBoundingClientRect().width + 8 : 0; });
-    hs.forEach(function (h) { if (h) h.style.width = ''; });
-    var left = cols, tall = 0;
-    secs.forEach(function (s, i) {
-      var n = s.querySelectorAll(':scope > .list > .g:not(.hid)').length;
-      var minS = Math.min(cols, Math.max(2, Math.ceil((hw[i] + g) / (tw + g))));
-      var sp = s.classList.contains('sec-console') || n >= cols ? cols : Math.max(n, minS);
-      if (sp > left) {
-        if (left < cols && left >= minS && (Math.ceil(n / left) <= tall || left * 2 >= Math.min(n, cols))) sp = left;
-        else { left = cols; tall = 0; }
-      }
-      left -= sp; tall = Math.max(tall, Math.ceil(n / sp));
-      if (left <= 0) { left = cols; tall = 0; }
-      s.style.setProperty('--sp', sp);
-    });
   }
   // (a window dragged to another size keeps the section you were looking at where it was)
   var dkT = 0;
