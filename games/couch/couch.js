@@ -352,7 +352,7 @@
   };
   function hop(e) { Kit.haptic('light'); Kit.sfx('pop', .6); if (!calm && e.firstChild) e.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(6%) scale(1.12,.86)', offset: .2 }, { transform: 'translateY(-26%) scale(.92,1.1) rotate(' + (Math.random() * 24 - 12) + 'deg)', offset: .55 }, { transform: 'translateY(3%) scale(1.1,.9)', offset: .85 }, { transform: 'none' }], { duration: 520 }); }
   function ord(n) { return n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
-  function joinHost() { return location.host.replace(/^www\./, '') + '/join'; }
+  function joinHost() { var h = location.host.replace(/^www\./, ''); return h.length > 30 ? '' : h + '/join'; }   // (a preview build's address is too long to read or type: scan it)
   function joinUrl(code) { return location.origin + location.pathname.replace(/[^/]*$/, '') + D.page + '.html?join=' + code; }
 
   // ═══ The host: the game and its clock ════════════════════════════════════
