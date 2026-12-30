@@ -1182,6 +1182,22 @@ Underlying principles for everything:
   dialog: the table without it; the hand-over: none; a game turned upright: the picture it had), `deal.js <size> <pages>`
   (a picture asked for every 250 ms through the deal), `ciph.js` (the wheels), `emucost.js` (an emulator's start), `webgl.js` (the canvas games), `arvela.js` (Arvela mid-turn),
   `prof.js <page> <size> <cpu>` (each step's time and the long tasks), `perf.js <base|wt>` (layers and scrolling at 4x).
+- **The home screen is twelve favorites, a tray and a drawer** (Tim, 2026-12-30, of fifteen shown: "Nine and a drawer", then "more
+  like 12 in a drawer with a little smaller tiles" and "a tray for ongoing or online games"). All in index.html, `==DRAWER==`.
+  - **One page, one scroll.** `#front` (the header, `#mine`, the tray) is sticky and holds still; the drawer's front `#filters` (the
+    handle, search, players, Surprise) is sticky at the foot of the screen and at its head, so it rides up over `#front` as
+    the page scrolls, with everything else behind it in `#drawer` (ways to play, Daily puzzles, every section, the tabs). Nothing is
+    dragged by script: `drMeasure` finds where it is shut (`DR.s`) and open (`DR.d`), `drSettle` finishes one let go part way,
+    `drGo` opens or shuts it, and `html.dr-on` / `html.dr-up` say it is nearly / fully open. A flick to the top is home.
+  - The twelve (`renderMine`, sid `front`): his favorites in his order, whatever the drawer is narrowed to, then `POPULAR` games to fill,
+    each with a hollow star to keep it. Hold to arrange works as in any section (`favSid`); one taken out isn't offered back
+    (`gn_pop_off`, this device). Past twelve, Favorites also leads the drawer with all of them (`favMore`). Three by four on
+    a phone, four by three on an upright tablet, six by two on anything wide.
+  - The tray (`#cont-sec`, `renderRail`, `kpLayout`) is one row of cards that slides: your move online (gold), a linked friend's open
+    table (green, `tableBox`), then games left part way and online games waiting on someone (`netBox`), newest first. Hidden when
+    empty. It took the place of the open tables' banner, the online games' bars and Keep playing's two rows.
+  - A screen too short for all of it (`html.fr-tall`) puts the tray above the twelve and lets the twelve scroll.
+  - What the search or a filter finds is in the drawer, so using either opens it first.
 - **Small tiles and binder tabs** (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons
   appropriately so that the distinctive shapes and logos can be seen"; "a locked sidebar to jump to each section instead of
   a filter at top", then "Binder tabs" of five shown). All in index.html, `==TILES==` and `==TABS==`.
@@ -1192,11 +1208,9 @@ Underlying principles for everything:
     single word at its `JOINT`. A game waiting on you is ringed in gold with a short ribbon (`.lvs`: New, Going, Your turn).
     **A new game's mark needs its box in `BOX`** (left, top, right, bottom of its ink on the 24 grid); without one it takes the
     whole grid. `SMALL` holds a simpler drawing for a mark too fine to read this small, `BASED` a mark that keeps its base.
-  - Keep playing's cards (`shelfBox`, `.sbox`) are as wide as a tile and line up with them: the picture of the table with the
-    sticker at its corner, or the sticker alone, over the name and where you are. One row while they fit, past that two even
-    rows (`.kp2`), then two rows that scroll sideways (`.kp2s`): `kpLayout`, `deskKp` (Tim, 2026-12-12: "make sure that the
-    stacked keep playing tiles are even on top and bottom").
-  - The tabs (`#tabs`, `renderTabs`): Keep playing, Favorites, then `Kit.cats()` in his order, no tab for a hidden or empty
+  - Keep playing's cards (`shelfBox`, `.sbox`): the picture of the table with the sticker at its corner, or the sticker alone, over
+    the name and where you are.
+  - The tabs (`#tabs`, `renderTabs`): Favorites (past twelve), then `Kit.cats()` in his order, no tab for a hidden or empty
     section, a dimmed one for a section with nothing to show for the search, the way or the number of players. The page's
     right padding (`--padr`, `--dk-padr`) keeps every tile clear of them, so a tap or a swipe on a tile is never a tab's.
     `tabRead` measures where each section starts once and again only when the page changes size, never as it scrolls; a tap
