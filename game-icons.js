@@ -596,6 +596,13 @@ var GameIcon = (function () {
   };
   // marks that keep their category's base, and the part of the 48 by 48 icon that shows
   var BASED = { yahtzee: [8, 7.5, 40, 42], conversation: [6, 7, 42, 40.5] };
+  // the few whose own mark is too fine at this size: the same idea in fewer, larger shapes, and its box
+  var SMALL = {
+    plinko: [function () { return [[4, 19], [12, 19], [20, 19], [8, 12], [16, 12]].map(function (p) { return circ(p[0], p[1], 2.3, K); }).join('') + circ(12, 4.6, 3.6, R) + circ(12, 4.6, 1.5, W); }, [1.7, 1, 22.3, 21.3]],
+    peggle: [function () { return circ(3.6, 18.6, 3.1, O) + circ(12, 18.6, 3.1, '#7aa8ff') + circ(20.4, 18.6, 3.1, O) + circ(7.8, 11.4, 3.1, '#7aa8ff') + circ(16.2, 11.4, 3.1, O) + circ(12, 4, 3.3, W); }, [.5, .7, 23.5, 21.7]],
+    crazytower: [function () { return rect(9.5, 1, 9.5, 4.6, 1, '#ff5cc8') + rect(5, 6.6, 10.5, 4.6, 1, Y) + rect(8, 12.2, 10, 4.6, 1, '#38e1ff') + rect(4.5, 17.8, 14, 4.6, 1, '#b28bff'); }, [4.5, 1, 19, 22.4]],
+    paddleball: [function () { return rect(1.5, 3, 4.6, 13, 2, W) + circ(12, 11, 2.7, Y) + rect(17.9, 8, 4.6, 13, 2, '#38e1ff'); }, [1.5, 3, 22.5, 21]]
+  };
   var STK = {};
   function edge(svg, col, w) {
     var st = [1], num = function (t) { var m = /scale\((-?[\d.]+)/.exec(t); return m ? Math.abs(+m[1]) || 1 : 1; };
@@ -615,11 +622,11 @@ var GameIcon = (function () {
     var g = (typeof findGame === 'function' && findGame(id)) || { id: id, cat: 'tools', color: '#8b55ff', name: id }, key = g.mark || g.id;
     var open = function (b) { return '<svg class="gicon stk" viewBox="' + [b[0], b[1], b[2] - b[0], b[3] - b[1]].map(function (v) { return +v.toFixed(2); }).join(' ') + '" aria-hidden="true">'; };
     if (PIC[g.id]) return STK[id] = open([0, 0, 24, 24]) + '<image href="' + PIC[g.id] + '" width="24" height="24" preserveAspectRatio="xMidYMid meet"/></svg>';
-    var mk = MARK[key], c = g.color, mark = mk ? mk(c) : txt(g.name.charAt(0), 18, c, 12.5), cat = g.base || g.cat;
+    var sm = SMALL[key], mk = sm ? sm[0] : MARK[key], c = g.color, mark = mk ? mk(c) : txt(g.name.charAt(0), 18, c, 12.5), cat = g.base || g.cat;
     if (BASED[key]) {
       var ba = BASE[cat](c); return STK[id] = open(BASED[key]) + ba[0] + '<g transform="' + ba[1] + '">' + mark + '</g></svg>';
     }
-    var b = BOX[key] || [1, 1, 23, 23], w = 1.7, dark = cat === 'arcade';
+    var b = sm ? sm[1] : BOX[key] || [1, 1, 23, 23], w = 1.7, dark = cat === 'arcade';
     return STK[id] = open([b[0] - w, b[1] - w, b[2] + w, b[3] + w]) + edge(mark, dark ? K : W, w) + mark + '</svg>';
   };
   // Just the game's own mark, large, on a plain white tile (no category shape): small places where the mark has to

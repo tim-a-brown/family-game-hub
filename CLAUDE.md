@@ -586,17 +586,16 @@ Underlying principles for everything:
   and over 520 tall at least, and over 1024 the long way or over 768 the short way), so a phone and a tablet never
   get the class and their pages are unchanged; it is set before anything is drawn and again on every resize. The
   page takes the window's width (the 1240px column is gone, the sides padded by `--dk-pad`, 24 to 64px). A tile is
-  sized from the window, about a twelfth of its width or a ninth of its height, 124 to 216px, and the columns are
+  sized from the window, about a seventeenth of its width or a thirteenth of its height, 87 to 151px, and the columns are
   widened a hair so they end exactly at the page's edge (`--dk-tw`, `--dk-cols`, `--dk-g`); the tile's name, its
-  player count, its star and its corners step up with it (`--dk-f`, `--dk-r`), and its art, stamp and baked glow are
-  already in the tile's own units, so `build-tile-glow.js` needs no new run. The sections lie in one grid of those
+  player count, its star and its art step up with it (`--dk-f`). The sections lie in one grid of those
   columns (`deskLay`, `--sp` on each section): each takes as many columns as its games need, at least what its
   heading needs (measured all at once), and stands beside the one before when it fits in the rest of the row; a
   longer one wraps into the rest of a row when that is at least half its width, so Favorites' four tiles and Classic
   Cards share a row instead of leaving one of air; the Consoles always take the whole width. Keep playing lays every
   game in progress out at once, wrapping instead of sliding (no arrow): cards a step larger than a tile while they
   fit in a row, then down toward a tile's size so they share whole rows evenly (`deskKp`, `--dk-kc`, `--dk-kw`,
-  `--dk-kf`); the online games fill the row's width in columns of 380px or more. From 1800 wide the search, Players
+  `--dk-kt` its words, `--dk-kh` its picture); the online games fill the row's width in columns of 380px or more. From 1800 wide the search, Players
   and the kinds of games, Daily puzzles, the open tables' banner and Surprise stand in one bar. List view keeps its
   sections one under another, its rows in columns from 256px times `--dk-f`. A resize lays it all out again in a
   frame and keeps the section you were looking at where it was on the screen. The game sheet stays the kit's 560px
@@ -1067,14 +1066,8 @@ Underlying principles for everything:
   any weight comes out the same); no Lilita, Bungee or tracked capitals on chrome (labels are sentence case). Corners
   are rounded (13 to 28px), buttons have no lip and press with a small sink. The home screen is one row per game
   (icon, name, players, a live line at the right, gold when it is something for you to do), sections marked by a bar
-  in the category's color. The tile view is the art up close (Tim, 2026-11-15, chosen from six looks: "use the art up close, but i want
-  the art even bigger"): each game a tile of its own color with its art drawn large and tilted, running off the top right
-  corner, the name and player count at the lower left on the color, a console game's cartridge the same way, and the Keep
-  playing cards to match (`html.look`, the `==LOOKS==` block in index.html). The game's own art is stamped faintly into each tile's empty color, large and turned the other way at the lower left (Tim, 2026-11-16, chosen from three textures: "definitely do art stamped in but more subtle"; `.emb`, `embEl` in index.html, opacity .05, "fainter still"), on the Keep playing cards too; a console game keeps its plain color. A Keep playing card's glass foot holds the game's
-  name alone, always two lines tall, and where you are ("Round 9 of 13", "182 pts") stands at the lower left of the card's
-  color over a soft dark gradient at the color's foot, so it reads over the art (Tim, 2026-11-16: "fit game names up to two lines long. move
-  the details into the bottom left of the colorful top part", then "make the top part shorter again": the color keeps its
-  1 : .66 shape; then "remove the pillboxes and add a subtle dark gradient"; `shelfBox`, the block after `.sbox.old .art` in index.html). Quick notes (`Kit.toast`) are lifted glass with a hairline lit along the top. **Hiding games and sections** (Tim, 2026-11-16: "add a discreet edit option to each
+  in the category's color. The home screen's tiles and tabs have a section of their own
+  below ("Small tiles and binder tabs"). Quick notes (`Kit.toast`) are lifted glass with a hairline lit along the top. **Hiding games and sections** (Tim, 2026-11-16: "add a discreet edit option to each
   section to allow hiding games within the section or the section altogether"): a quiet pencil at the end of each
   section's heading (`.sec-ed`) opens the whole Home screen sheet with that section open, brought up into view and its
   row lit gold a moment (`Kit.homeSheet(catId)`, `openId` in `defaultsSheet`; Tim, 2026-11-17: "switch all section edits
@@ -1189,31 +1182,33 @@ Underlying principles for everything:
   dialog: the table without it; the hand-over: none; a game turned upright: the picture it had), `deal.js <size> <pages>`
   (a picture asked for every 250 ms through the deal), `ciph.js` (the wheels), `emucost.js` (an emulator's start), `webgl.js` (the canvas games), `arvela.js` (Arvela mid-turn),
   `prof.js <page> <size> <cpu>` (each step's time and the long tasks), `perf.js <base|wt>` (layers and scrolling at 4x).
-- **Keep playing's cards are short and stack two high** (Tim, 2026-12-12: "update the keep playing tiles to be about 2/3 of
-  their current height and allow them to stack 2 high once they're wider than the screen, and then scroll from there ...
-  make sure that the stacked keep playing tiles are even on top and bottom"). The color or picture part is 1 : .38 (it was
-  .66) and the foot's padding 6px, so a card is about two thirds as tall. `kpLayout` in index.html (and `deskKp` at a
-  desk): one row while every card fits across at its own width; past that two even rows (`.shelf.kp2`, `--kpc` columns,
-  the newest first along the top: four are two and two, five three and two); only when two rows can't hold them all, two
-  rows that scroll sideways filled a column at a time (`.kp2s`), with the arrow at the right edge.
+- **Small tiles and binder tabs** (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons
+  appropriately so that the distinctive shapes and logos can be seen"; "a locked sidebar to jump to each section instead of
+  a filter at top", then "Binder tabs" of five shown). All in index.html, `==TILES==` and `==TABS==`.
+  - A tile (`miniTile`, `.mt` in `.mts`): four across on a phone (three under 350 wide), 82px and up on a tablet, `deskLay` at
+    a desk. The game's mark as a **sticker** (`GameIcon.sticker(id)` in game-icons.js: the mark alone, cropped to its own
+    ink by `BOX`, a white edge cut round it, a dark one for an arcade game) on the section's color; how many play at the top
+    left, the star at the top right; the name on a foot of two lines. `markWraps` eases a long name down and breaks a long
+    single word at its `JOINT`. A game waiting on you is ringed in gold with a short ribbon (`.lvs`: New, Going, Your turn).
+    **A new game's mark needs its box in `BOX`** (left, top, right, bottom of its ink on the 24 grid); without one it takes the
+    whole grid. `SMALL` holds a simpler drawing for a mark too fine to read this small, `BASED` a mark that keeps its base.
+  - Keep playing's cards (`shelfBox`, `.sbox`) are as wide as a tile and line up with them: the picture of the table with the
+    sticker at its corner, or the sticker alone, over the name and where you are. One row while they fit, past that two even
+    rows (`.kp2`), then two rows that scroll sideways (`.kp2s`): `kpLayout`, `deskKp` (Tim, 2026-12-12: "make sure that the
+    stacked keep playing tiles are even on top and bottom").
+  - The tabs (`#tabs`, `renderTabs`): Keep playing, Favorites, then `Kit.cats()` in his order, no tab for a hidden or empty
+    section, a dimmed one for a section with nothing to show for the search, the way or the number of players. The page's
+    right padding (`--padr`, `--dk-padr`) keeps every tile clear of them, so a tap or a swipe on a tile is never a tab's.
+    `tabRead` measures where each section starts once and again only when the page changes size, never as it scrolls; a tap
+    (`tabGo`) keeps its tab lit until you scroll yourself, and any touch stops a jump. The sections filter is gone
+    (`gn_home_cats` is left as saved and read by nothing); how many are playing is the people button (`#secbtn`, `gn_home_who`).
 - **Keep playing stands in an alley of its own** (Tim, 2026-12-13: "its own gutter/alley with a bit darker bgcolor"):
   `#cont-sec` is a band edge to edge of the window a shade darker than the page (`--alley`; in Blocks #211d44 ruled in ink
   top and bottom), painted by `border-image`'s outset so it changes no width `kpLayout` measures and never scrolls sideways.
 - **What keeps the home screen smooth** (Tim, 2026-11-16: "lagginess, scrolling up and down on the iPad mini in
   landscape"; measured with the CPU slowed 4x at 1024x768). Scrolling: **no `backdrop-filter` on anything repeated per
-  tile or card**. A tile's glass band and a Keep playing card's name panel are painted glass, with the art clipped at the
-  band's top edge (`clip-path` on `.gi`); a live blur on every tile made each one a layer of its own, about 320 layers in
-  all against 13 now. The few blurred controls in the header are fine. **The frosting is baked** (Tim, 2026-11-16: "render
-  what that glass blur actually looks like so you don't have to calculate on the fly"): under the glass's dark tint lies
-  the game's glow, the part of its art under the glass blurred and saturated as the live blur looked on his iPhone, one
-  picture for every game (`img/tile-glow.webp`, about 40 KB, and where each glow lies, `tile-glow.js`, both made by
-  `scripts/build-tile-glow.js`, which draws them with index.html's own tiles in Playwright). A tile gets `.gl` and its
-  `.go` (a card, its `.nm`) gets `data-gl`; one rule a glow, written once at load, places the picture, because a custom
-  property set on each tile would be inherited by everything in it and lose the tiles' shared styles. A console game's glow
-  is its console's cartridge with a plain label. **After adding a game, changing a game's icon or moving the tiles' art,
-  run `node scripts/build-tile-glow.js`**; a game with no glow yet shows a soft light at the band's upper right. A still
-  `filter: blur()` on a copy of the art looked the same, but it doubled every icon's SVG (about 0.7 s more for a full
-  redraw at 4x) and left 130 blurs to work out as the page is first painted. **A looping animation moves only `transform` and
+  tile or card**. A tile's foot and a Keep playing card's are plain paint; a live blur on every tile made each one a layer of its own, about 320 layers in
+  all against 13 now. The few blurred controls in the header are fine. **A looping animation moves only `transform` and
   `opacity`**: the gold edge of an online game whose turn is yours (`ngTurn`) and the green ring of a friend's live table
   (`livePulse`) animated `box-shadow`, which repainted the page every frame for as long as they showed, scrolling or not
   (the page at rest used 2.3 s of every 3 s of the main thread); now a brighter copy of the edge fades in and out on
