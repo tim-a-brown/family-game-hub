@@ -1373,7 +1373,7 @@ html.bk{--tabg:#1d1940;--tabi:var(--ink);}
 /* (a finger on the tabs never scrolls the page: Tim, 2026-12-30. The phone's own scroll bar would lie over them, and holding
    it scrolls too, so a touch screen shows none; the tab you are in says where you are) */
 @media (hover:none) and (pointer:coarse){:root:has(#tabs:not([hidden])){scrollbar-width:none;} :root:has(#tabs:not([hidden]))::-webkit-scrollbar{display:none;width:0;height:0;}}
-.tab{flex:1 1 38px;min-height:0;min-width:0;max-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin:0 0 0 5px;padding:0 var(--safe-r) 0 0;border:2px solid var(--tabi);border-right:0;border-radius:10px 0 0 10px;background:color-mix(in srgb,var(--tc) 74%,#1d1940);color:#0b0a1a;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;transition:margin .16s,background-color .16s;}
+.tab{overflow:hidden;flex:1 1 38px;min-height:0;min-width:0;max-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;margin:0 0 0 5px;padding:0 var(--safe-r) 0 0;border:2px solid var(--tabi);border-right:0;border-radius:10px 0 0 10px;background:color-mix(in srgb,var(--tc) 74%,#1d1940);color:#0b0a1a;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;transition:margin .16s,background-color .16s;}
 .tab i{display:block;line-height:0;} .tab .ico{width:20px;height:20px;}
 .tab span{display:none;writing-mode:vertical-rl;font:800 1rem/1.1 var(--display);white-space:nowrap;}
 .tab[aria-current]{flex:0 0 auto;max-height:none;min-height:38px;margin-left:-7px;padding:10px var(--safe-r) 10px 0;background:var(--tc);box-shadow:-3px 3px 0 var(--tabi);}
@@ -1986,9 +1986,28 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     var e = tabSec(id), max = document.documentElement.scrollHeight - innerHeight; tabRead();
     return e ? Math.max(0, Math.min(max, Math.round(e.getBoundingClientRect().top + window.scrollY - tabHead - 8))) : window.scrollY;
   }
+  // (the lit tab grows and the one before it shrinks, every tab gliding to its new place from wherever it is, mid-glide too;
+  // its name fades in. Tim, 2026-12-30: "a little more fluid between them")
+  var tabAnims = [], tabCalm = matchMedia('(prefers-reduced-motion:reduce)');
   function tabLight(id) {
-    if (id === tabAt) return; tabAt = id;
-    [].forEach.call(tabNav.children, function (b) { if (b.dataset.tab === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    if (id === tabAt) return;
+    var B = [].slice.call(tabNav.children), lit = function () { B.forEach(function (b) { if (b.dataset.tab === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); };
+    var move = tabAt && !tabNav.hidden && !tabCalm.matches && B[0] && B[0].animate, H0, H1, I0, O;
+    tabAt = id;
+    if (!move) return lit();
+    var tall = function (b) { return b.getBoundingClientRect().height; }, icon = function (b) { return b.firstChild.getBoundingClientRect().top; };
+    H0 = B.map(tall); I0 = B.map(icon);
+    tabAnims.forEach(function (a) { a.cancel(); }); tabAnims = []; lit(); H1 = B.map(tall);
+    if (!H1.some(function (h, i) { return Math.abs(h - H0[i]) > .5; })) return;
+    O = { duration: 280, easing: 'cubic-bezier(.3,.55,.3,1)' };
+    var run = function (e, k) { var a = e.animate(k, O); tabAnims.push(a); };
+    B.forEach(function (b, i) { var k = function (h) { return { flexGrow: 0, flexShrink: 0, flexBasis: h + 'px', minHeight: '0px', maxHeight: 'none' }; }; run(b, [k(H0[i]), k(H1[i])]); });
+    // (the icon and the name ride together, so the name comes out from under the tab's edge)
+    B.map(icon).forEach(function (y, i) {
+      var d = 'translateY(' + (I0[i] - y) + 'px)';
+      if (Math.abs(I0[i] - y) > .5) run(B[i].firstChild, [{ transform: d }, { transform: 'none' }]);
+      if (B[i].dataset.tab === id) run(B[i].lastChild, [{ transform: d, opacity: 0 }, { opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }]);
+    });
   }
   function tabSpy() {
     if (!tabIds.length) return;
@@ -2018,14 +2037,14 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   }
   // (a finger, a wheel or a key on the page takes over: the jump stops and the tabs follow the scroll again)
   ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(function (t) {
-    window.addEventListener(t, function (e) { if (!tabHold || (e.target.closest && e.target.closest('#tabs') && t !== 'wheel' && t !== 'keydown')) return; cancelAnimationFrame(tabRun); tabHold = ''; tabSnap = 0; }, { passive: true, capture: true });
+    window.addEventListener(t, function (e) { if (!tabHold || (e.target.closest && e.target.closest('#tabs') && t !== 'wheel' && t !== 'keydown')) return; cancelAnimationFrame(tabRun); tabGl = null; tabHold = ''; tabSnap = 0; }, { passive: true, capture: true });
   });
   // A finger on the tabs is read here from start to end and never left to the browser's own tap, which an iPhone drops as
   // soon as a finger rolls a few px on a page that holds the drag back (Tim, 2026-12-30: "the binder tabs don't register
   // touches in most of the space"). The tab is the one under the finger as it lands, by height alone, so the gaps, the edge
   // of the screen and a tab's rim all count; it goes there when the finger lifts. A mouse, a key and VoiceOver come by the click.
   // **A finger that slides** (Tim, 2026-12-30: "as I slide up and down, the tab would switch from one category to the other")
-  // takes the lit tab with it and the page stands at each section as it changes, once a frame, with no glide. By height
+  // takes the lit tab with it and the page glides after it (`tabFollow`). By height
   // alone: past the first or last tab it stays on that one, and well off to the side (80px) it waits for the finger to come back. A
   // dimmed tab is passed over. The tab it is on holds on for 4px past its step, so a finger resting between two never flickers.
   var tabTap = 0, tabF = null;
@@ -2063,8 +2082,24 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
     if (f.at && f.px < tabNav.getBoundingClientRect().left - 80) return;
     var b = tabAlong(f, f.py); if (!b || b === f.at || b.disabled || !b.isConnected) return;
     var id = b.dataset.tab;
-    cancelAnimationFrame(tabRun); f.at = b; tabHold = id; tabSnap = Date.now() + 1400; tabLight(id); Kit.haptic('light');
-    tabRead(); window.scrollTo(0, Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, Math.round(tabTops[tabIds.indexOf(id)] - tabHead - 8))));
+    f.at = b; tabHold = id; tabSnap = Date.now() + 1400; tabLight(id); Kit.haptic('light'); tabFollow();
+  }
+  // (the page is on a spring to the lit section: a new section moves the spring's end and the page keeps its speed, so a slide
+  // through many is one glide and a slow one eases from each to the next. It settles in about a third of a second)
+  var tabGl = null;
+  function tabFollow() {
+    if (tabCalm.matches) { cancelAnimationFrame(tabRun); window.scrollTo(0, tabTo(tabHold)); return; }
+    if (tabGl && tabGl.run === tabRun) return;
+    cancelAnimationFrame(tabRun);
+    var g = tabGl = { y: window.scrollY, v: 0, t: 0, run: 0 }, max = 0;
+    tabRun = g.run = requestAnimationFrame(function step(t) {
+      var dt = g.t ? Math.min(.05, (t - g.t) / 1000) : 1 / 60; g.t = t;
+      if (!tabTops || !max) { tabRead(); max = document.documentElement.scrollHeight - innerHeight; }
+      var to = Math.max(0, Math.min(max, Math.round(tabTops[tabIds.indexOf(tabHold)] - tabHead - 8))), w = 17, x = g.y - to, q = (g.v + w * x) * dt, e = Math.exp(-w * dt);
+      g.y = to + (x + q) * e; g.v = (g.v - w * q) * e;
+      if (Math.abs(g.y - to) < .6 && Math.abs(g.v) < 20) { window.scrollTo(0, to); tabGl = null; return; }
+      window.scrollTo(0, g.y); tabRun = g.run = requestAnimationFrame(step);
+    });
   }
   function tabFinger(e) { return tabF && [].filter.call(e.changedTouches, function (t) { return t.identifier === tabF.n; })[0]; }
   tabNav.addEventListener('touchstart', function (e) {
@@ -2093,6 +2128,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   function tabMoved() {
     tabTops = null;
     // (the page changed height just after a jump, as when the tap also ended arranging: stand at the section again)
+    if (tabGl && tabGl.run === tabRun) return;   // (a glide under way reads the new places itself)
     if (tabHold && Date.now() < tabSnap) { cancelAnimationFrame(tabRun); tabRun = requestAnimationFrame(function () { window.scrollTo(0, tabTo(tabHold)); }); }
     if (!tabT) tabT = requestAnimationFrame(function () { tabT = 0; tabSpy(); });
   }
