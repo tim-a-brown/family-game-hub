@@ -1196,6 +1196,9 @@ Underlying principles for everything:
   - The tray (`#cont-sec`, `renderRail`, `kpLayout`) is one row of cards that slides: your move online (gold), a linked friend's open
     table (green, `tableBox`), then games left part way and online games waiting on someone (`netBox`), newest first. Hidden when
     empty. It took the place of the open tables' banner, the online games' bars and Keep playing's two rows.
+  - **The drawer is wood, and nothing else on the page is** (Tim, 2026-12-30: "make the drawer look distinct from grid"): a grained
+    front with a brass pull over its edge (`.grip`), a dark lining behind, the tabs' strip in the same wood. Its colors are its own in
+    every theme (`--drf` front, `--drh` lit edge, `--dre` outline, `--drw` lining), never the page's.
   - A screen too short for all of it (`html.fr-tall`) puts the tray above the twelve and lets the twelve scroll.
   - What the search or a filter finds is in the drawer, so using either opens it first.
 - **Small tiles and binder tabs** (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons

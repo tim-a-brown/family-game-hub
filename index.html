@@ -1376,9 +1376,16 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
    still (sticky) while the drawer's front (#filters, sticky at the foot of the screen and then at its head) rides up over it
    with every section behind it (#drawer). drMeasure, drFrame and drGo (index.html) settle it open or shut. --dh is the
    drawer front's height, --dpad the room under it at the foot of the screen, clear of the rounded corners. */
-:root{--dh:90px;--dpad:max(calc(var(--safe-b) + 6px),18px);--drw:color-mix(in srgb,var(--bg-2) 92%,#fff);--drl:var(--w12,rgba(255,255,255,.14));}
-html[data-theme="light"]{--drw:#e9e5f6;--drl:rgba(20,16,50,.2);} html[data-theme="parchment"]{--drw:#e2d3ab;--drl:rgba(60,40,10,.24);}
-html.bk{--drw:#1d1940;--drl:var(--ink);--tabg:#15122f;}
+:root{--dh:90px;--dpad:max(calc(var(--safe-b) + 6px),18px);--drl:var(--w12,rgba(255,255,255,.14));}
+html[data-theme="light"]{--drl:rgba(20,16,50,.2);} html[data-theme="parchment"]{--drl:rgba(60,40,10,.24);} html.bk{--drl:var(--ink);}
+/* what the drawer is made of (Tim, 2026-12-30: "make the drawer look distinct from grid"): a wooden front with a brass pull, and
+   its lining behind, a wood of its own in every theme, so nothing of it is the page's color. --drf the front, --drh its lit
+   edge, --dre the line round it, --drw the lining */
+:root{--drf:#7d4a2a;--drh:#b97a4b;--dre:#1c0f07;--drw:#241812;--drg:rgba(28,12,2,.17);--tabg:#160e0a;}
+html.bk{--drf:#a5602f;--drh:#d99558;--dre:var(--ink);--drw:#2e1c15;--tabg:#1c110d;}
+html[data-theme="forest"]{--drf:#80502b;--drh:#b9824f;--drw:#21180f;}
+html[data-theme="light"]{--drf:#c98a50;--drh:#eab883;--dre:#5b3516;--drw:#f3e5d3;--drg:rgba(92,46,10,.13);--tabg:#e0c9ae;}
+html[data-theme="parchment"]{--drf:#96592c;--drh:#c98d58;--dre:#40240e;--drw:#dcc394;--tabg:#c4a672;}
 .home{--hl:max(12px,var(--safe-l));--hr:var(--padr);--fpad:max(14px,var(--safe-l),var(--safe-r));padding-top:0;padding-bottom:0;overflow-anchor:none;max-width:none;}
 @media (min-width:700px){:root:not(.hdk) .home{--hl:max(20px,var(--safe-l));--fpad:max(24px,var(--safe-l),var(--safe-r));}}
 :root.hdk .home{--hl:var(--dk-pad,32px);--hr:var(--dk-padr,70px);--fpad:32px;}
@@ -1445,18 +1452,24 @@ html.bk .tray{background:#1a1638;}
 
 /* the drawer's front: a handle over the search, how many are playing and Surprise */
 #filters{position:sticky;top:var(--safe-t);bottom:var(--dpad);z-index:20;display:block;box-sizing:border-box;pointer-events:auto;margin:0 calc(0px - var(--hr)) 0 calc(0px - var(--hl));padding:0 max(16px,var(--safe-r)) 12px max(16px,var(--safe-l));
-  border-radius:26px 26px 0 0;background:var(--drw);box-shadow:0 -2px 0 var(--drl),0 -14px 26px -14px rgba(0,0,0,.7);}
-#filters::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:calc(var(--dpad) + 2px);background:var(--drw);transition:opacity .16s;}
+  --grain:repeating-linear-gradient(177.6deg,var(--drg) 0 2px,transparent 2px 9px,var(--drg) 9px 10px,transparent 10px 23px);
+  border-radius:20px 20px 0 0;background:var(--grain),var(--drf);box-shadow:inset 0 3px 0 var(--drh),0 0 0 2.5px var(--dre),0 -9px 0 rgba(0,0,0,.34),0 -14px 18px -6px rgba(0,0,0,.6);}
+#filters::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:calc(var(--dpad) + 2px);background:var(--grain),var(--drf);transition:opacity .16s;}
 html.dr-on #filters::after{opacity:0;pointer-events:none;}
-html.dr-up #filters{border-radius:0;box-shadow:0 2px 0 var(--drl);}
-#dr-cap{position:fixed;z-index:19;left:0;right:0;top:0;height:calc(var(--safe-t) + 1px);background:var(--drw);opacity:0;pointer-events:none;} html.dr-up #dr-cap{opacity:1;pointer-events:auto;}
-.grip{display:grid;place-items:center;width:100%;height:30px;margin:0;padding:0;border:0;background:none;color:var(--text);cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;}
-.grip::before{content:"";position:absolute;inset:-12px 0 -2px;}
-.grip svg{width:34px;height:14px;overflow:visible;transition:transform .28s cubic-bezier(.3,1.4,.5,1);animation:gripUp 1.3s ease-in-out .9s 3;}
+html.dr-up #filters{border-radius:0;box-shadow:0 2.5px 0 var(--dre),0 10px 14px -4px rgba(0,0,0,.45);}
+#dr-cap{position:fixed;z-index:19;left:0;right:0;top:0;height:calc(var(--safe-t) + 1px);background:var(--drf);opacity:0;pointer-events:none;} html.dr-up #dr-cap{opacity:1;pointer-events:auto;}
+.grip{display:grid;place-items:center;width:100%;height:30px;margin:0;padding:0;border:0;background:none;color:#2b1a00;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;}
+.grip::before{content:"";position:absolute;inset:-14px 0 -2px;}
+/* (the pull: a brass plate standing over the drawer's edge while it is shut, and on the front once it is open) */
+.grip > span{position:relative;display:grid;place-items:center;box-sizing:border-box;width:104px;height:28px;border:2.5px solid var(--dre);border-radius:9px 9px 14px 14px;background:linear-gradient(180deg,#ffe892 0 22%,#f5bd3c 22% 72%,#c98a1c 72%);box-shadow:0 4px 0 rgba(20,8,0,.4);transform:translateY(-11px);transition:transform .22s cubic-bezier(.3,.7,.2,1);}
+.grip > span::before,.grip > span::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:rgba(60,32,0,.6);} .grip > span::before{left:9px;} .grip > span::after{right:9px;}
+html.dr-on .grip > span{transform:translateY(-1px);} .grip:active > span{filter:brightness(.92);}
+.grip svg{width:32px;height:13px;overflow:visible;transition:transform .28s cubic-bezier(.3,1.4,.5,1);animation:gripUp 1.3s ease-in-out .9s 3;}
 html.dr-on .grip svg{transform:rotateX(180deg);animation:none;}
-@keyframes gripUp{0%,100%{translate:0 0;}45%{translate:0 -5px;}}
-@media (prefers-reduced-motion:reduce){.grip svg{animation:none;transition:none;}}
+@keyframes gripUp{0%,100%{translate:0 0;}45%{translate:0 -3px;}}
+@media (prefers-reduced-motion:reduce){.grip svg,.grip > span{animation:none;transition:none;}}
 #filters .srow{height:48px;max-width:760px;margin:0 auto;} #filters .secs{max-width:760px;margin:10px auto 2px;box-sizing:border-box;}
+html:root:not(.bk):not(.ng-x) #filters .search .input,html:not(.bk) #filters .secb:not(.on),html:not(.bk) #filters .secs button:not(.on){background:var(--bg-2);}
 html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{cursor:text;}
 @media (max-width:899px){#filters .secs{padding-right:calc(var(--tabw) - 4px);}}
 .drawer{position:relative;z-index:10;box-sizing:border-box;min-height:100vh;min-height:100lvh;margin:0 calc(0px - var(--hr)) 0 calc(0px - var(--hl));padding:12px var(--hr) calc(var(--safe-b) + 40px) var(--hl);background:var(--drw);}
@@ -1468,7 +1481,7 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
 /* a phone held sideways: a slimmer front, the tabs the whole height beside it, the tray's name beside its cards */
 @media (max-height:500px){
   :root{--dh:70px;--dpad:max(calc(var(--safe-b) - 4px),12px);}
-  .grip{height:18px;} .grip svg{height:11px;} #filters{padding-bottom:6px;border-radius:20px 20px 0 0;} #filters .srow{height:46px;} .filters .srow :is(.surprise,.secb){min-height:46px;}
+  .grip{height:18px;} .grip > span{height:22px;transform:translateY(-8px);} html.dr-on .grip > span{height:18px;transform:translateY(0);} .grip svg{height:9px;} #filters{padding-bottom:6px;border-radius:20px 20px 0 0;} #filters .srow{height:46px;} .filters .srow :is(.surprise,.secb){min-height:46px;}
   html.dr-on #filters{padding-right:calc(var(--hr) + 4px);} #filters .secs{padding-right:0;} #tabs{top:0;}
   .front{gap:9px;padding-top:7px;padding-bottom:9px;} .front .top :is(.vbtn,.me,.logo){width:34px;height:34px;} :root:not(.ng-x) .front .top h1{font-size:1.35rem;} .front .top .hi{display:none;}
   .mine > .sec > .sec-h{top:5px;height:36px;} .front > .mine{--tg:10px;--tmin:70px;--tmax:130px;--tf:1;--tn:27px;} .front:has(> .tray:not([hidden])) > .mine{--gp:8px;} .mine .mt{border-radius:14px;} .mine .mt .gi{padding-bottom:3px;} .mine .mt .tx{border-radius:0 0 13px 13px;} html.bk .mine .mt .tx{border-radius:0 0 11px 11px;}
@@ -2199,7 +2212,7 @@ html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{
     }, { passive: true, capture: true });
   });
   window.addEventListener('wheel', function () { if (DR.run) { cancelAnimationFrame(DR.run); DR.run = 0; } }, { passive: true });
-  $('grip').innerHTML = '<svg viewBox="0 0 34 14" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 17 3l13 8"/></svg>';
+  $('grip').innerHTML = '<span><svg viewBox="0 0 34 14" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 17 3l13 8"/></svg></span>';
   $('grip').addEventListener('click', function () { var on = document.documentElement.classList.contains('dr-on'); Kit.sfx('tap'); Kit.haptic('light'); drGo(!on); });
   // the search on the home screen: the drawer comes up first, then the box is ready to type in, so nothing it finds is hidden
   $('search').addEventListener('click', function (e) { if (e.target.closest('.x') || document.activeElement === q) return; drOpen(function () { q.focus({ preventScroll: true }); }); });
