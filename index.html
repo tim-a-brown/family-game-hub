@@ -1992,6 +1992,8 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   }
   function tabSpy() {
     if (!tabIds.length) return;
+    // (a page that has since scrolled away with no finger on it, as a tap on the clock takes it to the top, lets go too)
+    if (tabHold && Date.now() > tabSnap && Math.abs(window.scrollY - tabTo(tabHold)) > 24) tabHold = '';
     if (tabHold && tabIds.indexOf(tabHold) >= 0) return tabLight(tabHold);
     var T = tabRead(), y = window.scrollY, line = y + tabHead + Math.min(120, innerHeight * .18), k = 0;
     T.forEach(function (t, i) { if (t <= line) k = i; });
@@ -2016,7 +2018,7 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   }
   // (a finger, a wheel or a key on the page takes over: the jump stops and the tabs follow the scroll again)
   ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(function (t) {
-    window.addEventListener(t, function (e) { if (!tabHold || (e.target.closest && e.target.closest('#tabs') && t !== 'wheel')) return; cancelAnimationFrame(tabRun); tabHold = ''; tabSnap = 0; }, { passive: true, capture: true });
+    window.addEventListener(t, function (e) { if (!tabHold || (e.target.closest && e.target.closest('#tabs') && t !== 'wheel' && t !== 'keydown')) return; cancelAnimationFrame(tabRun); tabHold = ''; tabSnap = 0; }, { passive: true, capture: true });
   });
   // (a finger dragged along the tabs moves nothing: touch-action says so, and this holds where a browser lets a drag through.
   // A tap that slips a few px is left alone, so it still goes to its section)
