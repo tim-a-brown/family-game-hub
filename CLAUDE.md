@@ -1705,8 +1705,8 @@ Underlying principles for everything:
   soft (wide low-contrast rays, a faint tile wall), and a beaten cracker's pieces are swept away after two seconds so the names are clear.
 - **Weigh Off's art** (`weighoff/art.js`, redrawn 2026-12-31; Tim: "improve on the walrus and weight designs to make them look more
   professional too"): one outline weight, light from the top left. `solid()` gives a shape its outline, a rim of light and a shaded far side; `shade()`
-  mixes the darker color toward violet, so no color goes gray. Weights have boots and lids, and no hands (Tim: "do we
-  need the hands on the weights?"): two stubby ones in the body's color pop out only for win, happy, and shock; `BROW` says which have room for eyebrows.
+  mixes the darker color toward violet, so no color goes gray. Weights have boots and lids, and gloved hands that
+  are tucked away at rest: idle, asleep, or `{rest: 1}` for one that hangs or waits with another face (Tim: "give them back hands except when at rest"); `BROW` says which have room for eyebrows.
   The ring stays at (50, 9), where the hooks hold it. Check a change in every mood and at 38px, in white, tan, and orange too.
 - **Pops of detail in both party games** (Tim, 2026-12-31, on clips he sent: "fun animations and little pops of detail"): one thing at a
   time, and still while there is something to read. In couch.js: `S.antics(list, {gap, act})` has one player fidget now and then (never while

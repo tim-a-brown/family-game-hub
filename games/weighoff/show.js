@@ -298,7 +298,7 @@
           b.vs = 9; b.toss(function () { var h = hook(); return { x: h.x, y: h.y + b.sz * .91 }; }, { T: P.fast ? .42 : .52, spin: (k % 2 ? 1 : -1) * 360, land: 1, hit: function () {
             var vx = b.vx, h = hook(), top = !g.lv; b.phi = 0; b.vphi = Math.max(-9, Math.min(9, -vx / b.sz * 1.5)); hang(S, b, hook); b.held = true; b.vs = -5; S.at(110, function () { b.cord.reel(260); }); dir = vx < 0 ? -1 : 1;
             S.sfx('clank', { vol: top ? .7 : .85, rate: 1 + g.lv * .2 }); if (top) S.sfx('thump', { vol: .5 }); g.load = rg.load(g.v, .9); rg.bump(g.v); S.burst(h.x, h.y, { shape: 'star', color: SPARK, n: top ? 7 : 10, speed: 30, size: .7 });
-            f.querySelector('.wo-sn').innerHTML = A.char(p.look, p.color, 'smug'); var o = g.on && g.on.b; while (o) { o.vphi += dir * -2.2; o.vs = -2.4; o = o.g_.on && o.g_.on.b; }
+            f.querySelector('.wo-sn').innerHTML = A.char(p.look, p.color, 'smug', { rest: 1 }); var o = g.on && g.on.b; while (o) { o.vphi += dir * -2.2; o.vs = -2.4; o = o.g_.on && o.g_.on.b; }
           } });
         });
         // (a mobile's arms: a bit of chain from the hook above to a ring that hangs beside it)
@@ -353,7 +353,7 @@ hopEl(S, who, 36);
     }
     return { lay: function () { rg.lay(); }, poke: function (i) { hopEl(S, i === P.by ? who : F[i] ? F[i].el : G[i]); },
       update: function (P) {
-        if (P.phase !== 'reveal') P.guessers.forEach(function (i) { var g = G[i]; if (!g) return; var on = P.locked.indexOf(i) >= 0; if (on && !g.classList.contains('lk')) { g.classList.add('lk'); if (P.big.indexOf(i) >= 0) g.classList.add('bigf'); S.sfx(P.big.indexOf(i) >= 0 ? 'gong' : 'clank', { vol: .4 }); stomp(S, pen, g); } setMood(g, P.players[i], on ? 'smug' : 'think'); });
+        if (P.phase !== 'reveal') P.guessers.forEach(function (i) { var g = G[i]; if (!g) return; var on = P.locked.indexOf(i) >= 0; if (on && !g.classList.contains('lk')) { g.classList.add('lk'); if (P.big.indexOf(i) >= 0) g.classList.add('bigf'); S.sfx(P.big.indexOf(i) >= 0 ? 'gong' : 'clank', { vol: .4 }); stomp(S, pen, g); S.at(1500, function () { if (g.mood === 'smug') g.firstChild.innerHTML = A.char(P.players[i].look, P.players[i].color, 'smug', { rest: 1 }); }); } setMood(g, P.players[i], on ? 'smug' : 'think'); });
         if (st !== P.phase) { st = P.phase; n.classList.toggle('asking', st === 'guess'); if (st === 'guess') guess(); if (st === 'reveal') S.at(80, function () { reveal(P); }); }
       } };
   };
@@ -461,7 +461,7 @@ hopEl(S, who, 36);
       n.appendChild(y.text ? el('div', { class: 'sp-clue' }, [y.ask ? el('small', { text: tie(y.ask) }) : null, el('b', { text: y.text })]) : el('div', { class: 'sp-clue pic' }, [y.ask ? el('small', { text: tie(y.ask) }) : null]));
       if (y.art && y.mode !== 'tv') { var s = Couch.artOf(y.art); if (s) n.querySelector('.sp-clue').appendChild(Couch.art(s, {})); else n.querySelector('.sp-clue').remove(); } else if (!y.text) { if (y.ask) n.querySelector('.sp-clue').classList.remove('pic'); else n.querySelector('.sp-clue').remove(); }
       var sc = scale(n, y, { drag: function (v, end) { if (!moved) { moved = true; go.disabled = false; sc.box.classList.add('mv'); } if (end) H.send({ t: 'draft', v: v, big: big }); } });
-      var bt = el('button', { type: 'button', class: 'sp-big', role: 'switch', 'aria-checked': 'false', onclick: function () { big = !big; bt.classList.toggle('on', big); bt.setAttribute('aria-checked', big); sc.hook.classList.toggle('big', big); Kit.haptic('medium'); Kit.sfx(big ? 'good' : 'tap'); if (moved) H.send({ t: 'draft', v: sc.val(), big: big }); } }, [el('span', { class: 'f', html: A.char(y.me.look, y.me.color, 'smug') }), el('span', { class: 't' }, [el('b', { text: 'Confident' }), el('span', { html: '<i class="up">×2</i><i class="dn">−' + fmt(window.WeighCore.LOSE * y.x) + '</i>' })])]);
+      var bt = el('button', { type: 'button', class: 'sp-big', role: 'switch', 'aria-checked': 'false', onclick: function () { big = !big; bt.classList.toggle('on', big); bt.setAttribute('aria-checked', big); sc.hook.classList.toggle('big', big); Kit.haptic('medium'); Kit.sfx(big ? 'good' : 'tap'); if (moved) H.send({ t: 'draft', v: sc.val(), big: big }); } }, [el('span', { class: 'f', html: A.char(y.me.look, y.me.color, 'smug', { rest: 1 }) }), el('span', { class: 't' }, [el('b', { text: 'Confident' }), el('span', { html: '<i class="up">×2</i><i class="dn">−' + fmt(window.WeighCore.LOSE * y.x) + '</i>' })])]);
       var go = el('button', { type: 'button', class: 'cp-go', disabled: true, html: Kit.icon('check') + '<span>Hang it</span>', onclick: function () { if (sent) return; sent = true; go.disabled = true; Kit.haptic('success'); Kit.sfx('pop'); sc.hook.classList.add('hop'); setTimeout(function () { H.send({ t: 'guess', v: sc.val(), big: big }); }, 260); } });
       n.appendChild(el('div', { class: 'cp-row' }, [bt, go])); return { timeUp: function () { if (!sent && moved) H.send({ t: 'draft', v: sc.val(), big: big }); } };
     }

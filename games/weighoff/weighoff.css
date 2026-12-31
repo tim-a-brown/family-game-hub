@@ -707,5 +707,5 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .wo-belt{position:absolute;left:12%;right:12%;bottom:3%;z-index:2;pointer-events:none;}.wo-belt svg{display:block;width:100%;height:auto;overflow:visible;}
 .hs-cr{position:absolute;left:50%;bottom:86%;width:56%;margin-left:-28%;z-index:2;pointer-events:none;}.hs-cr svg{display:block;width:100%;height:auto;overflow:visible;}
 .wide .hs-up > b{font-size:min(calc(var(--u)*4.4),28cqw);}.tall .hs-up > b{font-size:min(calc(var(--u)*2.7),27cqw);}
-/* The weights keep their hands to themselves: they pop out for a big reaction and are gone again with it */
+/* The weights keep their hands to themselves: they come out when a weight has something to say with them */
 .hv-a{animation:wohand .42s cubic-bezier(.3,1.7,.5,1) both;}@keyframes wohand{from{transform:scale(0);}to{transform:none;}}
