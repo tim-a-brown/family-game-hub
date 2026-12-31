@@ -1214,8 +1214,13 @@ Underlying principles for everything:
     one right edge (search row, ways to play, sections), each section is a panel the full width, one to a row, with the same columns
     (ten at most) and its pencil at the same place. Never lay two sections side by side again.
   - **A tile's star is measured from its player count** (Tim, 2026-12-30: "fav stars don't look proportional in any of the views"):
-    `.mt .fav`'s em is the count's, so the star is 1.36 of it, as bold, on its line, with its inset, at every tile's size; never give
-    either a size in px. `--pf` sizes the pair up on the front's largest tiles. The Home screen sheet's star (`.k-ord-star`) is drawn alike.
+    `.mt .fav`'s em is the count's, and the star near twice its height in the drawer ("make the fav stars bigger in the drawer
+    view", 2026-12-31) and 1.5 of it on the home page's larger tiles; never give either a size in px. `--pf` sizes the pair up on the
+    front's largest tiles. The Home screen sheet's star (`.k-ord-star`) is drawn alike.
+  - **The home page's own stars ask first** (Tim, 2026-12-31: "allow unfavoriting from the home screen with confirmation"): `unfavAsk`,
+    a sheet with the tile it is about, Remove and Keep, then Undo (`favOut`). Arranging's minus there asks the same. The drawer's
+    stars don't ask.
+  - A sheet over the home screen must not let go of what is stuck to it: `body` is `overflow:clip` under a `.k-scrim`, never hidden.
   - What the search or a filter finds is in the drawer, so using either opens it first.
 - **Small tiles and binder tabs** (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons
   appropriately so that the distinctive shapes and logos can be seen"; "a locked sidebar to jump to each section instead of
