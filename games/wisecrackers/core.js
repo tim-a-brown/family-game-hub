@@ -2,7 +2,7 @@
 // Rounds one and two: everybody writes punchlines in secret, two of them meet on the plates at a time, and everybody who
 // didn't write one of them gives a slice of cheese to the one they like. Last, the Big Dip: one setup for everybody, and
 // each person hands out a gold, a silver and a bronze slice.
-//   P_ALL: [[setup, three punchlines a computer player (or the store-bought box) may use], …]   {p} is somebody at the table
+//   P_ALL: [[setup, four punchlines a computer player (or the store-bought box) may use], …]   {p} is somebody at the table
 //   D_ALL: [[setup, punchlines…], …] for the Big Dip
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('../couch/core.js'), require('./data.js')); else root.WiseCore = make(root.CouchCore, root.WISE_DATA); })(typeof self !== 'undefined' ? self : this, function (C, D) {
   'use strict';
@@ -53,11 +53,13 @@
     if (j.d) { G.pot.ans[i] = text; G.pot.store[i] = store ? 1 : 0; } else { G.m[j.m].ans[j.s] = text; G.m[j.m].store[j.s] = store ? 1 : 0; }
     if (store && text) stat(G, i).store++;
   }
-  // A punchline from the box: one nobody at this plate has
-  function boxed(G, i, j) {
-    var pool = j.d ? D.dips[G.pot.q].slice(1) : D.prompts[G.m[j.m].q].slice(1);
+  // A punchline from the box: one nobody at this plate has. A computer player looks for one in its own sense of humor first
+  // (dry, silly or pun: the marks in data.js, where a line with none is as good for a dry one as for a silly one)
+  function boxed(G, i, j, wit) {
+    var row = j.d ? D.dips[G.pot.q] : D.prompts[G.m[j.m].q], pool = row.slice(1), mood = D.moods[row[0]];
     var taken = (j.d ? Object.keys(G.pot.ans).map(function (x) { return G.pot.ans[x]; }) : G.m[j.m].ans).map(C.norm);
     var ok = pool.filter(function (t) { return taken.indexOf(C.norm(t)) < 0; });
+    if (wit) { var is = function (m) { return ok.filter(function (t) { return mood[pool.indexOf(t)] === m; }); }, own = is(wit); if (!own.length && wit !== 'pun') own = is(''); if (own.length) ok = own; }
     if (!ok.length) ok = SPARE.filter(function (t) { return taken.indexOf(C.norm(t)) < 0; });
     return C.pick(ok.length ? ok : pool);
   }
@@ -161,7 +163,7 @@
   }
   function bot(G, i) {
     var n = need(G, i);
-    if (n === 'write') { var j = left(G, i)[0], k = G.jobs[i].indexOf(j); return { t: 'ans', j: k, a: boxed(G, i, j) }; }
+    if (n === 'write') { var j = left(G, i)[0], k = G.jobs[i].indexOf(j); return { t: 'ans', j: k, a: boxed(G, i, j, G.players[i].lv) }; }
     if (n === 'vote') return { t: 'vote', v: C.rnd(2) };
     if (n === 'dip') return { t: 'dip', v: C.shuffle(G.pot.order.filter(function (x) { return x !== i; })).slice(0, picks(G, i)) };
     return null;

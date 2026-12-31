@@ -46,7 +46,7 @@
         shelf.style.setProperty('--n', Math.max(1, ps.length)); shelf.classList.toggle('full', ps.length > (S.node.classList.contains('boxy') || S.tall() ? 6 : 8));
         ps.forEach(function (p, i) {
           var k = p.name + p.color, g = had[k];
-          if (!g) { g = had[k] = guy(p, 'happy', { cls: p.cpu ? 'bot' : '' }); shelf.appendChild(g); S.anim(g, [{ transform: 'translateY(-90vh) rotate(-200deg)' }, { transform: 'translateY(0) scale(1.2,.7)', offset: .62 }, { transform: 'translateY(-14%) scale(.94,1.08)', offset: .8 }, { transform: 'none' }], { duration: 760, delay: i * 40, easing: 'cubic-bezier(.4,0,.6,1)' }); S.at(460 + i * 40, function () { S.sfx(p.cpu ? 'tock' : 'crunch', { vol: .7 }); var m = S.mid(g); S.burst(m.x, m.y + m.h * .3, { shape: 'crumb', color: CRUMB, n: 9, speed: 22, size: .6, dir: -1.57, spread: 2.4 }); }); S.at(1300, function () { setMood(g, p, 'idle'); }); }
+          if (!g) { g = had[k] = guy(p, 'happy', { cls: p.cpu ? 'bot' : '' }); var wt = Couch.wit(p); if (wt) g.appendChild(wt); shelf.appendChild(g); S.anim(g, [{ transform: 'translateY(-90vh) rotate(-200deg)' }, { transform: 'translateY(0) scale(1.2,.7)', offset: .62 }, { transform: 'translateY(-14%) scale(.94,1.08)', offset: .8 }, { transform: 'none' }], { duration: 760, delay: i * 40, easing: 'cubic-bezier(.4,0,.6,1)' }); S.at(460 + i * 40, function () { S.sfx(p.cpu ? 'tock' : 'crunch', { vol: .7 }); var m = S.mid(g); S.burst(m.x, m.y + m.h * .3, { shape: 'crumb', color: CRUMB, n: 9, speed: 22, size: .6, dir: -1.57, spread: 2.4 }); }); S.at(1300, function () { setMood(g, p, 'idle'); }); }
           else { if (g.dataset.l !== p.look + '') { g.firstChild.innerHTML = A.char(p.look, p.color, 'happy'); g.mood = 'happy'; if (g.dataset.l) S.sfx('pop'); } setMood(g, p, 'idle'); }
           g.dataset.l = p.look; g.dataset.i = p.i; g.classList.toggle('cap', p === cap);
         });
@@ -391,6 +391,7 @@
     waits: { ready: 1, write: 1, vote: 1, dipvote: 1 }, hurry: { vote: 1, dipvote: 1 }, secret: { write: 1 },
     music: { lobby: 'wc_lobby', ready: 'wc_vote', write: 'wc_write', match: 'wc_vote', vote: 'wc_vote', tally: 'wc_vote', scores: 'wc_lobby', dip: 'wc_dip', dipvote: 'wc_dip', dipped: 'wc_dip', crown: 'wc_win', over: 'wc_win' },
     options: [
+      { id: 'humor', robot: true, each: true, deal: 'mix', label: 'Sense of humor', value: 'mix', choices: [['mix', 'Mixed', 'One dry, one silly, one full of puns, and round again.'], ['dry', 'Dry', 'Says it with a straight face.'], ['silly', 'Silly', 'The stranger, the better.'], ['pun', 'Puns', 'You will groan.']] },
       Couch.FAMILY,
       { id: 'rounds', label: 'Length', value: '2', choices: [['2', 'Full show', 'Two rounds of matchups, then the Big Dip. About 11 minutes with six.'], ['1', 'Short show', 'One round of matchups, then the Big Dip. About 6 minutes with six.']] },
       { id: 'timer', label: 'Writing time', value: '1', choices: [['1', '90 seconds', '90 seconds to write your punchlines.'], ['slow', '3 minutes', 'Twice as long, for younger players.'], ['0', 'No timer', 'The show waits until everyone is done.']] }

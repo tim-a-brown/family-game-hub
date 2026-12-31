@@ -1473,7 +1473,7 @@ Underlying principles for everything:
   Tic-Tac-Toe, Deal or No Deal, Backgammon, Candy Match, Scrabble, Axis & Allies, Lorcana (it replaced the menu's
   `lorc_hints`, read as the default) and Arvela (`G.hints`). Bridge keeps its own `aids`.
 - **Four computer skills** (Tim, 2026-11-27): every game with a `robot: true` option has Easy, Normal, Hard and Expert
-  (a game's own words keep their style but its last choice is Expert; ids kept, `expert` added last). Easy is weaker
+  (a game's own words keep their style but its last choice is Expert; ids kept, `expert` added last). Wisecrackers' robots have a sense of humor there instead. Easy is weaker
   than the Easy of before, Normal and Hard much as they were (Hard thinks a little less in the slowest board games, and
   where it was already near perfect it slips now and then), Expert stronger than the old Hard within about 2 to 3 s a
   move on a phone. In games ruled by luck (Crazy Eights, UNO, Canasta, Farkle, Yahtzee, Monopoly, Continuo) Expert is
@@ -1681,6 +1681,14 @@ Underlying principles for everything:
   Tim, hearing the same shout too often: "way too many 'total crumble!' quotes". So no line comes back in a game (`pick`: with
   none left the host stays quiet), no two lines for a moment open with the same words, and the big letters for a cracker
   that lost every vote take a different callout each time (`calls` in data.js, dealt by the core). Reword a line and it needs a new clip: `scripts/couch-voice.md`; `node scripts/couch-sim.js voice` lists what's missing.
+- **The robots** (Tim, 2026-12-31: "should there be difficulties for the weigh in and wisecrackers ai?", then "build the robot
+  changes too"): each keeps how it plays in `players[i].lv`, set in the setup's Who card (`robot: true, each: true`), one by one or
+  all together, and the lobby shows it as the same face on the TV and the phones (`Couch.wit`). One the captain adds gets what
+  the setup gave all of them (`lvAt`). Weigh Off has the four skills (`SKILL` in its core: how far a guess strays and when it
+  bets); their clues are as good at every skill, since a bad clue would spoil the round for people. Wisecrackers has senses of humor
+  instead, Dry, Silly, and Puns, with faces of their own (`BOT_WIT` in kit.js), and starts on Mixed (`deal: 'mix'`: the option's
+  others dealt out in turn). Every punchline in data.js is marked with its kind (`=` dry, `+` silly, `~` a pun), every setup has
+  at least one of each, and a robot takes one of its own kind while there is one nobody has used. Their votes stay random.
 - **Prompts** (`data.js`): the family-friendly ones come first (`nF`, `nP`, `nW`, `nR` mark where they end). With the
   switch off, up to half of a show comes from the grown-up ones. What was shown is kept by the hash of its words
   (`couch_seen_<id>`, merged across his devices in sync.js), and a show takes unseen prompts first, then the ones seen
@@ -1697,7 +1705,8 @@ Underlying principles for everything:
   answer's letters sit in the exact middle of the cracker's face (`.ck-t` makes up for each font's own offset), votes run in one
   row centered along the bottom edge, and a short last row of anything stands in the middle: crackers by `cols()`, people by
   `S.even(box)`, which also splits them into rows as equal as they go.
-- **Checks**: `node scripts/couch-sim.js` plays about 1,700 whole games of both with every table size.
+- **Checks**: `node scripts/couch-sim.js` plays about 1,900 whole games of both with every table size, then prints how
+  each skill guesses and how often a robot found a line of its own kind.
   `window.__couch` is the test hook (`tv`, `each`, `one`, `act`, `advance`, `hold`). TV keys: M mute, V the announcer, P pause, F full
   screen, N the next scene, Enter starts.
 

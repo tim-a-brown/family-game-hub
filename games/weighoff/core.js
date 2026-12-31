@@ -118,11 +118,14 @@
     }
     return false;
   }
+  // How a computer player guesses at each level: how far it can stray from the notch, and how often it bets when it is close
+  // and when it isn't (an easy one is sure of itself for no reason, an expert only when it is right)
+  var SKILL = { easy: { off: 82, bet: [.12, .3] }, normal: { off: 34, bet: [.16, .1] }, hard: { off: 21, bet: [.3, .02] }, expert: { off: 12, bet: [.45, 0] } };
   function bot(G, i) {
     var n = need(G, i);
     if (n === 'write') return { t: 'ans', a: mine(G, i).hint };
     if (n === 'draw') return { t: 'bd' };
-    if (n === 'guess') { var s = G.c[G.at].spot, off = (Math.random() + Math.random() + Math.random() - 1.5) * 34; return { t: 'guess', v: snap(Math.max(1, Math.min(99, s + off))), big: Math.random() < .14 }; }
+    if (n === 'guess') { var s = G.c[G.at].spot, k = SKILL[G.players[i].lv] || SKILL.normal, v = snap(Math.max(1, Math.min(99, s + (Math.random() + Math.random() + Math.random() - 1.5) * k.off))); return { t: 'guess', v: v, big: Math.random() < (Math.abs(v - s) <= 14 ? k.bet[0] : k.bet[1]) }; }
     return null;
   }
   function botWait(G) { return G.phase === 'make' ? [3000, 14000] : [2000, 7500]; }

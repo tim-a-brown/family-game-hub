@@ -69,6 +69,9 @@
 .wc-shelf{position:absolute;left:calc(var(--u)*2);right:calc(var(--u)*3);bottom:calc(var(--u)*7);display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:calc(var(--u)*2.2) calc(var(--u)*1.6);z-index:1;padding-right:calc(var(--u)*19);}
 .wc-shelf .wc-guy{width:min(calc(var(--u)*17),calc(var(--u)*(57.6/min(var(--n),4) - 1.7)));}
 .wc-shelf .wc-guy.bot{opacity:.92;}
+.wc-shelf .wc-guy > b{font-size:min(calc(var(--u)*var(--fs,2.3)),calc(104cqw/(var(--l,6)*.6 + 1.1)));}
+.wc-guy > .cz-wit.avatar{right:0;top:0;}
+.boxy .wc-guy > .cz-wit.avatar,.tall .wc-guy > .cz-wit.avatar{right:-3%;top:-3%;width:min(calc(var(--u)*4.6),38%);height:auto;aspect-ratio:1;}
 .wc-shelf .wc-guy.cap::before{content:"";position:absolute;top:calc(var(--u)*-3.4);left:50%;width:calc(var(--u)*5);height:calc(var(--u)*3.6);margin-left:calc(var(--u)*-2.5);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 36'%3E%3Cpath d='M4 32V8l11 10L25 4l10 14L46 8v24z' fill='%23ffc72c' stroke='%232a1410' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;z-index:2;}
 
 /* Get ready */
@@ -457,7 +460,7 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .tall .wc-dip .wc-foot{display:none;}
 .tall .wc-dip .wc-pot{left:calc(var(--u)*2);margin:0;width:calc(var(--u)*42);bottom:calc(var(--u)*-3);}
 .tall .wc-tray.two .wc-guy{width:calc(var(--u)*8);}
-.wide .wc-shelf.full .wc-sn{width:calc(var(--u)*17);}
+.wide .wc-shelf.full .wc-sn{width:calc(var(--u)*17);}.wide .wc-shelf.full .wc-guy > b{font-size:min(calc(var(--u)*var(--nm)),calc(var(--u)*20.4/(var(--l,6)*.56 + 1)));}
 .wide .wc-write .wc-say{right:-3%;max-width:calc(var(--u)*23.5);}
 .wide .wc-write .wc-say::after{right:calc(var(--u)*9);}
 /* (a matchup leaves the right-hand side to him and what he says) */
@@ -645,6 +648,8 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .wide .wc-crown.many .wc-card:nth-child(n+2){display:none;}
 .boxy .wc-shelf.full .wc-guy{width:24.9%;}.boxy .wc-shelf.full .wc-sn{width:min(calc(var(--u)*15),100%);}
 .wide .wc-code i{font-size:calc(var(--u)*3.9) !important;}
-.boxy .wc-shelf.full .wc-guy > b{font-size:min(calc(var(--u)*4),calc(var(--u)*15.4/(var(--l,6)*.56 + 1)));}
+.boxy .wc-shelf.full .wc-guy > b{font-size:min(calc(var(--u)*4),calc(var(--u)*12.6/(var(--l,6)*.56 + 1)));}
 .boxy .wc-match .wc-setup{left:calc(var(--u)*5);width:calc(100% - var(--u)*26);}
 .boxy .wc-dip .wc-setup{left:calc(var(--u)*17.5);margin-left:0;width:calc(100% - var(--u)*35);}
+/* up to eight at the door of an iPad on its end: two rows of big ones */
+.squat .wc-shelf:not(:has(> :nth-child(9))) .wc-guy.wc-guy{width:min(calc(var(--u)*13),calc(var(--u)*56/min(var(--n),4)));}
