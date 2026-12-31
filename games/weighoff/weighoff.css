@@ -700,3 +700,12 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .wo-pays b{transition:filter .25s,opacity .25s;}.wo-pays .wait{filter:saturate(.62) brightness(.86);}
 .wo-pays .off.lit{filter:none;background:#fffdf6 !important;}.wo-pays .off.lit span{opacity:1;font-size:1em;}
 .wo-fl > b.amt.sure{background:var(--ink);color:#fcc54f;box-shadow:0 0 0 calc(var(--u)*.3) #fcc54f;}.wo-fl > b.amt.sure.t-close{color:#5fd3c6;box-shadow:0 0 0 calc(var(--u)*.3) #5fd3c6;}
+/* Pops of detail (Tim, 2026-12-31: "fun animations and little pops of detail"): the points strip flips up in flaps, whoever is
+   being paid stands in the light, a belt for the confident, and a crown that hops to a new leader */
+.wo-pays b{position:relative;}.wo-pays .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;}
+.wo-clue .jb.wo-fl{transition:filter .22s;}.wo-clue.paying .jb.wo-fl:not(.lit){filter:brightness(.76) saturate(.7);}.wo-clue .wo-pen .wo-fl > b{transition:opacity .22s;}.wo-clue.paying .wo-pen .wo-fl:not(.lit) > b:not(.amt){opacity:.5;}
+.wo-belt{position:absolute;left:12%;right:12%;bottom:3%;z-index:2;pointer-events:none;}.wo-belt svg{display:block;width:100%;height:auto;overflow:visible;}
+.hs-cr{position:absolute;left:50%;bottom:86%;width:56%;margin-left:-28%;z-index:2;pointer-events:none;}.hs-cr svg{display:block;width:100%;height:auto;overflow:visible;}
+.wide .hs-up > b{font-size:min(calc(var(--u)*4.4),28cqw);}.tall .hs-up > b{font-size:min(calc(var(--u)*2.7),27cqw);}
+/* The weights keep their hands to themselves: they pop out for a big reaction and are gone again with it */
+.hv-a{animation:wohand .42s cubic-bezier(.3,1.7,.5,1) both;}@keyframes wohand{from{transform:scale(0);}to{transform:none;}}

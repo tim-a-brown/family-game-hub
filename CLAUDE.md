@@ -1705,12 +1705,14 @@ Underlying principles for everything:
   soft (wide low-contrast rays, a faint tile wall), and a beaten cracker's pieces are swept away after two seconds so the names are clear.
 - **Weigh Off's art** (`weighoff/art.js`, redrawn 2026-12-31; Tim: "improve on the walrus and weight designs to make them look more
   professional too"): one outline weight, light from the top left. `solid()` gives a shape its outline, a rim of light and a shaded far side; `shade()`
-  mixes the darker color toward violet, so no color goes gray. Weights have gloves, boots, and lids; `BROW` says which have room for eyebrows.
+  mixes the darker color toward violet, so no color goes gray. Weights have boots and lids, and no hands (Tim: "do we
+  need the hands on the weights?"): two stubby ones in the body's color pop out only for win, happy, and shock; `BROW` says which have room for eyebrows.
   The ring stays at (50, 9), where the hooks hold it. Check a change in every mood and at 38px, in white, tan, and orange too.
-- **Weigh Off's points** (`PAY`; Tim: "i think it scales smaller the farther you get from the right answer"): on the notch
-  1,000, then 750, 500, 350, 250, 150, 100, 75, 50, and 25 at nine off. A confident guess adds 1,000 on the notch or next
-  to it and loses 500 when it misses by more than one. Round 3 doubles everything. Nobody goes below zero. The clue's
-  author earns up to 1,000 by the share of guesses within a notch.
+- **Pops of detail in both party games** (Tim, 2026-12-31, on clips he sent: "fun animations and little pops of detail"): one thing at a
+  time, and still while there is something to read. In couch.js: `S.antics(list, {gap, act})` has one player fidget now and then (never while
+  the host talks), `S.fling()` sends something small over in an arc, `S.flash()` is a flashbulb behind everything, and `S.burst` knows `coil`,
+  `bolt`, `puff`, and `glint`. Weigh Off: `stomp()`, `nudge()`, `rg.cross`, `spot()`, the belt, and the crown that changes heads. Wisecrackers:
+  `jolt()`, `hatToss()`, `butter()` (only where the name and the points leave it room), and the crack. All of it is off with reduced motion.
 - **What every notch pays** (Tim, 2026-12-31: "when the correct answer is revealed, show all of the scoring that each answer
   gets along the scale"): the moment the answer is known a strip unrolls along the top of the beam from the answer outward
   (`rg.pays`, `.wo-pays`), the round's doubling included. The two signs rise for it, and on a wide screen the clue draws up (`.pts`).

@@ -3,8 +3,10 @@
 // Hal, the walrus strongman; beam(W, h, no): the scale's beam, W units long, its ten notches numbered (see below).
 // How they are drawn (Tim, 2026-12-31: "improve on the walrus and weight designs to make them look more professional too"):
 // one heavy outline around everything and a thinner one inside; light from the upper left, so each body has a lit rim there
-// and a shade that follows its own edge at the lower right (solid()); arms and legs are tubes in the body's color with white
-// gloves and boots, thick enough to read on a hook across a room (limb()).
+// and a shade that follows its own edge at the lower right (solid()); legs are tubes in the body's color
+// with boots, thick enough to read on a hook across a room (limb()). The arms are tucked away (Tim, 2026-12-31: "do we
+// need the hands on the weights?"): the face does the talking, and two stubby ones in the body's own color pop out only
+// for win, happy and shock.
 (function () {
   'use strict';
   var K = '#2c2a55', uid = 0, O = ' stroke="' + K + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
@@ -48,7 +50,7 @@
       return { f: [44, 38], a: [26, 69, 80, 66], b: p('M22 22C15 19 15 12 21 13 21 6 29 5 31 11 35 9 37 12 35 17z', q, sw(3.800)) + solid('M44 13C62 13 71 26 70 39 70 46 67 50 66 54 76 58 84 53 95 48 99 74 86 90 60 90 32 90 14 81 14 65 14 56 20 50 26 47 20 43 16 37 16 30 16 20 28 13 44 13z', q, d, null, 7) +
         p('M56 63C66 57 79 60 83 69 76 79 61 80 53 72z', d, sw(3)) + ln('M62 70q6 3 12-1', e, 2.200), m: p('M27 46C36 50 52 50 61 46 65 53 56 60 44 60S23 53 27 46z', '#ff9d51', sw(3.400)) + ln('M29 51C38 55 50 55 59 51', '#bc6131', 2.200) + ln('M33 48.500q5 1.400 9 1.600', '#ffd2a2', 1.800) }; },
     /* barrel */ function (q, l, d, e) {
-      var B = 'M27 15H73C86 35 86 70 73 90H27C14 70 14 35 27 15z', id = 'so' + (++uid);
+      var B = 'M27 15H73C86 35 86 70 73 90H27C14 70 14 35 27 15z', id = 'brl' + (++uid);
       return { f: [50, 57], a: [16, 58, 84, 58], b: solid(B, q, d, ln('M39 14C34 38 34 66 39 91M61 14C66 38 66 66 61 91', d, 2.600) + ln('M26 48q-1 6 0 12M74 44q1 6 0 10', d, 2), 7) + '<clipPath id="' + id + '"><path d="' + B + '"/></clipPath><g clip-path="url(#' + id + ')">' +
         '<path d="M10 24Q50 32 90 24V33.500Q50 41.500 10 33.500zM10 74Q50 82 90 74V83.500Q50 91.500 10 83.500z" fill="' + ST + '"' + sw(3) + '/><path d="M62 28.500Q76 28 90 24V33.500Q76 37 62 38zM62 78.500Q76 78 90 74V83.500Q76 87 62 88z" fill="' + SD + '"/><path d="M10 24Q50 32 90 24M10 33.500Q50 41.500 90 33.500M10 74Q50 82 90 74M10 83.500Q50 91.500 90 83.500" fill="none"' + sw(3) + '/></g>' + ln(B, K, 4.200) + c(28, 32, 1.600, K, '') + c(72, 32, 1.600, K, '') + c(28, 82, 1.600, K, '') + c(72, 82, 1.600, K, '') }; }
   ];
@@ -57,22 +59,21 @@
   // o.crown, o.legs === false (hanging by its ring, legs dangling as they please)
   function char(look, col, m, o) {
     m = m || 'idle'; o = o || {}; var l = mix(col, .4, 1), d = shade(col, .26), dd = shade(col, .5), g = HEAVY[look % 12](col, l, d, dd), a = g.a, up = m === 'win' || m === 'shock', tc = shade(col, .1), W = 5.400;
-    // where each hand goes: [x, y, the arm's bend x, y, which way it points, how it is held]
-    var L = m === 'win' ? [a[0] - 10, a[1] - 31, a[0] - 20, a[1] - 6, -14, 'fist'] : m === 'shock' ? [a[0] - 12, a[1] - 25, a[0] - 18, a[1], -28, 'open'] : m === 'happy' ? [a[0] - 14, a[1] - 24, a[0] - 18, a[1] - 1, -26, 'open'] : m === 'sleep' || m === 'sad' ? [a[0] - 7, a[1] + 21, a[0] - 12, a[1] + 6, 186, 'fist'] : [a[0] - 4, a[1] + 17, a[0] - 24, a[1] + 8, 108, 'fist'];
-    var R = m === 'win' ? [a[2] + 10, a[3] - 31, a[2] + 20, a[3] - 6, 14, 'fist'] : m === 'shock' ? [a[2] + 12, a[3] - 25, a[2] + 18, a[3], 28, 'open'] : m === 'think' ? [g.f[0] + 17, g.f[1] + 20, a[2] + 12, a[3] + 24, -46, 'fist'] : m === 'smug' || m === 'happy' ? [a[2] + 4, a[3] + 17, a[2] + 24, a[3] + 8, -108, 'fist'] : m === 'sleep' || m === 'sad' ? [a[2] + 7, a[3] + 21, a[2] + 12, a[3] + 6, 174, 'fist'] : [a[2] + 8, a[3] + 19, a[2] + 14, a[3] + 5, 170, 'fist'];
-    if (m === 'idle') L = [a[0] - 8, a[1] + 19, a[0] - 14, a[1] + 5, 190, 'fist'];
-    if (up || m === 'happy') {   // the anvil's horn and the duck's head are where a hand would wave, so theirs go wide of them
-      if (look % 12 === 1) { L = [1, 50, 12, 66, -52, L[5]]; if (up) R = [102, 39, 98, 58, 18, R[5]]; }
-      if (look % 12 === 10) L = [5, 46, 8, 66, -24, L[5]];
+    // where each hand goes: [x, y, the arm's bend x, y]
+    var out = up || m === 'happy', L = m === 'win' ? [a[0] - 8, a[1] - 25, a[0] - 15, a[1] - 6] : m === 'shock' ? [a[0] - 12, a[1] - 18, a[0] - 14, a[1] - 2] : [a[0] - 13, a[1] - 14, a[0] - 13, a[1] - 1];
+    var R = m === 'win' ? [a[2] + 8, a[3] - 25, a[2] + 15, a[3] - 6] : m === 'shock' ? [a[2] + 12, a[3] - 18, a[2] + 14, a[3] - 2] : [a[2] + 13, a[3] - 14, a[2] + 13, a[3] - 1];
+    if (out) {   // the anvil's horn and the duck's head are where a hand would wave, so theirs go wide of them
+      if (look % 12 === 1) { L = [6, 54, 16, 64]; R = up ? [99, 42, 96, 58] : [97, 50, 94, 60]; }
+      if (look % 12 === 10) L = [6, 53, 9, 66];
     }
-    var fx = g.f[0], fy = g.f[1], tip = m === 'think';
+    var fx = g.f[0], fy = g.f[1];
+    function arm(x, y, H) { return '<g class="hv-a" style="transform-origin:' + x + 'px ' + y + 'px">' + limb(x, y, H[2], H[3], H[0], H[1], tc, 6.4) + c(H[0], H[1], 4.6, tc, sw(3.4)) + limb(x, y, H[2], H[3], H[0], H[1], tc, 6.4).replace(/^<path[^>]*\/>/, '') + '</g>'; }
     return '<svg class="hv" viewBox="0 0 100 100" aria-hidden="true"><g class="hv-b">' + ln('M50 84V94Q50 100 56 98', K, 7.200) + ln('M50 84V94Q50 100 56 98', ST, 3.200) +
       '<g class="hv-l">' + limb(36, 84, 35, 88, 35, 91, tc, W) + limb(64, 84, 65, 88, 65, 91, tc, W) + boot(35, -1, dd, K) + boot(65, 1, dd, K) + '</g>' +
       '<circle cx="50" cy="9" r="6.200" fill="none" stroke="' + K + '" stroke-width="7.800"/><circle cx="50" cy="9" r="6.200" fill="none" stroke="' + ST + '" stroke-width="4.200"/>' + ln('M45.500 5.200Q47.500 3 50 2.800', '#fff', 1.800) + ln('M50 18V' + (look % 12 === 7 ? 30 : 20), K, 9) + ln('M50 17V' + (look % 12 === 7 ? 30 : 20), ST, 4) +
-      limb(a[0] + 4, a[1], L[2], L[3], L[0], L[1], tc, W) + (tip ? '' : limb(a[2] - 4, a[3], R[2], R[3], R[0], R[1], tc, W)) + g.b +
+      (out ? arm(a[0] + 4, a[1], L) + arm(a[2] - 4, a[3], R) : '') + g.b +
       '<g>' + [-1, 1].map(function (k) { return el(fx + k * 19, fy + 8, 4.600, 3, m === 'sleep' ? d : '#ff7880', ' opacity="' + (up || m === 'happy' ? .5 : .32) + '"'); }).join('') + eyes(m, fx, fy - 6, 1, shade(col, .16)) + (BROW[look % 12] ? brows(m, fx, fy - 6) : '') + (g.m && m !== 'win' && m !== 'shock' ? g.m : g.m ? '<g transform="translate(0 2)">' + g.m + '</g>' : mouth(m, fx, fy + 11)) + '</g>' +
-      (tip ? limb(a[2] - 3, a[3], R[2], R[3], R[0], R[1], tc, W) : '') + glove(L[0], L[1], L[4], L[5], 1) + glove(R[0], R[1], R[4], R[5], -1) +
-      (m === 'sad' ? '<path d="M' + (fx + 21) + ' ' + (fy - 1) + 'q6 9 0 12-7-3 0-12z" fill="#97dcff"' + sw(2.600) + '/>' : '') +
+            (m === 'sad' ? '<path d="M' + (fx + 21) + ' ' + (fy - 1) + 'q6 9 0 12-7-3 0-12z" fill="#97dcff"' + sw(2.600) + '/>' : '') +
       (o.crown ? p('M31 20L28-3 40 7 50-9 60 7 72-3 69 20z', '#fdd55c', sw(4)) + p('M31 13H69L69 20H31z', '#f1a941', '') + p('M31 20L28-3 40 7 50-9 60 7 72-3 69 20z', 'none', sw(4)) + c(50, 11, 3.800, '#e65d47', sw(2.600)) + c(28, -3, 2.800, '#fff3d6', sw(2.400)) + c(72, -3, 2.800, '#fff3d6', sw(2.400)) + c(50, -9, 2.800, '#fff3d6', sw(2.400)) : '') + '</g></svg>';
   }
 

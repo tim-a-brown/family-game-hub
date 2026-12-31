@@ -94,6 +94,11 @@
       drop: function (c, p) { c.fillStyle = p.c; c.beginPath(); c.arc(0, 0, p.s, 0, 7); c.fill(); },
       star: function (c, p) { c.fillStyle = p.c; c.beginPath(); for (var i = 0; i < 10; i++) { var r = i % 2 ? p.s * .45 : p.s, a = i * Math.PI / 5; c.lineTo(Math.sin(a) * r, -Math.cos(a) * r); } c.closePath(); c.fill(); },
       ring: function (c, p) { c.strokeStyle = p.c; c.lineWidth = p.s * .3; c.beginPath(); c.arc(0, 0, p.s * (1 + (1 - p.l / p.L) * 3), 0, 7); c.stroke(); },
+      // a bit of a machine (a coil, a bolt), a puff that swells as it thins out, and a glint: four points that open and shut
+      coil: function (c, p) { c.strokeStyle = p.c; c.lineWidth = Math.max(1.2, p.s * .24); c.lineCap = 'round'; c.beginPath(); for (var i = 0; i <= 24; i++) { var q = i / 24 * 6 * Math.PI, x = (i / 24 - .5) * p.s * 3 + Math.sin(q) * p.s * .3, y = Math.cos(q) * p.s * .7; if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); },
+      bolt: function (c, p) { c.fillStyle = p.c; c.beginPath(); for (var i = 0; i < 6; i++) { var a = i * Math.PI / 3; c.lineTo(Math.cos(a) * p.s, Math.sin(a) * p.s); } c.closePath(); c.moveTo(p.s * .42, 0); c.arc(0, 0, p.s * .42, 0, 6.3, true); c.fill('evenodd'); },
+      puff: function (c, p) { var k = 1 - p.l / p.L; c.globalAlpha *= .75 * (1 - k); c.fillStyle = p.c; c.beginPath(); c.arc(0, 0, p.s * (1 + k * 1.8), 0, 7); c.fill(); },
+      glint: function (c, p) { var r = p.s * Math.sin(Math.PI * Math.min(1, p.l / p.L)) * 2.4; c.globalAlpha = 1; c.rotate(-p.a); c.fillStyle = p.c; c.beginPath(); for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4, q = i % 2 ? r * .2 : r; c.lineTo(Math.sin(a) * q, -Math.cos(a) * q); } c.closePath(); c.fill(); },
       fur: function (c, p) { c.strokeStyle = p.c; c.lineWidth = Math.max(1, p.s * .28); c.lineCap = 'round'; c.beginPath(); c.moveTo(-p.s, 0); c.quadraticCurveTo(0, -p.s * .7, p.s, 0); c.stroke(); }
     };
     function burst(x, y, o) {
@@ -143,6 +148,28 @@
           // "there, a little past, and back" is a spring: let it be a real one, with every wave of the settling
           if (Array.isArray(kf) && kf.length === 3 && !arguments[2].easing && kf[1].offset >= .55 && !/scale/.test(kf[1].transform || '') && kf[0].opacity == null) { kf = [kf[0], kf[2]]; o.easing = CouchJuice.spring(.5, 2.6); o.duration *= 2.1; }
           return e.animate(kf, o);
+        },
+        // Somebody fidgets while everybody waits: one at a time, now and then, and never while the host is talking.
+        // list(): the elements that may (what is drawn, inside whatever holds its place)
+        antics: function (list, o) {
+          if (calm) return; o = o || {}; var S = this, was = null, MV = [
+            [[{ transform: 'none' }, { transform: 'rotate(-9deg) translateX(-4%)', offset: .25 }, { transform: 'rotate(-9deg) translateX(-4%)', offset: .45 }, { transform: 'rotate(9deg) translateX(4%)', offset: .65 }, { transform: 'rotate(9deg) translateX(4%)', offset: .85 }, { transform: 'none' }], 1500, ''],
+            [[{ transform: 'none' }, { transform: 'scale(1.1,.84)', offset: .2 }, { transform: 'translateY(-24%) scale(.94,1.1)', offset: .45 }, { transform: 'scale(1.12,.86)', offset: .72 }, { transform: 'none' }], 620, 'boing'],
+            [[{ transform: 'none' }, { transform: 'scale(.93,1.13)', offset: .4 }, { transform: 'scale(.93,1.13)', offset: .6 }, { transform: 'scale(1.09,.9)', offset: .8 }, { transform: 'none' }], 1300, ''],
+            [[0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return { transform: i % 8 ? 'translateX(' + (i % 2 ? 3 : -3) + '%) rotate(' + (i % 2 ? 2 : -2) + 'deg)' : 'none' }; }), 520, '']];
+          (function next(first) { S.at((first ? 2600 : 0) + (o.gap || 2600) * (.7 + Math.random() * .8), function () {
+            var l = node.querySelector('.tk') ? [] : [].filter.call(list(), function (e) { return e && e !== was && e.isConnected && !e.closest('.zz') && !(e.getAnimations && e.getAnimations().some(function (a) { return a.playState === 'running' && !a.animationName; })); });
+            if (l.length) { var e = was = l[Math.floor(Math.random() * l.length)]; if (o.act && Math.random() < (o.odds || .5)) o.act(e); else { var m = MV[Math.floor(Math.random() * MV.length)]; S.anim(e, m[0], { duration: m[1], easing: 'ease-in-out', fill: 'none' }); if (m[2]) S.sfx(m[2], { vol: .12, rate: 1.4 }); } }
+            next();
+          }); })(true);
+        },
+        // a flashbulb, somewhere at the sides, behind everything there is to read
+        flash: function (n) { if (calm) return; var side = Math.random() < .5, e = el('i', { class: 'cz-flash', html: '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10 1.4-1.4 10 0 1.4 1.4 0 10-1.4 1.4-10 0-1.4-1.4z" fill="#fff"/></svg>', style: { left: (side ? 2 + Math.random() * 16 : 82 + Math.random() * 16) + '%', top: 14 + Math.random() * 44 + '%', width: U * (8 + Math.random() * 6) + 'px' } }); n.insertBefore(e, n.firstChild); e.animate([{ transform: 'translate(-50%,-50%) scale(0)' }, { transform: 'translate(-50%,-50%) scale(1)', offset: .35 }, { transform: 'translate(-50%,-50%) scale(0) rotate(30deg)' }], { duration: 340, fill: 'both' }); this.at(360, function () { e.remove(); }); },
+        // Something small goes over in an arc from one spot to another (points on the stage, w wide), and hit() when it is there
+        fling: function (n, html, cls, a, b, o) {
+          o = o || {}; var e = el('div', { class: 'cz-fling ' + (cls || ''), html: html, style: { width: (o.w || U * 5) + 'px' } }), T = o.T || 620, up = o.up == null ? U * 14 : o.up, S = this, l = []; if (calm) { if (o.hit) o.hit(); return; } n.appendChild(e);
+          for (var i = 0; i <= 12; i++) { var k = i / 12; l.push({ transform: 'translate(' + (a.x + (b.x - a.x) * k).toFixed(1) + 'px,' + (a.y + (b.y - a.y) * k - up * 4 * k * (1 - k)).toFixed(1) + 'px) translate(-50%,-50%) rotate(' + ((o.spin || 0) * k).toFixed(0) + 'deg) scale(' + (o.z == null ? 1 : 1 + (o.z - 1) * k).toFixed(3) + ')' }); }
+          e.animate(l, { duration: T, fill: 'both' }); S.at(T, function () { if (!o.keep) e.remove(); if (o.hit) o.hit(e); }); return e;
         },
         world: function (n, q) { return CouchJuice.world(this, n, q); },
         burst: burst, mid: mid, left: function () { return dl ? Math.max(0, dl - Date.now()) : 0; }, art: art,
@@ -329,7 +356,7 @@
       function turn(d) { var l = Y.me.look, t = Y.lobby.taken; for (var k = 0; k < D.looks; k++) { l = (l + d + D.looks) % D.looks; if (t.indexOf(l) < 0 || l === Y.me.look) break; } Y.me.look = l; Kit.sfx('pop'); Kit.haptic('light'); paint(Y, d); send({ t: 'look', v: l }); }
       var Y = y, was = -1;
       function paint(q, d) {
-        Y = q; if (was !== q.me.look + q.me.color) { was = q.me.look + q.me.color; ch.style.setProperty('--c', q.me.color); ch.innerHTML = D.char(q.me.look, q.me.color, 'happy'); if (d && !calm) ch.firstChild.animate([{ transform: 'translateX(' + d * 60 + '%) rotate(' + d * 20 + 'deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.4,.4,1)' }); }
+        Y = q; if (was !== q.me.look + q.me.color) { was = q.me.look + q.me.color; ch.style.setProperty('--c', q.me.color); ch.innerHTML = D.char(q.me.look, q.me.color, D.rest || 'happy'); if (d && !calm) ch.firstChild.animate([{ transform: 'translateX(' + d * 60 + '%) rotate(' + d * 20 + 'deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.4,.4,1)' }); }
         nm.textContent = q.me.name;
         var lb = q.lobby; row.innerHTML = '';
         lb.players.forEach(function (p) { var s = el('span', { class: p.gone ? 'gone' : '', style: { '--c': p.color }, title: p.name, html: D.char(p.look, p.color, 'idle') }), f = wit(p); if (f) s.appendChild(f); row.appendChild(s); });
@@ -352,7 +379,7 @@
         if (b.classList.contains('hit')) return; b.classList.add('hit'); Kit.haptic('success'); Kit.sfx('pop');
         setTimeout(function () { send({ t: 'ready' }); }, 120); setTimeout(function () { if (b.isConnected) b.classList.remove('hit'); }, 1600);
       }
-      var b = el('button', { type: 'button', class: 'cp-rdy', style: { '--c': y.me.color }, 'aria-label': 'I’m ready', onclick: go }, [el('span', { class: 'cp-rf', html: D.char(y.me.look, y.me.color, 'happy') }), el('b', { text: 'Ready!' })]);
+      var b = el('button', { type: 'button', class: 'cp-rdy', style: { '--c': y.me.color }, 'aria-label': 'I’m ready', onclick: go }, [el('span', { class: 'cp-rf', html: D.char(y.me.look, y.me.color, D.rest || 'happy') }), el('b', { text: 'Ready!' })]);
       b.addEventListener('pointerdown', function (e) { if (!e.button) go(); });
       n.appendChild(b); return {};
     },
@@ -609,7 +636,7 @@
     if (auto) { connect(code, s.name, s.look); return; }
     var look = s && s.look != null ? s.look : C.rnd(D.looks), col = '#ffffff', box = zone.querySelector('.cz-pad'); box.classList.add('up');
     var ch = el('button', { type: 'button', class: 'cp-char', 'aria-label': 'Make my character jump', onclick: function () { hop(ch); } });
-    function paint(d) { ch.innerHTML = D.char(look, D.colors ? D.colors[look % D.colors.length] : Kit.color(look), 'happy'); ch.style.setProperty('--c', D.colors ? D.colors[look % D.colors.length] : Kit.color(look)); if (d && !calm) ch.firstChild.animate([{ transform: 'translateX(' + d * 60 + '%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 240); }
+    function paint(d) { ch.innerHTML = D.char(look, D.colors ? D.colors[look % D.colors.length] : Kit.color(look), D.rest || 'happy'); ch.style.setProperty('--c', D.colors ? D.colors[look % D.colors.length] : Kit.color(look)); if (d && !calm) ch.firstChild.animate([{ transform: 'translateX(' + d * 60 + '%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 240); }
     function turnL(d) { look = (look + d + D.looks) % D.looks; Kit.sfx('pop'); Kit.haptic('light'); paint(d); }
     var inp = el('input', { class: 'cp-in name', type: 'text', maxlength: 14, placeholder: 'Your name', autocapitalize: 'words', autocomplete: 'off', enterkeyhint: 'go', 'data-osk': 'name', 'aria-label': 'Your name' }); inp.value = myName().slice(0, 14);
     var go = el('button', { type: 'button', class: 'cp-go big', html: icon('play') + '<span>Jump in</span>', onclick: function () { var n = C.clean(inp.value, 14); if (!n) { inp.focus(); inp.classList.add('nudge'); setTimeout(function () { inp.classList.remove('nudge'); }, 500); return; } Kit.haptic('success'); Kit.sfx('good'); inp.blur(); if (!myName()) try { localStorage.setItem('my_name', n); } catch (e) {} form.remove(); connect(code, n, look); } });

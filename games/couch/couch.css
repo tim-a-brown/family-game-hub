@@ -227,9 +227,14 @@ html.k-kb .cp-join :is(.cp-logo,.cp-pick){display:none;}
 }
 @media (max-width:360px){.cp-go{padding:0 14px !important;font-size:1.2rem !important;}.cp-go.big{font-size:1.24rem !important;}}
 @media (max-height:640px) and (orientation:portrait){html.k-kb textarea.cp-in{height:3.5em;padding:11px 14px;}}
+/* (no transitions at all: even one of a hundredth of a millisecond makes a size that was just set read as the old one, and text gets
+   fitted wrong) */
+.cz.calm *{transition:none !important;}
 .cz.calm *{animation-duration:.01s !important;animation-delay:0s !important;animation-iteration-count:1 !important;}
 .cz.calm .cz-busy i{animation:czspin 2.4s linear infinite !important;}
 /* The physics layer (juice.js): cords on a canvas, and bodies that stand on a point */
+.cz-flash{position:absolute;z-index:0;pointer-events:none;}.cz-flash svg{display:block;width:100%;height:auto;}
+.cz-fling{position:absolute;left:0;top:0;z-index:38;pointer-events:none;will-change:transform;}.cz-fling svg{display:block;width:100%;height:auto;overflow:visible;}
 .cz-cords{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;}
 .jb{position:absolute !important;left:0;top:0;width:var(--jw);margin:calc(var(--jw)*-1) 0 0 calc(var(--jw)/-2);transform-origin:50% 100%;will-change:translate,rotate,scale;}
 /* An iPad on its side with the keyboard up: the prompt steps down so it never touches the top or the button the keys */

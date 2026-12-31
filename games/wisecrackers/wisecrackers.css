@@ -681,3 +681,12 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .wide .wc-ck.g .wc-pts{top:auto;bottom:-17%;height:max-content;}
 .wide .wc-grid > :last-child .wc-pts{right:30%;}
 .wide .wc-ck.g.top .wc-pts{bottom:-25%;}
+/* Pops of detail (Tim, 2026-12-31: "fun animations and little pops of detail"): the toaster heats up as it fills, butter melts
+   on the cracker that won, the other one cracks at its corner, and the Big Cheese can throw his hat */
+.wc-prop .ht{opacity:var(--q,.12);transition:opacity .3s;}
+.ck-btr{position:absolute;top:calc(var(--u)*-1.6);z-index:3;pointer-events:none;translate:-50% 0;}.ck-btr svg{display:block;width:100%;height:auto;overflow:visible;}
+.bt-m{transform:scale(.55,.2);transform-box:fill-box;transform-origin:50% 0;transition:transform 1.4s cubic-bezier(.3,.6,.3,1);}.wc-ck.btr .bt-m{transform:none;}
+.ck-crk{position:absolute;bottom:1.5%;width:calc(var(--u)*8);z-index:2;pointer-events:none;}.ck-crk.r{right:1.5%;}.ck-crk.l{left:1.5%;}.ck-crk.l svg{transform:scaleX(-1);}.ck-crk svg{display:block;width:100%;height:auto;}
+.ck-crk path{stroke-dasharray:100;animation:wccrk .3s ease-out both;}@keyframes wccrk{from{stroke-dashoffset:100;}to{stroke-dashoffset:0;}}
+.wc-ck.won .ck-b{filter:brightness(1.06) saturate(1.12) drop-shadow(0 calc(var(--u)*1) 0 rgba(94,48,24,.42));transition:filter .5s;}
+.bc-h{transform-box:view-box;transform-origin:56px 58px;}
