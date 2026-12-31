@@ -1701,6 +1701,15 @@ Underlying principles for everything:
 - **Weigh Off's points** (Tim, 2026-12-31, from two clips he sent: "match the point scale and behavior"): `PAY` in core.js is 1,000 on the notch, 500 beside it, then 350, 200, 150, 100, 50
   and 25; confident doubles the first two and costs 500 anywhere else. `when()` is the one timetable of a reveal, for the show, the phones and the clock: the answer, then the guesses paid
   nearest first, confidence before points. Gold is on the notch, teal is beside it, and everything else is plain, on the strip, the name plates, the phones and in High Scores.
+- **The Big Dip's votes** (Tim, 2026-12-31: "quiplash allows you to vote as many times as you want for an answer instead of gold/silver/bronze"): a tap throws a
+  slice, as many as anybody likes, all at one answer or spread around, and a minus takes one back. The answers share 3,000 points (`DIP`), and what one
+  person throws adds up to one vote however fast they tap (`dipped()`), so the cracker on the phone fills by share. Slices are sent as they are thrown
+  (`act` answers `'show'`: only the TV repaints, where the thrower tosses them to the Big Cheese), so they count without Done, and `pub` never says at which answer.
+- **Superlatives** (Tim, 2026-12-31: "have superlatives (and why in small text) for all players and scroll through them"): `supers()` in Wisecrackers' core gives everyone
+  still in the show one, no title twice, each with a sentence that is true of that show; a claim to be the most of something needs nobody level. The rarest is
+  given out first, and whoever is left gets their own best punchline. Titles stay under about 16 letters and quotes under 29, for the TV. The final screen
+  climbs through the cards (`superlatives()`, a swipe or the wheel moves them), `finish()` lasts long enough for all of them, each phone shows its own
+  spoken to its player (`yours()`), and High Scores keeps them. Confetti stays off the cards.
 - **Wisecrackers' art** (`wisecrackers/art.js`, redrawn 2026-12-31; Tim: "make the wisecrackers graphics more professional and friendly/fun without
   making them busy"): a snack keeps its food color and one or two marks; the player's color is on the sleeves, legs, and sneakers. The set behind stays
   soft (wide low-contrast rays, a faint tile wall), and a beaten cracker's pieces are swept away after two seconds so the names are clear.

@@ -20,7 +20,8 @@
     '.wk-s{display:flex;flex-wrap:wrap;gap:2px;}.wk-s svg{width:20px;height:18px;display:block;}.wk-s .off{opacity:.28;filter:grayscale(1);}');
   var CH = '<svg viewBox="0 0 24 21" aria-hidden="true"><path d="M2 17L20 3c2 3 2.600 8 2 14z" fill="#ffc72c" stroke="#2a1410" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="12.5" r="2" fill="#e09a10"/><circle cx="10.5" cy="14.6" r="1.3" fill="#e09a10"/></svg>';
   R('wisecrackers', function (e, ui) {
-    var el = ui.el, d = e.dt || {}, out = [board(e, ui)], B = arr(d.best);
+    var el = ui.el, d = e.dt || {}, out = [board(e, ui)], B = arr(d.best), U = arr(d.sup);
+    if (U.length) out.push(ui.section('Superlatives', [el('div', { class: 'wk' }, U.map(function (x) { return el('div', { class: 'wk-c' }, [el('b', { text: x.t }), el('div', { class: 'wk-f' }, [el('span', { class: 'n', text: x.n })]), el('p', { text: x.w })]); }))], { icon: 'trophy' }));
     if (B.length) out.push(ui.section('Most cheese', [el('div', { class: 'wk' }, B.map(function (b) {
       var s = ''; for (var i = 0; i < Math.min(12, +b.t || 0); i++) s += '<span class="' + (i < b.v ? '' : 'off') + '">' + CH + '</span>';
       return el('div', { class: 'wk-c' }, [el('p', { text: b.q }), el('b', { text: b.a }), el('div', { class: 'wk-f' }, [el('span', { class: 'n', text: b.n }), el('span', { class: 'wk-s', role: 'img', 'aria-label': b.v + ' of ' + b.t + ' slices', html: s })])]);

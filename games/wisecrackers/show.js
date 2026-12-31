@@ -76,7 +76,7 @@
   var CK = '<path d="M4 4h40v28H4z" fill="#f7cc78"/><path d="M12 14h24M12 22h16" fill="none" stroke-width="4"/>';
   var HOW = {
     1: ['<g transform="translate(20 8) scale(1.42)">' + PHONE.replace(/<\/?svg[^>]*>/g, '') + '</g><g class="hp"><path d="M72 40l13-3 8 40-6 12-9-9z" fill="#fcca58"/></g>', '<g class="h1"><g transform="translate(2 32) rotate(-6)">' + CK + '</g></g><g class="h2"><g transform="translate(50 32) rotate(6)">' + CK + '</g></g><g class="h3"><path d="M50 14v12M34 18l5 9M66 18l-5 9" fill="none" stroke="#e65d47" stroke-width="6"/></g>', '<g transform="translate(26 42) scale(1.08)">' + CK + '</g><g class="h4"><g transform="translate(6 6) scale(.62)">' + IN(A.slice()) + '</g></g><g class="h5"><g transform="translate(58 10) scale(.62)">' + IN(A.slice()) + '</g></g>'],
-    3: ['<g transform="translate(14 8) scale(1.5)">' + '<path d="M2 6h46v26H28l-8 9v-9H2z" fill="#fff"/><path d="M11 16h28M11 24h17" fill="none" stroke="#e65d47" stroke-width="4"/></g>', ['#fcca58', '#dfe6ec', '#e99f5e'].map(function (c, i) { return '<g class="h6" style="--k:' + i + '"><g transform="translate(' + [28, 2, 58][i] + ' ' + [6, 44, 48][i] + ') scale(' + [.78, .66, .62][i] + ')">' + IN(A.slice(c)) + '</g></g>'; }).join('')]
+    3: ['<g transform="translate(14 8) scale(1.5)">' + '<path d="M2 6h46v26H28l-8 9v-9H2z" fill="#fff"/><path d="M11 16h28M11 24h17" fill="none" stroke="#e65d47" stroke-width="4"/></g>', '<g transform="translate(24 62) scale(1.14)">' + CK + '</g>' + [0, 1, 2, 3].map(function (i) { return '<g class="h6" style="--k:' + i + '"><g transform="translate(' + [31, 25, 33, 27][i] + ' ' + [42, 29, 16, 3][i] + ') scale(.68)">' + IN(A.slice()) + '</g></g>'; }).join('')]
   }; HOW[2] = HOW[1];
   function IN(x) { return x.replace(/<\/?svg[^>]*>/g, ''); }
   function sticker(h) { return '<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#43262b" stroke-width="2.99" stroke-linejoin="round" stroke-linecap="round">' + h + '</g></svg>'; }
@@ -271,7 +271,7 @@
     } cols();
     P.items.forEach(function (x, k) { var c = cracker(S, x.a, 'g', x.store); ck.push(c); grid.appendChild(c); }); cols();
     function lay() { cols(); ck.forEach(function (c) { c.lay(); c._seat = seat(S, c); }); }
-    ck.forEach(function (c) { S.fit(c.querySelector('.ck-t'), S.tall() ? 5 : 6, S.tall() ? 1.7 : 2.4, { box: c.querySelector('.ck-w') }); });
+    ck.forEach(function (c) { S.fit(c.querySelector('.ck-t'), S.tall() ? 5 : N < 5 ? 7.6 : 6, S.tall() ? 1.7 : 2.4, { box: c.querySelector('.ck-w') }); });
     P.players.filter(function (p) { return !p.left; }).forEach(function (p) { var g = G[p.i] = guy(p, 'think', { name: false }); foot.appendChild(g); }); n.style.setProperty('--v', Math.max(5, foot.children.length));
     lay(); S.anim(top, [{ transform: 'translateY(-160%)' }, { transform: 'none' }], { duration: 1000, easing: CouchJuice.spring(.5, 2) }); S.sfx('whoosh');
     var u0 = S.u(), midX = S.node.clientWidth / 2, midY = S.node.clientHeight * (S.tall() ? .5 : .56), big = Math.min(3.2, (S.tall() ? 50 : 104) * u0 / ck[0]._seat.w, 52 * u0 / ck[0]._seat.h);
@@ -281,6 +281,18 @@
       S.at(P.at[k][0], function () { c.style.zIndex = 30; S.sfx('spring', { vol: .6, rate: .9 + k * .04 }); b.stiff(150, 13).to(midX - R.x, midY - R.y); S.at(240, function () { S.sfx('crunch', { vol: .7, rate: .85 + k * .04 }); S.burst(midX, midY + R.h * big * .4, { shape: 'drop', color: CHEESE, n: 16, speed: 34, w: R.w * big * .7, dir: -1.57, spread: 2.4, size: .8 }); }); });
       S.at(P.at[k][1], function () { S.sfx('swish', { vol: .5 }); b.size(1); b.stiff(110, 15).to(0, 0); S.at(420, function () { c.style.zIndex = ''; S.sfx('tock', { vol: .5 }); b.vs = -3; }); });
     });
+    // whoever throws a slice on their phone throws one here too, into the Big Cheese's mouth: how many, never at which answer
+    var thr = {}, busy = {};
+    function toss(P) {
+      P.players.forEach(function (p) {
+        var g = G[p.i], now = (P.threw || {})[p.i] || 0, k = Math.min(6, now - (thr[p.i] || 0)); thr[p.i] = now; if (!g || k <= 0 || S.calm || S.tall()) return;
+        C.range(k).forEach(function (z) { S.at(z * 120, function () {
+          var a = S.mid(g), b = S.mid(H.el.querySelector('.wc-bc')); S.sfx('swish', { vol: .16, rate: 1.2 + Math.random() * .5 });
+          if (!busy[p.i]) { busy[p.i] = 1; S.at(260, function () { busy[p.i] = 0; }); S.anim(g.firstChild, [{ transform: 'none' }, { transform: 'scale(1.14,.82)' }, { transform: 'translateY(-14%) scale(.94,1.08)' }, { transform: 'none' }], { duration: 260, fill: 'none' }); }
+          S.fling(n, A.slice(), 'wc-low', { x: a.x, y: a.t }, { x: b.x - b.w * .04, y: b.y + b.h * .16 }, { w: S.u() * 4.6, T: 620, spin: 400 + Math.random() * 300, z: .4, up: S.u() * 2.4, hit: function () { S.sfx('tock', { vol: .16, rate: 1.3 }); S.anim(H.el.firstChild, [{ transform: 'scale(1.05,.95)' }, { transform: 'none' }], { duration: 260, fill: 'none' }); } });
+        }); });
+      });
+    }
     function dipped(P) {
       n.classList.add('tallied'); var order = P.rank, topN = Math.min(3, order.length), pos = {}, u = S.u(); P.items.forEach(function (x, k) { pos[x.i] = k; });
       S.anim(foot, [{ transform: 'none' }, { transform: 'translateY(160%)' }], { duration: 400 }); pot.classList.add('up'); S.anim(pot, [{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 1200, easing: CouchJuice.spring(.45, 2) }); S.sfx('bubbles', { at: 200, vol: .7 });
@@ -295,7 +307,7 @@
           c.style.zIndex = 20 + k; if (left === topN) order.slice(k + 1).forEach(function (j) { B[pos[j]].stiff(70, 13).to(0, -u * 130); });   // (the best two step out until they are called, so nothing stands in front of anything)
           if (slow) { c.classList.add('top'); var s = spot(c, left); b.stiff(120, 11).size(s.z).to(s.x - c._seat.x, s.y - c._seat.y); } b.kick(0, -u * (slow ? 26 : 13), (k % 2 ? 1 : -1) * (slow ? 50 : 14), slow ? 4 : 2);
           var h = c.querySelector('.ck-by'); h.appendChild(guy(p, won ? 'win' : slow ? 'happy' : 'shock')); S.sfx('boing', { vol: .6 }); S.anim(h.firstChild, [{ transform: 'translateY(80%) scale(.5)' }, { transform: 'none' }], { duration: 700, easing: CouchJuice.spring(.38, 2.2) });
-          (P.got[i] || []).slice(0, 8).forEach(function (v, z) { S.at((slow ? 260 : 90) + z * (slow ? 110 : 40), function () { var w = P.players[v[0]], sl = el('div', { class: 'wc-sl', style: { rotate: (Math.random() * 24 - 12) + 'deg' }, html: A.slice(['#fcca58', '#dfe6ec', '#e99f5e'][v[1]]) + '<span>' + A.char(w.look, w.color, 'happy') + '</span>' }); c.querySelector('.ck-sl').appendChild(sl); S.sfx('slap', { vol: .5, rate: 1 + z * .08 }); S.anim(sl, [{ transform: 'scale(2.6) rotate(-40deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 180 }); b.kick(0, u * 8, 0, -1.2); }); });
+          (P.got[i] || []).slice(0, 8).forEach(function (v, z) { S.at((slow ? 260 : 90) + z * (slow ? 110 : 40), function () { var w = P.players[v[0]], sl = el('div', { class: 'wc-sl', style: { rotate: (Math.random() * 24 - 12) + 'deg' }, html: C.range(Math.max(1, Math.round((v[2] || 1) * 4))).map(function (h) { return '<i style="--h:' + h + '">' + A.slice() + '</i>'; }).join('') + '<span>' + A.char(w.look, w.color, 'happy') + '</span>' }); sl.style.setProperty('--t', sl.children.length - 2); c.querySelector('.ck-sl').appendChild(sl); S.sfx('slap', { vol: .5, rate: 1 + z * .08 }); S.anim(sl, [{ transform: 'scale(2.6) rotate(-40deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 180 }); b.kick(0, u * 8, 0, -1.2); }); });
           if (P.pts[i]) S.at(slow ? 420 : 200, function () { var e = el('b', { class: 'wc-pts' }); c.appendChild(e); S.count(e, 0, P.pts[i], 380, '+'); });
         });
         // all but the best three go for a swim
@@ -308,12 +320,40 @@
     S.antics(function () { return st !== 'dipvote' ? [] : [].map.call(foot.children, function (g) { return g.classList.contains('voted') ? g.firstChild : null; }); }, { gap: 3000 });
     return { lay: lay, poke: poker(S, n), update: function (P) {
       if (P.phase !== 'dipped') P.players.forEach(function (p) { if (!G[p.i]) return; var on = P.voted.indexOf(p.i) >= 0; if (on && !G[p.i].classList.contains('voted')) { G[p.i].classList.add('voted'); S.sfx('pop', { vol: .6 }); hopEl(S, G[p.i], 30); S.at(470, function () { jolt(S, foot, G[p.i], 11); }); } setMood(G[p.i], p, on ? 'smug' : 'think'); });
-      if (st !== P.phase) { var first = !st; st = P.phase; n.classList.toggle('voting', st === 'dipvote'); if (st === 'dip' && P.miss) S.at(300, function () { H.say('missed'); }); if (st === 'dipvote') { S.sfx('chime'); H.say('vote'); } if (st === 'dipped') S.at(60, function () { dipped(P); }); }
+      if (P.phase === 'dipvote') toss(P);
+      if (st !== P.phase) { var first = !st; st = P.phase; n.classList.toggle('voting', st === 'dipvote'); if (st === 'dip' && P.miss) S.at(300, function () { H.say('missed'); }); if (st === 'dipvote') { S.sfx('chime'); H.say('dipvote'); } if (st === 'dipped') S.at(60, function () { dipped(P); }); }
     } };
   };
 
+  // Everybody's superlative, a card each, the winner's first: as many as the screen has room for, and they climb one at a time and
+  // go round and round. A swipe or a wheel moves them too (a computer or an iPad), and they wait a moment before going on
+  var SMOOD = { swept: 'shock', fall: 'shock', far: 'sad', miss: 'sleep', slow: 'think', sweep: 'win', streak: 'win', dip: 'win', best: 'win', lead: 'win', fast: 'win', eye: 'smug', taste: 'smug', store: 'smug' };
+  function superlatives(S, P, box, first, hopTo) {
+    var ps = P.players, who = P.order.filter(function (i) { return P.sup[i] && !ps[i].left; }), K = who.length, roll = el('div', { class: 'wc-roll' }), cards, at = 0, y = 0, raf = 0, wait = 0; box.appendChild(roll);
+    function card(i) { var p = ps[i], s = P.sup[i]; return el('div', { class: 'wc-card', style: { '--c': p.color }, 'data-i': i }, [el('div', { class: 'f', html: A.char(p.look, p.color, SMOOD[s.id] || 'happy') }), el('div', { class: 'h' }, [el('small', { text: s.t }), el('b', { text: p.name })]), el('p', {}, [el('span', { text: s.w })])]); }
+    cards = who.map(card); cards.forEach(function (c) { roll.appendChild(c); });
+    function size() { return cards[0].offsetHeight + parseFloat(getComputedStyle(roll).rowGap || 0); }
+    function seen() { return Math.max(1, Math.round(box.clientHeight / size())); }
+    var loop = K > seen(); if (loop) who.slice(0, seen()).forEach(function (i) { var c = card(i); c.setAttribute('aria-hidden', 'true'); roll.appendChild(c); });
+    function fits() { [].forEach.call(roll.children, function (c) { S.fit(c.querySelector('p span'), 4.4, 3.2, { box: c.querySelector('p') }); [].forEach.call(c.querySelectorAll('small,b'), function (t) { t.style.fontSize = ''; var m = t.parentNode.clientWidth; if (t.scrollWidth > m) t.style.fontSize = parseFloat(getComputedStyle(t).fontSize) * m / t.scrollWidth * .98 + 'px'; }); }); }
+    fits();
+    function put() { roll.style.transform = 'translateY(' + -y * size() + 'px)'; }
+    function go(to, ms) { cancelAnimationFrame(raf); var a = y, t0 = 0; if (S.calm) { y = to % K; at = Math.round(y); put(); return; } (function f(t) { if (!roll.isConnected) return; if (!t) { raf = requestAnimationFrame(f); return; } t0 = t0 || t; var k = Math.min(1, (t - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; y = a + (to - a) * e; put(); if (k < 1) raf = requestAnimationFrame(f); else { if (y >= K) y -= K; at = Math.round(y); put(); } })(0); }
+    cards.slice(0, seen()).forEach(function (c, k) { S.anim(c, [{ transform: 'translateX(-130%) rotate(-24deg)' }, { transform: 'none' }], { duration: 480, delay: first + k * 700 }); S.at(first + 100 + k * 700, function () { S.sfx('slap'); hopTo(+c.dataset.i); }); });
+    if (!loop) return { lay: fits };
+    S.at(first + P.supMs + 700, function f() {
+      if (Date.now() < wait || drag) { S.at(500, f); return; }
+      go(at + 1, 620); S.sfx('swish', { vol: .4 }); var i = +roll.children[at + seen()].dataset.i; S.at(480, function () { S.sfx('tock', { vol: .6 }); hopTo(i); }); S.at(P.supMs, f);
+    });
+    var drag = null; function lim(v) { return Math.max(0, Math.min(K, v)); }
+    box.addEventListener('pointerdown', function (e) { drag = { y: e.clientY, a: y }; cancelAnimationFrame(raf); try { box.setPointerCapture(e.pointerId); } catch (x) {} });
+    box.addEventListener('pointermove', function (e) { if (drag) { y = lim(drag.a + (drag.y - e.clientY) / size()); put(); } });
+    ['pointerup', 'pointercancel'].forEach(function (t) { box.addEventListener(t, function (e) { if (!drag) return; var d = (drag.y - e.clientY) / size(), to = Math.abs(d) < .06 ? drag.a : d > 0 ? Math.ceil(y - .12) : Math.floor(y + .12); drag = null; wait = Date.now() + 5000; go(lim(to), 260); }); });
+    box.addEventListener('wheel', function (e) { e.preventDefault(); if (Date.now() < wait - 4650) return; wait = Date.now() + 5000; go(lim(at + (e.deltaY > 0 ? 1 : -1)), 300); }, { passive: false });
+    return { lay: function () { fits(); put(); } };
+  }
+
   // ── The new Big Cheese ──
-  var AW = { sweep: ['Heavy Crumbler', 'broom'], swept: ['Most Crumbled', 'crumb'], store: ['Store Regular', 'bar'], cheese: ['Extra Cheesy', 'slice'] };
   SC.crown = SC.over = function (n, P, S) {
     n.classList.add('wc-crown', 'sun', 'r3'); var ps = P.players, w = P.order.filter(function (i) { return P.place[i] === 1; }), rest = P.order.filter(function (i) { return P.place[i] > 1 && !ps[i].left; });
     var ttl = letters(w.length > 1 ? 'The Big Cheeses!' : 'The Big Cheese!', 'ttl'), pod = el('div', { class: 'wc-pod' }), nm = el('div', { class: 'wc-wn' }, [el('b', { text: w.map(function (i) { return ps[i].name; }).join(' & ') }), el('span', { text: fmt(ps[w[0]].score) })]), rs = el('div', { class: 'wc-rest' }), aw = el('div', { class: 'wc-aw' });
@@ -324,17 +364,16 @@
     [].forEach.call(ttl.children, function (c, i) { S.anim(c, [{ transform: 'scale(0) rotate(-120deg)' }, { transform: 'scale(1.25) rotate(8deg)', offset: .65 }, { transform: 'none' }], { duration: 420, delay: 1700 + i * 45 }); });
     S.sfx('roll', { dur: 1.5 }); S.anim(pod, [{ transform: 'translateY(120%)' }, { transform: 'translateY(-4%)', offset: .8 }, { transform: 'none' }], { duration: 1200, delay: 300, easing: 'cubic-bezier(.3,.7,.4,1)' });
     S.at(1650, function () { S.sfx('tada'); S.sfx('cheer', { at: 300, dur: 3 }); S.shake(1.4); rain(); });
-    function rain() { var u = S.u(), m = S.mid(pod); [-1, 1].forEach(function (d) { S.burst(m.x + d * u * 40, m.y + u * 20, { color: ['#fcca58', '#e65d47', '#2ba298', '#fff3d6', '#fb8abd'], n: 70, speed: 95, dir: -1.57 - d * .35, spread: .7, life: 2.6, g: 46, size: .8 }); }); }
+    function rain(k) { var u = S.u(), m = S.mid(pod); [-1, 1].forEach(function (d) { if (k) d *= .55; S.burst(m.x + d * u * 40, m.y + u * 20, { color: ['#fcca58', '#e65d47', '#2ba298', '#fff3d6', '#fb8abd'], n: k ? 34 : 70, speed: k ? 80 : 95, dir: -1.57 - (k ? 0 : d * .35), spread: k ? .3 : .7, life: 2.6, g: 46, size: .8 }); }); }
     S.anim(nm, [{ transform: 'scale(0)' }, { transform: 'scale(1.12)', offset: .7 }, { transform: 'none' }], { duration: 420, delay: 2500 }); S.at(2600, function () { S.sfx('stamp'); H.say(w.length > 1 ? 'crowns' : 'crown'); S.at(9000, function () { H.say('again', { filler: 1 }); }); });
     [].forEach.call(rs.children, function (r, k) { S.anim(r, [{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 3300 + k * 130 }); S.at(3300 + k * 130, function () { S.sfx('tock'); }); });
     // (the names turn over to show what each of them ended with, and back)
     S.at(5200, function f() { [].forEach.call(rs.children, function (r, k) { S.at(k * 60, function () { S.plate(r.querySelector('.wc-guy > b'), fmt(ps[rest[k]].score), 'amt', 3400); }); }); S.at(7600, f); });
-    var cards = []; if (P.top) cards.push(['Best bite', P.top.i, P.top.a, 'q']); P.awards.forEach(function (a) { cards.push([AW[a.id][0], a.i, '', a.id]); });
-    cards.slice(0, S.node.classList.contains('short') ? 2 : 3).forEach(function (c, k) { var p = ps[c[1]], e = el('div', { class: 'wc-card ' + c[3] }, [el('small', { text: c[0] }), el('div', { class: 'f', style: { '--c': p.color }, html: A.char(p.look, p.color, c[3] === 'swept' ? 'sad' : 'happy') }), c[2] ? el('p', { class: 'q', text: quo(c[2]) }) : null, el('b', { text: p.name })]); aw.appendChild(e); [].forEach.call(e.querySelectorAll('small,b'), function (t) { t.style.whiteSpace = 'nowrap'; t.style.width = 'max-content'; var w = t.offsetWidth, m = e.clientWidth - t.offsetLeft - S.u() * 1.4; t.style.width = ''; if (w > m) t.style.fontSize = parseFloat(getComputedStyle(t).fontSize) * m / w + 'px'; }); S.anim(e, [{ transform: 'translateX(-130%) rotate(-30deg)' }, { transform: 'none' }], { duration: 480, delay: 4800 + k * 900 }); S.at(4900 + k * 900, function () { S.sfx('slap'); S.sfx('coin', { at: 200 }); }); });
+    var SU = P.sup ? superlatives(S, P, aw, 4600, function (i) { var g = n.querySelector('.wc-guy[data-i="' + i + '"]'); if (g) hopEl(S, g, 26); }) : null;
     S.at(1700, function f(k) { S.flash(n); S.sfx('tick', { vol: .12, rate: 1.8 }); S.at((k = typeof k === 'number' ? k + 1 : 1) < 16 ? 90 + Math.random() * 190 : 1100 + Math.random() * 1600, function () { f(k); }); });
     S.at(2100, function () { hatToss(S, n); }); S.antics(function () { return [].map.call(rs.querySelectorAll('.wc-sn'), function (e) { return e; }); }, { gap: 2600 });
-    S.at(5200, function f() { rain(); hatToss(S, n); S.sfx('clap', { vol: .4 }); S.at(3600, f); });
-    return { poke: poker(S, n) };
+    S.at(5200, function f() { rain(1); hatToss(S, n); S.sfx('clap', { vol: .4 }); S.at(3600, f); });
+    return { lay: function () { if (SU) SU.lay(); }, poke: poker(S, n) };
   };
   SC.blank = function () { return {}; };
 
@@ -383,15 +422,34 @@
         var b = el('button', { type: 'button', class: 'wp-ans', onclick: function () { if (hit) return; hit = true; b.classList.add('hit'); b.appendChild(el('span', { class: 'wp-slap', html: A.slice() })); Kit.haptic('success'); Kit.sfx('pop'); setTimeout(function () { H.send({ t: 'vote', v: s }); }, 420); } }, [el('span', { class: 'bg' }), el('span', { class: 'tx' + (/\S{10}/.test(a) || a.length > 38 ? ' lw' : ''), text: a })]); return b;
       }))); return {};
     },
-    // Up to three, in order: gold, silver, bronze. A second tap takes one back
+    // A pile of cheese that never runs out: every tap throws another slice at an answer, as many as anybody likes, all at one or
+    // spread around. The cheese fills each cracker by how much of theirs it got, so it shows what a slice is worth; the minus
+    // takes one back. What is thrown is sent as it goes, so it counts even if nobody presses Done
     dip: function (n, y, H) {
-      var pick = [], bs = {}, MC = ['#fcca58', '#dfe6ec', '#e99f5e'];
+      var got = {}, bs = {}, q = 0, sent = false; y.items.forEach(function (x) { got[x.i] = +(y.threw || {})[x.i] || 0; });
       n.classList.add('top'); n.appendChild(qOf(y.q));
-      var need = el('div', { class: 'wp-need', 'aria-hidden': 'true' }, C.range(y.picks).map(function (k) { return el('i', { html: A.slice(MC[k]) }); })); n.appendChild(need);
-      n.appendChild(el('div', { class: 'wp-list' }, y.items.map(function (x) { var b = bs[x.i] = el('button', { type: 'button', class: 'wp-row', 'aria-pressed': 'false', onclick: function () { var k = pick.indexOf(x.i); if (k >= 0) pick.splice(k, 1); else if (pick.length < y.picks) pick.push(x.i); else pick[y.picks - 1] = x.i; Kit.haptic('light'); Kit.sfx('pop'); paint(); } }, [el('span', { class: 'sl' }), el('span', { class: 'tx', text: x.a })]); return b; })));
-      var go = el('button', { type: 'button', class: 'cp-go big', html: Kit.icon('check') + '<span>Hand them out</span>', onclick: function () { if (!pick.length) return; go.disabled = true; Kit.haptic('success'); H.send({ t: 'dip', v: pick }); } }); n.appendChild(el('div', { class: 'wp-dock' }, [go]));
-      function paint() { y.items.forEach(function (x) { var k = pick.indexOf(x.i), b = bs[x.i], s = b.firstChild; b.classList.toggle('on', k >= 0); b.setAttribute('aria-pressed', k >= 0); if (s.dataset.k !== k + '') { s.dataset.k = k; s.innerHTML = k >= 0 ? A.slice(MC[k]) + '<b>' + (k + 1) + '</b>' : ''; } }); [].forEach.call(need.children, function (e, k) { e.classList.toggle('used', k < pick.length); }); go.disabled = !pick.length; }
-      paint(); return { timeUp: function () { if (pick.length) H.send({ t: 'dip', v: pick }); } };
+      var pile = el('div', { class: 'wp-pile', 'aria-hidden': 'true', html: C.range(5).map(function (k) { return '<i style="--k:' + k + '">' + A.slice() + '</i>'; }).join('') }); n.appendChild(pile);
+      function total() { return y.items.reduce(function (a, x) { return a + got[x.i]; }, 0); }
+      function tell(done) { clearTimeout(q); q = 0; H.send(done ? { t: 'dip', v: got, done: 1 } : { t: 'dip', v: got }); }
+      function give(x, d) {
+        if (sent || got[x.i] + d < 0 || got[x.i] + d > 99) return; got[x.i] += d; Kit.haptic('light'); Kit.sfx(d > 0 ? 'pop' : 'tap'); paint(); var s = bs[x.i].querySelector('.sl'); if (!q) q = setTimeout(function () { tell(); }, 350);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !s.animate) return;
+        if (d > 0) { var a = pile.getBoundingClientRect(), b = s.getBoundingClientRect(), f = el('div', { class: 'wp-fly', html: A.slice(), style: { left: a.left + a.width / 2 + 'px', top: a.top + a.height / 2 + 'px' } }), X = b.left + b.width / 2 - a.left - a.width / 2, Y = b.top + b.height / 2 - a.top - a.height / 2; document.body.appendChild(f);
+          f.animate([{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-50%,-50%) translate(' + X * .5 + 'px,' + (Y * .5 - 40) + 'px) rotate(200deg) scale(1.15)', offset: .5 }, { transform: 'translate(-50%,-50%) translate(' + X + 'px,' + Y + 'px) rotate(360deg)' }], { duration: 230 }).onfinish = function () { f.remove(); };
+          pile.animate([{ transform: 'scale(1.08,.9)' }, { transform: 'none' }], { duration: 200 }); s.animate([{ transform: 'none' }, { transform: 'none', offset: .5 }, { transform: 'scale(1.3,.8)', offset: .62 }, { transform: 'none' }], { duration: 420 });
+        } else s.animate([{ transform: 'scale(.8)' }, { transform: 'none' }], { duration: 160 });
+      }
+      n.appendChild(el('div', { class: 'wp-list' }, y.items.map(function (x) {
+        return bs[x.i] = el('div', { class: 'wp-item' }, [el('button', { type: 'button', class: 'wp-row', onclick: function () { give(x, 1); } }, [el('i', { class: 'fl' }), el('span', { class: 'sl' }), el('span', { class: 'tx', text: x.a })]), el('button', { type: 'button', class: 'wp-less', 'aria-label': 'Take a slice back', html: Kit.icon('minus'), onclick: function () { give(x, -1); } })]);
+      })));
+      var go = el('button', { type: 'button', class: 'cp-go big', html: Kit.icon('check') + '<span>Done</span>', onclick: function () { if (sent || !total()) return; sent = true; go.disabled = true; Kit.haptic('success'); tell(1); } }); n.appendChild(el('div', { class: 'wp-dock' }, [go]));
+      function paint() {
+        var t = total(); y.items.forEach(function (x) {
+          var b = bs[x.i], s = b.querySelector('.sl'), k = got[x.i], h = Math.min(4, k); b.classList.toggle('on', k > 0); b.style.setProperty('--p', t ? k / t : 0); b.firstChild.setAttribute('aria-label', x.a + (k ? ', ' + k + (k === 1 ? ' slice' : ' slices') : ''));
+          if (s.dataset.k !== k + '') { s.dataset.k = k; s.innerHTML = C.range(h).map(function (z) { return '<i style="--h:' + z + '">' + A.slice() + '</i>'; }).join('') + (k ? '<b style="--h:' + (h - 1) + '">' + k + '</b>' : ''); }
+        }); go.disabled = !t;
+      }
+      paint(); return { timeUp: function () { if (!sent && total()) tell(); }, close: function () { clearTimeout(q); } };
     }
   };
 
@@ -403,7 +461,7 @@
     aw.forEach(function (a) { var n = ps[a.i].name; hl.push(a.id === 'sweep' ? n + ' left ' + (a.n === 1 ? 'one rival' : a.n + ' rivals') + ' in crumbs' : a.id === 'swept' ? n + ' was crumbled ' + a.n + ' times' : a.id === 'store' ? n + ' used ' + a.n + ' store-bought punchlines' : n + ' collected ' + a.n + ' slices of cheese'); });
     return { players: ps.map(function (p) { return { name: p.name, score: p.score, color: p.color, cpu: p.cpu, place: 0 }; }).map(function (p, i) { p.place = r.place[i]; return p; }).filter(function (p, i) { return !ps[i].left || p.score > 0; }),
       winner: W.map(function (i) { return ps[i].name; }).join(' and '), rounds: G.rounds + 1, highlights: hl.slice(0, 4),
-      detail: { best: G.best.slice().sort(function (a, b) { return b.v / b.t - a.v / a.t || b.v - a.v; }).slice(0, 8).map(function (b) { return { q: b.q, a: b.a, n: ps[b.i].name, v: b.v, t: b.t }; }), looks: ps.map(function (p) { return p.look; }) },
+      detail: { sup: ps.map(function (p, i) { return i; }).filter(function (i) { return !ps[i].left; }).map(function (i) { var x = core.supers(G)[i]; return { n: ps[i].name, t: x.t, w: x.w }; }), best: G.best.slice().sort(function (a, b) { return b.v / b.t - a.v / a.t || b.v - a.v; }).slice(0, 8).map(function (b) { return { q: b.q, a: b.a, n: ps[b.i].name, v: b.v, t: b.t }; }), looks: ps.map(function (p) { return p.look; }) },
       rank: r.order.filter(function (i) { return !ps[i].left || ps[i].score > 0; }).map(function (i) { return { name: ps[i].name, score: ps[i].score, color: ps[i].color, cpu: ps[i].cpu, place: r.place[i] }; }),
       sub: fmt(ps[W[0]].score) + ' points' };
   }
@@ -411,13 +469,13 @@
     '<h3>Joining</h3><ul><li>Pick <b>On the TV</b> under Mode on the device that will show the game. Point your phone’s camera at the code, or type the four letters at ' + location.host + '/join.</li><li>3 to 12 players. Computer players fill the empty seats.</li><li>The first person in starts the show.</li></ul>' +
     '<h3>Rounds 1 and 2</h3><ul><li>You get two setups and write a punchline for each. One other player gets each of the same setups.</li><li>The two punchlines meet on the TV. Everyone else gives a slice of cheese to the one they like.</li><li>Each matchup is worth <b>1,000 points</b>, shared by how the votes split, and the winner gets <b>100 more</b>. Round 2 is worth double.</li><li><b>Clean plate</b>: win every vote (at least two) for <b>250 more</b> instead.</li><li><b>Jinx</b>: if both players write the same thing, nobody scores.</li></ul>' +
     '<h3>Store-bought</h3><p>Stuck? The half price sticker writes one for you. It scores half.</p>' +
-    '<h3>The Big Dip</h3><p>Everyone answers the same setup. Then you hand out a gold slice (<b>300</b>), a silver (<b>200</b>), and a bronze (<b>100</b>). You can’t pick your own. With three or four players there’s no bronze.</p>' +
-    '<h3>Winning</h3><p>The highest score at the end takes the Big Cheese’s hat.</p>';
+    '<h3>The Big Dip</h3><p>Everyone answers the same setup. Then you throw as much cheese as you like, all at one answer or spread around, though never at your own. The answers share <b>3,000 points</b>. Everyone’s cheese counts the same in total, so extra slices only change how yours is split.</p>' +
+    '<h3>Winning</h3><p>The highest score at the end takes the Big Cheese’s hat, and everyone goes home with a superlative.</p>';
 
   window.WiseShow = { def: {
     id: 'wisecrackers', page: 'wisecrackers', core: window.WiseCore, looks: A.looks, colors: ['#fcca58', '#46c2b7', '#fb8abd', '#9cd56b', '#65affe', '#fca459', '#b88efd', '#f7e9c6', '#87e6ca', '#d49b67', '#ffffff', '#debbff'],
     char: A.char, logo: A.logo, edge: '#e65d47', scenes: SC, pads: PADS, wipe: wipe, wipes: function (P, prev) { return prev.phase !== 'lobby' || P.phase === 'ready'; },
-    waits: { ready: 1, write: 1, vote: 1, dipvote: 1 }, hurry: { vote: 1, dipvote: 1 }, secret: { write: 1 },
+    waits: { ready: 1, write: 1, vote: 1, dipvote: 1 }, skip: { crown: 1 }, hurry: { vote: 1, dipvote: 1 }, secret: { write: 1 },
     music: { lobby: 'wc_lobby', ready: 'wc_vote', write: 'wc_write', match: 'wc_vote', vote: 'wc_vote', tally: 'wc_vote', scores: 'wc_lobby', dip: 'wc_dip', dipvote: 'wc_dip', dipped: 'wc_dip', crown: 'wc_win', over: 'wc_win' },
     options: [
       { id: 'humor', robot: true, each: true, deal: 'mix', label: 'Sense of humor', value: 'mix', choices: [['mix', 'Mixed', 'One dry, one silly, one full of puns, and round again.'], ['dry', 'Dry', 'Says it with a straight face.'], ['silly', 'Silly', 'The stranger, the better.'], ['pun', 'Puns', 'You will groan.']] },

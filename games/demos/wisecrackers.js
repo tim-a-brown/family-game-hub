@@ -16,7 +16,7 @@
   Kit.demoScript({
     intro: 'Here’s how a round of Wisecrackers goes. Two punchlines meet, and everyone else gives cheese to the one they like.',
     beats: 7,
-    end: 'After two rounds comes the Big Dip: one setup for everybody, with gold, silver, and bronze slices to hand out. The most points takes the Big Cheese’s hat.',
+    end: 'After two rounds comes the Big Dip: one setup for everybody, and as much cheese as you want to throw at the answers you like. The most points takes the Big Cheese’s hat.',
     start: function () {
       X.hold(true);   // (the show goes on when the demo says so, not by its own clock)
       var me = (localStorage.getItem('my_name') || '').trim() || 'You';

@@ -222,13 +222,7 @@
 .wc-rr .wc-guy{width:min(100%,calc(var(--u)*10));}
 .wc-rr .wc-guy{--fs:1.9;}
 .wc-aw{left:calc(var(--u)*3);top:calc(var(--u)*20);width:calc(var(--u)*46);display:flex;flex-direction:column;gap:calc(var(--u)*2);z-index:4;}
-.wc-card{display:grid;grid-template-columns:calc(var(--u)*8) 1fr;column-gap:calc(var(--u)*1.4);align-items:center;padding:calc(var(--u)*1.2) calc(var(--u)*1.8);background:#fffdf6;border:calc(var(--u)*.36) solid var(--ink);border-radius:calc(var(--u)*1.8);box-shadow:0 calc(var(--u)*.64) 0 var(--edge);}
-.wc-card:nth-child(odd){rotate:-2deg;}.wc-card:nth-child(even){rotate:1.4deg;}
-.wc-card small{grid-column:2;font:400 calc(var(--u)*3)/1.1 var(--disp);color:#e65d47;}
-.wc-card .f{grid-row:1 / 4;grid-column:1;}
 .wc-card .f svg{display:block;width:100%;overflow:visible;}
-.wc-card .q{grid-column:2;font:800 calc(var(--u)*2.4)/1.15 var(--txt);}
-.wc-card b{grid-column:2;font:800 calc(var(--u)*2.4)/1.2 var(--txt);opacity:.75;}
 
 /* Wipes */
 .wp-drip{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
@@ -255,20 +249,11 @@
 .wp-slap svg{width:100%;height:100%;}
 @keyframes wpslap{from{transform:scale(3) rotate(-60deg);opacity:0;}to{transform:rotate(-9deg);}}
 .cp.top{justify-content:flex-start;}
-.wp-need{display:flex;gap:8px;}
-.wp-need i{width:38px;height:38px;transition:opacity .2s,transform .2s;}
-.wp-need i.used{opacity:.25;transform:scale(.7);}
-.wp-need svg{width:100%;height:100%;}
 .wp-list{display:flex;flex-direction:column;gap:12px;width:100%;}
 .wp-row{display:grid !important;grid-template-columns:1fr;align-items:center;min-height:64px;width:100%;padding:12px 18px !important;border-radius:20px;background:#f7cc78 !important;border:2.5px solid var(--ink) !important;box-shadow:inset 0 0 0 4px #e5a755,0 4px 0 var(--edge);color:var(--ink) !important;text-align:center;}
 .wp-row .tx{font:400 1.14rem/1.16 var(--disp);overflow-wrap:anywhere;}
-.wp-row .sl{display:none;position:relative;}
-.wp-row.on{grid-template-columns:52px 1fr 52px;gap:12px;background:#fff3d6 !important;}
-.wp-row.on .sl{display:block;width:52px;height:52px;animation:wpslap .24s both;}
-.wp-row .sl svg{width:100%;height:100%;}
-.wp-row .sl b{position:absolute;inset:0;display:grid;place-items:center;font:400 1.5rem/1 var(--disp);}
-.wp-dock{position:sticky;bottom:calc(-1*max(20px,env(safe-area-inset-bottom) + 10px));width:100%;display:flex;justify-content:center;padding:22px 0 max(16px,calc(env(safe-area-inset-bottom) + 6px));margin-top:auto;background:linear-gradient(transparent,#e65d47 30%);z-index:3;}
-@media (min-width:700px) and (min-height:600px){.wp-row{min-height:84px;}.wp-row .tx{font-size:1.7rem;}.wp-need i{width:56px;height:56px;}.wp-ans .tx{font-size:2.6rem;}}
+.wp-dock{position:sticky;bottom:-6px;width:100%;display:flex;justify-content:center;padding:22px 0 max(16px,calc(env(safe-area-inset-bottom) + 6px));margin-top:auto;background:linear-gradient(transparent,#e65d47 30%);z-index:3;}
+@media (min-width:700px) and (min-height:600px){.wp-row{min-height:84px;}.wp-row .tx{font-size:1.7rem;}.wp-ans .tx{font-size:2.6rem;}}
 @media (min-width:900px) and (min-height:600px) and (orientation:landscape){.wp-two{flex-direction:row;}.wp-ans{min-height:36vh;}.wp-list{display:grid;grid-template-columns:1fr 1fr;}}
 @media (orientation:landscape) and (max-height:520px){.wp-two{flex-direction:row;}.wp-ans{min-height:44vh;padding:10px 18px !important;}.wp-ans .tx{font-size:1.2rem;}.wp-list{display:grid;grid-template-columns:1fr 1fr;}.wp-box{min-height:46px !important;}.wp-box svg{height:32px;}}
 html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
@@ -322,7 +307,6 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .tall .wc-rest{flex-wrap:wrap;left:calc(var(--u)*2);right:calc(var(--u)*17);}
 .tall .wc-rest{gap:calc(var(--u)*.8);}.tall .wc-rr{width:calc(var(--u)*8.6);font-size:calc(var(--u)*2);}
 .tall .wc-aw{left:calc(var(--u)*2);width:calc(var(--u)*31);top:calc(var(--u)*10);}
-.tall .wc-aw .wc-card:nth-child(n+2){display:none;}
 
 /* Crackers are bodies (juice.js): they turn about their own middle */
 .wc-ck{transform-origin:50% 50%;will-change:translate,rotate,scale;}
@@ -450,8 +434,6 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .wide .wc-crown .wc-host .bc > g > g:last-child{}
 .wide .wc-crown .wc-say{right:4%;bottom:104%;max-width:calc(var(--u)*40);}
 .wide .wc-aw{width:calc(var(--u)*48);top:calc(var(--u)*17);gap:calc(var(--u)*1.4);left:calc(var(--u)*2);}
-.wide .wc-card{grid-template-columns:calc(var(--u)*9) 1fr;padding:calc(var(--u)*.8) calc(var(--u)*1.6);}
-.wide .wc-card small{font-size:calc(var(--u)*4);}.wide .wc-card b{font-size:calc(var(--u)*4.2);opacity:1;}.wide .wc-card .q{font-size:calc(var(--u)*3.8);line-height:1.02;}
 
 .tall .wc-how{left:0;right:0;top:calc(var(--u)*24);}
 .tall .wc-how i{width:calc(var(--u)*13);height:calc(var(--u)*13);border-width:calc(var(--u)*.36);}
@@ -641,11 +623,10 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .ck-t,.wp-ans .tx,.wp-row .tx{text-align:center;}
 .wc-ck.g .ck-sl{left:4%;}
 /* a list in two columns: an odd one at the end stands in the middle */
-@media (min-width:900px) and (min-height:600px) and (orientation:landscape),(orientation:landscape) and (max-height:520px){.wp-list{grid-template-columns:repeat(4,minmax(0,1fr));}.wp-list .wp-row{grid-column:span 2;}.wp-list .wp-row:last-child:nth-child(odd){grid-column:2 / span 2;}}
+@media (min-width:900px) and (min-height:600px) and (orientation:landscape),(orientation:landscape) and (max-height:520px){.wp-list{grid-template-columns:repeat(4,minmax(0,1fr));}.wp-list .wp-item{grid-column:span 2;}.wp-list .wp-item:last-child:nth-child(odd){grid-column:2 / span 2;}}
 
 /* the cracker's drawing in the exact middle of its seat */
 .ck-b .ck-bg{position:absolute;max-width:none;max-height:none;left:-12px;top:-12px;width:calc(100% + 24px);height:calc(100% + 24px);}
-.wide .wc-crown.many .wc-card:nth-child(n+2){display:none;}
 .boxy .wc-shelf.full .wc-guy{width:24.9%;}.boxy .wc-shelf.full .wc-sn{width:min(calc(var(--u)*15),100%);}
 .wide .wc-code i{font-size:calc(var(--u)*3.9) !important;}
 .boxy .wc-shelf.full .wc-guy > b{font-size:min(calc(var(--u)*4),calc(var(--u)*12.6/(var(--l,6)*.56 + 1)));}
@@ -667,7 +648,7 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .ck-b.swept .shard{opacity:0;translate:0 calc(var(--u)*6);transition:opacity .45s ease-in,translate .45s ease-in;transition-delay:calc(var(--z,0)*22ms);}
 .cz-wisecrackers .cz-scene{isolation:isolate;}.cz-scene.sun::before{z-index:-2;}.cz-scene.sun::after{z-index:-1;}
 /* the winner's cards stay clear of the name plate (TV) and of everybody's places (phone) */
-.wide .wc-card{padding:calc(var(--u)*.6) calc(var(--u)*1.4);}.wide .wc-card small{white-space:nowrap;}.wide .wc-aw .wc-card:nth-child(n+3){display:none;}
+
 .tall .wc-aw,.squat .wc-aw{top:calc(var(--u)*10.5);bottom:auto;left:50%;translate:-50% 0;width:calc(var(--u)*46);}
 /* a phone: what the host says hangs under the pictures it is about */
 .tall .wc-ready .wc-say{bottom:auto;top:78%;}
@@ -690,3 +671,45 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .ck-crk path{stroke-dasharray:100;animation:wccrk .3s ease-out both;}@keyframes wccrk{from{stroke-dashoffset:100;}to{stroke-dashoffset:0;}}
 .wc-ck.won .ck-b{filter:brightness(1.06) saturate(1.12) drop-shadow(0 calc(var(--u)*1) 0 rgba(94,48,24,.42));transition:filter .5s;}
 .bc-h{transform-box:view-box;transform-origin:56px 58px;}
+/* The Big Dip on a phone (Tim, 2026-12-31: "allows you to vote as many times as you want for an answer"): a pile that never runs
+   out, a cracker that fills with cheese by its share of what you threw, how many slices it has, and a minus to take one back */
+.wp-pile{position:relative;width:46px;height:62px;flex:none;}.wp-pile i{position:absolute;left:0;bottom:calc(var(--k)*5px);width:46px;height:46px;rotate:calc((var(--k) - 2)*4deg);}
+.wp-pile svg,.wp-fly svg,.wp-item .sl svg{display:block;width:100%;height:100%;}
+.wp-fly{position:fixed;z-index:9999;width:44px;height:44px;pointer-events:none;}
+.wp-item{position:relative;display:grid;}
+.wp-item .wp-row{position:relative;height:100%;overflow:hidden;padding:10px 62px !important;touch-action:manipulation;transition:transform .08s;}
+.wp-item .wp-row:active{transform:translateY(3px);}
+.wp-item.on .wp-row{background:#fff3d6 !important;}
+.wp-item .fl{position:absolute;inset:4px;border-radius:15px;background:linear-gradient(#ffe07c,#fccc54);transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .3s cubic-bezier(.3,1.2,.5,1);}
+.wp-item .tx{position:relative;}
+.wp-item .sl{position:absolute;left:12px;top:50%;width:44px;height:44px;margin-top:-22px;}
+.wp-item .sl i{position:absolute;inset:0;translate:0 calc(9px - var(--h)*6px);}
+.wp-item .sl b{position:absolute;inset:0;translate:0 calc(9px - var(--h)*6px);display:grid;place-items:center;font:400 1.4rem/1 var(--disp);}
+.wp-less{position:absolute !important;right:0;top:0;bottom:0;width:60px;display:grid !important;place-items:center;color:var(--ink) !important;visibility:hidden;}
+.wp-item.on .wp-less{visibility:visible;}
+.wp-less svg{width:34px;height:34px;padding:7px;border-radius:50%;background:#fffdf6;border:2.5px solid var(--ink);box-sizing:border-box;}
+.wp-less:active svg{transform:scale(.86);}
+@media (min-width:700px) and (min-height:600px){.wp-item .wp-row{padding:12px 78px !important;}.wp-item .tx{font-size:1.5rem;}.wp-item .sl{left:14px;width:56px;height:56px;margin-top:-28px;}.wp-item .sl b{font-size:1.8rem;}.wp-less{width:80px;}.wp-less svg{width:44px;height:44px;padding:9px;}.wp-pile{width:58px;height:78px;}.wp-pile i{width:58px;height:58px;}.wp-fly{width:56px;height:56px;}}
+@media (orientation:landscape) and (max-height:520px){.cp-dip .wp-pile{position:absolute;left:50%;top:-20px;visibility:hidden;}}
+/* and on the TV: the more of somebody's cheese an answer got, the taller the stack they are standing on */
+.wc-sl i{position:absolute;inset:0;translate:0 calc(var(--h)*-13%);}.wc-sl i svg{display:block;width:100%;height:100%;}
+.wc-sl span{translate:0 calc(var(--t,0)*-13%);}
+.wc-low{z-index:3 !important;}
+/* Everybody's superlative (Tim, 2026-12-31: "have superlatives (and why in small text) for all players and scroll through them") */
+.wc-aw{display:block;overflow:hidden;cursor:grab;touch-action:none;--ch:21;--gap:1.8;padding:0 calc(var(--u)*.4);height:calc(var(--u)*(var(--ch)*2 + var(--gap) + 1.2));}
+.wc-roll{display:flex;flex-direction:column;gap:calc(var(--u)*var(--gap));will-change:transform;}
+.wc-card{box-sizing:border-box;flex:none;height:calc(var(--u)*var(--ch));display:grid;grid-template-columns:calc(var(--u)*8.6) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:calc(var(--u)*1.2);padding:calc(var(--u)*.8) calc(var(--u)*1.5) calc(var(--u)*1);background:#fffdf6;border:calc(var(--u)*.36) solid var(--ink);border-radius:calc(var(--u)*1.8);box-shadow:0 calc(var(--u)*.64) 0 var(--edge);}
+.wc-card .f svg{display:block;width:100%;overflow:visible;}
+.wc-card .h{min-width:0;align-self:center;display:flex;flex-direction:column;align-items:flex-start;}
+.wc-card .h > *{white-space:nowrap;max-width:none;}
+.wc-card small{font:400 calc(var(--u)*4.8)/1.1 var(--disp);color:#e65d47;}
+.wc-card b{font:800 calc(var(--u)*4.2)/1.1 var(--txt);}
+.wc-card p{grid-column:1 / -1;margin:0;display:grid;place-items:center;text-align:center;min-height:0;}
+.wc-card p span{font-family:var(--txt);font-weight:600;line-height:1.08;text-wrap:balance;}
+.wide .wc-aw{width:calc(var(--u)*47);}
+.tall .wc-aw,.squat .wc-aw{--ch:19;height:calc(var(--u)*(var(--ch) + 1.2));}
+.short .wc-aw{--ch:20;height:calc(var(--u)*(var(--ch) + 1.2));}
+.tall.squat .wc-aw,.tall .wc-aw{--ch:18;}
+.tall.squat .wc-pod .wc-guy{width:min(calc(var(--u)*20),calc(var(--u)*46/var(--w)));}
+/* four answers on a wide screen: narrower crackers, so the last three keep their words big when they come forward */
+.wide:not(.short) .wc-grid.g4{padding-left:calc(var(--u)*17);padding-right:calc(var(--u)*17);box-sizing:border-box;}

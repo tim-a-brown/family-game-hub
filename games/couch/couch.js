@@ -387,7 +387,7 @@
     wait: function (n, y) {
       var m = y.me, c = el('button', { type: 'button', class: 'cp-char', style: { '--c': m.color }, 'aria-label': 'Make my character jump', html: D.char(m.look, m.color, 'idle'), onclick: function () { hop(c); send({ t: 'poke' }); } });
       var got = el('div', { class: 'cp-got' }), sc = el('div', { class: 'cp-sc' }, [el('b'), el('span')]);
-      n.appendChild(got); n.appendChild(c); n.appendChild(el('b', { class: 'cp-name', text: m.name })); n.appendChild(sc);
+      n.appendChild(got); n.appendChild(c); n.appendChild(el('b', { class: 'cp-name', text: m.name })); n.appendChild(sc); if (y.sup) n.appendChild(sup(y.sup));
       if (y.cap && y.can) n.appendChild(el('div', { class: 'cp-ctl' }, [el('button', { type: 'button', html: icon(y.paused ? 'play' : 'pause'), 'aria-label': y.paused ? 'Carry on' : 'Pause the show', onclick: function () { Kit.sfx('tap'); send({ t: 'pause' }); } }), el('button', { type: 'button', html: icon('right') + icon('right'), 'aria-label': 'Skip ahead', onclick: function () { Kit.sfx('tap'); send({ t: 'skip' }); } })]));
       function paint(q) {
         sc.firstChild.textContent = fmt(q.me.score); sc.lastChild.textContent = q.me.place ? ord(q.me.place) : '';
@@ -399,19 +399,20 @@
     over: function (n, y) {
       var m = y.me, won = m.place === 1;
       n.appendChild(el('div', { class: 'cp-place' + (won ? ' won' : '') }, [el('b', { text: ord(m.place) }), el('span', { text: fmt(m.score) })]));
-      n.appendChild(face(m, won ? 'win' : 'idle', 'big')); n.appendChild(el('b', { class: 'cp-name', text: m.name }));
+      n.appendChild(face(m, won ? 'win' : 'idle', 'big')); n.appendChild(el('b', { class: 'cp-name', text: m.name })); if (y.sup) n.appendChild(sup(y.sup));
       if (y.cap) n.appendChild(el('div', { class: 'cp-cap' }, [el('button', { type: 'button', class: 'cp-go big', html: icon('play') + '<span>Play again</span>', onclick: function () { Kit.haptic('success'); send({ t: 'again' }); } }), el('button', { type: 'button', class: 'cp-soft', html: icon('users') + '<span>Change players</span>', onclick: function () { send({ t: 'lobby' }); } })]));
       if (won && !calm) Kit.confetti({ count: 90 });
       return {};
     }
   };
+  function sup(s) { return el('div', { class: 'cp-sup' }, [el('b', { text: s.t }), el('span', { text: s.w })]); }   // (what this player goes home with)
   function hop(e) { Kit.haptic('light'); Kit.sfx('pop', .6); if (!calm && e.firstChild) e.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(6%) scale(1.12,.86)', offset: .2 }, { transform: 'translateY(-26%) scale(.92,1.1) rotate(' + (Math.random() * 24 - 12) + 'deg)', offset: .55 }, { transform: 'translateY(3%) scale(1.1,.9)', offset: .85 }, { transform: 'none' }], { duration: 520 }); }
   function ord(n) { return n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
   function joinHost() { var h = location.host.replace(/^www\./, ''); return h.length > 30 ? '' : h + '/join'; }   // (a preview build's address is too long to read or type: scan it)
   function joinUrl(code) { return location.origin + location.pathname.replace(/[^/]*$/, '') + D.page + '.html?join=' + code; }
 
   // ═══ The host: the game and its clock ════════════════════════════════════
-  var clock = 0, botT = 0, sendQ = 0, goneT = 0;
+  var clock = 0, botT = 0, sendQ = 0, goneT = 0, lazyQ = 0;
   function people() { return G.players.filter(function (p) { return !p.cpu && !p.left; }); }
   function capIdx() { for (var i = 0; i < G.players.length; i++) { var p = G.players[i]; if (!p.cpu && !p.left && !p.gone) return i; } return -1; }
   function changed(fresh) {
@@ -463,7 +464,9 @@
     if (G.paused || G.phase === 'lobby' || G.phase === 'over') return;
     // (one device: one press is ready for everybody around it. It counts as a change by itself, since by then player i is ready too)
     var all = false; if (role === 'one' && a.t === 'ready') G.players.forEach(function (q, k) { if (!q.cpu && core.act(G, k, a)) all = true; });
-    var r2 = core.act(G, i, a); if (r2 === 'quiet') { save(); return; } if (r2 || all) changed();
+    var r2 = core.act(G, i, a); if (r2 === 'quiet') { save(); return; }
+    if (r2 === 'show') { save(); if (stage) stage.show(pubOf()); if (G.mode === 'each' && !lazyQ) lazyQ = setTimeout(function () { lazyQ = 0; if (G) cast(); }, 500); return; }   // (only the show has something new to draw)
+    if (r2 || all) changed();
   }
   function pause() {
     if (!G || G.phase === 'lobby' || G.phase === 'over') return;
@@ -473,7 +476,8 @@
   function pubOf() { var P = G.phase === 'lobby' ? { phase: 'lobby', k: G.k, sk: 'lobby', players: G.players.map(function (p, i) { return Object.assign(C.face(G, i), { left: !!p.left }); }).filter(function (p) { return !p.left; }), code: net.code, min: core.MIN, max: core.MAX } : core.pub(G); P.ms = G.ms; P.left = left(); P.paused = !!G.paused; P.mode = G.mode; return P; }
   function yOf(i) {
     var p = G.players[i], r = C.ranks(G), y = G.phase === 'lobby' || G.phase === 'over' ? { need: null } : core.you(G, i);
-    y.k = G.k; y.phase = G.phase; y.ms = G.ms; y.left = left(); y.paused = !!G.paused; y.mode = G.mode; y.code = net.code; y.cap = i === capIdx(); y.can = D.waits[G.phase] && G.phase !== 'ready';
+    y.k = G.k; y.phase = G.phase; y.ms = G.ms; y.left = left(); y.paused = !!G.paused; y.mode = G.mode; y.code = net.code; y.cap = i === capIdx(); y.can = (D.waits[G.phase] && G.phase !== 'ready') || (D.skip && D.skip[G.phase]);
+    if (G.phase === 'over' && core.yours) y.sup = core.yours(G, i);
     y.me = { i: i, name: p.name, color: p.color, look: p.look, score: p.score, place: r.place[i] };
     y.kind = G.phase === 'lobby' ? 'lobby' : G.phase === 'over' ? 'over' : y.need || 'wait';
     if (y.kind === 'wait' && y.pts == null) y.pts = null;
