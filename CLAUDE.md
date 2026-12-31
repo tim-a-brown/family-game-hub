@@ -1689,6 +1689,16 @@ Underlying principles for everything:
   1,000, then 750, 500, 350, 250, 150, 100, 75, 50, and 25 at nine off. A confident guess adds 1,000 on the notch or next
   to it and loses 500 when it misses by more than one. Round 3 doubles everything. Nobody goes below zero. The clue's
   author earns up to 1,000 by the share of guesses within a notch.
+- **What every notch pays** (Tim, 2026-12-31: "when the correct answer is revealed, show all of the scoring that each answer
+  gets along the scale"): the moment the answer is known a strip unrolls along the top of the beam from the answer outward
+  (`rg.pays`, `.wo-pays`), the round's doubling included. The two signs rise for it, and on a wide screen the clue draws up (`.pts`).
+- **A weight hangs by its ring** (Tim, 2026-12-31: "the weights miss the hook they're supposed to hang on"): a hung weight's box is
+  as wide as the weight (`.jb.wo-fl`), and `hang()` works from how high it is drawn right now, shrunk or bouncing. After a change to
+  either, measure the ring against the hook at every size.
+- **Ready** (Tim, 2026-12-31: "the ready buttons have trouble activating"): it answers as the finger lands, comes back up if nothing
+  happened, and keeps 26px clear of a phone's bottom edge, where iPhone holds touches back. Whatever `act()` changes has to reach `changed()`.
+- **Sound on an iPhone** (`sound.js`): it is asked for on every finished tap (never only on pointerdown), again whenever the phone
+  has interrupted it, and as `playback`, so the ring switch doesn't silence a show (`listen`).
 - **What the host says** (`lines.js`): `S.say(key)` picks a line nobody has heard this game and the longest ago before
   that; the words are always in the bubble, so sound is never needed. Muting the announcer is the microphone button or V.
   Tim, hearing the same shout too often: "way too many 'total crumble!' quotes". So no line comes back in a game (`pick`: with

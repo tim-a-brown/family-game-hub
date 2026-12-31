@@ -281,10 +281,10 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .tall .wo-pen{bottom:calc(var(--u)*-8);left:4%;right:4%;}
 .tall .wo-clue .wo-host{left:calc(var(--u)*2);bottom:calc(var(--u)*1);}
 .tall .wo-hs{left:calc(var(--u)*2);right:calc(var(--u)*2);width:auto;translate:none;}
-.tall .wo-crown .ttl{font-size:calc(var(--u)*9);}
+.tall .wo-crown .ttl{font-size:calc(var(--u)*8.4);}
 .tall .wo-crown .wo-pod{bottom:calc(var(--u)*56);}.tall .wo-wn{bottom:calc(var(--u)*50);font-size:calc(var(--u)*4.6);}
 .tall .wo-aw{top:calc(var(--u)*20);width:calc(var(--u)*24);}.tall .wo-crd:nth-child(n+2){display:none;}
-.tall .wo-crd{grid-template-columns:calc(var(--u)*6) 1fr;}.tall .wo-crd small{font-size:calc(var(--u)*2.7);}.tall .wo-crd b{font-size:calc(var(--u)*2.4);}
+.tall .wo-crd{grid-template-columns:calc(var(--u)*6) 1fr;}.tall .wo-crd small{font-size:calc(var(--u)*2.4);}.tall .wo-crd b{font-size:calc(var(--u)*2.4);}
 .tall .wo-crown .wo-host{display:none;}
 
 /* A clue's reveal: the players' places along the bottom, each with its peg and its name; the chains are juice.js */
@@ -297,7 +297,8 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .wo-pen .wo-fl.out .wo-sn::after{content:"";position:absolute;left:50%;bottom:4%;width:42%;height:18%;translate:-50% 0;border-radius:50%;background:var(--c);border:calc(var(--u)*.45) solid var(--ink);box-sizing:border-box;}
 .wo-pen .wo-fl.out.lk::after{display:none;}
 .wo-clue.rv .wo-host{z-index:8;}
-.jb.wo-fl{display:block;height:var(--jw);z-index:7;container-type:normal;}
+/* (its box is exactly as big as the weight: the .wo-fl width above would put it beside its hook) */
+.jb.wo-fl{display:block;width:var(--jw);height:var(--jw);z-index:7;container-type:normal;}
 .jb.wo-fl .wo-sn{width:100%;height:100%;}
 .jb.sure .wo-sn{filter:drop-shadow(0 0 calc(var(--u)*.5) #ffd23f) drop-shadow(0 0 calc(var(--u)*.9) #ffd23f);}
 .tall .wo-pen{left:2%;right:2%;bottom:calc(var(--u)*2);flex-wrap:wrap;row-gap:calc(var(--u)*.6);}
@@ -631,3 +632,16 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 /* While drawing, the paper gets the room: the beam shrinks to its bar wherever it would push the paper or the button off the screen */
 @media (max-height:700px) and (orientation:portrait),(min-width:700px) and (min-height:521px){.cp.sp.sp-draw .sp-sc{display:none;}.cp.sp.sp-draw .sp-bar{display:block;}.cp.sp.sp-draw .sp-ends{align-items:center;margin:4px 0 0;}}
 .squat .wo-crown .jb.hung .pl{font-size:calc(var(--u)*2.1);}
+/* What each notch pays, along the top of the beam once the answer is known: the two signs rise to make room */
+.wo-pays{position:absolute;bottom:calc(100% + var(--u)*.35);z-index:6;display:flex;box-sizing:border-box;color:var(--ink);font-family:var(--txt);font-weight:900;line-height:1.05;}
+.wo-pays b{flex:1 1 0;min-width:0;box-sizing:border-box;display:grid;place-items:center;padding:.1em 0 .16em;border:solid var(--ink);border-width:calc(var(--u)*.45) 0 calc(var(--u)*.45) calc(var(--u)*.45);transform-origin:50% 100%;white-space:nowrap;}
+.wo-pays b:first-child{border-radius:.3em 0 0 .3em;}.wo-pays b:last-child{border-right-width:calc(var(--u)*.45);border-radius:0 .3em .3em 0;}
+.wo-pays .top{position:relative;}.wo-pays .top::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 calc(var(--u)*.35) #fffdf6;}
+.wo-end{transition:bottom .35s cubic-bezier(.3,1.5,.5,1);}
+.wo-clue.pts .wo-end{bottom:calc(100% + var(--u)*7.6);}
+.tall .wo-clue.pts .wo-end{bottom:calc(100% + var(--u)*4.2);}
+.tall .wo-pays b{border-width:calc(var(--u)*.3) 0 calc(var(--u)*.3) calc(var(--u)*.3);}.tall .wo-pays b:last-child{border-right-width:calc(var(--u)*.3);}
+/* (a wide screen has no room over the beam: the clue draws up a little) */
+.wo-top{transform-origin:50% 0;transition:scale .35s cubic-bezier(.3,1.4,.5,1);}
+.wide .wo-clue.pts .wo-top,.boxy .wo-clue.pts .wo-top{scale:.8;}
+.wide .wo-clue .wo-say,.wide .wo-clue .wo-say.long{--mh:17;}

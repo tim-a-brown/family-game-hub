@@ -51,6 +51,15 @@
     R.slideIn = function (v) { sv = sg = v; sl = el('div', { class: 'wo-slide', html: A.slide() }); arm.appendChild(sl); dress(); S.anim(sl, [{ transform: 'translateY(-70vh) rotate(-50deg)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.5,0,1,.7)' }); R.sl = sl; };
     R.slideTo = function (v) { sg = v; W.wake(); }; R.slideAt = function () { return pt(sv, -D.h / 2 - 1.4 * D.s); };
     // how much every notch was worth: gold on the answer, cooler and paler with each step away from it
+    // what a weight on each notch is paid, on a strip along the top of the beam, unrolling from the answer (Tim, 2026-12-31: "show
+    // all of the scoring that each answer gets along the scale")
+    R.pays = function (v, x) {
+      var q = Math.floor(v / 10), nw = (D.x1 - D.x0) / 10, z = function (k) { return 'calc(var(--u)*' + k.toFixed(2) + ')'; };
+      arm.appendChild(el('div', { class: 'wo-pays', style: { left: z(D.x0), width: z(D.x1 - D.x0), 'font-size': z(Math.min(5, (nw - .45) / 2.45)) } }, C.range(10).map(function (i) {
+        var d = Math.abs(i - q), t = el('b', { class: d ? '' : 'top', style: { background: HEAT[Math.min(d, HEAT.length - 1)] } }, [el('span', { text: fmt(PAY[d] * x) })]);
+        S.anim(t, [{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 420, delay: d * 75, easing: CouchJuice.spring(.5, 1.6) }); return t;
+      })));
+    };
     R.bands = function (v) { var q = Math.floor(v / 10); C.range(10).forEach(function (i) { var d = Math.abs(i - q), e = R.plate(i); S.at(d * 75, function () { e.querySelector('.pl').style.fill = HEAT[Math.min(d, HEAT.length - 1)]; if (d > 4) e.classList.add('dim'); S.anim(e, [{ transform: 'scale(' + Math.max(1.05, 1.35 - d * .06) + ')' }, { transform: 'none' }], { duration: 640, easing: CouchJuice.spring(.3, 2.6), fill: 'none' }); S.sfx('tock', { vol: Math.max(.15, .6 - d * .08), rate: 1.6 - d * .1 }); }); }); };
     W.hook(function (dt) {
       if (!D) return 0; var t = 0, i; for (i = 0; i < on.length; i++) t += on[i].w * (on[i].v - 50) / 50; if (sl) t += 1.5 * (sv - 50) / 50; t = lock || S.calm ? 0 : (o.max || 5.2) * Math.tanh(t * .3);
@@ -65,13 +74,17 @@
   // A weight on a hook: a pendulum, whatever its hook is doing. at(): where the hook is; its ring is .09 of it from the top
   // and what hangs from it hangs .86 below that
   function hang(S, b, at) {
-    var L = b.sz * .62, hx = null, hv = 0, ax = 0; if (b.phi == null) { b.phi = 0; b.vphi = 0; } var h0 = at(); b.hx = h0.x; b.hy = h0.y; b.at = at; b.mode = 'own';
+    var L = b.sz * .62, hx = null, hv = 0, ax = 0;
+    // how high it stands right now: it is drawn from its feet up, so one that has shrunk or bounces has its ring lower or higher
+    // than a full one, and has to hang that much closer to its hook or farther from it
+    function tall() { return b.sz * b.z * (1 + Math.max(-.45, Math.min(.5, b.s))); }
+    if (b.phi == null) { b.phi = 0; b.vphi = 0; } var h0 = at(); b.hx = h0.x; b.hy = h0.y; b.at = at; b.mode = 'own';
     b.own = function (b, dt) {
       var h = at(), v; if (hx == null) hx = h.x; v = (h.x - hx) / dt; ax += (Math.max(-9000, Math.min(9000, (v - hv) / dt)) - ax) * .3; hv = v; hx = h.x;
-      if (S.calm) b.phi = b.vphi = 0; else { b.vphi += (-(S.u() * 330 / L) * Math.sin(b.phi) + ax / L * Math.cos(b.phi) - 2.1 * b.vphi) * dt; b.vphi = Math.max(-14, Math.min(14, b.vphi)); b.phi = Math.max(-1.7, Math.min(1.7, b.phi + b.vphi * dt)); }
-      b.hx = h.x; b.hy = h.y; b.x = h.x - Math.sin(b.phi) * b.sz * .91; b.y = h.y + Math.cos(b.phi) * b.sz * .91; b.r = b.phi * 57.3; return Math.abs(b.vphi) * 30 + Math.abs(b.phi) * 20;
+      if (S.calm) b.phi = b.vphi = 0; else { b.vphi += (-(S.u() * 330 / L) * Math.sin(b.phi) + ax / L * Math.cos(b.phi) - (b.g_ && b.g_.lv ? 3.6 : 2.4) * b.vphi) * dt; b.vphi = Math.max(-14, Math.min(14, b.vphi)); var mx = b.g_ && b.g_.lv ? .75 : 1.2, z = b.phi + b.vphi * dt; if (Math.abs(z) > mx) { z = mx * (z < 0 ? -1 : 1); b.vphi *= -.3; } b.phi = z; }
+      var l = tall() * .91; b.hx = h.x; b.hy = h.y; b.x = h.x - Math.sin(b.phi) * l; b.y = h.y + Math.cos(b.phi) * l; b.r = b.phi * 57.3; return Math.abs(b.vphi) * 30 + Math.abs(b.phi) * 20;
     };
-    b.under = function (f) { var l = b.sz * (f || .86); return { x: b.hx - Math.sin(b.phi) * l, y: b.hy + Math.cos(b.phi) * l }; };
+    b.under = function (f) { var l = tall() * (f || .86); return { x: b.hx - Math.sin(b.phi) * l, y: b.hy + Math.cos(b.phi) * l }; };
   }
 
   // Everybody on the scale at once, each on a notch of their own (the lobby, who has sent something in, who came second to
@@ -264,7 +277,7 @@
       var t2 = t1 + step * (P.fast ? 1 : 2); S.at(t2, function () { S.sfx('zip', { vol: .6, rate: 1.25 }); rg.slideTo(P.spot); });
       S.at(t2 + (S.calm ? 0 : 560), function () {
         // The notch
-        rg.lock(); rg.bands(P.spot); S.sfx('clunk', { vol: 1.2, rate: .8 }); S.sfx('bell', { at: 90 }); S.sfx('bell', { at: 270 }); S.sfx('tada', { vol: .6, at: 120 }); S.shake(2); rg.sl.classList.add('hit'); var q = rg.slideAt(), hits = 0; S.burst(q.x, q.y, { shape: 'star', color: CONF, n: 40, speed: 60 }); S.burst(q.x, q.y + u * 6, { shape: 'fur', color: DUST, n: 30, speed: 40, size: 1.2 }); gs.forEach(function (g) { if (g.b.held) g.b.vphi += (Math.random() - .5) * 5; });
+        rg.lock(); rg.bands(P.spot); rg.pays(P.spot, P.x); n.classList.add('pts'); S.sfx('clunk', { vol: 1.2, rate: .8 }); S.sfx('bell', { at: 90 }); S.sfx('bell', { at: 270 }); S.sfx('tada', { vol: .6, at: 120 }); S.shake(2); rg.sl.classList.add('hit'); var q = rg.slideAt(), hits = 0; S.burst(q.x, q.y, { shape: 'star', color: CONF, n: 40, speed: 60 }); S.burst(q.x, q.y + u * 6, { shape: 'fur', color: DUST, n: 30, speed: 40, size: 1.2 }); gs.forEach(function (g) { if (g.b.held) g.b.vphi += (Math.random() - .5) * 5; });
 hopEl(S, who, 36);
         S.at(P.fast ? 750 : 1050, function () {
           var inn = gs.filter(function (g) { return !(g.big && g.off > 1); }).sort(function (a, b) { return a.pts - b.pts || b.lv - a.lv; }), out = gs.filter(function (g) { return g.big && g.off > 1; }).sort(function (a, b) { return b.lv - a.lv; });
@@ -315,7 +328,7 @@ H.say(verdict(P, hits, gs)); if (hits) { S.sfx('cheer', { vol: .7, dur: 1.6 }); 
     shop(n, 3); n.classList.add('wo-crown'); var ps = P.players, w = P.order.filter(function (i) { return P.place[i] === 1; }), rest = P.order.filter(function (i) { return P.place[i] > 1 && !ps[i].left; }), W = S.world(n, { z: 6 });
     var ttl = letters(w.length > 1 ? 'Champions!' : 'Champion!', 'ttl'), pod = el('div', { class: 'wo-pod', style: { '--w': w.length } }), nm = el('div', { class: 'wo-wn' }, [el('b', { text: w.map(function (i) { return ps[i].name; }).join(' & ') }), el('span', { text: fmt(ps[w[0]].score) })]), aw = el('div', { class: 'wo-aw' });
     n.appendChild(el('div', { class: 'wo-beams' })); n.appendChild(ttl); w.forEach(function (i) { pod.appendChild(heavy(ps[i], 'win', { name: false, o: { crown: 1 } })); }); n.appendChild(aw);
-    var rg = rig(S, n, W, { foot: 4, max: 2.4 }), rk = rack(S, n, W, rg, { size: 10.4 }), H = host(S, n, 'up'); n.appendChild(pod); n.appendChild(nm);
+    var rg = rig(S, n, W, { foot: 4, max: 2.4 }), rk = rack(S, n, W, rg, { size: 10.4 }), H = host(S, n, 'up'); n.appendChild(pod); n.appendChild(nm); S.snug(nm);
     // second place in the middle, and the others farther out the lower they came
     rest.forEach(function (i, k) { S.at(3200 + k * 160, function () { rk.add(ps[i], k, rest.length, { add: el('i', { class: 'pl', text: Couch.ord(P.place[i]) }) }); }); });
     S.at(6400, function f() { rest.forEach(function (i, k) { var b = rk.on[i]; if (b) S.at(k * 60, function () { S.plate(b.el.querySelector(':scope > b'), fmt(ps[i].score), 'amt', 3400); }); }); S.at(7600, f); });

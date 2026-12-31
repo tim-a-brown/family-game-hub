@@ -41,7 +41,7 @@
   function closeZone() {
     if (stage) stage.close(); if (pad) pad.close(); stage = pad = null;
     if (zone) zone.remove(); zone = null; role = null; gen++;
-    root.classList.remove('couch-on', 'couch-tv'); root.style.removeProperty('--edge'); Snd.music(null); Vox.stop();
+    root.classList.remove('couch-on', 'couch-tv'); root.style.removeProperty('--edge'); Snd.music(null); Snd.listen(false); Vox.stop();
   }
 
   // ═══ The show ════════════════════════════════════════════════════════════
@@ -74,6 +74,7 @@
     }
     function doFit(f) {
       if (f.even) return doEven(f.even);
+      if (f.snug) { var z0 = f.snug, w0 = node.clientWidth - (node.classList.contains('tall') ? 5 : 46) * U; z0.style.fontSize = ''; z0.style.width = 'max-content'; z0.style.maxWidth = 'none'; if (z0.offsetWidth > w0) z0.style.fontSize = parseFloat(getComputedStyle(z0).fontSize) * w0 / z0.offsetWidth * .99 + 'px'; return; }
       if (!f.e.isConnected) return;
       var lo = f.lo, hi = f.hi, e = f.e, box = f.box || e.parentNode, w = box.clientWidth - f.px, h = f.h ? f.h() : box.clientHeight - f.py;
       e.style.overflowWrap = 'normal'; e.style.fontSize = hi * U + 'px';
@@ -126,6 +127,8 @@
         at: function (ms, fn) { sc.t.push(setTimeout(function () { if (!sc.gone) { try { fn(); } catch (e) { console.error(e); } } }, ms)); },
         fit: function (e, hi, lo, o) { o = o || {}; var f = { e: e, hi: hi, lo: lo || 1.6, box: o.box, px: (o.px || 0) * U, py: (o.py || 0) * U, h: o.h }; fits.push(f); doFit(f); return e; },
         refit: function () { fits.forEach(doFit); },
+        // one line that may be as wide as the stage and no wider (on a wide one, with room for the host beside it): three winners' names at once
+        snug: function (e) { if (!fits.some(function (f) { return f.snug === e; })) fits.push({ snug: e }); doFit({ snug: e }); },
         even: function (b) { if (!fits.some(function (f) { return f.even === b; })) fits.push({ even: b }); doEven(b); },
         // what the host says, as big as its bubble has room for: --mh is the most it may be high (in u), --mf the largest type
         bubble: function (b) {
@@ -340,8 +343,15 @@
       }
       paint(y); return { update: paint };
     },
+    // The button answers the moment a finger lands on it, not when it lifts: it sinks as it is pressed, and near the bottom of
+    // a phone the system may hold back or swallow the rest of the touch. One that got no answer comes back up to be pressed again
     ready: function (n, y) {
-      var b = el('button', { type: 'button', class: 'cp-rdy', style: { '--c': y.me.color }, 'aria-label': 'I’m ready', onclick: function () { if (b.classList.contains('hit')) return; b.classList.add('hit'); Kit.haptic('success'); Kit.sfx('pop'); setTimeout(function () { send({ t: 'ready' }); }, 180); } }, [el('span', { class: 'cp-rf', html: D.char(y.me.look, y.me.color, 'happy') }), el('b', { text: 'Ready!' })]);
+      function go() {
+        if (b.classList.contains('hit')) return; b.classList.add('hit'); Kit.haptic('success'); Kit.sfx('pop');
+        setTimeout(function () { send({ t: 'ready' }); }, 120); setTimeout(function () { if (b.isConnected) b.classList.remove('hit'); }, 1600);
+      }
+      var b = el('button', { type: 'button', class: 'cp-rdy', style: { '--c': y.me.color }, 'aria-label': 'I’m ready', onclick: go }, [el('span', { class: 'cp-rf', html: D.char(y.me.look, y.me.color, 'happy') }), el('b', { text: 'Ready!' })]);
+      b.addEventListener('pointerdown', function (e) { if (!e.button) go(); });
       n.appendChild(b); return {};
     },
     // Nothing to do right now: your character, who jumps on the big screen when you tap
@@ -422,8 +432,9 @@
       if (a.t === 'lobby' && G.phase === 'over') return toLobby();
     }
     if (G.paused || G.phase === 'lobby' || G.phase === 'over') return;
-    if (role === 'one' && a.t === 'ready') G.players.forEach(function (q, k) { if (!q.cpu) core.act(G, k, a); });
-    var r2 = core.act(G, i, a); if (r2 === 'quiet') { save(); return; } if (r2) changed();
+    // (one device: one press is ready for everybody around it. It counts as a change by itself, since by then player i is ready too)
+    var all = false; if (role === 'one' && a.t === 'ready') G.players.forEach(function (q, k) { if (!q.cpu && core.act(G, k, a)) all = true; });
+    var r2 = core.act(G, i, a); if (r2 === 'quiet') { save(); return; } if (r2 || all) changed();
   }
   function pause() {
     if (!G || G.phase === 'lobby' || G.phase === 'over') return;

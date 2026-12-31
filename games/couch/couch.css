@@ -127,9 +127,11 @@ html.k-kb .cp{gap:10px;padding-top:10px;padding-bottom:12px;justify-content:cent
 html.k-kb .cp-join :is(.cp-logo,.cp-pick){display:none;}
 
 /* Where the show is on the same screen, Ready is one wide button under it, so nobody misses how the round comes in */
-.cz-r-both,.cz-r-one{--foot:calc(92px + env(safe-area-inset-bottom));}
+/* (at least 26px under it: an iPhone that reports no safe area still keeps the touches at its very edge for itself) */
+.cz-r-both,.cz-r-one{--low:max(env(safe-area-inset-bottom,0px),26px);--foot:calc(92px + var(--low));}
 .cz .cz-pad.peek{top:auto;height:var(--foot);background:none;overflow:visible;}
-.cz-pad.peek .cp{padding-top:0;padding-bottom:calc(env(safe-area-inset-bottom) + 12px);}
+.cz-pad.peek .cp-time{display:none;}
+.cz-pad.peek .cp{padding-top:0;padding-bottom:calc(var(--low) + 12px);}
 .cz-pad.peek .cp-rdy{width:min(100%,430px);height:72px;aspect-ratio:auto;border-radius:24px !important;flex-direction:row;gap:12px;border-width:4px !important;box-shadow:0 6px 0 var(--ink);}
 .cz-pad.peek .cp-rf{width:58px;height:58px;}
 .cz-pad.peek .cp-rdy b{font-size:1.7rem;}
@@ -204,7 +206,7 @@ html.k-kb .cp-join :is(.cp-logo,.cp-pick){display:none;}
   textarea.cp-in{height:3.6em;}
   .cp-go,.cp-go.big{min-height:46px;font-size:1.2rem !important;}
   .cp-place b,.cp-place.won b{font-size:3.4rem;}
-  .cz-r-both,.cz-r-one{--foot:calc(66px + env(safe-area-inset-bottom));}
+  .cz-r-both,.cz-r-one{--low:max(env(safe-area-inset-bottom,0px),12px);--foot:calc(66px + var(--low));}
   .cz-pad.peek .cp-rdy{height:54px;}.cz-pad.peek .cp-rf{width:44px;height:44px;}.cz-pad.peek .cp-rdy b{font-size:1.3rem;}
   html.k-kb .cp-write-on{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:7px 12px;padding-top:4px;padding-bottom:8px;}
   html.k-kb .cp-write-on > *{grid-column:1 / -1;}

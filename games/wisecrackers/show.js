@@ -290,7 +290,7 @@
   SC.crown = SC.over = function (n, P, S) {
     n.classList.add('wc-crown', 'sun', 'r3'); var ps = P.players, w = P.order.filter(function (i) { return P.place[i] === 1; }), rest = P.order.filter(function (i) { return P.place[i] > 1 && !ps[i].left; });
     var ttl = letters(w.length > 1 ? 'The Big Cheeses!' : 'The Big Cheese!', 'ttl'), pod = el('div', { class: 'wc-pod' }), nm = el('div', { class: 'wc-wn' }, [el('b', { text: w.map(function (i) { return ps[i].name; }).join(' & ') }), el('span', { text: fmt(ps[w[0]].score) })]), rs = el('div', { class: 'wc-rest' }), aw = el('div', { class: 'wc-aw' });
-    n.appendChild(ttl); n.appendChild(pod); n.appendChild(nm); n.appendChild(rs); n.appendChild(aw); n.style.setProperty('--w', w.length); n.classList.toggle('many', w.length > 1);
+    n.appendChild(ttl); n.appendChild(pod); n.appendChild(nm); n.appendChild(rs); n.appendChild(aw); n.style.setProperty('--w', w.length); n.classList.toggle('many', w.length > 1); S.snug(nm);
     var guys = w.map(function (i) { var g = guy(ps[i], 'win', { name: false, o: { hat: 1 } }); pod.appendChild(g); return g; }); pod.appendChild(el('div', { class: 'wc-block' }));
     rest.forEach(function (i) { rs.appendChild(el('div', { class: 'wc-rr' }, [el('i', { text: Couch.ord(P.place[i]) }), guy(ps[i], 'idle')])); }); rs.style.setProperty('--n', Math.max(3, rest.length)); rs.classList.toggle('two', rest.length > (S.tall() ? 5 : 6)); S.even(rs);
     var H = host(S, n, 'up');
