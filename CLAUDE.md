@@ -1189,7 +1189,8 @@ Underlying principles for everything:
     as in any section (`favSid`). The drawer leads with a Favorites section and tab as well whenever there are any ("always display
     favorites section in the drawer too"), left out only of a search. Starring in the drawer keeps the tile under the finger (`drBy`).
   - `frontLay` picks the columns that make the tiles largest with every row on the screen (`--tc1` to `--tc2`; twelve are `--tc0`: three
-    by four on a phone, four by three on an upright tablet, six by two on anything wide). When none fits, the page scrolls
+    by four on a phone, four by three on an upright tablet, six by two on anything wide). A tile is never squeezed
+    flat to fit (`--tflat`, its height over its width; Tim, of 18 on his phone: "just scroll the tiles"). When none fits, the page scrolls
     (`.front.long`) with whole rows and a part of the next in view. With no tray, `#fr-fade` fades it out before the drawer until its end.
   - **Keep playing stands still and the favorites scroll under it** (Tim, 2026-12-31: "scroll my favorite games if there are more than
     fit on the screen. scroll them under the keep playing bar"): `#dock`, sticky over the drawer, held by hand in `drHold` while the
