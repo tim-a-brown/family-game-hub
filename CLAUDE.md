@@ -1186,14 +1186,19 @@ Underlying principles for everything:
     included, never does. Open, it still shuts by pulling its top down, on the page's own scroll (`drSettle`).
   - `renderMine` (sid `front`): his starred games in his order and nothing else, whatever the drawer is narrowed to. Under six, the
     places still to fill are outlines with a hollow star (`.slot`); a tap opens the drawer and its stars wink. Hold to arrange works
-    as in any section (`favSid`). The drawer has no Favorites section or tab.
+    as in any section (`favSid`). The drawer leads with a Favorites section and tab as well whenever there are any ("always display
+    favorites section in the drawer too"), left out only of a search. Starring in the drawer keeps the tile under the finger (`drBy`).
   - `frontLay` picks the columns that make the tiles largest with every row on the screen (`--tc1` to `--tc2`; twelve are `--tc0`: three
-    by four on a phone, four by three on an upright tablet, six by two on anything wide). When none fits, the usual columns at a
-    comfortable height, the page scrolls (`.front.long`), the tray moves over the favorites so your move is never out of sight, and
-    `#fr-fade` fades the page out before the drawer until its end.
-  - The tray (`#cont-sec`, `renderRail`, `kpLayout`) is one row of cards that slides: your move online (gold), a linked friend's open
+    by four on a phone, four by three on an upright tablet, six by two on anything wide). When none fits, the page scrolls
+    (`.front.long`) with whole rows and a part of the next in view. With no tray, `#fr-fade` fades it out before the drawer until its end.
+  - **Keep playing stands still and the favorites scroll under it** (Tim, 2026-12-31: "scroll my favorite games if there are more than
+    fit on the screen. scroll them under the keep playing bar"): `#dock`, sticky over the drawer, held by hand in `drHold` while the
+    drawer is out. Two rows once there are more cards than one holds (`kpLayout`, `.shelf.r2`, down and then across), one in a window under
+    600px tall. A card is its picture and its name: no line of where you are (it is still in the label VoiceOver reads); the picture's
+    lower right corner has how many can play, or a globe on an online game (`kpCount`).
+  - The tray (`#cont-sec`, `renderRail`, `kpLayout`) is rows of cards that slide: your move online (gold), a linked friend's open
     table (green, `tableBox`), then games left part way and online games waiting on someone (`netBox`), newest first. Hidden when
-    empty. It took the place of the open tables' banner, the online games' bars and Keep playing's two rows.
+    empty. It took the place of the open tables' banner, the online games' bars and the old Keep playing section.
   - **The drawer is one flat dark blue in every theme, and nothing else on the page is** (Tim, 2026-12-30: "make the drawer look
     distinct from grid", of a wood one "Gross ... just like a different color or something", of a teal one "instead of teal, do a dark
     blue"): `--drw`, with `--tabg` for the tabs' strip. What stands straight on it is white, on Light and Parchment too. No grain, no fittings.

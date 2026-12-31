@@ -1386,7 +1386,7 @@ html.dr-shut .home{height:var(--shut,auto);overflow:clip;} html.dr-shut .front{p
    on under it, and the last row ends in clear page) */
 #fr-fade{position:fixed;z-index:2;left:0;right:0;bottom:0;height:calc(var(--dh) + var(--dpad) + var(--fgap) + 22px);background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) calc(var(--fgap) + 8px));opacity:0;pointer-events:none;transition:opacity .16s;}
 html.dr-shut.fr-more #fr-fade{opacity:1;}
-.front > :is(.mine,.tray,.lk-banner){opacity:var(--fro,1);}   /* (they fade as the drawer rises, so no tile or ribbon stands over its edge) */
+.front > :is(.mine,.dock,.lk-banner){opacity:var(--fro,1);}   /* (they fade as the drawer rises, so no tile or ribbon stands over its edge) */
 .fr-dim{position:absolute;inset:0;z-index:9;background:#05040f;opacity:0;pointer-events:none;}
 
 /* your favorites: twelve are three across and four down on a phone, four by three on a tablet held upright, six by two on anything
@@ -1399,12 +1399,18 @@ html.dr-shut.fr-more #fr-fade{opacity:1;}
 :root .mine .mts{flex:1 0 auto;display:grid;gap:var(--tg);grid-template-columns:repeat(var(--tc,var(--tc0)),minmax(0,1fr));grid-template-rows:repeat(var(--tr,4),minmax(var(--tlow,var(--tmin)),1fr));max-height:calc(var(--tr,4) * (var(--ttop,var(--tmax)) + var(--tg)) - var(--tg));margin-block:auto;}
 .mine .mt{--dk-f:var(--tf);border-radius:16px;}
 .mine .mt .gi{flex:1 1 0;height:auto;min-height:0;padding:calc(var(--gp,17px) * var(--tf)) 10px calc(5px * var(--tf));}
-.front:has(> .tray:not([hidden])) > .mine{--gp:14px;}
+.front:has(.tray:not([hidden])) > .mine{--gp:14px;}
 .mine .mt .gi-ct{padding:0;}
 .mine .mt .gi svg.stk{position:static;max-width:100%;max-height:100%;}
 .mine .mt .tx{flex:none;min-height:var(--tn);border-radius:0 0 15px 15px;} html.bk .mine .mt .tx{border-radius:0 0 13px 13px;}
 .mine .mt :is(.ppl,.fav){font-size:calc(.72rem * var(--pf,var(--tf)));} .mine .mt .ppl{left:.56em;top:.48em;}   /* (--pf: the count and the star, where a tile is much larger than its words) */
-.front.long > .tray{order:1;} .front.long > .mine{order:2;}   /* (more than the screen holds: the tray comes first, so a game waiting on you is never out of sight) */
+/* Keep playing stands still over the drawer and the favorites scroll under it (Tim, 2026-12-31: "scroll them under the keep playing
+   bar"). While the drawer is on its way drHold keeps it there by hand. Its backing (::before) starts behind the bar, so a tile goes
+   out of sight at the bar's own edge and nothing shows between it and the drawer */
+.dock{position:sticky;bottom:calc(var(--dh) + var(--dpad));z-index:3;padding-bottom:var(--fgap);} .dock:has(> .tray[hidden]){display:none;}
+.front:has(.tray:not([hidden])){padding-bottom:0;} #fr-fade[hidden]{display:none;}
+.front.long > .dock::before{content:"";position:absolute;z-index:-1;left:-8px;right:-8px;top:18px;bottom:0;background:var(--bg);}
+.front.long .tray{box-shadow:inset 0 5px 10px -3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.1),0 -9px 14px -8px rgba(0,0,0,.6);}
 .mine .mt .fav{display:none;}   /* (they are all favorites, so none wears a star) */
 /* with only a few favorites, the places still to fill: an outline with a hollow star. A tap opens the drawer, where the stars wink */
 .slot{display:grid;place-items:center;min-width:0;margin:0;padding:0;border:2.5px dashed color-mix(in srgb,var(--text) 30%,transparent);border-radius:18px;background:color-mix(in srgb,var(--text) 5%,transparent);color:color-mix(in srgb,var(--text) 46%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s,border-color .15s,scale .12s;}
@@ -1435,6 +1441,12 @@ html.bk .tray{background:#1a1638;}
 .cont-foot :is(.cont-clear,.cont-undo){min-height:32px;white-space:nowrap;} .cont-undo button{min-height:26px;}
 :root.look:not(.ng-x) .tray .shelf-w > .shelf{display:flex;align-items:flex-start;margin:0 -11px;padding:11px 11px 4px;scroll-padding:0 11px;gap:8px;}
 :root.look:not(.ng-x) .tray .sbox .art{height:calc(48px * var(--kph,1));}
+/* two rows once there are more than one row holds (kpLayout), filled down and then across, so the newest are at the left; one row where
+   the window is short. The foot is the name alone, and the picture's lower right corner says how many can play, or that it is online */
+:root.look:not(.ng-x) .tray .shelf-w > .shelf.r2{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:var(--kpw,80px);} :root.look:not(.ng-x) .tray .shelf-w > .shelf.r2.fl2{row-gap:16px;}
+:root.look:not(.ng-x) .tray .sbox .nm,:root.look:not(.ng-x) .tray .sbox .nm.two{height:calc(1.2em + 9px);} :root.look:not(.ng-x) .tray .shelf.n3 .sbox .nm{height:calc(2.36em + 8px);}
+.kpc{position:absolute;z-index:2;right:4px;bottom:4px;display:flex;align-items:center;gap:2px;padding:2px 4px;border-radius:6px;background:rgba(11,10,26,.68);color:#fff;font:800 calc(.62rem * var(--dk-kt,1))/1 var(--display);letter-spacing:0;pointer-events:none;}
+.kpc .ico{width:1.1em;height:1.1em;stroke-width:2.8;} .kpc.net{padding:2.5px;} .kpc.net .ico{width:1.32em;height:1.32em;stroke-width:2.4;}
 :root:root:root .tray .shelf-more{top:11px;bottom:5px;right:-6px;width:30px;border-radius:10px;background:var(--mw) !important;color:var(--mwi);justify-items:center;place-items:center;box-shadow:0 0 0 2px var(--ink,#0b0a1a);} @media (hover:none){.tray .shelf-more{display:none;}}
 /* an online game, or a friend's open table: the game's mark, who it is with at its corner, and what is wanted of you on a
    ribbon over its top edge, as a tile's is; yours to move is ringed in gold, a table to join in green */
@@ -1506,7 +1518,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   .grip{height:18px;} .grip svg{height:11px;} #filters{padding-bottom:6px;border-radius:20px 20px 0 0;} #filters .srow{height:46px;} .filters .srow :is(.surprise,.secb){min-height:46px;}
   #filters{padding-left:calc(var(--hr) + 4px);padding-right:calc(var(--hr) + 4px);} #filters .secs{padding-right:0;} #tabrail{padding-top:0;} #tabs{top:0;height:100vh;height:100dvh;border-radius:0 20px 0 0;} html.dr-up #tabs{border-radius:0;}
   .front{gap:9px;padding-top:7px;} .front .top :is(.vbtn,.me,.logo){width:34px;height:34px;} :root:not(.ng-x) .front .top h1{font-size:1.35rem;} .front .top .hi{display:none;}
-  .mine > .sec > .sec-h{top:5px;height:36px;} .front > .mine{--tg:10px;--tmin:62px;--tmax:130px;--tf:1;--tn:27px;} .front:has(> .tray:not([hidden])) > .mine{--gp:8px;} .mine .mt{border-radius:14px;} .mine .mt .gi{padding-bottom:3px;} .mine .mt .tx{border-radius:0 0 13px 13px;} html.bk .mine .mt .tx{border-radius:0 0 11px 11px;}
+  .mine > .sec > .sec-h{top:5px;height:36px;} .front > .mine{--tg:10px;--tmin:62px;--tmax:130px;--tf:1;--tn:27px;} .front:has(.tray:not([hidden])) > .mine{--gp:8px;} .mine .mt{border-radius:14px;} .mine .mt .gi{padding-bottom:3px;} .mine .mt .tx{border-radius:0 0 13px 13px;} html.bk .mine .mt .tx{border-radius:0 0 11px 11px;}
   .tray{display:flex;align-items:center;gap:12px;padding:0 10px 0 12px;} .tray[hidden]{display:none;} :root .tray .sec-h{flex:none;margin:0;} :root:root .tray .sec-h::before{display:none;} .tray .rail{flex:1;min-width:0;} .tray .sec-h :is(.n,h2){display:none;} html.bk:root:root .tray .sec-h h2{display:none;}
   :root.look:not(.ng-x) .tray .sbox .art{height:36px;} :root.look:not(.ng-x) .tray .shelf-w > .shelf{padding-bottom:5px;} .sbox .nav .avatar{width:24px;height:24px;}
   .drawer.finding{padding-top:6px;} .drawer.finding #list > .sec:first-child{margin-top:0;} .drawer.finding .sec-h{margin-bottom:4px;} .drawer.finding .mts{padding-top:7px;}
@@ -1528,10 +1540,10 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
       <button class="me" id="me" type="button" aria-label="Account">G</button>
     </header>
     <div class="mine" id="mine"></div>
-    <section class="tray" id="cont-sec" hidden>
+    <div class="dock" id="dock"><section class="tray" id="cont-sec" hidden>
       <div class="sec-h"><span class="kp-ic" id="kp-ic"></span><h2>Keep playing</h2><span class="n" id="cont-n"></span><div class="cont-foot" id="cont-foot" role="status"></div><button type="button" class="sec-ed" id="cont-edit" aria-label="Edit Keep playing" hidden></button></div>
       <div class="rail" id="rail"></div>
-    </section>
+    </section></div>
     <i class="fr-dim" id="fr-dim"></i>
   </div>
 
@@ -1679,7 +1691,10 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     star.addEventListener('click', function () {
       var on = toggleFav(g); Kit.haptic('success'); Kit.sfx(on ? 'good' : 'tap');
       Kit.toast(on ? g.name + ' added to favorites' : g.name + ' removed from favorites');
-      render();
+      // (Favorites grows or shrinks over it: the tile you starred stays under your finger)
+      var sec = r.closest('.sec'), sid = sec && sec.dataset.sid, y0 = r.getBoundingClientRect().top; render(); drMeasure();
+      var now = sid && sid !== 'fav' && document.querySelector('#list > .sec[data-sid="' + sid + '"] .g[data-id="' + g.id + '"]');
+      if (now) drBy(now.getBoundingClientRect().top - y0);
     });
     r.appendChild(go); r.appendChild(star);
     return r;
@@ -1774,7 +1789,10 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     star.addEventListener('click', function () {
       var on = toggleFav(g); Kit.haptic('success'); Kit.sfx(on ? 'good' : 'tap');
       Kit.toast(on ? g.name + ' added to favorites' : g.name + ' removed from favorites');
-      render();
+      // (Favorites grows or shrinks over it: the tile you starred stays under your finger)
+      var sec = r.closest('.sec'), sid = sec && sec.dataset.sid, y0 = r.getBoundingClientRect().top; render(); drMeasure();
+      var now = sid && sid !== 'fav' && document.querySelector('#list > .sec[data-sid="' + sid + '"] .g[data-id="' + g.id + '"]');
+      if (now) drBy(now.getBoundingClientRect().top - y0);
     });
     r.appendChild(go); r.appendChild(star);
     return r;
@@ -1970,7 +1988,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   document.addEventListener('pointerdown', function (e) { if (secsOpen && !e.target.closest('#filters')) secsShow(false); }, true);
 
   // ==TABS== Binder tabs down the right edge (Tim, 2026-12-30: "a locked sidebar to jump to each section instead of a filter
-  // at top", then "Binder tabs" of the five shown): every section in his own order, each its
+  // at top", then "Binder tabs" of the five shown): Favorites when there are any, then every section in his own order, each its
   // section's color and icon. The one you are in is pulled out with its name; a tap goes to one. A section hidden in the
   // Home screen sheet has no tab; one with no game for the search, the way or the number chosen is dimmed.
   var tabNav = $('tabs'), tabSig = '', tabIds = [], tabAt = '', tabTops = null, tabHold = '', tabRun = 0, tabHead = 0, tabSnap = 0;
@@ -1978,6 +1996,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   function renderTabs() {
     var on = function (g) { return !g.hidden && (!Kit.catOn || Kit.catOn(g.cat)) && (!Kit.gameOn || Kit.gameOn(g)); }, all = GAMES.filter(on), l = [];
     Kit.cats().forEach(function (c) { if (tabSec(c.id) || all.some(function (g) { return g.cat === c.id; })) l.push({ id: c.id, t: c.name, ic: c.id, c: 'hsl(' + c.hue + ' ' + Math.max(c.sat, 60) + '% 64%)' }); });
+    if (all.some(isFav)) l.unshift({ id: 'fav', t: 'Favorites', ic: 'star', c: 'hsl(44 92% 60%)' });
     tabTops = null;
     l.forEach(function (x) { x.off = !tabSec(x.id); });
     var sig = JSON.stringify(l);
@@ -2191,13 +2210,19 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
       var sc = Math.min(w, h * 1.15) * Math.pow(n / (rows * c), .25) * (c === c0 ? 1.06 : 1);
       if (!best || sc > best.sc) best = { c: c, rows: rows, w: w, h: h, most: most, sc: sc };
     }
-    if (!best) { var w0 = (W - (c0 - 1) * g) / c0, h0 = Math.round(Math.min(top, Math.max(low, Math.min(w0 * .95, room * .7)))); best = { c: c0, rows: Math.ceil(n / c0), w: w0, h: h0, most: h0, long: h0 }; }
+    if (!best) {
+      for (c = v('--tc2'); c > c0 && (W - (c - 1) * g) / c < 150;) c--;   // (a wide window: more to a row before any tile grows)
+      if (c > c0) c0 = c;
+      var w0 = (W - (c0 - 1) * g) / c0, h0 = Math.round(Math.min(top, Math.max(low, Math.min(w0 * .95, room * .7))));
+      // (so many whole rows and a part of the next in view, which says there are more to scroll to)
+      var k = Math.floor(room / (h0 + g)), near = [k - 1, k, k + 1].filter(function (i) { return i > 0; }).map(function (i) { return (room - i * g) / (i + .42); }).filter(function (h) { return h >= low && h <= top * 1.1; }).sort(function (a, b) { return Math.abs(Math.log(a / h0)) - Math.abs(Math.log(b / h0)); })[0];
+      if (near) h0 = Math.round(near); best = { c: c0, rows: Math.ceil(n / c0), w: w0, h: h0, most: h0, long: h0 }; }
     var S = { '--tc': best.c, '--tr': best.rows, '--tlow': best.long ? best.long + 'px' : '', '--ttop': Math.round(best.most) + 'px' };
-    var tf = best.c === c0 ? 0 : Math.max(1, Math.min(2.1, .0095 * Math.min(best.w, best.h * 1.25)));
+    var tf = best.c === v('--tc0') ? 0 : Math.max(1, Math.min(2.1, .0095 * Math.min(best.w, best.h * 1.25)));
     S['--tf'] = tf ? tf.toFixed(2) : ''; S['--tn'] = tf ? Math.round(30 * tf) + 'px' : ''; S['--pf'] = tf ? tf.toFixed(2) : '';
     Object.keys(S).forEach(function (k) { if (m.style.getPropertyValue(k) !== String(S[k])) { if (S[k] === '') m.style.removeProperty(k); else m.style.setProperty(k, S[k]); } });
     f.classList.toggle('long', !!best.long);
-    l.style.maxWidth = best.c < c0 ? Math.ceil(best.c * best.w + (best.c - 1) * g) + 'px' : ''; l.style.width = best.c < c0 ? '100%' : ''; l.style.marginInline = best.c < c0 ? 'auto' : '';
+    l.style.maxWidth = best.c < v('--tc0') ? Math.ceil(best.c * best.w + (best.c - 1) * g) + 'px' : ''; l.style.width = best.c < v('--tc0') ? '100%' : ''; l.style.marginInline = best.c < v('--tc0') ? 'auto' : '';
     var sig = [best.c, tf, W].join(), was = laySig; laySig = sig; return was !== sig;
   }
   function drMeasure() {
@@ -2216,6 +2241,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   function drHold(shut) {
     var f = $('front').style, hy = DR.hy = Math.min(DR.hy, DR.m);
     f.top = shut ? '' : -hy + 'px'; f.marginTop = shut ? '' : -hy + 'px'; f.marginBottom = shut ? '' : hy - DR.m + 'px';
+    var k = $('dock').style; k.position = shut ? '' : 'relative'; k.bottom = shut ? '' : DR.m - hy + 'px';
     $('tabrail').style.top = DR.h - (shut ? 0 : DR.m) + 'px'; tabTops = null;
     if (shut) $('drawer').setAttribute('aria-hidden', 'true'); else $('drawer').removeAttribute('aria-hidden');
   }
@@ -2263,6 +2289,8 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     });
   }
   function drOpen(then) { if (drIsShut() || window.scrollY < DR.d - 1) drGo(true, then); else if (then) then(); }
+  // what is in the open drawer moved by dy: the page goes with it, never so far that the drawer starts to shut
+  function drBy(dy) { if (!drIsShut() && Math.abs(dy) > 1) window.scrollTo(0, Math.max(Math.min(DR.d, window.scrollY), window.scrollY + dy)); }
   // the open drawer pulled down by its own scroll and let go part way: on the way it was going, or back when it had hardly moved
   function drSettle() {
     clearTimeout(DR.t);
@@ -2411,7 +2439,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     if (pre) pre();
     render(false, true);
     var now = sid && document.querySelector('#list > .sec[data-sid="' + sid + '"]');
-    if (now && scrollY > 0) { var dy = now.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) scrollBy(0, dy); }
+    if (now) { drMeasure(); drBy(now.getBoundingClientRect().top - y0); }
     glideFrom(before);
   }
   function offIds() { try { var a = JSON.parse(get('gn_games_off', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -2806,19 +2834,19 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     // a cartridge played on its own page (games.js CONSOLE_NATIVE, Jungle Hunt): its tile is the cartridge, like the
     // other console games
     var ct = g.cart ? g : window.consoleNative && GAMES.filter(function (c) { return c.cart && consoleNative({ sys: c.sys, id: c.cart, name: c.name }) === g.id; })[0];
-    var look = document.documentElement.classList.contains('look'), sn = look ? x.sn || null : null, label = x.r.label || 'In progress', place = placeOf(label);
-    var a = el('a', { class: 'sbox' + (ct ? ' ct' : '') + (old ? ' old' : '') + (sn ? ' snap' : ''), href: 'games/' + f + (/\.html/.test(f) ? '' : '.html'), draggable: 'false', style: { '--c': cat ? 'hsl(' + cat.hue + ' ' + cat.sat + '% 46%)' : g.color, '--h': catHsl(g, 58), '--gc': ct ? catHsl(ct, 30) : g.color }, title: g.name + ': ' + label }, look ? [
+    var look = document.documentElement.classList.contains('look'), sn = look ? x.sn || null : null, label = x.r.label || 'In progress', online = /[?&]online=1/.test(f);
+    var a = el('a', { class: 'sbox' + (ct ? ' ct' : '') + (old ? ' old' : '') + (sn ? ' snap' : ''), href: 'games/' + f + (/\.html/.test(f) ? '' : '.html'), draggable: 'false', style: { '--c': cat ? 'hsl(' + cat.hue + ' ' + cat.sat + '% 46%)' : g.color, '--h': catHsl(g, 58), '--gc': ct ? catHsl(ct, 30) : g.color }, title: g.name + ': ' + label, 'aria-label': g.name + '. ' + label }, look ? [
       // (the tile look: the picture of the table as you left it with the game's icon small at its corner, or, until there
-      // is one, the game's art; the glass foot is two lines, the name and where you are)
+      // is one, the game's art; the foot is the name; where you are is said to VoiceOver and a mouse's rest)
       el('span', { class: 'art' }, sn ? [
         el('img', { class: 'shot', src: sn.d, alt: '', decoding: 'async', draggable: 'false', style: { 'object-position': (sn.cx * 100).toFixed(1) + '% ' + (sn.cy * 100).toFixed(1) + '%' } }),
         // a console game's badge is its own label art, the title logo across the middle of it (Tim, 2026-11-29: "the keep
         // playing badges on console games need to focus more on the game logos"); a cartridge with no art keeps the cartridge
         ct ? (ct.art ? el('span', { class: 'kbadge ct lg' }, [el('i', { style: { 'background-image': 'url("' + ct.art + '")' } })])
           : el('span', { class: 'kbadge ct' }, [el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)])])) : el('span', { class: 'kbadge', html: GameIcon.sticker(g.id) }),
-        el('span', { class: 'ago', text: ago(x.r.ts, true) })
-      ] : [ct ? el('span', { class: 'gi gi-ct' }, [cartLabel(ct)]) : el('span', { class: 'gi', html: GameIcon.sticker(g.id) }), el('span', { class: 'ago', text: ago(x.r.ts, true) })]),
-      el('span', { class: 'nm' }, [el('span', { class: 'bn' }, wholeWords(g.name)), el('span', { class: 'st ft', 'data-t': place, text: place })])
+        el('span', { class: 'ago', text: ago(x.r.ts, true) }), kpCount(g, online)
+      ] : [ct ? el('span', { class: 'gi gi-ct' }, [cartLabel(ct)]) : el('span', { class: 'gi', html: GameIcon.sticker(g.id) }), el('span', { class: 'ago', text: ago(x.r.ts, true) }), kpCount(g, online)]),
+      footOf(g.name)
     ] : [
       el('span', { class: 'art' }, [ct ? el('span', { class: 'gicon mini-ct ct-' + ct.sys }, [cartBody(ct)]) : el('span', { html: GameIcon(g.id, { bare: !glassOn() }), style: { display: 'contents' } })].concat([stLines(label)], [el('span', { class: 'ago', text: ago(x.r.ts, true) })])),
       el('span', { class: 'nm' }, [el('span', { class: 'bn' }, wholeWords(g.name))])
@@ -2854,9 +2882,9 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     // (the first tap through to an online game asks to allow notifications, which the icon's count needs on iPhone)
     a = el('a', { class: 'sbox onl' + (mine ? ' mv' : ''), href: x.n.href, draggable: 'false', style: { '--h': catHsl(x.g, 58), '--gc': x.g.color }, title: x.g.name + (mine ? ': your turn' : ': ' + x.n.vs + '’s turn'), 'aria-label': x.g.name + ' with ' + listAnd(vs) + (mine ? '. Your turn' : '. Their turn'),
       onclick: function (e) { e.preventDefault(); if (editing) return; Kit.sfx('pop'); Kit.badgeAsk().then(function () { location.href = x.n.href; }); } }, [
-      el('span', { class: 'art' }, [el('span', { class: 'gi', html: GameIcon.sticker(x.g.id) }), el('span', { class: 'nav' }, [Kit.avatar.el(vs[0])]), mine ? null : x.n.at ? el('span', { class: 'ago', text: ago(x.n.at, true) }) : null]),
+      el('span', { class: 'art' }, [el('span', { class: 'gi', html: GameIcon.sticker(x.g.id) }), el('span', { class: 'nav' }, [Kit.avatar.el(vs[0])]), mine ? null : x.n.at ? el('span', { class: 'ago', text: ago(x.n.at, true) }) : null, kpCount(x.g, true)]),
       mine ? el('span', { class: 'flag', text: 'Your turn' }) : null,
-      footOf(x.g.name, mine ? 'With ' + who : vs.length > 1 ? 'Their turn' : Kit.poss(who) + ' turn')]);
+      footOf(x.g.name)]);
     if (editing) a.appendChild(el('button', { type: 'button', class: 'sdel', 'aria-label': 'Give up ' + x.g.name, html: Kit.icon('trash'), onclick: function (e) { e.preventDefault(); e.stopPropagation(); netGiveUp(x, a); } }));
     a.addEventListener('dragstart', function (e) { e.preventDefault(); });
     a.addEventListener('contextmenu', function (e) { e.preventDefault(); if (editing) return; Kit.haptic('light'); netGiveUp(x, a); });
@@ -2865,10 +2893,16 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   // a linked friend's open table: the tables' sheet says who is there and has the seat
   function tableBox(x) {
     return el('a', { class: 'sbox onl tbl', href: '#', role: 'button', draggable: 'false', style: { '--h': catHsl(x.g, 58), '--gc': x.g.color }, 'aria-label': (x.t.own ? 'Your TV' : Kit.poss(x.t.who) + ' table') + ' is open for ' + x.g.name, onclick: function (e) { e.preventDefault(); Kit.sfx('tap'); Kit.haptic('light'); openTablesSheet(); } }, [
-      el('span', { class: 'art' }, [el('span', { class: 'gi', html: GameIcon.sticker(x.g.id) }), el('span', { class: 'nav' }, [Kit.avatar.el(x.t.who), x.t.live ? el('i', { class: 'live-dot' }) : null])]), el('span', { class: 'flag', text: 'Join' }),
-      footOf(x.g.name, x.t.own ? 'On your TV' : Kit.poss(x.t.who) + ' table')]);
+      el('span', { class: 'art' }, [el('span', { class: 'gi', html: GameIcon.sticker(x.g.id) }), el('span', { class: 'nav' }, [Kit.avatar.el(x.t.who), x.t.live ? el('i', { class: 'live-dot' }) : null]), kpCount(x.g, true)]), el('span', { class: 'flag', text: 'Join' }),
+      footOf(x.g.name)]);
   }
-  function footOf(name, line) { return el('span', { class: 'nm' }, [el('span', { class: 'bn' }, wholeWords(name)), el('span', { class: 'st ft', 'data-t': line, text: line })]); }
+  function footOf(name) { return el('span', { class: 'nm' }, [el('span', { class: 'bn' }, wholeWords(name))]); }
+  // the lower right corner of a card's picture: how many can play, or the globe on an online game (Tim, 2026-12-31: "add player
+  // count/online icon to bottom right of the thumbnail")
+  function kpCount(g, net) {
+    if (!net && g.cat === 'tools') return null;
+    return el('span', { class: 'kpc' + (net ? ' net' : ''), html: Kit.icon(net ? 'globe' : 'users') + (net ? '' : '<span>' + players(g) + '</span>') });
+  }
   // Removing an online game from Keep playing gives it up (Tim, 2026-11-28: online games wait as long as it takes for a
   // player who has gone quiet, "but even in lorcana, allow an option to surrender by removing the online game from your
   // keep playing options"). Kit.netQuit finds out what that does at this table (the others win, or the computer takes
@@ -3147,7 +3181,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     var nMine = nets.filter(function (x) { return x.n.mine; }).length, cn = $('cont-n');
     cn.textContent = nMine ? (nMine === 1 ? 'Your turn in 1 game' : 'Your turn in ' + nMine + ' games') : nAll > 1 ? nAll + ' going' : '';
     cn.classList.toggle('yt-n', !!nMine);
-    $('cont-sec').hidden = !cards.length && !undoList;
+    $('cont-sec').hidden = $('fr-fade').hidden = !cards.length && !undoList;
     renderFoot(items.length);
     fitNames(rail);
     snapFill();
@@ -3219,8 +3253,9 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     }, { passive: true, capture: true });
   });
 
-  // The tray is one row of cards: as wide as they need while they fit, and past that sized so the last one in view is cut
-  // through its middle, which says there are more to slide to (with an arrow for a mouse)
+  // The tray is one row of cards, or two once there are more than a row holds (Tim, 2026-12-31: "expand keep playing games section to
+  // two rows"), filled down and then across: as wide as they need while they fit, and past that sized so the last one in view is
+  // cut through its middle, which says there are more to slide to (with an arrow for a mouse)
   function kpLayout(shelf) {
     shelf = shelf || document.querySelector('#rail .shelf'); if (!shelf) return;
     var n = shelf.querySelectorAll('.sbox').length, cs = getComputedStyle(shelf), g = parseFloat(cs.columnGap) || 8, root = document.documentElement;
@@ -3228,6 +3263,9 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     if (avail <= 0) { if (!shelf._kpT && (shelf._kpN = (shelf._kpN || 0) + 1) < 30) shelf._kpT = requestAnimationFrame(function () { shelf._kpT = 0; if (shelf.isConnected) kpLayout(shelf); }); return; }   // (not on the screen yet: laid out on the next frame)
     var big = innerHeight > 500 && innerWidth >= 600, base = big ? 116 : innerWidth < 360 ? 78 : 82, most = big ? 150 : 108;
     var fit = Math.max(1, Math.floor((avail + g) / (base + g))), w;
+    var two = n > fit && innerHeight >= 600; shelf.classList.toggle('r2', two);
+    shelf.classList.toggle('fl2', two && [].some.call(shelf.children, function (c, i) { return i % 2 && c.querySelector('.flag'); }));   // (room for a ribbon in the lower row)
+    if (two) n = Math.ceil(n / 2);
     if (n <= fit) w = Math.min(most, (avail - (n - 1) * g) / n);
     else { var k = Math.floor((avail - base * .5) / (base + g)); w = (avail - k * g) / (k + .5); }
     root.style.setProperty('--kpw', Math.floor(w * 100) / 100 + 'px'); root.style.setProperty('--kph', big ? 1.35 : 1);
@@ -3353,6 +3391,8 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     renderRail();
     var list = $('list'), box = document.createDocumentFragment();
     var vis = visibleGames();
+    // (always here too: Tim, 2026-12-31, "always display favorites section in the drawer too"; a search finds a game once, in its section)
+    var favs = vis.filter(isFav); if (favs.length && !state.q) box.appendChild(section('Favorites', 'star', favs, null, true));
     renderMine(soft);
     var offs = offIds();
     Kit.cats().forEach(function (c) {
