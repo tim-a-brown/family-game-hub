@@ -2874,6 +2874,15 @@
   //   word     letters, apostrophe, hyphen and space, capitals as the box asks: a word or an answer
   //   code     capitals and digits, a row of digits over the letters, no space (data-osk-space="on" adds one)
   //   (none)   the full keyboard: letters and a symbols page, for free text, search and notes
+  // Swipe typing (Tim, 2026-12-31: "have the in-game keyboard work as a swipe typer, and also that tap and hold on the
+  // spacebar moves the cursor within a word"): a slide through the letters puts the likeliest word in as the finger lifts,
+  // with the space before it that an iPhone gives, and up to three other likely words in a strip over the keys; delete
+  // takes the whole word back. The matching and its words (osk-swipe.js, data/swipe-words.js) load when the keyboard first
+  // opens for a box that takes words, and nothing typed leaves the device. It is on for free text, notes, names, words, and
+  // letters that take a space; off for codes, initials, PINs, numbers, emails and links. data-osk-swipe="off" on a box (or
+  // around it) turns it off: a box where a slide through known letters would find the word (Hangman's Solve it).
+  // data-osk-swipe="plain" gives the word but offers no others: a guess, where a list of words could prompt one (Riddles).
+  // Holding the spacebar turns the keys into a trackpad that moves the caret, line to line too in a box with several.
   // A number box gets the number pad (above). A box with a simple pattern ("[A-Za-z]*", "[A-Z0-9]{4}", "[0-9]*") gets
   // the set that pattern takes without saying so. A box that can only take capitals (autocapitalize="characters", or
   // styled uppercase) has no shift key.
@@ -2883,6 +2892,7 @@
     var root = doc.documentElement, box = null, inner = null, cur = null, kind = 'text', page = 'abc', shift = 0, lastShift = 0, h = 0, repT = 0, repI = 0, hideT = 0;
     var chEl = null, chV = '', chDirty = false;   // (a box typed in here hears 'change' on Enter or as it loses the focus, as with a real keyboard)
     var held = null;   // (the key under the finger, kept pressed when the keys are redrawn)
+    var sig = '', ptrs = {}, still = false; try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     function keyId(b) { return b.dataset.ch != null ? 'c' + b.dataset.ch.toLowerCase() : 'a' + b.dataset.act; }
     function changed(a) { if (a && a === chEl && chDirty && a.value !== chV) { chV = a.value; chDirty = false; try { a.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} } }
     function textual(a) {
@@ -2926,8 +2936,10 @@
     function before(a) { try { var p = a.selectionStart; return p == null ? a.value : a.value.slice(0, p); } catch (e) { return a.value; } }
     function autoShift() {
       if (!cur || shift === 2) return;
-      var m = capMode(cur), b = before(cur);
-      shift = m === 'all' ? 1 : m === 'none' ? 0 : !b.trim() ? 1 : m === 'words' ? (/\s$/.test(b) ? 1 : 0) : (/[.!?]\s+$/.test(b) ? 1 : 0);
+      shift = capAt(capMode(cur), before(cur) + (joined() ? ' ' : ''));   // (after a swiped word the next letter starts a new one)
+    }
+    function capAt(m, b) {
+      return m === 'all' ? 1 : m === 'none' ? 0 : !b.trim() ? 1 : m === 'words' ? (/\s$/.test(b) ? 1 : 0) : (/[.!?]\s+$/.test(b) ? 1 : 0);
     }
     var ROWS = {
       abc: [['q','w','e','r','t','y','u','i','o','p'], ['a','s','d','f','g','h','j','k','l'], ['@shift','z','x','c','v','b','n','m','@back'], ['@123','@space','@enter']],
@@ -3009,11 +3021,20 @@
       if (!box) return;
       kind = cur ? cur.dataset.oskKind : 'text';
       box.classList.toggle('k-osk-num', /^num/.test(kind));
-      inner.innerHTML = '';
-      rows().forEach(function (r, i) {
+      var rs = rows(), sg = kind + '|' + enterLabel() + '|' + JSON.stringify(rs);
+      if (sg === sig && inner.firstChild) { relabel(); return; }   // (the same keys: only shift changed. The keys stay, so a finger on one keeps its touch)
+      sig = sg; inner.innerHTML = '';
+      rs.forEach(function (r, i) {
         var row = doc.createElement('div'); row.className = 'k-osk-r k-osk-r' + i + (r[0] === 'a' ? ' k-osk-mid' : '');
         r.forEach(function (k) { var b = keyEl(k); if (held && keyId(b) === held) b.classList.add('k-osk-dn'); row.appendChild(b); });
         inner.appendChild(row);
+      });
+    }
+    function relabel() {
+      Array.prototype.forEach.call(inner.querySelectorAll('.k-osk-k'), function (b) {
+        var c = b.dataset.ch;
+        if (c != null && /^[a-z]$/i.test(c)) { var n = shift ? c.toUpperCase() : c.toLowerCase(); if (n !== c) { b.dataset.ch = n; b.textContent = n; } }
+        else if (b.dataset.act === 'shift') { b.classList.toggle('k-osk-on', !!shift); var ic = shift === 2 ? 'kshiftlock' : 'kshift'; if (b.dataset.ic !== ic) { b.dataset.ic = ic; b.innerHTML = icon(ic); } }
       });
     }
     function build() {
@@ -3025,7 +3046,8 @@
       // never takes a tap on a key for a tap outside itself
       function keep(e) { e.stopPropagation(); if (e.cancelable && e.type !== 'pointerup' && e.type !== 'pointercancel') e.preventDefault(); }
       box.addEventListener('pointerdown', function (e) { keep(e); down(e); });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); up(e); }); });
+      box.addEventListener('pointermove', function (e) { keep(e); move(e); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); up(e, t); }); });
       ['mousedown', 'mouseup', 'click', 'dblclick', 'touchend', 'contextmenu'].forEach(function (t) { box.addEventListener(t, keep); });
       box.addEventListener('touchstart', keep, { passive: false });
     }
@@ -3046,12 +3068,15 @@
     }
     function insert(t) {
       var a = cur; if (!a) return;
+      var after = joined() && /^[a-z0-9]$/i.test(t);   // (a letter tapped after a swiped word starts the next word)
       if (!keydown(t)) return;
       if (cur !== a) return;
+      wipe();
       var v = a.value, st = v.length, en = v.length;
       try { if (a.selectionStart != null) { st = a.selectionStart; en = a.selectionEnd; } } catch (e) {}
       var max = a.maxLength > 0 ? a.maxLength : Infinity;
       if (v.length - (en - st) + t.length > max) { haptic('error'); return; }
+      if (after && st === en && v.length + 2 <= max) t = ' ' + t;
       if (/^num/.test(kind)) {
         if (t === '-' && (st !== 0 || v.indexOf('-') >= 0)) return;
         if (t === '.' && v.indexOf('.') >= 0) return;
@@ -3061,6 +3086,8 @@
     }
     function backspace() {
       var a = cur; if (!a || !keydown('Backspace') || cur !== a) return;
+      if (joined()) { var w = last; wipe(); if (a.setRangeText) { a.setRangeText('', w.st, w.en, 'end'); chDirty = true; fire(a, 'deleteWordBackward', null); return; } }   // (a swiped word goes whole)
+      wipe();
       var v = a.value, st = v.length, en = v.length;
       try { if (a.selectionStart != null) { st = a.selectionStart; en = a.selectionEnd; } } catch (e) {}
       if (st === en) { if (!st) return; st -= (/[\uDC00-\uDFFF]/.test(v.charAt(st - 1)) ? 2 : 1); }
@@ -3104,25 +3131,249 @@
       if (act === 'paste') { paste(); return; }
       if (act === 'hide') { if (cur) cur.blur(); hide(); return; }
     }
-    function down(e) {
-      var b = e.target.closest && e.target.closest('.k-osk-k');
-      if (!b || b.disabled) return;
-      b.classList.add('k-osk-dn'); held = keyId(b); haptic('light'); sfx('tap', 0.4);
-      press(b);
-      var act = b.dataset.act;
-      if (act === 'back' || b.dataset.ch === ' ') { clearTimeout(repT); clearInterval(repI); repT = setTimeout(function () { repI = setInterval(function () { if (act === 'back') backspace(); }, 70); }, 420); }
+    // ── Swiping a word ──
+    var last = null, putting = false, sug = null, cv = null, cvRaf = 0, trails = [], pageW = null;
+    // the word just swiped is still the end of what was typed, the caret right after it
+    function joined() { var w = last; if (!w || w.a !== cur || w.a.value !== w.v) return false; try { return w.a.selectionStart === w.en && w.a.selectionEnd === w.en; } catch (e) { return false; } }
+    function wipe() { last = null; offer([]); }
+    // 0: no swiping in this box, 1: swiping with other words offered, 2: the word alone
+    function swipes(a) {
+      if (!a) return 0;
+      var k = a.dataset.oskKind, q = a.closest && a.closest('[data-osk-swipe]'), m = q ? q.getAttribute('data-osk-swipe') : '';
+      if (m === 'off' || !a.setRangeText) return 0;
+      if (!(/^(text|area|name|word)$/.test(k) || (k === 'letters' && (a.getAttribute('data-osk-space') || '').toLowerCase() !== 'off'))) return 0;
+      return m === 'plain' ? 2 : 1;
     }
-    function up(e) {
-      clearTimeout(repT); clearInterval(repI); held = null;
-      if (!box) return;
-      Array.prototype.forEach.call(box.querySelectorAll('.k-osk-k.k-osk-dn'), function (b) { b.classList.remove('k-osk-dn'); });
+    function swipeLoad() {
+      if (window.KitSwipe) return window.KitSwipe.load(KIT_BASE);
+      return loadJs(KIT_BASE + 'osk-swipe.js').then(function () { return window.KitSwipe.load(KIT_BASE); });
+    }
+    // Words the list may not have: the players' names, and unusual words the player can see on the page (never a word that
+    // is hidden, and never a word the list has, so nothing on the page makes one guess likelier than another)
+    function moreWords(a) {
+      var S = window.KitSwipe, out = [], have = {};
+      if (pageW && pageW.a === a && Date.now() - pageW.at < 4000) return pageW.w;
+      function name(n) { String(n || '').split(/[^A-Za-z']+/).forEach(function (w) { var l = w.toLowerCase(); if (l.length < 2 || have[l]) return; have[l] = 1; out.push({ w: S.common(l) >= 5 ? l : w, z: 5.2 }); }); }   // ("Will" is mostly "will"; a name box writes the capital itself)
+      try { fpRead().forEach(name); name(lsGet('my_name', '')); } catch (e) {}
+      if (swipes(a) === 1) try {
+        if (window.GAMES) window.GAMES.forEach(function (g) { String(g.name || '').split(/[^A-Za-z']+/).forEach(function (w) { var l = w.toLowerCase(); if (l.length > 2 && !have[l] && !S.common(l)) { have[l] = 1; out.push({ w: w, z: 4 }); } }); });
+        var top = (a.closest && a.closest('.k-sheet')) || doc.body, tw = doc.createTreeWalker(top, 4, null), n, seen = 0, box2;
+        while ((n = tw.nextNode()) && seen < 2500) {
+          var t = n.nodeValue; if (!/[A-Za-z]{3}/.test(t)) continue;
+          var p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT|TEMPLATE)$/.test(p.tagName) || p.closest('[aria-hidden="true"],[hidden]')) continue;
+          seen++;
+          var ws = t.match(/[A-Za-z][A-Za-z']{2,}/g).filter(function (w) { var l = w.toLowerCase(); return !have[l] && !S.common(l) && /^[A-Z]?[a-z']+$/.test(w); });
+          if (!ws.length || (p.checkVisibility ? !p.checkVisibility({ opacityProperty: true, visibilityProperty: true, checkOpacity: true, checkVisibilityCSS: true }) : !p.offsetParent)) continue;
+          box2 = p.getBoundingClientRect(); if (box2.width < 4 || box2.height < 4) continue;
+          ws.forEach(function (w) { have[w.toLowerCase()] = 1; out.push({ w: w, z: 3.6 }); });
+        }
+      } catch (e) {}
+      pageW = { a: a, at: Date.now(), w: out };
+      return out;
+    }
+    function centers() {
+      var K = {}, r = box.getBoundingClientRect(), q = null, w = null;
+      Array.prototype.forEach.call(inner.querySelectorAll('.k-osk-k[data-ch]'), function (b) { var c = b.dataset.ch.toLowerCase(); if (!/^[a-z]$/.test(c)) return; K[c] = [b.offsetLeft + b.offsetWidth / 2 + r.left, b.offsetTop + b.offsetHeight / 2 + r.top]; });
+      q = K.q; w = K.w; return { K: K, kw: q && w ? Math.max(20, w[0] - q[0]) : 36 };
+    }
+    // the word as this box takes it: its capitals, no apostrophe where the box has none
+    function dress(w, a, s) {
+      if (a.dataset.oskKind === 'letters') w = w.replace(/'/g, '');
+      var m = capMode(a);
+      return m === 'all' || s === 2 ? w.toUpperCase() : m === 'none' ? w.toLowerCase() : s === 1 ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+    }
+    function lead(v, st) { return st > 0 && !/[\s(\[{"“‘\/\-@#$]/.test(v.charAt(st - 1)) && !(v.charAt(st - 1) === "'" && !/[a-z]'$/i.test(v.slice(0, st))) ? ' ' : ''; }
+    function tail(v, en) { return /[A-Za-z0-9]/.test(v.charAt(en)) ? ' ' : ''; }
+    function guess(p, n) {
+      var a = cur, S = window.KitSwipe; if (!a || !S || !S.ready()) return [];
+      var g = p.g || (p.g = centers()), sn = p.snap, room = a.maxLength > 0 ? a.maxLength - (sn.v.length - (sn.en - sn.st)) - lead(sn.v, sn.st).length - tail(sn.v, sn.en).length : Infinity;
+      return S.decode(p.path, g.K, { kw: g.kw, n: n, extra: moreWords(a), fits: function (w) { return w.length <= room; } }).map(function (x) { return x.w; });
+    }
+    function put(a, t, st, en, type) { putting = true; try { a.setRangeText(t, st, en, 'end'); chDirty = true; fire(a, type, t); } finally { putting = false; } }
+    // the slide is a word now: the first letter, typed as the finger landed, stays until the word takes its place
+    function startSwipe(p) {
+      p.mode = 'swipe';
+      unpress(); trails.push(p); trail();
+      if (swipes(cur) === 1) { strip(true); offer([]); }
+      if (!window.KitSwipe || !window.KitSwipe.ready()) swipeLoad().catch(function () {});
+    }
+    function endSwipe(p) {
+      p.mode = 'done'; p.end = Date.now(); trail();
+      var a = cur, sn = p.snap;
+      function word() {
+        if (cur !== a || a.value !== sn.after) { offer([]); return; }   // (the page or the player moved on while the words were loading)
+        var ws = guess(p, 4), all = swipes(a) === 1;
+        if (!ws.length) { offer([]); haptic('error'); return; }
+        var ld = lead(sn.v, sn.st), tl = tail(sn.v, sn.en), en = sn.st + sn.after.length - (sn.v.length - (sn.en - sn.st));
+        var sh = sn.shift || (ld ? capAt(capMode(a), sn.v.slice(0, sn.st) + ld) : 0), ds = [];
+        ws.forEach(function (w) { w = dress(w, a, sh); if (ds.indexOf(w) < 0) ds.push(w); });
+        put(a, ld + ds[0] + tl, sn.st, en, 'insertText');
+        if (cur !== a) return;
+        if (tl) try { a.setSelectionRange(sn.st + ld.length + ds[0].length, sn.st + ld.length + ds[0].length); } catch (e) {}
+        last = { a: a, st: sn.st, w0: sn.st + ld.length, en: sn.st + ld.length + ds[0].length, v: a.value, w: ds[0], alts: all ? ds.slice(1) : [] };
+        if (tl) last.st = last.w0;
+        if (last.v.slice(last.w0, last.en) !== last.w) last = null;   // (the page rewrote the text)
+        haptic('light'); sfx('tap', 0.4); offer(last ? last.alts : []);
+        if (shift === 1) shift = 0; autoShift(); paint(); inView(a);
+      }
+      if (window.KitSwipe && window.KitSwipe.ready()) word(); else swipeLoad().then(word, function () { offer([]); });
+    }
+    // the other likely words, in a strip over the keys; the one tapped trades places with the one it replaces
+    function strip(on) {
+      if (!box || !!on === box.classList.contains('k-osk-sg')) return;
+      if (on && !sug) { sug = doc.createElement('div'); sug.className = 'k-osk-sug'; box.insertBefore(sug, inner); }
+      box.classList.toggle('k-osk-sg', !!on);
+      if (on) measure();
+    }
+    function offer(ws, live) {
+      if (!sug) return; sug.innerHTML = '';
+      ws.slice(0, 3).forEach(function (w, i) { var b = doc.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.className = 'k-osk-s' + (live ? ' k-live' : ''); b.dataset.i = i; b.textContent = w; sug.appendChild(b); });
+    }
+    function pick(b) {
+      var w = last, i = +b.dataset.i; if (!w || w.a !== cur || w.a.value !== w.v || !w.alts[i]) return;
+      var t = w.alts[i], a = w.a, max = a.maxLength > 0 ? a.maxLength : Infinity;
+      if (w.v.length - w.w.length + t.length > max) { haptic('error'); return; }
+      haptic('light'); sfx('tap', 0.4);
+      put(a, t, w.w0, w.en, 'insertReplacementText'); if (cur !== a) return;
+      w.alts[i] = w.w; w.w = t; w.en = w.w0 + t.length; w.v = a.value; last = w; offer(w.alts); autoShift(); paint();
+    }
+    // the trail under the finger: the last moment of the slide, tapering away
+    function trail() {
+      if (!cv) { cv = doc.createElement('canvas'); cv.className = 'k-osk-cv'; box.appendChild(cv); }
+      cv.style.display = ''; if (!cvRaf) cvRaf = requestAnimationFrame(ink);
+    }
+    function ink() {
+      cvRaf = 0; var now = Date.now(), r = cv.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, r.width, r.height);
+      trails = trails.filter(function (p) { return p.mode === 'swipe' || (!still && now - p.end < 260); });
+      c.lineCap = 'round'; c.strokeStyle = getComputedStyle(root).getPropertyValue('--gold-lo').trim() || '#f6b93b';
+      // drawn solid and thinning to nothing at its tail, with the whole trail let through a little (kit.css), so no joint shows
+      trails.forEach(function (p) {
+        var P = p.path, on = p.mode === 'swipe', end = on ? now : p.end, out = on ? 1 : 1 - (now - p.end) / 260;
+        for (var i = P.length - 1; i > 0; i--) {
+          var A = P[i - 1], B = P[i], fb = 1 - (end - B[2]) / 520, fa = 1 - (end - A[2]) / 520; if (fb <= 0) break;
+          for (var k = 0; k < 4; k++) {   // (in quarters, so it thins evenly)
+            var f = fb + (fa - fb) * (k + 0.5) / 4; if (f <= 0) break;
+            c.lineWidth = Math.max(0.5, 9 * Math.pow(f, 0.7) * out);
+            c.beginPath(); c.moveTo(B[0] + (A[0] - B[0]) * k / 4 - r.left, B[1] + (A[1] - B[1]) * k / 4 - r.top); c.lineTo(B[0] + (A[0] - B[0]) * (k + 1) / 4 - r.left, B[1] + (A[1] - B[1]) * (k + 1) / 4 - r.top); c.stroke();
+          }
+        }
+      });
+      if (trails.length) cvRaf = requestAnimationFrame(ink); else cv.style.display = 'none';
+    }
+    // ── The spacebar held: a trackpad for the caret ──
+    // where the caret can stand, worked out on a copy of the box's text laid out the same way
+    function stops(a) {
+      var cs = getComputedStyle(a), area = a.tagName === 'TEXTAREA', m = doc.createElement('div'), v = a.value, out = [], i;
+      ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontStretch', 'fontVariant', 'fontFeatureSettings', 'fontVariationSettings', 'letterSpacing', 'wordSpacing', 'textTransform', 'textIndent', 'textAlign', 'lineHeight', 'direction', 'tabSize',
+        'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'].forEach(function (k) { m.style[k] = cs[k]; });
+      m.style.cssText += ';position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;box-sizing:border-box;border:0;margin:0;width:' + a.clientWidth + 'px;white-space:' + (area ? 'pre-wrap' : 'pre') + ';overflow-wrap:break-word;';
+      var t = doc.createTextNode(v + '\u200b'); m.appendChild(t); root.appendChild(m);
+      var g = doc.createRange(), o = m.getBoundingClientRect(), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.25, x0 = parseFloat(cs.paddingLeft) || 0, px = x0, py = parseFloat(cs.paddingTop) || 0, ph = lh, was = '';
+      for (i = 0; i <= v.length; i++) {
+        if (i && /[\uDC00-\uDFFF]/.test(v.charAt(i)) && /[\uD800-\uDBFF]/.test(v.charAt(i - 1))) continue;
+        g.setStart(t, i); g.setEnd(t, i + 1);
+        var rs = g.getClientRects(), r = rs.length ? rs[rs.length - 1] : null, x, y, hh;
+        if (r && r.height) { x = r.left - o.left; y = r.top - o.top; hh = r.height; }
+        else { x = was === '\n' ? x0 : px; y = was === '\n' ? py + lh : py; hh = ph; }   // (an empty line)
+        out.push({ i: i, x: x, y: y, h: hh }); was = v.charAt(i); px = r ? r.right - o.left : x; py = y; ph = hh;
+      }
+      m.remove();
+      if (!area) { var mid = a.clientHeight / 2; out.forEach(function (s) { s.y = mid - s.h / 2; }); }
+      return { at: out, lh: lh };
+    }
+    function nearest(S, x, y) {
+      var b = null, by = 1e9, bx = 1e9;
+      S.at.forEach(function (s) { var dy = Math.abs(s.y + s.h / 2 - y), dx = Math.abs(s.x - x); if (dy < by - 2 || (dy <= by + 2 && dx < bx)) { b = s; by = Math.min(dy, by); bx = dx; } });
+      return b;
+    }
+    function startCaret(p) {
+      var a = cur, at = null; try { at = a && a.selectionEnd; } catch (e) {}
+      if (at == null) return;   // (an email box doesn't say where its caret is)
+      p.mode = 'caret'; p.S = stops(a); p.a = a;
+      var s = p.S.at.filter(function (q) { return q.i <= at; }).pop() || p.S.at[0];
+      p.vx = s.x; p.vy = s.y + s.h / 2; p.at = s.i;
+      var xs = p.S.at.map(function (q) { return q.x; }), f = p.S.at[0], l = p.S.at[p.S.at.length - 1];
+      p.lim = [Math.min.apply(null, xs) - 3, Math.max.apply(null, xs) + 3, f.y + f.h / 2, l.y + l.h / 2];
+      unpress(); box.classList.add('k-osk-tp'); haptic('medium');
+      p.car = doc.createElement('div'); p.car.className = 'k-osk-car'; root.appendChild(p.car);
+      p.cc = a.style.caretColor; a.style.caretColor = 'transparent';
+      setCaret(p, s);
+    }
+    function moveCaret(p, dx, dy) {
+      p.vx = Math.max(p.lim[0], Math.min(p.lim[1], p.vx + dx * 1.1));
+      p.vy = Math.max(p.lim[2], Math.min(p.lim[3], p.vy + dy * p.S.lh / Math.max(26, p.S.lh)));
+      var s = nearest(p.S, p.vx, p.vy); if (s && s.i !== p.at) setCaret(p, s);
+    }
+    function setCaret(p, s) {
+      var a = p.a; p.at = s.i; try { a.setSelectionRange(s.i, s.i); } catch (e) {}
+      // the box scrolls to keep the caret in it
+      var pad = 10, W = a.clientWidth, H = a.clientHeight;
+      if (s.x - a.scrollLeft > W - pad) a.scrollLeft = s.x - W + pad + 14; else if (s.x - a.scrollLeft < pad) a.scrollLeft = Math.max(0, s.x - pad - 14);
+      if (a.tagName === 'TEXTAREA') { if (s.y + s.h - a.scrollTop > H - 4) a.scrollTop = s.y + s.h - H + 8; else if (s.y - a.scrollTop < 4) a.scrollTop = Math.max(0, s.y - 8); }
+      var r = a.getBoundingClientRect();
+      p.car.style.height = Math.round(s.h) + 'px';
+      p.car.style.transform = 'translate(' + (r.left + a.clientLeft + s.x - a.scrollLeft - 1.5).toFixed(1) + 'px,' + (r.top + a.clientTop + s.y - a.scrollTop).toFixed(1) + 'px)';
+    }
+    function endCaret(p) {
+      p.mode = 'done'; box.classList.remove('k-osk-tp'); if (p.car) p.car.remove(); if (p.a) p.a.style.caretColor = p.cc || '';
+      if (cur && page === 'abc') { autoShift(); paint(); }
+    }
+    // everything a finger was in the middle of is let go (the keyboard is leaving, or the box changed)
+    function drop() { Object.keys(ptrs).forEach(function (id) { var p = ptrs[id]; clearTimeout(p.hold); if (p.mode === 'caret') endCaret(p); p.mode = 'done'; delete ptrs[id]; }); clearTimeout(repT); clearInterval(repI); held = null; trails = []; unpress(); }
+    function unpress(b) { if (!box) return; if (b) { b.classList.remove('k-osk-dn'); return; } Array.prototype.forEach.call(box.querySelectorAll('.k-osk-dn'), function (x) { x.classList.remove('k-osk-dn'); }); }
+    function space(p) { clearTimeout(p.hold); p.mode = 'done'; press(p.b); }
+    function down(e) {
+      var b = e.target.closest && e.target.closest('.k-osk-k,.k-osk-s'), now = Date.now(), alone = true, id;
+      // a second finger: what the first one was doing is settled first, so the letters land in the order they were hit
+      for (id in ptrs) { var q = ptrs[id]; if (q.mode === 'caret') return; alone = false; q.alone = false; if (q.mode === 'space') space(q); else if (q.mode === 'swipe') endSwipe(q); }
+      if (e.isPrimary) { for (id in ptrs) delete ptrs[id]; alone = true; }   // (the only finger on the screen: any other is one whose lift never came)
+      if (!b || b.disabled) return;
+      if (b.classList.contains('k-osk-s')) { if (!b.classList.contains('k-live')) pick(b); return; }
+      var act = b.dataset.act, a = cur, p = ptrs[e.pointerId] = { b: b, mode: 'key', alone: alone, x: e.clientX, y: e.clientY, t: now, path: [[e.clientX, e.clientY, now]] };
+      try { box.setPointerCapture(e.pointerId); p.cap = true; } catch (x) {}   // (the keyboard keeps the touch, whatever becomes of the key)
+      b.classList.add('k-osk-dn'); held = keyId(b); haptic('light'); sfx('tap', 0.4);
+      if (act === 'space') { p.mode = 'space'; p.hold = setTimeout(function () { if (p.mode === 'space') startCaret(p); }, 380); return; }   // (typed as the finger lifts: a hold moves the caret instead)
+      if (alone && page === 'abc' && /^[a-z]$/i.test(b.dataset.ch || '') && swipes(a)) {
+        p.can = true; p.snap = { v: a.value, st: a.selectionStart, en: a.selectionEnd, shift: shift };
+      }
+      press(b);
+      if (p.can) { if (cur !== a) p.can = false; else p.snap.after = a.value; }
+      if (act === 'back') { clearTimeout(repT); clearInterval(repI); repT = setTimeout(function () { repI = setInterval(backspace, 70); }, 420); }
+    }
+    function move(e) {
+      var p = ptrs[e.pointerId]; if (!p) return;
+      var now = Date.now(), x = e.clientX, y = e.clientY;
+      if (p.mode === 'caret') { moveCaret(p, x - p.x, y - p.y); p.x = x; p.y = y; return; }
+      if (p.mode === 'space') { p.x = x; p.y = y; return; }
+      if (p.mode !== 'swipe' && !(p.mode === 'key' && p.can && p.alone)) return;
+      p.path.push([x, y, now]);
+      if (p.mode === 'key') {
+        // a swipe has left its key by more than a finger's roll: well over a key away, or a key away and not in a hurry
+        var g = p.g || (p.g = centers()), d = Math.sqrt((x - p.x) * (x - p.x) + (y - p.y) * (y - p.y)) / g.kw;
+        if (d > 1.25 || (d > 0.9 && now - p.t > 150)) startSwipe(p); else return;
+      }
+      if (swipes(cur) === 1 && now - (p.live || 0) > 120 && p.path.length > 6) { p.live = now; var w = guess(p, 1)[0]; if (w) offer([dress(w, cur, p.snap.shift)], true); }
+    }
+    function up(e, type) {
+      var p = ptrs[e.pointerId];
+      if (!p) { if (type !== 'pointerleave') { clearTimeout(repT); clearInterval(repI); held = null; unpress(); } return; }
+      if (type === 'pointerleave' && p.cap) return;
+      delete ptrs[e.pointerId]; clearTimeout(p.hold);
+      if (p.b.dataset.act === 'back') { clearTimeout(repT); clearInterval(repI); }
+      if (held === keyId(p.b)) held = null;
+      if (p.mode === 'swipe') { if (type === 'pointercancel') { p.mode = 'done'; p.end = 0; offer([]); } else { p.path.push([e.clientX, e.clientY, Date.now()]); endSwipe(p); } }
+      else if (p.mode === 'caret') endCaret(p);
+      else if (p.mode === 'space' && type !== 'pointercancel') space(p);
+      unpress(p.b); if (held == null) unpress();
     }
     function show(a) {
       clearTimeout(hideT);
       build(); prep(a);
       var same = cur === a; cur = a;
       if (chEl !== a) { chEl = a; chV = a.value; chDirty = false; }
-      if (!same) { page = 'abc'; if (shift !== 2) shift = 0; }
+      if (!same) { page = 'abc'; if (shift !== 2) shift = 0; wipe(); drop(); if (swipes(a) !== 1) strip(false); if (swipes(a)) setTimeout(function () { if (cur === a) swipeLoad().catch(function () {}); }, 350); }
       autoShift(); paint();
       root.classList.add('k-osk-up');
       box.classList.add('k-osk-open');
@@ -3136,6 +3387,7 @@
     }
     function hide() {
       if (!box || !box.classList.contains('k-osk-open')) return;
+      wipe(); drop(); strip(false);
       box.classList.remove('k-osk-open'); root.classList.remove('k-osk-up'); cur = null;
       h = 0; root.style.setProperty('--osk', '0px');
       if (window.KitKb) window.KitKb.fit();
@@ -3164,6 +3416,7 @@
         hide();
       }, 60); });
       // a page changes what is on the screen while the keyboard is up: a box that leaves takes the keyboard with it
+      doc.addEventListener('input', function (e) { if (last && e.target === last.a && e.target.value !== last.v && !putting) wipe(); });   // (the page changed the text: the words offered are no longer for it)
       setInterval(function () { if (cur && (!cur.isConnected || doc.activeElement !== cur)) { if (wants(doc.activeElement)) show(doc.activeElement); else hide(); } }, 500);
       window.addEventListener('resize', function () { if (cur) { paint(); setTimeout(measure, 30); } });
       // a real keyboard in use (an iPad's keyboard case): the screen keyboard steps aside for the rest of the visit
