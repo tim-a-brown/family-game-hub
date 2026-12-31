@@ -3984,6 +3984,7 @@
   // front of a flame. The skill's own words (Easy, Normal, Hard, or a game's names for them) decide which.
   function botLevel(tag) {
     var t = String(tag || '').toLowerCase();
+    var hum = { dry: 'd', silly: 's', puns: 'p', mixed: 'm' }[t]; if (hum) return hum;   // (a sense of humor, in Wisecrackers: Tim, 2026-12-31)
     if (/easy|begin|novice|gentle|casual|relax|kid|learn/.test(t)) return 'e';
     if (/expert|master|brutal|elite|champion/.test(t)) return 'x';
     if (/hard|tough|pro\b|shark|strong|sharp/.test(t)) return 'h';
@@ -3994,13 +3995,21 @@
     '<linearGradient id="kBotF2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb02e"/><stop offset="1" stop-color="#ffe98a"/></linearGradient></defs>' +
     '<g class="fg"><path fill="url(#kBotF1)" d="M20 1.5c1.6 5.6 7 8.4 8.6 14.4 1-2.4.6-4.6-.4-6.8 4.8 3.6 7 9.6 6 15.4C33 32 27 37 20 37S7 32 6 24.6c-.6-5 1.8-9.4 5-12.2-.2 3 .6 5.2 2.6 6.6-.8-7 2.4-12.6 6.4-17.5z"/>' +
     '<path fill="url(#kBotF2)" d="M20.4 12.5c1 4.4 5.6 7 5.6 12.2 0 4.2-2.8 7.3-6 7.3s-6-2.8-6-6.4c0-3.2 1.8-5.4 3.6-6.8 0 2 .8 3.2 2 3.6-.6-3.8.2-7 .8-9.9z"/></g></svg>';
+  // The senses of humor: Dry doesn't so much as smile (eyes half shut), Silly has one big eye and its tongue out, Puns winks at
+  // its own joke, and Mixed has an eye from each of the first two
+  var BOT_LID = '<circle cx="9" cy="12.3" r="1.7" fill="#2f8fd6"/><path d="M6.9 9.2h4.2v2.5H6.9z" fill="#f3f1fb"/><path d="M6.9 11.6h4.2" stroke="#1b1c2e" stroke-width="1.4" stroke-linecap="round"/>', BOT_WIT = {
+    d: ['#7fd4ff', BOT_LID + '<g transform="translate(6 0)">' + BOT_LID + '</g><path d="M9.8 15.7h4.4" stroke="#1b1c2e" stroke-width="1.4" stroke-linecap="round"/>'],
+    s: ['#ff8fd0', '<circle cx="8.8" cy="11.2" r="2.5" fill="#fff" stroke="#e0379b" stroke-width="1.3"/><circle cx="9.5" cy="11.7" r="1.1" fill="#1b1c2e"/><circle cx="15.4" cy="11.8" r="1.3" fill="#e0379b"/><path d="M11.8 15.2h3v1.1a1.5 1.5 0 0 1-3 0z" fill="#ff4d74"/><path d="M9 14.9q3 1.1 6.2 0" fill="none" stroke="#1b1c2e" stroke-width="1.3" stroke-linecap="round"/>'],
+    p: ['#ffb03a', '<circle cx="8.9" cy="11.4" r="1.6" fill="#e07400"/><path d="M13.4 11.9q1.5-1.7 3 0" fill="none" stroke="#e07400" stroke-width="1.7" stroke-linecap="round"/><path d="M8.2 13.9h7.6c-.3 2.1-1.8 3.1-3.8 3.1s-3.5-1-3.8-3.1z" fill="#1b1c2e"/><path d="M9.2 13.9h5.6v1H9.2z" fill="#fff"/>'],
+    m: ['#c79bff', BOT_LID + '<circle cx="15.2" cy="11.2" r="2.4" fill="#fff" stroke="#e0379b" stroke-width="1.3"/><circle cx="14.6" cy="11.7" r="1" fill="#1b1c2e"/><path d="M9.6 15q2.4 1.8 4.8 0" fill="none" stroke="#1b1c2e" stroke-width="1.4" stroke-linecap="round"/>']
+  };
   function botHead(lv) {
-    var ink = '#1b1c2e', eyes = lv === 'e'
+    var ink = '#1b1c2e', wit = BOT_WIT[lv], eyes = wit ? wit[1] : lv === 'e'
       ? '<path d="M7.6 12.4q1.4-1.5 2.8 0M13.6 12.4q1.4-1.5 2.8 0" fill="none" stroke="#10a650" stroke-width="1.7" stroke-linecap="round"/><path d="M10.2 15.1q1.8 1.2 3.6 0" fill="none" stroke="' + ink + '" stroke-width="1.3" stroke-linecap="round"/>'
       : lv === 'n'
         ? '<circle cx="9" cy="12" r="1.6" fill="#e8a200"/><circle cx="15" cy="12" r="1.6" fill="#e8a200"/><path d="M10.2 15.2h3.6" stroke="' + ink + '" stroke-width="1.3" stroke-linecap="round"/>'
         : '<path d="M7.2 9.7l3.4 1.3M16.8 9.7l-3.4 1.3" stroke="' + ink + '" stroke-width="1.5" stroke-linecap="round"/><circle cx="9.1" cy="12.6" r="1.45" fill="#ff3b1f"/><circle cx="14.9" cy="12.6" r="1.45" fill="#ff3b1f"/><path d="M10.2 15.9q1.8-1 3.6 0" fill="none" stroke="' + ink + '" stroke-width="1.3" stroke-linecap="round"/>';
-    return '<svg class="hd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4v2.4" stroke="#f3f1fb" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="2.9" r="1.6" fill="' + (lv === 'h' || lv === 'x' ? '#ff5a2a' : lv === 'e' ? '#5cff9f' : '#ffd34d') + '"/>' +
+    return '<svg class="hd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4v2.4" stroke="#f3f1fb" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="2.9" r="1.6" fill="' + (wit ? wit[0] : lv === 'h' || lv === 'x' ? '#ff5a2a' : lv === 'e' ? '#5cff9f' : '#ffd34d') + '"/>' +
       '<rect x="2.6" y="10" width="2.2" height="4.4" rx="1" fill="#d9d7e6"/><rect x="19.2" y="10" width="2.2" height="4.4" rx="1" fill="#d9d7e6"/>' +
       '<rect x="4.4" y="6" width="15.2" height="12.2" rx="4.2" fill="#f3f1fb"/>' + eyes + '</svg>';
   }
@@ -4881,11 +4890,18 @@
     // skill should be tied to the player picker not in game options")
     function lvTiles() { return !!(lvOp && P && cpuFor()); }
     function lvChoices() { return lvOp ? (typeof lvOp.choices === 'function' ? lvOp.choices(state.count, state.mode, state.options) : lvOp.choices) : []; }
-    function levelOf(i) {
+    // (deal: 'mix' on that option: a choice that deals the others out, one kind after another, robot by robot)
+    function ownLv(i) {
       var cs = lvChoices(), v = levels[i];
       if (v != null && cs.some(function (c) { return String(c[0]) === String(v); })) return v;
       return state.options[lvOp.id];
     }
+    function levelOf(i) {
+      var v = ownLv(i); if (!lvOp.deal || String(v) !== lvOp.deal) return v;
+      var cs = lvChoices().filter(function (c) { return String(c[0]) !== lvOp.deal; }), k = 0; for (var j = 1; j < i; j++) if (seatCpu(j)) k++;
+      return cs[k % cs.length][0];
+    }
+    function hasLv(i, v) { return String(lvOp.deal && String(v) === lvOp.deal ? ownLv(i) : levelOf(i)) === String(v); }
     // A Hard computer at the table turns Hints off (Tim, 2026-11-26: "I want hints off against hard automatically").
     // Only a change of whether a Hard computer sits acts, so a player can still turn Hints back on by hand.
     var hintOp = (o.options || []).filter(function (op) { return op.id === 'hints'; })[0] || null, hardWas = null;
@@ -5233,7 +5249,7 @@
     }
     function setLevel(v) {
       var L = table(), at = botSel > 0 && L[botSel] && L[botSel].bot ? [botSel] : L.map(function (x, i) { return x.bot ? i : 0; }).filter(Boolean), sel = botSel;
-      if (at.every(function (i) { return String(levelOf(i)) === String(v); })) return;
+      if (at.every(function (i) { return hasLv(i, v); })) return;
       if (sel < 1) state.options[lvOp.id] = v;
       // (a new skill brings a new robot, with a name of its own: Tim, 2026-11-27)
       var fresh = cpuNames(at.length, bots, L.length >= 4 ? 8 : 0);
@@ -5399,7 +5415,7 @@
       var bs = []; L.forEach(function (x, i) { if (x.bot) bs.push(i); });
       var canAdd = L.length < r[1] && !!cpuAt(L.length + 1) && !(together && L.length - bs.length > 1), anyCpu = !!cpu || canAdd;
       if (anyCpu && !scorer) {
-        var lvs = lvOp ? lvChoices() || [] : [], each = bs.length > 1 && lvs.length > 1 && (cpu === 'mix' || (lvOp && lvOp.each)); if (!each) botSel = -1;
+        var lvs = (lvOp ? lvChoices() || [] : []).filter(function (c) { return !lvOp.deal || String(c[0]) !== lvOp.deal || (bs.length > 1 && botSel < 1); }), each = bs.length > 1 && lvs.length > 1 && (cpu === 'mix' || (lvOp && lvOp.each)); if (!each) botSel = -1;
         var mid = el('span', { class: 'k-mxr' }), canCut = bs.length > 0 && L.length > r[0];
         if (each) mid.appendChild(el('button', { type: 'button', class: 'k-mxall' + (botSel < 1 ? ' on' : ''), 'aria-pressed': String(botSel < 1), text: 'All', onclick: function () { botSel = -1; sfx('tap'); mixWho(); } }));
         bs.forEach(function (i) {
@@ -5409,8 +5425,8 @@
         if (!bs.length) mid.appendChild(el('span', { class: 'k-mxoff' }, [botFace('', 'var(--text-3)')]));
         if (canAdd || canCut || bs.length > 1) card.appendChild(el('div', { class: 'k-mxb' }, [stepBtn('minus', 'Fewer robots', canCut, function () { moreBots(-1); }), mid, stepBtn('plus', 'More robots', canAdd, function () { moreBots(1); })]));
         else if (bs.length && lvs.length < 2) card.appendChild(el('div', { class: 'k-mxb' }, [mid]));
-        if (bs.length && lvs.length > 1) card.appendChild(el('div', { class: 'k-mxl', role: 'group', 'aria-label': 'Computer skill' }, lvs.map(function (c) {
-          var at = botSel > 0 ? [botSel] : bs, on = at.every(function (i) { return String(levelOf(i)) === String(c[0]); });
+        if (bs.length && lvs.length > 1) card.appendChild(el('div', { class: 'k-mxl', role: 'group', 'aria-label': lvOp.label || 'Computer skill' }, lvs.map(function (c) {
+          var at = botSel > 0 ? [botSel] : bs, on = at.every(function (i) { return hasLv(i, c[0]); });
           return el('button', { type: 'button', class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': chText(c) + (c[2] ? '. ' + c[2] : ''), title: c[2] || null, onclick: function () { sfx('pop'); haptic('light'); setLevel(c[0]); } }, [botFace(chText(c), botSel > 0 ? playerColor(botSel) : 'var(--k-mxbot,#ff8a4c)'), el('b', { text: chText(c) })]);
         })));
       }
@@ -5683,7 +5699,7 @@
         // (a game with one skill for all its robots plays the first robot's; after the save, so the robots without a level of
         // their own keep the one they were given)
         var firstBot = players.filter(function (q) { return q.level != null; })[0];
-        if (firstBot && lvOp) state.options[lvOp.id] = firstBot.level;
+        if (firstBot && lvOp && !lvOp.deal) state.options[lvOp.id] = firstBot.level;
         sfx('pop'); haptic('medium');
         if (net === 'tv' && o.tv && o.tv.onStart) { o.tv.onStart({ mode: state.mode, players: players, options: state.options }); return; }
         o.onStart && o.onStart({ mode: state.mode, players: players, options: state.options, net: online ? net || 'open' : undefined });

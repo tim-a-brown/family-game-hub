@@ -580,7 +580,8 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .boxy .wo-aw{width:calc(var(--u)*28);}.boxy .wo-crd small{font-size:calc(var(--u)*3.2);}.boxy .wo-crd b{font-size:calc(var(--u)*3.3);}
 .wide .wo-crown .jb.hung .pl{top:30%;right:-34%;font-size:calc(var(--u)*3.4);}
 .wo-ask{position:relative;z-index:2;}
-.wide .wo-lobby .wo-code i{font-size:calc(var(--u)*5.6);}
+.wide .wo-lobby .wo-code i{font-size:calc(var(--u)*5);}
+.jb.hung > .cz-wit.avatar{right:-20%;top:-14%;width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);}
 .wide .wo-crown .jb.hung .pl,.tall .wo-crown .jb.hung .pl{left:84%;right:auto;top:26%;}
 /* Held upright: whose clue it is stands beside the card, and Hal talks from the side with nothing hanging on it */
 .tall .wo-say{--mh:14;--mf:3;}

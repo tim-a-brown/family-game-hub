@@ -67,10 +67,10 @@
     // Words as large as their box lets them be
     // People in rows: when they don't fit in one, the rows come out as even as they can, each one in the middle
     function doEven(b) {
-      if (!b.isConnected) return; b.style.paddingLeft = b.style.paddingRight = ''; var k = [].filter.call(b.children, function (x) { return x.offsetWidth && !x.classList.contains('go'); }); if (k.length < 3) return;
+      if (!b.isConnected) return; b.style.paddingLeft = b.style.paddingRight = ''; var k = [].filter.call(b.children, function (x) { return x.offsetWidth && !x.classList.contains('go'); }); k.forEach(function (x) { x.style.width = ''; }); if (k.length < 3) return;
       var rows = k.reduce(function (n, x, i) { return n + (i && x.offsetLeft < k[i - 1].offsetLeft ? 1 : 0); }, 1); if (rows < 2 || rows >= k.length) return;
       var cs = getComputedStyle(b), gap = parseFloat(cs.columnGap) || 0, pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight), per = Math.ceil(k.length / rows), wide = Math.max.apply(null, k.map(function (x) { return x.offsetWidth; })), sp = (b.clientWidth - pl - pr - per * wide - (per - 1) * gap) / 2 - 2;
-      if (sp > 0) { b.style.paddingLeft = pl + sp + 'px'; b.style.paddingRight = pr + sp + 'px'; }
+      if (sp > 0) { b.style.paddingLeft = pl + sp + 'px'; b.style.paddingRight = pr + sp + 'px'; if (k.some(function (x) { return x.offsetWidth < wide - 1; })) k.forEach(function (x) { x.style.width = wide + 'px'; }); }
     }
     function doFit(f) {
       if (f.even) return doEven(f.even);
@@ -327,7 +327,9 @@
         Y = q; if (was !== q.me.look + q.me.color) { was = q.me.look + q.me.color; ch.style.setProperty('--c', q.me.color); ch.innerHTML = D.char(q.me.look, q.me.color, 'happy'); if (d && !calm) ch.firstChild.animate([{ transform: 'translateX(' + d * 60 + '%) rotate(' + d * 20 + 'deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.4,.4,1)' }); }
         nm.textContent = q.me.name;
         var lb = q.lobby; row.innerHTML = '';
-        lb.players.forEach(function (p) { row.appendChild(el('span', { class: p.gone ? 'gone' : '', style: { '--c': p.color }, title: p.name, html: D.char(p.look, p.color, 'idle') })); });
+        lb.players.forEach(function (p) { var s = el('span', { class: p.gone ? 'gone' : '', style: { '--c': p.color }, title: p.name, html: D.char(p.look, p.color, 'idle') }), f = wit(p); if (f) s.appendChild(f); row.appendChild(s); });
+        // (rows that come out even: 4 and 4, never 7 and 1)
+        row.style.maxWidth = ''; var one = row.firstChild, w = one ? one.offsetWidth + 6 : 0, fit = w ? Math.floor((row.clientWidth + 6) / w) : 0, n2 = lb.players.length; if (fit && n2 > fit) row.style.maxWidth = Math.ceil(n2 / Math.ceil(n2 / fit)) * w + 'px';
         code.innerHTML = q.showCode ? '<small>' + esc(joinHost()) + '</small><b>' + esc(q.code) + '</b>' : '';
         cap.innerHTML = '';
         if (q.cap) {
@@ -435,7 +437,7 @@
     y.me = { i: i, name: p.name, color: p.color, look: p.look, score: p.score, place: r.place[i] };
     y.kind = G.phase === 'lobby' ? 'lobby' : G.phase === 'over' ? 'over' : y.need || 'wait';
     if (y.kind === 'wait' && y.pts == null) y.pts = null;
-    if (G.phase === 'lobby') { var c = capIdx(); y.showCode = G.mode === 'each'; y.lobby = { players: G.players.filter(function (q) { return !q.left; }).map(function (q) { return { name: q.name, color: q.color, look: q.look, cpu: !!q.cpu, gone: !!q.gone }; }), taken: G.players.filter(function (q) { return !q.left && !q.cpu; }).map(function (q) { return q.look; }), cap: c >= 0 ? G.players[c].name : '' }; }
+    if (G.phase === 'lobby') { var c = capIdx(); y.showCode = G.mode === 'each'; y.lobby = { players: G.players.filter(function (q) { return !q.left; }).map(function (q) { return { name: q.name, color: q.color, look: q.look, cpu: !!q.cpu, lv: q.cpu ? q.lv : undefined, gone: !!q.gone }; }), taken: G.players.filter(function (q) { return !q.left && !q.cpu; }).map(function (q) { return q.look; }), cap: c >= 0 ? G.players[c].name : '' }; }
     return y;
   }
   function paint() {
@@ -472,13 +474,19 @@
   // ═══ Seats ═══════════════════════════════════════════════════════════════
   function freeLook() { var t = G.players.filter(function (p) { return !p.left; }).map(function (p) { return p.look; }), f = C.range(D.looks).filter(function (l) { return t.indexOf(l) < 0; }); return f.length ? C.pick(f) : C.rnd(D.looks); }
   function freeColor() { var t = G.players.filter(function (p) { return !p.left; }).map(function (p) { return p.ci; }); for (var i = 0; i < 24; i++) if (t.indexOf(i) < 0) return i; return 0; }
-  function seat(o) { var ci = freeColor(), p = { pid: G.pid = (G.pid || 0) + 1, name: o.name, dev: o.dev || null, cpu: !!o.cpu, ci: ci, color: D.colors ? D.colors[ci % D.colors.length] : Kit.color(ci), look: o.look != null && !G.players.some(function (q) { return !q.left && q.look === o.look && !q.cpu; }) ? o.look : freeLook(), score: 0, was: 0, from: G.phase === 'lobby' ? 0 : (G.round || 0) + 1 }; G.players.push(p); return p; }
+  function seat(o) { var ci = freeColor(), p = { pid: G.pid = (G.pid || 0) + 1, name: o.name, lv: o.lv, dev: o.dev || null, cpu: !!o.cpu, ci: ci, color: D.colors ? D.colors[ci % D.colors.length] : Kit.color(ci), look: o.look != null && !G.players.some(function (q) { return !q.left && q.look === o.look && !q.cpu; }) ? o.look : freeLook(), score: 0, was: 0, from: G.phase === 'lobby' ? 0 : (G.round || 0) + 1 }; G.players.push(p); return p; }
   function uniq(n) { var b = C.clean(n, 14) || 'Player', o = b, k = 2; while (G.players.some(function (p) { return !p.left && p.name.toLowerCase() === o.toLowerCase(); })) o = b + ' ' + k++; return o; }
+  // How the k-th computer player plays (its level, or its sense of humor): what the setup gave its seat, and what it gave all of
+  // them for one more, where 'mix' deals them out one kind after another
+  function robotOp() { return (D.options || []).filter(function (o) { return o.robot; })[0]; }
+  function lvAt(k) { var o = robotOp(), v = G.lvs && G.lvs[k] != null ? G.lvs[k] : G.lv != null ? G.lv : o && o.value; if (!o) return; var cs = o.choices.map(function (c) { return c[0]; }), some = cs.filter(function (c) { return c !== o.deal; }); return v === o.deal || cs.indexOf(v) < 0 ? (o.deal ? some[k % some.length] : o.value) : v; }
+  // its face for the lobby, as the setup draws it
+  function wit(p) { var o = robotOp(), c = o && p.cpu && o.choices.filter(function (c) { return c[0] === p.lv; })[0]; if (!c) return null; var f = Kit.botFace(c[1], p.color); f.classList.add('cz-wit'); f.setAttribute('aria-label', c[1]); return f; }
   function setBots(n) {
     var hum = G.players.filter(function (p) { return !p.cpu && !p.left; }), b = G.players.filter(function (p) { return p.cpu; });
     n = Math.max(0, core.MIN - Math.max(1, hum.length), Math.min(core.MAX - hum.length, n)); if (!hum.length) n = Math.max(n, core.MIN - 1);
     while (b.length > n) { var x = b.pop(); G.players.splice(G.players.indexOf(x), 1); }
-    if (b.length < n) Kit.cpuNames(n - b.length, G.players.map(function (p) { return p.name; }), 8).forEach(function (nm) { seat({ name: nm, cpu: true }); });
+    if (b.length < n) Kit.cpuNames(n - b.length, G.players.map(function (p) { return p.name; }), 8).forEach(function (nm, k) { seat({ name: nm, cpu: true, lv: lvAt(b.length + k) }); });
     G.bots = n;
   }
   function tidyLobby() { G.players = G.players.filter(function (p) { return !p.left; }); setBots(G.players.filter(function (p) { return p.cpu; }).length > (G.want || 0) ? Math.max(G.want || 0, core.MIN - people().length) : G.players.filter(function (p) { return p.cpu; }).length); }
@@ -567,7 +575,7 @@
     });
   }
   function fullscreen() { try { if (!doc.fullscreenElement && root.requestFullscreen && !/iPhone/.test(navigator.userAgent)) root.requestFullscreen({ navigationUI: 'hide' }).catch(function () {}); } catch (e) {} }
-  function newG(mode, cfg) { return { v: 1, id: KEY, mode: mode, opts: cfg.options || {}, phase: 'lobby', k: 1, ms: 0, t0: Date.now(), players: [], want: cfg.bots || 0 }; }
+  function newG(mode, cfg) { var b = cfg.bots || {}; return { v: 1, id: KEY, mode: mode, opts: cfg.options || {}, phase: 'lobby', k: 1, ms: 0, t0: Date.now(), players: [], want: (b.seats || []).length, lvs: b.seats || [], lv: b.rest }; }
   // The show on this screen
   function hostTV(cfg) {
     fullscreen(); Snd.wake(); openZone('tv'); busy('Setting the stage…');
@@ -643,7 +651,7 @@
   // ── One device ──
   function startOne(cfg) {
     Snd.wake(); openZone('one'); net.mode = null; G = newG('one', cfg); turn = { i: -1, k: -1, busy: false };
-    cfg.players.forEach(function (p) { seat({ name: p.name, cpu: p.cpu }); });
+    var kb = 0; G.lv = cfg.lv; cfg.players.forEach(function (p) { seat({ name: p.name, cpu: p.cpu, lv: p.cpu ? p.level || lvAt(kb) : undefined }); if (p.cpu) kb++; });
     setBots(Math.max(G.players.filter(function (p) { return p.cpu; }).length, cfg.players.length === 1 ? core.MIN + 1 - 1 : 0));
     if (cfg.timer !== true) G.opts = Object.assign({}, G.opts, { timer: '0' });   // (one device: nobody writes against the clock while it goes round)
     seenIn(); Vox.fresh(); core.begin(G); Kit.gameStart(); changed(true);
@@ -687,7 +695,8 @@
 
   // ═══ Setup ═══════════════════════════════════════════════════════════════
   function setupBots() {   // the computer players seated in the setup come along to the TV or the table
-    var s = lsGet('gn_setup_' + KEY, null) || {}, n = 0; (s.robots || []).forEach(function (i) { if (i > 0 && i < (s.count || 0)) n++; }); return n;
+    var s = lsGet('gn_setup_' + KEY, null) || {}, o = robotOp() || {}, L = s.levels || {}, r = (s.options || {})[o.id]; if (r == null) r = o.value;
+    return { seats: (s.robots || []).filter(function (i) { return i > 0 && i < (s.count || 0); }).sort(function (a, b) { return a - b; }).map(function (i) { return L[i] != null ? L[i] : r; }), rest: r };
   }
   function showSetup() {
     if (zone) leave(false); app.classList.add('stage'); window.scrollTo(0, 0);
@@ -699,7 +708,7 @@
       tv: { first: true, onStart: function (cfg) { hostTV({ options: cfg.options, bots: setupBots() }); } },
       onStart: function (cfg) {
         if (cfg.mode === 'online') { lobby(cfg); return; }
-        startOne({ options: cfg.options, players: cfg.players.map(function (p, i) { return { name: p.name || (i ? 'Player ' + (i + 1) : myName() || 'You'), cpu: !!p.cpu }; }) });
+        startOne({ options: cfg.options, players: cfg.players.map(function (p, i) { return { name: p.name || (i ? 'Player ' + (i + 1) : myName() || 'You'), cpu: !!p.cpu, level: p.level }; }), lv: setupBots().rest });
       }
     });
   }
@@ -740,6 +749,6 @@
 
   // (the switch both games share: a show with everything in it also draws on the prompts written for grown-ups)
   var FAMILY = { id: 'family', label: 'Family friendly', value: '1', choices: [['1', 'On', 'Every prompt suits an eight-year-old and a grandparent in the same room.'], ['0', 'Off', 'Adds prompts about office life, wine, exes, and in-laws, for a show after the kids’ bedtime.']] };
-  window.Couch = { FAMILY: FAMILY, seenList: seenList, sawThese: sawThese, run: run, fmt: fmt, ord: ord, art: art, artOf: artOf, INKS: INKS, joinUrl: joinUrl, joinHost: joinHost, calm: calm, strokesOf: strokesOf,
+  window.Couch = { FAMILY: FAMILY, wit: wit, seenList: seenList, sawThese: sawThese, run: run, fmt: fmt, ord: ord, art: art, artOf: artOf, INKS: INKS, joinUrl: joinUrl, joinHost: joinHost, calm: calm, strokesOf: strokesOf,
     qr: function (code) { var q = qrcode(0, 'M'); q.addData(joinUrl(code)); q.make(); var n = q.getModuleCount(), d = ''; for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z'; return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges" role="img" aria-label="Scan to join"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + d + '" fill="#111"/></svg>'; } };
 })();

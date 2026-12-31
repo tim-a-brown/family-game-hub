@@ -124,7 +124,7 @@
         var ps = P.players, cap = ps.filter(function (p) { return !p.cpu && !p.gone; })[0], key = {}; ps.forEach(function (p) { key[p.i] = p; });
         Object.keys(rk.on).forEach(function (i) { var b = rk.on[i], p = key[i]; if (!p || p.name !== b.p.name || p.cpu !== b.p.cpu) rk.off(i); });
         var d = first ? 500 : 0, z = 0; ps.forEach(function (p, i) {
-          var b = rk.on[p.i]; if (!b) { S.at(d + z++ * (first ? 130 : 60), function () { rk.add(p, i, ps.length); if (cap && cap.i === p.i) rk.on[p.i].el.classList.add('cap'); }); return; }
+          var b = rk.on[p.i]; if (!b) { S.at(d + z++ * (first ? 130 : 60), function () { rk.add(p, i, ps.length, { add: Couch.wit(p) }); if (cap && cap.i === p.i) rk.on[p.i].el.classList.add('cap'); }); return; }
           var ch = b.p.look !== p.look || b.p.color !== p.color, z0 = b.p.gone !== p.gone; b.p = p; if (ch || z0) { b.el.style.setProperty('--c', p.color); rk.mood(p.i, 'happy'); if (ch) { S.sfx('pop'); b.vs = 7; b.vphi += 3; } } b.el.classList.toggle('cap', cap === p);
         }); rk.spread(ps);
         var ppl = ps.filter(function (p) { return !p.cpu; }).length; if (!first && ppl > here) S.at(500, function () { H.say('join'); }); here = ppl; first = false;
@@ -403,7 +403,7 @@ H.say(verdict(P, hits, gs)); if (hits) { S.sfx('cheer', { vol: .7, dur: 1.6 }); 
     char: A.char, logo: A.logo, edge: '#1c41ae', scenes: SC, pads: PADS, wipe: wipe, wipes: function (P, prev) { return prev.phase !== 'lobby' || P.phase === 'ready'; },
     waits: { ready: 1, make: 1, guess: 1 }, hurry: { guess: 1 }, secret: { write: 1, draw: 1 },
     music: function (P) { return { lobby: 'wo_lobby', ready: 'wo_lobby', make: 'wo_make', show: 'wo_make', guess: 'wo_guess', scores: 'wo_lobby', crown: 'wo_win', over: 'wo_win' }[P.phase] || null; },
-    options: [Couch.FAMILY, { id: 'timer', label: 'Clue time', value: '1', choices: [['1', 'Normal', '75 seconds to write a clue and 100 seconds to draw one.'], ['slow', 'Twice as long', 'For younger players and careful artists.'], ['0', 'No timer', 'The show waits until everyone is done.']] }],
+    options: [{ id: 'level', robot: true, each: true, label: 'Computer skill', value: 'normal', choices: [['easy', 'Easy', 'Misses by a mile and bets on it anyway.'], ['normal', 'Normal', 'Usually lands within a notch or two.'], ['hard', 'Hard', 'Usually on the notch or right beside it, and bets when it’s sure.'], ['expert', 'Expert', 'On the notch or next to it every time, and never bets wrong.']] }, Couch.FAMILY, { id: 'timer', label: 'Clue time', value: '1', choices: [['1', 'Normal', '75 seconds to write a clue and 100 seconds to draw one.'], ['slow', 'Twice as long', 'For younger players and careful artists.'], ['0', 'No timer', 'The show waits until everyone is done.']] }],
     rules: RULES, seenIn: function (G) { var W = window.WEIGH_DATA, q = function (r) { return r[0]; }; G.seenW = Couch.seenList(W.write.map(q)); G.seenR = Couch.seenList(W.draw.map(q)); G.seenT = Couch.seenList(W.things); },
     seen: function (G) { if (G.phase !== 'make') return; var W = window.WEIGH_DATA; Couch.sawThese(G.kind === 'write' ? (G.newW || []).map(function (i) { return W.write[i][0]; }) : G.kind === 'draw' ? (G.newR || []).map(function (i) { return W.draw[i][0]; }) : (G.newT || []).map(function (i) { return W.things[i]; })); }, record: record
   } };

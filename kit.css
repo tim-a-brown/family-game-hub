@@ -2632,6 +2632,10 @@ html[data-theme="light"] .k-osk-k,html[data-theme="parchment"] .k-osk-k{box-shad
 .avatar.bot-n{--gi:rgba(255,200,50,.95);--gw2:rgba(255,190,40,.45);}
 .avatar.bot-h{--gi:rgba(240,50,50,.96);--gw2:rgba(230,40,40,.45);}
 .avatar.bot-x{--gi:rgba(255,95,30,.98);--gw2:rgba(255,80,25,.5);}
+.avatar.bot-d{--gi:rgba(80,190,255,.95);--gw2:rgba(60,170,250,.45);}
+.avatar.bot-s{--gi:rgba(255,90,190,.95);--gw2:rgba(250,70,180,.45);}
+.avatar.bot-p{--gi:rgba(255,150,30,.96);--gw2:rgba(255,130,20,.45);}
+.avatar.bot-m{--gi:rgba(170,110,255,.95);--gw2:rgba(150,90,250,.45);}
 .avatar.botav .glow{position:absolute;inset:0;border-radius:50%;z-index:4;pointer-events:none;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 0 0 3px var(--c),inset 0 0 0 5.5px rgba(8,9,20,.95),inset 0 0 6px 5.5px var(--gi),inset 0 0 13px 5.5px var(--gw2);}
 /* (the whole robot, antenna to chin, centered in its circle; Tim, 2026-11-15: "fix the robot icon alignment in circle") */
@@ -3470,7 +3474,7 @@ html.k-kb .setup.k-mix.k-mix > .k-seats{padding-bottom:12px;}
 .k-mxi-t .k-few:has(> :nth-child(6)) > *:not(:first-child){margin-left:calc(var(--s) * -.62);}
 .k-mxi-t .k-few:has(> :nth-child(7)) > *:not(:first-child){margin-left:calc(var(--s) * -.68);}
 @media (max-width:430px){.k-mxr:has(> :nth-child(5):last-child){flex-wrap:nowrap;gap:0;} .k-mxr:has(> :nth-child(5):last-child) .k-mxo{width:38px;} .k-mxr:has(> :nth-child(5):last-child) .botav{width:33px;height:33px;}}
-@media (max-width:340px){.k-mxl.k-mxl button{font-size:.72rem;letter-spacing:-.03em;padding-inline:1px;overflow-wrap:normal;}}
+@media (max-width:340px){html:root:not(.ng-x) .setup.k-mix > .setup-hero.k-row h1{font-size:1.36rem;} .k-mxl.k-mxl button{font-size:.72rem;letter-spacing:-.03em;padding-inline:1px;overflow-wrap:normal;}}
 /* on the TV: the phones that join, over the computer's row */
 .k-mxtv{display:flex;align-items:center;gap:12px;} .k-mxtv i{flex:none;width:104px;border-radius:12px;overflow:hidden;background:#93e3cf;line-height:0;} .k-mxtv i svg{width:100%;height:auto;} .k-mxtv b{font:800 1.05rem/1.2 var(--display);}
 .k-mxtv + .k-mxb{margin-top:12px;padding-top:12px;border-top:2px dashed var(--mdash);}

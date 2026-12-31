@@ -66,9 +66,14 @@ html.k-kb .cz-pad{bottom:var(--kb,0px);}
 .cp-arr .ico{width:26px;height:26px;}
 .cp-name{font:400 2.1rem/1.05 var(--disp);text-align:center;overflow-wrap:anywhere;}
 .cp-crew{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:440px;}
-.cp-crew span{width:46px;height:46px;border-radius:50%;background:var(--c);border:3px solid var(--ink);display:grid;place-items:center;animation:czpop .4s cubic-bezier(.3,1.7,.5,1) both;}
-.cp-crew span.gone{opacity:.4;}
-.cp-crew svg{width:88%;height:88%;overflow:visible;}
+.cp-crew > span{width:46px;height:46px;border-radius:50%;background:var(--c);border:3px solid var(--ink);display:grid;place-items:center;animation:czpop .4s cubic-bezier(.3,1.7,.5,1) both;}
+.cp-crew > .gone{opacity:.4;}
+/* a computer player's level or sense of humor: the face the setup gave it, on its corner */
+.cp-crew > span{position:relative;}
+.cz-wit.avatar{position:absolute;right:-8px;bottom:-8px;width:27px;height:27px;border-radius:50%;z-index:3;display:grid;place-items:center;}
+.cz-wit .hd{overflow:visible;}
+.cz-stage .cz-wit.avatar{right:auto;bottom:auto;width:calc(var(--u)*5.6);height:calc(var(--u)*5.6);animation:czpop .4s .5s cubic-bezier(.3,1.7,.5,1) both;}
+.cp-crew > span > svg{width:88%;height:88%;overflow:visible;}
 @keyframes czpop{from{transform:scale(0);}}
 .cp-cap{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;}
 .cp-bots{display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 34%,transparent);}
@@ -154,7 +159,7 @@ html.k-kb .cp-join :is(.cp-logo,.cp-pick){display:none;}
   .cp-q{font-size:2.7rem;}
   .cp-in{font-size:2rem;padding:22px 26px;}
   .cp-go{min-height:70px;font-size:1.7rem !important;}
-  .cp-crew span{width:60px;height:60px;}
+  .cp-crew > span{width:60px;height:60px;}
   .cp-name{font-size:3rem;}
   .dp-inks{gap:10px;}
   .dp-nib,.dp-tool{width:70px;height:60px;}
@@ -191,7 +196,7 @@ html.k-kb .cp-join :is(.cp-logo,.cp-pick){display:none;}
   .cp-join .cp-pick{grid-column:1;grid-row:1 / 3;}
   .cp-join > :not(.cp-pick){grid-column:2;}
   .cp-char{width:min(30vw,54vh);}
-  .cp-crew span{width:36px;height:36px;}
+  .cp-crew > span{width:36px;height:36px;}
   .cp-name{font-size:1.6rem;}
   .cp-rdy{width:min(60vw,72vh);}
   .cp-q{font-size:1.3rem;}
