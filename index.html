@@ -1353,12 +1353,14 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
   .gx-tix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));} .gx-ask h3{font-size:1.25rem;margin-bottom:8px;} .gx-wait span,.gx-wait i{height:50px;}
 }
 
-/* ==DRAWER== The home screen: twelve favorites, a tray of what is under way, and a drawer with everything else (Tim,
-   2026-12-30, of fifteen shown: "Nine and a drawer", "more like 12 in a drawer with a little smaller tiles", "a tray for
-   ongoing or online games"). One page and one scroll, so a finger moves the drawer with the phone's own physics: #front holds
-   still (sticky) while the drawer's front (#filters, sticky at the foot of the screen and then at its head) rides up over it
-   with every section behind it (#drawer). drMeasure, drFrame and drGo (index.html) settle it open or shut. --dh is the
-   drawer front's height, --dpad the room under it at the foot of the screen, clear of the rounded corners. */
+/* ==DRAWER== The home screen: your favorites, a tray of what is under way, and a drawer with everything else (Tim,
+   2026-12-30, of fifteen shown: "Nine and a drawer", "a tray for ongoing or online games"; then "Just make the tiles of the home
+   page favorite tiles, and then only open the drawer when it's tapped on or slid up from the arrow"). Shut (html.dr-shut), the
+   page is #front alone with the drawer's front (#filters) standing at the foot of the screen: .home ends there (--shut), so
+   scrolling moves the favorites and never the drawer. Open, or on its way, #front holds still (sticky, where it was scrolled to)
+   while #filters rides up over it with every section behind it (#drawer), on the page's own scroll. drFree and drShut
+   (index.html) change from one to the other with nothing moving on the screen. --dh is the drawer front's height, --dpad the
+   room under it at the foot of the screen, clear of the rounded corners. */
 :root{--dh:90px;--dpad:max(calc(var(--safe-b) + 6px),18px);--drl:var(--w12,rgba(255,255,255,.14));}
 html[data-theme="light"]{--drl:rgba(20,16,50,.2);} html[data-theme="parchment"]{--drl:rgba(60,40,10,.24);} html.bk{--drl:var(--ink);}
 /* the drawer's one flat color, a dark blue in every theme (Tim, 2026-12-30: "just like a different color or something", then
@@ -1377,16 +1379,24 @@ html:not(.bk) #list > .sec > .sec-h :is(.n,.sec-ed,.sec-ed .ico){color:rgba(255,
   margin:0 calc(0px - var(--hr)) 0 calc(0px - var(--hl));padding:calc(var(--safe-t) + 12px) max(var(--fpad),calc((100% - 1320px) / 2)) var(--fgap);}
 .front > *{flex:none;} .front > .lk-banner{margin:0;} .front > .lk-banner b{white-space:normal;}
 html.dr-up .front{visibility:hidden;}
+html.dr-shut .home{height:var(--shut,auto);overflow:clip;} html.dr-shut .front{position:relative;top:0 !important;}
+/* (cut off by .home's end, never hidden: turning 138 tiles on and off stops the slide as it starts) */
+@supports not (overflow:clip){html.dr-shut :is(.drawer,#tabrail){display:none;}}
+/* (more favorites than the screen holds: the page fades out before the drawer while there is more below, so no tile seems to run
+   on under it, and the last row ends in clear page) */
+#fr-fade{position:fixed;z-index:2;left:0;right:0;bottom:0;height:calc(var(--dh) + var(--dpad) + var(--fgap) + 22px);background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) calc(var(--fgap) + 8px));opacity:0;pointer-events:none;transition:opacity .16s;}
+html.dr-shut.fr-more #fr-fade{opacity:1;}
 .front > :is(.mine,.tray,.lk-banner){opacity:var(--fro,1);}   /* (they fade as the drawer rises, so no tile or ribbon stands over its edge) */
 .fr-dim{position:absolute;inset:0;z-index:9;background:#05040f;opacity:0;pointer-events:none;}
 
-/* the twelve: three across and four down on a phone, as tall as the screen gives them; four by three on a tablet held upright,
-   six by two on anything wide */
-.front > .mine{flex:1 0 auto;display:flex;flex-direction:column;--tc:3;--tr:4;--tg:12px;--tmin:76px;--tmax:158px;--tf:1.12;--tn:33px;}
+/* your favorites: twelve are three across and four down on a phone, four by three on a tablet held upright, six by two on anything
+   wide (--tc0). frontLay (index.html) finds the columns (--tc) for however many there are: fewer stand larger, and more than the
+   screen holds scroll at a comfortable height */
+.front > .mine{flex:1 0 auto;display:flex;flex-direction:column;--tc0:3;--tc1:2;--tc2:3;--tg:12px;--tmin:76px;--tmax:158px;--tf:1.12;--tn:33px;}
 :root .mine > .sec.favs{flex:1 0 auto;display:flex;flex-direction:column;margin:0;padding:0;background:none;box-shadow:none;border-radius:0;}
 .mine > .sec > .sec-h{display:none;position:absolute;z-index:8;margin:0;right:var(--fpad);top:calc(var(--safe-t) + 13px);height:40px;padding-left:14px;background:var(--bg);}
 .mine > .sec.wiggle > .sec-h{display:flex;} .mine > .sec.wiggle .wig-done{min-height:38px;padding:0 20px;font-size:1rem;}
-:root .mine .mts{flex:1 0 auto;display:grid;gap:var(--tg);grid-template-columns:repeat(var(--tc),minmax(0,1fr));grid-template-rows:repeat(var(--tr),minmax(var(--tmin),1fr));max-height:calc(var(--tr) * (var(--tmax) + var(--tg)) - var(--tg));margin-block:auto;}
+:root .mine .mts{flex:1 0 auto;display:grid;gap:var(--tg);grid-template-columns:repeat(var(--tc,var(--tc0)),minmax(0,1fr));grid-template-rows:repeat(var(--tr,4),minmax(var(--tlow,var(--tmin)),1fr));max-height:calc(var(--tr,4) * (var(--ttop,var(--tmax)) + var(--tg)) - var(--tg));margin-block:auto;}
 .mine .mt{--dk-f:var(--tf);border-radius:16px;}
 .mine .mt .gi{flex:1 1 0;height:auto;min-height:0;padding:calc(var(--gp,17px) * var(--tf)) 10px calc(5px * var(--tf));}
 .front:has(> .tray:not([hidden])) > .mine{--gp:14px;}
@@ -1394,13 +1404,20 @@ html.dr-up .front{visibility:hidden;}
 .mine .mt .gi svg.stk{position:static;max-width:100%;max-height:100%;}
 .mine .mt .tx{flex:none;min-height:var(--tn);border-radius:0 0 15px 15px;} html.bk .mine .mt .tx{border-radius:0 0 13px 13px;}
 .mine .mt :is(.ppl,.fav){font-size:calc(.72rem * var(--pf,var(--tf)));} .mine .mt .ppl{left:.56em;top:.48em;}   /* (--pf: the count and the star, where a tile is much larger than its words) */
-/* (they are all favorites, so none wears a star; one of the popular games filling the row does, to be made one) */
-.mine .mt:not(.pop) .fav{display:none;}
-.mine .mt.pop .fav{width:max(3.5em,44px);height:max(3.3em,42px);padding:calc(.48em + (1em - var(--fs)) / 2 + .03em) .42em 0 0;}
-.mine > .sec.wiggle .mt.pop{opacity:.3;animation:none;pointer-events:none;}
+.front.long > .tray{order:1;} .front.long > .mine{order:2;}   /* (more than the screen holds: the tray comes first, so a game waiting on you is never out of sight) */
+.mine .mt .fav{display:none;}   /* (they are all favorites, so none wears a star) */
+/* with only a few favorites, the places still to fill: an outline with a hollow star. A tap opens the drawer, where the stars wink */
+.slot{display:grid;place-items:center;min-width:0;margin:0;padding:0;border:2.5px dashed color-mix(in srgb,var(--text) 30%,transparent);border-radius:18px;background:color-mix(in srgb,var(--text) 5%,transparent);color:color-mix(in srgb,var(--text) 46%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s,border-color .15s,scale .12s;}
+.slot svg{width:calc(27px * var(--tf));height:calc(27px * var(--tf));} .slot:active{scale:.96;} .slot.first{color:#ffd23f;border-color:color-mix(in srgb,#ffd23f 62%,transparent);} .slot.first svg{animation:favWink 1.1s ease-in-out .8s 3;}
+html:is([data-theme="light"],[data-theme="parchment"]) .slot.first{color:#b97a00;border-color:#c98f1d;}
+@media (hover:hover){.slot:hover{color:#ffd23f;border-color:#ffd23f;}}
+.mine > .sec.wiggle .slot{opacity:.35;pointer-events:none;}
+@keyframes favWink{0%,100%{scale:1;}45%{scale:1.4;color:#ffd23f;}}
+html.dr-wink #list .mt .fav:not(.on) svg{animation:favWink .7s ease-in-out .1s 2;} html.dr-wink #list .mt:nth-child(3n+2) .fav svg{animation-delay:.2s;} html.dr-wink #list .mt:nth-child(3n) .fav svg{animation-delay:.3s;}
+@media (prefers-reduced-motion:reduce){.slot svg,html.dr-wink #list .mt .fav svg{animation:none !important;}}
 @media (max-width:359px){.front{gap:9px;} .front > .mine{--tg:9px;--tf:1;--tn:30px;--tmin:70px;}}
-@media (min-width:600px){.front{gap:18px;} .front > .mine{--tc:4;--tr:3;--tg:18px;--tmax:236px;--tf:1.6;--tn:50px;} .mine .mt{border-radius:20px;} .mine .mt .tx{border-radius:0 0 19px 19px;} html.bk .mine .mt .tx{border-radius:0 0 17px 17px;}}
-@media (min-width:600px) and (min-aspect-ratio:11/10){.front > .mine{--tc:6;--tr:2;--tmax:250px;--tf:1.45;}}
+@media (min-width:600px){.front{gap:18px;} .front > .mine{--tc0:4;--tc1:2;--tc2:5;--tmin:118px;--tg:18px;--tmax:236px;--tf:1.6;--tn:50px;} .mine .mt{border-radius:20px;} .mine .mt .tx{border-radius:0 0 19px 19px;} html.bk .mine .mt .tx{border-radius:0 0 17px 17px;}}
+@media (min-width:600px) and (min-aspect-ratio:11/10){.front > .mine{--tc0:6;--tc1:3;--tc2:8;--tmax:250px;--tf:1.45;}}
 @media (min-width:1300px) and (min-aspect-ratio:11/10){.front > .mine{--tg:22px;--tf:1.75;--pf:1.85;--tmax:270px;--tn:56px;}}
 @media (min-width:1700px) and (min-aspect-ratio:11/10){.front > .mine{--pf:2.25;}}
 
@@ -1441,8 +1458,9 @@ html.bk .tray{background:#1a1638;}
 html.dr-mv #filters::after{opacity:0;pointer-events:none;}
 html.dr-up #filters{border-radius:0;box-shadow:none;} html.dr-in #filters{box-shadow:0 10px 12px -10px rgba(0,0,0,.6);}
 #dr-cap{position:fixed;z-index:19;left:0;right:0;top:0;height:calc(var(--safe-t) + 1px);background:var(--drw);opacity:0;pointer-events:none;} html.dr-up #dr-cap{opacity:1;pointer-events:auto;}
-.grip{display:grid;place-items:center;width:100%;height:30px;margin:0;padding:0;border:0;background:none;color:var(--text);cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;}
-.grip::before{content:"";position:absolute;inset:-12px 0 -2px;}
+html:root.dr-shut #dr-cap{height:var(--safe-t);background:var(--bg);} html.dr-shut.fr-sc #dr-cap{opacity:1;}   /* (favorites scrolled up pass under the clock unseen) */
+.grip{display:grid;place-items:center;width:100%;height:30px;margin:0;padding:0;border:0;background:none;color:var(--text);cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}   /* (its own drag: ==DRAWER== in the script) */
+.grip::before{content:"";position:absolute;inset:-8px 0 -4px;}
 .grip svg{width:34px;height:14px;overflow:visible;transition:transform .28s cubic-bezier(.3,1.4,.5,1);animation:gripUp 1.3s ease-in-out .9s 3;}
 html.dr-on .grip svg{transform:rotateX(180deg);animation:none;}
 @keyframes gripUp{0%,100%{translate:0 0;}45%{translate:0 -5px;}}
@@ -1538,6 +1556,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   </div>
   <div id="tabrail"><nav id="tabs" aria-label="Sections" hidden></nav></div>
 </div>
+<i id="fr-fade" aria-hidden="true"></i>
 <i id="dr-back" aria-hidden="true"></i>
 <i id="dr-cap" aria-hidden="true"></i>
 
@@ -1552,6 +1571,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   function set(k, v) { try { LS.setItem(k, v); } catch (e) {} if (window.FGHSync && FGHSync.noteWrite) FGHSync.noteWrite(k); }
 
   var state = { who: get('gn_home_who', 'any'), way: '', q: '' };
+  document.documentElement.classList.add('dr-shut');   // (the drawer starts shut: ==DRAWER==)
   if (deskHome()) document.documentElement.classList.add('hdk');   // (a large window, before anything is drawn: ==DESK==)
   // ── Favourites (hrefs like "games/hearts-ai.html", shared with sync) ──────
   function favList() { try { var a = JSON.parse(get('fav_games', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -1950,14 +1970,13 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   document.addEventListener('pointerdown', function (e) { if (secsOpen && !e.target.closest('#filters')) secsShow(false); }, true);
 
   // ==TABS== Binder tabs down the right edge (Tim, 2026-12-30: "a locked sidebar to jump to each section instead of a filter
-  // at top", then "Binder tabs" of the five shown): Favorites when there are more than the home screen holds, then every section in his own order, each its
+  // at top", then "Binder tabs" of the five shown): every section in his own order, each its
   // section's color and icon. The one you are in is pulled out with its name; a tap goes to one. A section hidden in the
   // Home screen sheet has no tab; one with no game for the search, the way or the number chosen is dimmed.
   var tabNav = $('tabs'), tabSig = '', tabIds = [], tabAt = '', tabTops = null, tabHold = '', tabRun = 0, tabHead = 0, tabSnap = 0;
   function tabSec(id) { return document.querySelector('#list > .sec[data-sid="' + id + '"]'); }
   function renderTabs() {
     var on = function (g) { return !g.hidden && (!Kit.catOn || Kit.catOn(g.cat)) && (!Kit.gameOn || Kit.gameOn(g)); }, all = GAMES.filter(on), l = [];
-    if (favMore()) l.push({ id: 'fav', t: 'Favorites', ic: 'star', c: 'hsl(44 92% 60%)' });
     Kit.cats().forEach(function (c) { if (tabSec(c.id) || all.some(function (g) { return g.cat === c.id; })) l.push({ id: c.id, t: c.name, ic: c.id, c: 'hsl(' + c.hue + ' ' + Math.max(c.sat, 60) + '% 64%)' }); });
     tabTops = null;
     l.forEach(function (x) { x.off = !tabSec(x.id); });
@@ -2132,25 +2151,22 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   window.addEventListener('resize', tabMoved);
   if (window.ResizeObserver) { var tabRO = new ResizeObserver(tabMoved); tabRO.observe($('list')); tabRO.observe($('front')); tabRO.observe($('filters')); }
   // ==/TABS==
-  // ==DRAWER== The home screen's twelve and the drawer (Tim, 2026-12-30: "Nine and a drawer", "more like 12 in a drawer with
-  // a little smaller tiles"; the CSS's ==DRAWER== says how it lies). The page's own scroll is the drawer: at DR.s it is
-  // shut and at DR.d its front is at the top of the screen. Let go in between and it goes on the way it was going.
-  var DR = { s: 0, d: 0, top: 0, head: 90, y: 0, dir: 0, touch: 0, t: 0, run: 0, raf: 0, n: 12 };
-  // what fills the home screen while there are fewer than twelve favorites: games most people know, of every kind
-  var POPULAR = ['yahtzee', 'solitaire', 'wordle', 'poker', 'connectfour', 'spanishone', 'crossyroad', 'battleship', 'chess', 'trivia', 'spellingbee', 'monopoly', 'blackjack', 'pinball', 'farkle', 'flip7', 'checkers', 'sudoku', 'tetris', 'dominoes', 'phase10', 'hearts', 'minigolf', 'wheeloffortune', 'scrabble', 'roulette', 'mancala', 'boggle'];
+  // ==DRAWER== The home screen's favorites and the drawer (Tim, 2026-12-30: "Nine and a drawer", then "Just make the tiles of
+  // the home page favorite tiles, and then only open the drawer when it's tapped on or slid up from the arrow"; the CSS's
+  // ==DRAWER== says how it lies). Shut, the page ends with the favorites and only they scroll. drFree lets the drawer up from
+  // where the page stands: the favorites are held there (their own margins fold away what is scrolled past, above and below) and
+  // the page's scroll is the drawer, shut at 0 and with its front at the top of the screen at DR.d. drShut puts the page back at
+  // DR.hy, where the favorites were (of DR.m, as far as they scroll). Neither moves anything you can see.
+  var DR = { m: 0, d: 0, top: 0, head: 90, y: 0, hy: 0, dir: 0, touch: 0, t: 0, run: 0, raf: 0, grab: null, let: 0 };
   function shownAll() { return GAMES.filter(function (g) { return !g.hidden && (!Kit.catOn || Kit.catOn(g.cat)) && (!Kit.gameOn || Kit.gameOn(g)); }); }
-  function favMore() { return shownAll().filter(isFav).length > DR.n; }   // (more than the home screen holds: all of them lead the drawer)
-  // (a favorite taken out by hand never comes straight back as one of the popular ones)
-  function popOff(id, on) { var l = []; try { l = JSON.parse(get('gn_pop_off', '[]')); if (!Array.isArray(l)) l = []; } catch (e) { l = []; } if (id == null) return l; l = l.filter(function (x) { return x !== id; }); if (on) l.push(id); try { LS.setItem('gn_pop_off', JSON.stringify(l.slice(-40))); } catch (e) {} }
-  var mineSig = '';
+  function drIsShut() { return document.documentElement.classList.contains('dr-shut'); }
+  var mineSig = '', FEW = 6;
   function renderMine(soft) {
-    var all = shownAll(), favs = all.filter(isFav).sort(function (a, b) { return favIndex(a) - favIndex(b); }).slice(0, DR.n), by = {};
-    all.forEach(function (g) { by[g.id] = g; });
-    var out = popOff();
-    var pop = POPULAR.map(function (id) { return by[id]; }).filter(function (g) { return g && favs.indexOf(g) < 0 && out.indexOf(g.id) < 0; }).concat(all.filter(function (g) { return favs.indexOf(g) < 0 && out.indexOf(g.id) < 0 && POPULAR.indexOf(g.id) < 0 && g.cat !== 'tools'; })).slice(0, DR.n - favs.length);
+    var all = shownAll(), favs = all.filter(isFav).sort(function (a, b) { return favIndex(a) - favIndex(b); });
     var s = el('section', { class: 'sec favs', 'data-sid': 'front', 'aria-label': 'Favorites' }), h = el('div', { class: 'sec-h' }), list = el('div', { class: 'list mts' });
     favs.forEach(function (g) { list.appendChild(miniTile(g, true)); });
-    pop.forEach(function (g) { var t = miniTile(g, false); t.classList.add('pop'); list.appendChild(t); });
+    // (fewer than six: places still to fill, each a way into the drawer to star more)
+    for (var i = favs.length; i < FEW; i++) list.appendChild(el('button', { type: 'button', class: 'slot' + (i === favs.length ? ' first' : ''), 'aria-label': 'Add a favorite', tabindex: i === favs.length ? null : '-1', html: Kit.icon('star'), onclick: function () { Kit.sfx('tap'); Kit.haptic('light'); drGo(true, starWink); } }));
     s.appendChild(h); s.appendChild(list);
     if (favs.length) arrangeable(s, h, list, 'front');
     $('q').placeholder = all.length + ' games';
@@ -2158,35 +2174,72 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     if (soft && sig === mineSig && box.firstChild) return;
     mineSig = sig; box.innerHTML = ''; box.appendChild(s);
   }
-  // how many of the twelve this screen holds in whole rows, with the tray and the clear page over the drawer counted: a small
-  // phone shows nine or six and the rest of his favorites lead the drawer, so no tile is ever cut by its edge
-  function frontRows() {
-    var f = $('front'), m = $('mine'), l = m.querySelector('.mts'); if (!l) return;
-    var cs = getComputedStyle(l), cols = cs.gridTemplateColumns.split(' ').length, g = parseFloat(cs.rowGap) || 0, least = parseFloat(getComputedStyle(m).getPropertyValue('--tmin')) || 70;
-    var room = parseFloat(getComputedStyle(f).minHeight) - (f.offsetHeight - m.offsetHeight), full = Math.round(12 / cols), rows = Math.max(1, Math.min(full, Math.floor((room + g + 1) / (least + g))));
-    m.style.setProperty('--tr', rows);
-    if (rows * cols !== DR.n) { DR.n = rows * cols; render(); }
+  var winkT = 0;
+  function starWink() { var c = document.documentElement.classList; c.add('dr-wink'); clearTimeout(winkT); winkT = setTimeout(function () { c.remove('dr-wink'); }, 2400); }
+  // the columns for however many favorites there are: of every number of columns this window allows (--tc1 to --tc2), the one
+  // whose tiles come out largest with every row on the screen; when none does, the usual columns (--tc0) at a comfortable
+  // height, and the page scrolls. The words in a tile step with its size. True when the tiles changed size.
+  var laySig = '';
+  function frontLay() {
+    var f = $('front'), m = $('mine'), l = m.querySelector('.mts'); if (!l) return false;
+    var cs = getComputedStyle(m), v = function (k) { return parseFloat(cs.getPropertyValue(k)) || 0; }, n = l.children.length, g = v('--tg'), low = v('--tmin'), top = v('--tmax'), c0 = v('--tc0');
+    var W = m.clientWidth, room = parseFloat(getComputedStyle(f).minHeight) - (f.offsetHeight - m.offsetHeight), best = null;
+    for (var c = v('--tc1'); c <= v('--tc2'); c++) {
+      var rows = Math.ceil(n / c), w = (W - (c - 1) * g) / c, most = c < c0 ? Math.max(top, w) : top, h = Math.min(most, (room - (rows - 1) * g) / rows);
+      if (h < low || (c > c0 && w < 104)) continue;
+      if (c < c0) w = Math.min(w, h * 1.35);
+      var sc = Math.min(w, h * 1.15) * Math.pow(n / (rows * c), .25) * (c === c0 ? 1.06 : 1);
+      if (!best || sc > best.sc) best = { c: c, rows: rows, w: w, h: h, most: most, sc: sc };
+    }
+    if (!best) { var w0 = (W - (c0 - 1) * g) / c0, h0 = Math.round(Math.min(top, Math.max(low, Math.min(w0 * .95, room * .7)))); best = { c: c0, rows: Math.ceil(n / c0), w: w0, h: h0, most: h0, long: h0 }; }
+    var S = { '--tc': best.c, '--tr': best.rows, '--tlow': best.long ? best.long + 'px' : '', '--ttop': Math.round(best.most) + 'px' };
+    var tf = best.c === c0 ? 0 : Math.max(1, Math.min(2.1, .0095 * Math.min(best.w, best.h * 1.25)));
+    S['--tf'] = tf ? tf.toFixed(2) : ''; S['--tn'] = tf ? Math.round(30 * tf) + 'px' : ''; S['--pf'] = tf ? tf.toFixed(2) : '';
+    Object.keys(S).forEach(function (k) { if (m.style.getPropertyValue(k) !== String(S[k])) { if (S[k] === '') m.style.removeProperty(k); else m.style.setProperty(k, S[k]); } });
+    f.classList.toggle('long', !!best.long);
+    l.style.maxWidth = best.c < c0 ? Math.ceil(best.c * best.w + (best.c - 1) * g) + 'px' : ''; l.style.width = best.c < c0 ? '100%' : ''; l.style.marginInline = best.c < c0 ? 'auto' : '';
+    var sig = [best.c, tf, W].join(), was = laySig; laySig = sig; return was !== sig;
   }
   function drMeasure() {
-    frontRows();
-    var f = $('filters'), cs = getComputedStyle(f), was = DR.d, h = $('front').offsetHeight, y = window.scrollY;
+    if (frontLay()) markWraps();
+    var f = $('filters'), cs = getComputedStyle(f), was = DR.d, h = $('front').offsetHeight, y = window.scrollY, foot = parseFloat(cs.bottom) || 0, shut = drIsShut();
     DR.head = f.offsetHeight - ($('secs').hidden ? 0 : $('secs').offsetHeight + 12);
-    DR.top = parseFloat(cs.top) || 0; DR.d = Math.round(h - DR.top);
-    DR.s = Math.max(0, Math.round(h - (innerHeight - DR.head - (parseFloat(cs.bottom) || 0))));
-    if (DR.s < 3) DR.s = 0;
-    $('front').style.top = -DR.s + 'px'; $('tabrail').style.top = h + 'px';
-    if (was && was !== DR.d && y >= was - 1) window.scrollTo(0, y + DR.d - was);   // (the home screen behind it grew or shrank: what you are looking at stays)
+    DR.top = parseFloat(cs.top) || 0;
+    DR.m = Math.max(0, Math.round(h - (innerHeight - DR.head - foot))); if (DR.m < 3) DR.m = 0;
+    DR.d = Math.round(h - DR.m - DR.top); DR.h = h;
+    document.querySelector('.home').style.setProperty('--shut', (DR.m ? h + DR.head + foot : innerHeight) + 'px');
+    drHold(shut);
+    if (!shut && was && was !== DR.d && y >= was - 1) window.scrollTo(0, y + DR.d - was);   // (the screen turned or changed size: what you are looking at stays)
     drFrame();
+  }
+  // the favorites free to scroll (shut), or held where they are under the drawer
+  function drHold(shut) {
+    var f = $('front').style, hy = DR.hy = Math.min(DR.hy, DR.m);
+    f.top = shut ? '' : -hy + 'px'; f.marginTop = shut ? '' : -hy + 'px'; f.marginBottom = shut ? '' : hy - DR.m + 'px';
+    $('tabrail').style.top = DR.h - (shut ? 0 : DR.m) + 'px'; tabTops = null;
+    if (shut) $('drawer').setAttribute('aria-hidden', 'true'); else $('drawer').removeAttribute('aria-hidden');
+  }
+  function drFree() {
+    if (!drIsShut()) return;
+    DR.hy = Math.max(0, Math.round(window.scrollY)); drHold(false);
+    document.documentElement.classList.remove('dr-shut'); window.scrollTo(0, 0); DR.y = 0;
+  }
+  function drShut() {
+    if (drIsShut()) return;
+    drHold(true); document.documentElement.classList.add('dr-shut'); window.scrollTo(0, DR.hy); drFrame();
   }
   function drFrame() {
     DR.raf = 0;
-    var y = window.scrollY, p = Math.max(0, Math.min(1, (y - DR.s) / Math.max(1, DR.d - DR.s))), root = document.documentElement;
+    var y = window.scrollY, root = document.documentElement;
+    if (!drIsShut() && y <= 1 && !DR.touch && !DR.run && !DR.grab) return drShut();
+    var shut = drIsShut(), p = shut ? 0 : Math.max(0, Math.min(1, y / Math.max(1, DR.d)));
     if (Math.abs(y - DR.y) > .5) DR.dir = y > DR.y ? 1 : -1;
     DR.y = y;
+    if (shut) { root.classList.toggle('fr-more', y < DR.m - 6); root.classList.toggle('fr-sc', y > 2); }
     $('fr-dim').style.opacity = (p * .6).toFixed(3); $('dr-back').style.opacity = p.toFixed(3);
     $('front').style.setProperty('--fro', Math.max(0, Math.min(1, (.72 - p) / .42)).toFixed(3));
-    var on = p > .82, up = y >= DR.d - 1;
-    root.classList.toggle('dr-mv', y > DR.s + 3); root.classList.toggle('dr-in', y > DR.d + 6);
+    var on = p > .82, up = !shut && y >= DR.d - 1;
+    root.classList.toggle('dr-mv', !shut && y > 3); root.classList.toggle('dr-in', !shut && y > DR.d + 6);
     if (on !== root.classList.contains('dr-on')) {
       root.classList.toggle('dr-on', on);
       $('grip').setAttribute('aria-expanded', String(on)); $('grip').setAttribute('aria-label', on ? 'Back to the home screen' : 'All games');
@@ -2197,24 +2250,26 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   }
   // open it (or shut it): it slides the rest of the way in about a third of a second, then `then` runs
   function drGo(open, then) {
-    cancelAnimationFrame(DR.run); clearTimeout(DR.t);
-    var y0 = window.scrollY, y1 = open ? DR.d : DR.s, t0 = 0, ms = Math.min(360, 170 + Math.abs(y1 - y0) / 3);
+    cancelAnimationFrame(DR.run); DR.run = 0; clearTimeout(DR.t);
+    if (open) drFree(); else if (drIsShut()) { if (then) then(); return; }
+    var y0 = window.scrollY, y1 = open ? DR.d : 0, t0 = 0, ms = Math.min(360, 170 + Math.abs(y1 - y0) / 3), end = function () { DR.run = 0; if (!open) drShut(); drFrame(); if (then) then(); };
     if (!open && y0 > DR.d) { y0 = DR.d; window.scrollTo(0, y0); }   // (from far down the drawer: shut from its top, not through every section)
-    if (Math.abs(y1 - y0) < 1 || tabCalm.matches) { window.scrollTo(0, y1); drFrame(); if (then) then(); return; }
+    if (Math.abs(y1 - y0) < 1 || tabCalm.matches) { window.scrollTo(0, y1); end(); return; }
     DR.run = requestAnimationFrame(function step(t) {
       if (!t0) t0 = t;
       var p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
-      window.scrollTo(0, y0 + ((open ? DR.d : DR.s) - y0) * e);
-      if (p < 1) DR.run = requestAnimationFrame(step); else { DR.run = 0; drFrame(); if (then) then(); }
+      window.scrollTo(0, y0 + ((open ? DR.d : 0) - y0) * e);
+      if (p < 1) DR.run = requestAnimationFrame(step); else end();
     });
   }
-  function drOpen(then) { if (window.scrollY < DR.d - 1) drGo(true, then); else if (then) then(); }
-  // let go part way: on the way it was going, or back when it had hardly moved
+  function drOpen(then) { if (drIsShut() || window.scrollY < DR.d - 1) drGo(true, then); else if (then) then(); }
+  // the open drawer pulled down by its own scroll and let go part way: on the way it was going, or back when it had hardly moved
   function drSettle() {
     clearTimeout(DR.t);
-    if (DR.touch || DR.run) return;
-    var y = window.scrollY; if (y <= DR.s + 1 || y >= DR.d - 1) return;
-    var p = (y - DR.s) / (DR.d - DR.s);
+    if (DR.touch || DR.run || DR.grab || drIsShut()) return;
+    var y = window.scrollY; if (y >= DR.d - 1) return;
+    if (y <= 1) return drShut();
+    var p = y / DR.d;
     drGo(DR.dir > 0 ? p > .1 : p > .9);
   }
   window.addEventListener('scroll', function () {
@@ -2232,11 +2287,44 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   });
   window.addEventListener('wheel', function () { if (DR.run) { cancelAnimationFrame(DR.run); DR.run = 0; } }, { passive: true });
   $('grip').innerHTML = '<svg viewBox="0 0 34 14" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 17 3l13 8"/></svg>';
-  $('grip').addEventListener('click', function () { var on = document.documentElement.classList.contains('dr-on'); Kit.sfx('tap'); Kit.haptic('light'); drGo(!on); });
+  $('grip').addEventListener('click', function () { if (Date.now() - DR.let < 400) return; var on = document.documentElement.classList.contains('dr-on'); Kit.sfx('tap'); Kit.haptic('light'); drGo(!on); });
+  // the handle's own drag, a finger's or a mouse's: the drawer stands under the finger from the shut place to the open one. Let go
+  // moving and it goes that way; let go still and it goes on once it has come 36px
+  (function () {
+    var b = $('grip');
+    b.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || DR.grab || e.clientY < $('filters').getBoundingClientRect().top - 9) return;   // (Chrome hands a finger just above it to the handle)
+      cancelAnimationFrame(DR.run); DR.run = 0;
+      DR.grab = { id: e.pointerId, y: e.clientY, ly: e.clientY, lt: e.timeStamp, v: 0, on: false, from: 0, up: !drIsShut() && window.scrollY > DR.d / 2 };
+      try { b.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    b.addEventListener('pointermove', function (e) {
+      var g = DR.grab; if (!g || e.pointerId !== g.id) return;
+      var y = e.clientY, dt = Math.max(1, e.timeStamp - g.lt);
+      if (!g.on) {
+        if (Math.abs(g.y - y) < 6 || (drIsShut() && y > g.y) || (window.scrollY >= DR.d - 1 && y < g.y)) return;
+        g.on = true; g.y += y < g.y ? -6 : 6; drFree(); if (window.scrollY > DR.d) window.scrollTo(0, DR.d); g.from = window.scrollY; Kit.haptic('light');
+      }
+      g.v = g.v * .4 + (g.ly - y) / dt * .6; g.ly = y; g.lt = e.timeStamp;
+      window.scrollTo(0, Math.max(0, Math.min(DR.d, g.from + g.y - y)));
+    });
+    function drop(e) {
+      var g = DR.grab; if (!g || e.pointerId !== g.id) return;
+      DR.grab = null; if (!g.on) { clearTimeout(DR.t); DR.t = setTimeout(drSettle, 110); return; }
+      DR.let = Date.now();
+      var v = e.timeStamp - g.lt > 90 ? 0 : g.v, y = window.scrollY;
+      drGo(Math.abs(v) > .25 ? v > 0 : g.up ? DR.d - y < 36 : y > 36);
+    }
+    b.addEventListener('pointerup', drop); b.addEventListener('pointercancel', drop);
+  })();
+  // (a tap on the drawer's front beside what is on it opens it too)
+  $('filters').addEventListener('click', function (e) { if (drIsShut() && !e.target.closest('button,.search,.secs')) { Kit.sfx('tap'); Kit.haptic('light'); drGo(true); } });
   ['dr-back', 'dr-cap'].forEach(function (id) { $(id).addEventListener('click', function () { if (document.documentElement.classList.contains('dks')) drGo(false); }); });
   // the search on the home screen: the drawer comes up first, then the box is ready to type in, so nothing it finds is hidden
   $('search').addEventListener('click', function (e) { if (e.target.closest('.x') || document.activeElement === q) return; drOpen(function () { q.focus({ preventScroll: true }); }); });
-  $('q').addEventListener('focus', function () { if (window.scrollY < DR.d - 1 && !DR.run) { window.scrollTo(0, DR.d); drFrame(); } });
+  $('q').addEventListener('focus', function () { if ((drIsShut() || window.scrollY < DR.d - 1) && !DR.run) { drFree(); window.scrollTo(0, DR.d); drFrame(); } });
+  // (the Tab key carried on into the drawer: it opens there)
+  $('drawer').addEventListener('focusin', function () { if (drIsShut()) { drFree(); window.scrollTo(0, DR.d); drFrame(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wiggling && !state.q && document.activeElement !== q && document.documentElement.classList.contains('dr-on') && !document.querySelector('.k-scrim')) drGo(false); });
   window.addEventListener('resize', drMeasure);
   if (window.ResizeObserver) { var drRO = new ResizeObserver(function () { drMeasure(); }); drRO.observe($('front')); }
@@ -2339,7 +2427,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     sec.classList.add('arr');
     if (wiggling && wigId === sid) sec.classList.add('wiggle');
     Array.prototype.forEach.call(list.children, function (t, i) {
-      if (!t.classList.contains('g') || t.classList.contains('pop')) return;
+      if (!t.classList.contains('g')) return;
       t.style.setProperty('--wd', (-(i * 97) % 300) + 'ms');   // each tile wiggles a little out of step
       var g = findGame(t.dataset.id), name = g ? g.name : '';
       // the mark at the tile's top left: hide (or show again) in a category, out of Favorites in Favorites
@@ -2360,7 +2448,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
       });
       function lift(pid, r0) {
         // the grid's spots (their centres), fixed for this drag: tiles sliding between them can't confuse where you are
-        drag.slots = [].filter.call(list.children, function (k) { return !k.classList.contains('pop'); }).map(slotOf);   // (never past your own: the games that fill the home screen stay last)
+        drag.slots = [].filter.call(list.children, function (k) { return k.classList.contains('g'); }).map(slotOf);   // (never past your own, into a place still to fill)
         var c0 = r0 ? { x: r0.left + r0.width / 2 + scrollX, y: r0.top + r0.height / 2 + scrollY } : drag.slots[Array.prototype.indexOf.call(list.children, t)];
         drag.gx = x0 + scrollX - c0.x; drag.gy = y0 + scrollY - c0.y;   // where you grabbed it, from its centre
         drag.on = true; dragOn = true; t.classList.add('lift'); try { t.setPointerCapture(pid); } catch (x) {}
@@ -2437,10 +2525,10 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     Kit.sfx('tap'); Kit.haptic('light');
     var go = function () {
       var f2 = favList().filter(function (h) { return keys.indexOf(h) < 0; });
-      popOff(g.id, true); saveFavs(f2); glideRender();
+      saveFavs(f2); glideRender();
       favUndo(g.name + ' is out of Favorites', function () {
         var f3 = favList(); if (f3.some(function (h) { return keys.indexOf(h) >= 0; })) return;
-        f3.splice(Math.min(at, f3.length), 0, href); popOff(g.id); saveFavs(f3); Kit.sfx('pop'); Kit.haptic('medium'); glideRender();
+        f3.splice(Math.min(at, f3.length), 0, href); saveFavs(f3); Kit.sfx('pop'); Kit.haptic('medium'); glideRender();
       });
     };
     if (t.animate) t.animate([{ opacity: 1, scale: '1' }, { opacity: 0, scale: '.6' }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = go; else go();
@@ -3265,8 +3353,6 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     renderRail();
     var list = $('list'), box = document.createDocumentFragment();
     var vis = visibleGames();
-    var favs = vis.filter(isFav);
-    if (favs.length && !state.q && favMore()) box.appendChild(section('Favorites', 'star', favs, null, true));
     renderMine(soft);
     var offs = offIds();
     Kit.cats().forEach(function (c) {
@@ -3282,6 +3368,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     listSig = sig;
     list.innerHTML = ''; list.appendChild(box);
     deskLay();   // (a large window: the sections' columns, before the names are fitted)
+    frontLay();
     markWraps();
     renderTabs();
     // (the section that was wiggling has gone, its last game hidden by a filter or taken out: arranging ends)

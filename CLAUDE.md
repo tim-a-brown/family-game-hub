@@ -588,7 +588,7 @@ Underlying principles for everything:
   tiles come out of the room there is, 86px or wider in up to ten columns, widened to end exactly at the edge
   (`--dk-cols`, `--dk-g`), and their words, counts, stars and art step up with them (`--dk-f`); every section has the same
   columns, one section to a row (the packing side by side of before 2026-12-30 is gone). From 1240px wide the drawer is a sheet
-  (`html.dks`: "The home screen is twelve favorites" below). A resize lays it all out again in a
+  (`html.dks`: "The home screen is your favorites" below). A resize lays it all out again in a
   frame and keeps the section you were looking at where it was on the screen. The game sheet stays the kit's 560px
   sheet (chrome keeps its size); its framed setup is the tablet's. The scratchpad's `big/home/` has the scripts:
   `lib.js` (the page seeded: games in progress, favorites, online games and friends' tables through `__homeSeed`, a
@@ -1173,17 +1173,24 @@ Underlying principles for everything:
   dialog: the table without it; the hand-over: none; a game turned upright: the picture it had), `deal.js <size> <pages>`
   (a picture asked for every 250 ms through the deal), `ciph.js` (the wheels), `emucost.js` (an emulator's start), `webgl.js` (the canvas games), `arvela.js` (Arvela mid-turn),
   `prof.js <page> <size> <cpu>` (each step's time and the long tasks), `perf.js <base|wt>` (layers and scrolling at 4x).
-- **The home screen is twelve favorites, a tray and a drawer** (Tim, 2026-12-30, of fifteen shown: "Nine and a drawer", then "more
-  like 12 in a drawer with a little smaller tiles" and "a tray for ongoing or online games"). All in index.html, `==DRAWER==`.
-  - **One page, one scroll.** `#front` (the header, `#mine`, the tray) is sticky and holds still; the drawer's front `#filters` (the
-    handle, search, players, Surprise) is sticky at the foot of the screen and at its head, so it rides up over `#front` as
-    the page scrolls, with everything else behind it in `#drawer` (ways to play, Daily puzzles, every section, the tabs). Nothing is
-    dragged by script: `drMeasure` finds where it is shut (`DR.s`) and open (`DR.d`), `drSettle` finishes one let go part way,
-    `drGo` opens or shuts it, and `html.dr-on` / `html.dr-up` say it is nearly / fully open. A flick to the top is home.
-  - The twelve (`renderMine`, sid `front`): his favorites in his order, whatever the drawer is narrowed to, then `POPULAR` games to fill,
-    each with a hollow star to keep it. Hold to arrange works as in any section (`favSid`); one taken out isn't offered back
-    (`gn_pop_off`, this device). Past what the front holds (`DR.n`), Favorites also leads the drawer with all of them (`favMore`). Three by four on
-    a phone, four by three on an upright tablet, six by two on anything wide.
+- **The home screen is your favorites, a tray and a drawer** (Tim, 2026-12-30, of fifteen shown: "Nine and a drawer", "a tray for
+  ongoing or online games"; then, once it was live, "Just make the tiles of the home page favorite tiles, and then only open the
+  drawer when it's tapped on or slid up from the arrow"). All in index.html, `==DRAWER==`.
+  - **Shut and open are two pages in one.** Shut (`html.dr-shut`), `.home` is cut off (`--shut`, `overflow:clip`) under the drawer's
+    front `#filters` (the handle, search, players, Surprise), so the page's scroll moves `#front` (the header, `#mine`, the tray) and
+    can never bring the drawer. `drFree` holds `#front` where it was scrolled to and makes the page's scroll the drawer: shut at 0,
+    open at `DR.d`, `#filters` riding up over `#front` with everything else in `#drawer`. `drShut` puts it back at `DR.hy`. Neither moves
+    a pixel on the screen; keep it so, and never hide the drawer's tiles while it is shut (turning them on stalls the slide).
+  - **Only the handle opens it**: a tap, or its own drag (`DR.grab`, the drawer under the finger; a flick or 36px carries on). A tap on
+    the search, the player count, the drawer's blue or an empty place opens it too. A swipe anywhere else, a pixel over the handle
+    included, never does. Open, it still shuts by pulling its top down, on the page's own scroll (`drSettle`).
+  - `renderMine` (sid `front`): his starred games in his order and nothing else, whatever the drawer is narrowed to. Under six, the
+    places still to fill are outlines with a hollow star (`.slot`); a tap opens the drawer and its stars wink. Hold to arrange works
+    as in any section (`favSid`). The drawer has no Favorites section or tab.
+  - `frontLay` picks the columns that make the tiles largest with every row on the screen (`--tc1` to `--tc2`; twelve are `--tc0`: three
+    by four on a phone, four by three on an upright tablet, six by two on anything wide). When none fits, the usual columns at a
+    comfortable height, the page scrolls (`.front.long`), the tray moves over the favorites so your move is never out of sight, and
+    `#fr-fade` fades the page out before the drawer until its end.
   - The tray (`#cont-sec`, `renderRail`, `kpLayout`) is one row of cards that slides: your move online (gold), a linked friend's open
     table (green, `tableBox`), then games left part way and online games waiting on someone (`netBox`), newest first. Hidden when
     empty. It took the place of the open tables' banner, the online games' bars and Keep playing's two rows.
@@ -1195,8 +1202,7 @@ Underlying principles for everything:
     every point of the way (held sideways it stands beside it, and `#filters` keeps that width clear on both sides). Never put it back to
     `position:fixed`. The tiles behind fade as the drawer rises (`--fro`), and `.drawer` tucks 3px up under its front so no line shows.
   - **Clear page over the drawer** (Tim, 2026-12-30: "so that it's clear that their tiles don't continue underneath the drawer"):
-    `--fgap` under the last thing on the front, and only whole rows: `frontRows` counts how many fit (`DR.n`: twelve, or nine or six
-    on a small phone with the tray showing), and the favorites past them lead the drawer. The front itself never scrolls.
+    `--fgap` under the last thing on the front, at the end of a page that scrolls too.
   - **On a computer the drawer is a sheet** (Tim, 2026-12-30: "app drawer looks messy on desktop"): from 1240px wide (`html.dks`,
     `deskLay`) it stands in the middle, 1240px at most, over the darkened home screen (`#dr-back`, a click there shuts it), and the
     binder tabs stand out from its right side with every name showing. Over a phone's size, everything in the drawer shares one left and
