@@ -85,6 +85,7 @@
       // (one enormous word: broken over lines, rather than the whole answer going tiny for it)
       if (z < lo + (hi - lo) * .4 && /\S{13}/.test(e.textContent)) { e.style.overflowWrap = 'anywhere'; e.style.fontSize = hi * U + 'px'; z = Math.max(z, search()); }
       e.style.fontSize = z * U + 'px';
+      if (f.mate) { var m0 = Math.min(z * U, parseFloat(f.mate.style.fontSize) || 1e4) + 'px'; e.style.fontSize = f.mate.style.fontSize = m0; }   // (a pair is set in one size, the smaller of the two)
     }
     // Bits that fly: a small particle system on one canvas, running only while something is in the air
     var SHAPE = {
@@ -125,7 +126,7 @@
         calm: calm, node: node, char: D.char, sfx: Snd.sfx, duck: Snd.duck,
         u: function () { return U; }, tall: function () { return node.classList.contains('tall'); }, boxy: function () { return node.classList.contains('boxy'); },
         at: function (ms, fn) { sc.t.push(setTimeout(function () { if (!sc.gone) { try { fn(); } catch (e) { console.error(e); } } }, ms)); },
-        fit: function (e, hi, lo, o) { o = o || {}; var f = { e: e, hi: hi, lo: lo || 1.6, box: o.box, px: (o.px || 0) * U, py: (o.py || 0) * U, h: o.h }; fits.push(f); doFit(f); return e; },
+        fit: function (e, hi, lo, o) { o = o || {}; var f = { e: e, hi: hi, lo: lo || 1.6, box: o.box, mate: o.mate, px: (o.px || 0) * U, py: (o.py || 0) * U, h: o.h }; fits.push(f); doFit(f); return e; },
         refit: function () { fits.forEach(doFit); },
         // one line that may be as wide as the stage and no wider (on a wide one, with room for the host beside it): three winners' names at once
         snug: function (e) { if (!fits.some(function (f) { return f.snug === e; })) fits.push({ snug: e }); doFit({ snug: e }); },

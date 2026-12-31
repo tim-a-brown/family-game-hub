@@ -655,3 +655,27 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 
 /* No line of a clue, a bubble, or a card ends on one lonely word */
 .wo-say,.wo-say *,.wo-aw *,.sp-ends span,.cp-say{text-wrap:balance;}
+
+/* ── Longer words (Tim, 2026-12-31: "format longer clues better"). The two ends are a pair of signs, one size and centered, only
+   as wide as what they say, each with its point on its own notch: signs() in show.js sets their width and place. ── */
+.cp.sp .sp-ends{align-items:stretch;gap:8px;}
+.cp.sp .sp-ends span,.cp.sp .sp-ends span:last-child{display:grid;place-items:center;flex:none;box-sizing:border-box;max-width:min(calc(50% - 4px),9em);padding:7px 11px;border-radius:12px;text-align:center;}
+.cp.sp .sp-ends.up{margin-bottom:6px;}
+.cp.sp .sp-ends.up span::after{content:"";position:absolute;left:var(--at);top:100%;width:12px;height:12px;margin:-6px 0 0 -7px;background:inherit;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;border-radius:0 0 3px;}
+.cp.sp .sp-clue small{text-wrap:balance;}
+.sp-draw .sp-ends:not(.up),html.k-kb .cp.sp .sp-ends:not(.up){gap:12px;}
+@media (min-width:700px) and (min-height:521px){.cp.sp .sp-ends span,.cp.sp .sp-ends span:last-child{font-size:1.7rem;padding:9px 16px;border-radius:15px;max-width:min(calc(50% - 4px),8.6em);}.cp.sp .sp-clue small{font-size:1.5rem;}.cz-weighoff .cp-q.sm{font-size:1.9rem;}}
+/* the short row, where little pegs stand in for the scale: still a pair */
+.cp.sp.sp-draw .sp-ends:not(.up),html.k-kb .cp.sp .sp-ends:not(.up){align-items:stretch;}
+/* a short phone with the keyboard up: the pegs go under the signs, and everything fits above the keys */
+@media (max-height:700px) and (orientation:portrait){html.k-kb .cp.sp{gap:7px;padding-top:8px;padding-bottom:8px;}html.k-kb .cp.sp .cp-q{font-size:1.25rem;line-height:1.1;}html.k-kb .cp.sp .sp-ends:not(.up){flex-wrap:wrap;justify-content:space-between;gap:7px 8px;}html.k-kb .cp.sp .sp-ends span{max-width:calc(50% - 4px);font-size:1.12rem;line-height:1.02;padding:4px 8px 5px;}html.k-kb .cp.sp .sp-ends .sp-bar{order:3;flex:0 0 100%;}html.k-kb .cp.sp textarea.cp-in{height:3em;padding:9px 14px;}}
+@media (max-height:620px) and (orientation:portrait){html.k-kb .cp.sp{gap:6px;}html.k-kb .cp.sp textarea.cp-in{height:48px;padding:8px 14px;font-size:1.25rem;}html.k-kb .cp.sp .cp-go{min-height:46px;padding-top:6px;padding-bottom:6px;}}
+@media (orientation:landscape) and (max-height:520px){.cp.sp .sp-ends span,.cp.sp .sp-ends span:last-child{padding:3px 9px 5px;}html.k-kb .cp.sp{gap:4px 12px;}}
+@media (min-width:700px) and (min-height:521px){html.k-kb .cp.sp .sp-ends span,html.k-kb .cp.sp .sp-ends span:last-child{max-width:8.6em;}}
+/* the show: bigger signs, and what was asked may run wider than a drawing does */
+.wide .wo-end{width:calc(var(--u)*31);height:calc(var(--u)*10.4);}
+.boxy .wo-end{width:calc(var(--u)*26);height:calc(var(--u)*10.6);}.boxy .wo-end.a{left:calc(var(--u)*.6);}.boxy .wo-end.b{right:calc(var(--u)*.6);}
+.tall .wo-end{height:calc(var(--u)*7.8);}
+.wo-end span{max-width:calc(100% - var(--u)*2.6);text-wrap:balance;}
+.wide .wo-ask span{max-width:calc(100% - var(--u)*6);}
+.wide > .wo-clue:not(.write) .wo-ask{width:min(calc(var(--u)*76),calc(100cqw - var(--u)*66));}

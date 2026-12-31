@@ -24,6 +24,8 @@
   function letters(t, cls) { return el('div', { class: 'wo-big ' + (cls || ''), 'aria-label': t }, t.split('').map(function (ch, i) { return el('span', { style: { '--i': i }, 'aria-hidden': 'true', text: ch === ' ' ? '\u00a0' : ch }); })); }
   function dropIn(S, box, d, snd) { [].forEach.call(box.children, function (c, i) { S.anim(c, [{ transform: 'translateY(-140%) rotate(' + (i % 2 ? 50 : -50) + 'deg)', opacity: 0 }, { transform: 'translateY(12%) scale(1.12,.84)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: d + i * 50 }); S.at(d + 260 + i * 50, function () { S.sfx(snd || 'slap', { vol: .45, rate: .9 + i * .05 }); }); }); }
   // The back of the shop: big slow gears in the dark, a string of bulbs and a plank floor
+  // a word with a hyphen in it stays in one piece when a line turns
+  function tie(t) { return String(t || '').replace(/-/g, '-\u2060'); }
   function shop(n, r) { n.classList.add('shop', 'r' + r); n.appendChild(el('div', { class: 'wo-gears', 'aria-hidden': 'true', html: [14, 10, 18].map(function (k, i) { return '<i class="g' + i + '">' + A.gear(k) + '</i>'; }).join('') })); n.appendChild(el('div', { class: 'wo-bulbs' })); n.appendChild(el('div', { class: 'wo-floor' })); }
   function phoneTag(S) { var c = S.code(); return c && S.role === 'tv' ? el('div', { class: 'wo-tag', html: '<div class="q">' + Couch.qr(c) + '</div><b>' + esc(c) + '</b>' }) : null; }
 
@@ -213,13 +215,13 @@
   // ── A clue on the show: what was asked, the two ends of the scale, and the clue itself. Then the guesses ──
   SC.show = SC.guess = SC.reveal = function (n, P, S) {
     shop(n, P.round); n.classList.add('wo-clue', P.kind); var by = P.players[P.by], st = '', W = S.world(n, { z: 6 });
-    var ask = P.ask ? el('div', { class: 'wo-ask' }, [el('span', { text: P.ask })]) : null, card = el('div', { class: 'wo-card' }), txt = null;
+    var ask = P.ask ? el('div', { class: 'wo-ask' }, [el('span', { text: tie(P.ask) })]) : null, card = el('div', { class: 'wo-card' }), txt = null;
     if (P.kind === 'write') { txt = el('span', { class: 'cl', text: P.text }); card.appendChild(txt); } else card.classList.add('pic');
     var la = el('div', { class: 'wo-end a' }, [el('span', { text: P.a })]), lb = el('div', { class: 'wo-end b' }, [el('span', { text: P.b })]);
     var who = heavy(by, 'idle', { cls: 'who' }), t = el('div', { class: 'wo-clock sm' }), num = el('div', { class: 'wo-num', html: C.range(P.n[1]).map(function (k) { return '<i' + (k < P.n[0] ? ' class="on"' : '') + '></i>'; }).join('') });
     n.appendChild(el('div', { class: 'wo-top' }, [card, ask])); n.appendChild(who); n.appendChild(num); n.appendChild(t); S.clock(t);
     var F = {}, rg = rig(S, n, W, { no: P.kind === 'mash' ? 'm' : 'n', foot: 9 }), pen = el('div', { class: 'wo-pen' }), H = host(S, n), G = {}; rg.arm.appendChild(la); rg.arm.appendChild(lb);
-    if (txt) S.fit(txt, S.tall() ? 13 : 11.5, 3, { px: 7, py: S.tall() ? 6.5 : 5, box: card }); if (ask) S.fit(ask.firstChild, S.tall() ? 3.4 : 4, 2, { px: S.tall() ? 7 : 9, py: 1, box: ask }); [la, lb].forEach(function (e) { S.fit(e.firstChild, 4.4, 1.7, { px: 9, py: 1.8, box: e }); });
+    if (txt) S.fit(txt, S.tall() ? 13 : 11.5, 3, { px: 7, py: S.tall() ? 6.5 : 5, box: card }); if (ask) S.fit(ask.firstChild, S.tall() ? 3.4 : 4, 2, { px: S.tall() ? 7 : 6, py: 1, box: ask }); S.fit(la.firstChild, 4.4, 1.7, { px: 3.4, py: 1.4, box: la }); S.fit(lb.firstChild, 4.4, 1.7, { px: 3.4, py: 1.4, box: lb, mate: la.firstChild });
     n.appendChild(pen); P.guessers.forEach(function (i) { var g = G[i] = heavy(P.players[i], 'think'); pen.appendChild(g); }); pen.classList.toggle('two', !S.tall() && (pen.children.length > 7 || P.players.some(function (p) { return !p.left && p.name.length > 9; }))); pen.style.setProperty('--n', Math.max(5, P.guessers.length)); S.even(pen);
     if (P.kind !== 'write') (function g(k) { var s = Couch.artOf(P.art); if (s) card.appendChild(Couch.art(s, { ms: P.phase === 'show' ? 2900 : 0, wait: 900 })); else if (k < 40) S.at(200, function () { g(k + 1); }); })(0);
     var quick = P.phase !== 'show';
@@ -358,7 +360,21 @@ H.say(verdict(P, hits, gs)); if (hits) { S.sfx('cheer', { vol: .7, dur: 1.6 }); 
   // (The music is in couch/music.js.)
 
   // ── The phones ──
-  function qOf(t, c) { return el('p', { class: 'cp-q' + (c ? ' ' + c : ''), text: t }); }
+  function qOf(t, c) { return el('p', { class: 'cp-q' + (c ? ' ' + c : ''), text: tie(t) }); }
+  // The two ends as a pair of signs: one size, only as wide as their longest line, each standing over its own notch (l and r,
+  // where the first and last are across the scale) as far as the row lets it, with its point on the notch
+  function signs(row, box, l, r) {
+    var s = [row.firstChild, row.lastChild], ro;
+    function lay() {
+      if (!row.isConnected) { if (ro) ro.disconnect(); return; } if (!row.clientWidth) return;
+      s.forEach(function (e) { e.style.width = e.style.left = ''; }); row.classList.remove('up');
+      var w = Math.max.apply(0, s.map(function (e) { var g = document.createRange(); g.selectNodeContents(e); var c = getComputedStyle(e); return Math.max.apply(0, [].map.call(g.getClientRects(), function (q) { return q.width; })) + parseFloat(c.paddingLeft) * 2 + parseFloat(c.borderLeftWidth) * 2; }));
+      w = Math.ceil(w) + 1; s.forEach(function (e) { e.style.width = w + 'px'; });
+      var b = box.offsetWidth; if (!b) return; row.classList.add('up'); var W = row.clientWidth, x0 = box.offsetLeft - row.offsetLeft;
+      [l, r].forEach(function (f, k) { var x = x0 + b * f, at = Math.max(0, Math.min(W - w, x - w / 2)); at = k ? Math.max(at, W / 2 + 4) : Math.min(at, W / 2 - 4 - w); s[k].style.left = (k ? at - (W - w) : at) + 'px'; s[k].style.setProperty('--at', Math.max(16, Math.min(w - 16, x - at)) + 'px'); });
+    }
+    ro = window.ResizeObserver ? new ResizeObserver(lay) : null; if (ro) { ro.observe(row); ro.observe(box); } requestAnimationFrame(lay); if (document.fonts && document.fonts.ready) document.fonts.ready.then(lay);
+  }
   // The scale on a phone: its two ends named, and either the golden slide on your secret notch (o.spot) or a weight to drag
   // from hook to hook (o.drag). The notches carry their numbers, or how much of each end they are (y.kind mash)
   function scale(n, y, o) {
@@ -366,6 +382,7 @@ H.say(verdict(P, hits, gs)); if (hits) { S.sfx('cheer', { vol: .7, dur: 1.6 }); 
     n.appendChild(el('div', { class: 'sp-ends' }, [el('span', { text: y.a }), o.spot != null ? el('div', { class: 'sp-bar', 'aria-hidden': 'true' }, C.range(10).map(function (k) { return el('i', { class: k === q ? 'on' : '' }); })) : null, el('span', { text: y.b })]));
     arm.innerHTML = D.svg; var svg = arm.firstChild; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H.toFixed(2)); box.appendChild(arm); n.appendChild(box); var pl = [].slice.call(svg.querySelectorAll('.bm-n')), m;
     function X(k) { return D.x(k * 10 + 5) / W * 100; }
+    signs(box.previousSibling, box, X(0) / 100, X(9) / 100);
     if (o.spot != null) { var pw = (D.x1 - D.x0) / 10 * .74 * 1.5; m = el('div', { class: 'sp-slide', html: A.slide(), style: { left: X(q) + '%', width: pw / W * 100 + '%', top: (D.h / 2 - pw * 35 / 66) / H * 100 + '%' } }); arm.appendChild(m); pl.forEach(function (e, k) { e.classList.toggle('dim', k !== q); }); return { box: box, val: function () { return o.spot; }, hook: m }; }
     var cur = q, x = X(q), vx = 0, phi = 0, vp = 0, a = 0, va = 0, on = false, raf = 0, lt = 0, drop = 0; m = el('div', { class: 'sp-w', html: A.char(y.me.look, y.me.color, 'happy'), style: { top: (D.hy / H * 100).toFixed(2) + '%' } }); arm.appendChild(m); box.dataset.q = Math.round(q);
     function mark() { pl.forEach(function (e, k) { e.classList.toggle('on', k === cur); }); box.setAttribute('aria-valuenow', cur + 1); box.dataset.q = cur; }
@@ -386,7 +403,7 @@ H.say(verdict(P, hits, gs)); if (hits) { S.sfx('cheer', { vol: .7, dur: 1.6 }); 
     draw: function (n, y, H) { n.classList.add('sp', 'sp-draw'); var top = el('div', { class: 'sp-head' }); n.appendChild(top); if (y.ask) top.appendChild(qOf(y.ask, 'sm')); scale(top, y, { spot: y.spot }); var s = H.sheet(n, { label: 'Hang it up', done: function (t) { H.send({ t: 'art', s: t }); } }); return { timeUp: s.hand }; },
     guess: function (n, y, H) {
       n.classList.add('sp', 'sp-guess'); var big = !!(y.g && y.g.big), moved = false, sent = false;
-      n.appendChild(y.text ? el('div', { class: 'sp-clue' }, [y.ask ? el('small', { text: y.ask }) : null, el('b', { text: y.text })]) : el('div', { class: 'sp-clue pic' }, [y.ask ? el('small', { text: y.ask }) : null]));
+      n.appendChild(y.text ? el('div', { class: 'sp-clue' }, [y.ask ? el('small', { text: tie(y.ask) }) : null, el('b', { text: y.text })]) : el('div', { class: 'sp-clue pic' }, [y.ask ? el('small', { text: tie(y.ask) }) : null]));
       if (y.art && y.mode !== 'tv') { var s = Couch.artOf(y.art); if (s) n.querySelector('.sp-clue').appendChild(Couch.art(s, {})); else n.querySelector('.sp-clue').remove(); } else if (!y.text) { if (y.ask) n.querySelector('.sp-clue').classList.remove('pic'); else n.querySelector('.sp-clue').remove(); }
       var sc = scale(n, y, { drag: function (v, end) { if (!moved) { moved = true; go.disabled = false; sc.box.classList.add('mv'); } if (end) H.send({ t: 'draft', v: v, big: big }); } });
       var bt = el('button', { type: 'button', class: 'sp-big', role: 'switch', 'aria-checked': 'false', onclick: function () { big = !big; bt.classList.toggle('on', big); bt.setAttribute('aria-checked', big); sc.hook.classList.toggle('big', big); Kit.haptic('medium'); Kit.sfx(big ? 'good' : 'tap'); if (moved) H.send({ t: 'draft', v: sc.val(), big: big }); } }, [el('span', { class: 'f', html: A.char(y.me.look, y.me.color, 'smug') }), el('span', { class: 't' }, [el('b', { text: 'Confident' }), el('span', { html: '<i class="up">+' + fmt(1000 * y.x) + '</i><i class="dn">−' + fmt(500 * y.x) + '</i>' })])]);

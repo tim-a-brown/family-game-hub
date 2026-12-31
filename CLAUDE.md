@@ -1695,6 +1695,8 @@ Underlying principles for everything:
 - **Their fonts** (Tim picked sheets 1 and 16, 2026-12-31): Fredoka in both, one variable file (`fonts/fredoka.woff2`, weight and width). `WiseD` and `WeighD` are the
   headlines, `WiseT` and `WeighT` (narrower) the rest, and `WeighH` (Itim) is what people write as clues. Each `@font-face` carries a size and line metrics that put capitals
   in the middle of the line, so text needs no nudging; the wordmarks in `logo()` use the same faces.
+- **Weigh Off's two ends** (Tim, 2026-12-31: "format longer clues better") are a pair of signs: one size of type, centered, on two lines at most. On a phone `signs()` in show.js
+  makes both as wide as the longest line and stands each over its own notch; on the TV `S.fit(..., { mate })` sets the pair in the smaller of the two sizes.
 - **Wisecrackers' art** (`wisecrackers/art.js`, redrawn 2026-12-31; Tim: "make the wisecrackers graphics more professional and friendly/fun without
   making them busy"): a snack keeps its food color and one or two marks; the player's color is on the sleeves, legs, and sneakers. The set behind stays
   soft (wide low-contrast rays, a faint tile wall), and a beaten cracker's pieces are swept away after two seconds so the names are clear.
