@@ -1382,6 +1382,11 @@ Underlying principles for everything:
   to choose is not there. **Nothing under a finger moves when a panel opens** (Tim: "a little weird rubber banding"): the
   panel changes over the tiles, and the home sheet's stage changes height in one glide. Kept in `mix*` functions in kit.js,
   drawn by "The start screen" at the end of kit.css (`.k-mx*` parts, `.k-fc` a face, `.k-tk` a ticket).
+  - **The tray** (Tim, 2026-12-30: "options above game details should be in a tray when they pop up"): what the open tile
+    holds stands in a sunken panel with a point down to that tile (`.k-mxtr`, `.k-mxt::before`). The choices stay the setup's
+    own children, so `mixTray` lays the panel behind them, from over the question to under the last one, again whenever one
+    changes size. `--try` and `--trx` are its room inside, enough for the 5px ring round a chosen picture and its shadow:
+    never let anything open run under the foot, whose own ground covers it. With more than fits, the foot draws its edge.
   - **Who**: a face for everyone you play with, a tap in and a tap out; **Guest** takes a name for tonight only (kept in
     `gn_guests` for the evening), or with its star for good (`frequent_players`). Under them the robots: plus and minus, a tap
     on **All** or on one robot, and the game's levels, so each robot can have a level of its own. A game reads it as

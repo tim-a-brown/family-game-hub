@@ -5179,7 +5179,7 @@
     // then "Build it".) The tiles and Play stand still at the bottom at one size; the tile that is open shows its choices
     // above them. The parts of the setup stay direct children of .setup, so a game that adds its own keeps working: what
     // isn't marked k-mxk belongs to Rules, or to Mode when it says data-mx="way" (kit.css shows them by data-p).
-    var mxQ = el('h3', { class: 'k-mxq k-mxk', 'aria-live': 'polite' }), mxT = el('div', { class: 'k-mxt' }), startBtn = null;
+    var mxTr = el('div', { class: 'k-mxtr k-mxk', 'aria-hidden': 'true' }), mxQ = el('h3', { class: 'k-mxq k-mxk', 'aria-live': 'polite' }), mxT = el('div', { class: 'k-mxt' }), startBtn = null;
     var botSel = -1, adding = false, starred = false, swapSel = -1, moreWho = false, took = {}, lastBots = [], roster = null;
     // the table as a list, seat by seat, and back
     function table() {
@@ -5455,6 +5455,16 @@
       var rs = optsBox.querySelectorAll('.k-inrow'); [].forEach.call(rs, function (r) { r.classList.remove('wide'); });
       [].forEach.call(rs, function (r) { var l = r.firstChild; if (r.offsetParent && l.scrollWidth > l.clientWidth + 1) r.classList.add('wide'); });
     }
+    function mixMore() { wrap.classList.toggle('k-mxsc', !!panel && wrap.scrollHeight - wrap.clientHeight - wrap.scrollTop > 6); }
+    // the tray behind the open tile's choices (kit.css, .k-mxtr): from over the question to under the last of them. They are
+    // the setup's own children, so the tray is a pane of its own, laid where they lie
+    function mixTray() {
+      if (!mix || !wrap.isConnected) return;
+      var C = [].filter.call(wrap.children, function (c) { return (mxTr.compareDocumentPosition(c) & 4) && !/\b(k-startdock|k-desk|k-joins)\b/.test(c.className) && c.offsetHeight > 0; }), on = !!panel && C.length > 0;
+      wrap.classList.toggle('k-mxo1', on); mxTr.hidden = !on; mixMore(); if (!on) return;
+      var a = C[0], b = C[C.length - 1], st = getComputedStyle(wrap), x = parseFloat(st.getPropertyValue('--trx')) || 10, y = parseFloat(st.getPropertyValue('--try')) || 14, t = a.offsetTop - (a === mxQ ? 0 : y);
+      mxTr.style.left = a.offsetLeft - x + 'px'; mxTr.style.width = a.offsetWidth + x * 2 + 'px'; mxTr.style.top = t + 'px'; mxTr.style.height = b.offsetTop + b.offsetHeight + y - t + 'px';
+    }
     function mixTiles() {
       if (!mix || !startBtn) return;
       if (extras().some(function (c) { return c.getAttribute('data-mxq'); }) !== ownPick) mixModes();
@@ -5478,13 +5488,14 @@
       if (!panel && !IN_SHEET && T.length) panel = T.filter(function (t) { return !t[4]; })[0][0];
       if (T.length === 1) panel = T[0][0];   // (one kind of choice: it stands open, with no tile)
       wrap.classList.toggle('k-mx1', T.length === 1);
-      mxT.innerHTML = ''; mxT.style.setProperty('--n', Math.max(1, T.length)); mxT.hidden = T.length < 2;
+      mxT.innerHTML = ''; mxT.style.setProperty('--n', Math.max(1, T.length)); mxT.style.setProperty('--i', T.map(function (t) { return t[0]; }).indexOf(panel)); mxT.hidden = T.length < 2;
       if (T.length > 1) T.forEach(function (t) {
         mxT.appendChild(el('button', { type: 'button', class: 'k-mxi-t' + (panel === t[0] ? ' on' : ''), 'data-t': t[0], disabled: t[4] || null, 'aria-expanded': String(panel === t[0]), 'aria-label': t[1] + ': ' + t[3], onclick: function () { sfx('tap'); haptic('light'); setPanel(panel === t[0] ? null : t[0]); } }, [el('b', { text: t[1] }), el('span', { class: 'k-mxi-p' }, [t[2]]), el('small', { text: t[3] })]));
       });
       wrap.setAttribute('data-p', panel || '');
       mxQ.textContent = panel === 'who' ? (P && P.names === false ? 'How many?' : 'Who’s playing?') : panel === 'way' ? wayQ() : panel === 'rules' ? (game && /^(cards|specialty|board|dice)$/.test(game.cat) ? 'House rules' : 'Your rules') : '';
       mixFit();
+      mixTray();
       mixTell();
     }
     // the tiles over Play, in the setup's own dock (a game may set Play's words: "Play level 12")
@@ -5492,7 +5503,8 @@
       ownNet = ownModes && o.modes.some(function (m) { return m.kind === 'online' || /net|online/i.test(String(m.id)); });
       netOk = !!o.net && !DEMO || !o.noOnline && !DEMO && !scorer && !!((merged && MK.online) || (!ownNet && window.TurnNet));
       startBtn = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block k-start' + (scorer ? ' k-pen' : ''), text: scorer ? 'Keep score' : /\d/.test(o.start || '') ? o.start : 'Play', onclick: press });
-      wrap.insertBefore(mxQ, seatsBox);
+      wrap.addEventListener('scroll', mixMore, { passive: true });
+      wrap.insertBefore(mxTr, seatsBox); wrap.insertBefore(mxQ, seatsBox);
       wrap.appendChild(el('div', { class: 'k-startdock k-mxk' }, [mxT, startBtn]));
     }
     // first drawn: the way it was played last, or the one asked for (?way=, the home screen's row of ways and Keep score)
@@ -5514,7 +5526,7 @@
     // a part the game adds later, or whose few words change (data-mxv): the tiles say so; one that changes size is told
     function mixWatch() {
       try {
-        var ro = new ResizeObserver(mixTell), seen = [], mo = new MutationObserver(look);
+        var ro = new ResizeObserver(mixTell), seen = []; ro.observe(wrap); var mo = new MutationObserver(look);
         function look() {
           [].forEach.call(wrap.children, function (c) { if (seen.indexOf(c) >= 0) return; seen.push(c); ro.observe(c); if (!c.classList.contains('k-mxk')) new MutationObserver(function () { mixTiles(); }).observe(c, { attributes: true, attributeFilter: ['data-mxv', 'data-mx', 'hidden'] }); });
           mixTiles();
@@ -5530,10 +5542,12 @@
     // in the home screen's sheet: how tall this is now (the sheet grows from its bottom to match, once per change)
     var tellT = 0;
     function mixTell() {
-      if (!IN_SHEET || tellT) return;
+      mixTray();
+      if (tellT) return;
       tellT = requestAnimationFrame(function () {
         tellT = 0; if (!wrap.isConnected) return;
-        var first = [].filter.call(wrap.children, function (c) { return c.offsetParent !== null || getComputedStyle(c).position === 'sticky' && c.offsetHeight; })[0], pt = parseFloat(getComputedStyle(wrap).paddingTop) || 0;
+        mixTray(); if (!IN_SHEET) return;   // (again: with Reduce Motion on every change of style lands a frame late)
+        var first = [].filter.call(wrap.children, function (c) { return c === mxTr ? false : c.offsetParent !== null || getComputedStyle(c).position === 'sticky' && c.offsetHeight; })[0], pt = parseFloat(getComputedStyle(wrap).paddingTop) || 0;
         var h = wrap.scrollHeight > wrap.clientHeight + 1 ? wrap.scrollHeight : wrap.clientHeight - (first ? first.offsetTop : 0) + pt;
         if (root.classList.contains('k-kb')) h += parseFloat(root.style.getPropertyValue('--kb')) || 0;   // (typing: the keyboard stands under the box)
         try { parent.postMessage({ kitSheet: 'mix', h: Math.ceil(h), page: pageKey(), w: waysNow() }, location.origin); } catch (e) {}

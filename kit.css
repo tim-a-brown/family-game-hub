@@ -3294,13 +3294,31 @@ html:root .setup.k-mix.k-mix > *{flex:none;width:100%;max-width:600px;margin-lef
 .setup.k-mix:not([data-p="rules"]):not([data-p="way"]) > :not(.k-mxk):not(.k-desk),.setup.k-mix[data-p="rules"] > [data-mx="way"],.setup.k-mix[data-p="way"] > :not(.k-mxk):not(.k-desk):not([data-mx="way"]),
 .setup.k-mix:not([data-p="who"]) > .k-seats,.setup.k-mix:not([data-p="way"]) > .modes,.setup.k-mix:not([data-p="rules"]) > .k-opts,.setup.k-mix > :is(.k-seats,.modes,.k-opts,.k-joins):empty,.setup.k-mix[data-p=""] > .k-mxq,.setup.k-mix > .k-mxq:empty{display:none !important;}
 /* what is open stands on the tiles; the room left over is above it */
-html:root .setup.k-mix.k-mix > .k-mxq{margin:auto auto 0;font-family:var(--display);font-weight:800;font-size:1.62rem;line-height:1.05;letter-spacing:-.01em;text-align:center;color:var(--text);}
+html:root .setup.k-mix.k-mix > .k-mxq{margin:auto auto 0;padding-top:var(--try);font-family:var(--display);font-weight:800;font-size:1.4rem;line-height:1.05;letter-spacing:-.01em;text-align:center;color:var(--text);}
+/* The tray (Tim, 2026-12-30: "options above game details should be in a tray when they pop up"): what the open tile holds
+   stands in a well of its own, sunk into the sheet, with a point down to the tile that opened it. mixTray (kit.js) lays it.
+   --trx, --try: the room between its edge and the choices, enough for the ring round a chosen one and every shadow */
+.setup.k-mix{--sg:12px;--trx:10px;--try:14px;--trc:color-mix(in srgb,var(--mxbg0) 66%,#04030c);--mxbg0:var(--bk-page,var(--bg));}
+html.k-insheet .setup.k-mix{--mxbg0:var(--bg-2);}
+html:is([data-theme="light"],[data-theme="parchment"]) .setup.k-mix{--trc:color-mix(in srgb,var(--mxbg0) 88%,#2b1d46);--trs:rgba(30,20,60,.09);}
+html:root .setup.k-mix.k-mix > .k-mxtr{position:absolute;z-index:-1;max-width:none;margin:0;border:var(--mb);border-radius:22px;background:var(--trc);box-shadow:inset 0 5px 0 var(--trs,rgba(0,0,0,.2));pointer-events:none;transition:top .22s cubic-bezier(.3,.7,.2,1),height .22s cubic-bezier(.3,.7,.2,1);}
+.setup.k-mix > .k-mxtr[hidden]{display:none !important;}
+.setup.k-mix.k-mxin > .k-mxtr{animation:kMxIn .16s ease-out both;}
+html:root .setup.k-mix.k-mix > :not(.k-mxtr){transition:none !important;}   /* (what the tray is laid by must stand where it will be at once) */
+html:root .setup.k-mix.k-mix.k-mxo1 > :is(.k-seats,.modes.k-mxm,.k-opts):not(#_){margin-bottom:0;}
+html:root .setup.k-mix.k-mix.k-mxo1 > .k-startdock.k-startdock{margin-top:calc(var(--try) + 2px - var(--sg));padding-top:13px;}
+/* (more than the room holds: the tray goes on under the foot, which draws its edge) */
+.k-mxsc .k-mxt.k-mxt:not([hidden])::before{top:-24px;clip-path:polygon(100% 0,calc(100% + 3px) 0,calc(100% + 3px) calc(100% + 3px),0 calc(100% + 3px),0 100%);}
+.setup.k-mix.k-mxsc > .k-startdock::after{content:"";position:absolute;top:0;left:calc(0px - var(--trx));right:calc(0px - var(--trx));border-top:var(--mb);pointer-events:none;}
+.k-mxo1 .k-mxt{position:relative;}
+.k-mxo1 .k-mxt:not([hidden])::before{content:"";position:absolute;z-index:1;top:-26px;left:calc((100% + var(--g,10px)) * (var(--i) + .5) / var(--n) - var(--g,10px) / 2 - 11px);width:22px;height:22px;box-sizing:border-box;transform:scaleX(1.3) rotate(45deg);border:var(--mb);border-radius:0 0 5px 0;background:var(--trc);clip-path:polygon(calc(100% - 5px) -3px,calc(100% + 3px) -3px,calc(100% + 3px) calc(100% + 3px),-3px calc(100% + 3px),-3px calc(100% - 5px));transition:left .2s cubic-bezier(.3,.7,.2,1);pointer-events:none;}
+@media (prefers-reduced-motion:reduce){.setup.k-mix > .k-mxtr,.k-mxo1 .k-mxt::before{transition:none !important;}}
 html:root .setup.k-mix.k-mix[data-p=""] > .k-startdock{margin-top:auto;}
-html.k-insheet.k-insheet{--font:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}   /* (a game with type of its own: here it is the home screen's sheet) */
+html.k-insheet.k-insheet{box-shadow:none;--font:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}   /* (a game with type of its own: here it is the home screen's sheet) */
 html.k-insheet .setup.k-mix.k-mix{inset:0;padding:4px 20px 0;}
 html.k-insheet body:has(.setup.k-mix){height:100% !important;overflow:hidden;}
 @keyframes kMxIn{from{opacity:0;}to{opacity:1;}}
-html:root.k-insheet .setup.k-mix.k-mix:has(.k-mxg) > .k-mxq{display:none;}   /* (typing a name: the room goes to the faces) */
+html:root.k-insheet .setup.k-mix.k-mix:has(.k-mxg) > .k-mxq{display:none;} html:root.k-insheet .setup.k-mix.k-mix:has(.k-mxg) > .k-seats{margin-top:calc(var(--try) - 2px);}   /* (typing a name: the room goes to the faces) */
 .setup.k-mix.k-mxin > :is(.k-mxq,.k-seats,.modes,.k-opts,:not(.k-mxk):not(.k-desk)){animation:kMxIn .16s ease-out both;}
 @media (prefers-reduced-motion:reduce){.setup.k-mix.k-mxin > *{animation:none !important;}}
 /* the head on the game's own page: its icon, its name, and its demo and rules */
@@ -3437,6 +3455,7 @@ html:root .setup.k-mix.k-mix > .k-opts{display:flex;flex-direction:column;gap:7p
 }
 @media (max-width:340px){.k-mxi-t small{font-size:.69rem;letter-spacing:-.035em;}}
 @media (max-height:600px) and (max-width:599px){
+  .setup.k-mix{--sg:9px;--try:12px;}
   .k-mxi-t{height:84px;padding:5px 3px 6px;} .k-few{--s:26px;} .k-mxi{width:54px;height:33px;} .k-mxu .ico{width:28px;height:28px;} html:root .setup.k-mix.k-mix > .k-startdock.k-startdock{gap:9px;} .setup.k-mix > .k-startdock .k-start,html:root .setup.k-mix > .k-startdock .k-start.k-start{min-height:50px;}
   html:root .setup.k-mix.k-mix{gap:9px;} html:root .setup.k-mix.k-mix > .k-mxq{font-size:1.4rem;} html:root .setup.k-mix .modes.k-mxm > .mode > .e{height:48px;} html:root .setup.k-mix > .setup-hero.k-row .k-hero-ic .gicon{width:40px;height:40px;}
 }
@@ -3452,14 +3471,14 @@ html:root .setup.k-mix.k-mix > .k-opts{display:flex;flex-direction:column;gap:7p
   html:root .setup.k-mix.k-mix > .k-startdock.k-startdock{flex-direction:row;gap:10px;padding:6px 0 max(calc(var(--safe-b) + 4px),12px);} .k-mxt{flex:1 1 auto;min-width:0;}
   .k-mxi-t{height:50px;justify-content:center;gap:2px;padding:3px 6px;} .k-mxi-p{display:none;} .setup.k-mix > .k-startdock .k-start,html:root .setup.k-mix > .k-startdock .k-start.k-start{width:auto;min-width:150px;min-height:50px;flex:none;}
   html:root .setup.k-mix.k-mix.k-mx1 > .k-startdock .k-start.k-start,html:root .setup.k-mix.k-mix:has(.k-mxt[hidden]) > .k-startdock .k-start.k-start{flex:1;}
-  html:root .setup.k-mix.k-mix{gap:8px;} html:root .setup.k-mix.k-mix > .k-mxq{font-size:1.25rem;}
+  .setup.k-mix{--sg:8px;--try:10px;} html:root .setup.k-mix.k-mix{gap:8px;} html:root .setup.k-mix.k-mix > .k-mxq{font-size:1.15rem;}
   html:root .setup.k-mix.k-mix > .modes.k-mxm.k-mxm{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);} .k-mxm > .mode.mode{grid-column:auto !important;} html:root .setup.k-mix .modes.k-mxm > .mode > .e{height:62px;} .k-mxd{display:none;}
   .k-mxf{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));} .k-mxw{padding:9px 12px 10px;} .k-fc .avatar{width:42px;height:42px;}
 }
 /* typing a name: the keyboard has the foot, the box stands on it */
 html.k-kb .setup.k-mix.k-mix{bottom:var(--kb,0px);}
 html.k-kb:root .setup.k-mix.k-mix > .k-startdock.k-startdock{display:none !important;}
-html.k-kb .setup.k-mix.k-mix > .k-seats{padding-bottom:12px;}
+html.k-kb:root .setup.k-mix.k-mix.k-mxo1 > .k-seats:not(#_){margin-bottom:22px;}
 /* a large window: the start screen at the right, what this game has to show at its left (deskAside) */
 @media (min-width:900px) and (min-height:600px){
   html:root .setup.k-mix.k-mix.k-mxd2{--rw:clamp(420px,34vw,560px);left:auto;width:calc(var(--rw) + 28px + max(24px,2vw));padding-left:28px;padding-right:max(24px,2vw);}
