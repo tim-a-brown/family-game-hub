@@ -1,17 +1,21 @@
-// The pen both couch games' characters are drawn with, so they share one finish: a heavy outline, light from the upper left,
+// The pen both couch games' characters are drawn with, so they share one finish: a thin outline in a deep shade of each thing's own color, light from the upper left,
 // tubes for arms and legs, white gloves, and big lidded eyes. CouchInk(K, {eye}): K the outline's color, eye the class
 // that blinks. Hands back SVG text makers (weighoff/art.js and wisecrackers/art.js draw with them).
 (function () {
   'use strict';
   var uid = 0;   // (one count for every pen, so no two drawings on a page share a clip)
   window.CouchInk = function (K, o) {
-  o = o || {}; var O = ' stroke="' + K + '" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"', INK = [1, 3, 5].map(function (i) { return parseInt(K.substr(i, 2), 16); });
-  function p(d, f, x) { return '<path d="' + d + '" fill="' + f + '"' + (x == null ? O : x) + '/>'; }
-  function c(x, y, r, f, e) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (e == null ? O : e) + '/>'; }
-  function r(x, y, w, h, q, f, e) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + q + '" fill="' + f + '"' + (e == null ? O : e) + '/>'; }
-  function el(x, y, a, b, f, e) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + b + '" fill="' + f + '"' + (e == null ? O : e) + '/>'; }
-  function ln(d, col, w, o) { return '<path d="' + d + '" fill="none" stroke="' + (col || K) + '" stroke-width="' + (w || 3) + '" stroke-linecap="round" stroke-linejoin="round"' + (o ? ' opacity="' + o + '"' : '') + '/>'; }
-  function sw(w) { return ' stroke="' + K + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"'; }
+  o = o || {}; var EDGE = {}, O = ' stroke="' + K + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"', INK = [1, 3, 5].map(function (i) { return parseInt(K.substr(i, 2), 16); });
+  // A shape's outline is a deep shade of its own color, never one black for everything
+  function edge(f) { return f.charAt(0) !== '#' || f.length !== 7 ? K : EDGE[f] || (EDGE[f] = pale(f) ? K : mix(shade(f, .52), .62)); }
+  function pale(f) { var a = [1, 3, 5].map(function (i) { return parseInt(f.substr(i, 2), 16); }); return Math.min.apply(0, a) > 185; }
+  function rim(f, x) { return x.replace(K, edge(f)); }
+  function p(d, f, x) { return '<path d="' + d + '" fill="' + f + '"' + rim(f, x == null ? O : x) + '/>'; }
+  function c(x, y, r, f, e) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + rim(f, e == null ? O : e) + '/>'; }
+  function r(x, y, w, h, q, f, e) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + q + '" fill="' + f + '"' + rim(f, e == null ? O : e) + '/>'; }
+  function el(x, y, a, b, f, e) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + b + '" fill="' + f + '"' + rim(f, e == null ? O : e) + '/>'; }
+  function ln(d, col, w, o) { return '<path d="' + d + '" fill="none" stroke="' + (col || K) + '" stroke-width="' + (w || 3) * (!col || col === K ? .82 : 1) + '" stroke-linecap="round" stroke-linejoin="round"' + (o ? ' opacity="' + o + '"' : '') + '/>'; }
+  function sw(w) { return ' stroke="' + K + '" stroke-width="' + (w * .7).toFixed(2) + '" stroke-linejoin="round" stroke-linecap="round"'; }
   function mix(h, k, to) { var a = [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }), b = to === undefined ? INK : [255, 255, 255]; return '#' + a.map(function (v, i) { return ('0' + Math.round(v + (b[i] - v) * k).toString(16)).slice(-2); }).join(''); }
   // A darker shade of a color, as a painter would mix it: its hue leans toward violet and it keeps its strength, never graying out
   function shade(h, k) {
@@ -21,15 +25,15 @@
     return '#' + v.map(function (z) { return ('0' + Math.round((z + m) * 255).toString(16)).slice(-2); }).join('');
   }
   // One solid thing: its color, a shade along its lower right edge, what is painted on it, a lit rim along its upper left, and
-  // the heavy outline. d: its shape; s: how deep the shade; w: the outline;
+  // the outline. d: its shape; s: how deep the shade; w: the outline;
   // dull: no rim, for an edge too bumpy to carry one
   function solid(d, q, dk, on, s, w, dull) {
     var id = 'so' + (++uid), z = s == null ? 7 : s;
     return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath><g clip-path="url(#' + id + ')"><path d="' + d + '" fill="' + dk + '"/><path d="' + d + '" fill="' + q + '" transform="translate(' + -z + ' ' + -z * .8 + ')"/>' + (on || '') +
-      (z && !dull ? '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + (z * .42).toFixed(1) + '" opacity=".5" transform="translate(' + (z * .62).toFixed(1) + ' ' + (z * .66).toFixed(1) + ')"/>' : '') + '</g><path d="' + d + '" fill="none"' + sw(w || 4.2) + '/>';
+      (z && !dull ? '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + (z * .42).toFixed(1) + '" opacity=".38" transform="translate(' + (z * .62).toFixed(1) + ' ' + (z * .66).toFixed(1) + ')"/>' : '') + '</g><path d="' + d + '" fill="none"' + rim(q, sw(w || 4.2)) + '/>';
   }
   // An arm or a leg: a tube along a bend from one point to another
-  function limb(x0, y0, cx, cy, x1, y1, col, w) { var d = 'M' + x0 + ' ' + y0 + 'Q' + cx + ' ' + cy + ' ' + x1 + ' ' + y1; return ln(d, K, w + 5) + ln(d, col, w); }
+  function limb(x0, y0, cx, cy, x1, y1, col, w) { var d = 'M' + x0 + ' ' + y0 + 'Q' + cx + ' ' + cy + ' ' + x1 + ' ' + y1; return ln(d, edge(col), w + 4.2) + ln(d, col, w + .6); }
   // A white glove. a: which way the arm points (degrees, 0 is up); k: open, fist, or point; f: -1 the thumb is on the other side
   var GL = {
     open: 'M-5.2 4.4C-7.6 1-8.2-2.4-7.4-5.4-7-8-3.8-8-3.6-5.6-3.8-9.4-2.6-11.6-.4-11.6S3-9.6 2.8-6.6C3.6-9.4 7.2-9 7 -5.8 6.8-2.2 6.600 1.200 4.8 4.400 2.400 6-2.800 6-5.200 4.400z',

@@ -1687,6 +1687,9 @@ Underlying principles for everything:
   Wisecrackers: a vote is a slice thrown at a cracker, still joined to its voter by a string of melted cheese.
 - **The pen** (`couch/ink.js`, `CouchInk(K)`): both games' characters are drawn with it, so they share one finish: `solid()`, `limb()`, `glove()`, `eyes()`, `mouth()`.
   Each page loads it before the game's `art.js`. Its ids count up across every drawing on the page: fixed ids made one drawing clip another.
+  Its look (Tim, 2026-12-31: "slightly less thick-lined and bold-colored and more modern but still cartoony and fun"): `sw()` draws a line at 70% of the
+  width asked for, an outline is a deep shade of the thing's own color (`edge()`), and only white or cream things take the ink. Colors are soft: no pure
+  red, blue, or yellow, a plum or navy ink in place of black, and `--edge` (the ink, see-through) under anything that casts a hard shadow.
 - **Wisecrackers' art** (`wisecrackers/art.js`, redrawn 2026-12-31; Tim: "make the wisecrackers graphics more professional and friendly/fun without
   making them busy"): a snack keeps its food color and one or two marks; the player's color is on the sleeves, legs, and sneakers. The set behind stays
   soft (wide low-contrast rays, a faint tile wall), and a beaten cracker's pieces are swept away after two seconds so the names are clear.
