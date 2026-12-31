@@ -1286,11 +1286,16 @@ html.bk{--tabg:#1d1940;--tabi:var(--ink);}
 .secs[hidden]{display:none;}
 @media (max-width:350px){html:root .ways .wayb > span,html:root .ways .dlbtn > span{font-size:.64rem;letter-spacing:-.03em;}}
 .secs button{flex:1;min-width:0;height:46px;margin:0;border:var(--mb);border-radius:12px;background:var(--mw);color:var(--mwi);font:800 1.05rem var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent;} .secs button.on{background:var(--ma);color:var(--mai);box-shadow:var(--ms);}
-@media (max-width:719px){.filters .srow .surprise{padding:0 12px;gap:6px;font-size:1rem;} .search .input{padding-left:38px;padding-right:6px;} .search.has-q .input{padding-right:38px;} .search svg{left:13px;width:19px;height:19px;} .search .x{right:4px;width:34px;height:34px;}}
+@media (max-width:719px){.search .input{padding-left:38px;padding-right:6px;} .search.has-q .input{padding-right:38px;} .search svg{left:13px;width:19px;height:19px;} .search .x{right:4px;width:34px;height:34px;}}
 @media (max-width:440px){.search .input{padding-left:33px;} .search svg{left:10px;width:18px;height:18px;} .secb{min-width:54px;padding:0 6px;gap:3px;}}
-@media (max-width:380px){.filters .srow{gap:7px;} .filters .srow .surprise{padding:0 10px;font-size:.95rem;} .search .input{padding-left:34px;} .search svg{left:10px;width:18px;height:18px;} .secb{min-width:54px;padding:0 6px;gap:3px;}}
-@media (max-width:360px){.filters .srow .surprise .lbl{display:none;}}
+@media (max-width:380px){.filters .srow{gap:7px;} .search .input{padding-left:34px;} .search svg{left:10px;width:18px;height:18px;} .secb{min-width:54px;padding:0 6px;gap:3px;}}
 @media (min-width:640px){.secb{padding:0 14px;gap:8px;} .secb:not(.on) > b{display:inline;}}
+/* the puzzles at the bar's left end and Surprise at its right are a picture alone, square (Tim, 2026-12-31: an icon for the
+   daily puzzles "to the left of search and reduce surprise to just the symbol"). A tick when today's are done */
+.filters .srow :is(.surprise,.pzb){width:50px;min-width:50px;padding:0;justify-content:center;} .filters .srow .surprise .d .ico{width:23px;height:23px;}
+:root .secb.pzb{background:#8fd0ff;color:#0b0a1a;} .secb.pzb > .ico:last-of-type{width:25px;height:25px;} .pzb[hidden]{display:none;}
+.pzb .ok{position:absolute;right:-5px;top:-6px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#3ddc84;color:#0b0a1a;box-shadow:0 0 0 2px #0b0a1a;} .pzb .ok .ico{width:12px;height:12px;stroke-width:4;}
+@media (max-width:380px){.filters .srow :is(.surprise,.pzb){width:46px;min-width:46px;}} @media (max-width:350px){.secb:not(.pzb):not(.on) > .ico:last-of-type{display:none;} .secb:not(.pzb){min-width:46px;} .search .input{padding-left:30px;padding-right:2px;}}
 /* the ways to play, a picture each, and the daily puzzles at the row's end */
 .ways{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:2px 6px 4px 0;}
 .wayb,.ways .dlbtn.dlbtn.dlbtn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--text);font:700 .76rem/1.1 var(--font);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:visible;}
@@ -1482,7 +1487,7 @@ html.dr-on .grip svg{transform:rotateX(180deg);animation:none;}
 @keyframes gripUp{0%,100%{translate:0 0;}45%{translate:0 -5px;}}
 @media (prefers-reduced-motion:reduce){.grip svg{animation:none;transition:none;}}
 #filters .srow{height:48px;max-width:760px;margin:0 auto;} #filters .secs{max-width:760px;margin:10px auto 2px;box-sizing:border-box;}
-html:root:not(.bk):not(.ng-x) #filters .search .input,html:not(.bk) #filters .secb:not(.on),html:not(.bk) #filters .secs button:not(.on){background:var(--bg-2);}
+html:root:not(.bk):not(.ng-x) #filters .search .input,html:not(.bk) #filters .secb:not(.on):not(.pzb),html:not(.bk) #filters .secs button:not(.on){background:var(--bg-2);}
 html:not(.dr-on) #filters .search .input{pointer-events:none;} #filters .search{cursor:text;}
 @media (max-width:899px){#filters .secs{padding-right:calc(var(--tabw) - 4px);}}
 .drawer{position:relative;z-index:10;box-sizing:border-box;min-height:100vh;min-height:100lvh;margin:-3px calc(0px - var(--hr)) 0 calc(0px - var(--hl));padding:15px var(--hr) calc(var(--safe-b) + 40px) var(--hl);background:var(--drw);}   /* (3px up under its front, so no line shows between the two) */
@@ -1554,13 +1559,14 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   <div class="filters" id="filters">
     <button class="grip" id="grip" type="button" aria-label="All games" aria-expanded="false"></button>
     <div class="srow">
+      <button class="secb pzb" id="pzbtn" type="button" title="Daily puzzles" hidden></button>
       <div class="search" id="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input class="input" id="q" type="search" placeholder="Search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Find a game">
         <button class="x" id="qx" type="button" aria-label="Clear search">✕</button>
       </div>
       <button class="secb" id="secbtn" type="button"></button>
-      <button class="btn btn-yellow surprise" id="surprise" type="button" aria-label="Surprise me: spin a wheel to pick a game"><span class="d" id="surprise-ic"></span><span class="lbl">Surprise</span></button>
+      <button class="btn btn-yellow surprise" id="surprise" type="button" title="Surprise me" aria-label="Surprise me: spin a wheel to pick a game"><span class="d" id="surprise-ic"></span></button>
     </div>
     <div class="secs" id="secs" role="group" aria-label="How many are playing" hidden></div>
   </div>
@@ -1978,16 +1984,19 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   // ── Render ────────────────────────────────────────────────────────────────
   // Daily puzzles: under Surprise, as tall as the chips, with how many of today's are done
   function renderDaily() {
-    var b = $('dlbtn'); if (!b) return;
-    if (!window.Daily || (Kit.catOn && !Kit.catOn('puzzle'))) { b.hidden = true; return; }   // (Puzzles & Words switched off: no daily button)
+    var b = $('dlbtn'), pz = $('pzbtn'); if (!b) return;
+    if (!window.Daily || (Kit.catOn && !Kit.catOn('puzzle'))) { b.hidden = pz.hidden = true; return; }   // (Puzzles & Words switched off: no daily button)
     var c = Daily.count(), pct = c.total ? Math.round(100 * c.done / c.total) : 0;
     b.hidden = false; b.classList.toggle('all-done', c.total > 0 && c.done >= c.total);
     b.setAttribute('aria-label', 'Daily puzzles: ' + c.done + ' of ' + c.total + ' done today');
     b.style.setProperty('--p', pct + '%');
     b.innerHTML = '<i class="dlp">' + Kit.icon(c.total && c.done >= c.total ? 'check' : 'calendar') + '<span>' + c.done + '/' + c.total + '</span></i><span>Daily puzzles</span>';
-    b.onclick = function () { Kit.sfx('tap'); Daily.open(); };
+    b.onclick = pz.onclick = function () { Kit.sfx('tap'); Kit.haptic('light'); Daily.open(); };
+    // (and at the left end of the bar, in reach with the drawer shut)
+    pz.hidden = false; pz.setAttribute('aria-label', b.getAttribute('aria-label'));
+    pz.innerHTML = Kit.icon('jigsaw') + (c.total && c.done >= c.total ? '<span class="ok">' + Kit.icon('check') + '</span>' : '');
   }
-  // ── The bar at the top: search, how many are playing, Surprise ── (Tim, 2026-12-30: "search needs to always stay on the
+  // ── The bar at the top: daily puzzles, search, how many are playing, Surprise ── (Tim, 2026-12-30: "search needs to always stay on the
   // home screen") The people button wears the number chosen and opens its row of numbers under the bar.
   var secsOpen = false;
   var WHOS = { any: ['Any', 'Any number'], 1: ['1', '1 player'], 2: ['2', '2 players'], 3: ['3+', '3 or more'] };

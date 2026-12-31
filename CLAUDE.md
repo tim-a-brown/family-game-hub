@@ -1177,7 +1177,7 @@ Underlying principles for everything:
   ongoing or online games"; then, once it was live, "Just make the tiles of the home page favorite tiles, and then only open the
   drawer when it's tapped on or slid up from the arrow"). All in index.html, `==DRAWER==`.
   - **Shut and open are two pages in one.** Shut (`html.dr-shut`), `.home` is cut off (`--shut`, `overflow:clip`) under the drawer's
-    front `#filters` (the handle, search, players, Surprise), so the page's scroll moves `#front` (the header, `#mine`, the tray) and
+    front `#filters` (the handle, daily puzzles, search, players, Surprise), so the page's scroll moves `#front` (the header, `#mine`, the tray) and
     can never bring the drawer. `drFree` holds `#front` where it was scrolled to and makes the page's scroll the drawer: shut at 0,
     open at `DR.d`, `#filters` riding up over `#front` with everything else in `#drawer`. `drShut` puts it back at `DR.hy`. Neither moves
     a pixel on the screen; keep it so, and never hide the drawer's tiles while it is shut (turning them on stalls the slide).
@@ -1222,6 +1222,8 @@ Underlying principles for everything:
     a sheet with the tile it is about, Remove and Keep, then Undo (`favOut`). Arranging's minus there asks the same. The drawer's
     stars don't ask.
   - A sheet over the home screen must not let go of what is stuck to it: `body` is `overflow:clip` under a `.k-scrim`, never hidden.
+  - **The bar reads puzzles, search, players, Surprise** (Tim, 2026-12-31): the daily puzzles (`#pzbtn`, a jigsaw piece, a green tick once
+    today's are done, gone with Puzzles & Words switched off) and Surprise are a picture alone, named in their labels; search has the rest.
   - What the search or a filter finds is in the drawer, so using either opens it first.
 - **Small tiles and binder tabs** (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons
   appropriately so that the distinctive shapes and logos can be seen"; "a locked sidebar to jump to each section instead of
