@@ -1382,6 +1382,9 @@ html:not(.bk) #list > .sec > .sec-h :is(.n,.sec-ed,.sec-ed .ico){color:rgba(255,
 /* (--fgap: clear page between the last thing on the home screen and the drawer. Tim, 2026-12-30: "so that it's clear that their tiles
    don't continue underneath the drawer") */
 :root{--fgap:30px;} @media (min-width:600px){:root{--fgap:40px;}} @media (max-height:500px){:root{--fgap:18px;}}
+/* (--ktuck: Keep playing has no such page. Its foot goes this far in under the drawer, past its own round corners. Tim, 2026-12-31:
+   "just slightly tucked underneath the game drawer") */
+:root{--ktuck:16px;} @media (max-height:500px){:root{--ktuck:10px;}}
 .front{position:sticky;top:0;z-index:1;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;min-height:calc(100vh - var(--dh) - var(--dpad));min-height:calc(100svh - var(--dh) - var(--dpad));
   margin:0 calc(0px - var(--hr)) 0 calc(0px - var(--hl));padding:calc(var(--safe-t) + 12px) max(var(--fpad),calc((100% - 1320px) / 2)) var(--fgap);}
 .front > *{flex:none;} .front > .lk-banner{margin:0;} .front > .lk-banner b{white-space:normal;}
@@ -1389,7 +1392,7 @@ html.dr-up .front{visibility:hidden;}
 html.dr-shut .home{height:var(--shut,auto);overflow:clip;} html.dr-shut .front{position:relative;top:0 !important;}
 /* (cut off by .home's end, never hidden: turning 138 tiles on and off stops the slide as it starts) */
 @supports not (overflow:clip){html.dr-shut :is(.drawer,#tabrail){display:none;}}
-/* (more favorites than the screen holds: the page fades out before the drawer while there is more below, so no tile seems to run
+/* (more favorites than the screen holds, and no Keep playing over the drawer: the page fades out before the drawer while there is more below, so no tile seems to run
    on under it, and the last row ends in clear page) */
 #fr-fade{position:fixed;z-index:2;left:0;right:0;bottom:0;height:calc(var(--dh) + var(--dpad) + var(--fgap) + 22px);background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) calc(var(--fgap) + 8px));opacity:0;pointer-events:none;transition:opacity .16s;}
 html.dr-shut.fr-more #fr-fade{opacity:1;}
@@ -1417,7 +1420,7 @@ html.dr-shut.fr-more #fr-fade{opacity:1;}
 /* (a sheet hides the overflow of html and body both, and the body, become a scroller of its own, would let go of everything that
    is stuck: Keep playing and the drawer fell away under it. Clipped, it isn't one, and the page still can't scroll) */
 html:root:has(body > .k-scrim) body{overflow:clip;}
-.dock{position:sticky;bottom:calc(var(--dh) + var(--dpad));z-index:3;padding-bottom:var(--fgap);} .dock:has(> .tray[hidden]){display:none;}
+.dock{position:sticky;bottom:calc(var(--dh) + var(--dpad) - var(--ktuck));z-index:3;margin-bottom:calc(0px - var(--ktuck));} .dock:has(> .tray[hidden]){display:none;}
 .front:has(.tray:not([hidden])){padding-bottom:0;} #fr-fade[hidden]{display:none;}
 .front.long > .dock::before{content:"";position:absolute;z-index:-1;left:-8px;right:-8px;top:18px;bottom:0;background:var(--bg);}
 .front.long .tray{box-shadow:inset 0 5px 10px -3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.1),0 -9px 14px -8px rgba(0,0,0,.6);}
@@ -1443,7 +1446,7 @@ html.dr-wink #list .mt .fav:not(.on) svg{animation:favWink .7s ease-in-out .1s 2
 @media (min-width:1700px) and (min-aspect-ratio:11/10){.front > .mine{--pf:2.25;}}
 
 /* the tray: a well let into the page with a card for each game under way, yours to move first */
-.tray{position:relative;box-sizing:border-box;margin:0;padding:8px 10px 9px;border:2px solid var(--drl);border-radius:18px;background:color-mix(in srgb,var(--bg) 70%,#000);box-shadow:inset 0 5px 10px -3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.1);}
+.tray{position:relative;box-sizing:border-box;margin:0;padding:8px 10px calc(var(--ktuck) + 10px);border:2px solid var(--drl);border-radius:18px;background:color-mix(in srgb,var(--bg) 70%,#000);box-shadow:inset 0 5px 10px -3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.1);}
 html:is([data-theme="light"],[data-theme="parchment"]) .tray{background:color-mix(in srgb,var(--bg) 88%,#3a2f6a);box-shadow:inset 0 4px 8px -3px rgba(30,20,60,.35),0 1px 0 rgba(255,255,255,.7);}
 html.bk .tray{background:#1a1638;}
 .tray[hidden]{display:none;}
@@ -1534,7 +1537,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   #filters{padding-left:calc(var(--hr) + 4px);padding-right:calc(var(--hr) + 4px);} #filters .secs{padding-right:0;} #tabrail{padding-top:0;} #tabs{top:0;height:100vh;height:100dvh;border-radius:0 20px 0 0;} html.dr-up #tabs{border-radius:0;}
   .front{gap:9px;padding-top:7px;} .front .top :is(.vbtn,.me,.logo){width:34px;height:34px;} :root:not(.ng-x) .front .top h1{font-size:1.35rem;} .front .top .hi{display:none;}
   .mine > .sec > .sec-h{top:5px;height:36px;} .front > .mine{--tg:10px;--tflat:.5;--tmin:62px;--tmax:130px;--tf:1;--tn:27px;} .front:has(.tray:not([hidden])) > .mine{--gp:8px;} .mine .mt{border-radius:14px;} .mine .mt .gi{padding-bottom:3px;} .mine .mt .tx{border-radius:0 0 13px 13px;} html.bk .mine .mt .tx{border-radius:0 0 11px 11px;}
-  .tray{display:flex;align-items:center;gap:12px;padding:0 10px 0 12px;} .tray[hidden]{display:none;} :root .tray .sec-h{flex:none;margin:0;} :root:root .tray .sec-h::before{display:none;} .tray .rail{flex:1;min-width:0;} .tray .sec-h :is(.n,h2){display:none;} html.bk:root:root .tray .sec-h h2{display:none;}
+  .tray{display:flex;align-items:center;gap:12px;padding:0 10px var(--ktuck) 12px;} .tray[hidden]{display:none;} :root .tray .sec-h{flex:none;margin:0;} :root:root .tray .sec-h::before{display:none;} .tray .rail{flex:1;min-width:0;} .tray .sec-h :is(.n,h2){display:none;} html.bk:root:root .tray .sec-h h2{display:none;}
   :root.look:not(.ng-x) .tray .sbox .art{height:36px;} :root.look:not(.ng-x) .tray .shelf-w > .shelf{padding-bottom:5px;} .sbox .nav .avatar{width:24px;height:24px;}
   .drawer.finding{padding-top:6px;} .drawer.finding #list > .sec:first-child{margin-top:0;} .drawer.finding .sec-h{margin-bottom:4px;} .drawer.finding .mts{padding-top:7px;}
 }
@@ -3224,7 +3227,7 @@ var all = c.total > 0 && c.done >= c.total; pz.classList.toggle('done', all); da
     var nMine = nets.filter(function (x) { return x.n.mine; }).length, cn = $('cont-n');
     cn.textContent = nMine ? (nMine === 1 ? 'Your turn in 1 game' : 'Your turn in ' + nMine + ' games') : nAll > 1 ? nAll + ' going' : '';
     cn.classList.toggle('yt-n', !!nMine);
-    $('cont-sec').hidden = $('fr-fade').hidden = !cards.length && !undoList;
+    $('cont-sec').hidden = !cards.length && !undoList; $('fr-fade').hidden = !$('cont-sec').hidden;
     renderFoot(items.length);
     fitNames(rail);
     snapFill();
