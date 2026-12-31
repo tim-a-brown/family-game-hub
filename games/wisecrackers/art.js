@@ -73,9 +73,9 @@
   // A slice of cheese: a vote
   function slice(col) { var q = col || '#fccc54', d = shade(q, .200); return '<svg viewBox="0 0 60 60" aria-hidden="true">' + solid('M13 6H47Q54 6 54 13V47Q54 54 47 54H13Q6 54 6 47V13Q6 6 13 6z', q, d, c(19, 20, 5.500, d, '') + c(42, 41, 6.500, d, '') + c(43, 17, 3, d, ''), 4, 4) + '</svg>'; }
   function logo(o) {
-    o = o || {}; var t = 'CRACKERS', x = 0, W = [61, 65, 65, 61, 67, 58, 65, 57], s = '';
+    o = o || {}; var t = 'CRACKERS', x = 0, W = [66, 64, 72, 66, 62, 64, 64, 57], s = '';
     t.split('').forEach(function (ch, i) { var y = [6, -5, 4, -4, 5, -6, 3, -3][i], r = [-7, 4, -3, 5, -4, 6, -5, 7][i]; s += '<g transform="translate(' + (x + W[i] / 2 + 8) + ' ' + (150 + y) + ') rotate(' + r + ')"><g class="lg" style="--i:' + i + '"><text class="s" text-anchor="middle">' + ch + '</text><text text-anchor="middle">' + ch + '</text></g></g>'; x += W[i]; });
-    return '<svg class="wlogo" viewBox="-6 0 ' + (x + 28) + ' 178" role="img" aria-label="Wisecrackers"><g transform="translate(' + (x / 2 + 8) + ' 58) rotate(-4)"><path d="M-112-40Q0-56 112-40L122 14Q0 0-122 14z" fill="#2ba298" stroke="' + K + '" stroke-width="5" stroke-linejoin="round"/><text class="w" text-anchor="middle" y="0">WISE</text></g>' + s + '</svg>';
+    return '<svg class="wlogo" viewBox="-6 0 ' + (x + 28) + ' 178" role="img" aria-label="Wisecrackers"><g transform="translate(' + (x / 2 + 8) + ' 58) rotate(-4)"><path d="M-112-40Q0-56 112-40L122 14Q0 0-122 14z" fill="#2ba298" stroke="' + K + '" stroke-width="5" stroke-linejoin="round"/><text class="w" text-anchor="middle" y="1">WISE</text></g>' + s + '</svg>';
   }
   window.WiseArt = { char: char, cheese: cheese, crackerBg: crackerBg, slice: slice, logo: logo, looks: LOOKS.length, hat: hat, K: K };
 })();

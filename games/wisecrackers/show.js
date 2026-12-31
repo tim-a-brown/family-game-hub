@@ -156,7 +156,7 @@
       });
     });
   }
-  var BAR = '<svg viewBox="0 0 70 50" aria-hidden="true"><rect x="2" y="2" width="66" height="46" rx="5" fill="#fff" stroke="#43262b" stroke-width="2.04"/><path d="M10 9v22M15 9v22M18 9v22M24 9v22M27 9v22M33 9v22M39 9v22M42 9v22M48 9v22M52 9v22M59 9v22" stroke="#43262b" stroke-width="1.63"/><text x="35" y="44" text-anchor="middle" font-size="12" font-family="Grandstander" font-weight="900" fill="#e65d47">½ price</text></svg>';
+  var BAR = '<svg viewBox="0 0 70 50" aria-hidden="true"><rect x="2" y="2" width="66" height="46" rx="5" fill="#fff" stroke="#43262b" stroke-width="2.04"/><path d="M10 9v22M15 9v22M18 9v22M24 9v22M27 9v22M33 9v22M39 9v22M42 9v22M48 9v22M52 9v22M59 9v22" stroke="#43262b" stroke-width="1.63"/><text x="35" y="44" text-anchor="middle" font-size="12" font-family="WiseT" font-weight="900" fill="#e65d47">½ price</text></svg>';
   SC.match = SC.vote = SC.tally = function (n, P, S) {
     n.classList.add('wc-match', 'r' + P.round, 'sun', 'slow');
     var q = el('span', { text: P.q }), top = el('div', { class: 'wc-setup' }, [q]), L = cracker(S, P.a[0], 'l', P.store[0]), R = cracker(S, P.a[1], 'r', P.store[1]), mid = el('div', { class: 'wc-duel' }, [L, R]);

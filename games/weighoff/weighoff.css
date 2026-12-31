@@ -1,17 +1,17 @@
 /* Weigh Off: an old strongman's workshop. Cobalt, violet and raspberry, brass and cream, navy ink; everything in --u (couch.js) */
-@font-face{font-family:Shrikhand;src:url(../../fonts/shrikhand.woff2) format('woff2');font-display:swap;}
-@font-face{font-family:Londrina;src:url(../../fonts/londrina-400.woff2) format('woff2');font-weight:400;font-display:swap;}
-@font-face{font-family:Londrina;src:url(../../fonts/londrina-900.woff2) format('woff2');font-weight:900;font-display:swap;}
-@font-face{font-family:Gochi;src:url(../../fonts/gochi-hand.woff2) format('woff2');font-display:swap;}
-.cz-weighoff{--bg:#3d66d6;--on-bg:#fff3d6;--pad:#3d66d6;--ink:#2c2a55;--edge:color-mix(in srgb,var(--ink) 38%,transparent);--pap:#fff3d6;--hi:#fcc54f;--hii:#2c2a55;--hot:#e65d47;--disp:Shrikhand,Georgia,serif;--txt:Londrina,"Arial Narrow",sans-serif;font-size:1.06em;}
+/* Fredoka for headlines, a narrower Fredoka for names and points, and Itim for the clues people write (Tim picked sheet 16, 2026-12-31) */
+@font-face{font-family:WeighD;src:url(../../fonts/fredoka.woff2) format('woff2');font-weight:700;size-adjust:116%;ascent-override:95%;descent-override:25%;line-gap-override:0%;font-display:swap;}
+@font-face{font-family:WeighT;src:url(../../fonts/fredoka.woff2) format('woff2');font-weight:600;font-stretch:80%;size-adjust:95.5%;ascent-override:95%;descent-override:25%;line-gap-override:0%;font-display:swap;}
+@font-face{font-family:WeighH;src:url(../../fonts/itim.woff2) format('woff2');font-weight:400;size-adjust:104.4%;ascent-override:91.8%;descent-override:28.2%;line-gap-override:0%;font-display:swap;}
+.cz-weighoff{--bg:#3d66d6;--on-bg:#fff3d6;--pad:#3d66d6;--ink:#2c2a55;--edge:color-mix(in srgb,var(--ink) 38%,transparent);--pap:#fff3d6;--hi:#fcc54f;--hii:#2c2a55;--hot:#e65d47;--disp:WeighD,"Arial Black",sans-serif;--txt:WeighT,"Arial Narrow",sans-serif;font-size:1.06em;}
 .cz-weighoff .cp-go,.cz-weighoff .cp-soft,.cz-weighoff .cp-rdy b,.cz-weighoff .cp-q,.cz-weighoff .cp-name{letter-spacing:.01em;}
-.cz-weighoff .cp-in{font-family:Gochi,var(--txt);font-weight:400;font-size:1.7rem;}
+.cz-weighoff .cp-in{font-family:WeighH,var(--txt);font-weight:400;font-size:1.7rem;}
 .cz-weighoff .cp-in.name{font-family:var(--txt);font-weight:900;}
 .cz-weighoff .cp-say,.cz-weighoff .cp-code small{font-weight:400;font-size:1.3rem;}
 .tlogo{display:block;width:100%;height:auto;overflow:visible;}
-.tlogo text{font-family:Shrikhand,Georgia,serif;font-size:106px;fill:#fff3d6;}
-.tlogo text.o{fill:#fcc54f;font-size:118px;}
-.tlogo .b{fill:#2c2a55;stroke:#2c2a55;stroke-width:11;stroke-linejoin:round;}
+.tlogo text{font-family:WeighD,"Arial Black",sans-serif;font-size:90px;fill:#fff3d6;}
+.tlogo text.o{fill:#fcc54f;font-size:102px;}
+.tlogo text.b{fill:#2c2a55;stroke:#2c2a55;stroke-width:11;stroke-linejoin:round;}
 
 /* The back of the shop */
 .cz-weighoff .cz-scene{--a:#3d66d6;--b:#4f79e6;--c1:#3256b8;background:radial-gradient(circle at 50% 42%,var(--b) 0,var(--a) 62%,var(--c1) 100%);}
@@ -146,7 +146,7 @@
 .wo-card{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center;background:#fffdf6;border:calc(var(--u)*.54) solid var(--ink);border-radius:calc(var(--u)*2);box-shadow:0 calc(var(--u)*.88) 0 var(--edge);}
 .wo-card::before,.wo-card::after{content:"";position:absolute;top:calc(var(--u)*-6);height:calc(var(--u)*5.4);width:calc(var(--u)*.6);background:var(--ink);z-index:-1;}
 .wo-card::before{left:14%;}.wo-card::after{right:14%;}
-.wo-card .cl{display:block;max-width:calc(100% - var(--u)*6);font-family:Gochi,var(--txt);line-height:1.04;text-align:center;text-wrap:balance;overflow-wrap:break-word;color:#2b2140;}
+.wo-card .cl{display:block;max-width:calc(100% - var(--u)*6);font-family:WeighH,var(--txt);line-height:1.04;text-align:center;text-wrap:balance;overflow-wrap:break-word;color:#2b2140;}
 .wo-card.pic{width:auto;height:100%;aspect-ratio:4/3;flex:1 1 0;padding:0;border-color:#fdd55c;outline:calc(var(--u)*.36) solid var(--ink);box-shadow:0 0 0 calc(var(--u)*.3) var(--ink) inset;overflow:hidden;border-radius:calc(var(--u)*1);}
 .wo-card.pic .cz-art{position:absolute;inset:0;width:100%;height:100%;background:#fffdf6;}
 .wo-clue.mash .wo-top,.wo-clue.draw .wo-top{height:calc(var(--u)*41);}
@@ -224,7 +224,7 @@
 .sp-sc.drag{touch-action:none;cursor:grab;margin-top:clamp(20px,8vw,60px);outline-offset:8px;}
 .sp-clue{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:10px 16px 12px;background:#fffdf6;color:var(--ink);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--edge);text-align:center;}
 .sp-clue small{font:900 1.05rem/1.1 var(--txt);color:var(--hot);}
-.sp-clue b{font:400 clamp(1.5rem,7vw,2.3rem)/1.06 Gochi,var(--txt);overflow-wrap:anywhere;text-wrap:balance;}
+.sp-clue b{font:400 clamp(1.5rem,7vw,2.3rem)/1.06 WeighH,var(--txt);overflow-wrap:anywhere;text-wrap:balance;}
 .sp-clue.pic{padding:8px;width:min(100%,38vh);}
 .sp-clue .cz-art{border-radius:9px;}
 .sp-big{display:flex !important;align-items:center;gap:8px;min-height:62px;padding:4px 12px 4px 8px !important;border-radius:20px;background:color-mix(in srgb,var(--ink) 34%,transparent) !important;border:2px solid var(--ink) !important;color:var(--on-bg) !important;transition:background .15s;}
@@ -652,3 +652,6 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .wo-crd{grid-template-columns:calc(var(--u)*8) minmax(0,1fr);}.tall .wo-crd{grid-template-columns:calc(var(--u)*6) minmax(0,1fr);}
 .wide .wo-x2{translate:0 calc(var(--foot,0px)*-.45);}
 .short .wo-ready .ttl{top:calc(var(--u)*4);font-size:calc(var(--u)*15);}.short .wo-ready .sub{top:calc(var(--u)*20);font-size:calc(var(--u)*7.6);}
+
+/* No line of a clue, a bubble, or a card ends on one lonely word */
+.wo-say,.wo-say *,.wo-aw *,.sp-ends span,.cp-say{text-wrap:balance;}

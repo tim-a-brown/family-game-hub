@@ -1690,6 +1690,9 @@ Underlying principles for everything:
   Its look (Tim, 2026-12-31: "slightly less thick-lined and bold-colored and more modern but still cartoony and fun"): `sw()` draws a line at 70% of the
   width asked for, an outline is a deep shade of the thing's own color (`edge()`), and only white or cream things take the ink. Colors are soft: no pure
   red, blue, or yellow, a plum or navy ink in place of black, and `--edge` (the ink, see-through) under anything that casts a hard shadow.
+- **Their fonts** (Tim picked sheets 1 and 16, 2026-12-31): Fredoka in both, one variable file (`fonts/fredoka.woff2`, weight and width). `WiseD` and `WeighD` are the
+  headlines, `WiseT` and `WeighT` (narrower) the rest, and `WeighH` (Itim) is what people write as clues. Each `@font-face` carries a size and line metrics that put capitals
+  in the middle of the line, so text needs no nudging; the wordmarks in `logo()` use the same faces.
 - **Wisecrackers' art** (`wisecrackers/art.js`, redrawn 2026-12-31; Tim: "make the wisecrackers graphics more professional and friendly/fun without
   making them busy"): a snack keeps its food color and one or two marks; the player's color is on the sleeves, legs, and sneakers. The set behind stays
   soft (wide low-contrast rays, a faint tile wall), and a beaten cracker's pieces are swept away after two seconds so the names are clear.

@@ -1,11 +1,13 @@
 /* Wisecrackers: tomato red, mustard and cream, thick ink outlines, everything in --u (couch.js) */
-@font-face{font-family:Chango;src:url(../../fonts/chango.woff2) format('woff2');font-display:swap;}
-@font-face{font-family:Grandstander;src:url(../../fonts/grandstander.woff2) format('woff2');font-weight:100 900;font-display:swap;}
-.cz-wisecrackers{--bg:#e65d47;--on-bg:#fff3d6;--pad:#e65d47;--ink:#43262b;--edge:color-mix(in srgb,var(--ink) 38%,transparent);--pap:#fff3d6;--hi:#fcca58;--hii:#43262b;--hot:#b6384a;--disp:Chango,"Arial Black",sans-serif;--txt:Grandstander,"Trebuchet MS",sans-serif;--wc:#e65d47;--wc2:#ec6f59;}
+/* Fredoka, twice (Tim picked sheet 1, 2026-12-31): bold for headlines and answers, lighter for the rest. The numbers size each to its space
+   and put its capitals in the middle of the line, so nothing needs nudging. */
+@font-face{font-family:WiseD;src:url(../../fonts/fredoka.woff2) format('woff2');font-weight:700;size-adjust:120%;ascent-override:95%;descent-override:25%;line-gap-override:0%;font-display:swap;}
+@font-face{font-family:WiseT;src:url(../../fonts/fredoka.woff2) format('woff2');font-weight:600;size-adjust:108.8%;ascent-override:95%;descent-override:25%;line-gap-override:0%;font-display:swap;}
+.cz-wisecrackers{--bg:#e65d47;--on-bg:#fff3d6;--pad:#e65d47;--ink:#43262b;--edge:color-mix(in srgb,var(--ink) 38%,transparent);--pap:#fff3d6;--hi:#fcca58;--hii:#43262b;--hot:#b6384a;--disp:WiseD,"Arial Black",sans-serif;--txt:WiseT,"Trebuchet MS",sans-serif;--wc:#e65d47;--wc2:#ec6f59;}
 .wlogo{display:block;width:100%;height:auto;overflow:visible;}
-.wlogo text{font:78px Chango,"Arial Black",sans-serif;fill:#fff3d6;stroke:#43262b;stroke-width:8px;paint-order:stroke;stroke-linejoin:round;}
+.wlogo text{font:82px WiseD,"Arial Black",sans-serif;fill:#fff3d6;stroke:#43262b;stroke-width:8px;paint-order:stroke;stroke-linejoin:round;}
 .wlogo .s{fill:#43262b;transform:translate(0,5px);}
-.wlogo .w{font-size:44px;stroke-width:0;fill:#fcca58;}
+.wlogo .w{font-size:52px;stroke-width:0;fill:#fcca58;}
 
 /* The set: a turning sunburst or the kitchen wall */
 .cz-wisecrackers .cz-scene{--a:#e65d47;--b:#ec6f59;background:var(--a);}
@@ -212,7 +214,7 @@
 .wc-pod .wc-guy{width:min(calc(var(--u)*34),calc(var(--u)*56/var(--w)));z-index:2;margin-bottom:calc(var(--u)*-2);}
 .wc-pod .wc-guy .wc-sn{animation:wcdance .62s ease-in-out infinite;}
 @keyframes wcdance{0%,100%{transform:rotate(-6deg) translateY(0);}25%{transform:translateY(-7%);}50%{transform:rotate(6deg);}75%{transform:translateY(-7%);}}
-.wc-block{position:absolute;left:4%;right:4%;bottom:0;height:calc(var(--u)*12);border-radius:calc(var(--u)*1.6) calc(var(--u)*1.6) 0 0;background:radial-gradient(circle at 14% 40%,#eaa83f 0 calc(var(--u)*1.6),transparent calc(var(--u)*1.7)),radial-gradient(circle at 84% 60%,#eaa83f 0 calc(var(--u)*2.2),transparent calc(var(--u)*2.3)),radial-gradient(circle at 70% 18%,#eaa83f 0 calc(var(--u)*1),transparent calc(var(--u)*1.1)),#fcca58;border:calc(var(--u)*.48) solid var(--ink);}
+.wc-block{position:absolute;left:4%;right:4%;bottom:0;height:calc(var(--u)*12);border-radius:calc(var(--u)*1.6) calc(var(--u)*1.6) 0 0;background:radial-gradient(circle at 14% 40%,#f2c25c 0 calc(var(--u)*1.6),transparent calc(var(--u)*1.7)),radial-gradient(circle at 84% 60%,#f2c25c 0 calc(var(--u)*2.2),transparent calc(var(--u)*2.3)),radial-gradient(circle at 70% 18%,#f2c25c 0 calc(var(--u)*1),transparent calc(var(--u)*1.1)),#ffe39a;border:calc(var(--u)*.48) solid var(--ink);}
 .wc-wn{left:50%;bottom:calc(var(--u)*23.5);z-index:5;translate:-50% 0;display:flex;align-items:center;gap:.5em;padding:.14em .6em .2em;border-radius:.5em;background:#e65d47;color:var(--pap);border:calc(var(--u)*.42) solid var(--ink);box-shadow:0 calc(var(--u)*.72) 0 var(--edge);font:400 calc(var(--u)*6)/1.1 var(--disp);white-space:nowrap;}
 .wc-wn span{color:#fcca58;}
 .wc-rest{left:calc(var(--u)*4);right:calc(var(--u)*24);bottom:calc(var(--u)*1.6);display:flex;justify-content:center;gap:calc(var(--u)*1.6);z-index:4;}
@@ -247,7 +249,7 @@
 .wp-two{display:flex;flex-direction:column;gap:18px;width:100%;}
 .wp-ans{position:relative;min-height:clamp(120px,24vh,230px);width:100%;padding:18px 26px !important;display:grid !important;place-items:center;color:var(--ink) !important;transition:transform .1s;}
 .wp-ans .bg{position:absolute;inset:0;border-radius:26px;background:radial-gradient(circle,#b17033 0 3px,transparent 3.6px) 18px 14px/64px 46px,#f7cc78;border:2.5px solid var(--ink);box-shadow:inset 0 0 0 6px #e5a755,0 5px 0 var(--edge);}
-.wp-ans .tx{position:relative;font:400 clamp(1.25rem,5.6vw,2.2rem)/1.14 var(--disp);text-wrap:balance;overflow-wrap:break-word;max-width:100%;min-width:0;text-shadow:0 0 6px #f7cc78,0 0 6px #f7cc78,0 0 10px #f7cc78;}
+.wp-ans .tx{position:relative;font:400 clamp(1.3rem,6.4vw,2.3rem)/1.12 var(--disp);text-wrap:balance;overflow-wrap:break-word;max-width:100%;min-width:0;text-shadow:0 0 6px #f7cc78,0 0 6px #f7cc78,0 0 10px #f7cc78;}
 .wp-ans:active{transform:translateY(5px);}
 .wp-slap{position:absolute;width:96px;height:96px;right:6%;top:50%;margin-top:-48px;animation:wpslap .3s cubic-bezier(.3,1.5,.5,1) both;}
 .wp-slap svg{width:100%;height:100%;}
@@ -308,7 +310,7 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .tall .wc-nf{left:calc(var(--u)*3);right:calc(var(--u)*3);width:auto;margin:0;top:calc(var(--u)*5);bottom:calc(var(--u)*24);padding:calc(var(--u)*1.4) calc(var(--u)*2);}
 .tall .wc-nf h2{font-size:calc(var(--u)*4.7);}
 .tall .nf-s,.tall .nf-c{font-size:calc(var(--u)*2.2);}
-.tall .nf-r{grid-template-columns:min(calc(var(--u)*7),calc(var(--u)*50/var(--n))) 1fr auto calc(var(--u)*6);font-size:min(calc(var(--u)*3),calc(var(--u)*30/var(--n)));gap:calc(var(--u)*1);}
+.tall .nf-r{grid-template-columns:min(calc(var(--u)*7),calc(var(--u)*50/var(--n))) 1fr auto calc(var(--u)*7.4);font-size:min(calc(var(--u)*3),calc(var(--u)*30/var(--n)));gap:calc(var(--u)*1);}
 .tall .wc-dip .wc-setup{width:auto;margin:0;height:calc(var(--u)*14);}
 .tall .wc-grid{top:calc(var(--u)*21);bottom:calc(var(--u)*27);left:calc(var(--u)*2.4);right:calc(var(--u)*2.4);gap:calc(var(--u)*3) calc(var(--u)*2);}
 .tall .wc-ck.g .ck-by .wc-guy{width:calc(var(--u)*7.4);--fs:1.6;}.tall .wc-ck.g .wc-pts{font-size:calc(var(--u)*3);}
@@ -640,7 +642,7 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .wc-ck.g .ck-sl{left:4%;}
 /* a list in two columns: an odd one at the end stands in the middle */
 @media (min-width:900px) and (min-height:600px) and (orientation:landscape),(orientation:landscape) and (max-height:520px){.wp-list{grid-template-columns:repeat(4,minmax(0,1fr));}.wp-list .wp-row{grid-column:span 2;}.wp-list .wp-row:last-child:nth-child(odd){grid-column:2 / span 2;}}
-.ck-t,.wp-ans .tx,.wp-row .tx{position:relative;top:-.045em;}.wc-ck.g .ck-t{top:.08em;}   /* (Chango sits a little low in its line, Grandstander a little high) */
+
 /* the cracker's drawing in the exact middle of its seat */
 .ck-b .ck-bg{position:absolute;max-width:none;max-height:none;left:-12px;top:-12px;width:calc(100% + 24px);height:calc(100% + 24px);}
 .wide .wc-crown.many .wc-card:nth-child(n+2){display:none;}
@@ -672,3 +674,10 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .tall .wc-pod{bottom:calc(var(--u)*36);}.tall .wc-wn{bottom:calc(var(--u)*37);}
 @media (max-height:680px){.tall .wc-ready .wc-say{top:60%;}.tall .wc-ready .wc-rs{scale:.86;transform-origin:50% 100%;}.tall .wc-pod{bottom:calc(var(--u)*26);}.tall .wc-wn{bottom:calc(var(--u)*27);}.tall .wc-pod .wc-guy{width:min(calc(var(--u)*17),calc(var(--u)*46/var(--w)));}.tall .wc-aw{top:calc(var(--u)*8.4);}}
 .wide .wc-aw{width:calc(var(--u)*43.5);}
+
+/* No line of a joke, a bubble, or a card ends on one lonely word */
+.wp-row .tx,.wc-say,.wc-say *,.wc-card *,.cp-say{text-wrap:balance;}
+/* In the final round points hang below the words, and the last cracker's keep clear of the Big Cheese */
+.wide .wc-ck.g .wc-pts{top:auto;bottom:-17%;height:max-content;}
+.wide .wc-grid > :last-child .wc-pts{right:30%;}
+.wide .wc-ck.g.top .wc-pts{bottom:-25%;}

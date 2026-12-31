@@ -10,7 +10,7 @@
 // the first visit. Total cache size ~3-5MB.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'v1137-2026-12-31-lighter-look';
+const CACHE_VERSION = 'v1138-2026-12-31-party-fonts';
 // Preview channels (familygames-da3e5--name-xyz.web.app) and local testing: pages and code always from the network
 const PREVIEW = self.location.hostname.includes('--') || /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const CACHE_NAME = 'game-night-' + CACHE_VERSION;
@@ -181,12 +181,8 @@ const PRECACHE_URLS = [
   '/diag.js',
   '/data/wordle-words.js',
   '/fonts/lilita-one.woff2',
-  '/fonts/chango.woff2',
-  '/fonts/grandstander.woff2',
-  '/fonts/shrikhand.woff2',
-  '/fonts/londrina-400.woff2',
-  '/fonts/londrina-900.woff2',
-  '/fonts/gochi-hand.woff2',
+  '/fonts/fredoka.woff2',
+  '/fonts/itim.woff2',
   '/fonts/baloo2-700.woff2',
   '/fonts/fredoka-600.woff2',
   '/fonts/patrick-hand.woff2',
