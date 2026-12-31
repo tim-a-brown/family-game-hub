@@ -1685,6 +1685,11 @@ Underlying principles for everything:
   (`CouchJuice.spring`). Weigh Off: guesses hook onto the notch, matching ones hook
   onto each other, and the line each came up on reels away at once; points come back as a tossed coin.
   Wisecrackers: a vote is a slice thrown at a cracker, still joined to its voter by a string of melted cheese.
+- **The pen** (`couch/ink.js`, `CouchInk(K)`): both games' characters are drawn with it, so they share one finish: `solid()`, `limb()`, `glove()`, `eyes()`, `mouth()`.
+  Each page loads it before the game's `art.js`. Its ids count up across every drawing on the page: fixed ids made one drawing clip another.
+- **Wisecrackers' art** (`wisecrackers/art.js`, redrawn 2026-12-31; Tim: "make the wisecrackers graphics more professional and friendly/fun without
+  making them busy"): a snack keeps its food color and one or two marks; the player's color is on the sleeves, legs, and sneakers. The set behind stays
+  soft (wide low-contrast rays, a faint tile wall), and a beaten cracker's pieces are swept away after two seconds so the names are clear.
 - **Weigh Off's art** (`weighoff/art.js`, redrawn 2026-12-31; Tim: "improve on the walrus and weight designs to make them look more
   professional too"): one outline weight, light from the top left. `solid()` gives a shape its outline, a rim of light and a shaded far side; `shade()`
   mixes the darker color toward violet, so no color goes gray. Weights have gloves, boots, and lids; `BROW` says which have room for eyebrows.
