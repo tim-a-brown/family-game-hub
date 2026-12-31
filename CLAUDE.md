@@ -1685,6 +1685,10 @@ Underlying principles for everything:
   (`CouchJuice.spring`). Weigh Off: guesses hook onto the notch, matching ones hook
   onto each other, and the line each came up on reels away at once; points come back as a tossed coin.
   Wisecrackers: a vote is a slice thrown at a cracker, still joined to its voter by a string of melted cheese.
+- **Weigh Off's art** (`weighoff/art.js`, redrawn 2026-12-31; Tim: "improve on the walrus and weight designs to make them look more
+  professional too"): one outline weight, light from the top left. `solid()` gives a shape its outline, a rim of light and a shaded far side; `shade()`
+  mixes the darker color toward violet, so no color goes gray. Weights have gloves, boots, and lids; `BROW` says which have room for eyebrows.
+  The ring stays at (50, 9), where the hooks hold it. Check a change in every mood and at 38px, in white, tan, and orange too.
 - **Weigh Off's points** (`PAY`; Tim: "i think it scales smaller the farther you get from the right answer"): on the notch
   1,000, then 750, 500, 350, 250, 150, 100, 75, 50, and 25 at nine off. A confident guess adds 1,000 on the notch or next
   to it and loses 500 when it misses by more than one. Round 3 doubles everything. Nobody goes below zero. The clue's

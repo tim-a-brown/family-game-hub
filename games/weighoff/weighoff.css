@@ -645,3 +645,10 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .wo-top{transform-origin:50% 0;transition:scale .35s cubic-bezier(.3,1.4,.5,1);}
 .wide .wo-clue.pts .wo-top,.boxy .wo-clue.pts .wo-top{scale:.8;}
 .wide .wo-clue .wo-say,.wide .wo-clue .wo-say.long{--mh:17;}
+/* on one device the Ready bar lifts Hal, so the two pictures make room for what he says */
+.wide .wo-ready .wo-how{top:calc(var(--u)*37.6);}.wide .wo-ready .wo-how i{width:calc(var(--u)*18.4 - var(--foot,0px)*.55);height:calc(var(--u)*18.4 - var(--foot,0px)*.55);}
+/* a short phone: the clock keeps clear of Hal's bubble under it */
+.squat .wo-make .wo-clock{top:calc(var(--u)*5);}.squat .wo-make .wo-clock .cz-clock{width:calc(var(--u)*13.4);height:calc(var(--u)*13.4);}.squat .wo-make .wo-clock{margin-left:calc(var(--u)*-6.7);}.squat .wo-make .wo-clock b{font-size:calc(var(--u)*5.7);}
+.wo-crd{grid-template-columns:calc(var(--u)*8) minmax(0,1fr);}.tall .wo-crd{grid-template-columns:calc(var(--u)*6) minmax(0,1fr);}
+.wide .wo-x2{translate:0 calc(var(--foot,0px)*-.45);}
+.short .wo-ready .ttl{top:calc(var(--u)*4);font-size:calc(var(--u)*15);}.short .wo-ready .sub{top:calc(var(--u)*20);font-size:calc(var(--u)*7.6);}
