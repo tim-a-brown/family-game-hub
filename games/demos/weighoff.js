@@ -13,7 +13,7 @@
   Kit.demoScript({
     intro: 'Here’s how a round of Weigh Off goes. A giant scale runs from one idea to another, and your clue tells everyone which notch is yours.',
     beats: 9,
-    end: 'Three rounds: say it, draw it, and mash two things together for double points. The highest score is the heavyweight champion.',
+    end: 'Say it, draw it, and mash two things together for double points. The highest score is the heavyweight champion.',
     start: function () {
       X.hold(true);   // (the show goes on when the demo says so, not by its own clock)
       var me = (localStorage.getItem('my_name') || '').trim() || 'You';
@@ -36,7 +36,7 @@
       await D.set(function () { on(); var g = G(); [[1, 15, 0], [2, 35, 0], [3, 15, 1]].forEach(function (x) { X.core.act(g, x[0], { t: 'guess', v: x[1], big: !!x[2] }); }); X.changed(); });
       await D.say('Everyone else hangs their weight on the notch your clue makes them think of.', { pos: 'bottom', wait: 3000 });
       await D.set(function () { on(); });
-      await D.wait(6200);
+      await D.wait(8600);
       await D.say('The closer they hang, the more they score, and a clue that brings them close pays you too.', { pos: 'bottom', wait: 3600 }); D.clear();
       await D.set(function () { on(); });
       await D.wait(2600);
@@ -47,15 +47,15 @@
       await D.drag('.sp-w', aim);
       await D.you('.sp-guess .cp-go', 'That looks right. Hang it there.', { until: function () { return !!G().c[1].g[0]; }, autoTap: q('.sp-guess .cp-go') });
       await D.wait(400); await D.set(function () { if (G().phase === 'guess') on(); });
-      await D.wait(6400);
-      await D.set(function () {   // round 3: a drawing that has to be some of both
-        var g = G(); g.round = 3; g.kind = 'mash'; g.at = -1; g.art = g.art || {};
+      await D.wait(8300);
+      await D.set(function () {   // the last round: a drawing that has to be some of both
+        var g = G(); g.round = 4; g.kind = 'mash'; g.at = -1; g.art = g.art || {};
         X.core.next(Object.assign(g, { phase: 'ready' }));
         g.c = g.c.filter(function (c) { return c.bd; }).slice(0, 1); g.c.forEach(function (c) { var b = X.core.bot(g, c.i); if (b) X.core.act(g, c.i, b); });
         X.core.next(g); X.changed(true);
       });
       await D.wait(2600);
-      await D.say('In round 2 you draw your clue. In round 3 the two ends are different things, and one drawing has to be some of each.', { pos: 'bottom' });
+      await D.say('In round 2 you draw your clue. In the last round the two ends are different things, and one drawing has to be some of each.', { pos: 'bottom' });
     }
   });
 })();

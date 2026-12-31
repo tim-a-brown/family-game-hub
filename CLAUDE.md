@@ -1697,6 +1697,9 @@ Underlying principles for everything:
   in the middle of the line, so text needs no nudging; the wordmarks in `logo()` use the same faces.
 - **Weigh Off's two ends** (Tim, 2026-12-31: "format longer clues better") are a pair of signs: one size of type, centered, on two lines at most. On a phone `signs()` in show.js
   makes both as wide as the longest line and stands each over its own notch; on the TV `S.fit(..., { mate })` sets the pair in the smaller of the two sizes.
+- **Weigh Off's points** (Tim, 2026-12-31, from two clips he sent: "match the point scale and behavior"): `PAY` in core.js is 1,000 on the notch, 500 beside it, then 350, 200, 150, 100, 50
+  and 25; confident doubles the first two and costs 500 anywhere else. `when()` is the one timetable of a reveal, for the show, the phones and the clock: the answer, then the guesses paid
+  nearest first, confidence before points. Gold is on the notch, teal is beside it, and everything else is plain, on the strip, the name plates, the phones and in High Scores.
 - **Wisecrackers' art** (`wisecrackers/art.js`, redrawn 2026-12-31; Tim: "make the wisecrackers graphics more professional and friendly/fun without
   making them busy"): a snack keeps its food color and one or two marks; the player's color is on the sleeves, legs, and sneakers. The set behind stays
   soft (wide low-contrast rays, a faint tile wall), and a beaten cracker's pieces are swept away after two seconds so the names are clear.

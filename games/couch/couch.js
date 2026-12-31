@@ -149,8 +149,9 @@
         shake: function (n) { if (!calm) node.animate([0, 1, 2, 3, 4, 5, 6].map(function (i) { var k = (n || 1) * U * (1 - i / 6); return { transform: 'translate(' + (i % 2 ? k : -k) + 'px,' + (i % 3 ? -k : k) * .6 + 'px)' }; }).concat([{ transform: 'none' }]), { duration: 420 }); },
         // a name plate turns over to show something on its back, and after hold ms turns back to the name
         plate: function (b, text, cls, hold) {
-          if (!b || b._turned) return; b._turned = 1; var S = this, name = b.textContent, was = b.className, turn = function (t, c) { var out = S.anim(b, [{ transform: 'perspective(30em) rotateX(0)' }, { transform: 'perspective(30em) rotateX(-90deg) scale(1.12)' }], { duration: 130, easing: 'ease-in' }); S.at(130, function () { b.textContent = t; b.style.setProperty('--l', Math.max(5, Math.min(t === name ? 99 : 6, t.length))); b.className = c; if (out) out.cancel(); S.anim(b, [{ transform: 'perspective(30em) rotateX(90deg) scale(1.25)' }, { transform: 'none' }], { duration: 720, easing: CouchJuice.spring(.34, 2.2), fill: 'none' }); }); };
-          turn(text, cls); S.at(hold, function () { turn(name, was); b._turned = 0; });
+          // (turned again before it is back, it shows the new thing, and still goes back to the name)
+          if (!b) return; if (!b._turned) { b._name = b.textContent; b._was = b.className; } var tk = b._turned = (b._turned || 0) + 1, S = this, name = b._name, was = b._was, turn = function (t, c) { var out = S.anim(b, [{ transform: 'perspective(30em) rotateX(0)' }, { transform: 'perspective(30em) rotateX(-90deg) scale(1.12)' }], { duration: 130, easing: 'ease-in' }); S.at(130, function () { b.textContent = t; b.style.setProperty('--l', Math.max(5, Math.min(t === name ? 99 : 6, t.length))); b.className = c; if (out) out.cancel(); S.anim(b, [{ transform: 'perspective(30em) rotateX(90deg) scale(1.25)' }, { transform: 'none' }], { duration: 720, easing: CouchJuice.spring(.34, 2.2), fill: 'none' }); }); };
+          turn(text, cls); S.at(hold, function () { if (b._turned !== tk) return; turn(name, was); b._turned = 0; });
         },
         // points that count up where they land
         count: function (e, from, to, ms, pre) { if (calm || from === to) { e.textContent = (pre || '') + fmt(to); return; } var s = performance.now(); (function f(t) { if (sc.gone) return; var k = Math.min(1, Math.max(0, (t - s) / ms)); k = 1 - Math.pow(1 - k, 3); e.textContent = (pre || '') + fmt(Math.round((from + (to - from) * k) / 10) * 10); if (k < 1) requestAnimationFrame(f); else e.textContent = (pre || '') + fmt(to); })(s); },
@@ -364,7 +365,7 @@
       function paint(q) {
         sc.firstChild.textContent = fmt(q.me.score); sc.lastChild.textContent = q.me.place ? ord(q.me.place) : '';
         sc.hidden = q.phase === 'lobby';
-        if (q.pts != null && got.dataset.k !== q.k + '') { got.dataset.k = q.k; setTimeout(function () { if (!got.isConnected) return; got.textContent = (q.pts > 0 ? '+' : '') + fmt(q.pts); got.className = 'cp-got on ' + (q.pts > 0 ? 'up' : 'dn'); c.innerHTML = D.char(m.look, m.color, q.pts > 0 ? 'happy' : 'sad'); if (q.pts > 0) { Kit.haptic('success'); hop(c); } }, q.ptsAt || 3000); }
+        if (q.pts != null && got.dataset.k !== q.k + '') { got.dataset.k = q.k; setTimeout(function () { if (!got.isConnected) return; got.textContent = (q.pts > 0 ? '+' : '') + fmt(q.pts); got.className = 'cp-got on ' + (q.pts > 0 ? 'up' : 'dn') + (q.tier && q.pts > 0 ? ' t-' + q.tier : ''); c.innerHTML = D.char(m.look, m.color, q.pts > 0 ? 'happy' : 'sad'); if (q.pts > 0) { Kit.haptic('success'); hop(c); } }, q.ptsAt || 3000); }
       }
       paint(y); return { update: paint };
     },

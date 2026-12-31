@@ -679,3 +679,24 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .wo-end span{max-width:calc(100% - var(--u)*2.6);text-wrap:balance;}
 .wide .wo-ask span{max-width:calc(100% - var(--u)*6);}
 .wide > .wo-clue:not(.write) .wo-ask{width:min(calc(var(--u)*76),calc(100cqw - var(--u)*66));}
+
+/* Points worth having look it (Tim, 2026-12-31: "on and one away scores should have a different look than the others"): gold with a
+   star on the notch, teal beside it, and everything farther off plain, on the strip, the name plates and the phones alike */
+.wo-pays{align-items:flex-end;}
+.wo-pays .off span{opacity:.62;font-size:.88em;}
+.wo-pays .near{padding:.17em 0 .23em;border-radius:.3em .3em 0 0;z-index:1;}
+.wo-pays .top{padding:.3em 0 .4em;border-radius:.4em .4em 0 0;z-index:2;}
+.wo-end{transform-origin:50% 100%;transition:bottom .35s cubic-bezier(.3,1.5,.5,1),scale .35s;}
+.wo-clue.pts .wo-end{bottom:calc(100% + var(--u)*8);scale:.86;}.tall .wo-clue.pts .wo-end{bottom:calc(100% + var(--u)*4.5);}
+.wo-pays .near,.wo-pays .top{border-right-width:calc(var(--u)*.27);margin-right:calc(var(--u)*-.27);}
+.wo-pays b:last-child{margin-right:0;}
+.wo-fl > b.amt.t-spot{background:#fcc54f;color:var(--ink);box-shadow:0 0 0 calc(var(--u)*.3) var(--ink),0 0 0 calc(var(--u)*.75) #fffdf6;}
+.wo-fl > b.amt.t-close{background:#5fd3c6;color:var(--ink);box-shadow:0 0 0 calc(var(--u)*.3) var(--ink);}
+.wo-fl > b.amt.t-far{background:#f3ead9;color:#6d6a8c;box-shadow:0 0 0 calc(var(--u)*.3) var(--ink);}
+.cz-weighoff .cp-got.t-spot,.cz-weighoff .cp-got.t-close{padding:0 .5em;border-radius:.42em;border:2.5px solid var(--ink);color:var(--ink);background:#5fd3c6;}
+.cz-weighoff .cp-got.t-spot{background:#fcc54f;box-shadow:0 0 0 4px #fffdf6,0 0 0 6.5px var(--ink);}
+.cz-weighoff .cp-got.t-far{color:#f3ead9;}
+.wide .wo-clue.pts:not(.write) .wo-top,.boxy .wo-clue.pts:not(.write) .wo-top{scale:.76;}
+.wo-pays b{transition:filter .25s,opacity .25s;}.wo-pays .wait{filter:saturate(.62) brightness(.86);}
+.wo-pays .off.lit{filter:none;background:#fffdf6 !important;}.wo-pays .off.lit span{opacity:1;font-size:1em;}
+.wo-fl > b.amt.sure{background:var(--ink);color:#fcc54f;box-shadow:0 0 0 calc(var(--u)*.3) #fcc54f;}.wo-fl > b.amt.sure.t-close{color:#5fd3c6;box-shadow:0 0 0 calc(var(--u)*.3) #5fd3c6;}
