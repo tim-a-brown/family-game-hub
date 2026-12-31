@@ -1197,6 +1197,8 @@ Underlying principles for everything:
     drawer is out. Two rows once there are more cards than one holds (`kpLayout`, `.shelf.r2`, down and then across), one in a window under
     600px tall. A card is its picture and its name: no line of where you are (it is still in the label VoiceOver reads); the picture's
     lower right corner has how many can play, or a globe on an online game (`kpCount`).
+    A soft shade stands over it, round its corners, while tiles go under (`.dock::after`), and leaves with the last 60px of the
+    scroll (`--ksh`, `drFrame`), so the last row is never dimmed.
   - The tray (`#cont-sec`, `renderRail`, `kpLayout`) is rows of cards that slide: your move online (gold), a linked friend's open
     table (green, `tableBox`), then games left part way and online games waiting on someone (`netBox`), newest first. Hidden when
     empty. It took the place of the open tables' banner, the online games' bars and the old Keep playing section.
