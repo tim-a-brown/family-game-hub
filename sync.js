@@ -1782,6 +1782,10 @@
       });
   }
 
+  // Everything that comes from the cloud, asked for now and waited for (a page pulled down: Kit.pull): the saves and
+  // scores, then what linked players sent. Resolves like syncNow, {ok}
+  function freshNow(){ return syncNow().then(function(r){ return r && r.ok && r.reason !== 'guest' ? _linkP.then(function(){ return r; }) : r || { ok: false }; }); }
+
   function noteWrite(key){
     if(DEMO || (/\/games\//.test(location.pathname) && /[?&]defaults=1(&|$)/.test(location.search))) return;
     if(!key) return;
@@ -2570,12 +2574,13 @@
     return answerNote(r, 'deny').catch(function(e){ console.warn('[links] decline', e); });
   }
   // Check your inbox, your linked people's avatars and rejections, and send anything waiting
+  var _linkP = Promise.resolve();   // the check under way, for whoever has to wait for its end
   function linkPoll(force){
     if(!isPin()) return Promise.resolve();
-    if(_linkBusy){ if(force) _pollAgain = true; return Promise.resolve(); }   // something arrived mid-check: check again right after
+    if(_linkBusy){ if(force) _pollAgain = true; return _linkP; }   // something arrived mid-check: check again right after
     if(!force && Date.now() - _lastPoll < 20000) return Promise.resolve();
     _linkBusy = true; _lastPoll = Date.now();
-    return ensureFirebase().then(function(){
+    return _linkP = ensureFirebase().then(function(){
       var l = linksGet(), jobs = [];
       if(l.own && l.own.code){
         var own = l.own;
@@ -2998,7 +3003,7 @@
     // parents and children (see Parents above)
     parents: { mine: pcLocal, pull: pcPull, answer: parentAnswer, unlock: pcUnlock, isKid: isKidAcct },
     kids: { list: kidsGet, ask: kidAsk, read: kidRead, edit: kidEdit, end: kidEnd },
-    syncNow: syncNow,
+    syncNow: syncNow, freshNow: freshNow,
     syncStatus: syncStatus,
     onStatusChange: onStatusChange,
     pullCloudRaw: pullCloudRaw,

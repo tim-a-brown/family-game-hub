@@ -40,12 +40,13 @@ if ('serviceWorker' in navigator) {
   var swLeaving = false;
   window.addEventListener('pagehide', function () { swLeaving = true; });
   window.addEventListener('pageshow', function () { swLeaving = false; });
-  var swGo = function () { if (!swReload || swLeaving || window.__leaving) return; if (swIdle()) { swReload = false; try { window.scrollTo(0, 0); } catch (e) {} location.reload(); } };
+  var swGo = function () { if (!swReload || swLeaving || window.__leaving || document.documentElement.classList.contains('k-pulling')) return; if (swIdle()) { swReload = false; try { window.scrollTo(0, 0); } catch (e) {} location.reload(); } };
   navigator.serviceWorker.addEventListener('controllerchange', function () {
     if (!hadSW) { hadSW = true; return; }   // first install: nothing old is running
     swReload = true; swGo();
   });
   window.addEventListener('kit-sheet-closed', function () { setTimeout(swGo, 400); });
+  window.addEventListener('kit-pull-end', function () { setTimeout(swGo, 400); });
 }
 // The tile view's look (Tim, 2026-11-15, chosen from six: "use the art up close, but i want the art even bigger"):
 // each game is a tile of its own color with its art drawn large and tilted, running off the top right corner, and the
@@ -2980,9 +2981,9 @@ var all = c.total > 0 && c.done >= c.total; pz.classList.toggle('done', all); da
   // tapping one opens that game. What home has shown counts as told, so a game page doesn't drop a banner for it too.
   var netTurns = [], netAt = 0;
   function loadNetTurns() {
-    if (!window.FGHSync || !FGHSync.isPin || !FGHSync.isPin() || Date.now() - netAt < 60000) return;
+    if (!window.FGHSync || !FGHSync.isPin || !FGHSync.isPin() || Date.now() - netAt < 60000) return Promise.resolve();
     netAt = Date.now();
-    Kit.netTurns().then(function (out) {
+    return Kit.netTurns().then(function (out) {
       if (!out) return;
       out.forEach(function (x) { x.href = 'games/' + x.file; });
         // your move first (newest first), then the ones waiting on the other player
@@ -3127,6 +3128,42 @@ var all = c.total > 0 && c.done >= c.total; pz.classList.toggle('done', all); da
     tablesIn(fresh.length > 0); refreshLive();
     if (FT.sheet) FT.sheet.paint();
   }
+  // Pulled down from the top (Kit.pull), home asks for everything it shows, whatever the live listeners last said: your saves,
+  // favorites and today's puzzles from your other devices, what linked players sent, games back on your move, the open tables,
+  // and a new version of the app (which home then moves to by itself, as it does on coming back: swGo). Rejects when the
+  // tables couldn't be read.
+  function ftNow() {
+    if (!FT.keys || !FGHSync.restQuery) return Promise.resolve();
+    var key = FT.key;
+    return Promise.all(FT_COLS.map(function (col) { return FGHSync.restQuery(col, ftField(col), FT.keys, 20).then(function (l) { if (FT.key === key) FT.rest[col] = { at: Date.now(), l: l.map(function (x) { return { code: x.id, d: x.data }; }) }; }); })).then(function () { if (FT.key === key) ftEval(); });
+  }
+  function homeHas() {
+    var m = {};
+    friendTables.forEach(function (x) { m['t' + x.code] = 1; });
+    netTurns.forEach(function (x) { if (x.mine) m['m' + x.id + x.code] = 1; });
+    currentItems().forEach(function (x) { m['k' + x.g.id + (x.k || '') + x.r.ts] = 1; });
+    linkReqs().forEach(function (x) { m['r' + x.id] = 1; });
+    return m;
+  }
+  function homeFresh() {
+    if (navigator.onLine === false) return Promise.resolve({ off: 1 });
+    var was = homeHas(), pin = window.FGHSync && FGHSync.isPin && FGHSync.isPin(), miss = 0;
+    var ask = function (p) { return Promise.resolve(p).catch(function (e) { miss++; console.warn('[home] pulled down', e); }); };
+    var reg = typeof swReg === 'undefined' ? null : swReg;
+    var jobs = [ask(reg ? reg.update().then(function (r) { r = r || reg; return !!(r.installing || r.waiting); }) : false)];
+    if (pin) {
+      netAt = 0;
+      jobs.push(ask(FGHSync.freshNow().then(function (r) { if (!r.ok) throw r.error || new Error(r.reason || 'sync'); })), ask(ftNow()), ask(loadNetTurns()));
+    }
+    return Promise.all(jobs).then(function (r) {
+      renderRail();
+      var n = Object.keys(homeHas()).filter(function (k) { return !was[k]; }).length;
+      return { n: n, off: miss > 0, up: r[0] };
+    });
+  }
+  Kit.pull({ on: $('front'), not: '.dock,.top button', run: homeFresh,
+    move: function () { return [].slice.call($('front').children).filter(function (n) { return !n.matches('.top,.dock,.fr-dim'); }); },
+    can: function () { return drIsShut() && !DR.run && !DR.grab && !wiggling && !dragOn && !editing; } });
   // a table's heartbeat stops when its page closes: look again every 15 s so it leaves on time
   setInterval(function () { if (FT.keys) ftEval(); }, 15000);
   document.addEventListener('visibilitychange', watchFriendTables);

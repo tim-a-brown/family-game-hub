@@ -1224,6 +1224,14 @@ Underlying principles for everything:
   - **The home page's own stars ask first** (Tim, 2026-12-31: "allow unfavoriting from the home screen with confirmation"): `unfavAsk`,
     a sheet with the tile it is about, Remove and Keep, then Undo (`favOut`). Arranging's minus there asks the same. The drawer's
     stars don't ask.
+  - **Pull down to check again** (Tim, 2026-12-31: "where appropriate can we include pull to refresh like on the home page? to check for open tables,
+    etc?"): `Kit.pull` (kit.js, `.k-pull` in kit.css). Only from the very top; the content goes with the finger and a die rolls in the gap, gold
+    once letting go will check. It tumbles while the page asks and lands on the answer: pips for how many new things came, a tick for none, a gray
+    crossed-out cloud when it couldn't reach anything (never a tick after a failed check), an arrow for a new version. No words; still under
+    reduced motion. Home (`homeFresh`): shut drawer only, never from Keep playing, while arranging or editing; it asks the network for the saves
+    (`FGHSync.freshNow`), the tables (`ftNow`), your turns and a new version, which home moves to once the pull is over (`swGo`). Also on the
+    online lobbies (Online.lobby, turnnet.js, Chess, Lorcana), Game History, High Scores and the Sportsbook. Not on games in play, waiting
+    rooms (live already) or pop-up sheets (pulled down, they close). A new page that shows other people's or synced things calls it too.
   - A sheet over the home screen must not let go of what is stuck to it: `body` is `overflow:clip` under a `.k-scrim`, never hidden.
   - **The bar reads puzzles, search, players, Surprise** (Tim, 2026-12-31): the daily puzzles (`#pzbtn`, a jigsaw piece
     over how many of today's are done, a tick on green at all of them, back to 0 at midnight; gone with Puzzles & Words switched off) and Surprise are a picture alone, named in their labels; search has the rest.

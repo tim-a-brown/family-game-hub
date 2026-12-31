@@ -2121,6 +2121,12 @@ Kit.init({ id: 'hiscores', mark: false, menu: [
   window.addEventListener('storage', function (e) { if (e.key && (e.key.indexOf('hi_') === 0 || e.key === 'fgh_link_hi')) refresh(); });
   window.addEventListener('fghlinks', refresh);
   if (window.FGHSync && FGHSync.onReady) FGHSync.onReady(refresh);
+  // the board pulled down: scores from your other devices and from linked players, asked for now (on every board: the die counts them all)
+  function allScores() { var m = {}; BOARDS.forEach(function (b) { (typeof ArcadeHi !== 'undefined' && ArcadeHi.board ? ArcadeHi.board(b.key) : []).forEach(function (r) { m[[b.key, r.name, r.score, r.date].join('|')] = 1; }); }); return m; }
+  if (window.FGHSync && FGHSync.isPin && FGHSync.isPin()) Kit.pull({ on: crt, move: sb, run: function () {
+    var was = allScores();
+    return FGHSync.freshNow().then(function (r) { refresh(); return { n: Object.keys(allScores()).filter(function (k) { return !was[k]; }).length, off: !r.ok }; });
+  } });
   var rzT = 0; window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { startArt(BOARDS[cur]); paintScores(BOARDS[cur]); }, 200); });
 
   var go = function () { show(cur, 0); run(); };

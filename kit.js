@@ -37,6 +37,7 @@
 //   Kit.rules()                                open the rules sheet
 //   Kit.cashOut(onClick, {label, tile})        the casino games' Cash out button (walk away with your money)
 //   Kit.marquee(host, {dir, speed, make}) -> {set(items)}   ticker strip: rolls on through new data, swipeable
+//   Kit.pull({on, move, can, not, run}) -> {stop}   pull down from the top of a page to check again (a die rolls in the gap)
 //   Kit.fitText(el, min)                       ease a one-line number or label down until it fits (no "…")
 //   Kit.music({search})                        the Music sheet (your Spotify: a playlist per game, search); Kit.spotifyOwns(id)
 //   Kit.offline()                              save everything on this device for offline (a flight); Kit.offlineTag()
@@ -8468,9 +8469,110 @@
     };
   }
 
+  // ── Kit.pull: pull down to check again ────────────────────────────────────────────
+  // Tim, 2026-12-31: "where appropriate can we include pull to refresh like on the home page? to check for open tables, etc?"
+  // Pulled down from the very top of a page, its content comes with the finger and a die rolls in the gap, turning gold once
+  // letting go will check. Let go, it tumbles while the page asks the network, and lands on the answer: gold pips for how many
+  // new things came in, a tick when nothing did, a gray crossed-out cloud when it couldn't reach anything, an arrow when a new
+  // version is on its way. No words (a screen reader hears them).
+  //   o: {on: element whose touches count (default the page), move: element(s) or fn that go down with the finger,
+  //       can: fn -> bool, not: selector left alone, run: fn -> Promise<{n: new things, off: couldn't reach, up: new version}>}
+  // Returns {stop}; it lets go of the page by itself once what it moves is gone.
+  var PULL_PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  function pullFace(v) {
+    if (typeof v === 'number') return v > 6 ? '<b>' + (v > 99 ? 99 : v) + '</b>' : '<span>' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return PULL_PIPS[v].indexOf(i) >= 0 ? '<u></u>' : '<s></s>'; }).join('') + '</span>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">' + { ok: '<path d="M19 7 10 17l-5-5"/>', up: '<path d="M12 19V6M6 11.5 12 5.500l6 6"/>', off: '<path d="M17 18.500H9A6 6 0 0 1 5.3 7.700M10 5.800a6 6 0 0 1 5.3 4.700H17a4 4 0 0 1 3.3 6.200M4 3l16 18"/>' }[v] + '</svg>';
+  }
+  function pull(o) {
+    var REST = 66, ARM = 58, MIN = 700, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var st = null, busy = false, dead = false, P = null, d = 0, raf = 0;
+    if (DEMO || IN_SHEET) return { stop: function () {} };
+    function moved() { var m = typeof o.move === 'function' ? o.move() : o.move; return [].concat(m || []).filter(function (n) { return n && n.isConnected; }); }
+    // from the very top only: nothing under the finger, nor the page, is scrolled down
+    function atTop(t) {
+      for (var n = t; n && n.nodeType === 1 && n !== doc.documentElement; n = n.parentElement) if (n.scrollTop > 0 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return false;
+      return (window.scrollY || 0) <= 0;
+    }
+    function mount() {
+      var m = moved()[0], r = m.getBoundingClientRect(), sides = [5, 2, 3, 4, 6];
+      var cube = el('div', { class: 'k-pull-d' }, ['front', 'right', 'left', 'top', 'bottom', 'back'].map(function (s, i) { return el('i', { class: 'f-' + s, html: pullFace(i ? sides[i - 1] : 1) }); }));
+      P = { el: el('div', { class: 'k-pull' + (calm ? ' calm' : ''), 'aria-hidden': 'true' }, [el('i', { class: 'k-pull-ring' }), el('div', { class: 'k-pull-h' }, [cube])]), cube: cube, rx: 0, ry: 0, y: Math.max(r.top + (parseFloat(getComputedStyle(m).paddingTop) || 0), 0), m: moved() };
+      P.el.style.left = r.left + r.width / 2 + 'px'; doc.body.appendChild(P.el);
+      root.classList.add('k-pulling');
+    }
+    function turn() { if (!calm) P.cube.style.transform = 'rotateX(-15deg) rotateY(-18deg) rotateX(' + P.rx.toFixed(1) + 'deg) rotateY(' + P.ry.toFixed(1) + 'deg)'; }
+    function put(y, ease) {
+      d = y;
+      P.m.forEach(function (n) { n.style.transition = ease ? 'translate ' + ease : 'none'; n.style.translate = y ? '0 ' + y.toFixed(1) + 'px' : ease ? '0 0' : ''; });
+      var k = Math.max(0, Math.min(1, (y - 12) / (ARM - 12)));
+      P.el.style.transition = ease ? 'transform ' + ease + ',opacity .2s' : 'none';
+      P.el.style.transform = 'translate(-50%,-50%) translateY(' + (P.y + y / 2 - 4).toFixed(1) + 'px) scale(' + (.35 + .65 * k).toFixed(3) + ')'; P.el.style.opacity = Math.min(1, k * 2.2).toFixed(2);
+    }
+    function away() {
+      var p = P; if (!p) return;
+      put(0, calm ? '.2s linear' : '.4s cubic-bezier(.2,.9,.25,1)');
+      setTimeout(function () { p.m.forEach(function (n) { n.style.transition = ''; n.style.translate = ''; }); p.el.remove(); if (P === p) P = null; busy = false; root.classList.remove('k-pulling'); try { window.dispatchEvent(new CustomEvent('kit-pull-end')); } catch (e) {} }, 420);
+    }
+    function say(t) { var s = doc.getElementById('k-pull-say'); if (!s) { s = el('div', { id: 'k-pull-say', class: 'sr-only', role: 'status' }); doc.body.appendChild(s); } s.textContent = t; }
+    function land(v) {
+      cancelAnimationFrame(raf);
+      var face = v.n > 0 ? v.n : v.off ? 'off' : v.up ? 'up' : 'ok', kind = v.n > 0 || (v.up && !v.off) ? 'new' : v.off ? 'off' : 'ok';
+      P.cube.firstChild.innerHTML = pullFace(face); P.el.classList.remove('arm', 'go'); P.el.classList.add('is-' + kind);
+      say(v.n > 0 ? v.n + ' new' : v.off ? 'Couldn’t check. Look at your connection.' : v.up ? 'A new version is on its way' : 'Nothing new');
+      if (calm) turned(); else {
+        // on from where the tumble has got to, forward, to the front face
+        P.rx = -360 * Math.ceil((-P.rx + 200) / 360); P.ry = 360 * Math.ceil((P.ry + 120) / 360);
+        P.cube.style.transition = 'transform .56s cubic-bezier(.2,1.25,.4,1)'; turn(); setTimeout(turned, 430);
+      }
+      function turned() { if (!P) return; P.el.classList.add('down'); haptic(kind === 'new' ? 'success' : kind === 'off' ? 'error' : 'light'); setTimeout(away, kind === 'ok' ? 800 : 1150); }
+    }
+    function check() {
+      busy = true; P.el.classList.add('arm', 'go'); put(REST, calm ? '.15s linear' : '.32s cubic-bezier(.3,1.5,.5,1)'); sfx('roll'); haptic('medium'); say('Checking');
+      var t0 = performance.now(), last = t0;
+      if (!calm) (function spin(t) { var dt = Math.min(50, Math.max(0, (t || last) - last)); last = t || last; P.rx -= dt * .62; P.ry += dt * .37; turn(); raf = requestAnimationFrame(spin); })();
+      var late = new Promise(function (r) { setTimeout(function () { r({ off: 1 }); }, 12000); });
+      Promise.race([Promise.resolve().then(o.run), late]).catch(function (e) { console.warn('[pull]', e); return { off: 1 }; }).then(function (v) {
+        setTimeout(function () { if (P) land(v || {}); }, Math.max(0, MIN - (performance.now() - t0)));
+      });
+    }
+    function start(e) {
+      st = null; if (dead) return;
+      if (!moved().length) { if (!P && o.on == null) stop(); return; }
+      var t = e.target; if (busy || P || e.touches.length > 1 || !t || !t.closest || (o.can && !o.can()) || t.closest('input,textarea,select,.k-scrim,.gbar' + (o.not ? ',' + o.not : '')) || doc.querySelector('.k-scrim')) return;
+      // (on a page of its own: a finger on what it moves, or on the bare page round it)
+      if (o.on == null && !moved().some(function (n) { return n.contains(t) || t.contains(n); })) return;
+      st = { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false, arm: false };
+    }
+    function move(e) {
+      if (!st) return;
+      if (e.touches.length > 1 || !moved().length) { if (st.on) away(); st = null; return; }
+      var dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
+      if (!st.on) {
+        if (Math.abs(dx) + Math.abs(dy) < 6) return;
+        if (dy <= Math.abs(dx) * 1.2 || !atTop(e.target) || (o.can && !o.can())) { st = null; return; }
+        st.on = true; st.y += dy; dy = 0; mount();
+      }
+      if (e.cancelable) e.preventDefault();
+      var y = dy > 0 ? 132 * (1 - Math.exp(-dy / 172)) : 0, arm = y >= ARM;
+      P.rx = -y * 2.7; P.ry = y * .15; turn(); put(y);
+      if (arm !== st.arm) { st.arm = arm; P.el.classList.toggle('arm', arm); haptic('light'); if (arm) sfx('tick', .5); }
+    }
+    function end(e) {
+      if (!st) return; var s = st; st = null;
+      if (!s.on || !P) return;
+      if (s.arm && e.type === 'touchend') check(); else { busy = true; away(); }
+    }
+    var on = o.on || doc;
+    on.addEventListener('touchstart', start, { passive: true });
+    on.addEventListener('touchmove', move, { passive: false });
+    on.addEventListener('touchend', end); on.addEventListener('touchcancel', end);
+    function stop() { dead = true; st = null; on.removeEventListener('touchstart', start); on.removeEventListener('touchmove', move); on.removeEventListener('touchend', end); on.removeEventListener('touchcancel', end); }
+    return { stop: stop };
+  }
+
   window.Kit = {
     netTurns: netTurns, netQuit: netQuit, away: away, awayNote: awayNote, awayFace: awFace, awaySeat: awaySeat, turnsMark: turnsMark, turnBanner: turnBanner, turnBadge: turnBadge, badgeAsk: badgeAsk, notify: notifySheet, notifyStatus: notifyStatus, inbox: inboxSheet, inboxNew: inboxNew,
-    marquee: marquee, glide: glide, init: init, keepAwake: keepAwake, setup: setup, cashOut: cashOutBtn, fitText: fitText, modes: modes, depth: depth, win: win, winClear: winPeekClear, sheet: sheet, confirm: confirmSheet, toast: toast, callout: callout, moment: moment,
+    pull: pull, marquee: marquee, glide: glide, init: init, keepAwake: keepAwake, setup: setup, cashOut: cashOutBtn, fitText: fitText, modes: modes, depth: depth, win: win, winClear: winPeekClear, sheet: sheet, confirm: confirmSheet, toast: toast, callout: callout, moment: moment,
     confetti: confetti, sfx: sfx, _sounds: soundsLoaded, haptic: haptic, card: card, joker: joker, cardFace: cardFace, die: die, color: playerColor, el: el, esc: esc, poss: poss, icon: icon, catName: catName, avatar: { el: avEl, fill: avFill, html: avHTML, color: avColor, edit: avatarEdit, has: function (n) { return !!avRec(n); } },
     defaults: { sheet: defaultsSheet, get: setupSaved }, setupPage: function (g) { return g && g.play && SETUP_PAGES.indexOf(g.play) >= 0 ? g.play : null; }, prefs: function () { defaultsSheet(); }, homeSheet: homeSheet, sortCat: sortCat, timerSheet: timerSheet, timerStatus: timerStatus, homeStatus: homeStatus, playTime: playTimeSheet, playToday: playToday, playing: playing, cats: catsOrdered, catOn: catOn, timer: { get: timerGet, set: timerSet }, dragGrip: dragGrip, gameOn: gameOn, family: familySheet, familyStatus: famStatus, kids: { open: kidSheet, setup: parentSetup, request: parentReqSheet },
     initials: { of: iniOf, set: iniSet }, player: curPlayer, players: function () { return curPlayers.slice(); },
