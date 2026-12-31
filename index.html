@@ -1291,10 +1291,12 @@ html.bk{--tabg:#1d1940;--tabi:var(--ink);}
 @media (max-width:380px){.filters .srow{gap:7px;} .search .input{padding-left:34px;} .search svg{left:10px;width:18px;height:18px;} .secb{min-width:54px;padding:0 6px;gap:3px;}}
 @media (min-width:640px){.secb{padding:0 14px;gap:8px;} .secb:not(.on) > b{display:inline;}}
 /* the puzzles at the bar's left end and Surprise at its right are a picture alone, square (Tim, 2026-12-31: an icon for the
-   daily puzzles "to the left of search and reduce surprise to just the symbol"). A tick when today's are done */
+   daily puzzles "to the left of search and reduce surprise to just the symbol"). Under the piece, how many of
+   today's are done, as on the drawer's tile ("add a count to the puzzles icon"); all of them, and it is a tick on green */
 .filters .srow :is(.surprise,.pzb){width:50px;min-width:50px;padding:0;justify-content:center;} .filters .srow .surprise .d .ico{width:23px;height:23px;}
-:root .secb.pzb{background:#8fd0ff;color:#0b0a1a;} .secb.pzb > .ico:last-of-type{width:25px;height:25px;} .pzb[hidden]{display:none;}
-.pzb .ok{position:absolute;right:-5px;top:-6px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#3ddc84;color:#0b0a1a;box-shadow:0 0 0 2px #0b0a1a;} .pzb .ok .ico{width:12px;height:12px;stroke-width:4;}
+:root .secb.pzb{background:#8fd0ff;color:#0b0a1a;} .pzb[hidden]{display:none;}
+.filters .srow .pzb{flex-direction:column;gap:1px;padding-bottom:3px;} .secb.pzb > .ico:last-of-type{width:22px;height:22px;} .pzb > span{font:800 .7rem/1 var(--display);letter-spacing:-.01em;}
+:root .secb.pzb.done{background:#5be38c;}
 @media (max-width:380px){.filters .srow :is(.surprise,.pzb){width:46px;min-width:46px;}} @media (max-width:350px){.secb:not(.pzb):not(.on) > .ico:last-of-type{display:none;} .secb:not(.pzb){min-width:46px;} .search .input{padding-left:30px;padding-right:2px;}}
 /* the ways to play, a picture each, and the daily puzzles at the row's end */
 .ways{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:2px 6px 4px 0;}
@@ -1983,6 +1985,9 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
 
   // ── Render ────────────────────────────────────────────────────────────────
   // Daily puzzles: under Surprise, as tall as the chips, with how many of today's are done
+  var dayOf = 0;   // (the day the counts are for: a home screen left open overnight starts again at 0)
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && dayOf && window.Daily && Daily.localDay() !== dayOf) render(); });
+  setInterval(function () { if (!document.hidden && dayOf && window.Daily && Daily.localDay() !== dayOf) render(); }, 60000);
   function renderDaily() {
     var b = $('dlbtn'), pz = $('pzbtn'); if (!b) return;
     if (!window.Daily || (Kit.catOn && !Kit.catOn('puzzle'))) { b.hidden = pz.hidden = true; return; }   // (Puzzles & Words switched off: no daily button)
@@ -1994,7 +1999,8 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     b.onclick = pz.onclick = function () { Kit.sfx('tap'); Kit.haptic('light'); Daily.open(); };
     // (and at the left end of the bar, in reach with the drawer shut)
     pz.hidden = false; pz.setAttribute('aria-label', b.getAttribute('aria-label'));
-    pz.innerHTML = Kit.icon('jigsaw') + (c.total && c.done >= c.total ? '<span class="ok">' + Kit.icon('check') + '</span>' : '');
+var all = c.total > 0 && c.done >= c.total; pz.classList.toggle('done', all); dayOf = Daily.localDay();
+    pz.innerHTML = Kit.icon(all ? 'check' : 'jigsaw') + '<span>' + c.done + '/' + c.total + '</span>';
   }
   // ── The bar at the top: daily puzzles, search, how many are playing, Surprise ── (Tim, 2026-12-30: "search needs to always stay on the
   // home screen") The people button wears the number chosen and opens its row of numbers under the bar.
