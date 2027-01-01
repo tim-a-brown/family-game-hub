@@ -10,7 +10,7 @@
 // the first visit. Total cache size ~3-5MB.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'v1148-2026-12-31-weigh-in-offline';
+const CACHE_VERSION = 'v1149-2026-12-31-cards-offline';
 // Preview channels (familygames-da3e5--name-xyz.web.app) and local testing: pages and code always from the network
 const PREVIEW = self.location.hostname.includes('--') || /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const CACHE_NAME = 'game-night-' + CACHE_VERSION;
@@ -27,6 +27,7 @@ const PRECACHE_URLS = [
   '/spotify.js',
   '/spotify.html',
   '/kit.js',
+  '/cards.js',
   '/osk-swipe.js',          // swipe typing on the Kit keyboard, and its words
   '/data/swipe-words.js',
   '/ai-pass.js',
@@ -490,6 +491,7 @@ const PRECACHE_URLS = [
   '/games/waxpack/finish.js',
   '/games/waxpack/finish.css',
   '/games/waxpack/art/index.js',
+  '/games/waxpack/art/goudey38/heads.js',
   '/games/axisallies-score.html',
   '/games/marblesolitaire.html',
   '/games/farkle.html',
