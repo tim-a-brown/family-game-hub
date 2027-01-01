@@ -353,16 +353,17 @@ var GameIcon = (function () {
         circ(12, 6.4, 2.5, B, ' stroke="' + K + '" stroke-width="1.1"') + circ(11.2, 5.6, .8, W, ' opacity=".7"') +
         circ(20.6, 19.6, 1.3, W, ' stroke="' + K + '" stroke-width="1"') + circ(22.4, 22, .8, W, ' stroke="' + K + '" stroke-width=".9"');
     },
-    wisecrackers: function () {   // a round snack cracker laughing at its own joke, with a wedge of cheese
-      var d = '', i, a; for (i = 0; i <= 22; i++) { a = i * 2 * Math.PI / 22; d += (i ? 'A1.7 1.7 0 0 1 ' : 'M') + (10.6 + Math.cos(a) * 9.3).toFixed(2) + ' ' + (10.6 + Math.sin(a) * 9.3).toFixed(2); }
-      return path(d + 'Z', '#f4b84e', ' stroke="' + K + '" stroke-width="1.3" stroke-linejoin="round"') + circ(7.4, 8, 1.5, K) + circ(13.8, 8, 1.5, K) + path('M5.4 11.6h10.4c0 3.6-2.2 5.6-5.2 5.6s-5.2-2-5.2-5.6z', K) + path('M7.6 15.8c1.6-1.5 4.4-1.5 6 0-1.7 1.9-4.3 1.9-6 0z', R) +
-        circ(10.6, 3.6, .7, '#b9772a') + path('M12.6 22.4l9-7.4c1.5 2 1.9 4.6 1.6 7.4z', Y, ' stroke="' + K + '" stroke-width="1.2" stroke-linejoin="round"') + circ(20.4, 19.9, 1.1, O);
+    wisecrackers: function () {   // a square snack cracker with a wavy edge, laughing at its own joke (Tim's pick, 2026-12-31)
+      var d = 'M3 3', i, q = 'A2.52 2.52 0 0 1 ';
+      for (i = 1; i <= 4; i++) d += q + (3 + 4.5 * i) + ' 3'; for (i = 1; i <= 4; i++) d += q + '21 ' + (3 + 4.5 * i);
+      for (i = 1; i <= 4; i++) d += q + (21 - 4.5 * i) + ' 21'; for (i = 1; i <= 4; i++) d += q + '3 ' + (21 - 4.5 * i);
+      return path(d + 'Z', '#f4b84e', ' stroke="' + K + '" stroke-width="1.5" stroke-linejoin="round"') + circ(8.3, 8.6, 1.7, K) + circ(15.7, 8.6, 1.7, K) +
+        path('M6 12.4h12c0 4.2-2.5 6.6-6 6.6s-6-2.4-6-6.6z', K) + path('M8.6 17.7c1.8-1.7 5-1.7 6.8 0-1.9 1.7-4.9 1.7-6.8 0z', R);
     },
-    weighoff: function () {   // a beam that has tipped, with a weight hanging from each end
-      var s = ' stroke="' + K + '" stroke-width="1.2" stroke-linejoin="round"';
-      return path('M12 7l3.4 14.5H8.6z', '#a8672f', s) + line('M4.4 6.5v3', K, 1.6) + line('M18.6 9v3', K, 1.6) +
-        '<g transform="rotate(11 12 7)">' + rect(1.4, 4.6, 21.2, 4.6, 2.3, Y, s) + circ(12, 6.9, 1.4, R, s) + '</g>' +
-        circ(4.4, 11.4, 2.7, W, s) + path('M16.8 12.2h3.6l1.7 6.4h-7z', '#2fb5a8', s);
+    weighoff: function () {   // a pin on the notched beam, with the number it is on (Tim's pick, 2026-12-31)
+      var s = ' stroke="' + K + '" stroke-width="1.5" stroke-linejoin="round"';
+      return rect(.8, 17.2, 22.4, 5.2, 2.2, Y, s) + line('M4.6 19v1.6M8.2 19v1.6M19.4 19v1.6', K, 1.3) +
+        path('M14 18.6C10.6 14.6 7.4 12 7.4 8a6.6 6.6 0 0 1 13.2 0c0 4-3.2 6.6-6.6 10.6z', R, s) + txt('7', 9, W, 8.3, 14);
     },
     madlibs: function (c) { return line('M3 6h18M3 12h7M3 18h12', K, 2) + line('M12.5 12.5h8', c, 2.6) + path('M16.5 21.5l1-3.4 4.6-4.6a1.5 1.5 0 0 1 2.1 2.1l-4.6 4.6z', O); },
     riddlestories: function (c) { return circ(10, 10, 6.5, 'none', ' stroke="' + K + '" stroke-width="2.4"') + line('M15 15l6.5 6.5', K, 3) + txt('?', 9, c, 10.3, 10); },
@@ -583,8 +584,8 @@ var GameIcon = (function () {
     sudoku: [1, 1, 23, 23], memorymatch: [1.4, 3.2, 23.4, 19.8], mahjong: [2.2, 1.4, 21, 23.2], mathpuzzles: [1.8, 1.8, 22.2, 21.8], mazes: [1, -0.4, 23, 24.4], mysteries: [2.6, 2.6, 22.4, 22.4],
     logicgrid: [2.4, 2.4, 21.6, 21.6], truthlies: [0.4, 4.4, 23.6, 21.6], ciphers: [4.4, 1.6, 19.6, 21.6], riddles: [3.8, 0.8, 20.2, 23.2], flashcards: [1.2, 1.2, 22.8, 21.8], wordle: [1, 1, 23, 23],
     spellingbee: [2.4, 0.8, 21.6, 23.2], crossword: [1.4, 1.4, 23, 23], boggle: [1.4, 1.4, 22.6, 22.6], hangman: [2, 1.4, 19.4, 23], wordscramble: [2.2, 2.8, 21.8, 20.4], wordsearch: [1.2, 0.4, 23.6, 22.4],
-    arrowjam: [2.2, -0.2, 22.8, 22.8], trivia: [6.6, 3.8, 17.4, 21.4], wouldyourather: [1.4, 3.2, 22.2, 20.8], applestoapples: [4.4, 2, 19.6, 21], mindmeld: [1.8, 1.2, 23.8, 23.4], wisecrackers: [0.2, 0, 24, 23],
-    weighoff: [1, 2.4, 23.2, 22.2], madlibs: [2, 5, 24.6, 21.6], bingo: [2, 2, 22, 22], riddlestories: [2.2, 2.2, 23, 23], conversation: [2.4, 9.4, 21.6, 14.6], minigolf: [4, 1.6, 20, 23],
+    arrowjam: [2.2, -0.2, 22.8, 22.8], trivia: [6.6, 3.8, 17.4, 21.4], wouldyourather: [1.4, 3.2, 22.2, 20.8], applestoapples: [4.4, 2, 19.6, 21], mindmeld: [1.8, 1.2, 23.8, 23.4], wisecrackers: [0.3, 0.3, 23.7, 23.7],
+    weighoff: [0, 0.6, 24, 23.2], madlibs: [2, 5, 24.6, 21.6], bingo: [2, 2, 22, 22], riddlestories: [2.2, 2.2, 23, 23], conversation: [2.4, 9.4, 21.6, 14.6], minigolf: [4, 1.6, 20, 23],
     blackjack: [3, 0.2, 21, 23.8], poker: [-1.4, 2, 24.8, 22.6], roulette: [2, 2, 22, 22], slots: [1.6, 1.6, 23.4, 23.6], craps: [0.8, 5.4, 23, 18.6], baccarat: [3, 0.2, 21, 23.8],
     horserace: [0, -1, 24, 25], stocks: [1.4, 2.8, 23, 22], sportsbook: [1.8, 3.4, 23, 22.8], threecardpoker: [0.6, 4, 23.4, 19.8], paigow: [1.8, 1.8, 22.2, 22.2], tetris: [3.8, 1.8, 23.6, 22.6],
     tetrinet: [1.8, 3, 22, 23], snake: [2, 7, 22, 19.4], pacman: [-0.8, 3, 24, 21], donkeykong: [1, 2, 23, 19], breakout: [1, 1.8, 23, 22.4], flappybird: [3.4, 0, 22, 24],

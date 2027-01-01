@@ -14279,7 +14279,7 @@ html.lc-dk .lp-panel .dk-log .logbox{flex:1;min-height:0;overflow:hidden;backgro
       wrap.appendChild(el('button', { type: 'button', class: 'btn btn-primary btn-block', text: 'Go to the home screen', onclick: function () { Kit.home(); } }));
       return;
     }
-    wrap.appendChild(mineBox('Your games'));
+    var mines = mineBox('Your games'); wrap.appendChild(mines);
     wrap.appendChild(el('p', { class: 'net-note', text: 'Each of you plays on your own device with your own deck, like sitting across the table. One of you opens a table; the other joins it. You don’t both need to be here at once: games stay open, so take your turn when you can and come back any time, on any device signed in with your PIN.' }));
     wrap.appendChild(libLine());
     var me = netMe(), seats = el('div', { class: 'stack' });
@@ -14321,14 +14321,23 @@ html.lc-dk .lp-panel .dk-log .logbox{flex:1;min-height:0;overflow:hidden;backgro
     var joinBtn = function (code) { return function (e) { var b = e.currentTarget; netAct(b, 'Joining…', function () { return netJoin(typeof code === 'function' ? code() : code, me); }); }; };
     wrap.appendChild(el('div', { class: 'net-join' }, [code, el('button', { type: 'button', class: 'btn btn-soft', text: 'Join with code', onclick: joinBtn(function () { return code.value; }) })]));
     window.scrollTo(0, 0);
+    // pulled down: the tables and your games, asked of the server now (the first time, when they couldn't be reached at all: from the start)
+    var again = null;
+    Kit.pull({ move: wrap, can: function () { return ui.screen === 'lobby' && rooms.isConnected; }, run: function () {
+      return netDb().then(function () {
+        if (!again) { if (ui.screen === 'lobby' && rooms.isConnected) showLobby(); return { n: 0 }; }
+        var m2 = mineBox('Your games'); mines.replaceWith(m2); mines = m2; return again();
+      });
+    } });
     netDb().then(function (db) {
       if (ui.screen !== 'lobby' || !rooms.isConnected) return;
-      var paintN = 0;
-      NET.lobbyOff = roomCol(db).where('status', '==', 'waiting').limit(40).onSnapshot(function (qs) {
+      var paintN = 0, shown = {}, came = 0, q = roomCol(db).where('status', '==', 'waiting').limit(40);
+      function listed(qs) {
         if (!rooms.isConnected) { lobbyOff(); return; }
         var n = ++paintN;
-        netWhose(netRooms(qs)).then(function (list) {
+        return netWhose(netRooms(qs)).then(function (list) {
           if (n !== paintN || !rooms.isConnected) return;
+          list.forEach(function (r) { if (!shown[r.code]) { shown[r.code] = 1; came++; } });
           var mine = list.filter(function (r) { return r.who; }), rest = list.filter(function (r) { return !r.who; });
           pals.innerHTML = '';
           if (mine.length) {
@@ -14344,7 +14353,9 @@ html.lc-dk .lp-panel .dk-log .logbox{flex:1;min-height:0;overflow:hidden;backgro
               el('button', { type: 'button', class: 'btn btn-primary btn-sm', text: 'Join', onclick: joinBtn(r.code) })]));
           });
         });
-      }, function (e) { rooms.innerHTML = ''; rooms.appendChild(el('p', { class: 'net-note', text: 'Couldn’t reach the tables: ' + (e.message || e) })); });
+      }
+      again = function () { came = 0; return q.get({ source: 'server' }).then(listed).then(function () { return { n: came }; }); };
+      NET.lobbyOff = q.onSnapshot(listed, function (e) { rooms.innerHTML = ''; rooms.appendChild(el('p', { class: 'net-note', text: 'Couldn’t reach the tables: ' + (e.message || e) })); });
       setTimeout(maybeNewPack, 900);
     }).catch(function (e) { rooms.innerHTML = ''; rooms.appendChild(el('p', { class: 'net-note', text: 'Couldn’t reach the tables: ' + (e.message || e) })); });
   }

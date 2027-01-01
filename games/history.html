@@ -240,6 +240,11 @@ Kit.loadHistView().then(function () { if (window.HistView) HistView.ready = true
 window.addEventListener('fghlinks', function () { if (!selecting) paint(); });
 document.addEventListener('fghsync:updated', function () { if (!selecting) paint(); });
 if (window.FGHSync && FGHSync.linkPoll) FGHSync.linkPoll(true);
+// pulled down: games from your other devices and from linked players, asked for now
+if (window.FGHSync && FGHSync.isPin && FGHSync.isPin()) Kit.pull({ move: app, can: function () { return !selecting; }, run: function () {
+  var was = {}; rows().forEach(function (r) { was[r.key + '|' + r.id] = 1; });
+  return FGHSync.freshNow().then(function (r) { if (!selecting) paint(); return { n: rows().filter(function (x) { return !was[x.key + '|' + x.id]; }).length, off: !r.ok }; });
+} });
 </script>
 </body>
 </html>

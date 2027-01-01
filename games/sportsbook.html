@@ -2511,6 +2511,20 @@ html.sb-desk .sd-l{view-transition-name:sb-book;} html.sb-desk .sd-b{view-transi
       return gradeAll();
     }).then(paintMoney);
   }
+  // pulled down: the scores and lines this page shows (and your open bets' games), asked for now; the pips are games that moved on
+  Kit.pull({ move: function () { return dom.body; }, can: function () { return !!dom.main && (view !== 'sq' || (SQ && !SQ.busy())); }, run: function () {
+    if (navigator.onLine === false) return { off: 1 };
+    var lgs = view === 'bets' ? openBets().reduce(function (a, t) { t.legs.forEach(function (l) { if (a.indexOf(l.lg) < 0 && LG[l.lg]) a.push(l.lg); }); return a; }, []) : view === 'sq' ? ['nfl'] : tab === 'my' ? favs.map(function (f) { return f.lg; }) : [tab];
+    lgs = lgs.filter(function (x, i) { return lgs.indexOf(x) === i && lgOn(x); });
+    var mark = function () { var m = {}; lgs.forEach(function (lg) { (BOARD[lg] && BOARD[lg].games || []).forEach(function (g) { m[g.id] = [g.state, g.home && g.home.score, g.away && g.away.score].join(); }); }); return m; }, was = mark();
+    return Promise.all(lgs.map(function (lg) { return loadLeague(lg, true); })).then(function () {
+      if (view === 'board' && dom.holder && dom.holder.parentNode === dom.body) drawGames(dom.holder, lgs);
+      if (view === 'sq') return SQ.refresh().then(function () { if (view === 'sq' && !SQ.busy()) SQ.paint(dom.body); });
+    }).then(gradeAll).then(function () {
+      paintMoney(); var now = mark();
+      return { n: Object.keys(now).filter(function (k) { return was[k] !== undefined && was[k] !== now[k]; }).length, off: lgs.some(function (lg) { return BOARD[lg] && BOARD[lg].err; }) };
+    });
+  } });
   // ── The tickers ───────────────────────────────────────────────────────────
   // Top: the 25 biggest games in the country right now (from yesterday to the next few days), the way a sports channel
   // would rank them: the league, the playoffs, national TV, top-25 college teams, and live games and today's first.

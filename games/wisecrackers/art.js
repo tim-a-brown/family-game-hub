@@ -1,105 +1,85 @@
 // Wisecrackers: the drawings (all SVG text). WiseArt.char(look, color, mood): a snack with a face, in 0 0 100 112;
-// WiseArt.cheese(mood): the Big Cheese, who hosts; WiseArt.cracker(): the big cracker a punchline is printed on.
+// WiseArt.cheese(mood): the Big Cheese, who hosts; WiseArt.crackerBg(w, h): the big cracker a punchline is printed on.
+// Drawn with the pen of couch/ink.js (Tim, 2026-12-31: "make the wisecrackers graphics more professional and friendly/fun
+// without making them busy"): the snack keeps its own food color and one or two marks that say what it is; the player's color
+// is on the sleeves, the legs and the sneakers.
 (function () {
   'use strict';
-  var K = '#2a1410', LOOKS = [], uid = 0;
-  function p(d, f, x) { return '<path d="' + d + '" fill="' + f + '"' + (x || '') + '/>'; }
-  function c(x, y, r, f, e) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (e || '') + '/>'; }
-  var O = ' stroke="' + K + '" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"';
-  function holes(l, f) { return l.map(function (h) { return c(h[0], h[1], 1.7, f || '#a8641f'); }).join(''); }
+  var K = '#43262b', uid = 0, I = window.CouchInk(K, { eye: 'wk-e' }), p = I.p, c = I.c, r = I.r, el = I.el, ln = I.ln, sw = I.sw, shade = I.shade, solid = I.solid, limb = I.limb, glove = I.glove, eyes = I.eyes, brows = I.brows, mouth = I.mouth;
+  function dots(l, f, z) { return l.map(function (h) { return c(h[0], h[1], z || 2.300, f, ''); }).join(''); }
+  function seeds(l) { return l.map(function (h, i) { return el(h[0], h[1], 3, 1.700, h[3] || '#fff3d2', ' transform="rotate(' + h[2] + ' ' + h[0] + ' ' + h[1] + ')"'); }).join(''); }
   // a scalloped edge round a box (n bumps to a side) or round a circle
   function scallopBox(x, y, w, h, n) { var d = 'M' + x + ' ' + y, i, s = w / n, t = h / n, r = s / 2 * 1.06, q = t / 2 * 1.06; for (i = 1; i <= n; i++) d += 'A' + r + ' ' + r + ' 0 0 1 ' + (x + s * i) + ' ' + y; for (i = 1; i <= n; i++) d += 'A' + q + ' ' + q + ' 0 0 1 ' + (x + w) + ' ' + (y + t * i); for (i = 1; i <= n; i++) d += 'A' + r + ' ' + r + ' 0 0 1 ' + (x + w - s * i) + ' ' + (y + h); for (i = 1; i <= n; i++) d += 'A' + q + ' ' + q + ' 0 0 1 ' + x + ' ' + (y + h - t * i); return d + 'Z'; }
   function scallopRound(cx, cy, r, n) { var d = '', a, i, k = 2 * Math.PI / n, b = r * k / 2 * 1.08; for (i = 0; i <= n; i++) { a = i * k; var x = (cx + Math.cos(a) * r).toFixed(1), y = (cy + Math.sin(a) * r).toFixed(1); d += i ? 'A' + b.toFixed(1) + ' ' + b.toFixed(1) + ' 0 0 1 ' + x + ' ' + y : 'M' + x + ' ' + y; } return d + 'Z'; }
 
-  // body, where the face sits (x, y, size), where the arms start (left x, right x, y), where the legs start
-  LOOKS = [
-    { b: p(scallopBox(22, 20, 56, 56, 6), '#f6cf7e', O) + p('M27 27h46v8H27z', '#fff', ' opacity=".28"') + holes([[32, 30], [50, 28], [68, 30], [30, 68], [50, 71], [70, 68]]), f: [50, 47, 1], a: [19, 81, 52], l: 78 },
-    { b: p(scallopRound(50, 48, 28, 18), '#eebb5c', O) + c(50, 48, 23, 'none', ' stroke="#d9983a" stroke-width="2"') + holes([[50, 26], [36, 31], [64, 31], [31, 62], [69, 62], [50, 70]]), f: [50, 47, 1], a: [19, 81, 52], l: 77 },
-    { b: '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="z" d="M37 76 66 41C78 24 59 13 50 27 41 13 22 24 34 41L63 76M28 62c-9-16-9-34 5-42M72 62c9-16 9-34-5-42" stroke="' + K + '" stroke-width="17"/><path d="M37 76 66 41C78 24 59 13 50 27 41 13 22 24 34 41L63 76M28 62c-9-16-9-34 5-42M72 62c9-16 9-34-5-42" stroke="#b8672a" stroke-width="10.5"/></g>' + c(50, 50, 19, '#b8672a', O) + [[30, 24], [70, 24], [21, 44], [79, 44], [42, 20], [58, 20], [37, 72], [63, 72]].map(function (h) { return '<rect x="' + (h[0] - 1.6) + '" y="' + (h[1] - 1.6) + '" width="3.4" height="3.4" rx=".8" fill="#fff"/>'; }).join(''), f: [50, 50, .8], a: [15, 85, 50], l: 79 },
-    { b: p('M50 13c3 0 5 1 7 4l29 50c3 6 0 11-7 11H21c-7 0-10-5-7-11l29-50c2-3 4-4 7-4z', '#f7b733', O) + p('M50 20 26 62c10-4 14-14 24-42z', '#fff', ' opacity=".25"') + [[34, 71, '#d6502c'], [66, 71, '#6a8f2d'], [50, 26, '#d6502c'], [72, 62, '#d6502c'], [27, 65, '#6a8f2d']].map(function (h) { return c(h[0], h[1], 2, h[2]); }).join(''), f: [50, 53, 1], a: [22, 78, 58], l: 79 },
-    { b: p('M26 60c-12-4-12-22 2-24 0-14 18-20 25-10 12-8 28 4 21 17 13 5 8 24-5 23-3 13-20 14-25 5-8 6-19 0-18-11z', '#fff3cf', O) + p('M32 42c4-8 12-10 16-4M58 34c6-3 12 1 11 7M34 62c3 5 9 6 12 2', 'none', ' stroke="#e6c05a" stroke-width="3" stroke-linecap="round"') + c(28, 52, 4, '#f3d06a'), f: [50, 49, .95], a: [19, 80, 55], l: 77 },
-    { b: p('M30 76c-14-10-12-34 4-50 12-12 32-14 38-3 5 10-8 13-12 22-5 11 0 20-8 28-7 7-16 7-22 3z', '#ff9a1f', O) + p('M34 30c8-8 18-12 26-10M27 50c1-6 3-10 6-14', 'none', ' stroke="#ffc861" stroke-width="4" stroke-linecap="round"') + [[33, 66], [44, 70], [40, 26], [60, 28], [28, 44]].map(function (h) { return c(h[0], h[1], 1.8, '#d96a00'); }).join(''), f: [44, 48, .92], a: [18, 66, 56], l: 78 },
-    { b: p('M36 16c-1-10 29-10 28 0l2 54c1 12-33 12-32 0z', '#d9933f', O) + p('M40 22c6-4 14-4 20 0M39 72c6 4 16 4 22 0', 'none', ' stroke="#f3c57d" stroke-width="4" stroke-linecap="round"') + [[42, 14], [54, 11], [60, 17], [42, 66], [58, 68]].map(function (h) { return '<ellipse cx="' + h[0] + '" cy="' + h[1] + '" rx="2.2" ry="1.3" fill="#fff6dc" transform="rotate(30 ' + h[0] + ' ' + h[1] + ')"/>'; }).join(''), f: [50, 42, .9], a: [32, 68, 50], l: 78 },
-    { b: p('M36 21h28c5 0 7 2 10 6l9 15c3 5 3 8 0 13l-9 15c-3 4-5 6-10 6H36c-5 0-7-2-10-6l-9-15c-3-5-3-8 0-13l9-15c3-4 5-6 10-6z', '#fbe3ab', O) + p('M37 27h26l6 6H31z', '#fff', ' opacity=".5"') + holes([[36, 66], [50, 69], [64, 66]], '#c79a52') + p('M20 48h5M75 48h5', 'none', ' stroke="#d9b36b" stroke-width="3" stroke-linecap="round"'), f: [50, 46, 1], a: [18, 82, 53], l: 78 },
-    { b: '<rect x="25" y="12" width="50" height="65" rx="6" fill="#c07a37"' + O + '/>' + p('M25 62h50M50 62v15', 'none', ' stroke="#8a4f1c" stroke-width="2.4" stroke-dasharray="3 3"') + '<rect x="29" y="16" width="42" height="7" rx="3" fill="#fff" opacity=".18"/>' + holes([[34, 20], [50, 19], [66, 20], [33, 69], [42, 70], [58, 70], [67, 69]], '#7d4516'), f: [50, 42, 1], a: [22, 78, 50], l: 79 },
-    { b: c(50, 48, 30, '#d58a3a', O) + c(50, 48, 25, 'none', ' stroke="#eebb76" stroke-width="2.6"') + [[34, 28, 20], [50, 23, -10], [66, 28, 40], [28, 62, 10], [72, 62, -30], [40, 71, 0], [61, 71, 25]].map(function (h, i) { return '<ellipse cx="' + h[0] + '" cy="' + h[1] + '" rx="2.7" ry="1.6" fill="' + (i % 2 ? '#2a1c14' : '#fff4d8') + '" transform="rotate(' + h[2] + ' ' + h[0] + ' ' + h[1] + ')"/>'; }).join('') + c(50, 48, 18, '#e9ad62'), f: [50, 47, .92], a: [18, 82, 53], l: 78 },
-    { b: p(scallopRound(50, 47, 28, 12), '#fffaf0', O) + '<path d="M22 56h56v15c-14 9-42 9-56 0z" fill="#20402f"' + O + '/>' + [[38, 27], [50, 24], [62, 27], [31, 38], [69, 38]].map(function (h) { return c(h[0], h[1], 2.4, '#e9ddc4'); }).join(''), f: [50, 43, .92], a: [18, 82, 56], l: 77 },
-    { b: p('M17 40c2-20 24-28 42-24 20 4 28 18 24 34-4 18-24 28-42 24C24 70 15 58 17 40z', '#ffd85c', O) + p('M24 34c12-7 40-8 54 2M20 50c14 7 44 8 60 1M28 65c12 5 28 5 40-1', 'none', ' stroke="#e9ac22" stroke-width="3" stroke-linecap="round"'), f: [50, 45, 1], a: [16, 83, 52], l: 76 }
+  // The twelve. b: the body; f: where the face goes (x, y, size); a: where the arms start (left x, right x, y); l: where the
+  // legs start; b0: no room over the eyes for eyebrows
+  var LOOKS = [
+    /* square cracker */ { b: solid(scallopBox(19, 13, 62, 62, 5), '#f8d180', '#e4a453', ln('M27 40V30Q27 21 36 21H46', '#ffe9b4', 4) + dots([[70, 24], [30, 67], [70, 67]], '#ca8943', 2.600), 6, 4.200, 1), f: [50, 46, 1.040], a: [19, 81, 52], l: 78 },
+    /* round cracker */ { b: solid(scallopRound(50, 45, 31.500, 15), '#f3bd66', '#d18944', ln('M26 45A24 24 0 0 1 43 22', '#ffdb92', 4) + dots([[62, 24], [30, 65], [70, 65]], '#be7b3b', 2.400), 6, 4.200, 1), f: [50, 48, 1], a: [19, 81, 53], l: 77 },
+    /* pretzel: its two upper holes go right through (drawn the other way round) */ { b: solid('M50 18C57 8 74 4 85 13 97 24 93 46 81 61 72 73 62 80 50 80S28 73 19 61C7 46 3 24 15 13 26 4 43 8 50 18zM45 33C41 22 30 16 23 21 17 26 21 36 29 38 36 39 43 38 45 33zM55 33C57 38 64 39 71 38 79 36 83 26 77 21 70 16 59 22 55 33z', '#cb8247', '#8e4f23', ln('M50 19C49 27 47 32 42 38M50 19C51 27 53 32 58 38', '#8e4f23', 2.600) + [[13, 32, 70], [87, 34, -70], [24, 62, 45], [76, 62, -45], [39, 14, 10], [63, 13, -10]].map(function (h) { return '<rect x="' + (h[0] - 2.400) + '" y="' + (h[1] - 1.800) + '" width="4.800" height="3.600" rx="1" fill="#fff" transform="rotate(' + h[2] + ' ' + h[0] + ' ' + h[1] + ')"/>'; }).join('')), f: [50, 57, .860], a: [19, 81, 57], l: 77, b0: 1 },
+    /* corn chip */ { b: solid('M50 9C55 9 58 11 60 15L88 65C92 73 88 79 80 79H20C12 79 8 73 12 65L40 15C42 11 45 9 50 9z', '#ffca5c', '#e69842', dots([[50, 22], [77, 69]], '#d86649', 2.400) + dots([[24, 70]], '#779944', 2.400)), f: [50, 55, 1], a: [21, 79, 60], l: 78 },
+    /* popcorn */ { b: solid('M27 61C12 60 8 43 21 38 17 21 36 11 48 20 60 9 80 17 78 33 93 36 94 55 81 60 80 75 61 82 50 74 39 82 25 75 27 61z', '#fff6da', '#f1cf82', ln('M31 33C35 24 43 23 47 27M65 25C71 26 74 31 72 36M29 64C32 70 38 71 42 69', '#f1d182', 3.200)), f: [50, 50, 1], a: [20, 82, 56], l: 75 },
+    /* cheese puff */ { b: solid('M27 73C10 60 11 31 29 17 46 4 75 5 81 17 87 31 70 34 67 45 64 57 73 64 60 74 49 82 36 80 27 73z', '#ffaa4e', '#df743d', ln('M34 27C42 19 54 15 64 16M22 48C22 42 24 38 26 35', '#fecb79', 4)), f: [44, 50, .980], a: [17, 66, 57], l: 76, b0: 1 },
+    /* breadstick */ { b: solid('M29 20C29 5 71 5 71 20V68C71 82 29 82 29 68z', '#e7aa5c', '#b87337', ln('M37 20C45 15 55 15 63 19M36 70C45 75 55 75 64 71', '#f9d28f', 4) + seeds([[44, 13, 20], [57, 12, -30]])), f: [50, 45, .960], a: [29, 71, 53], l: 77 },
+    /* oyster cracker */ { b: solid('M34 14H66C70 14 73 16 75 19L89 41C91 45 91 48 89 52L75 75C73 78 70 80 66 80H34C30 80 27 78 25 75L11 52C9 48 9 45 11 41L25 19C27 16 30 14 34 14z', '#fde7b0', '#e3b565', dots([[50, 23], [38, 24], [62, 24]], '#daa85d', 2)), f: [50, 49, 1.040], a: [19, 81, 56], l: 77 },
+    /* graham cracker */ { b: solid('M28 9H72Q78 9 78 15V73Q78 79 72 79H28Q22 79 22 73V15Q22 9 28 9z', '#d69657', '#9c5c31', '<path d="M22 63.500H78" stroke="#93572c" stroke-width="2.400" stroke-dasharray="3.500 3.500"/>' + dots([[33, 19], [50, 18], [67, 19], [36, 71.500], [50, 71.500], [64, 71.500]], '#93572c', 2)), f: [50, 43, 1.040], a: [22, 78, 52], l: 77 },
+    /* bagel chip */ { b: solid('M50 12C71 12 84 27 84 46S71 80 50 80 16 65 16 46 29 12 50 12z', '#e39c54', '#ab6631', seeds([[35, 22, 28], [50, 19, 0, '#3a2115'], [65, 22, -28], [25, 62, -40, '#3a2115'], [75, 62, 40]])), f: [50, 49, 1.040], a: [18, 82, 54], l: 77 },
+    /* rice cracker */ { b: solid(scallopRound(50, 45, 31.500, 11), '#fffaf0', '#dccdb2', ln('M25 43A25 25 0 0 1 41 21', '#fff', 4) + '<path d="M10 62H90V90H10z" fill="#24553e"/><path d="M10 62H90" stroke="' + K + '" stroke-width="2.400"/><path d="M60 62H90V90H40z" fill="#163a2a" opacity=".6"/>', 7, 4.200, 1), f: [50, 43, .960], a: [20, 80, 55], l: 76 },
+    /* potato chip */ { b: solid('M12 42C13 21 35 10 58 12 81 15 93 31 90 49 86 70 63 82 41 78 22 74 11 60 12 42z', '#fee076', '#ecb248', ln('M20 28C38 18 64 18 84 31M23 67C40 76 60 76 78 65', '#f5c558', 3.200)), f: [50, 48, 1.040], a: [16, 85, 54], l: 76 }
   ];
+  // A sneaker, toe out: the player's color with a white toe and sole
+  function shoe(x, f, q) { return '<g transform="translate(' + x + ' 0) scale(' + f + ' 1)">' + p('M-5 97H4.500C5 100 8 101.500 12 102.500 14.500 103.500 15 106 14.500 109H-5.500C-6 105-6 100-5 97z', q, sw(3.800)) + '<path d="M-3.500 105.300H12.800V107.300H-3.800z" fill="#fff"/>' + '</g>'; }
+  function hat(x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')">' + solid('M-14 0C-15-9-15-18-13-26-6-30 6-30 13-26 15-18 15-9 14 0z', '#443874', '#2b214e', '<path d="M-18-8.500Q0-4 18-8.500V4H-18z" fill="#e65d47"/><path d="M-18-8.500Q0-4 18-8.500" fill="none"' + sw(2.600) + '/>', 4, 3.800) + solid('M-22-2C-10 3 10 3 22-2 26 3 20 6 0 6S-26 3-22-2z', '#443874', '#2b214e', null, 2, 3.600) + '</g>'; }
+  function char(look, col, m, o) {
+    o = o || {}; col = col || '#e65d47'; m = m || 'idle'; var n = ((look | 0) % LOOKS.length + LOOKS.length) % LOOKS.length, L = LOOKS[n], a = L.a, y = a[2], f = L.f, dk = shade(col, .240), W = 6, up = m === 'win' || m === 'shock', tip = m === 'think';
+    // where each hand goes: [x, y, the arm's bend x, y, which way it points, how it is held]
+    var A = m === 'win' ? [a[0] - 9, y - 29, a[0] - 19, y - 4, -14, 'fist'] : m === 'shock' ? [a[0] - 11, y - 23, a[0] - 17, y + 1, -28, 'open'] : m === 'happy' ? [a[0] - 12, y - 23, a[0] - 17, y, -24, 'open'] : m === 'smug' || tip ? [a[0] - 2, y + 17, a[0] - 21, y + 9, 108, 'fist'] : [a[0] - 7, y + 19, a[0] - 13, y + 6, 188, 'fist'];
+    var B = m === 'win' ? [a[1] + 9, y - 29, a[1] + 19, y - 4, 14, 'fist'] : m === 'shock' ? [a[1] + 11, y - 23, a[1] + 17, y + 1, 28, 'open'] : tip ? [f[0] + 16, f[1] + 20, a[1] + 11, y + 24, -46, 'fist'] : m === 'smug' || m === 'happy' ? [a[1] + 2, y + 17, a[1] + 21, y + 9, -108, 'fist'] : [a[1] + 7, y + 19, a[1] + 13, y + 6, 172, 'fist'];
+    return '<svg class="wk wk-' + m + '" viewBox="0 ' + (o.hat ? -26 : 0) + ' 100 ' + (o.hat ? 138 : 112) + '" aria-hidden="true"><g transform="translate(3.500 7.700) scale(.930)">' +
+      limb(40, L.l, 39, 92, 39, 99, col, W) + limb(60, L.l, 61, 92, 61, 99, col, W) + shoe(39, -1, dk) + shoe(61, 1, dk) + limb(a[0] + 4, y, A[2], A[3], A[0], A[1], col, W) + (tip ? '' : limb(a[1] - 4, y, B[2], B[3], B[0], B[1], col, W)) + '<g class="wk-b">' + L.b +
+      '<g transform="translate(' + f[0] + ' ' + f[1] + ') scale(' + f[2] + ')">' + [-1, 1].map(function (k) { return el(k * 19, 7.500, 4.600, 3, '#ff7463', ' opacity="' + (up || m === 'happy' ? .5 : .340) + '"'); }).join('') + eyes(m, 0, -6, 1, LID[n]) + (L.b0 ? '' : brows(m, 0, -6)) + mouth(m, 0, 11) + (m === 'sad' ? '<path d="M21-1q6 9 0 12-7-3 0-12z" fill="#97dcff"' + sw(2.600) + '/>' : '') + '</g>' + (o.hat ? hat(f[0] + (n === 5 ? 6 : 0), n === 6 ? 8 : 15, 1.050) : '') + '</g>' +
+      (tip ? limb(a[1] - 3, y, B[2], B[3], B[0], B[1], col, W) : '') + glove(A[0], A[1], A[4], A[5], 1) + glove(B[0], B[1], B[4], B[5], -1) + '</g></svg>';
+  }
+  var LID = ['#e9b562', '#dfa051', '#a4612e', '#eea949', '#f2d797', '#f28f48', '#d28f48', '#f2ce87', '#b67640', '#c67f3e', '#e6dac2', '#f5c558'];
 
-  // Faces. Eyes are big and a little uneven; the lids and the mouth carry the mood.
-  function face(f, m, col) {
-    var s = '', blink = ' class="wk-e"';
-    var eyes = { idle: [6.8, 7.4, 1, 1], happy: [7.2, 7.6, 0, -1], win: [8, 8.4, 0, -2], sad: [7, 7.2, 0, 2.4], shock: [8.6, 9.2, 0, 0], think: [6.6, 7.4, 2, -3], sleep: [6.8, 7, 0, 0], smug: [6.8, 7.4, 2, 1] }[m] || [6.8, 7.4, 1, 1];
-    s += '<g' + blink + '>';
-    if (m === 'sleep') s += p('M-15-6q5 5 10 0M4-6q5 5 10 0', 'none', ' stroke="' + K + '" stroke-width="3" stroke-linecap="round"');
-    else {
-      s += c(-8.6, -6, eyes[0], '#fff', ' stroke="' + K + '" stroke-width="2.6"') + c(8.8, -6.6, eyes[1], '#fff', ' stroke="' + K + '" stroke-width="2.6"');
-      s += c(-8.6 + eyes[2] * 1.1, -6 + eyes[3] * .8, m === 'shock' ? 1.9 : 3, K) + c(8.8 + eyes[2] * 1.1, -6.6 + eyes[3] * .8, m === 'shock' ? 1.9 : 3.2, K);
-      if (m !== 'shock') s += c(-7.4 + eyes[2] * 1.1, -7.2 + eyes[3] * .8, 1, '#fff') + c(10 + eyes[2] * 1.1, -7.9 + eyes[3] * .8, 1, '#fff');
-      if (m === 'sad') s += p('M-17-15 -4-19M17-15 4-19', 'none', ' stroke="' + K + '" stroke-width="3" stroke-linecap="round"');
-      if (m === 'smug') s += p('M-16-8.5h15M1.5-9h15', 'none', ' stroke="' + K + '" stroke-width="3.4" stroke-linecap="round"');
-    }
-    s += '</g>';
-    s += { idle: p('M-6 6q6 5 12 0', 'none', ' stroke="' + K + '" stroke-width="3" stroke-linecap="round"'),
-      happy: p('M-9 5h18q-1 11-9 11T-9 5z', '#7a1420', ' stroke="' + K + '" stroke-width="2.6" stroke-linejoin="round"') + p('M-4.6 13.6q4.6-4 9.2 0-4.6 4-9.2 0z', '#ff7b7b'),
-      win: p('M-11 4h22q-1 14-11 14T-11 4z', '#7a1420', ' stroke="' + K + '" stroke-width="2.6" stroke-linejoin="round"') + p('M-9.4 5h18.8l-1 3h-16.800z', '#fff') + p('M-5.6 15q5.600-5 11.200 0-5.600 4.400-11.200 0z', '#ff7b7b'),
-      sad: p('M-6 11q6-7 12 0', 'none', ' stroke="' + K + '" stroke-width="3" stroke-linecap="round"') + p('M-15 2c-3 4-3 7 0 7s3-3 0-7z', '#66c7ff', ' stroke="' + K + '" stroke-width="1.4"'),
-      shock: '<ellipse cx="0" cy="9.500" rx="4.600" ry="6" fill="#7a1420" stroke="' + K + '" stroke-width="2.600"/>',
-      think: p('M-4 8h9', 'none', ' stroke="' + K + '" stroke-width="3" stroke-linecap="round"'),
-      sleep: '<ellipse cx="0" cy="7" rx="3" ry="2.400" fill="#7a1420" stroke="' + K + '" stroke-width="2.200"/>',
-      smug: p('M-6 7q8 4 12-3', 'none', ' stroke="' + K + '" stroke-width="3" stroke-linecap="round"') }[m] || '';
-    s += c(-15.500, 4.500, 2.800, '#ff6d5a', ' opacity=".55"') + c(15.500, 4.500, 2.800, '#ff6d5a', ' opacity=".55"');
-    return '<g transform="translate(' + f[0] + ' ' + f[1] + ') scale(' + f[2] + ')">' + s + '</g>';
-  }
-  function limbs(L, col, m) {
-    var y = L.l, a = L.a, up = m === 'happy' || m === 'win', st = ' stroke="' + K + '" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" fill="none"';
-    var shoe = function (x, s) { return '<path d="M' + x + ' 101c' + 3 * s + '-1 ' + 5 * s + ' 1 ' + 8 * s + ' 3 ' + 3 * s + ' 2 ' + 3 * s + ' 5 ' + 1 * s + ' 5h' + -11 * s + 'c' + -2 * s + ' 0 ' + -2 * s + '-7 ' + 2 * s + '-8z" fill="' + col + '" stroke="' + K + '" stroke-width="2.800" stroke-linejoin="round"/><path d="M' + (x - s) + ' 109h' + 11 * s + '" stroke="#fff" stroke-width="1.800"/>'; };
-    var legs = '<path d="M42 ' + (y - 3) + 'v' + (103 - y) + 'M58 ' + (y - 3) + 'v' + (103 - y) + '"' + st + '/>' + shoe(42, -1) + shoe(58, 1);
-    var hand = function (x, y2) { return c(x, y2, 4.600, col, ' stroke="' + K + '" stroke-width="2.600"'); };
-    var arms = m === 'think' ? '<path d="M' + a[0] + ' ' + a[2] + 'q-8 9 -3 16M' + a[1] + ' ' + a[2] + 'q10 2 2 13"' + st + '/>' + hand(a[0] - 3, a[2] + 17) + hand(a[1] + 1, a[2] + 14)
-      : up ? '<g class="wk-a"><path d="M' + a[0] + ' ' + a[2] + 'q-10-4 -9-18M' + a[1] + ' ' + a[2] + 'q10-4 9-18"' + st + '/>' + hand(a[0] - 9, a[2] - 20) + hand(a[1] + 9, a[2] - 20) + '</g>'
-      : m === 'shock' ? '<path d="M' + a[0] + ' ' + a[2] + 'q-9 2 -13-6M' + a[1] + ' ' + a[2] + 'q9 2 13-6"' + st + '/>' + hand(a[0] - 13, a[2] - 8) + hand(a[1] + 13, a[2] - 8)
-      : '<path d="M' + a[0] + ' ' + a[2] + 'q-9 6 -6 17M' + a[1] + ' ' + a[2] + 'q9 6 6 17"' + st + '/>' + hand(a[0] - 6, a[2] + 19) + hand(a[1] + 6, a[2] + 19);
-    return legs + arms;
-  }
-  function hat(x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')"><path d="M-13 0c-1-8-1-16 1-23 7-3 17-3 24 0 2 7 2 15 1 23z" fill="#2f2350"' + O + '/><path d="M-13-6q13 4 26 0v6h-26z" fill="#e8402a"' + O + '/><path d="M-22-1c12 5 32 5 44 0 2 4-3 7-22 7s-24-3-22-7z" fill="#2f2350"' + O + '/></g>'; }
-  function char(look, col, mood, o) {
-    o = o || {}; var L = LOOKS[((look | 0) % LOOKS.length + LOOKS.length) % LOOKS.length]; mood = mood || 'idle';
-    return '<svg class="wk wk-' + mood + '" viewBox="0 ' + (o.hat ? -26 : 0) + ' 100 ' + (o.hat ? 138 : 112) + '" aria-hidden="true">' + limbs(L, col || '#e8402a', mood) + '<g class="wk-b">' + L.b + face(L.f, mood, col) + (o.hat ? hat(L.f[0], look === 6 ? 8 : 17, 1) : '') + '</g></svg>';
-  }
-
-  // The Big Cheese: a wedge with a hat, a monocle and opinions
+  // The Big Cheese: a wedge of old money. Top hat, monocle, moustache, bow tie, white gloves, and a cane he points with
   function cheese(mood) {
-    var m = mood || 'idle', pt = m === 'point', open = m === 'talk' || m === 'happy' || pt;
-    return '<svg class="bc bc-' + m + '" viewBox="0 0 160 190" aria-hidden="true"><g stroke="' + K + '" stroke-width="4.600" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M62 146v26M94 146v26" fill="none"/><path d="M62 172c-10-3-18 1-19 7h24zM94 172c10-3 18 1 19 7H89z" fill="#2f2350"/>' +
-      '<path class="bc-l" d="' + (pt ? 'M24 104q-20-4-24-22' : 'M24 104q-18 10-12 34') + '" fill="none"/><path class="bc-r" d="M136 100q18-4 16-28" fill="none"/>' +
-      (pt ? '<g class="bc-c"><path d="M4 86-34 34" stroke-width="6" stroke="#8a4f1c" fill="none"/><circle cx="-1" cy="79" r="7" fill="#fff"/></g>' : '<path d="M12 132l-3 46" stroke-width="6" stroke="#8a4f1c"/><circle cx="12" cy="136" r="7" fill="#fff"/>') + '<circle cx="152" cy="68" r="7" fill="#fff"/>' +
-      '<g class="bc-b"><path d="M20 92 128 60c8-2 14 2 14 10v68c0 6-4 10-10 10H30c-6 0-10-4-10-10z" fill="#ffc72c"/><path d="M20 92 128 60c8-2 14 2 14 10l-122 24z" fill="#ffe07a"/>' +
-      '<g fill="#e39a00" stroke-width="3.400"><path d="M20 118a9 9 0 0 1 0 18z"/><circle cx="126" cy="130" r="7"/><ellipse cx="112" cy="77" rx="8" ry="4" transform="rotate(-14 112 77)"/><circle cx="46" cy="138" r="5"/></g>' +
-      '<g class="wk-e"><circle cx="58" cy="106" r="11" fill="#fff"/><circle cx="96" cy="102" r="12" fill="#fff"/><circle cx="' + (m === 'smug' ? 62 : 60) + '" cy="' + (m === 'up' ? 100 : 107) + '" r="4.600" fill="' + K + '" stroke="none"/><circle cx="' + (m === 'smug' ? 100 : 98) + '" cy="' + (m === 'up' ? 96 : 103) + '" r="4.800" fill="' + K + '" stroke="none"/></g>' +
-      '<circle cx="96" cy="102" r="17" fill="none" stroke="#c98a00" stroke-width="4"/><path d="M112 108q8 12 2 28" fill="none" stroke="#c98a00" stroke-width="2.600"/>' +
-      '<path d="M44 90q10-7 20-2M84 82q12-8 24-1" fill="none"/>' +
-      (open ? '<path d="M66 129q11 3 22-1 0 15-11 15t-11-14z" fill="#7a1420" stroke-width="3.600"/>' : '<path d="M66 134q11 6 22-1" fill="none"/>') +
-      '<path d="M76 123c-6-6-14-4-18 2-4 5-10 5-14 2 3 9 14 12 22 8 5-2 8-5 10-9 3 4 6 6 11 7 8 3 18-2 21-11-4 3-10 3-14-1-5-5-13-5-18 2z" fill="#5a2f14" stroke-width="3.200"/>' +
-      '<g transform="translate(66 72) rotate(-15) scale(1.700)"><path d="M-13 0c-1-10-1-20 1-28 7-3 17-3 24 0 2 8 2 18 1 28z" fill="#2f2350" stroke-width="2.700"/><path d="M-13-7q13 4 26 0v7h-26z" fill="#e8402a" stroke-width="2.700"/><path d="M-23-1c12 5 34 5 46 0 2 4-3 7-23 7s-25-3-23-7z" fill="#2f2350" stroke-width="2.700"/></g>' +
-      '</g></g></svg>';
+    var m = mood || 'idle', pt = m === 'point', open = m === 'talk' || m === 'happy' || pt, up = m === 'up', S = '#443874', D = '#2b214e', BODY = 'M16 101C16 96 19 93 24 91L124 55C134 52 143 58 143 68V151C143 159 138 164 130 164H29C21 164 16 159 16 151z', cid = 'bc' + (++uid);
+    var cane = pt ? '<g class="bc-c"><path d="M-2 78L-38 30" stroke="' + K + '" stroke-width="8" stroke-linecap="round"/><path d="M-2 78L-38 30" stroke="#b1733e" stroke-width="4.600" stroke-linecap="round"/></g>' : '<path d="M4 128V182" stroke="' + K + '" stroke-width="8" stroke-linecap="round"/><path d="M4 128V182" stroke="#b1733e" stroke-width="4.600" stroke-linecap="round"/>' + c(4, 126, 6.500, '#fed96d', sw(4));
+    function g(x, y, a, k, f) { return glove(x, y, a, k, f, 1.450); }
+    return '<svg class="bc bc-' + m + '" viewBox="0 0 160 190" aria-hidden="true">' +
+      [[58, -1], [101, 1]].map(function (l) { return limb(l[0], 160, l[0], 166, l[0], 172, S, 9) + '<g transform="translate(' + l[0] + ' 0) scale(' + l[1] + ' 1)">' + solid('M-8 168H7C8 173 13 174 18 176 22 178 22 183 21 186H-8.500C-9.500 180-9.500 173-8 168z', '#fffaf0', '#cfc4b0', '<path d="M4 160h26v40H6C2 186 1 176 4 160z" fill="#43262b"/>', 0, 4.400) + '</g>'; }).join('') +
+      (pt ? limb(24, 118, -4, 112, 0, 90, S, 9) : limb(24, 116, 2, 116, 5, 136, S, 9)) + (up ? limb(136, 112, 160, 104, 152, 74, S, 9) : m === 'talk' || m === 'happy' ? limb(136, 112, 160, 110, 156, 84, S, 9) : limb(136, 114, 162, 122, 148, 140, S, 9)) + '<g class="bc-b">' +
+      solid(BODY, '#fccc54', '#e9a041', '<path d="M10 100L150 48V74L10 118z" fill="#ffe68e"/><path d="M10 118L150 74" stroke="#ecae44" stroke-width="3"/>' + c(133, 147, 9, '#ffe284', '') + c(131.500, 145.500, 8, '#d8973b', '') + c(25, 153, 7, '#ffe284', '') + c(24, 152, 6, '#d8973b', '') + el(122, 70, 8, 4, '#e09e3f', ' transform="rotate(-18 122 70)"'), 8, 5.400) +
+      el(43, 124, 7, 4.600, '#ff7463', ' opacity=".4"') + el(120, 120, 7, 4.600, '#ff7463', ' opacity=".4"') +
+      eyes(up || m === 'happy' ? 'win' : m === 'smug' ? 'smug' : open ? 'happy' : 'idle', 81, 107, 1.340, '#eeb246') + '<g transform="translate(81 107) scale(1.340)">' + ln(open || up ? 'M-20-15Q-11-21-4-15M4-18Q12-25 21-18' : 'M-20-12Q-11-16-4-12M4-18Q12-25 21-18', '#65361c', 4.200) + '</g>' +
+      '<circle cx="94" cy="107" r="20.500" fill="none"' + sw(9) + '/><circle cx="94" cy="107" r="20.500" fill="none" stroke="#fed96d" stroke-width="3.600"/>' + '' + ln('M113 111Q124 126 119 143', K, 4.200) + ln('M113 111Q124 126 119 143', '#fed96d', 1.800) +
+      (open || up ? '<clipPath id="' + cid + '"><path d="M65 141Q81 147 97 140 97 159 81 159T65 141z"/></clipPath><path d="M65 141Q81 147 97 140 97 159 81 159T65 141z" fill="#75243a"/><g clip-path="url(#' + cid + ')"><path d="M58 133h46v13.500H58z" fill="#fff"/><ellipse cx="81" cy="160" rx="10" ry="6" fill="#ff858e"/></g><path d="M65 141Q81 147 97 140 97 159 81 159T65 141z" fill="none"' + sw(4) + '/>' : ln('M72 148Q81 153 91 147', K, 4)) +
+      '<g transform="translate(0 5)">' + solid('M80 129C87 121 100 122 107 128 113 133 121 131 121 124 121 120 116 119 115 123 112 116 121 111 127 116 134 124 127 138 113 140 99 142 87 139 80 134 73 140 61 143 48 141 34 139 27 126 34 118 40 113 49 118 46 125 45 121 40 122 40 126 40 133 48 135 54 130 61 123 73 122 80 129z', '#844b2c', '#4a220e', ln('M72 130C64 127 58 131 53 135M89 129C97 126 103 130 108 134', '#b2764a', 2.600), 0, 4.200) + '</g>' +
+      '<g transform="translate(81 167)">' + solid('M-3 0C-9-9-17-11-21-8-23-3-23 4-21 9-17 12-9 9-3 1z', '#3cb1a7', '#217973', null, 2.400, 4) + solid('M3 0C9-9 17-11 21-8 23-3 23 4 21 9 17 12 9 9 3 1z', '#3cb1a7', '#217973', null, 2.400, 4) + p('M-4.500-5h9v10.500h-9z', '#4bccc0', sw(3.800)) + '</g>' +
+      '<g class="bc-h"><g transform="translate(62 73) rotate(-19) scale(1.720)">' + solid('M-15 0C-16-12-16-22-14-31-6-35 6-35 14-31 16-22 16-12 15 0z', S, D, '<path d="M-18-10Q0-5 18-10V4H-18z" fill="#e65d47"/><path d="M-18-10Q0-5 18-10" fill="none"' + sw(2.200) + '/>', 4, 3.100) + solid('M-25-2C-12 4 12 4 25-2 29 3 23 7 0 7S-29 3-25-2z', S, D, null, 2, 3.100) + '</g></g></g>' +
+      cane + (pt ? g(-1, 84, -22, 'fist', 1) : g(4, 142, 186, 'fist', 1)) + (up ? g(152, 66, 10, 'open', -1) : m === 'talk' || m === 'happy' ? g(156, 76, 14, 'open', -1) : g(144, 142, -112, 'fist', -1)) + '</svg>';
   }
-  // The big cracker behind a punchline, stretched to the box it is given: its edge is a mask, so the bumps stay round
+  // The big cracker behind a punchline, made for the box it is given: scalloped, lit along the top left, a row of holes along the top and bottom
   function crackerBg(w, h) {
-    var n = Math.max(6, Math.round(w / 34)), k = Math.max(4, Math.round(h / 34)), s = w / n, t = h / k, d = 'M0 0', i;
+    var n = Math.max(6, Math.round(w / 40)), k = Math.max(4, Math.round(h / 40)), s = w / n, t = h / k, d = 'M0 0', i;
     for (i = 1; i <= n; i++) d += 'A' + s * .56 + ' ' + s * .5 + ' 0 0 1 ' + s * i + ' 0'; for (i = 1; i <= k; i++) d += 'A' + t * .5 + ' ' + t * .56 + ' 0 0 1 ' + w + ' ' + t * i;
     for (i = 1; i <= n; i++) d += 'A' + s * .56 + ' ' + s * .5 + ' 0 0 1 ' + (w - s * i) + ' ' + h; for (i = 1; i <= k; i++) d += 'A' + t * .5 + ' ' + t * .56 + ' 0 0 1 0 ' + (h - t * i);
-    var g = 'cg' + (++uid), dots = '', cx = Math.max(4, Math.round(w / 90)), x;
-    for (i = 0; i < cx; i++) { x = w * (i + .5) / cx; dots += c(x, h * .07, h * .012 + 2, '#b06a22') + c(x, h * .93, h * .012 + 2, '#b06a22'); }
-    return '<svg class="ck-bg" viewBox="' + [-20, -20, w + 40, h + 40].join(' ') + '" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="' + g + '" cx=".42" cy=".36" r=".82"><stop offset="0" stop-color="#ffe2a3"/><stop offset=".6" stop-color="#f7c96f"/><stop offset="1" stop-color="#dc9a3d"/></radialGradient></defs><path d="' + d + 'Z" fill="url(#' + g + ')" stroke="' + K + '" stroke-width="' + Math.max(5, h * .022) + '" stroke-linejoin="round"/>' + dots + '</svg>';
+    var g = 'cg' + (++uid), holes = '', cx = Math.max(3, Math.round(w / 130)), x, z = Math.max(3.4, h * .014), e = Math.max(5, h * .030); d += 'Z';
+    for (i = 0; i < cx; i++) { x = w * (i + .5) / cx; [.065, .935].forEach(function (y) { holes += c(x, h * y, h * .011 + 2, '#d29249', ''); }); }
+    return '<svg class="ck-bg" viewBox="' + [-20, -20, w + 40, h + 40].join(' ') + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + g + '" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffe5a9"/><stop offset="1" stop-color="#f9cf81"/></linearGradient><clipPath id="' + g + 'c"><path d="' + d + '"/></clipPath></defs><path d="' + d + '" fill="#e19c50"/><g clip-path="url(#' + g + 'c)"><path d="' + d + '" fill="url(#' + g + ')" transform="translate(' + -e + ' ' + -e + ')"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + e * .8 + '" opacity=".6" transform="translate(' + z * .9 + ' ' + z * .9 + ')"/></g><path d="' + d + '" fill="none" stroke="#8a4a22" stroke-width="' + z + '" stroke-linejoin="round"/>' + holes + '</svg>';
   }
-  function slice(col) { return '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 12q0-6 6-6h36q6 0 6 6v36q0 6-6 6H12q-6 0-6-6z" fill="' + (col || '#ffc72c') + '" stroke="' + K + '" stroke-width="3.600"/><circle cx="18" cy="19" r="5" fill="#e39a00"/><circle cx="42" cy="40" r="6" fill="#e39a00"/><circle cx="42" cy="17" r="3" fill="#e39a00"/><circle cx="18" cy="43" r="3.400" fill="#e39a00"/></svg>'; }
+  // A slice of cheese: a vote
+  function slice(col) { var q = col || '#fccc54', d = shade(q, .200); return '<svg viewBox="0 0 60 60" aria-hidden="true">' + solid('M13 6H47Q54 6 54 13V47Q54 54 47 54H13Q6 54 6 47V13Q6 6 13 6z', q, d, c(19, 20, 5.500, d, '') + c(42, 41, 6.500, d, '') + c(43, 17, 3, d, ''), 4, 4) + '</svg>'; }
   function logo(o) {
-    o = o || {}; var t = 'CRACKERS', x = 0, W = [61, 65, 65, 61, 67, 58, 65, 57], s = '';
+    o = o || {}; var t = 'CRACKERS', x = 0, W = [66, 64, 72, 66, 62, 64, 64, 57], s = '';
     t.split('').forEach(function (ch, i) { var y = [6, -5, 4, -4, 5, -6, 3, -3][i], r = [-7, 4, -3, 5, -4, 6, -5, 7][i]; s += '<g transform="translate(' + (x + W[i] / 2 + 8) + ' ' + (150 + y) + ') rotate(' + r + ')"><g class="lg" style="--i:' + i + '"><text class="s" text-anchor="middle">' + ch + '</text><text text-anchor="middle">' + ch + '</text></g></g>'; x += W[i]; });
-    return '<svg class="wlogo" viewBox="-6 0 ' + (x + 28) + ' 178" role="img" aria-label="Wisecrackers"><g transform="translate(' + (x / 2 + 8) + ' 58) rotate(-4)"><path d="M-112-40Q0-56 112-40L122 14Q0 0-122 14z" fill="#119c94" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/><text class="w" text-anchor="middle" y="0">WISE</text></g>' + s + '</svg>';
+    return '<svg class="wlogo" viewBox="-6 0 ' + (x + 28) + ' 178" role="img" aria-label="Wisecrackers"><g transform="translate(' + (x / 2 + 8) + ' 58) rotate(-4)"><path d="M-112-40Q0-56 112-40L122 14Q0 0-122 14z" fill="#2ba298" stroke="' + K + '" stroke-width="5" stroke-linejoin="round"/><text class="w" text-anchor="middle" y="1">WISE</text></g>' + s + '</svg>';
   }
-  window.WiseArt = { char: char, cheese: cheese, crackerBg: crackerBg, slice: slice, logo: logo, looks: LOOKS.length, hat: hat, K: K };
+  // A pat of butter that melts over the top edge of the cracker that won, and the crack in the one that lost
+  function butter() { return '<svg viewBox="0 0 120 62" aria-hidden="true"><path class="bt-m" d="M6 30C6 22 18 18 34 18H92C108 18 116 24 114 32 112 38 102 36 100 42 98 50 88 50 87 42 86 36 74 37 73 42 71 60 57 60 56 44 55 36 44 38 42 42 40 48 30 46 29 40 28 36 6 40 6 30z" fill="#ffd95c" stroke="' + K + '" stroke-width="3.6" stroke-linejoin="round"/><path d="M16 27C22 23 34 23 44 23" fill="none" stroke="#fff3c0" stroke-width="3.6" stroke-linecap="round"/><g class="bt-p"><path d="M38 10L72 3 88 11V25L54 33 38 24z" fill="#fff0a8" stroke="' + K + '" stroke-width="3.6" stroke-linejoin="round"/><path d="M38 10L54 18V33L38 24zM54 18L88 11V25L54 33z" fill="#ffdf74"/><path d="M38 10L54 18 88 11M54 18V32" fill="none" stroke="' + K + '" stroke-width="2.6" stroke-linejoin="round"/></g></svg>'; }
+  function crack() { return '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M58 60L46 47 50 38 36 30 38 20 24 14M46 47L36 48 28 44M50 38L57 32" fill="none" stroke="#8a4a22" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" pathLength="100"/></svg>'; }
+  function loose() { return '<svg viewBox="-28 -34 56 44" aria-hidden="true">' + hat(0, 0, 1) + '</svg>'; }
+  window.WiseArt = { butter: butter, crack: crack, loose: loose, char: char, cheese: cheese, crackerBg: crackerBg, slice: slice, logo: logo, looks: LOOKS.length, hat: hat, K: K };
 })();

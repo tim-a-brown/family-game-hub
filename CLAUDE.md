@@ -588,7 +588,7 @@ Underlying principles for everything:
   tiles come out of the room there is, 86px or wider in up to ten columns, widened to end exactly at the edge
   (`--dk-cols`, `--dk-g`), and their words, counts, stars and art step up with them (`--dk-f`); every section has the same
   columns, one section to a row (the packing side by side of before 2026-12-30 is gone). From 1240px wide the drawer is a sheet
-  (`html.dks`: "The home screen is twelve favorites" below). A resize lays it all out again in a
+  (`html.dks`: "The home screen is your favorites" below). A resize lays it all out again in a
   frame and keeps the section you were looking at where it was on the screen. The game sheet stays the kit's 560px
   sheet (chrome keeps its size); its framed setup is the tablet's. The scratchpad's `big/home/` has the scripts:
   `lib.js` (the page seeded: games in progress, favorites, online games and friends' tables through `__homeSeed`, a
@@ -1173,20 +1173,36 @@ Underlying principles for everything:
   dialog: the table without it; the hand-over: none; a game turned upright: the picture it had), `deal.js <size> <pages>`
   (a picture asked for every 250 ms through the deal), `ciph.js` (the wheels), `emucost.js` (an emulator's start), `webgl.js` (the canvas games), `arvela.js` (Arvela mid-turn),
   `prof.js <page> <size> <cpu>` (each step's time and the long tasks), `perf.js <base|wt>` (layers and scrolling at 4x).
-- **The home screen is twelve favorites, a tray and a drawer** (Tim, 2026-12-30, of fifteen shown: "Nine and a drawer", then "more
-  like 12 in a drawer with a little smaller tiles" and "a tray for ongoing or online games"). All in index.html, `==DRAWER==`.
-  - **One page, one scroll.** `#front` (the header, `#mine`, the tray) is sticky and holds still; the drawer's front `#filters` (the
-    handle, search, players, Surprise) is sticky at the foot of the screen and at its head, so it rides up over `#front` as
-    the page scrolls, with everything else behind it in `#drawer` (ways to play, Daily puzzles, every section, the tabs). Nothing is
-    dragged by script: `drMeasure` finds where it is shut (`DR.s`) and open (`DR.d`), `drSettle` finishes one let go part way,
-    `drGo` opens or shuts it, and `html.dr-on` / `html.dr-up` say it is nearly / fully open. A flick to the top is home.
-  - The twelve (`renderMine`, sid `front`): his favorites in his order, whatever the drawer is narrowed to, then `POPULAR` games to fill,
-    each with a hollow star to keep it. Hold to arrange works as in any section (`favSid`); one taken out isn't offered back
-    (`gn_pop_off`, this device). Past what the front holds (`DR.n`), Favorites also leads the drawer with all of them (`favMore`). Three by four on
-    a phone, four by three on an upright tablet, six by two on anything wide.
-  - The tray (`#cont-sec`, `renderRail`, `kpLayout`) is one row of cards that slides: your move online (gold), a linked friend's open
+- **The home screen is your favorites, a tray and a drawer** (Tim, 2026-12-30, of fifteen shown: "Nine and a drawer", "a tray for
+  ongoing or online games"; then, once it was live, "Just make the tiles of the home page favorite tiles, and then only open the
+  drawer when it's tapped on or slid up from the arrow"). All in index.html, `==DRAWER==`.
+  - **Shut and open are two pages in one.** Shut (`html.dr-shut`), `.home` is cut off (`--shut`, `overflow:clip`) under the drawer's
+    front `#filters` (the handle, daily puzzles, search, players, Surprise), so the page's scroll moves `#front` (the header, `#mine`, the tray) and
+    can never bring the drawer. `drFree` holds `#front` where it was scrolled to and makes the page's scroll the drawer: shut at 0,
+    open at `DR.d`, `#filters` riding up over `#front` with everything else in `#drawer`. `drShut` puts it back at `DR.hy`. Neither moves
+    a pixel on the screen; keep it so, and never hide the drawer's tiles while it is shut (turning them on stalls the slide).
+  - **Only the handle opens it**: a tap, or its own drag (`DR.grab`, the drawer under the finger; a flick or 36px carries on). A tap on
+    the search, the player count, the drawer's blue or an empty place opens it too. A swipe anywhere else, a pixel over the handle
+    included, never does. Open, it still shuts by pulling its top down, on the page's own scroll (`drSettle`).
+  - `renderMine` (sid `front`): his starred games in his order and nothing else, whatever the drawer is narrowed to. Under six, the
+    places still to fill are outlines with a hollow star (`.slot`); a tap opens the drawer and its stars wink. Hold to arrange works
+    as in any section (`favSid`). The drawer leads with a Favorites section and tab as well whenever there are any ("always display
+    favorites section in the drawer too"), left out only of a search. Starring in the drawer keeps the tile under the finger (`drBy`).
+  - `frontLay` picks the columns that make the tiles largest with every row on the screen (`--tc1` to `--tc2`; twelve are `--tc0`: three
+    by four on a phone, four by three on an upright tablet, six by two on anything wide). A tile is never squeezed
+    flat to fit (`--tflat`, its height over its width; Tim, of 18 on his phone: "just scroll the tiles"). When none fits, the page scrolls
+    (`.front.long`) with whole rows and a part of the next in view. With no tray, `#fr-fade` fades it out before the drawer until its end.
+  - **Keep playing stands still and the favorites scroll under it** (Tim, 2026-12-31: "scroll my favorite games if there are more than
+    fit on the screen. scroll them under the keep playing bar"): `#dock`, sticky over the drawer, held by hand in `drHold` while the
+    drawer is out. Two rows once there are more cards than one holds (`kpLayout`, `.shelf.r2`, down and then across), one in a window under
+    600px tall. A card is its picture and its name: no line of where you are (it is still in the label VoiceOver reads); the picture's
+    lower right corner has how many can play, or a globe on an online game (`kpCount`).
+    Its foot is tucked 16px in under the drawer (`--ktuck`, 10px sideways; Tim, 2026-12-31: "just slightly tucked underneath the game
+    drawer"), with its cards clear of the edge. A soft shade stands over it, round its corners, while tiles go under (`.dock::after`), and leaves with the last 60px of the
+    scroll (`--ksh`, `drFrame`), so the last row is never dimmed.
+  - The tray (`#cont-sec`, `renderRail`, `kpLayout`) is rows of cards that slide: your move online (gold), a linked friend's open
     table (green, `tableBox`), then games left part way and online games waiting on someone (`netBox`), newest first. Hidden when
-    empty. It took the place of the open tables' banner, the online games' bars and Keep playing's two rows.
+    empty. It took the place of the open tables' banner, the online games' bars and the old Keep playing section.
   - **The drawer is one flat dark blue in every theme, and nothing else on the page is** (Tim, 2026-12-30: "make the drawer look
     distinct from grid", of a wood one "Gross ... just like a different color or something", of a teal one "instead of teal, do a dark
     blue"): `--drw`, with `--tabg` for the tabs' strip. What stands straight on it is white, on Light and Parchment too. No grain, no fittings.
@@ -1195,16 +1211,34 @@ Underlying principles for everything:
     every point of the way (held sideways it stands beside it, and `#filters` keeps that width clear on both sides). Never put it back to
     `position:fixed`. The tiles behind fade as the drawer rises (`--fro`), and `.drawer` tucks 3px up under its front so no line shows.
   - **Clear page over the drawer** (Tim, 2026-12-30: "so that it's clear that their tiles don't continue underneath the drawer"):
-    `--fgap` under the last thing on the front, and only whole rows: `frontRows` counts how many fit (`DR.n`: twelve, or nine or six
-    on a small phone with the tray showing), and the favorites past them lead the drawer. The front itself never scrolls.
+    `--fgap` under the last thing on the front, at the end of a page that scrolls too.
   - **On a computer the drawer is a sheet** (Tim, 2026-12-30: "app drawer looks messy on desktop"): from 1240px wide (`html.dks`,
     `deskLay`) it stands in the middle, 1240px at most, over the darkened home screen (`#dr-back`, a click there shuts it), and the
     binder tabs stand out from its right side with every name showing. Over a phone's size, everything in the drawer shares one left and
     one right edge (search row, ways to play, sections), each section is a panel the full width, one to a row, with the same columns
     (ten at most) and its pencil at the same place. Never lay two sections side by side again.
   - **A tile's star is measured from its player count** (Tim, 2026-12-30: "fav stars don't look proportional in any of the views"):
-    `.mt .fav`'s em is the count's, so the star is 1.36 of it, as bold, on its line, with its inset, at every tile's size; never give
-    either a size in px. `--pf` sizes the pair up on the front's largest tiles. The Home screen sheet's star (`.k-ord-star`) is drawn alike.
+    `.mt .fav`'s em is the count's, and the star near twice its height in the drawer ("make the fav stars bigger in the drawer
+    view", 2026-12-31) and 1.5 of it on the home page's larger tiles; never give either a size in px. `--pf` sizes the pair up on the
+    front's largest tiles. The Home screen sheet's star (`.k-ord-star`) is drawn alike.
+  - **The home page's own stars ask first** (Tim, 2026-12-31: "allow unfavoriting from the home screen with confirmation"): `unfavAsk`,
+    a sheet with the tile it is about, Remove and Keep, then Undo (`favOut`). Arranging's minus there asks the same. The drawer's
+    stars don't ask.
+  - **Pull down to check again** (Tim, 2026-12-31: "where appropriate can we include pull to refresh like on the home page? to check for open tables,
+    etc?"): `Kit.pull` (kit.js, `.k-pull` in kit.css). Only from the very top; the content goes with the finger and a die rolls in the gap, gold
+    once letting go will check. It tumbles while the page asks and lands on the answer: pips for how many new things came, a tick for none, a gray
+    crossed-out cloud when it couldn't reach anything (never a tick after a failed check), an arrow for a new version. No words; still under
+    reduced motion. Home (`homeFresh`): shut drawer only, never from Keep playing, while arranging or editing; it asks the network for the tables
+    (`ftNow`), your turns, then the saves (`FGHSync.freshNow`) and a new version, which home moves to once the pull is over (`swGo`).
+    **Quick on a weak signal** (Tim, 2026-12-31: "It took 10 seconds to refresh on the home screen": it waited for a whole-account download and
+    upload, one step after another): the die waits only for the tables and turns (small web requests, `FGHSync.restFind`), 4 s at most
+    (`late`, 5 s elsewhere), everything shows as it lands, and the saves come in behind. Never make a pull wait for an upload. `freshNow`
+    reads the account's stamp first and downloads it only when that changed (`fgh_sync_seen`). Also on the
+    online lobbies (Online.lobby, turnnet.js, Chess, Lorcana), Game History, High Scores and the Sportsbook. Not on games in play, waiting
+    rooms (live already) or pop-up sheets (pulled down, they close). A new page that shows other people's or synced things calls it too.
+  - A sheet over the home screen must not let go of what is stuck to it: `body` is `overflow:clip` under a `.k-scrim`, never hidden.
+  - **The bar reads puzzles, search, players, Surprise** (Tim, 2026-12-31): the daily puzzles (`#pzbtn`, a jigsaw piece
+    over how many of today's are done, a tick on green at all of them, back to 0 at midnight; gone with Puzzles & Words switched off) and Surprise are a picture alone, named in their labels; search has the rest.
   - What the search or a filter finds is in the drawer, so using either opens it first.
 - **Small tiles and binder tabs** (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons
   appropriately so that the distinctive shapes and logos can be seen"; "a locked sidebar to jump to each section instead of
@@ -1274,6 +1308,21 @@ Underlying principles for everything:
   player reads while typing is marked `data-osk-view` around the box (it stays in view above the keyboard), and a
   helper beside it that should not put the keyboard away (Mad Libs' ideas, Ranker's note) `data-osk-keep`. Desktops keep their keyboard, and a real key pressed on an iPad's keyboard case puts the
   screen keyboard away for the visit.
+- **Swipe typing and the spacebar as a trackpad** (Tim, 2026-12-31: "have the in-game keyboard work as a swipe typer,
+  and also that tap and hold on the spacebar moves the cursor within a word"). In `KitOsk` (kit.js): a tap types as the
+  finger lands, as before; a lone finger that leaves its key by more than a roll (over 1.25 keys, or 0.9 after 150 ms)
+  is a swipe, and as it lifts the word takes the place of that first letter in one `input` event. A second finger landing
+  makes the first one a tap for good. Spaces and capitals follow the iPhone: a space before the word, none after it, and
+  a letter tapped next starts a new word; delete takes the whole word back. Up to three other likely words sit in a strip
+  (`.k-osk-sug`) that opens over the keys with the first swipe, growing upward (left out on a screen under 350 tall).
+  The matching is `osk-swipe.js` and its 38,000 words `data/swipe-words.js` (built by `scripts/build-swipe-words.py`),
+  loaded 350 ms after the keyboard opens for a box that takes words; nothing typed is kept or sent. Players' names, game
+  names and unusual words visible on the page are added, never a word that is hidden. A box says `data-osk-swipe="off"`
+  where a slide through known letters would find the word (Hangman's Solve it), and `"plain"` for the word with no others
+  offered (Riddles); codes, initials, PINs, numbers, emails and links never swipe. **A new game where the typed word is
+  the puzzle sets one of them.** `scripts/swipe-sim.js` measures the matching over made-up slides: run it before and after
+  any change to it. Holding space 380 ms blanks the keys (`.k-osk-tp`) and the slide moves the caret, measured on a copy of
+  the box (`stops`), with a gold caret (`.k-osk-car`) drawn over the page; space itself is typed as the finger lifts.
 - **Every game is in Night glass** (the sweep of 2026-11-14, every game page, its own folder and history view). The line
   between what a game keeps and what follows the look: **anything that would be printed on the physical game keeps its own
   type and look** (a show's logo, words printed on a felt, card faces, dice, a pinball playfield, slot reels, an arcade
@@ -1472,7 +1521,7 @@ Underlying principles for everything:
   Tic-Tac-Toe, Deal or No Deal, Backgammon, Candy Match, Scrabble, Axis & Allies, Lorcana (it replaced the menu's
   `lorc_hints`, read as the default) and Arvela (`G.hints`). Bridge keeps its own `aids`.
 - **Four computer skills** (Tim, 2026-11-27): every game with a `robot: true` option has Easy, Normal, Hard and Expert
-  (a game's own words keep their style but its last choice is Expert; ids kept, `expert` added last). Easy is weaker
+  (a game's own words keep their style but its last choice is Expert; ids kept, `expert` added last). Wisecrackers' robots have a sense of humor there instead. Easy is weaker
   than the Easy of before, Normal and Hard much as they were (Hard thinks a little less in the slowest board games, and
   where it was already near perfect it slips now and then), Expert stronger than the old Hard within about 2 to 3 s a
   move on a phone. In games ruled by luck (Crazy Eights, UNO, Canasta, Farkle, Yahtzee, Monopoly, Continuo) Expert is
@@ -1636,9 +1685,9 @@ Underlying principles for everything:
 - **The board and card are drawn after Tim's reference photos** (what is printed on the game keeps its look): a white watercolor sheet, level 1 a blue quarter circle top left, the numbered circles snaking to an exit arrow (laid out for each screen by `layBoard`/`boardGeo`, every level's pawns clear of the circles over it), glossy pawns in seat colors; the card's three speech bubbles and "Or make up your own question!". Calliope's cards go in `games/mindmeld/questions-hm.js` as `HIVEMIND_CARDS = [{qs: [{q, n, a} x3]}]` (empty until Tim photographs his cards; the house questions are dealt three to a card). The card's comic portrait is left off (Calliope's art, not redrawn).
 - Credit: "Hive Mind was designed by Richard Garfield and is published by Calliope Games. Used with permission." and at How to play's foot "Hive Mind is a trademark of Compound Fun, Inc."
 
-## The couch games: Wisecrackers and Weigh Off (2026-12-30; Tim: "add a quiplash and nonsensory party game knockoff to party games ... really polished, good for TV display, and with great fun, zany animations")
+## The couch games: Wisecrackers and Weigh In (2026-12-30; Tim: "add a quiplash and nonsensory party game knockoff to party games ... really polished, good for TV display, and with great fun, zany animations")
 
-- **What was asked** (Tim, 2026-12-29 and 30): two party games for the TV; Weigh Off has three rounds, always on a
+- **What was asked** (Tim, 2026-12-29 and 30): two party games for the TV; Weigh In has three rounds, always on a
   scale (a written answer, a drawn answer, then two concepts with one drawing between them); "really cool and slick
   transition screens too between rounds as players get ready"; "some good background puzzle music. That's fun with sound
   effects too"; up to 12 players; "a real tactile feeling of all the animations ... well beyond basic animations"; "all the
@@ -1668,18 +1717,67 @@ Underlying principles for everything:
   plate turns over to show a number (`S.plate`). Fine detail belongs on the phones.
 - **Motion** (`juice.js`): what moves has weight. `S.world()` holds bodies (`W.body`, `W.hold`, `.toss`, `.kick`) and
   cords (`W.cord`, kinds `line`, `chain`, and `cheese`) that swing, stretch, and drag; CSS easing is only for small things
-  (`CouchJuice.spring`). Weigh Off: guesses hook onto the notch, matching ones hook
+  (`CouchJuice.spring`). Weigh In: guesses hook onto the notch, matching ones hook
   onto each other, and the line each came up on reels away at once; points come back as a tossed coin.
   Wisecrackers: a vote is a slice thrown at a cracker, still joined to its voter by a string of melted cheese.
-- **Weigh Off's points** (`PAY`; Tim: "i think it scales smaller the farther you get from the right answer"): on the notch
-  1,000, then 750, 500, 350, 250, 150, 100, 75, 50, and 25 at nine off. A confident guess adds 1,000 on the notch or next
-  to it and loses 500 when it misses by more than one. Round 3 doubles everything. Nobody goes below zero. The clue's
-  author earns up to 1,000 by the share of guesses within a notch.
+- **The pen** (`couch/ink.js`, `CouchInk(K)`): both games' characters are drawn with it, so they share one finish: `solid()`, `limb()`, `glove()`, `eyes()`, `mouth()`.
+  Each page loads it before the game's `art.js`. Its ids count up across every drawing on the page: fixed ids made one drawing clip another.
+  Its look (Tim, 2026-12-31: "slightly less thick-lined and bold-colored and more modern but still cartoony and fun"): `sw()` draws a line at 70% of the
+  width asked for, an outline is a deep shade of the thing's own color (`edge()`), and only white or cream things take the ink. Colors are soft: no pure
+  red, blue, or yellow, a plum or navy ink in place of black, and `--edge` (the ink, see-through) under anything that casts a hard shadow.
+- **Their fonts** (Tim picked sheets 1 and 16, 2026-12-31): Fredoka in both, one variable file (`fonts/fredoka.woff2`, weight and width). `WiseD` and `WeighD` are the
+  headlines, `WiseT` and `WeighT` (narrower) the rest, and `WeighH` (Itim) is what people write as clues. Each `@font-face` carries a size and line metrics that put capitals
+  in the middle of the line, so text needs no nudging; the wordmarks in `logo()` use the same faces.
+- **Weigh In's two ends** (Tim, 2026-12-31: "format longer clues better") are a pair of signs: one size of type, centered, on two lines at most. On a phone `signs()` in show.js
+  makes both as wide as the longest line and stands each over its own notch; on the TV `S.fit(..., { mate })` sets the pair in the smaller of the two sizes.
+- **Weigh In's points** (Tim, 2026-12-31, from two clips he sent: "match the point scale and behavior"): `PAY` in core.js is 1,000 on the notch, 500 beside it, then 350, 200, 150, 100, 50
+  and 25; confident doubles the first two and costs 500 anywhere else. `when()` is the one timetable of a reveal, for the show, the phones and the clock: the answer, then the guesses paid
+  nearest first, confidence before points. Gold is on the notch, teal is beside it, and everything else is plain, on the strip, the name plates, the phones and in High Scores.
+- **The Big Dip's votes** (Tim, 2026-12-31: "quiplash allows you to vote as many times as you want for an answer instead of gold/silver/bronze"): a tap throws a
+  slice, as many as anybody likes, all at one answer or spread around, and a minus takes one back. The answers share 3,000 points (`DIP`), and what one
+  person throws adds up to one vote however fast they tap (`dipped()`), so the cracker on the phone fills by share. Slices are sent as they are thrown
+  (`act` answers `'show'`: only the TV repaints, where the thrower tosses them to the Big Cheese), so they count without Done, and `pub` never says at which answer.
+- **Superlatives** (Tim, 2026-12-31: "have superlatives (and why in small text) for all players and scroll through them"): `supers()` in Wisecrackers' core gives everyone
+  still in the show one, no title twice, each with a sentence that is true of that show; a claim to be the most of something needs nobody level. The rarest is
+  given out first, and whoever is left gets their own best punchline. Titles stay under about 16 letters and quotes under 29, for the TV. The final screen
+  climbs through the cards (`superlatives()`, a swipe or the wheel moves them), `finish()` lasts long enough for all of them, each phone shows its own
+  spoken to its player (`yours()`), and High Scores keeps them. Confetti stays off the cards.
+- **Wisecrackers' art** (`wisecrackers/art.js`, redrawn 2026-12-31; Tim: "make the wisecrackers graphics more professional and friendly/fun without
+  making them busy"): a snack keeps its food color and one or two marks; the player's color is on the sleeves, legs, and sneakers. The set behind stays
+  soft (wide low-contrast rays, a faint tile wall), and a beaten cracker's pieces are swept away after two seconds so the names are clear.
+- **Weigh In's art** (`weighoff/art.js`, redrawn 2026-12-31; Tim: "improve on the walrus and weight designs to make them look more
+  professional too"): one outline weight, light from the top left. `solid()` gives a shape its outline, a rim of light and a shaded far side; `shade()`
+  mixes the darker color toward violet, so no color goes gray. Weights have boots and lids, and gloved hands that
+  are tucked away at rest: idle, asleep, or `{rest: 1}` for one that hangs or waits with another face (Tim: "give them back hands except when at rest"); `BROW` says which have room for eyebrows.
+  The ring stays at (50, 9), where the hooks hold it. Check a change in every mood and at 38px, in white, tan, and orange too.
+- **Pops of detail in both party games** (Tim, 2026-12-31, on clips he sent: "fun animations and little pops of detail"): one thing at a
+  time, and still while there is something to read. In couch.js: `S.antics(list, {gap, act})` has one player fidget now and then (never while
+  the host talks), `S.fling()` sends something small over in an arc, `S.flash()` is a flashbulb behind everything, and `S.burst` knows `coil`,
+  `bolt`, `puff`, and `glint`. Weigh In: `stomp()`, `nudge()`, `rg.cross`, `spot()`, the belt, and the crown that changes heads. Wisecrackers:
+  `jolt()`, `hatToss()`, `butter()` (only where the name and the points leave it room), and the crack. All of it is off with reduced motion.
+- **What every notch pays** (Tim, 2026-12-31: "when the correct answer is revealed, show all of the scoring that each answer
+  gets along the scale"): the moment the answer is known a strip unrolls along the top of the beam from the answer outward
+  (`rg.pays`, `.wo-pays`), the round's doubling included. The two signs rise for it, and on a wide screen the clue draws up (`.pts`).
+- **A weight hangs by its ring** (Tim, 2026-12-31: "the weights miss the hook they're supposed to hang on"): a hung weight's box is
+  as wide as the weight (`.jb.wo-fl`), and `hang()` works from how high it is drawn right now, shrunk or bouncing. After a change to
+  either, measure the ring against the hook at every size.
+- **Ready** (Tim, 2026-12-31: "the ready buttons have trouble activating"): it answers as the finger lands, comes back up if nothing
+  happened, and keeps 26px clear of a phone's bottom edge, where iPhone holds touches back. Whatever `act()` changes has to reach `changed()`.
+- **Sound on an iPhone** (`sound.js`): it is asked for on every finished tap (never only on pointerdown), again whenever the phone
+  has interrupted it, and as `playback`, so the ring switch doesn't silence a show (`listen`).
 - **What the host says** (`lines.js`): `S.say(key)` picks a line nobody has heard this game and the longest ago before
   that; the words are always in the bubble, so sound is never needed. Muting the announcer is the microphone button or V.
   Tim, hearing the same shout too often: "way too many 'total crumble!' quotes". So no line comes back in a game (`pick`: with
   none left the host stays quiet), no two lines for a moment open with the same words, and the big letters for a cracker
   that lost every vote take a different callout each time (`calls` in data.js, dealt by the core). Reword a line and it needs a new clip: `scripts/couch-voice.md`; `node scripts/couch-sim.js voice` lists what's missing.
+- **The robots** (Tim, 2026-12-31: "should there be difficulties for the weigh in and wisecrackers ai?", then "build the robot
+  changes too"): each keeps how it plays in `players[i].lv`, set in the setup's Who card (`robot: true, each: true`), one by one or
+  all together, and the lobby shows it as the same face on the TV and the phones (`Couch.wit`). One the captain adds gets what
+  the setup gave all of them (`lvAt`). Weigh In has the four skills (`SKILL` in its core: how well it reads a clue and when it
+  bets); their clues are as good at every skill, since a bad clue would spoil the round for people. Wisecrackers has senses of humor
+  instead, Dry, Silly, and Puns, with faces of their own (`BOT_WIT` in kit.js), and starts on Mixed (`deal: 'mix'`: the option's
+  others dealt out in turn). Every punchline in data.js is marked with its kind (`=` dry, `+` silly, `~` a pun), every setup has
+  at least one of each, and a robot takes one of its own kind while there is one nobody has used. Their votes stay random.
 - **Prompts** (`data.js`): the family-friendly ones come first (`nF`, `nP`, `nW`, `nR` mark where they end). With the
   switch off, up to half of a show comes from the grown-up ones. What was shown is kept by the hash of its words
   (`couch_seen_<id>`, merged across his devices in sync.js), and a show takes unseen prompts first, then the ones seen
@@ -1696,7 +1794,29 @@ Underlying principles for everything:
   answer's letters sit in the exact middle of the cracker's face (`.ck-t` makes up for each font's own offset), votes run in one
   row centered along the bottom edge, and a short last row of anything stands in the middle: crackers by `cols()`, people by
   `S.even(box)`, which also splits them into rows as equal as they go.
-- **Checks**: `node scripts/couch-sim.js` plays about 1,700 whole games of both with every table size.
+- **Weigh In was Weigh Off** until 2026-12-31 (Tim: "rename weigh off to weigh in"). Everything people see or hear says Weigh In; the
+  id, file names, keys, and history stay `weighoff`, so old links and saved games still work.
+- **The robots are never tipped off** (Tim, 2026-12-31: "confirm that the ai isn't tipped off to the correct value on the scale from
+  human players"; until then every guess of theirs started from the real notch). `bot()` hands `hunch()` only the question, the two
+  ends, and the clue's words, `weighoff/reader.js` rates the words, and a drawing it can't see is a blind guess. The sim fails if a robot looks at
+  the notch. Secret notches are independent draws from the device's cryptographic random numbers, all ten alike (`aSpot`), and the robots'
+  written clues are picked by weight so theirs come up evenly too (`aHint`).
+- **The clock waits for the phones** (Tim, 2026-12-31: "sometimes the voting players don't get the option to respond ... as soon as
+  the timer starts"): `G.hold` stands a scene still at its full time until every phone that has to answer says its buttons are up
+  (`{t: 'up'}`), four seconds at most. The clock, its ticking, and every phone's own countdown (`.cp-time`) run only in a scene people answer in (`waits`).
+- **Two presses to send** (Tim, 2026-12-31: "do a confirmation on phones when submitting to avoid accidental submissions"): Done
+  shows the whole answer on its card, or the drawing with the pens away, and Send it sends; the pencil goes back. What is written or
+  drawn so far is sent as a draft all along, so nothing is lost when the time runs out or a phone drops off. Answers can be 90 characters in
+  Wisecrackers and 80 in Weigh In. A guess locks in with one press on a button that carries its notch.
+- **Who wrote it stays a secret** (Tim, 2026-12-31: "it removes mystery on whose answers we're voting on"): in a matchup the show has
+  an unnamed slice for each vote to come (`.wc-bal`), never the voters, because whoever isn't voting wrote one of the two. The
+  faces on the slices turn up with the writers (`by()`).
+- **The dots for what is left to vote on** (Tim, 2026-12-31: "the dots that tell me how many more responses there are to vote on"): one
+  column for up to seven matchups, two of four for eight (`--c`), never a full column and a straggler. Nine players or more have six matchups at most.
+- **The join address** is one line on every show (`Couch.addr()`), on a row of its own under the code in Wisecrackers. A TV that reports a small screen still gets the TV layout.
+- **More from the hosts** (Tim, 2026-12-31: "triple the banter quotes", with longer gaps): lines without a clip live in `WAIT` in lines.js and are said in the bubble only.
+- **Checks**: `node scripts/couch-sim.js` plays about 1,900 whole games of both with every table size, then prints how
+  each skill guesses and how often a robot found a line of its own kind.
   `window.__couch` is the test hook (`tv`, `each`, `one`, `act`, `advance`, `hold`). TV keys: M mute, V the announcer, P pause, F full
   screen, N the next scene, Enter starts.
 

@@ -16,7 +16,7 @@
   Kit.demoScript({
     intro: 'Here’s how a round of Wisecrackers goes. Two punchlines meet, and everyone else gives cheese to the one they like.',
     beats: 7,
-    end: 'After two rounds comes the Big Dip: one setup for everybody, with gold, silver, and bronze slices to hand out. The most points takes the Big Cheese’s hat.',
+    end: 'After two rounds comes the Big Dip: one setup for everybody, and as much cheese as you want to throw at the answers you like. The most points takes the Big Cheese’s hat.',
     start: function () {
       X.hold(true);   // (the show goes on when the demo says so, not by its own clock)
       var me = (localStorage.getItem('my_name') || '').trim() || 'You';
@@ -35,7 +35,8 @@
       await D.wait(900);
       await D.say('You get a setup, and one other player gets the same one. Write the funniest punchline you can.', { at: '.cp-q' });
       await D.say('Stuck? This sticker writes one for you, for half the points.', { at: '.wp-box' });
-      await D.you('.cp-write-on .cp-go', 'This one’s written for you. Send it.', { until: function () { return G().m[0].ans[0] !== null; }, autoTap: q('.cp-write-on .cp-go') });
+      await D.you('.cp-row:not(.cp-sure) .cp-go', 'This one’s written for you. Look it over.', { until: function () { return !!document.querySelector('.cp-write-on.asking'); }, autoTap: q('.cp-row:not(.cp-sure) .cp-go') });
+      await D.wait(450); await D.you('.cp-sure .cp-go', 'Now send it.', { until: function () { return G().m[0].ans[0] !== null; }, autoTap: q('.cp-sure .cp-go') });
       await D.wait(500); if (G().phase === 'write') on();
       await D.wait(1200);
       await D.say('Your punchline meets the other one on the plates. Nobody knows who wrote which.', { pos: 'bottom', wait: 4200 });

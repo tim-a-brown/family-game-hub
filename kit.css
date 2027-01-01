@@ -704,13 +704,13 @@ html.k-in-setup .gbar.k-tight .k-home{height:48px;}   /* (the bigger bar: the sa
 .k-sheet{
   width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:none;
   background:var(--bg-2);border-radius:var(--r-xl) var(--r-xl) 0 0;
-  padding:10px 20px max(calc(var(--safe-b) + 20px),22px);box-shadow:0 -10px 40px rgba(0,0,0,.4);
+  --sh-pb:max(calc(var(--safe-b) + 20px),22px);padding:10px 20px var(--sh-pb);box-shadow:0 -10px 40px rgba(0,0,0,.4);
   transform:translateY(100%);transition:transform .38s var(--ease);
 }
 .k-scrim.show .k-sheet{transform:none;}
 /* the on-screen keyboard is up (--kb, set by kit.js): the sheet sits on top of it and fits the space left */
 html.k-kb .k-scrim{padding-bottom:var(--kb,0px);}
-html.k-kb .k-sheet{max-height:calc(var(--vvh,100vh) - 12px);padding-bottom:12px;border-radius:var(--r-xl);}
+html.k-kb .k-sheet{max-height:calc(var(--vvh,100vh) - 12px);--sh-pb:12px;border-radius:var(--r-xl);}
 /* little room left above it (a phone on its side, a small phone): the sheet's buttons scroll with the rest instead of
    staying over the box being typed in; the keyboard's own action key does the main button's job meanwhile */
 html.k-kb-short .k-sheet .k-acts{position:relative;bottom:auto;}
@@ -729,8 +729,10 @@ html.k-kblift body{transform:translateY(calc(-1 * var(--kblift,0px)));transition
 .k-sheet.k-sh-has-help > h2{padding-right:48px;}
 .k-sh-help{position:absolute;top:22px;right:14px;z-index:3;}
 .k-sheet .k-acts{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
-/* Long sheets keep their main buttons in view while the rest scrolls */
-.k-sheet .k-acts{position:sticky;bottom:calc(-20px - var(--safe-b));margin:18px -20px calc(-20px - var(--safe-b));padding:12px 20px max(calc(var(--safe-b) + 16px),18px);   /* (18px off the bottom even with no safe area: Safari with its bar tucked away) */
+/* Long sheets keep their main buttons in view while the rest scrolls. They cover the sheet's whole foot, a pixel over: its
+   padding is --sh-pb whatever the safe area, or a strip of what scrolls shows under them (Tim, 2026-12-31: "an uncovered
+   sliver beneath the close button") */
+.k-sheet .k-acts{position:sticky;bottom:calc(-1px - var(--sh-pb));margin:18px -20px calc(-1px - var(--sh-pb));padding:12px 20px max(calc(var(--safe-b) + 17px),19px);   /* (18px off the bottom even with no safe area: Safari with its bar tucked away) */
   background:linear-gradient(rgba(0,0,0,0),var(--bg-2) 14px);z-index:2;}
 @media (min-width:700px){
   .k-scrim{align-items:center;}
@@ -2612,6 +2614,27 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 @media (min-height:501px) and (max-height:600px){.k-osk-k{height:40px;}.k-osk-in{gap:8px;}.k-osk.k-osk-num .k-osk-k{height:46px;}}   /* (a small phone: the page keeps more of its room) */
 @media (max-height:500px){.k-osk{padding-top:6px;}.k-osk-in{gap:5px;}.k-osk-k{height:34px;font-size:1.15rem;}.k-osk.k-osk-num .k-osk-k{height:38px;}.k-osk.k-osk-num .k-osk-in{max-width:640px;}.k-osk.k-osk-num .k-osk-r.k-osk-r1 .k-osk-k{flex:1 1 0;}.k-osk.k-osk-num .k-osk-r.k-osk-r1 .k-osk-go{flex:3 1 0;}
   .k-osk:not(.k-osk-num) .k-osk-k[data-ch].k-osk-dn::after{height:44px;font-size:1.4rem;}}
+/* swiping a word: the gold trail under the finger, and the other likely words in a strip over the keys. The strip opens
+   with the first swipe and grows upward, so no key moves under a thumb */
+.k-osk-cv{position:absolute;left:0;top:-70px;width:100%;height:calc(100% + 70px);pointer-events:none;z-index:3;opacity:.78;}
+.k-osk-sug{display:none;max-width:760px;height:38px;margin:0 auto 9px;gap:var(--kg,6px);align-items:stretch;}
+.k-osk.k-osk-sg .k-osk-sug{display:flex;}
+.k-osk-s{flex:1 1 0;min-width:0;margin:0;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--text);font:600 1.06rem/38px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:inset 0 0 0 1px var(--gl-line,rgba(255,255,255,.12));-webkit-tap-highlight-color:transparent;}
+.k-osk-s:active{background:var(--gl-3,rgba(255,255,255,.16));}
+.k-osk-s.k-live{box-shadow:none;color:var(--lit-ink,#ffe28a);font-weight:700;}
+/* the spacebar held: the keys go blank and the whole keyboard is a trackpad; the caret in the box is drawn bigger, in the gold */
+.k-osk-k .ico{transition:opacity .12s;}
+.k-osk-tp .k-osk-k{color:transparent;transform:none;}
+.k-osk-tp .k-osk-k .ico{opacity:0;}
+.k-osk-tp .k-osk-k.k-osk-go{background:var(--gl,rgba(255,255,255,.07));box-shadow:inset 0 0 0 1px var(--gl-line,rgba(255,255,255,.12));}
+.k-osk-tp .k-osk-s{color:transparent;}
+.k-osk-car{position:fixed;left:0;top:0;width:3px;border-radius:2px;background:var(--gold-lo,#f6b93b);box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 10px rgba(255,190,60,.55);pointer-events:none;z-index:2147482001;transition:transform .06s linear;}
+@media (prefers-reduced-motion:reduce){.k-osk-car,.k-osk-k .ico{transition:none;}}
+@media (min-width:700px) and (min-height:600px){.k-osk-sug{height:46px;}.k-osk-s{font-size:1.2rem;line-height:46px;border-radius:12px;}}
+@media (max-height:600px){.k-osk-sug{height:32px;margin-bottom:7px;}.k-osk-s{font-size:1rem;line-height:32px;}}
+@media (max-height:500px){.k-osk-sug{height:28px;margin-bottom:5px;}.k-osk-s{font-size:.95rem;line-height:28px;border-radius:8px;}}
+@media (max-height:350px){.k-osk.k-osk-sg .k-osk-sug{display:none;}}   /* (the smallest phone on its side: the page needs that room for the box itself) */
 /* the light themes: the keys' glass follows the theme's tokens; only the shadow under each key is lighter */
 html[data-theme="light"] .k-osk-k,html[data-theme="parchment"] .k-osk-k{box-shadow:inset 0 0 0 1px var(--gl-line),0 1px 0 rgba(0,0,0,.12);}
 
@@ -2632,6 +2655,10 @@ html[data-theme="light"] .k-osk-k,html[data-theme="parchment"] .k-osk-k{box-shad
 .avatar.bot-n{--gi:rgba(255,200,50,.95);--gw2:rgba(255,190,40,.45);}
 .avatar.bot-h{--gi:rgba(240,50,50,.96);--gw2:rgba(230,40,40,.45);}
 .avatar.bot-x{--gi:rgba(255,95,30,.98);--gw2:rgba(255,80,25,.5);}
+.avatar.bot-d{--gi:rgba(80,190,255,.95);--gw2:rgba(60,170,250,.45);}
+.avatar.bot-s{--gi:rgba(255,90,190,.95);--gw2:rgba(250,70,180,.45);}
+.avatar.bot-p{--gi:rgba(255,150,30,.96);--gw2:rgba(255,130,20,.45);}
+.avatar.bot-m{--gi:rgba(170,110,255,.95);--gw2:rgba(150,90,250,.45);}
 .avatar.botav .glow{position:absolute;inset:0;border-radius:50%;z-index:4;pointer-events:none;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 0 0 3px var(--c),inset 0 0 0 5.5px rgba(8,9,20,.95),inset 0 0 6px 5.5px var(--gi),inset 0 0 13px 5.5px var(--gw2);}
 /* (the whole robot, antenna to chin, centered in its circle; Tim, 2026-11-15: "fix the robot icon alignment in circle") */
@@ -3489,8 +3516,30 @@ html.k-kb:root .setup.k-mix.k-mix.k-mxo1 > .k-seats:not(#_){margin-bottom:22px;}
 .k-mxi-t .k-few:has(> :nth-child(6)) > *:not(:first-child){margin-left:calc(var(--s) * -.62);}
 .k-mxi-t .k-few:has(> :nth-child(7)) > *:not(:first-child){margin-left:calc(var(--s) * -.68);}
 @media (max-width:430px){.k-mxr:has(> :nth-child(5):last-child){flex-wrap:nowrap;gap:0;} .k-mxr:has(> :nth-child(5):last-child) .k-mxo{width:38px;} .k-mxr:has(> :nth-child(5):last-child) .botav{width:33px;height:33px;}}
-@media (max-width:340px){.k-mxl.k-mxl button{font-size:.72rem;letter-spacing:-.03em;padding-inline:1px;overflow-wrap:normal;}}
+@media (max-width:340px){html:root:not(.ng-x) .setup.k-mix > .setup-hero.k-row h1{font-size:1.36rem;} .k-mxl.k-mxl button{font-size:.72rem;letter-spacing:-.03em;padding-inline:1px;overflow-wrap:normal;}}
 /* on the TV: the phones that join, over the computer's row */
 .k-mxtv{display:flex;align-items:center;gap:12px;} .k-mxtv i{flex:none;width:104px;border-radius:12px;overflow:hidden;background:#93e3cf;line-height:0;} .k-mxtv i svg{width:100%;height:auto;} .k-mxtv b{font:800 1.05rem/1.2 var(--display);}
 .k-mxtv + .k-mxb{margin-top:12px;padding-top:12px;border-top:2px dashed var(--mdash);}
 .k-few .avatar.k-few-ph{background:#93e3cf;color:#0b0a1a;display:grid;place-items:center;} .k-few-ph .ico{width:62%;height:62%;}
+
+/* ── Kit.pull: the die that rolls in the gap when a page is pulled down to check again ── */
+.k-pull{position:fixed;left:50%;top:0;z-index:58;width:38px;height:38px;pointer-events:none;opacity:0;--pd:#fff3c4;--pi:#1b1433;will-change:transform;}
+.k-pull-h{position:absolute;inset:0;perspective:280px;filter:drop-shadow(0 3px 0 rgba(6,4,20,.45));}
+.k-pull-d{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-15deg) rotateY(-18deg);}
+.k-pull-d > i{position:absolute;inset:0;display:grid;place-items:center;border-radius:9px;background:var(--pd);box-shadow:inset 0 0 0 2px var(--pi);color:var(--pi);transition:background .18s;}
+.k-pull-d > .f-front{transform:translateZ(18px);} .k-pull-d > .f-back{transform:rotateY(180deg) translateZ(18px);}
+.k-pull-d > .f-right{transform:rotateY(90deg) translateZ(18px);} .k-pull-d > .f-left{transform:rotateY(-90deg) translateZ(18px);}
+.k-pull-d > .f-top{transform:rotateX(90deg) translateZ(18px);} .k-pull-d > .f-bottom{transform:rotateX(-90deg) translateZ(18px);}
+.k-pull-d > :is(.f-left,.f-right){background:color-mix(in srgb,var(--pd) 82%,#6b4a12);} .k-pull-d > :is(.f-top,.f-bottom){background:color-mix(in srgb,var(--pd) 90%,#fff);}
+.k-pull-d span{display:grid;grid-template-columns:repeat(3,6px);gap:2px;} .k-pull-d :is(u,s){width:6px;height:6px;border-radius:50%;} .k-pull-d u{background:var(--pi);}
+.k-pull-d svg{width:26px;height:26px;} .k-pull-d b{font:900 1.15rem/1 var(--font);letter-spacing:-.03em;}
+.k-pull:is(.arm,.is-new){--pd:#ffce3a;} .k-pull.is-off{--pd:#a9a7bd;}
+.k-pull.go:not(.calm) .k-pull-h{animation:kPullHop .46s cubic-bezier(.3,0,.7,1) infinite alternate;}
+.k-pull-ring{position:absolute;inset:-3px;border-radius:13px;border:3px solid #ffce3a;opacity:0;}
+.k-pull.is-new.down:not(.calm) .k-pull-ring{animation:kPullRing .6s ease-out;}
+.k-pull.is-off.down:not(.calm){animation:kPullNo .42s ease-in-out;}
+.k-pull.calm.go .k-pull-h{animation:kPullDim .8s ease-in-out infinite alternate;}
+@keyframes kPullHop{from{translate:0 3px;}to{translate:0 -7px;}}
+@keyframes kPullRing{from{opacity:.9;transform:scale(1);}to{opacity:0;transform:scale(2.1);}}
+@keyframes kPullNo{20%{translate:-5px 0;}45%{translate:5px 0;}70%{translate:-3px 0;}100%{translate:0 0;}}
+@keyframes kPullDim{to{opacity:.45;}}

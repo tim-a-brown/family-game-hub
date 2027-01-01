@@ -489,7 +489,7 @@ html.k-kb .rd{padding-bottom:6px;}
     V.slips = slips; V.stars = stars;
     if (s.done) slab.appendChild(carveFor(r, s, false));
     else {
-      var inp = el('input', { type: 'text', 'aria-label': 'Your answer', placeholder: 'Your answer', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'go', maxlength: '60' });
+      var inp = el('input', { type: 'text', 'aria-label': 'Your answer', placeholder: 'Your answer', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'go', maxlength: '60', 'data-osk-swipe': 'plain' });   // (no other words offered beside a guess)
       var go = el('button', { type: 'submit', class: 'go', html: '<span>Answer</span>' });
       var form = el('form', { class: 'groove', novalidate: true, onsubmit: function (e) { e.preventDefault(); submit(); } }, [inp, go]);
       inp.addEventListener('input', function () { form.classList.remove('bad', 'near'); var t = form.querySelector('.closeTag'); if (t) t.remove(); });
