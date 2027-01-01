@@ -1239,6 +1239,13 @@ Underlying principles for everything:
   - A sheet over the home screen must not let go of what is stuck to it: `body` is `overflow:clip` under a `.k-scrim`, never hidden.
   - **The bar reads puzzles, search, players, Surprise** (Tim, 2026-12-31): the daily puzzles (`#pzbtn`, a jigsaw piece
     over how many of today's are done, a tick on green at all of them, back to 0 at midnight; gone with Puzzles & Words switched off) and Surprise are a picture alone, named in their labels; search has the rest.
+  - **Link a friend** (Tim, 2026-12-31: "something that allows one person to open up their camera from inside the app and scan the other
+    person's QR code"): `#scanbtn` in the header, between Edit and the bell, opens `friendSheet` (kit.js, `Kit.links.friend`): the
+    camera on one side, your own code on the other. Nobody has to be one of your players first. What a scan finds goes one of these ways:
+    someone new or known by name (`linkAsk`, the same card a tapped ?link= address opens: their name filled in, your unlinked players as
+    chips), already linked, waiting or asking you (`linkKnown`), your own code, not a friend's code, a code that stopped working. They still
+    accept on their own phone. `qrReader` is the one camera reader; it lets the camera go on My code, on close, and after a find.
+    Also in Frequent players and Linked players.
   - What the search or a filter finds is in the drawer, so using either opens it first.
 - **Small tiles and binder tabs** (Tim, 2026-12-30: "Make all game tabs on the home page 30% smaller and adjust icons
   appropriately so that the distinctive shapes and logos can be seen"; "a locked sidebar to jump to each section instead of

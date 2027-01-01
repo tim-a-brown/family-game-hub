@@ -819,7 +819,9 @@ html:not([data-theme="light"]):not([data-theme="parchment"]) .cont-clear{color:#
 :root:not(.ng-x) .cs-sort button{min-height:38px;padding:0 12px;}
 :root:not(.ng-x) .sec-h .bank .bank-amt{min-height:44px;}
 @media (max-width:440px){:root:not(.ng-x) .top :is(.vbtn,.me){width:38px;height:38px;}
-  :root:not(.ng-x) .top h1{font-size:clamp(1.1rem,calc((100vw - 246px) / 5.45),2.15rem);}}
+  :root:not(.ng-x) .top h1{font-size:clamp(1.1rem,calc((100vw - 278px) / 4.6),2.15rem);}}
+/* (the scan button, beside the bell) */
+.scanb .ico{width:24px;height:24px;} @media (max-width:350px){:root:not(.ng-x) .front .top{gap:5px;} :root:not(.ng-x) .front .top h1{font-size:1.02rem;} :root:not(.ng-x) .front .top :is(.vbtn,.me,.logo){width:34px;height:34px;}}
 
 /* the Which games? sheet: a row for each kind, its icon in the kind's color, how many games, and a tick at the right */
 
@@ -1555,6 +1557,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
         <h1>Game Night</h1>
       </div>
       <button class="vbtn" id="hedit" type="button" aria-label="Show or hide sections and games"></button>
+      <button class="vbtn scanb" id="scanbtn" type="button" title="Link a friend" aria-label="Link a friend: scan their code or show yours"></button>
       <button class="vbtn bell" id="bell" type="button" aria-label="Notifications" hidden><span class="bell-n" id="bell-n" hidden></span></button>
       <button class="me" id="me" type="button" aria-label="Account">G</button>
     </header>
@@ -3590,6 +3593,9 @@ var all = c.total > 0 && c.done >= c.total; pz.classList.toggle('done', all); da
   // the top bar's pencil: every section and game, the same sheet as Home screen in the profile menu (Tim, 2026-11-17:
   // "relegate the list view option to the app menu and put the added pencil in its place")
   $('hedit').innerHTML = Kit.icon('pencil');
+  // scan a friend's code, or show yours (Tim, 2026-12-31)
+  $('scanbtn').innerHTML = Kit.icon('qrscan');
+  $('scanbtn').addEventListener('click', function () { Kit.sfx('pop'); Kit.haptic('light'); Kit.links.friend(); });
   $('hedit').addEventListener('click', function () { Kit.sfx('tap'); Kit.haptic('light'); if (Kit.homeSheet) Kit.homeSheet(); });
   // the list view lives in the profile menu now
   var q = $('q');

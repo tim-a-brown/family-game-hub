@@ -458,6 +458,9 @@
     pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     bookmark: '<path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.6-6.5 4.6v-16a1 1 0 0 1 1-1z"/>',
     camera: '<path d="M4 8h3.2l1.8-2.6h6l1.8 2.6H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/>',
+    cameraoff: '<path d="M7 8h-.2L4 8a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14"/><path d="M9.8 5.4h5.2l1.8 2.6H20a1 1 0 0 1 1 1v8.2"/><path d="M14.6 15.4a3.6 3.6 0 0 1-5-5"/><path d="m3 3 18 18"/>',
+    qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5"/><path d="M20 14v.01"/><path d="M14 20v-.01"/><path d="M17.5 20H20v-2.5"/>',
+    qrscan: '<path d="M3 7.5V5a2 2 0 0 1 2-2h2.5"/><path d="M16.5 3H19a2 2 0 0 1 2 2v2.5"/><path d="M21 16.5V19a2 2 0 0 1-2 2h-2.5"/><path d="M7.500 21H5a2 2 0 0 1-2-2v-2.5"/><rect x="7.500" y="7.500" width="3.200" height="3.200" rx=".4"/><rect x="13.300" y="7.500" width="3.200" height="3.200" rx=".4"/><rect x="7.500" y="13.300" width="3.200" height="3.200" rx=".4"/><path d="M13.600 13.600h.01M16.400 16.400h.01M16.400 13.600h.01M13.600 16.400h.01"/>',
     undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
     chart: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
     share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
@@ -4011,7 +4014,8 @@
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') add(); });
     wrap.appendChild(el('p', { class: 'muted', style: { 'margin-bottom': '12px' }, text: 'These names are offered whenever a game asks who’s playing, most played first.' }));
     wrap.appendChild(list);
-    wrap.appendChild(el('div', { class: 'row', style: { 'margin-top': '14px' } }, [inp, el('button', { type: 'button', class: 'btn btn-primary btn-sm', text: 'Add', onclick: add })]));
+    wrap.appendChild(el('div', { class: 'row', style: { 'margin-top': '14px' } }, [inp, el('button', { type: 'button', class: 'btn btn-primary btn-sm', text: 'Add', onclick: add }),
+      el('button', { type: 'button', class: 'icon-btn lk-scanb', 'aria-label': 'Link a friend with their code', title: 'Link a friend', html: icon('qrscan'), onclick: function () { sfx('pop'); friendSheet(); } })]));
     paint();
     return wrap;
   }
@@ -7123,7 +7127,7 @@
   function linkErr(e) {
     var c = e && (e.code || ''), m = (e && e.message) || '';
     if (c === 'permission-denied' || /insufficient permissions/i.test(m)) return 'Profile sharing isn’t switched on yet. It starts working once this update is live.';
-    if (c === 'unavailable' || /offline|network/i.test(m)) return 'Couldn’t reach the cloud. Try again when you’re online.';
+    if (c === 'unavailable' || navigator.onLine === false || /offline|network|^load /i.test(m)) return 'Couldn’t reach the cloud. Try again when you’re online.';
     return m || 'Something went wrong. Try again.';
   }
   function linksOn() { return !!(window.FGHSync && FGHSync.isPin && FGHSync.isPin() && FGHSync.linkAdd); }
@@ -7203,28 +7207,32 @@
   // accepted while no page could show it (the app was closed): on the next page
   window.addEventListener('load', function () { setTimeout(acceptedBanner, 1200); });
   // The request went out: you and them with a dotted link between, waiting for their answer
-  function sentSheet(name, them) {
+  // (linked: you already are, so it opens on that)
+  function sentSheet(name, them, linked) {
     var me = lsGet('my_name', '').trim() || 'You';
     var node = el('div', { class: 'lk lk-sent' }, [
       el('div', { class: 'lk-sent-pair' }, [
-        avEl(me, 'lg', 'var(--surface-3)'),
+        avEl(me, 'lg', '#3f86e0'),
         el('span', { class: 'lk-sent-line' }, [el('i'), el('b', { html: icon('link') })]),
-        el('span', { class: 'lk-sent-them' }, [avEl(name, 'lg', 'var(--surface-3)'), el('em', { text: '?' })])
+        el('span', { class: 'lk-sent-them' }, [avEl(name, 'lg', '#e2557f'), el('em', { text: '?' })])
       ]),
       el('p', { class: 'lk-sent-t', html: 'Asked <b>' + esc(name) + '</b> to link' }),
       el('p', { class: 'muted', text: 'Once they accept, you’re linked.' })
     ]);
+    if (linked) { joined(); sheet({ title: 'Linked', node: node, actions: [{ label: 'Done', primary: true }] }); return; }
     sfx('good'); haptic('success');
     // they accept while this is open: the question mark turns into a check and the link closes
     function onLinks(e) {
       var lk = (e.detail && e.detail.accepted) || [];
       if (!lk.some(function (n) { return String(n).toLowerCase() === name.toLowerCase(); })) return;
+      joined(); sfx('win'); haptic('success');
+    }
+    function joined() {
       node.classList.add('done');
       node.querySelector('.lk-sent-them em').innerHTML = icon('check');
       node.querySelector('.lk-sent-t').innerHTML = 'Linked with <b>' + esc(name) + '</b>';
       node.querySelector('.muted').textContent = 'You’re all set.';
       var h = node.closest('.k-sheet') && node.closest('.k-sheet').querySelector('h2'); if (h) h.textContent = 'Linked';
-      sfx('win'); haptic('success');
     }
     window.addEventListener('fghlinks', onLinks);
     // on a game page there's no live listener: look for their answer every 3 seconds while this is open
@@ -8013,41 +8021,223 @@
     var m = /[?&]link=([A-Za-z0-9]{6})(?:&|#|$)/.exec(text) || /^([A-Za-z0-9]{3})\s?([A-Za-z0-9]{3})$/.exec(text);
     return m ? (m[1] + (m[2] || '')).toUpperCase() : null;
   }
-  // Scan someone's QR code with the camera, in the app. BarcodeDetector where the browser has it, jsQR otherwise.
-  function scanSheet(name, onCode) {
-    var node = el('div', { class: 'lk' }), s, stream = null, raf = 0, stopped = false, det = null;
-    var video = el('video', { playsinline: 'true', muted: 'true', autoplay: 'true' }), box = el('div', { class: 'lk-scan' }, [video, el('i')]);
-    var msg = el('p', { class: 'lk-msg', text: 'Point at the QR code on ' + poss(name) + ' Share my profile screen.' });
-    node.appendChild(box); node.appendChild(msg);
+  // The camera in a .lk-scan box, reading QR codes: onText(text) for each one it sees (true stops the reading, with the
+  // picture held still), onFail(denied) when there is no camera to use. BarcodeDetector where the browser has it, jsQR
+  // otherwise. start() also goes on after a hold; stop() lets the camera go.
+  function qrReader(box, onText, onFail) {
+    var video = el('video', { playsinline: 'true', muted: 'true', autoplay: 'true' }), stream = null, run = 0, det = null, ready = null;
     var cv = doc.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
-    function stop() { stopped = true; cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
-    function found(text) {
+    video.muted = true; box.insertBefore(video, box.firstChild);
+    function lib() { return loadLib('qr-scan.js', 'jsQR'); }
+    function reads() {
+      return ready || (ready = ('BarcodeDetector' in window ? BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('qr_code') < 0) return lib(); det = new BarcodeDetector({ formats: ['qr_code'] }); }).catch(lib) : lib()).catch(function (e) { ready = null; throw e; }));
+    }
+    function drop() { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; box.classList.remove('live'); }
+    function tick(me) {
+      if (me !== run) return;
+      var next = function (ms) { setTimeout(function () { requestAnimationFrame(function () { tick(me); }); }, ms || 0); };
+      if (video.readyState < 2 || !video.videoWidth) return next(60);
+      var got = function (t) { if (me !== run || !onText(t)) return false; if (me === run) { run++; video.pause(); } return true; };
+      if (det) return void det.detect(video).then(function (l) { if (!l.some(function (c) { return got(c.rawValue); })) next(); }, function () { next(200); });
+      var sc = Math.max(video.videoWidth, video.videoHeight) / 480;
+      cv.width = Math.round(video.videoWidth / sc); cv.height = Math.round(video.videoHeight / sc);
+      g.drawImage(video, 0, 0, cv.width, cv.height);
+      var r = window.jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+      if (!r || !got(r.data)) next(90);
+    }
+    function start() {
+      var me = ++run, live = stream && stream.getVideoTracks().some(function (t) { return t.readyState === 'live'; });
+      if (live) { video.play().catch(function () {}); tick(me); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { onFail(false); return; }
+      drop();
+      Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false }).then(function (st) {
+        if (me !== run) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+        stream = st; video.srcObject = st; video.play().catch(function () {}); box.classList.add('live');
+      }), reads()]).then(function () { tick(me); }, function (e) { if (me !== run) return; run++; drop(); onFail(!!e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')); });
+    }
+    // back from another app: the phone may have let the camera go meanwhile
+    function back() { if (doc.visibilityState === 'visible' && stream && !box.classList.contains('got')) start(); }
+    doc.addEventListener('visibilitychange', back);
+    return { start: start, stop: function () { run++; drop(); }, end: function () { run++; drop(); doc.removeEventListener('visibilitychange', back); } };
+  }
+  // Scan the code of someone already in your players, in the app
+  function scanSheet(name, onCode) {
+    var box = el('div', { class: 'lk-scan' }, [el('i')]), msg = el('p', { class: 'lk-msg', text: 'Point at the QR code on ' + poss(name) + ' Share my profile screen.' }), s;
+    var rd = qrReader(box, function (text) {
       var code = codeFromScan(text); if (!code) return false;
-      stop(); sfx('good'); haptic('success'); s.close(); onCode(code); return true;
+      sfx('good'); haptic('success'); s.close(); onCode(code); return true;
+    }, function (denied) { msg.textContent = denied ? 'Camera access was turned down. Allow it in Settings, or type the code instead.' : 'Couldn’t start the camera. Type the code instead.'; });
+    s = sheet({ title: 'Scan ' + poss(name) + ' code', node: el('div', { class: 'lk' }, [box, msg]), actions: [{ label: 'Cancel', cls: 'btn-ghost' }], onClose: rd.end });
+    rd.start();
+  }
+  // ── Link a friend (Tim, 2026-12-31: "something that allows one person to open up their camera from inside the app and scan
+  // the other person's QR code") ── One sheet, from the home screen's header: the camera on one side, your own code on the
+  // other. Nobody has to be one of your players first: the code says who it is, and they still accept on their own phone.
+  function friendSheet(tab) {
+    var node = el('div', { class: 'lk lk-fr' }), pane = el('div', { class: 'lk-pane' }), s, rd = null, peek = 0, gone = false, hit = 0, mine;
+    var tabs = el('div', { class: 'seg lk-tabs', role: 'group' }, [['scan', 'camera', 'Scan'], ['mine', 'qr', 'My code']].map(function (x) {
+      return el('button', { type: 'button', 'data-t': x[0], html: icon(x[1]) + '<span>' + x[2] + '</span>', onclick: function () { if (mine !== (x[0] === 'mine')) { sfx('tap'); haptic('light'); show(x[0]); } } });
+    }));
+    function leave() { if (rd) rd.end(); rd = null; clearInterval(peek); }
+    function show(t) {
+      leave(); mine = t === 'mine'; pane.innerHTML = '';
+      Array.prototype.forEach.call(tabs.children, function (b) { var on = b.getAttribute('data-t') === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      if (mine) codePane(); else scanPane();
     }
-    function tick() {
-      if (stopped) return;
-      if (video.readyState >= 2 && video.videoWidth) {
-        if (det) det.detect(video).then(function (codes) { if (codes.some(function (c) { return found(c.rawValue); })) return; raf = requestAnimationFrame(tick); }).catch(function () { raf = requestAnimationFrame(tick); });
-        else {
-          var sz = 480, sc = Math.max(video.videoWidth, video.videoHeight) / sz;
-          cv.width = Math.round(video.videoWidth / sc); cv.height = Math.round(video.videoHeight / sc);
-          g.drawImage(video, 0, 0, cv.width, cv.height);
-          var r = window.jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
-          if (r && found(r.data)) return;
-          setTimeout(function () { raf = requestAnimationFrame(tick); }, 90);
-        }
-      } else raf = requestAnimationFrame(tick);
+    // (the tick on the picture is seen before the next sheet comes)
+    function then(fn) { setTimeout(function () { if (gone) return; s.close(); setTimeout(fn, 330); }, Math.max(0, hit + 600 - Date.now())); }
+
+    function scanPane() {
+      var off = el('button', { type: 'button', class: 'lk-off', 'aria-label': 'Turn on the camera', html: icon('cameraoff'), onclick: function () { sfx('tap'); box.classList.remove('off'); say(''); rd.start(); } });
+      var box = el('div', { class: 'lk-scan' }, [el('i'), el('b', { class: 'lk-tick', html: icon('check') }), off]), msg = el('p', { class: 'lk-msg', role: 'status' });
+      var inp = el('input', { class: 'input lk-code', maxlength: 7, placeholder: 'Or type a code', 'aria-label': 'Their code', 'data-osk': 'code', enterkeyhint: 'go', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'characters', spellcheck: 'false' });
+      var goB = el('button', { type: 'button', class: 'btn btn-primary lk-go', 'aria-label': 'Look up this code', disabled: true, html: icon('right'), onclick: typed });
+      var busy = false, last = '', lastAt = 0;
+      function say(t, bad) { msg.textContent = t; msg.classList.toggle('bad', !!bad); }
+      function no(t) { say(t, true); sfx('bad'); haptic('error'); box.classList.remove('no'); void box.offsetWidth; box.classList.add('no'); }
+      // the code couldn't be used: say why and carry on reading (the same picture still in view isn't said twice)
+      function fail(t, by, again) { busy = false; box.classList.remove('got'); goB.disabled = false; no(t); last = by; lastAt = Date.now(); if (again) setTimeout(function () { last = ''; }, 4000); if (rd && !box.classList.contains('off')) setTimeout(function () { if (rd && !busy) rd.start(); }, 900); }
+      function look(code, from, by) {
+        var own = linksOn() && FGHSync.links().own;
+        if (own && own.code === code) { no('That’s your own code'); return false; }
+        busy = true; hit = Date.now(); box.classList.add('got'); goB.disabled = true; say(''); sfx('good'); haptic('success');
+        if (!linksOn()) { var ask = { code: code, from: from }; try { sessionStorage.setItem(LINK_ASK, JSON.stringify(ask)); } catch (e) {} then(function () { linkSignIn(ask); }); return true; }
+        if (linkKnown(code, null, then)) return true;
+        linkInfo(code).then(function (d) {
+          if (gone) return;
+          if (!d) return fail('That code doesn’t work anymore', by);
+          then(function () { linkAsk({ code: code, from: String(d.name || from || '').trim(), info: d }); });
+        }).catch(function (e) { if (!gone) fail(linkErr(e), by, true); });
+        return true;
+      }
+      function seen(text) {
+        if (busy) return false;
+        if (text === last && Date.now() - lastAt < 4000) { lastAt = Date.now(); return false; }
+        last = text; lastAt = Date.now();
+        var code = codeFromScan(text);
+        if (!code) { no('That’s not a friend’s code'); return false; }
+        return look(code, fromScan(text), text);
+      }
+      function typed() {
+        var code = codeFromScan(inp.value); if (busy || !code) { if (!busy && inp.value.trim()) no('Codes are 6 letters and numbers'); return; }
+        inp.blur(); look(code, '', '');
+      }
+      inp.addEventListener('input', function () { inp.classList.toggle('has', !!inp.value); goB.disabled = busy || !codeFromScan(inp.value); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') typed(); });
+      [box, msg, el('div', { class: 'lk-type' }, [inp, goB])].forEach(function (x) { pane.appendChild(x); });
+      rd = qrReader(box, seen, function (denied) { box.classList.add('off'); say(denied ? 'The camera is turned off for Game Night. You can turn it on in Settings.' : 'The camera didn’t start.'); });
+      rd.start();
     }
-    s = sheet({ title: 'Scan ' + poss(name) + ' code', node: node, actions: [{ label: 'Cancel', cls: 'btn-ghost' }], onClose: stop });
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'This browser can’t use the camera here. Type the code instead.'; return; }
-    var ready = ('BarcodeDetector' in window) ? BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('qr_code') >= 0) det = new BarcodeDetector({ formats: ['qr_code'] }); else return loadLib('qr-scan.js', 'jsQR'); }).catch(function () { return loadLib('qr-scan.js', 'jsQR'); }) : loadLib('qr-scan.js', 'jsQR');
-    Promise.all([ready, navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false })]).then(function (r) {
-      if (stopped) { r[1].getTracks().forEach(function (t) { t.stop(); }); return; }
-      stream = r[1]; video.srcObject = stream; video.play().catch(function () {}); box.classList.add('live'); tick();
-    }).catch(function (e) {
-      msg.textContent = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'Camera access was turned down. Allow it in Settings, or type the code instead.' : 'Couldn’t start the camera. Type the code instead.';
-    });
+
+    function codePane() {
+      var me = lsGet('my_name', '').trim(), was = {};
+      if (!linksOn()) {
+        pane.appendChild(el('div', { class: 'lk-nocode', html: icon('qr') }));
+        pane.appendChild(el('button', { type: 'button', class: 'btn btn-primary btn-block', text: 'Sign in to get your code', onclick: toSignIn })); return;
+      }
+      if (!me) {
+        var nin = el('input', { class: 'input', maxlength: 14, placeholder: 'Your name', 'aria-label': 'Your name', 'data-osk': 'name', autocomplete: 'off', enterkeyhint: 'done' });
+        var nameGo = function () { var v = nin.value.trim(); if (!v) { nin.focus(); return; } if (typeof FrequentPlayers !== 'undefined' && FrequentPlayers.setMyName) FrequentPlayers.setMyName(v); else lsSet('my_name', v); show('mine'); };
+        nin.addEventListener('keydown', function (e) { if (e.key === 'Enter') nameGo(); });
+        pane.appendChild(el('div', { class: 'lk-nocode', html: icon('qr') }));
+        pane.appendChild(el('div', { class: 'lk-type' }, [nin, el('button', { type: 'button', class: 'btn btn-primary lk-go', 'aria-label': 'Continue', html: icon('right'), onclick: nameGo })]));
+        setTimeout(function () { nin.focus(); }, 300); return;
+      }
+      // already waiting for your answer
+      linkReqs().forEach(function (r) { was[r.id] = 1; });
+      var rows = reqRows(function () {}); if (rows.length) pane.appendChild(el('div', { class: 'k-names lk-reqs' }, rows));
+      var qr = el('div', { class: 'lk-qr-box' }), big = el('div', { class: 'lk-big' }), msg = el('p', { class: 'lk-msg', role: 'status' }), share = el('button', { type: 'button', class: 'btn btn-primary lk-go', disabled: true, 'aria-label': 'Share your code', title: 'Share', html: icon('share') });
+      [el('div', { class: 'lk-card' }, [qr, el('div', { class: 'lk-card-who' }, [avEl(me, null, 'var(--surface-3)'), el('b', { text: me })])]), el('div', { class: 'lk-type' }, [big, share]), msg].forEach(function (x) { pane.appendChild(x); });
+      function paint(own) {
+        var url = linkUrl(own.code, me), txt = 'Link me in Game Night: ' + own.code + '\n' + url;
+        big.textContent = own.code.slice(0, 3) + ' ' + own.code.slice(3); big.setAttribute('aria-label', 'Your code ' + own.code.split('').join(' '));
+        loadQr().then(function () { qr.innerHTML = ''; qr.appendChild(qrSvg(url)); }).catch(function () {});
+        share.disabled = false;
+        share.onclick = function () { sfx('tap'); if (navigator.share) navigator.share({ text: txt }).catch(function () {}); else try { navigator.clipboard.writeText(txt).then(function () { toast('Copied'); }); } catch (e) { toast(own.code); } };
+      }
+      // a code you already have shows at once, with no connection too
+      var own = FGHSync.links().own; if (own && own.code) paint(own);
+      FGHSync.linkShare().then(function (o) { if (!own || o.code !== own.code) paint(o); }).catch(function (e) { if (!own) msg.textContent = linkErr(e); });
+      // they scanned it: this makes way for their request (the home screen may bring that up itself)
+      var beat = 0;
+      peek = setInterval(function () {
+        var r = linkReqs().filter(function (x) { return !was[x.id]; })[0];
+        if (r) { clearInterval(peek); then(function () { setTimeout(function () { if (!doc.querySelector('.k-scrim.show')) requestSheet(r.id); }, 260); }); return; }
+        if (doc.visibilityState === 'visible' && FGHSync.linkPeek && ++beat % 6 === 0) FGHSync.linkPeek();
+      }, 500);
+    }
+    node.appendChild(tabs); node.appendChild(pane);
+    s = sheet({ title: 'Link a friend', node: node, help: function () { tour('link'); }, helpLabel: 'How playing together works', actions: [{ label: 'Done', cls: 'btn-ghost' }], onClose: function () { gone = true; leave(); } });
+    show(tab === 'mine' ? 'mine' : 'scan');
+  }
+  // the name that came along in a scanned link
+  function fromScan(text) { var f = /[?&]from=([^&#]*)/.exec(String(text || '')); try { return decodeURIComponent((f && f[1] || '').replace(/\+/g, ' ')).trim().slice(0, 40); } catch (e) { return ''; } }
+  // Whose code it is (null: nobody's now). A phone that can't reach the cloud says so within 10 seconds.
+  function linkInfo(code) {
+    if (navigator.onLine === false) return Promise.reject({ code: 'unavailable' });
+    return Promise.race([FGHSync.linkReqInfo(code), new Promise(function (res, rej) { setTimeout(function () { rej({ code: 'unavailable' }); }, 10000); })]);
+  }
+  function toSignIn() { if (window.FGHSync && FGHSync.signOut) FGHSync.signOut(); location.href = rootPath() + 'gate.html'; }
+  function linkSignIn(ask) {
+    sheet({ title: 'Link ' + (ask.from || 'a friend'), html: '<p class="muted">Sign in first, and then you can link' + (ask.from ? ' ' + esc(ask.from) : '') + '.</p>', actions: [{ label: 'Sign in', primary: true, onClick: toSignIn }, { label: 'Not now', cls: 'btn-ghost', onClick: function () { try { sessionStorage.removeItem(LINK_ASK); } catch (e) {} } }] });
+  }
+  // A friend's avatar from their profile, before you're linked
+  function profAv(av, d) {
+    var a = d && d.avatar, c = a && a.cur; if (!c) return;
+    if (c.k === 'photo') { if (!a.d) return; av.innerHTML = ''; av.style.background = 'none'; av.appendChild(el('img', { src: a.d, alt: '', style: { width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' } })); return; }
+    if (c.k === 'icon' && P[c.i]) av.innerHTML = icon(c.i);
+    if (/^#[0-9a-f]{3,8}$/i.test(c.c || '')) { av.style.setProperty('--c', c.c); av.style.color = inkFor(c.c); }
+  }
+  // A code you already know: linked (say so), asked and waiting (ask again), or theirs is the request waiting for you (answer it).
+  // False for anyone else. swap(fn): takes an open sheet away first.
+  function linkKnown(code, done, swap) {
+    swap = swap || function (fn) { fn(); };
+    var r = linkedList().filter(function (x) { return x.code === code && !x.gone; })[0], q = linkReqs().filter(function (x) { return x.code === code; })[0];
+    if (!r && !q) return false;
+    if (done) done();
+    if (r && r.hs) swap(function () { sentSheet(r.name, r.them, true); });
+    else if (q) swap(function () { requestSheet(q.id); });
+    else { FGHSync.linkAdd(r.name, code).catch(function () {}); swap(function () { sentSheet(r.name, r.them); }); }
+    return true;
+  }
+  // Someone's code in hand (scanned, typed, or from a link they sent): who they are to you, and the ask goes out.
+  // Their name is filled in from their profile; a player you already have by that name is the one that gets linked.
+  function linkAsk(ask, done) {
+    var from = ask.from || '', s, me = lsGet('my_name', '').trim() || 'You', busy = false;
+    var them = avEl(from || '?', 'lg', '#e2557f', from ? null : icon('user'));
+    var names = knownNames().filter(function (n) { return whoMark(n) !== 'me' && !FGHSync.linkOf(n); }), have = names.filter(function (n) { return avKey(n) === avKey(from); })[0];
+    var inp = el('input', { class: 'input lk-name', maxlength: 14, value: (have || from).slice(0, 14), placeholder: 'Their name', 'aria-label': 'Their name here', 'data-osk': 'name', autocomplete: 'off', enterkeyhint: 'done' });
+    var hint = el('p', { class: 'lk-msg', role: 'status' }), chips = el('div', { class: 'lk-chips', role: 'group', 'aria-label': 'Your players' });
+    if (!have) names.slice(0, 8).forEach(function (n) { chips.appendChild(el('button', { type: 'button', 'data-n': n, onclick: function () { sfx('tap'); haptic('light'); inp.value = avKey(inp.value) === avKey(n) ? from.slice(0, 14) : n; check(); } }, [avEl(n, null, 'var(--surface-3)'), el('span', { text: n })])); });
+    function taken(v) { var l = FGHSync.linkOf(v); return l && l.code !== ask.code && l.hs && !l.gone; }
+    function check() {
+      var v = inp.value.trim(), k = avKey(v), old = knownNames().some(function (n) { return avKey(n) === k; }), bad = !!v && (whoMark(v) === 'me' || taken(v));
+      hint.classList.toggle('bad', bad);
+      hint.textContent = !v ? '' : whoMark(v) === 'me' ? 'That’s your name. What do you call them?' : bad ? 'You already have a ' + v + ' linked to someone else. Use another name.' : old ? 'Links your player ' + v : 'Adds ' + v + ' to your players';
+      Array.prototype.forEach.call(chips.children, function (b) { var on = avKey(b.getAttribute('data-n')) === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      return !!v && !bad;
+    }
+    function go() {
+      var name = inp.value.trim(); if (busy) return; if (!check()) { inp.focus(); return; }
+      busy = true; hint.textContent = 'Asking ' + name + '…';
+      var late = new Promise(function (res, rej) { setTimeout(function () { rej({ code: 'unavailable' }); }, 12000); });
+      Promise.race([navigator.onLine === false ? Promise.reject({ code: 'unavailable' }) : FGHSync.linkAdd(name, ask.code), late]).then(function (d) {
+        if (done) done(); s.close();
+        if (!fpRead().some(function (x) { return avKey(x) === avKey(name); })) fpWrite(fpRead().concat([name]));   // (someone new is one of your players from here on)
+        unhide(name, true); avRefresh();
+        setTimeout(function () { sentSheet(name, d.name); }, 330);
+      }).catch(function (e) { busy = false; hint.classList.add('bad'); hint.textContent = linkErr(e); sfx('bad'); });
+    }
+    inp.addEventListener('input', check);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    var node = el('div', { class: 'lk lk-sent lk-ask' }, [
+      el('div', { class: 'lk-sent-pair' }, [avEl(me, 'lg', '#3f86e0'), el('span', { class: 'lk-sent-line' }, [el('i'), el('b', { html: icon('link') })]), el('span', { class: 'lk-sent-them' }, [them])]),
+      inp, hint, chips.children.length ? chips : null]);
+    if (ask.info) profAv(them, ask.info);
+    else linkInfo(ask.code).then(function (d) { profAv(them, d); if (d && d.name && !inp.value) { from = d.name; inp.value = from.slice(0, 14); check(); } }).catch(function () {});
+    check();
+    s = sheet({ title: 'Link ' + (from || 'a friend'), node: node, actions: [{ label: 'Link', primary: true, keep: true, onClick: go }, { label: 'Not now', cls: 'btn-ghost', onClick: function () { if (done) done(); } }] });
+    if (!inp.value) setTimeout(function () { inp.focus(); }, 300);
   }
   function qrSvg(text) {
     var q = window.qrcode(0, 'M'); q.addData(text); q.make();
@@ -8073,38 +8263,12 @@
     if (!ask || !ask.code || doc.querySelector('.k-scrim')) return false;
     var done = function () { try { sessionStorage.removeItem(LINK_ASK); } catch (e) {} };
     if (!linksOn()) {
-      sheet({ title: 'Link ' + (ask.from || 'a player'), html: '<p class="muted">' + esc(ask.from || 'Someone') + ' shared their profile with you. Sign in with a PIN first, then it links on its own.</p>', actions: [{ label: 'OK', cls: 'btn-soft' }] });
+      linkSignIn(ask);
       return true;
     }
     var own = FGHSync.links().own;
     if (own && own.code === ask.code) { done(); toast('That’s your own code'); return true; }
-    var from = ask.from || '', node = el('div', { class: 'lk' }), s, picked = from;
-    node.appendChild(el('p', { class: 'muted', style: { margin: '0 0 10px' }, text: (from || 'Someone') + ' shared their profile with you. Which of your players is this?' }));
-    var names = knownNames(), have = names.some(function (n) { return n.toLowerCase() === from.toLowerCase(); });
-    if (from && !have) names.unshift(from);
-    var list = el('div', { class: 'k-names lk-pick' }), btns = [];
-    names.slice(0, 12).forEach(function (n) {
-      var lk = FGHSync.linkOf(n), b = el('button', { type: 'button', class: 'k-name' + (lk ? ' used' : ''), disabled: !!lk, onclick: function () { picked = n; inp.value = ''; mark(); } }, [
-        avMarked(n, 'var(--surface-3)'), el('span', { class: 'grow', text: n }), lk ? el('small', { class: 'k-plays', text: 'already linked' }) : (n === from && !have ? el('small', { class: 'k-plays', text: 'new' }) : null)]);
-      btns.push([b, n]); list.appendChild(b);
-    });
-    node.appendChild(list);
-    var inp = el('input', { class: 'input', maxlength: 14, placeholder: 'Or type another name', 'data-osk': 'name', autocomplete: 'off', enterkeyhint: 'done', style: { marginTop: '10px' } });
-    inp.addEventListener('input', function () { picked = inp.value.trim(); mark(); });
-    node.appendChild(inp);
-    var msg = el('p', { class: 'lk-msg' }); node.appendChild(msg);
-    function mark() { btns.forEach(function (x) { x[0].classList.toggle('on', !!picked && x[1].toLowerCase() === picked.toLowerCase()); }); }
-    mark();
-    function go() {
-      var name = (picked || '').trim(); if (!name) { inp.focus(); return; }
-      msg.textContent = 'Linking…';
-      FGHSync.linkAdd(name, ask.code).then(function (d) {
-        done(); s.close(); unhide(name, true); avRefresh();
-        setTimeout(function () { sentSheet(name, d.name); }, 330);
-      }).catch(function (e) { msg.textContent = linkErr(e); sfx('bad'); });
-    }
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
-    s = sheet({ title: 'Link ' + (from || 'a player'), node: node, actions: [{ label: 'Link', primary: true, keep: true, onClick: go }, { label: 'Not now', cls: 'btn-ghost', onClick: done }] });
+    if (!linkKnown(ask.code, done)) linkAsk(ask, done);
     return true;
   }
   // How the ways of playing together fit: PINs, linking, one shared phone, each on their own device
@@ -8114,7 +8278,7 @@
       '<h3>Your PIN</h3><p>Your PIN is your account. Sign in with it on any phone or tablet and your games, high scores and Lorcana decks are all there. You’ll need one to link players or to play Chess or Lorcana online. Playing as a guest works fine, but nothing leaves that device.</p>' +
       '<h3>Linking players</h3><ul>' +
         '<li>Your code is on this screen, with a QR code of it. Point the other phone’s camera at the QR code, tap <b>Share</b> to send the code, or just read it out.</li>' +
-        '<li>To link someone, open <b>Frequent players</b> from any game’s menu, tap the link button next to their name, then scan their QR code or type their code.</li>' +
+        '<li>To link someone, tap the scan button at the top of the home screen, then scan their QR code or type their code.</li>' +
         '<li>After that, their avatar comes from their own phone, games you play together show up in both histories, and you each see the other’s best arcade scores.</li>' +
         '<li>One code is enough: when you link someone, their phone asks them first. Once they accept, it works both ways; if they decline, nothing is linked.</li></ul>' +
       '<h3>Playing on one phone</h3><p>Just pass the phone around. Pick everyone at the start, and when the game ends it’s saved here, with a copy sent to anyone you’ve linked. If someone has <b>Ask before adding games</b> turned on, they get to look it over first, and can tap <b>Not me</b> if it wasn’t them.</p>' +
@@ -8204,8 +8368,7 @@
     node.appendChild(inp); node.appendChild(hint);
     // their avatar from their profile, once it loads
     FGHSync.linkReqInfo(r.code).then(function (d) {
-      if (!d || !d.avatar || !d.avatar.cur) return;
-      if (d.avatar.cur.k === 'photo' && d.avatar.d) { av.innerHTML = ''; av.style.background = 'none'; av.appendChild(el('img', { src: d.avatar.d, alt: '', style: { width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' } })); }
+      profAv(av, d);
     }).catch(function () {});
     function accept() {
       var v = inp.value.trim(); if (!v) { inp.focus(); return; }
@@ -8337,7 +8500,7 @@
     function paint() {
       box.innerHTML = '';
       var list = linkedList();
-      if (!list.length) { box.appendChild(el('p', { class: 'muted lk-none', text: 'No one yet. In Frequent players, tap the link button next to someone and enter their profile code.' })); return; }
+      if (!list.length) { box.appendChild(el('button', { type: 'button', class: 'btn btn-soft btn-block', html: icon('qrscan') + '<span>Link a friend</span>', onclick: function () { friendSheet(); } })); return; }
       list.forEach(function (r) {
         box.appendChild(el('div', { class: 'lk-person' }, [
           el('button', { type: 'button', class: 'lk-who', onclick: function () { linkSheet(r.name, function () { paint(); if (onChange) onChange(); }); } }, [
@@ -8905,7 +9068,7 @@
     snap: { now: function () { snapS.id = snapS.id || (game && game.id); snapS.dirty = true; return snapTake(); }, target: function () { return snapTarget(); }, crop: function () { return snapCrop(snapTarget()); }, hide: function () { var l = snapHideOn(); l.forEach(function (e) { e.removeAttribute('data-ksh'); }); return l; }, busy: function () { return snapBusy(); }, moving: function () { return snapMoving(); } },
     tour: tour, demo: demo, demoScript: demoScript, hasDemo: hasDemo, demoSeen: demoSeen, demoHref: demoHref, inDemo: function () { return DEMO; }, inSheet: function () { return IN_SHEET; },
     sheetCarry: function (name, fn) { if (IN_SHEET) CARRY[name] = fn; },
-    sheetTake: function (name) { if (!CARRIED || !CARRIED.v || !(name in CARRIED.v)) return null; var v = CARRIED.v[name]; delete CARRIED.v[name]; return v; }, links: { link: linkSheet, profile: profileSheet, review: reviewSheet, fromUrl: linkFromUrl, request: requestSheet, on: linksOn, initials: initialsSheet, panel: linkedPanel, list: linkedList, remove: unlinkAsk }, histGame: histGameId, histSkip: GH_SKIP, fmtDur: fmtDur, cpuNameList: function () { return CPU_NAMES.slice(); },
+    sheetTake: function (name) { if (!CARRIED || !CARRIED.v || !(name in CARRIED.v)) return null; var v = CARRIED.v[name]; delete CARRIED.v[name]; return v; }, links: { link: linkSheet, friend: friendSheet, profile: profileSheet, review: reviewSheet, fromUrl: linkFromUrl, request: requestSheet, on: linksOn, initials: initialsSheet, panel: linkedPanel, list: linkedList, remove: unlinkAsk }, histGame: histGameId, histSkip: GH_SKIP, fmtDur: fmtDur, cpuNameList: function () { return CPU_NAMES.slice(); },
     orientOk: function () { return orientOk; },
     orient: function (want, tablets) { orientGate(want, tablets); },
     theme: { list: THEME_LIST, get: themeGet, set: themeSet, name: function () { return themeRec(themeGet()).name; }, pick: themePick },

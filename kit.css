@@ -1616,6 +1616,43 @@ input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:
 .lk .lk-scan video{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;}
 .lk .lk-scan.live video{opacity:1;}
 .lk .lk-scan i{position:absolute;inset:14%;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 2000px rgba(0,0,0,.35);pointer-events:none;}
+/* Link a friend: the camera or your own code, one sheet (friendSheet in kit.js) */
+.lk-fr .lk-tabs{margin:14px 0;} .lk-tabs > button{display:flex;align-items:center;justify-content:center;gap:8px;} .lk-tabs .ico{width:20px;height:20px;}
+.lk-fr .lk-pane{min-height:min(414px,54vh);display:flex;flex-direction:column;}
+.lk-fr .lk-scan{flex:none;width:min(100%,320px,39vh);margin:0 auto;border-radius:24px;}
+.lk-fr .lk-scan > i{inset:15%;border-radius:0;box-shadow:none;--b:4px;--l:22%;
+  background:linear-gradient(#fff,#fff) 0 0/var(--l) var(--b),linear-gradient(#fff,#fff) 0 0/var(--b) var(--l),linear-gradient(#fff,#fff) 100% 0/var(--l) var(--b),linear-gradient(#fff,#fff) 100% 0/var(--b) var(--l),
+    linear-gradient(#fff,#fff) 0 100%/var(--l) var(--b),linear-gradient(#fff,#fff) 0 100%/var(--b) var(--l),linear-gradient(#fff,#fff) 100% 100%/var(--l) var(--b),linear-gradient(#fff,#fff) 100% 100%/var(--b) var(--l);background-repeat:no-repeat;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));animation:lkSeek 1.8s ease-in-out infinite;}
+@keyframes lkSeek{50%{transform:scale(1.06);}}
+.lk-fr .lk-scan.got > i{animation:none;transform:scale(.9);filter:drop-shadow(0 0 0 #3fb56b) brightness(1);transition:transform .25s var(--spring);}
+.lk-fr .lk-scan.got video{filter:brightness(.55);}
+.lk-tick{position:absolute;inset:0;margin:auto;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#3fb56b;color:#fff;opacity:0;transform:scale(.4);pointer-events:none;}
+.lk-tick .ico{width:42px;height:42px;stroke-width:3;} .lk-scan.got .lk-tick{opacity:1;transform:none;transition:transform .3s var(--spring),opacity .15s;}
+.lk-scan.no{animation:lkNo .4s;box-shadow:0 0 0 4px #ff5d5d;transition:box-shadow .9s .5s;} @keyframes lkNo{20%,60%{transform:translateX(-7px);}40%,80%{transform:translateX(7px);}}
+.lk-off{display:none;position:absolute;inset:0;place-items:center;width:100%;border:0;background:#1c1a2b;color:rgba(255,255,255,.72);cursor:pointer;} .lk-off .ico{width:64px;height:64px;}
+.lk-scan.off .lk-off{display:grid;} .lk-scan.off > i{display:none;}
+.lk-fr .lk-msg,.lk-ask .lk-msg{text-align:center;text-wrap:balance;} .lk .lk-msg.bad{color:var(--red,#ff6b6b);font-weight:700;}
+.lk-type{display:flex;gap:8px;align-items:stretch;margin-top:10px;} .lk-type .input{flex:1;min-width:0;margin:0;} .lk-fr .lk-go{flex:none;width:54px;padding:0;min-height:0;} .lk-go[disabled]{opacity:.35;}
+.lk-fr .lk-code:not(.has){text-transform:none;letter-spacing:0;font-size:1rem;font-weight:700;}
+/* your code, as a card the other phone reads */
+.lk-card{align-self:center;width:min(100%,286px,36vh);padding:14px 14px 10px;border-radius:24px;background:#fff;color:#0b0a1a;box-shadow:0 2px 0 rgba(0,0,0,.18),0 0 0 1.5px rgba(0,0,0,.08);}
+.lk-fr .lk-card .lk-qr-box{width:100%;padding:0;box-shadow:none;border-radius:0;} .lk-fr .lk-card .lk-qr-box:empty{background:rgba(11,10,26,.06);border-radius:12px;}
+.lk-card-who{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;} .lk-card-who .avatar{width:34px;height:34px;font-size:1rem;} .lk-card-who b{font-size:1.15rem;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lk-fr .lk-type .lk-big{flex:1;min-width:0;margin:0;padding-block:0;min-height:54px;display:grid;place-items:center;font-size:1.8rem;line-height:1;} .lk-fr .lk-card + .lk-type{margin-top:16px;} .lk-fr .lk-type .ico{width:24px;height:24px;} .lk-fr .lk-msg:empty{min-height:0;margin:0;} .lk-fr .lk-scan + .lk-msg{min-height:1.2em;margin:10px 2px 0;} .lk-nocode{display:grid;place-items:center;flex:1;min-height:180px;color:var(--text-3);} .lk-nocode .ico{width:110px;height:110px;stroke-width:1.2;}
+.icon-btn.lk-scanb{width:44px;height:44px;flex:none;align-self:center;} .lk-scanb .ico{width:24px;height:24px;}
+/* whose code it is, before the ask goes out */
+.lk-sent .lk-sent-pair{margin-top:14px;} .lk-ask .lk-sent-pair{margin-bottom:14px;} .lk .lk-name{text-align:center;font-size:1.25rem;font-weight:900;}
+.lk-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px;} .lk-chips button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 5px;border:0;border-radius:999px;background:var(--w08);color:var(--text);font:inherit;font-weight:800;cursor:pointer;}
+.lk-chips .avatar{width:34px;height:34px;font-size:.95rem;} .lk-chips button.on{box-shadow:inset 0 0 0 2.5px var(--accent);}
+@media (max-height:600px){.lk-fr .lk-scan{width:30vh;} .lk-fr .lk-card{width:27vh;padding:10px 10px 7px;} .lk-fr .lk-tabs{margin:10px 0;} .lk-fr .lk-card + .lk-type{margin-top:10px;} .lk-fr .lk-pane{min-height:0;}}
+@media (max-height:500px) and (min-width:560px){   /* a phone on its side: the picture at the left, the rest at the right */
+  .lk-fr{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-content:start;} .lk-fr .lk-pane{display:contents;} .lk-fr > .lk-tabs,.lk-fr .lk-pane > *{grid-column:2;}
+  .lk-fr .lk-pane > :is(.lk-scan,.lk-card,.lk-nocode){grid-column:1;grid-row:1 / span 6;align-self:start;} .lk-fr .lk-scan{width:min(220px,47vh);} .lk-fr .lk-card{width:min(180px,37vh);padding:10px 10px 7px;} .lk-fr .lk-tabs{margin:0 0 10px;} .lk-nocode{min-height:0;}
+  .lk-ask{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-items:start;} .lk-ask > *{grid-column:2;} .lk-ask .lk-sent-pair{grid-column:1;grid-row:1 / span 3;align-self:center;margin:0;} .lk-chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin-top:8px;padding:3px;scrollbar-width:none;} .lk-chips button{flex:none;}
+  .lk-card-who{margin-top:5px;} .lk-card-who .avatar{width:26px;height:26px;font-size:.8rem;}
+}
+@media (prefers-reduced-motion:reduce){.lk-fr .lk-scan > i,.lk-scan.no{animation:none;}}
 .lk .lk-code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:1.4rem;font-weight:900;margin-top:4px;}
 .lk .lk-msg{min-height:1.2em;margin:8px 2px 0;color:var(--text-2);font-size:.88rem;}
 .lk .lk-sw{display:flex;align-items:center;gap:12px;margin:16px 0 6px;cursor:pointer;}

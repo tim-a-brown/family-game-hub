@@ -743,9 +743,9 @@ var Tour = (function () {
             'You can see each other’s best arcade scores.',
             'When a linked friend starts an online game, it shows up on your home screen.']],
           ['link', 'How to link with someone', [
-            '<b>On their phone:</b> they tap their avatar, then <b>Share my profile</b>. That brings up a QR code and a six-letter code.',
-            '<b>On your phone:</b> open <b>Frequent players</b> from your avatar or any game’s menu, then tap the link button next to their name.',
-            'Scan their QR code or type in the code.',
+            '<b>On both phones:</b> tap the scan button at the top of the home screen.',
+            '<b>On their phone:</b> they tap <b>My code</b>. That brings up a QR code and a six-letter code.',
+            '<b>On your phone:</b> scan their QR code or type in the code.',
             'They’ll get a request to accept. Once they do, you’re linked.']],
           ['inbox', 'Games you play together', [
             'When you play on one phone with them in a seat, the game is saved to their history too.',
@@ -756,7 +756,7 @@ var Tour = (function () {
           ['minus', 'Unlinking', ['Under <b>Linked players</b>, tap the person and choose <b>Unlink</b>.']]
         ],
         tries: signedIn() ? [
-          window.Kit && Kit.links ? ['link', 'Share my profile', function () { Kit.links.profile(); }] : null,
+          window.Kit && Kit.links ? ['qrscan', 'Link a friend', function () { Kit.links.friend(); }] : null,
           window.Kit && Kit.managePlayers ? ['users', 'Frequent players', function () { Kit.managePlayers(); }] : null] : [['key', 'Sign in to link players', function () { location.href = '/gate.html'; }]]
       },
       scores: {
