@@ -19,6 +19,7 @@
 .spad thead tr.phrow .pn{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 6px;border-radius:50%;font-family:var(--display);font-size:1.15rem;color:var(--text);background:color-mix(in srgb,var(--h,#6c7bff) 45%,var(--gl-2));box-shadow:inset 0 0 0 1px var(--gl-line);}
 .spad thead tr.phrow .pn.done{background:#137a3e;font-size:.8rem;border-radius:999px;}
 .spad thead tr.phrow small{display:block;font-family:var(--hand);font-size:.85rem;color:var(--text-3);line-height:1.1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.spad.crowd thead tr.phrow td small,.spad.crowd thead tr.phrow th small{display:none;}   /* (no room for the phase in words) */
 .spad thead tr:first-child th{border-bottom:0;}
 .spad tbody tr:not(.open) td > small:not(.eq){font-family:var(--font);font-weight:800;font-size:.62rem !important;letter-spacing:.02em;margin-top:0 !important;}
 /* The open hand: points left per column, then Made / Missed (or Out, which is 0 and made) */
@@ -30,7 +31,7 @@
 <script>
 (function () {
   'use strict';
-  var el = Kit.el, app = document.getElementById('app'), pad = null;
+  var el = Kit.el, app = document.getElementById('app'), pad = null, watch = null;
   var SETUP = 'phase10_pad_setup', KEY = 'p10';
   var PH = ['2 sets of 3', '1 set of 3 + 1 run of 4', '1 set of 4 + 1 run of 4', '1 run of 7', '1 run of 8', '1 run of 9',
     '2 sets of 4', '7 cards of one color', '1 set of 5 + 1 set of 2', '1 set of 5 + 1 set of 3'];
@@ -52,7 +53,7 @@
 
   function showSetup() {
     Kit.setup(app, {
-      players: { min: 2, max: 6, count: 3 },
+      players: { min: 2, max: 12, count: 3 },
       options: [{ id: 'last', label: 'Game length', value: 10, choices: [[10, 'All 10 phases', 'The full game: the first to finish phase 10 wins.'], [5, 'Phases 1 to 5', 'A shorter game: the first to finish phase 5 wins.']] }],
       start: 'Start scoring',
       onStart: function (cfg) {
@@ -65,55 +66,72 @@
   // Each round stores detail[i] = 'made N' or 'missed N'. Completion is the source of truth;
   // the phase numbers are rewritten whenever rounds change so edits stay consistent.
   function made(r, i) { return !!(r.detail && String(r.detail[i] || '').indexOf('made') === 0); }
-  function phasesAfter(rounds, n) {
-    var ph = []; for (var i = 0; i < n; i++) ph.push(1);
+  // (ph on a side: the phase someone who joined late started on)
+  function starts(n, sides) { var ph = []; for (var i = 0; i < n; i++) ph.push(sides && sides[i] && sides[i].ph || 1); return ph; }
+  function phasesAfter(rounds, n, sides) {
+    var ph = starts(n, sides);
     rounds.forEach(function (r) { for (var i = 0; i < n; i++) if (made(r, i)) ph[i]++; });
     return ph; // phase each player is now on (last + 1 = finished)
   }
-  function normalize(rounds, n) {
-    var ph = []; for (var i = 0; i < n; i++) ph.push(1);
+  function normalize(rounds, n, sides) {
+    var ph = starts(n, sides);
     rounds.forEach(function (r) {
       var d = [];
-      for (var i = 0; i < n; i++) { var m = made(r, i); d.push((m ? 'made ' : 'missed ') + ph[i]); if (m) ph[i]++; }
+      for (var i = 0; i < n; i++) { if (r.away && r.away[i]) { d.push(''); continue; } var m = made(r, i); d.push((m ? 'made ' : 'missed ') + ph[i]); if (m) ph[i]++; }
       r.detail = d;
     });
   }
 
   function startPad() {
     var cfg = JSON.parse(localStorage.getItem(SETUP)), LAST = cfg.last || 10, n = cfg.names.length;
-    function finishers(rounds) { var ph = phasesAfter(rounds, n); return ph.map(function (v, i) { return v > LAST ? i : -1; }).filter(function (i) { return i >= 0; }); }
+    function finishers(rounds, sides) { var ph = phasesAfter(rounds, n, sides); return ph.map(function (v, i) { return v > LAST ? i : -1; }).filter(function (i) { return i >= 0; }); }
+    pad = null;
     pad = Scorepad(app, {
       key: KEY, title: 'Phase 10', mode: 'Scorekeeper' + (LAST < 10 ? ' · phases 1–' + LAST : ''), lowWins: true,
       sides: cfg.names.map(function (nm) { return { name: nm }; }),
       goal: 'The first to finish phase ' + LAST + ' wins, and the fewest points breaks a tie.',
-      isOver: function (t, rounds) {
-        normalize(rounds, n);
-        var f = finishers(rounds);
+      isOver: function (t, rounds, sides) {
+        normalize(rounds, n, sides);
+        var f = finishers(rounds, sides);
         if (f.length && pad) pad.state().highlights = highlights(rounds, t);
         return f.length > 0;
       },
-      winner: function (t, rounds) {
-        var f = finishers(rounds);
+      winner: function (t, rounds, sides) {
+        var f = finishers(rounds, sides);
         if (f.length) {
           f.sort(function (a, b) { return t[a] - t[b]; });
           return f.length > 1 && t[f[0]] === t[f[1]] ? -1 : f[0];
         }
-        var ph = phasesAfter(rounds, n), best = -1;
+        var ph = phasesAfter(rounds, n, sides), best = -1;
         for (var i = 0; i < n; i++) if (best < 0 || ph[i] > ph[best] || (ph[i] === ph[best] && t[i] < t[best])) best = i;
         var ties = 0; for (var j = 0; j < n; j++) if (ph[j] === ph[best] && t[j] === t[best]) ties++;
         return ties > 1 ? -1 : best;
       },
-      entryRows: entryRows, onLock: lockHand, lockLabel: 'Lock hand'
+      entryRows: entryRows, onLock: lockHand, lockLabel: 'Lock hand',
+      seats: {
+        min: 2, max: 12, keys: [SETUP],
+        begun: function () { var d = null; try { d = JSON.parse(localStorage.getItem('pad_' + KEY + '_draft')).v; } catch (e) {} return !!d && d.v.concat(d.res).some(function (x) { return x != null; }); },
+        // (a late player is level with last place: the phase of whoever is furthest behind, and the most points on it)
+        level: function (S, t, list) {
+          if (!S.rounds.length || !list.length) return { start: 0, ph: 1 };
+          var ph = phasesAfter(S.rounds, S.sides.length, S.sides), lo = Math.min.apply(null, list.map(function (i) { return ph[i]; }));
+          return { ph: lo, start: Math.max.apply(null, list.filter(function (i) { return ph[i] === lo; }).map(function (i) { return t[i]; })) };
+        },
+        names: function (list) { if (list) { cfg.names = list.map(function (x) { return x.name; }); localStorage.setItem(SETUP, JSON.stringify(cfg)); } startPad(); },
+        close: function () { pad.check(); }
+      }
     });
     // ── The open hand on the sheet: points left, then Made / Missed / Out per player ──
     function entryRows(ctx) {
-      var ph = phasesAfter(ctx.rounds.slice(0, ctx.index), n), st;
+      var ph = phasesAfter(ctx.rounds.slice(0, ctx.index), n, ctx.sides), st;
       if (ctx.editing) st = { res: ctx.sides.map(function (s, i) { return made(ctx.prev, i); }), v: ctx.prev.scores.slice() };
       else st = ctx.draft() || { res: ctx.sides.map(function () { return null; }), v: ctx.sides.map(function () { return null; }) };
       var rowA = el('tr', { class: 'open' }, [el('th', { class: 'rn' }, [String(ctx.round), el('small', { text: 'Left' })])]);
       var rowB = el('tr', { class: 'sub' }, [el('th', { class: 'rn', text: 'Phase' })]);
       var steps = [], eqs = [], yes = [], no = [], outB = [];
+      function outAt() { for (var i = 0; i < n; i++) if (st.v[i] === 0) return i; return -1; }
       ctx.sides.forEach(function (s, i) {
+        if (ctx.away(i)) { st.v[i] = st.res[i] = null; rowA.appendChild(ctx.rest(i)); rowB.appendChild(el('td')); return; }
         steps[i] = Scorepad.step({ value: st.v[i], min: 0, step: 5, label: s.name + ' points left', onChange: function (v) { st.v[i] = v; refresh(); } });
         eqs[i] = el('small', { class: 'eq ph', text: ph[i] > LAST ? 'done' : 'phase ' + ph[i] });
         rowA.appendChild(el('td', null, [steps[i], eqs[i]]));
@@ -130,15 +148,15 @@
       function vals() { return st.v.map(function (x) { return Math.max(0, Number(x) || 0); }); }
       function refresh() {
         var v = vals(), zero = v.filter(function (x, i) { return x === 0 && st.v[i] != null; }).length, msg = '', bad = false;
-        ctx.sides.forEach(function (s, i) { yes[i].set(st.res[i] === true); no[i].set(st.res[i] === false); outB[i].set(st.v[i] === 0 && st.res[i] === true); });
+        ctx.sides.forEach(function (s, i) { if (!yes[i]) return; yes[i].set(st.res[i] === true); no[i].set(st.res[i] === false); outB[i].set(st.v[i] === 0 && st.res[i] === true); });
         if (v.some(function (x) { return x % 5; })) { msg = 'Points go up in 5s (cards are 5, 10, 15 or 25).'; bad = true; }
         else if (zero > 1) { msg = 'Only one player can go out (0 points).'; bad = true; }
-        else if (zero === 1 && st.res[v.indexOf(0)] === false) { msg = ctx.sides[v.indexOf(0)].name + ' went out, so they must have made their phase.'; bad = true; }
-        else if (st.res.some(function (x) { return x === null; })) msg = 'Tap Made or Missed for everyone.';
-        else if (st.v.some(function (x) { return x == null; })) msg = 'Set the points left for everyone (0 for whoever went out).';
+        else if (zero === 1 && st.res[outAt()] === false) { msg = ctx.sides[outAt()].name + ' went out, so they must have made their phase.'; bad = true; }
+        else if (st.res.some(function (x, i) { return x === null && !ctx.away(i); })) msg = 'Tap Made or Missed for everyone.';
+        else if (st.v.some(function (x, i) { return x == null && !ctx.away(i); })) msg = 'Set the points left for everyone (0 for whoever went out).';
         else if (zero === 0) msg = 'Whoever went out has 0 points.';
         ctx.pending(v);
-        ctx.status(msg || ctx.sides[v.indexOf(0)].name + ' went out. Looks right.', msg ? (bad ? false : 'wait') : true);
+        ctx.status(msg || ctx.sides[outAt()].name + ' went out. Looks right.', msg ? (bad ? false : 'wait') : true);
         if (!ctx.editing) ctx.draft(st);
       }
       refresh();
@@ -151,15 +169,17 @@
       var fin = res.map(function (m, i) { return m && ph[i] >= LAST ? i : -1; }).filter(function (i) { return i >= 0; });
       if (!ctx.editing) {
         if (fin.length) extra.callout = 'Phase ' + LAST + ' done!';
-        else if (res.every(function (m) { return m; })) extra.callout = 'Everyone made it!';
+        else if (res.every(function (m, i) { return m || ctx.away(i); })) extra.callout = 'Everyone made it!';
       }
       ctx.done(v, extra);
     }
     function highlights(rounds, t) {
       var names = cfg.names, out = [], ph = [], streak = [], stuck = null, outs = [], missed = [], big = null, firstDone = null;
-      for (var i = 0; i < n; i++) { ph.push(1); streak.push(0); outs.push(0); missed.push(0); }
+      var sides = pad.state().sides; ph = starts(n, sides);
+      for (var i = 0; i < n; i++) { streak.push(0); outs.push(0); missed.push(0); }
       rounds.forEach(function (r, ri) {
         for (var i = 0; i < n; i++) {
+          if (r.away && r.away[i]) continue;
           if (made(r, i)) { if (ph[i] === LAST && !firstDone) firstDone = { i: i, hand: ri + 1 }; ph[i]++; streak[i] = 0; }
           else { streak[i]++; missed[i]++; if (!stuck || streak[i] > stuck.n) stuck = { i: i, ph: ph[i], n: streak[i] }; }
           if (r.scores[i] === 0) outs[i]++;
@@ -170,7 +190,7 @@
       if (stuck && stuck.n >= 2) out.push(names[stuck.i] + ' was stuck on phase ' + stuck.ph + ' for ' + stuck.n + ' hands');
       var mo = outs.indexOf(Math.max.apply(null, outs));
       if (outs[mo] >= 2) out.push(names[mo] + ' went out ' + outs[mo] + ' times');
-      for (var k = 0; k < n; k++) if (!missed[k] && rounds.length >= 3) out.push(names[k] + ' never missed a phase');
+      for (var k = 0; k < n; k++) if (!missed[k] && rounds.length >= 3 && sides[k].start == null) out.push(names[k] + ' never missed a phase');
       if (big && big.pts >= 50) out.push(names[big.i] + ' got caught with ' + big.pts + ' points in hand ' + big.hand);
       out.push('Final phases: ' + names.map(function (nm, i) { return nm + ' ' + (ph[i] > LAST ? 'done' : ph[i]); }).join(', '));
       return out;
@@ -178,7 +198,8 @@
     // Phase numbers under each name on the pad
     function addPhaseRow() {
       var thead = app.querySelector('.spad thead'); if (!thead || thead.querySelector('.phrow')) return;
-      var rounds = pad ? pad.state().rounds : [], ph = phasesAfter(rounds, n);
+      if (!pad) return;
+      var ph = phasesAfter(pad.state().rounds, n, pad.state().sides);
       var tr = el('tr', { class: 'phrow' }, [el('th', { class: 'rn', text: 'Phase' })]);
       ph.forEach(function (v) {
         tr.appendChild(el('th', null, [
@@ -188,7 +209,8 @@
       });
       thead.appendChild(tr);
     }
-    new MutationObserver(addPhaseRow).observe(app, { childList: true, subtree: true });
+    if (watch) watch.disconnect();
+    watch = new MutationObserver(addPhaseRow); watch.observe(app, { childList: true, subtree: true });
     addPhaseRow();
   }
 

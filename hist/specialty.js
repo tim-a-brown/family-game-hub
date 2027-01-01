@@ -142,9 +142,11 @@
   R('wizard', function (e, ui) {
     var d = e.dt; if (!d || !d.r || !d.r.length) return null;
     var P = names(e), n = P.length, ck = HistView.ck, sc = ck ? ck.scoresOf(e) : [], tot = ck ? ck.cum(sc, n) : [];
-    var hitsAll = P.map(function (x, i) { return d.r.filter(function (r) { return nums(r.b)[i] === nums(r.k)[i]; }).length; });
+    function hit(r, i) { var b = nums(r.b)[i]; return b != null && b === nums(r.k)[i]; }   // (no bid: they weren't playing that round)
+    function inR(r) { return nums(r.b).filter(function (b) { return b != null; }).length; }
+    var hitsAll = P.map(function (x, i) { return d.r.filter(function (r) { return hit(r, i); }).length; });
     var hTop = hitsAll.indexOf(Math.max.apply(null, hitsAll)), big = null;
-    sc.forEach(function (r, ri) { r.forEach(function (v, p) { if (!big || v > big.v) big = { v: v, p: p, r: ri + 1 }; }); });
+    sc.forEach(function (r, ri) { r.forEach(function (v, p) { if (d.r[ri] && nums(d.r[ri].b)[p] == null) return; if (!big || v > big.v) big = { v: v, p: p, r: ri + 1 }; }); });
     var wz = d.wiz && d.wiz.length ? d.wiz : null, wTop = wz ? wz.indexOf(Math.max.apply(null, wz)) : -1;
     var out = [ui.stats([['Most bids made', hitsAll[hTop] + ' of ' + d.r.length, P[hTop]], big ? ['Best round', '+' + big.v, P[big.p] + ', round ' + big.r] : null,
       wz && wz[wTop] ? ['Most Wizards', wz[wTop], P[wTop]] : null])];
@@ -153,13 +155,13 @@
       var panel = el('div', { class: 'hv' });
       var show = function (i) {
         var r = d.r[i], b = nums(r.b), k = nums(r.k), pts = sc[i] || [], kids = [], su = SUIT[r.t];
-        var made = P.filter(function (x, p) { return b[p] === k[p]; }).length;
+        var made = P.filter(function (x, p) { return hit(r, p); }).length, n = inR(r);
         kids.push(ck.head('<b>Round ' + (i + 1) + '</b> · ' + plural(i + 1, 'card') + (P[r.d] ? ' · ' + ui.esc(short(P[r.d], 10)) + ' dealt' : ''), made === n ? 'Everyone made it' : made ? made + ' of ' + n + ' made it' : 'Nobody made it', made ? 'good' : 'bad'));
         var tc = r.tc === 'W' ? 'W' : r.tc === 'J' ? 'J' : r.tc;
         kids.push(el('div', { class: 'hvc-pair', style: { 'align-items': 'center' } }, [
           ck.grp(r.tc === 'W' ? 'Turned up: a Wizard' : r.tc === 'J' ? 'Turned up: a Jester' : r.tc ? 'Trump card' : 'No trump card', tc ? el('div', { class: 'hvc-row', style: { '--cw': '40px' } }, [wzCard(tc, 40)]) : el('div', { class: 'hvc-sub', text: 'Every card was dealt' })),
           el('div', { class: 'hvc-sub', text: su ? su[2] + ' were trump' + (r.tc === 'W' ? ' (the dealer chose)' : '') : 'No trump this round' })]));
-        kids.push(ck.plates(P.map(function (x, p) { return { n: short(x, 8), v: k[p] + '/' + b[p], s: 'took / bid', s2: (pts[p] > 0 ? '+' : '') + (pts[p] != null ? pts[p] : '') + (tot[i] ? ' · ' + tot[i][p] : ''), c: ui.color(p), cls: b[p] === k[p] ? 'good' : 'bad' }; })));
+        kids.push(ck.plates(P.map(function (x, p) { return { n: short(x, 8), v: b[p] == null ? '–' : k[p] + '/' + b[p], s: b[p] == null ? '' : 'took / bid', s2: (pts[p] > 0 ? '+' : '') + (pts[p] != null ? pts[p] : '') + (tot[i] ? ' · ' + tot[i][p] : ''), c: ui.color(p), cls: b[p] == null ? '' : b[p] === k[p] ? 'good' : 'bad' }; })));
         if (r.h) {
           var hand = el('div', { class: 'hvc-row' + (r.h.length > 20 ? ' fan' : ''), style: { '--cw': '34px', '--ov': '-.45' } });
           for (var j = 0; j + 1 < r.h.length; j += 2) { var c = wzCard(r.h.substr(j, 2), 34), cd = r.h.substr(j, 2); if (r.t && cd.charAt(1) !== r.t && cd !== 'W+') c.classList.add('dim'); hand.appendChild(c); }
@@ -167,7 +169,7 @@
         }
         panel.innerHTML = ''; panel.appendChild(ck.felt(['#3a2f7a', '#241c55', '#18123d'], kids));
       };
-      var items = d.r.map(function (r, i) { var pts = sc[i] || [], best = -1; pts.forEach(function (v, p) { if (best < 0 || v > pts[best]) best = p; }); var b = nums(r.b), k = nums(r.k); return { t: String(i + 1), c: best >= 0 ? ui.color(best) : null, ring: P.every(function (x, p) { return b[p] === k[p]; }), title: 'Round ' + (i + 1) }; });
+      var items = d.r.map(function (r, i) { var pts = sc[i] || [], best = -1; pts.forEach(function (v, p) { if (nums(r.b)[p] != null && (best < 0 || v > pts[best])) best = p; }); return { t: String(i + 1), c: best >= 0 ? ui.color(best) : null, ring: P.filter(function (x, p) { return hit(r, p); }).length === inR(r), title: 'Round ' + (i + 1) }; });
       out.push(ui.section('Every round', [ck.road(items, d.r.length - 1, show), panel, ck.key(P.map(function (x, p) { return ['Best round: ' + short(x, 8), ui.color(p)]; }).concat([['Everyone made it', 'ring']]))], { icon: 'cards' }));
     }
     var rows = d.r.map(function (r, ri) {
@@ -176,16 +178,17 @@
         : { c: 'su', html: '<small>' + (tc === 'J' ? 'JEST' : 'NONE') + '</small>', title: 'No trump' };
       var b = nums(r.b), k = nums(r.k);
       return [{ th: 1, t: String(ri + 1) }, trump].concat(P.map(function (x, i) {
-        var hit = b[i] === k[i];
-        return { c: hit ? 'hit' : 'miss', t: b[i] + '/' + k[i], title: 'Bid ' + b[i] + ', took ' + k[i] };
+        if (b[i] == null) return { t: '' };
+        return { c: hit(r, i) ? 'hit' : 'miss', t: b[i] + '/' + k[i], title: 'Bid ' + b[i] + ', took ' + k[i] };
       }));
     });
     var head = [{ t: '' }, { t: 'Trump' }].concat(P.map(function (x, i) { return { t: short(x, 6), color: ui.color(i) }; }));
     out.push(ui.section('Bid / took each round', [grid(head, rows), legend([['rgba(34,165,90,.85)', 'Made the bid'], ['rgba(194,48,75,.5)', 'Missed']])], { icon: 'target' }));
     var bars = P.map(function (x, i) {
       var run = 0, best = 0;
-      d.r.forEach(function (r) { if (nums(r.b)[i] === nums(r.k)[i]) { run++; best = Math.max(best, run); } else run = 0; });
-      return { label: x, value: hitsAll[i], max: d.r.length, color: ui.color(i), text: hitsAll[i] + ' of ' + d.r.length + (best >= 2 ? ' · ' + best + ' in a row' : '') };
+      d.r.forEach(function (r) { if (hit(r, i)) { run++; best = Math.max(best, run); } else run = 0; });
+      var of = d.r.filter(function (r) { return nums(r.b)[i] != null; }).length;
+      return { label: x, value: hitsAll[i], max: d.r.length, color: ui.color(i), text: hitsAll[i] + ' of ' + of + (best >= 2 ? ' · ' + best + ' in a row' : '') };
     });
     out.push(ui.section('Bids made', ui.bars(bars)));
     if (ck && tot.length) {
@@ -214,7 +217,8 @@
     var lastPts = e.rounds && e.rounds.scores ? e.rounds.scores[e.rounds.scores.length - 1] || [] : [];
     var STN = { b: 'Bust', '7': 'Flip 7!', f: 'Frozen', s: 'Stayed' }, ck = HistView.ck, sc = ck ? ck.scoresOf(e) : [], tot = ck ? ck.cum(sc, P.length) : [];
     var tb = function (a) { return (a || []).reduce(function (x, y) { return x + (y || 0); }, 0); }, big = null;
-    sc.forEach(function (r, ri) { r.forEach(function (v, p) { if (!big || v > big.v) big = { v: v, p: p, r: ri + 1 }; }); });
+    function off7(i, p) { return (d.st[i] || '').charAt(p) === '-'; }   // (they weren't playing that round)
+    sc.forEach(function (r, ri) { r.forEach(function (v, p) { if (!off7(ri, p) && (!big || v > big.v)) big = { v: v, p: p, r: ri + 1 }; }); });
     out.push(ui.stats([['Rounds', d.st.length, d.target ? 'played to ' + d.target : ''], big && big.v ? ['Best round', big.v, P[big.p] + ', round ' + big.r] : null,
       ['Busts', tb(d.bust)], tb(d.f7) ? ['Flip 7s', tb(d.f7), '+15 each'] : null].filter(Boolean).slice(0, 3)));
     var rr = d.rr || [], off = d.st.length - rr.length;
@@ -226,12 +230,12 @@
         var f7 = P.filter(function (x, p) { return st.charAt(p) === '7'; });
         kids.push(ck.head('<b>Round ' + (i + 1) + '</b>', f7.length ? f7.join(' & ') + ' flipped 7' : null, 'big'));
         P.forEach(function (x, p) {
-          var c = st.charAt(p);
+          var c = st.charAt(p); if (c === '-') return;
           kids.push(el('div', { class: 'sx-prow' }, [el('div', { class: 'hd' }, [el('span', { text: x }), el('small', { text: STN[c] || '' }), el('b', { text: (c === 'b' ? '0' : pts[p] != null ? '+' + pts[p] : '') + (tot[i] ? ' · ' + tot[i][p] : '') })]), f7row((rr[k].c || [])[p])]));
         });
         panel.innerHTML = ''; panel.appendChild(ck.felt(['#1f7a4a', '#145a35', '#0e4a2b'], kids));
       };
-      var items = rr.map(function (r, k) { var i = off + k, pts = sc[i] || [], b = -1; pts.forEach(function (v, p) { if (b < 0 || v > pts[b]) b = p; }); return { t: String(i + 1), c: b >= 0 ? ui.color(b) : null, ring: /7/.test(d.st[i] || ''), title: 'Round ' + (i + 1) }; });
+      var items = rr.map(function (r, k) { var i = off + k, pts = sc[i] || [], b = -1; pts.forEach(function (v, p) { if (!off7(i, p) && (b < 0 || v > pts[b])) b = p; }); return { t: String(i + 1), c: b >= 0 ? ui.color(b) : null, ring: /7/.test(d.st[i] || ''), title: 'Round ' + (i + 1) }; });
       out.push(ui.section('Every round', [ck.road(items, rr.length - 1, show), panel, ck.key(P.map(function (x, p) { return ['Best round: ' + short(x, 8), ui.color(p)]; }).concat([['Flip 7', 'ring']])), legend([['#e5263f', 'Red cross: the duplicate that busted']])], { icon: 'cards' }));
     } else if (d.fin && d.fin.length) {
       var felt = el('div', { class: 'sx-felt' });
@@ -254,6 +258,7 @@
     var rows = P.map(function (x, i) {
       return [{ th: 1, c: 'nm', t: short(x, 9) }].concat(d.st.map(function (s, r) {
         var c = s.charAt(i), v = e.rounds && e.rounds.scores && e.rounds.scores[r] ? e.rounds.scores[r][i] : '';
+        if (c === '-') return { t: v || '' };
         return { t: c === 'b' ? '×' : v, style: { background: COLR[c] || '', color: c === '7' ? '#3a2600' : '#fff' }, title: STN[c] };
       }));
     });
@@ -292,7 +297,8 @@
     var P = names(e), out = [], nR = d.out.length, ck = HistView.ck, sc = ck ? ck.scoresOf(e) : [], tot = ck ? ck.cum(sc, P.length) : [];
     var outs = P.map(function (x, i) { return d.out.split('').filter(function (o) { return o === String(i); }).length; });
     var most = outs.indexOf(Math.max.apply(null, outs)), big = null;
-    sc.forEach(function (r, ri) { r.forEach(function (v, p) { if (!big || v > big.v) big = { v: v, p: p, r: ri }; }); });
+    function off5(i, p) { return !!(d.no && (d.no[i] || '').charAt(p) === '-'); }   // (they weren't playing that round)
+    sc.forEach(function (r, ri) { r.forEach(function (v, p) { if (!off5(ri, p) && (!big || v > big.v)) big = { v: v, p: p, r: ri }; }); });
     out.push(ui.stats([['Rounds', nR, nR < 11 ? 'quick game' : '3s wild to Kings wild'], outs[most] ? ['Went out most', outs[most] + '×', P[most]] : null,
       big && big.v ? ['Worst catch', big.v, P[big.p] + ', ' + fcWild(big.r).toLowerCase() + ' wild'] : null]));
     var rr = d.rr || [];
@@ -302,6 +308,7 @@
         var o = d.out.charAt(i), wr = FCR[i], kids = [], r = rr[i], pts = sc[i] || [];
         kids.push(ck.head('<b>' + ui.esc(fcWild(i)) + ' wild</b> · round ' + (i + 1), o === '-' ? null : short(P[+o], 10) + ' went out', 'good'));
         if (r && r.h) P.forEach(function (x, p) {
+          if (off5(i, p)) return;
           var hp = String(r.h[p] || '').split('/'), wentOut = o === String(p);
           kids.push(el('div', { class: 'sx-prow' }, [el('div', { class: 'hd' }, [el('span', { text: x }), el('small', { text: wentOut ? 'Went out' : hp[1] ? 'Caught with' : 'All down' }),
             el('b', { text: (pts[p] ? '+' + pts[p] : '0') + (tot[i] ? ' · ' + tot[i][p] : '') })]), fcHand(hp[0], hp[1], wr)]));
@@ -434,7 +441,7 @@
     var madeN = P.map(function (x, i) { return d.made.filter(function (m) { return m.charAt(i) === '1'; }).length; });
     var outsN = P.map(function (x, i) { return H.filter(function (h) { return h.o === i; }).length; });
     var oTop = outsN.indexOf(Math.max.apply(null, outsN)), stuck = null;
-    P.forEach(function (x, i) { var run = 0; d.made.forEach(function (m, r) { if (m.charAt(i) === '1') run = 0; else { run++; if (!stuck || run > stuck.n) stuck = { n: run, p: i, ph: H[r] ? nums(H[r].a)[i] : '' }; } }); });
+    P.forEach(function (x, i) { var run = 0; d.made.forEach(function (m, r) { if (m.charAt(i) === '-') return; if (m.charAt(i) === '1') run = 0; else { run++; if (!stuck || run > stuck.n) stuck = { n: run, p: i, ph: H[r] ? nums(H[r].a)[i] : '' }; } }); });
     out.push(ui.stats([['Hands', d.made.length, 'to finish phase ' + (d.last || 10)], outsN[oTop] ? ['Went out most', outsN[oTop] + '×', P[oTop]] : null,
       stuck && stuck.n >= 2 ? ['Longest stuck', stuck.n + ' hands', P[stuck.p] + ' on phase ' + stuck.ph] : null]));
     if (ck && H.some(function (h) { return h.t; })) {
@@ -443,6 +450,7 @@
         var h = H[r], m = d.made[r] || '', ph = nums(h.a), pts = sc[r] || [], kids = [], tb = h.t ? String(h.t).split('/') : [];
         kids.push(HistView.ck.head('<b>Hand ' + (r + 1) + '</b>', h.o >= 0 ? short(P[h.o], 10) + ' went out' : null, 'good'));
         P.forEach(function (x, i) {
+          if (m.charAt(i) === '-') return;
           var cell = String(tb[i] || ';').split(';'), row = el('div', { class: 'sx-cards' }), ok = m.charAt(i) === '1';
           if (cell[0]) cell[0].split('|').forEach(function (g) { var gg = el('div', { class: 'sx-grp' }); g.split(' ').forEach(function (c) { var n = p10card(c); if (n) gg.appendChild(n); }); row.appendChild(gg); });
           if (cell[1]) { var lf = el('div', { class: 'sx-grp left' }); cell[1].split(' ').forEach(function (c) { var n = p10card(c); if (n) lf.appendChild(n); }); row.appendChild(lf); }
@@ -459,6 +467,7 @@
     var rows = P.map(function (x, i) {
       return [{ th: 1, c: 'nm', t: short(x, 9) }].concat(d.made.map(function (m, r) {
         var h = d.h[r], ph = h ? nums(h.a)[i] : '', ok = m.charAt(i) === '1', went = h && h.o === i;
+        if (m.charAt(i) === '-') return { t: '' };
         return { t: ph, c: ok ? 'hit' : 'miss', title: 'Phase ' + ph + (ok ? ' made' : ' missed') + (went ? ', went out' : ''), style: went ? { 'box-shadow': 'inset 0 0 0 2px #ffd75e' } : null };
       }));
     });
@@ -485,7 +494,7 @@
       var fin = tot[tot.length - 1], others = P.map(function (x, i) { return i; }).filter(function (i) { return i !== wi; });
       var done2 = others.filter(function (i) { return d.made[d.made.length - 1].charAt(i) === '1' && nums((H[H.length - 1] || {}).a)[i] === (d.last || 10); });
       var why = P[wi] + ' finished phase ' + (d.last || 10) + ' first, in hand ' + d.made.length + (done2.length ? ', and had fewer points than ' + done2.map(function (i) { return P[i]; }).join(' and ') + ' who finished too' : '') + '.';
-      why += ' ' + P[wi] + ' made ' + madeN[wi] + ' of ' + d.made.length + ' phases tried.';
+      why += ' ' + P[wi] + ' made ' + madeN[wi] + ' of ' + d.made.filter(function (m) { return m.charAt(wi) !== '-'; }).length + ' phases tried.';
       out.push(ck.foot(why, 'flag'));
     }
     return ui.wrap(out);

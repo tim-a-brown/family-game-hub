@@ -517,6 +517,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
   });
 
   function showSetup() {
+    Kit.seats.bar(null);
     S = null; token++; undoStack = []; seeWin = null; Kit.handoff.close();
     app.classList.remove('fc-play');
     Kit.setup(app, {
@@ -545,7 +546,30 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
     deal();
   }
 
+  // ── Who's playing, mid-game (one device): the people in the bar, and on the scores between rounds. Cards are on the
+  // table during a round, so a change waits for the next deal (S.plan, Kit.seats.plan)
+  function seats(redraw) {
+    if (!S || NET || S.phase === 'over') return;
+    if (S.round >= S.len) return Kit.toast('This is the last round');
+    Kit.seats.plan(S, { min: 2, max: 7, title: S.phase === 'roundover' ? null : 'Playing from round ' + (S.round + 1), save: save, close: redraw });
+  }
+  function reseat() {
+    var n = S.rounds.length, c = Kit.seats.reseat(S, {
+      cols: function (col) {
+        // (someone back after sitting rounds out takes each round's highest points: none at all would win them the game)
+        S.rounds.forEach(function (r, k) { col(r, 'pts', function (back, a) { return back ? Math.max.apply(null, a) : null; }, 'p' + k); col(r, 'catch', '0/0', 'c' + k); col(r, 'h', '', 'h' + k); });
+      },
+      refs: function (ref) { S.rounds.forEach(function (r) { ref(r, 'out'); }); },
+      level: function (ps) { return Math.max.apply(null, ps.map(function (p) { return p.total; })); },   // (level with last place)
+      join: function (name, color, hi) { return { name: name, color: color, cpu: false, total: n ? hi : 0 }; }
+    });
+    if (!c || !n) return;
+    c.late.forEach(function (j) { if (S.players[j].total) S.rounds[n - 1].pts[j] = S.players[j].total; });   // (the score they join with)
+    c.back.forEach(function (j) { S.players[j].total = S.rounds.reduce(function (a, r) { return a + (r.pts[j] || 0); }, 0); });
+  }
   function deal() {
+    if (S.round) reseat();
+    S.last = null;
     dealRound();
     undoStack = [];
     save(); render();
@@ -558,7 +582,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
     var n = S.players.length;
     S.round++;
     S.wild = S.round + 2;
-    S.dealer = (S.round - 1) % n;
+    S.dealer = S.round === 1 || S.dealer == null ? (S.round - 1) % n : (S.dealer + 1) % n;
     var deck = makeDeck(), count = S.round + 2;
     S.hands = S.players.map(function () { return []; });
     for (var k = 0; k < count; k++) for (var p = 0; p < n; p++) S.hands[(S.dealer + 1 + p) % n].push(deck.pop());
@@ -574,6 +598,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
   // ── Viewer seat (pass & play) ─────────────────────────────────────────────
   // S.me is the seat whose hand is face up at the bottom; the other seats go round the felt from their left.
   // One person at the table: always seat 0, exactly as vs Computer.
+  function hue(p) { var q = S && S.players && S.players[p]; return q && q.color || Kit.color(p); }   // (their own color, kept when they change seats)
   function person(p) { return !!(S && S.players[p] && !S.players[p].cpu); }
   function humans() { return S ? S.players.filter(function (p) { return !p.cpu; }).length : 1; }
   function isMe(p) { return p === S.me; }
@@ -582,7 +607,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
   function gate(p) {
     var t = ++token;
     S.cover = true; undoStack = []; save(); paint();
-    Kit.handoff({ name: S.players[p].name, color: Kit.color(p), what: 'cards' }).then(function () {
+    Kit.handoff({ name: S.players[p].name, color: hue(p), what: 'cards' }).then(function () {
       if (t !== token || !S || !S.cover) return;
       S.cover = false; S.me = p; S.sel = null;
       save(); render(); next();
@@ -837,7 +862,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
       var r = S.last[p];
       var row = el('div', { class: 'fc-sr' + (p === o ? ' out' : '') }, [
         el('div', { class: 'hd' }, [
-          el('span', { class: 'avatar sm', style: { '--c': Kit.color(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }),
+          el('span', { class: 'avatar sm', style: { '--c': hue(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }),
           el('span', { class: 'grow', text: pl.name }),
           el('span', { class: 'rp' + (r.pts ? '' : ' z'), text: p === o ? 'Out!' : r.pts ? '+' + r.pts : 'All down' }),
           el('span', { class: 'tt', text: String(pl.total) })
@@ -859,7 +884,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
     if (!S || S.phase !== 'roundover') return;
     if (sheetOn()) { paint(); return; }   // (a desk: everyone's cards are on the table and the round is on the score sheet)
     Kit.sheet({
-      title: 'Round ' + S.round + ' done', node: summaryNode(),
+      title: 'Round ' + S.round + ' done', node: el('div', null, [summaryNode(), Kit.seats.strip(S, seats)]),
       actions: [{ label: 'Deal round ' + (S.round + 1) + ' with ' + PLURAL[S.round] + ' wild', primary: true, onClick: function () { if (S && S.phase === 'roundover') deal(); } }]
     });
   }
@@ -869,7 +894,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
     order.forEach(function (p) {
       var pl = S.players[p];
       t.appendChild(el('div', { class: 'fc-sr' }, [el('div', { class: 'hd' }, [
-        el('span', { class: 'avatar sm', style: { '--c': Kit.color(p) }, html: pl.cpu ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }),
+        el('span', { class: 'avatar sm', style: { '--c': hue(p) }, html: pl.cpu ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }),
         el('span', { class: 'grow', text: pl.name }),
         el('span', { class: 'rp z', text: S.rounds.filter(function (r) { return r.out === p; }).length ? 'out ' + S.rounds.filter(function (r) { return r.out === p; }).length + 'x' : '' }),
         el('span', { class: 'tt', text: String(pl.total) })
@@ -886,7 +911,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
     var most = outs.indexOf(Math.max.apply(null, outs));
     if (outs[most] >= 2) hl.push(P[most].name + ' went out first ' + outs[most] + ' times');
     var big = null;
-    R.forEach(function (r, ri) { r.pts.forEach(function (v, p) { if (!big || v > big.v) big = { v: v, p: p, ri: ri }; }); });
+    R.forEach(function (r, ri) { r.pts.forEach(function (v, p) { if (v != null && !(r.h && r.h[p] === '') && (!big || v > big.v)) big = { v: v, p: p, ri: ri }; }); });
     if (big && big.v >= 40) {
       var jk = +(R[big.ri].catch[big.p] || '0/0').split('/')[0], wl = +(R[big.ri].catch[big.p] || '0/0').split('/')[1];
       var what = jk ? jk + ' Joker' + (jk > 1 ? 's' : '') : wl ? wl + ' wild card' + (wl > 1 ? 's' : '') : '';
@@ -907,7 +932,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
   }
   function finish() {
     S.phase = 'over';
-    var rank = S.players.map(function (p, i) { return { name: p.name, score: p.total, cpu: p.cpu, color: Kit.color(i), i: i }; }).sort(function (a, b) { return a.score - b.score; });
+    var rank = S.players.map(function (p, i) { return { name: p.name, score: p.total, cpu: p.cpu, color: hue(i), i: i }; }).sort(function (a, b) { return a.score - b.score; });
     var tie = rank.length > 1 && rank[1].score === rank[0].score;
     var recKey = NET ? NET.code + ':' + S.started : null;
     if (!NET || (NET.seat >= 0 && !NETREC[recKey])) { if (NET) NETREC[recKey] = 1; Kit.record(KEY, {
@@ -923,7 +948,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
         var rr = S.rounds.map(function (r) { return r.h ? { h: r.h } : null; }), size = JSON.stringify(rr).length;
         for (var k = 0; k < rr.length && size > 3600; k++) if (rr[k]) { size -= JSON.stringify(rr[k]).length; rr[k] = null; }
         return {
-          len: S.len, out: S.rounds.map(function (r) { return r.out >= 0 ? String(r.out) : '-'; }).join(''), rr: rr,
+          len: S.len, no: S.rounds.some(function (r) { return r.h && r.h.indexOf('') >= 0; }) ? S.rounds.map(function (r) { return S.players.map(function (x, p) { return r.h && r.h[p] === '' ? '-' : '1'; }).join(''); }) : undefined, out: S.rounds.map(function (r) { return r.out >= 0 ? String(r.out) : '-'; }).join(''), rr: rr,
           fin: (S.last || []).map(function (r) { return { p: r.pts, g: r.groups.map(function (g) { return g.map(cc).join(' '); }).join('|'), l: r.left.map(cc).join(' ') }; })
         };
       })()
@@ -972,7 +997,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
     if (!S || !undoStack.length) return Kit.toast('Nothing to undo this round');
     token++;
     var was = S;
-    S = JSON.parse(undoStack.pop());
+    var plan = S.plan; S = JSON.parse(undoStack.pop()); if (plan) S.plan = plan; else delete S.plan;
     // Taking back a stock draw: you saw that card, so mix the stock again
     if (was.drew && was.drew.from === 'stock' && S.phase === 'draw') Cards.shuffle(S.stock);
     Kit.sfx('whoosh'); Kit.toast('Undone');
@@ -1069,6 +1094,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
     if (!NET && S.phase === 'over') setTimeout(finish, 250);
   }
   function build() {
+    Kit.seats.bar(!NET && S.phase !== 'over' ? function () { seats(); } : null);
     app.innerHTML = '';
     app.classList.add('fc-play');
     var table = el('div', { class: 'ctable wood' }), desk = deskOn();
@@ -1167,7 +1193,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
   function isCpu(p) { return NET ? !!(NET.seats[p] && NET.seats[p].bot) : !!S.players[p].cpu; }
   function avatar(p) {
     var pl = S.players[p];
-    return Kit.awaySeat(el('span', { class: 'avatar', style: { '--c': Kit.color(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }), NET, p);
+    return Kit.awaySeat(el('span', { class: 'avatar', style: { '--c': hue(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }), NET, p);
   }
   function playing() { return S.phase === 'draw' || S.phase === 'discard'; }
   function paintSeats() {
@@ -1259,7 +1285,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
   // a card left in the hand costs). Both are drawn from the game as it stands, and only when a desk layout shows: a
   // phone and a tablet never draw them. Nothing here shows a card a real table would hide.
   var SING = ['Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King'];
-  function seatDisc(p) { return el('span', { class: 'avatar', style: { '--c': Kit.color(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(S.players[p].name.charAt(0).toUpperCase()) }); }
+  function seatDisc(p) { return el('span', { class: 'avatar', style: { '--c': hue(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(S.players[p].name.charAt(0).toUpperCase()) }); }
   function firstWord(n) { var w = String(n || '').trim().split(/\s+/)[0]; return w || String(n || ''); }
   function paintDesk() {
     if (!DESK) return;
@@ -1286,7 +1312,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
     var sheet = el('div', { class: 'fc-sheet' }), pad = el('div', { class: 'cdk-pad fc-pad' + (race ? ' fix' : ''), 'data-n': String(n), style: { '--n': String(n), '--mi': String(me), 'font-size': padFs.toFixed(2) + 'px' } });
     if (me >= 0) pad.appendChild(el('div', { class: 'meb' }));
     function row(cls, label, cells) { return el('div', { class: 'pr ' + cls }, [label].concat(cells)); }
-    function cell(v, out) { return el('span', { class: 'cv' + (out ? ' out' : v ? '' : ' z'), html: String(v) + (out ? '<i class="mk">' + Kit.icon('crown') + '</i>' : '') }); }
+    function cell(v, out) { if (v == null) return el('span', { class: 'cv', text: '–' }); return el('span', { class: 'cv' + (out ? ' out' : v ? '' : ' z'), html: String(v) + (out ? '<i class="mk">' + Kit.icon('crown') + '</i>' : '') }); }
     pad.appendChild(row('ph', el('span', { class: 'rl', text: 'Wild' }), S.players.map(function (pl, p) {
       return el('span', { class: 'pc' + (p === me ? ' me' : '') }, [seatDisc(p), el('span', { text: n >= 5 ? firstWord(pl.name) : pl.name })]);
     })));
@@ -1323,7 +1349,7 @@ html.rdesk #app .fcd .fc-round.r{left:auto;right:clamp(14px,2cqmin,30px);}
     if (box) {
       var run = S.players.map(function () { return [0]; });
       R.forEach(function (rr) { rr.pts.forEach(function (v, p) { run[p].push(run[p][run[p].length - 1] + v); }); });
-      drawRace(box, run.map(function (v, p) { return { v: v, c: Kit.color(p), me: p === me }; }), T);
+      drawRace(box, run.map(function (v, p) { return { v: v, c: hue(p), me: p === me }; }), T);
     }
   }
   // The race: each line a player's total after every round so far, along a chart as long as the game. The fewest

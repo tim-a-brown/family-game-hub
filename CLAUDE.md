@@ -695,6 +695,20 @@ Underlying principles for everything:
   a player has must hang on the player object or be moved with `moved(at)`; `turn()` passes the turn by who has gone this
   round (`p.w`), never by seat number, so nobody gains or loses a turn. Someone who joins late takes two turns in a row until
   they catch up. Not for games where seats set the teams.
+  The same list in Flip 7, Five Crowns, Phase 10, Wizard, and Farkle (2026-12-31, Tim: "Build it for those five", "Raise them
+  to 12"). One rule for a late player in all of them: they start **level with last place** (the lowest score; the highest where
+  low wins; in Phase 10 the phase of whoever is furthest behind, with the most points on it). Someone who sits rounds out and
+  comes back keeps their score; each round missed is 0, or the round's highest points where low wins.
+  *Keep score* (`Scorepad`'s `seats` option, cards.js has the contract): the people in the sheet's corner. Join while the open
+  round has something written and you wait for the next one (a dashed box in your column; tap it to play this one). The start
+  score is on the side (`start`), shown in italics in the last round before their first; a round holds `away`. Up to 12 players:
+  past 8 the sheet is `.crowd`, columns of 51px or more that slide under the round numbers where the screen is narrower.
+  *The play pages* (cards dealt): `Kit.seats.plan` keeps the list as `S.plan` and `Kit.seats.reseat` seats it at the next deal, so
+  nobody's hand changes under them. Every array with an entry a seat goes through `cols`, every seat number kept through
+  `refs`: add a new one to the page's `reseat()` or it will point at the wrong person. `Kit.seats.strip` is the line-up on the
+  sheet between rounds, `Kit.seats.bar` the people in the game bar. Online tables never get either. A player's color is on the
+  player (`hue(p)`), never `Kit.color(seat)`. Wizard's length follows the deck: as many rounds as 60 cards can deal to
+  everyone, never more than they chose. Farkle changes at once (`p.w` has gone this round, `p.z` has had their last turn).
   **Yahtzee with real dice** (`games/yahtzee-score.html`, Keep score; 2026-12-31, Tim: "Isn't there a scorekeeping mode for
   Yahtzee?" when it was there as a setting, Rules, Dice, Real dice, and nobody found it). Every player's card on one screen,
   never scrolled but on the smallest phones: `lay()` sizes the rows (`--rh`, 32 to 110px), the box names (`--lw`) and the

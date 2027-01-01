@@ -47,7 +47,7 @@
       '<h3>Playing</h3><ul><li>Follow the suit led if you can. A Wizard or Jester can always be played.</li>' +
       '<li>The first Wizard wins the trick. Otherwise the highest trump, otherwise the highest card of the suit led. Jesters always lose (all Jesters: the first one wins).</li></ul>' +
       '<h3>Scoring (done for you)</h3><ul><li>Hit your bid exactly: <b>20 + 10 per trick</b>.</li><li>Miss: <b>−10 for each trick</b> you were off.</li></ul>' +
-      '<p>Rounds: 20 with 3 players, 15 with 4, 12 with 5, 10 with 6. On the score sheet the small numbers under each score are <b>bid / took</b>.</p>'
+      '<p>Rounds: 20 with 3 players, 15 with 4, 12 with 5, 10 with 6, down to 5 with 12, since the deck has 60 cards. On the score sheet the small numbers under each score are <b>bid / took</b>.</p>'
   });
 
   function getDraft() { try { return JSON.parse(localStorage.getItem(DRAFT)); } catch (e) { return null; } }
@@ -56,7 +56,7 @@
   function showSetup() {
     pad = null;
     Kit.setup(app, {
-      players: { min: 3, max: 6, count: 4, label: "Who's playing? (in seat order, player 1 deals first)" },
+      players: { min: 3, max: 12, count: 4, label: "Who's playing? (in seat order, player 1 deals first)" },
       options: [{ id: 'len', label: 'Game length', value: 'full', choices: [['full', 'Full\nUntil the deck runs out', 'Deal one more card each round until the deck runs out.'], ['half', 'Half\nA shorter game', 'Stop halfway for a shorter game.']] }],
       start: 'Start scoring',
       onStart: function (c) {
@@ -101,6 +101,11 @@
     return out;
   }
 
+  // The dealer moves one seat left a round. cfg.dl: who would have dealt round 1 as everyone sits now; cfg.dr: the first
+  // round that holds for (people have changed seats since the rounds before it)
+  function dealerOf(R) { var n = cfg.names.length; return (((cfg.dl || 0) + R - 1) % n + n) % n; }
+  // The game's length: as chosen, or as many rounds as 60 cards allow the players there are now
+  function lengthFor(n, open) { return Math.max(open, Math.min(cfg.want || cfg.rounds, Math.floor(60 / n))); }
   function startPad() {
     cfg = JSON.parse(localStorage.getItem(SETUP));
     var n = cfg.names.length;
@@ -111,13 +116,15 @@
       var st = pad ? pad.state() : null, r = st ? st.rounds.length + 1 : 1;
       if (!st || st.over || r > cfg.rounds) { strip.hidden = true; return; }
       strip.hidden = false; strip.innerHTML = '';
-      var dealer = (r - 1) % n, first = r % n;
-      var kids = [el('b', { text: 'Deal ' + r + (r === 1 ? ' card' : ' cards') + ' each' + (r === cfg.rounds ? ' in the last round, with no trump' : '') }),
+      var dealer = dealerOf(r), first = (dealer + 1) % n;
+      for (var k = 0; k < n && st.sides[first].wait; k++) first = (first + 1) % n;
+      var kids = [el('b', { text: 'Deal ' + r + (r === 1 ? ' card' : ' cards') + ' each' + (r === cfg.rounds ? r * n >= 60 ? ' in the last round, with no trump' : ' in the last round' : '') }),
         el('small', { text: cfg.names[dealer] + ' deals, and ' + cfg.names[first] + ' goes first' })];
       strip.appendChild(el('div', { class: 'num', html: '<small>Round</small>' + r }));
       strip.appendChild(el('div', { class: 'tx' }, kids));
     }
     new MutationObserver(paintStrip).observe(host, { childList: true });
+    pad = null;
 
     pad = Scorepad(host, {
       key: KEY, title: 'Wizard', mode: 'Scorekeeper', rounds: cfg.rounds,
@@ -128,11 +135,12 @@
         var R = ctx.round, prev = ctx.editing ? parse(ctx.prev.detail) : null, dr = ctx.editing ? null : getDraft();
         var bids = cfg.names.map(function (nm, i) { return prev && prev[i] ? prev[i].b : dr && dr.round === R && dr.bids ? dr.bids[i] : null; });
         var took = cfg.names.map(function (nm, i) { return prev && prev[i] ? prev[i].t : dr && dr.round === R && dr.took ? dr.took[i] : null; });
-        var dealer = (R - 1) % n;
+        var dealer = ctx.editing && R < (cfg.dr || 0) ? -1 : dealerOf(R);
         var rowB = el('tr', { class: 'open' }, [el('th', { class: 'rn' }, [String(R), el('small', { text: 'Bid' })])]);
         var rowT = el('tr', { class: 'open' }, [el('th', { class: 'rn' }, [el('small', { text: 'Took' })])]);
         var beq = [], teq = [];
         cfg.names.forEach(function (nm, i) {
+          if (ctx.away(i)) { bids[i] = took[i] = null; rowB.appendChild(ctx.rest(i)); rowT.appendChild(el('td')); return; }
           var sb = Scorepad.step({ value: bids[i], min: 0, max: R, label: nm + ' bid', onChange: function (v) { bids[i] = v == null ? null : Math.min(R, v); refresh(); } });
           beq[i] = el('small', { class: 'eq' + (i === dealer ? ' dl' : ''), text: i === dealer ? 'deals' : '' });
           rowB.appendChild(el('td', null, [sb, beq[i]]));
@@ -140,35 +148,66 @@
           teq[i] = el('small', { class: 'eq' });
           rowT.appendChild(el('td', null, [stt, teq[i]]));
         });
+        var short = !ctx.editing && dr && dr.round === R && dr.short;   // (someone left with bids on the table: the tricks they took are missing)
         function refresh() {
-          var bSet = bids.every(function (b) { return b != null; }), tSet = took.every(function (t) { return t != null; });
+          var bSet = bids.every(function (b, i) { return b != null || ctx.away(i); }), tSet = took.every(function (t, i) { return t != null || ctx.away(i); });
           var bsum = bids.reduce(function (a, b) { return a + (b || 0); }, 0), tsum = took.reduce(function (a, t) { return a + (t || 0); }, 0);
           var pts = cfg.names.map(function (nm, i) {
+            if (ctx.away(i)) return 0;
             if (bids[i] == null || took[i] == null) { teq[i].textContent = ''; teq[i].className = 'eq'; return 0; }
             var s = score(bids[i], took[i]); teq[i].textContent = (s > 0 ? '+' : '') + s; teq[i].className = 'eq ' + (s > 0 ? 'good' : 'bad'); return s;
           });
           ctx.pending(pts);
           if (!bSet) ctx.status('Set everyone\'s bid' + (bsum ? ' (' + bsum + ' bid so far).' : '.'), 'wait');
           else if (!tSet) ctx.status('Bids total ' + bsum + ' for ' + R + (R === 1 ? ' trick' : ' tricks') + (bsum > R ? ' (overbid)' : bsum < R ? ' (underbid)' : ' (even)') + '. After the hand, set tricks taken.', 'wait');
-          else if (tsum !== R) ctx.status('Tricks add up to ' + tsum + '. There ' + (R === 1 ? 'was 1 trick.' : 'were ' + R + '.'), tsum > R ? false : 'wait');
+          else if (tsum !== R && !(short && tsum < R)) ctx.status('Tricks add up to ' + tsum + '. There ' + (R === 1 ? 'was 1 trick.' : 'were ' + R + '.'), tsum > R ? false : 'wait');
           else ctx.status('Looks right.', true);
-          if (!ctx.editing) { try { localStorage.setItem(DRAFT, JSON.stringify({ round: R, bids: bids.slice(), took: took.slice() })); } catch (e) {} }
+          if (!ctx.editing) { try { localStorage.setItem(DRAFT, JSON.stringify({ round: R, bids: bids.slice(), took: took.slice(), short: short || undefined })); } catch (e) {} }
         }
         refresh();
-        ctx.entry = { bids: bids, took: took };
+        ctx.entry = { bids: bids, took: took, short: short || ctx.editing && ctx.prev.data && ctx.prev.data.short };
         return [rowB, rowT];
       },
       lockLabel: 'Score round',
+      seats: {
+        min: 3, keys: [SETUP, DRAFT],
+        // (60 cards: as many players as the next round can be dealt to)
+        max: function (begun, done) { var R = done + (begun ? 2 : 1); return begun && R > cfg.rounds ? cfg.names.length : Math.min(12, Math.floor(60 / R)); },
+        begun: function () { var d = getDraft(); return !!d && d.round === pad.state().rounds.length + 1 && d.bids.concat(d.took || []).some(function (x) { return x != null; }); },
+        draft: function (move, m) {
+          var d = getDraft(); if (!d) return;
+          var left = m && m.length < d.bids.length && d.bids.some(function (x) { return x != null; }), k = d.bids.length;
+          d.bids = move(d.bids, null); d.took = move(d.took || [], null); if (left) d.short = 1;
+          if (m && m.length === k + 1 && d.short && d.bids.every(function (x) { return x != null; })) delete d.short;
+          if (m) localStorage.setItem(DRAFT, JSON.stringify(d));
+        },
+        names: function (list, was) {
+          if (list) {
+            // whoever deals the round in play still does; if they left, the next one round the table
+            var R = pad.state().rounds.length + 1, D = was[dealerOf(R)], k = was.indexOf(D), q = 0;
+            while (list.indexOf(was[(k + q) % was.length]) < 0) q++;
+            cfg.want = cfg.want || cfg.rounds;
+            cfg.names = list.map(function (x) { return x.name; }); cfg.rounds = lengthFor(list.length, R);
+            cfg.dl = ((list.indexOf(was[(k + q) % was.length]) - (R - 1)) % list.length + list.length) % list.length; cfg.dr = R;
+            localStorage.setItem(SETUP, JSON.stringify(cfg));
+          }
+          startPad();
+        },
+        close: function () { pad.check(); }
+      },
+      onEnd: function () { if (cfg.want) { cfg.dl = cfg.dr = 0; cfg.rounds = Math.min(cfg.want, Math.floor(60 / cfg.names.length)); localStorage.setItem(SETUP, JSON.stringify(cfg)); } },
       onLock: function (ctx) {
         var R = ctx.round, bids = ctx.entry.bids, took = ctx.entry.took;
-        if (bids.some(function (b) { return b == null; }) || took.some(function (t) { return t == null; }) || took.reduce(function (a, t) { return a + t; }, 0) !== R) return;
-        var scores = bids.map(function (b, i) { return score(b, took[i]); });
-        var extra = { detail: bids.map(function (b, i) { return b + '/' + took[i]; }), highlights: [] };
-        var big = -1; bids.forEach(function (b, i) { if (b === took[i] && b >= 4 && (big < 0 || b > bids[big])) big = i; });
+        var sum = took.reduce(function (a, t) { return a + (t || 0); }, 0);
+        if (bids.some(function (b, i) { return !ctx.away(i) && (b == null || took[i] == null); }) || !(sum === R || ctx.entry.short && sum < R)) return;
+        var scores = bids.map(function (b, i) { return ctx.away(i) ? 0 : score(b, took[i]); });
+        var extra = { detail: bids.map(function (b, i) { return ctx.away(i) ? '' : b + '/' + took[i]; }), highlights: [] };
+        if (ctx.entry.short) extra.data = { short: 1 };
+        var big = -1; bids.forEach(function (b, i) { if (b != null && b === took[i] && b >= 4 && (big < 0 || b > bids[big])) big = i; });
         if (big >= 0) extra.callout = cfg.names[big] + ' nailed ' + bids[big] + '!';
         if (!ctx.editing && R === cfg.rounds) {
           var all = pad.state().rounds.map(function (r) { return parse(r.detail); });
-          all.push(bids.map(function (b, i) { return { b: b, t: took[i] }; }));
+          all.push(bids.map(function (b, i) { return ctx.away(i) ? null : { b: b, t: took[i] }; }));
           extra.highlights = gameHighlights(all, cfg.names);
         }
         if (!ctx.editing) dropDraft();

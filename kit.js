@@ -7309,6 +7309,8 @@
   // new order when they change seats, a cross to take someone out (and bring them back), and a row to add someone. A game using it keeps S.players and S.cur (the index of
   // whose turn it is), plus two marks of its own: p.w (this player has gone this round) and S.twice.
   //   open(S, {got, all, max, before(), add(name, color), moved(at), left(who, i, was), back(who, i, was), close()})  the sheet.
+  //     (also min: the fewest who can be in; max can be a function; people: one person at least stays; title; stamp(): a
+  //     count that goes up with every turn, for a game where got doesn't. S.cur -1: nobody's turn to keep.)
   //     before() runs just before anything changes (for undo); moved(at): at(i) is where the player who was i sits now;
   //     add puts them last in S.players. Taking someone out keeps them, with all they scored, in S.out as who = {p, i, ...}
   //     (left can keep more there); was = {up: it was their turn, round: a new round began}. back: they're in S.players[i]
@@ -7346,7 +7348,9 @@
   function seatMarks(S, got) { S.players.forEach(function (p) { if (p.w == null) p.w = got(p) > got(S.players[S.cur]) ? 1 : 0; }); }
   function seatsSheet(S, o) {
     var box = el('div', { class: 'k-sit' });
-    function sum() { return S.players.reduce(function (a, p) { return a + o.got(p) + (p.owe || 0); }, 0); }   // (turns had, by everyone in)
+    function sum() { return o.stamp ? o.stamp() : S.players.reduce(function (a, p) { return a + o.got(p) + (p.owe || 0); }, 0); }   // (turns had, by everyone in)
+    function most() { return typeof o.max === 'function' ? o.max() : o.max; }
+    function canGo(p) { return S.players.length > (o.min || 1) && (!o.people || p.cpu || S.players.filter(function (q) { return !q.cpu; }).length > 1); }
     var grip = dragGrip(box, '.k-sit-p', function (from, to) {
       o.before();
       var ps = S.players, was = ps.slice(), cur = ps[S.cur];
@@ -7384,18 +7388,100 @@
       S.players.forEach(function (p, i) {
         box.appendChild(el('div', { class: 'k-sit-p' + (i === S.cur ? ' now' : ''), style: { '--c': p.color } }, [
           grip(), face(p), el('b', { text: p.name }),
-          S.players.length > 1 ? el('button', { type: 'button', class: 'k-sit-x', 'aria-label': 'Take ' + p.name + ' out', html: icon('close'), onclick: function () { takeOut(S.players.indexOf(p)); } }) : null]));
+          canGo(p) ? el('button', { type: 'button', class: 'k-sit-x', 'aria-label': 'Take ' + p.name + ' out', html: icon('close'), onclick: function () { takeOut(S.players.indexOf(p)); } }) : null]));
       });
-      if (S.players.length < o.max) box.appendChild(el('button', { type: 'button', class: 'k-sit-add', html: '<i>' + icon('plus') + '</i><b>Add a player</b>', onclick: function () {
+      var room = S.players.length < most();
+      if (room) box.appendChild(el('button', { type: 'button', class: 'k-sit-add', html: '<i>' + icon('plus') + '</i><b>Add a player</b>', onclick: function () {
         sfx('tap');
         pickName(add, { title: 'Who’s joining?', taken: S.players.map(function (p) { return p.name; }) });
       } }));
-      if (S.players.length < o.max) (S.out || []).forEach(function (w) {   // (someone who left, a tap from coming back)
+      if (room) (S.out || []).forEach(function (w) {   // (someone who left, a tap from coming back)
         box.appendChild(el('button', { type: 'button', class: 'k-sit-add out', style: { '--c': w.p.color }, 'aria-label': 'Bring ' + w.p.name + ' back', onclick: function () { bringBack(w); } }, [face(w.p), el('b', { text: w.p.name }), el('i', { html: icon('undo') })]));
       });
     }
     paint(); sfx('tap');
-    return sheet({ title: 'Who’s playing', node: box, onClose: o.close });
+    return sheet({ title: o.title || 'Who’s playing', node: box, onClose: o.close });
+  }
+  // A table with cards dealt: nobody changes seats with a hand in front of them, so the same list makes a plan (S.plan,
+  // kept with the game) and the next deal seats it.
+  //   plan(S, {min, max, title, save(), close()})   the list, over the plan
+  //   reseat(S, {cols(col), refs(ref), level(players), join(name, color, level)})   called just before a deal: seats the plan
+  //     and returns {at: [where each player who was i sits now, or -1], late: [seats of the new], back: [seats of the returned]},
+  //     or null with nothing to do. cols hands every array that has an entry a seat to col(holder, key, blank, id), blank
+  //     a value or fn(returning, old array), id the same for the same array every time; refs hands every seat number kept to
+  //     ref(holder, key) (someone who leaves is a number of -10 or less until they come back). S.players, S.dealer, S.me and
+  //     S.out are done here; who leaves keeps their entries in S.out.
+  //   strip(S, open)   who the next deal is for, a tap from the list (open(redraw))
+  //   bar(fn | null)   the people in the game bar
+  function seatList(S) { return S.plan ? S.plan.players : S.players; }
+  function seatPlan(S, o) {
+    var P = S.plan || { cur: -1,
+      players: S.players.map(function (p, i) { return { name: p.name, color: p.color || playerColor(i), cpu: p.cpu, i: i }; }),
+      out: (S.out || []).map(function (w, k) { return { p: { name: w.p.name, color: w.p.color, cpu: w.p.cpu, k: k }, i: w.i }; }) };
+    function keep() {
+      var same = P.players.length === S.players.length && P.players.every(function (p, i) { return p.i === i; });
+      if (same) delete S.plan; else S.plan = P;
+      o.save();
+    }
+    return seatsSheet(P, { got: function () { return 0; }, all: 1, min: o.min, max: o.max, people: true, title: o.title, before: function () {},
+      moved: keep, left: keep, back: keep, add: function (name, color) { P.players.push({ name: name, color: color }); keep(); }, close: o.close });
+  }
+  function reseat(S, o) {
+    var P = S.plan; if (!P) return null;
+    delete S.plan;
+    var was = S.players, out = S.out || [], list = P.players, hum = list.filter(function (p) { return !p.cpu; }), n = list.length, u = S.outN || 0;
+    if (hum.length) { var h = list.indexOf(hum[0]); list = list.slice(h).concat(list.slice(0, h)); }   // (a person always has the first seat, never a robot; the order round the table is the same)
+    was.forEach(function (p, i) { if (!p.color) p.color = playerColor(i); });
+    function seatOf(f) { for (var j = 0; j < n; j++) if (f(list[j])) return j; return -1; }
+    var at = was.map(function (p, i) { return seatOf(function (x) { return x.i === i; }); });
+    var left = {}, backAt = {}, late = [], back = [], lvl = o.level(was.filter(function (p, i) { return at[i] >= 0; }).length ? was.filter(function (p, i) { return at[i] >= 0; }) : was);
+    at.forEach(function (t, i) { if (t < 0) left[i] = { p: was[i], i: i, u: ++u, bag: {} }; });
+    S.players = list.map(function (x, j) {
+      if (x.i != null) return was[x.i];
+      if (x.k != null) { backAt[-10 - out[x.k].u] = j; back.push(j); return out[x.k].p; }
+      late.push(j); return o.join(x.name, x.color, lvl);
+    });
+    o.cols(function (c, k, blank, id) {
+      var a = c[k]; if (!a) return;
+      Object.keys(left).forEach(function (i) { left[i].bag[id] = a[i]; });
+      c[k] = list.map(function (x) {
+        if (x.i != null) return a[x.i];
+        var bag = x.k != null && out[x.k].bag;
+        return bag && id in bag ? bag[id] : typeof blank === 'function' ? blank(!!bag, a) : blank;
+      });
+    });
+    if (o.refs) o.refs(function (c, k) {
+      var v = c[k]; if (v == null) return;
+      if (v >= 0) c[k] = at[v] >= 0 ? at[v] : left[v] ? -10 - left[v].u : -1;
+      else if (backAt[v] != null) c[k] = backAt[v];
+    });
+    S.outN = u;
+    S.out = out.filter(function (w, k) { return !list.some(function (x) { return x.k === k; }); }).concat(Object.keys(left).map(function (i) { return left[i]; }));
+    // (the deal passes on from the last dealer as everyone sits now, or from the seat they left)
+    var d = S.dealer, q;
+    if (d >= 0) { if (at[d] >= 0) S.dealer = at[d]; else { for (q = 1; q < was.length && at[(d + q) % was.length] < 0; q++); q = at[(d + q) % was.length]; S.dealer = ((q < 0 ? 0 : q) + n - 1) % n; } }
+    if (S.me != null) { var m = at[S.me]; S.me = m >= 0 && !S.players[m].cpu && hum.length > 1 ? m : seatOf(function (x) { return !x.cpu; }); if (S.me < 0) S.me = 0; }
+    if (hum.length > 1 && S.mode === 'cpu') S.mode = 'local';
+    return { at: at, late: late, back: back };
+  }
+  function seatStrip(S, open) {
+    var b = el('button', { type: 'button', class: 'k-sit-strip', 'aria-label': 'Who’s playing', onclick: function () { open(paint); } });
+    function paint() {
+      b.innerHTML = '';
+      seatList(S).forEach(function (p, i) { var c = p.color || playerColor(i); b.appendChild(el('span', { style: { '--c': c } }, [p.cpu ? el('span', { class: 'avatar sm', style: { '--c': c }, html: icon('bot') }) : avEl(p.name, 'sm', c), el('b', { text: p.name })])); });
+      b.appendChild(el('i', { html: icon('users') }));
+    }
+    paint(); return b;
+  }
+  function seatBar(fn) {
+    var b = gbarEl && gbarEl.querySelector('.k-who');
+    if (!fn) { if (b) { b.remove(); requestAnimationFrame(fitBar); } return; }
+    if (!gbarEl) return;
+    if (!b) {
+      b = el('button', { type: 'button', class: 'icon-btn k-who', 'aria-label': 'Who’s playing', html: icon('users'), onclick: function () { b._fn(); } });
+      gbarEl.insertBefore(b, gbarEl.querySelector('.k-rules') || gbarEl.querySelector('.icon-btn:last-child')); requestAnimationFrame(fitBar);
+    }
+    b._fn = fn;
   }
   // ── Play time: how long the app is in use, per PIN, by day and hour ──
   // Counted while a page is on screen and someone has touched it (or a key or pad) in the last 5 minutes, so an iPad
@@ -9154,7 +9240,7 @@
   }
 
   window.Kit = {
-    seats: { open: seatsSheet, turn: seatTurn, again: seatAgain, marks: seatMarks },
+    seats: { open: seatsSheet, turn: seatTurn, again: seatAgain, marks: seatMarks, plan: seatPlan, reseat: reseat, strip: seatStrip, bar: seatBar },
     netTurns: netTurns, netQuit: netQuit, away: away, awayNote: awayNote, awayFace: awFace, awaySeat: awaySeat, turnsMark: turnsMark, turnBanner: turnBanner, turnBadge: turnBadge, badgeAsk: badgeAsk, notify: notifySheet, notifyStatus: notifyStatus, inbox: inboxSheet, inboxNew: inboxNew,
     pull: pull, marquee: marquee, glide: glide, init: init, keepAwake: keepAwake, setup: setup, cashOut: cashOutBtn, fitText: fitText, inkFor: inkFor, modes: modes, depth: depth, win: win, winClear: winPeekClear, sheet: sheet, confirm: confirmSheet, toast: toast, callout: callout, moment: moment,
     confetti: confetti, sfx: sfx, _sounds: soundsLoaded, haptic: haptic, card: card, joker: joker, cardFace: cardFace, die: die, color: playerColor, el: el, esc: esc, poss: poss, icon: icon, catName: catName, avatar: { el: avEl, fill: avFill, html: avHTML, color: avColor, edit: avatarEdit, has: function (n) { return !!avRec(n); } },
