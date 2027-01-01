@@ -3075,7 +3075,7 @@
       if (a.closest && a.closest('.k-sheet')) { try { a.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
       else if (window.KitKb) window.KitKb.place();
     }
-    function fire(a, inputType, data) { try { a.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: inputType, data: data })); } catch (e) { var ev = doc.createEvent('Event'); ev.initEvent('input', true, false); a.dispatchEvent(ev); } }
+    function fire(a, inputType, data) { try { if (cur === a && a.selectionStart != null && a.type !== 'password') reveal(a, stops(a, a.selectionStart).at.pop()); } catch (e) {} caret(); try { a.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: inputType, data: data })); } catch (e) { var ev = doc.createEvent('Event'); ev.initEvent('input', true, false); a.dispatchEvent(ev); } }
     function keydown(k) {
       var a = cur, ev = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true });
       var ok = a.dispatchEvent(ev); a.dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true }));
@@ -3279,23 +3279,31 @@
     }
     // ── The spacebar held: a trackpad for the caret ──
     // where the caret can stand, worked out on a copy of the box's text laid out the same way
-    function stops(a) {
-      var cs = getComputedStyle(a), area = a.tagName === 'TEXTAREA', m = doc.createElement('div'), v = a.value, out = [], i;
+    // the box inside its border (clientWidth and clientLeft leave an input's padding out in some browsers)
+    function inside(a, cs) {
+      cs = cs || getComputedStyle(a); var n = function (k) { return parseFloat(cs['border' + k + 'Width']) || 0; }, l = n('Left'), t = n('Top');
+      return a.tagName === 'TEXTAREA' ? { l: l, t: t, w: a.clientWidth, h: a.clientHeight } : { l: l, t: t, w: a.offsetWidth - l - n('Right'), h: a.offsetHeight - t - n('Bottom') };
+    }
+    // (only: just the place the caret is at, for the caret at rest)
+    function stops(a, only) {
+      var cs = getComputedStyle(a), area = a.tagName === 'TEXTAREA', F = inside(a, cs), m = doc.createElement('div'), v = a.value, out = [], i;
       ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontStretch', 'fontVariant', 'fontFeatureSettings', 'fontVariationSettings', 'letterSpacing', 'wordSpacing', 'textTransform', 'textIndent', 'textAlign', 'lineHeight', 'direction', 'tabSize',
         'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'].forEach(function (k) { m.style[k] = cs[k]; });
-      m.style.cssText += ';position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;box-sizing:border-box;border:0;margin:0;width:' + a.clientWidth + 'px;white-space:' + (area ? 'pre-wrap' : 'pre') + ';overflow-wrap:break-word;';
+      m.style.cssText += ';position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;box-sizing:border-box;border:0;margin:0;width:' + F.w + 'px;white-space:' + (area ? 'pre-wrap' : 'pre') + ';overflow-wrap:break-word;';
       var t = doc.createTextNode(v + '\u200b'); m.appendChild(t); root.appendChild(m);
-      var g = doc.createRange(), o = m.getBoundingClientRect(), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.25, x0 = parseFloat(cs.paddingLeft) || 0, px = x0, py = parseFloat(cs.paddingTop) || 0, ph = lh, was = '';
-      for (i = 0; i <= v.length; i++) {
+      var g = doc.createRange(), o = m.getBoundingClientRect(), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.25, x0 = parseFloat(cs.paddingLeft) || 0, xr = F.w - (parseFloat(cs.paddingRight) || 0), from = 0, px = x0, py = parseFloat(cs.paddingTop) || 0, ph = lh, was = '';
+      if (only != null) { only = Math.min(only, v.length); from = Math.max(0, only - 1); while (from > 0 && v.charAt(from) === '\n') from--; }
+      for (i = from; i <= (only != null ? only : v.length); i++) {
         if (i && /[\uDC00-\uDFFF]/.test(v.charAt(i)) && /[\uD800-\uDBFF]/.test(v.charAt(i - 1))) continue;
         g.setStart(t, i); g.setEnd(t, i + 1);
         var rs = g.getClientRects(), r = rs.length ? rs[rs.length - 1] : null, x, y, hh;
         if (r && r.height) { x = r.left - o.left; y = r.top - o.top; hh = r.height; }
         else { x = was === '\n' ? x0 : px; y = was === '\n' ? py + lh : py; hh = ph; }   // (an empty line)
+        if (area) x = Math.min(x, xr);   // (spaces that hang past the end of a line)
         out.push({ i: i, x: x, y: y, h: hh }); was = v.charAt(i); px = r ? r.right - o.left : x; py = y; ph = hh;
       }
       m.remove();
-      if (!area) { var mid = a.clientHeight / 2; out.forEach(function (s) { s.y = mid - s.h / 2; }); }
+      if (!area) { var mid = F.h / 2; out.forEach(function (s) { s.y = mid - s.h / 2; }); }
       return { at: out, lh: lh };
     }
     function nearest(S, x, y) {
@@ -3312,8 +3320,6 @@
       var xs = p.S.at.map(function (q) { return q.x; }), f = p.S.at[0], l = p.S.at[p.S.at.length - 1];
       p.lim = [Math.min.apply(null, xs) - 3, Math.max.apply(null, xs) + 3, f.y + f.h / 2, l.y + l.h / 2];
       unpress(); box.classList.add('k-osk-tp'); haptic('medium');
-      p.car = doc.createElement('div'); p.car.className = 'k-osk-car'; root.appendChild(p.car);
-      p.cc = a.style.caretColor; a.style.caretColor = 'transparent';
       setCaret(p, s);
     }
     function moveCaret(p, dx, dy) {
@@ -3323,17 +3329,52 @@
     }
     function setCaret(p, s) {
       var a = p.a; p.at = s.i; try { a.setSelectionRange(s.i, s.i); } catch (e) {}
-      // the box scrolls to keep the caret in it
-      var pad = 10, W = a.clientWidth, H = a.clientHeight;
+      reveal(a, s); caret();
+    }
+    // the box scrolls to keep the caret in it
+    function reveal(a, s) {
+      var F = inside(a), pad = 10, W = F.w, H = F.h;
       if (s.x - a.scrollLeft > W - pad) a.scrollLeft = s.x - W + pad + 14; else if (s.x - a.scrollLeft < pad) a.scrollLeft = Math.max(0, s.x - pad - 14);
       if (a.tagName === 'TEXTAREA') { if (s.y + s.h - a.scrollTop > H - 4) a.scrollTop = s.y + s.h - H + 8; else if (s.y - a.scrollTop < 4) a.scrollTop = Math.max(0, s.y - 8); }
-      var r = a.getBoundingClientRect();
-      p.car.style.height = Math.round(s.h) + 'px';
-      p.car.style.transform = 'translate(' + (r.left + a.clientLeft + s.x - a.scrollLeft - 1.5).toFixed(1) + 'px,' + (r.top + a.clientTop + s.y - a.scrollTop).toFixed(1) + 'px)';
     }
     function endCaret(p) {
-      p.mode = 'done'; box.classList.remove('k-osk-tp'); if (p.car) p.car.remove(); if (p.a) p.a.style.caretColor = p.cc || '';
+      p.mode = 'done'; box.classList.remove('k-osk-tp'); caret();
       if (cur && page === 'abc') { autoShift(); paint(); }
+    }
+    // ── The caret ──
+    // An iPhone draws no caret in a box whose own keyboard never came up (Tim, 2026-12-31: "the cursor isn't visible
+    // outside of when it's moving"), so the keyboard draws it, all the while it is up: a bar in the box's own caret color
+    // that blinks at rest, and the bigger gold one while the spacebar moves it. The box's own is hidden so there are never
+    // two. It follows the box (a sheet rising, the page lifting, a list scrolling) for a moment after anything happens,
+    // and looks again four times a second. A password box keeps its own: where its dots fall can't be measured.
+    var car = null, carA = null, carKey = '', carS = null, carRaf = 0, carT = 0, carAt = '', carC = '';
+    function caret() { carT = Date.now() + 700; if (!carRaf) carRaf = requestAnimationFrame(carStep); }
+    function carStep() { carRaf = 0; if (!cur) { carOff(); return; } carDraw(); if (Date.now() < carT) carRaf = requestAnimationFrame(carStep); }
+    function carOff() { if (car) car.style.display = 'none'; if (carA) { carA.removeAttribute('data-osk-car'); carA = null; } carKey = ''; carAt = ''; }
+    function carDraw() {
+      var a = cur, at = null, end = null;
+      if (!a || doc.activeElement !== a || a.type === 'password') { carOff(); return; }
+      try { at = a.selectionStart; end = a.selectionEnd; } catch (e) {}
+      if (at == null) { carOff(); return; }
+      if (carA !== a) {
+        carOff(); var cs = getComputedStyle(a); carC = cs.caretColor && cs.caretColor !== 'auto' ? cs.caretColor : cs.color;
+        if (/^transparent$|,\s*0\)$|\/\s*0\)$/.test(carC)) return;   // (a box that hides its caret on purpose)
+        carA = a; a.setAttribute('data-osk-car', '');
+      }
+      if (!car) { car = doc.createElement('div'); car.className = 'k-osk-car'; car.setAttribute('aria-hidden', 'true'); root.appendChild(car); }
+      var r = a.getBoundingClientRect(), F = inside(a), key = at + '|' + F.w + '|' + F.h + '|' + a.value;
+      if (key !== carKey) { carKey = key; carS = stops(a, at).at.pop(); }
+      var k = a.offsetWidth ? r.width / a.offsetWidth : 1, x = r.left + (F.l + carS.x - a.scrollLeft) * k, y = r.top + (F.t + carS.y - a.scrollTop) * k, hh = carS.h * k, mid = y + hh / 2;
+      var vis = at === end && r.width > 2 && x >= r.left - 1 && x <= r.right + 1 && mid > r.top && mid < r.bottom && mid < window.innerHeight - h && mid > 0;
+      // (out of sight: scrolled out of a list or a sheet, or under something laid over the box)
+      for (var n = a.parentElement; vis && n && n !== doc.body; n = n.parentElement) { var o = getComputedStyle(n); if (o.overflowY !== 'visible' || o.overflowX !== 'visible') { var q = n.getBoundingClientRect(); if (mid < q.top || mid > q.bottom || x < q.left - 1 || x > q.right + 1) vis = false; } }
+      if (vis) { var t = doc.elementFromPoint(Math.max(r.left + 2, Math.min(r.right - 2, x)), mid); if (t && t !== a && !t.contains(a) && !(t.closest && t.closest('label') && t.closest('label').contains(a))) vis = false; }
+      if (vis && a.checkVisibility && !a.checkVisibility({ opacityProperty: true, visibilityProperty: true, checkOpacity: true, checkVisibilityCSS: true })) vis = false;
+      car.style.display = vis ? '' : 'none'; if (!vis) { carAt = ''; return; }
+      car.style.setProperty('--cc', carC); car.style.height = Math.round(hh) + 'px';
+      car.style.transform = 'translate(' + (x - 1).toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+      var moving = box.classList.contains('k-osk-tp'); car.classList.toggle('k-go', moving);
+      if (carAt !== key) { carAt = key; car.classList.toggle('k-b2'); }   // (it starts its blink again, lit, after every key)
     }
     // everything a finger was in the middle of is let go (the keyboard is leaving, or the box changed)
     function drop() { Object.keys(ptrs).forEach(function (id) { var p = ptrs[id]; clearTimeout(p.hold); if (p.mode === 'caret') endCaret(p); p.mode = 'done'; delete ptrs[id]; }); clearTimeout(repT); clearInterval(repI); held = null; trails = []; unpress(); }
@@ -3392,7 +3433,7 @@
       autoShift(); paint();
       root.classList.add('k-osk-up');
       box.classList.add('k-osk-open');
-      measure();
+      measure(); caret();
     }
     function measure() {
       if (!box) return;
@@ -3403,7 +3444,7 @@
     function hide() {
       if (!box || !box.classList.contains('k-osk-open')) return;
       wipe(); drop(); strip(false);
-      box.classList.remove('k-osk-open'); root.classList.remove('k-osk-up'); cur = null;
+      box.classList.remove('k-osk-open'); root.classList.remove('k-osk-up'); cur = null; carOff();
       h = 0; root.style.setProperty('--osk', '0px');
       if (window.KitKb) window.KitKb.fit();
     }
@@ -3436,6 +3477,8 @@
       window.addEventListener('resize', function () { if (cur) { paint(); setTimeout(measure, 30); } });
       // a real keyboard in use (an iPad's keyboard case): the screen keyboard steps aside for the rest of the visit
       doc.addEventListener('keydown', function (e) { if (e.isTrusted && touch && cur && e.key && (e.key.length === 1 || e.key === 'Backspace')) { touch = false; hide(); } }, true);
+      ['selectionchange', 'input', 'scroll', 'transitionend', 'animationend', 'pointerup', 'focusin'].forEach(function (t) { doc.addEventListener(t, function () { if (cur) caret(); }, true); });
+      setInterval(function () { if (cur && !carRaf) carDraw(); }, 250);
       doc.addEventListener('selectionchange', function () { if (cur && doc.activeElement === cur && page === 'abc') { var s0 = shift; autoShift(); if (s0 !== shift) paint(); } });
     }
     return { on: function () { return !!(box && box.classList.contains('k-osk-open')); }, h: function () { return h; }, show: show, hide: hide, active: function () { return touch; } };

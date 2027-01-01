@@ -2629,8 +2629,14 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .k-osk-tp .k-osk-k .ico{opacity:0;}
 .k-osk-tp .k-osk-k.k-osk-go{background:var(--gl,rgba(255,255,255,.07));box-shadow:inset 0 0 0 1px var(--gl-line,rgba(255,255,255,.12));}
 .k-osk-tp .k-osk-s{color:transparent;}
-.k-osk-car{position:fixed;left:0;top:0;width:3px;border-radius:2px;background:var(--gold-lo,#f6b93b);box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 10px rgba(255,190,60,.55);pointer-events:none;z-index:2147482001;transition:transform .06s linear;}
-@media (prefers-reduced-motion:reduce){.k-osk-car,.k-osk-k .ico{transition:none;}}
+/* the caret, drawn for as long as the keyboard is up: blinking at rest, gold and thicker while the spacebar moves it */
+[data-osk-car]{caret-color:transparent!important;}
+.k-osk-car{position:fixed;left:0;top:0;width:2px;border-radius:2px;background:var(--cc,var(--text));pointer-events:none;z-index:2147482001;animation:k-osk-bl1 1.06s linear infinite;}
+.k-osk-car.k-b2{animation-name:k-osk-bl2;}
+@keyframes k-osk-bl1{0%,52%{opacity:1;}60%,92%{opacity:0;}100%{opacity:1;}}
+@keyframes k-osk-bl2{0%,52%{opacity:1;}60%,92%{opacity:0;}100%{opacity:1;}}
+.k-osk-car.k-go{width:3px;background:var(--gold-lo,#f6b93b);box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 10px rgba(255,190,60,.55);animation:none;transition:transform .06s linear;}
+@media (prefers-reduced-motion:reduce){.k-osk-car,.k-osk-car.k-go,.k-osk-k .ico{transition:none;animation:none;}}
 @media (min-width:700px) and (min-height:600px){.k-osk-sug{height:46px;}.k-osk-s{font-size:1.2rem;line-height:46px;border-radius:12px;}}
 @media (max-height:600px){.k-osk-sug{height:32px;margin-bottom:7px;}.k-osk-s{font-size:1rem;line-height:32px;}}
 @media (max-height:500px){.k-osk-sug{height:28px;margin-bottom:5px;}.k-osk-s{font-size:.95rem;line-height:28px;border-radius:8px;}}
