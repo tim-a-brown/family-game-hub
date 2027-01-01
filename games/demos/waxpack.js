@@ -18,7 +18,7 @@
   }
 
   Kit.demoScript({
-    intro: 'Here’s Wax Pack. Your old baseball cards play a real game, and the dice decide every at-bat.',
+    intro: 'Here’s Rook & Rally. Your old baseball cards play a real game, and the dice decide every at-bat.',
     beats: 9,
     end: 'Spread out a stack of your own cards, or open a box, and pick teams. The menu prints the cards to play at a table without the app.',
     start: function () {

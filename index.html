@@ -1326,6 +1326,12 @@ html:not(.bk) .k-sheet:has(.gx){background:var(--bg-2) !important;}   /* (the fr
 .gx-h{display:flex;align-items:center;gap:12px;margin:0 0 12px;}
 .gx-i{flex:none;display:block;width:52px;height:52px;} .gx-i .gicon{width:52px;height:52px;}
 .gx-h b{flex:1;min-width:0;font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1.04;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:break-word;}
+.gx-sg{display:none;}
+@media (min-height:620px){
+  .gx-h.sg{justify-content:space-between;margin-bottom:14px;}
+  .gx-h.sg .gx-sg{display:block;flex:0 1 auto;min-width:0;width:min(100% - 104px,clamp(200px,31vh,300px));height:auto;margin:-2px 0 0 -4px;filter:drop-shadow(0 7px 9px rgba(5,3,20,.5));}
+  .gx-h.sg .gx-i{display:none;} .gx-h.sg b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+}
 .gx-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;}
 .gx-tools button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin:0;padding:0 10px;border:var(--mb);border-radius:12px;background:var(--mp);color:var(--mi);box-shadow:var(--ms);font:800 .95rem/1.1 var(--display);cursor:pointer;}
 .gx-tools .ico{width:20px;height:20px;flex:none;}
@@ -1641,7 +1647,7 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
   }
   function fitsQ(g) {
     if (!state.q) return true;
-    var hay = norm(g.name + ' ' + g.tag + ' ' + g.cat);
+    var hay = norm(g.name + ' ' + g.tag + ' ' + g.cat + ' ' + (g.aka || ''));   // (aka: names it had before)
     return norm(state.q).split(/\s+/).every(function (t) { return hay.indexOf(t) >= 0; });
   }
   function visibleGames() { return GAMES.filter(function (g) { return !g.hidden && (!Kit.catOn || Kit.catOn(g.cat)) && (!Kit.gameOn || Kit.gameOn(g)) && fitsWay(g) && fitsWho(g) && fitsQ(g); }); }   // (sections switched off in Preferences leave)
@@ -1912,7 +1918,8 @@ html.dks .tab[aria-current]{flex:0 1 44px;width:184px;margin-left:-10px;padding:
     var played = !!live || !!kept.length; try { var gh = JSON.parse(localStorage.getItem('gh_' + g.id) || '[]'); if (Array.isArray(gh) && gh.length) played = true; } catch (e) {}
     var hasRules = !g.cart && !!g.play && !/^(players|history|hiscores)$/.test(g.play);
     var pair = Kit.helpPair(g, hasRules ? askRules : null, function () { Kit.demoSeen(g.id, true); s.close(); leaving(); location.href = 'games/' + Kit.demoHref(g, 'home'); }, !played);
-    box.appendChild(el('div', { class: 'gx-h' }, [el('span', { class: 'gx-i', html: GameIcon(g.id) }), el('b', { text: g.name }), pair]));
+    // (a game with a sign of its own hangs it in place of the icon and the name, where the screen is tall enough)
+    box.appendChild(el('div', { class: 'gx-h' + (g.sign ? ' sg' : '') }, [g.sign ? el('img', { class: 'gx-sg', src: g.sign, alt: '', width: 1055, height: 614 }) : null, el('span', { class: 'gx-i', html: GameIcon(g.id) }), el('b', { text: g.name }), pair]));
     if (tools.length) box.appendChild(el('div', { class: 'gx-tools' }, tools.map(function (o) { return el('button', { type: 'button', html: Kit.icon(o.icon) + '<span>' + Kit.esc(o.title) + '</span>', onclick: function () { s.close(); go(o.file); } }); })));
 
     // ── a friend's open table, then the games under way

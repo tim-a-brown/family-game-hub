@@ -1,6 +1,6 @@
-# Wax Pack: where everything comes from
+# Rook & Rally (Wax Pack until 2027-01-01): where everything comes from
 
-Every data set and asset Wax Pack uses, where it came from, its license, and whether a version of the game for sale
+Every data set and asset Rook & Rally uses, where it came from, its license, and whether a version of the game for sale
 could ship it. **Family** means it's here by permission for the family app only. **Open** means a public license or
 the game's own work, usable in a build for sale with the credit or notice listed.
 
@@ -34,6 +34,7 @@ leave the Family files out of the package (the last column), not just switch the
 | Photos: Flickr | kind `f` | Flickr photos found through Openverse (api.openverse.org), shown from live.staticflickr.com; only CC BY, CC BY-SA, CC0 and the public domain mark, never NC or ND; matched by the Commons rules and more strictly (full name, a year, his club that year, no group) (`scripts/build-waxpack-photos-flickr.js`, 2026-11-30, Tim's OK). Each entry keeps the photographer's Flickr id and name and the license | Per photo: CC BY 2.0, CC BY-SA 2.0, CC0, public domain | Open. Each photo needs its credit shown: author, license, link (`WaxPhotos.credit`) | |
 | Photos: MLB headshots | kind `m` | img.mlbstatic.com | MLB's | Family | Switched off; drop from the index |
 | Photos: Baseball-Reference | kind `b` | baseball-reference.com | Sports Reference's | Family | Switched off; drop from the index |
+| The name's sign and logo | `brand/sign.webp`, `brand/brand.js`, `GameIcon.RR` in `game-icons.js` | Tim's picture of the sign (2027-01-01), the logo drawn from it | The game's own | Open. The sign's picture shows a registered mark; check it before a sale | |
 | Painted players | `art/*.webp` | Made for the game (`scripts/waxpack-art/`) | The game's own | Open | |
 | Heads-Up bodies and side cartoons | `art/goudey38/*.webp` (bat, swing, pitch, field, catch, reach; slide, leap, ball, fan) | Made for the game (2026-11-30): painted with the image tool in the manner of the 1938 Goudey Heads-Up set, headless, cut out of their white ground and packed by a script in the session's scratchpad (`g38/`); no real card's art was copied | The game's own | Open as pictures, but used only by the 1938 Goudey design | With the design (it goes with `designs.js`) |
 | Heads-Up heads | `art/goudey38/heads/<pid>.webp`, `art/goudey38/heads.js`, `art/goudey38/collar-<pose>.webp` | Each player's head and neck cut out of one of his photos (MLB headshots, Baseball-Reference's, Wikimedia Commons), toned to the set's sepia and fitted to the drawn body by hand (2026-11-30; the session scratchpad's `hu/`: `head.py`, `build.py`; `heads.js` `k` says which kind of photo each came from). The collar fronts are cut from the game's own bodies | MLB's and Sports Reference's for kinds `m` and `b`; per photo for Commons | Family (used only by the 1938 Goudey design, which the switch turns off; `WaxHeads38` is unhooked too) | Yes, with the design |

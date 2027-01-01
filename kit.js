@@ -2598,7 +2598,7 @@
       el('div', { class: 'k-off-cols' }, [
         el('div', {}, [el('h3', { text: 'Works offline' }), el('ul', { class: 'k-off-ok' }, [
           li('check', 'Every game against the computer or pass-and-play'), li('check', 'Arcade, casino, puzzles and dailies'),
-          li('check', 'Crosswords, Sandlot stats, Axis & Allies marches'), li('check', 'Console games on this device'), li('check', 'Scores and history (they sync when you’re back)')])]),
+          li('check', 'Crosswords, baseball stats, Axis & Allies marches'), li('check', 'Console games on this device'), li('check', 'Scores and history (they sync when you’re back)')])]),
         el('div', {}, [el('h3', { text: 'Needs internet' }), el('ul', { class: 'k-off-no' }, [
           li('cloud', 'Online play and open tables'), li('cloud', 'Signing in and syncing'),
           li('cloud', 'Spotify controls (play your downloads in the Spotify app)'), li('cloud', 'Lorcana cards you haven’t seen yet, mini golf course search')])])

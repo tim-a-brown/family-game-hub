@@ -1,5 +1,5 @@
 'use strict';
-// Wax Pack: the game page. Real baseball cards on the table; this page is the umpire, the scoreboard, the announcer
+// Rook & Rally (Wax Pack until 2027-01-01; its files, code and storage keys still say waxpack): the game page. Real baseball cards on the table; this page is the umpire, the scoreboard, the announcer
 // and the record keeper. The flow: the stack (tell the app which cards are on the table), the draft (take turns
 // picking from the spread), the lineups (the cards laid round a diamond), then the game: every at-bat a secret duel,
 // the pitcher's pitch against what the batter looks for. The league keeps every card ever entered and its numbers.
@@ -249,7 +249,7 @@
     menu: [
       { icon: 'book', label: 'Your league', onClick: function () { db().then(leagueSheet); } },
       { icon: 'chart', label: 'Box score', onClick: function () { if (S && S.g) boxSheet(); else Kit.toast('The box score starts with the first pitch'); } },
-      { icon: 'history', label: 'Past games', onClick: function () { Kit.history(HKEY, { title: 'Wax Pack: past games' }); } },
+      { icon: 'history', label: 'Past games', onClick: function () { Kit.history(HKEY, { title: 'Rook & Rally: past games' }); } },
       { icon: 'cards', label: 'Print the table cards', onClick: function () { printSheet(); } }
     ]
   });
@@ -275,6 +275,28 @@
         render();
       }
     });
+    hangSign();
+  }
+  // The title: Tim's sign, as large as the room between the setup's head and its panel holds, in place of the icon and
+  // the name. With no room for it (a phone held sideways, a short window) the head keeps them.
+  function hangSign() {
+    var st = app.querySelector('.setup.k-mix'), hero = st && st.querySelector('.setup-hero'); if (!hero || document.documentElement.classList.contains('k-insheet')) return;
+    var im = el('img', { class: 'wp-sign', src: 'waxpack/brand/sign.webp', alt: '', width: 1055, height: 614 }), R0 = 1055 / 614, raf = 0;
+    hero.appendChild(im);
+    function fit() {
+      raf = 0; if (!im.isConnected) { ro.disconnect(); mo.disconnect(); removeEventListener('resize', ask); return; }
+      st.classList.add('wp-signed');
+      var o = st.getBoundingClientRect(), h = hero.getBoundingClientRect(), top = h.bottom - o.top + 10, foot = Infinity;
+      [].forEach.call(st.children, function (c) { if (c === hero || c.classList.contains('k-desk')) return; var r = c.getBoundingClientRect(); if (r.height > 1 && r.width > 1 && getComputedStyle(c).visibility !== 'hidden') foot = Math.min(foot, r.top - o.top); });
+      var room = foot - top - 16, H = Math.min(room, h.width / R0), on = h.height > 0 && H >= 108;
+      st.classList.toggle('wp-signed', on); if (!on) return;
+      im.style.width = Math.round(H * R0) + 'px'; im.style.left = Math.round(h.left - o.left + h.width / 2) + 'px'; im.style.top = Math.round(top + room / 2) + 'px';
+    }
+    function ask() { if (!raf) raf = requestAnimationFrame(fit); }
+    var ro = new ResizeObserver(ask), mo = new MutationObserver(ask);
+    [].forEach.call(st.children, function (c) { ro.observe(c); }); ro.observe(st);
+    mo.observe(st, { childList: true, attributes: true, attributeFilter: ['data-p'] });
+    addEventListener('resize', ask); fit();
   }
 
   // ── Rendering: one screen per phase ──────────────────────────────────────
@@ -491,7 +513,7 @@
     });
     if (!n) {
       grid.appendChild(el('button', { type: 'button', class: 'wp-cbtn wp-empty', 'aria-label': 'Find a player', onclick: function () { entrySheet(); } }, [el('div', { class: 'wc wc-slot' }, [el('span', { html: Kit.icon('plus') })])]));
-      grid.appendChild(el('button', { type: 'button', class: 'wp-cbtn wp-boxt', 'aria-label': 'Open a box of cards', onclick: function () { openBox(); } }, [el('div', { class: 'wc wc-slot wx-mini' }, [el('b', { text: 'WAX PACK' }), el('span', { text: 'Open a box of cards' })])]));
+      grid.appendChild(el('button', { type: 'button', class: 'wp-cbtn wp-boxt', 'aria-label': 'Open a box of cards', onclick: function () { openBox(); } }, [el('div', { class: 'wc wc-slot wx-mini' }, [el('i', { class: 'wx-band', html: WaxBrand.mark() }), el('span', { text: 'Open a box of cards' })])]));
     }
     gridBox.appendChild(grid);
     var lg = league(), lgN = Object.keys(lg.cards).length;
@@ -780,11 +802,11 @@
   function packShow(cards, done) {
     if (FAST) return done();
     var top = cards.filter(function (c) { return c.kind === 'player'; }).slice(0, 5);
-    var pack = el('div', { class: 'wp-wax' }, [el('div', { class: 'wx-tear' }), el('div', { class: 'wx-body' }, [el('b', { text: 'WAX PACK' }), el('span', { text: cards.length + ' BASEBALL CARDS' }), el('i', { text: 'ONE STICK OF GUM' })])]);
+    var pack = el('div', { class: 'wp-wax' }, [el('div', { class: 'wx-tear' }), el('div', { class: 'wx-body' }, [el('div', { class: 'wx-band', html: WaxBrand.lockup() }), el('span', { text: cards.length + ' BASEBALL CARDS' }), el('i', { text: 'ONE STICK OF GUM' })])]);
     var fan = el('div', { class: 'wx-fan' });
     top.forEach(function (c, i) {
       var f = cardFace(c); f.classList.add('wx-front');
-      var x = i - (top.length - 1) / 2, cell = el('div', { class: 'wx-c', style: { '--i': i, '--x': x, '--y': Math.abs(x) } }, [el('div', { class: 'wx-in' }, [el('div', { class: 'wx-back' }), f])]);
+      var x = i - (top.length - 1) / 2, cell = el('div', { class: 'wx-c', style: { '--i': i, '--x': x, '--y': Math.abs(x) } }, [el('div', { class: 'wx-in' }, [el('div', { class: 'wx-back', html: WaxBrand.mark() }), f])]);
       fan.appendChild(cell);
     });
     var ov = el('div', { class: 'wp-boxov', role: 'dialog', 'aria-label': 'Opening a box of cards' }, [el('div', { class: 'wx-stage' }, [fan, pack]), el('p', { class: 'wx-msg', text: 'A fresh box of cards, straight from the record book…' })]);
@@ -2656,7 +2678,7 @@
       var inn = keep && keep.inn || 9;
       S = keep;
       var st = E.stints(inn), stTxt = st.map(function (n, i) { var a = 1; for (var k = 0; k < i; k++) a += st[k]; return a === a + n - 1 ? 'inning ' + a : 'innings ' + a + '–' + (a + n - 1); });
-      var h = '<section class="pr-page pr-ref"><h1>Wax Pack at the table</h1>' +
+      var h = '<section class="pr-page pr-ref"><h1 class="pr-rr">' + WaxBrand.lockup() + '<span>At the table</span></h1>' +
         '<p class="pr-lead">You need two d20s (one for each side), a d6 for where an out goes and for the runners, the pitch cards below, and a label in each card’s sleeve.</p>' +
         '<h2>Every at-bat</h2><ol>' +
         '<li>The pitcher lays one of his pitch cards face down. His label says how many he holds.</li>' +

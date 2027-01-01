@@ -20,6 +20,10 @@ var GameIcon = (function () {
   function path(d, f, extra) { return '<path d="' + d + '" fill="' + (f || 'none') + '"' + (extra || '') + '/>'; }
   function line(d, c, w) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
 
+  // Rook & Rally's double R (Tim's sign, 2027-01-01), on the sign's own grid: a the navy bands, b the red ones over them
+  var RR = { a: 'M348,100H636C736,100 813,172 813,270C813,374 738,462 622,480C698,446 742,388 742,322C742,246 692,191 616,190L424,189C366,189 326,192 288,207ZM78,653L150,530C206,434 252,362 432,362C480,362 516,364 553,367C442,386 366,432 325,496C293,546 274,602 248,653ZM464,440C500,408 545,384 599,370L640,390C630,430 600,470 556,484C528,466 496,452 464,440Z',
+    b: 'M266,256C292,245 318,241 350,241H552C630,241 676,288 676,347C676,418 630,475 563,487L548,477C584,464 604,428 604,393C604,358 584,338 544,337L420,332C332,332 272,338 199,380ZM464,440C500,452 535,469 563,487C640,536 714,596 777,657H650C580,600 500,543 415,489C430,470 447,453 464,440ZM390,533C452,567 514,612 566,657H470C436,634 398,618 359,606C366,580 377,555 390,533Z' };
+
   var HEART = 'M12 21s-8.5-5.3-8.5-11.2A4.6 4.6 0 0 1 12 7.1a4.6 4.6 0 0 1 8.5 2.7C20.5 15.7 12 21 12 21z';
   var SPADE = 'M12 2.5s-8.2 6.4-8.2 11a4.1 4.1 0 0 0 7.1 2.8c-.2 1.8-.9 3.4-2.3 5.2h6.8c-1.4-1.8-2.1-3.4-2.3-5.2a4.1 4.1 0 0 0 7.1-2.8c0-4.6-8.2-11-8.2-11z';
 
@@ -55,6 +59,9 @@ var GameIcon = (function () {
     },
     arcade: function () {
       return [rect(7, 8, 34, 28, 6, W) + rect(10, 11, 28, 22, 3, K) + rect(19, 36, 10, 4, 1.5, W), 'translate(14 12) scale(.83)'];
+    },
+    sign: function () {   // Rook & Rally: the sign itself, a cream panel in a worn blue frame, over the whole tile
+      return [rect(0, 0, 48, 48, 13, '#1f5f92') + rect(1, 1, 46, 46, 12, 'none', ' stroke="#5d9cc8" stroke-opacity=".55" stroke-width="1"') + rect(4.4, 4.4, 39.2, 39.2, 8.8, '#f4ecda'), 'translate(5.2 5.2) scale(1.567)'];
     },
     console: function () {   // a cartridge: the shell, with a label for the mark
       return [path('M10 7h28v28a3 3 0 0 1-3 3h-4v4H17v-4h-4a3 3 0 0 1-3-3z', W) + rect(13, 33, 22, 2, 1, K, ' opacity=".12"') + rect(13, 36, 22, 1.4, .7, K, ' opacity=".1"'), 'translate(13 9.5) scale(.92)'];
@@ -206,11 +213,8 @@ var GameIcon = (function () {
     },
     cubehopper: function (c) { function cube(x, y, top) { return path('M' + x + ' ' + y + 'l4 -2.3 4 2.3 -4 2.3z', top) + path('M' + x + ' ' + y + 'l4 2.3v4.6l-4 -2.3z', K, ' opacity=".55"') + path('M' + (x + 8) + ' ' + y + 'l-4 2.3v4.6l4 -2.3z', K, ' opacity=".3"'); } return cube(8, 6, Y) + cube(4, 12.6, c) + cube(12, 12.6, Y) + circ(12, 3.2, 1.8, O); },
     paddleball: function (c) { return rect(2.5, 6, 3, 12, 1.5, W) + rect(18.5, 6, 3, 12, 1.5, c) + rect(11.5, 2, 1, 20, .5, W, ' opacity=".35"') + rect(13, 9, 3.4, 3.4, .6, W); },
-    sandlot: function (c) {   // a vintage baseball card, tilted, with a ball in front
-      return '<g transform="rotate(-8 10 12)">' + rect(3.5, 2.5, 12.5, 17.5, 1.6, CREAM, ' stroke="' + K + '" stroke-width="1"') +
-        rect(5, 4, 9.5, 10, 1, c) + rect(5, 15.2, 9.5, 1.6, .8, R) + rect(5, 17.6, 6, 1, .5, S) + '</g>' +
-        circ(16.6, 16.4, 4.6, W, ' stroke="' + K + '" stroke-width="1"') +
-        path('M13.6 13.2c1.4 1 2 2.4 2 3.4s-.6 2.4-2 3.4M19.6 13.2c-1.4 1-2 2.4-2 3.4s.6 2.4 2 3.4', null, ' stroke="' + R + '" stroke-width="1" stroke-linecap="round"');
+    sandlot: function () {   // Rook & Rally's double R
+      return '<g transform="translate(-1.37 .64) scale(.03)">' + path(RR.a, '#14284b') + path(RR.b, '#c1202c') + '</g>';
     },
     axisallies: function (c) {   // a plastic tank piece with a white star, over a strip of map
       var star = 'M12 6.1l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z';
@@ -573,7 +577,7 @@ var GameIcon = (function () {
     hearts: [3.4, 4.8, 20.6, 21], spades: [3.8, 2.4, 20.2, 21.6], pinochle: [0.8, 2.8, 23, 21.2], euchre: [7.6, 4.4, 15.8, 22.4], bridge: [2.4, 5.4, 21, 19], cribbage: [2, 5, 22, 17.6],
     gofish: [1.4, 2.4, 23.4, 23.2], war: [-0.4, 1, 24.4, 21.4], canasta: [4.4, 3.4, 20, 22], 'gin-rummy': [3.6, -0.6, 20.4, 25.4], crazy8s: [2.6, 2, 21.8, 22], wizard: [3, 2, 21, 20.2],
     flip7: [6.4, 4.2, 17.6, 21.2], 'five-crowns': [1.4, 3.4, 22.6, 21.6], rook: [4, 5.8, 22, 19], spanishone: [0.2, 3.6, 23.8, 20.6], phase10: [2.8, 6, 20.8, 19], solitaire: [6.4, 3.2, 17.8, 22.4],
-    freecell: [1, 2, 23, 22], pyramid: [1.8, 2, 22.2, 22.2], jokerrun: [0.4, 0.2, 23.6, 21.8], pokersquares: [1.8, 1.8, 22.2, 22.2], sandlot: [1.8, 1.4, 21.8, 21.6], lorcana: [2.6, 1.6, 22.4, 21.8],
+    freecell: [1, 2, 23, 22], pyramid: [1.8, 2, 22.2, 22.2], jokerrun: [0.4, 0.2, 23.6, 21.8], pokersquares: [1.8, 1.8, 22.2, 22.2], sandlot: [1, 3.6, 23, 20.4], lorcana: [2.6, 1.6, 22.4, 21.8],
     anoria: [2, 1, 22, 23], chess: [5.4, 2.4, 18.6, 22.4], xiangqi: [1.4, 1.4, 22.6, 24], checkers: [3, 6.8, 21, 20.2], connectfour: [1, 3, 23, 22], tictactoe: [2.2, 2.2, 21.8, 21.8],
     chinesecheckers: [2.4, 1, 21.6, 23], codebreaker: [2, 3, 22, 21], dominoes: [-0.6, 2.2, 24.6, 21.8], marbles: [1.4, 1.4, 22.6, 22.6], axisallies: [2.4, 5, 22.6, 18.8], go: [1, 1, 23, 23],
     linesofaction: [0.6, 0.8, 22.6, 22.2], shogi: [2, 1.8, 22.4, 22.6], abalone: [1.2, 2.4, 22.8, 21.6], twixt: [1.8, 4.8, 23.4, 22.4], blokus: [0.8, 0.8, 23, 23], boku: [0, 1.6, 24, 22.4],
@@ -651,5 +655,6 @@ var GameIcon = (function () {
     if (!g || !MARK[g.mark || g.id]) return '';
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' + MARK[g.mark || g.id](g.color) + '</svg>';
   };
+  render.RR = RR;
   return render;
 })();

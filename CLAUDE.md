@@ -2782,7 +2782,22 @@ Underlying principles for everything:
 - **One alley a visit** (Tim, 2026-12-10: Play again came up blank): the page keeps one scene and its canvas (`SC`, `CV`), and Play again or a new setup reuses them, since a phone holds only a few WebGL contexts and each game used to make another. The camera is placed by `frame()`: the closest spot behind the foot that fits the lane's width and the target with the
   ball 14% up from the bottom. Test hooks `window.__bw` (`start`, `roll`, `rig(hole)` for the demo, `finish`, `scene`).
 
-## Wax Pack (2026-11-19; Tim: the Sandlot redesign, named "wax pack", the pitch duel "sure i'll try it", scanning "to log a player's deck")
+## Rook & Rally (Wax Pack until 2027-01-01; Tim: the Sandlot redesign, named "wax pack", the pitch duel "sure i'll try it", scanning "to log a player's deck")
+
+- **The name is Rook & Rally** (Tim, 2027-01-01: "Rebrand Waxpack as Rook and Rally", with a picture of a weathered sign:
+  a navy and red double R, the name, "The baseball card game"). Everything people see says Rook & Rally; the catalog id
+  (`sandlot`), the files (`games/waxpack.html`, `games/waxpack/`), the code's names (`Wax...`) and every storage key
+  (`waxpack_*`, `sandlot_*`, `gh_sandlot`) keep the old ones, so leagues, games in progress, history, favorites and links
+  carry on. `aka` in games.js holds the names it had, for the home screen's search. The notes below still say Wax Pack.
+  A wax pack is still the thing a box of cards comes in.
+  - `games/waxpack/brand/`: `sign.webp` is Tim's sign with its cutout edges cleaned; `brand.js` (`WaxBrand.mark`, `word`,
+    `lockup`) is the same name drawn from it, for small and printed places, colored by `--rr-a` and `--rr-b`. The double R's shapes are
+    `GameIcon.RR` in game-icons.js. Navy #14284b, red #c1202c, cream #f4ecda, worn blue #1f5f92. The sign carries a
+    registered mark; the drawn versions leave it off.
+  - The sign hangs on the title screens only: the home sheet's head (`sign` in games.js, `.gx-sg`) and the game's own start
+    screen (`hangSign` in ui.js, in the room between the head and the panel; with under 108px the head keeps its icon and
+    name). The icon is the double R on a cream panel in a blue frame (`base: 'sign'`), its sticker the double R alone; Rook
+    is the crow. The box of cards, its wrapper and the card backs in the opening are in the sign's colors.
 
 - Catalog id stays `sandlot` (favorites and `gh_sandlot` history carry over); the page is `games/waxpack.html` with
   `games/waxpack/{engine,cards,scan,ui}.js` and `waxpack.css`. The old `sandlot.html`, `sandlot-mlb.json` and every

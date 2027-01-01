@@ -1709,7 +1709,7 @@
     draw(have ? backData(c, have) : null);
     if (pl && have === undefined) backLoad(pl.id).then(function (a) { if (a) { draw(backData(c, a)); if (d.isConnected) fitOne(d); } });
     var M = pk ? Wd().MAKERS[pk.mk] : null;
-    var ft = h('div', 'wxb-ft'); ft.appendChild(h('span', '', c.year ? String(c.year) : '')); ft.appendChild(h('span', '', M ? M.name + (FR ? ', imprimé au Canada' : '') : 'Printed for Wax Pack'));
+    var ft = h('div', 'wxb-ft'); ft.appendChild(h('span', '', c.year ? String(c.year) : '')); ft.appendChild(h('span', '', M ? M.name + (FR ? ', imprimé au Canada' : '') : 'Printed for Rook & Rally'));
     d.appendChild(ft);
     d.appendChild(h('i', 'wxc-fx'));
     watch(d);

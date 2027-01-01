@@ -10,7 +10,7 @@
 // the first visit. Total cache size ~3-5MB.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'v1161-2027-01-01-tab-hold';
+const CACHE_VERSION = 'v1162-2027-01-01-rook-and-rally';
 // Preview channels (familygames-da3e5--name-xyz.web.app) and local testing: pages and code always from the network
 const PREVIEW = self.location.hostname.includes('--') || /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const CACHE_NAME = 'game-night-' + CACHE_VERSION;
@@ -432,6 +432,8 @@ const PRECACHE_URLS = [
   '/games/lorcana-inks.webp',
   '/games/sandlot.html',
   '/games/waxpack.html',
+  '/games/waxpack/brand/brand.js',
+  '/games/waxpack/brand/sign.webp',
   '/games/waxpack/waxpack.css',
   '/games/waxpack/engine.js',
   '/games/waxpack/cards.js',
