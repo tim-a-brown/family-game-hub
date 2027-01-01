@@ -2792,8 +2792,8 @@ Underlying principles for everything:
   A wax pack is still the thing a box of cards comes in.
   - `games/waxpack/brand/`: `sign.webp` is Tim's sign with its cutout edges cleaned; `brand.js` (`WaxBrand.mark`, `word`,
     `lockup`) is the same name drawn from it, for small and printed places, colored by `--rr-a` and `--rr-b`. The double R's shapes are
-    `GameIcon.RR` in game-icons.js. Navy #14284b, red #c1202c, cream #f4ecda, worn blue #1f5f92. The sign carries a
-    registered mark; the drawn versions leave it off.
+    `GameIcon.RR` in game-icons.js. Navy #14284b, red #c1202c, cream #f4ecda, worn blue #1f5f92. Tim's picture
+    had a registered mark after RALLY; it is off the sign and the drawn versions (Tim, 2027-01-01: "Remove the ® first").
   - The sign hangs on the title screens only: the home sheet's head (`sign` in games.js, `.gx-sg`) and the game's own start
     screen (`hangSign` in ui.js, in the room between the head and the panel; with under 108px the head keeps its icon and
     name). The icon is the double R on a cream panel in a blue frame (`base: 'sign'`), its sticker the double R alone; Rook

@@ -1,7 +1,6 @@
 // Rook & Rally's name as drawn art (WaxBrand): the double R and the lettering of Tim's sign (2027-01-01), traced from it
 // and squared up. sign.webp beside this file is the sign itself. The double R's shapes are in game-icons.js (GameIcon.RR),
 // which the home screen loads too. Colors: --rr-a the navy parts, --rr-b the red ones (on a dark ground --rr-a goes cream).
-// The sign carries a registered mark after RALLY; the drawn versions leave it off.
 (function () {
   'use strict';
   var RR = window.GameIcon && GameIcon.RR || { a: '', b: '' };
