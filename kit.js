@@ -8074,18 +8074,18 @@
   // the other person's QR code") ── One sheet, from the home screen's header: the camera on one side, your own code on the
   // other. Nobody has to be one of your players first: the code says who it is, and they still accept on their own phone.
   function friendSheet(tab) {
-    var node = el('div', { class: 'lk lk-fr' }), pane = el('div', { class: 'lk-pane' }), s, rd = null, peek = 0, gone = false, hit = 0, mine;
+    var node = el('div', { class: 'lk lk-fr' }), pane = el('div', { class: 'lk-pane' }), s, rd = null, peek = 0, gone = false, hit = 0, turn = 0, mine;
     var tabs = el('div', { class: 'seg lk-tabs', role: 'group' }, [['scan', 'camera', 'Scan'], ['mine', 'qr', 'My code']].map(function (x) {
       return el('button', { type: 'button', 'data-t': x[0], html: icon(x[1]) + '<span>' + x[2] + '</span>', onclick: function () { if (mine !== (x[0] === 'mine')) { sfx('tap'); haptic('light'); show(x[0]); } } });
     }));
     function leave() { if (rd) rd.end(); rd = null; clearInterval(peek); }
     function show(t) {
-      leave(); mine = t === 'mine'; pane.innerHTML = '';
+      leave(); turn++; mine = t === 'mine'; pane.innerHTML = '';
       Array.prototype.forEach.call(tabs.children, function (b) { var on = b.getAttribute('data-t') === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
       if (mine) codePane(); else scanPane();
     }
-    // (the tick on the picture is seen before the next sheet comes)
-    function then(fn) { setTimeout(function () { if (gone) return; s.close(); setTimeout(fn, 330); }, Math.max(0, hit + 600 - Date.now())); }
+    // (the tick on the picture is seen before the next sheet comes; changing sides meanwhile calls it off)
+    function then(fn) { var t = turn; setTimeout(function () { if (gone || t !== turn) return; s.close(); setTimeout(fn, 330); }, Math.max(0, hit + 600 - Date.now())); }
 
     function scanPane() {
       var off = el('button', { type: 'button', class: 'lk-off', 'aria-label': 'Turn on the camera', html: icon('cameraoff'), onclick: function () { sfx('tap'); box.classList.remove('off'); say(''); rd.start(); } });
@@ -8103,11 +8103,12 @@
         busy = true; hit = Date.now(); box.classList.add('got'); goB.disabled = true; say(''); sfx('good'); haptic('success');
         if (!linksOn()) { var ask = { code: code, from: from }; try { sessionStorage.setItem(LINK_ASK, JSON.stringify(ask)); } catch (e) {} then(function () { linkSignIn(ask); }); return true; }
         if (linkKnown(code, null, then)) return true;
+        var t = turn;
         linkInfo(code).then(function (d) {
-          if (gone) return;
+          if (gone || t !== turn) return;
           if (!d) return fail('That code doesn’t work anymore', by);
           then(function () { linkAsk({ code: code, from: String(d.name || from || '').trim(), info: d }); });
-        }).catch(function (e) { if (!gone) fail(linkErr(e), by, true); });
+        }).catch(function (e) { if (!gone && t === turn) fail(linkErr(e), by, true); });
         return true;
       }
       function seen(text) {
