@@ -1900,6 +1900,23 @@ html[data-theme="light"] .csort:not(:is(.felt,.wood,.felt-in) *) .csg-s i,html[d
 .k-ord.dragging .k-ord-row:not(.drag){pointer-events:none;}
 .k-ord-grip{flex:none;display:grid;place-items:center;width:30px;height:52px;margin-right:-4px;border-radius:10px;color:var(--text-3);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;}
 .k-ord-grip .ico{width:24px;height:24px;}.k-ord-row.drag .k-ord-grip,.k-ord-grip:active{cursor:grabbing;color:var(--text);}
+/* Who's playing, mid-game: a row for each seat with a grip to drag it, and one to add someone */
+.k-sit{display:flex;flex-direction:column;gap:6px;}
+.k-sit-p,.k-sit-add{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 14px 0 2px;border:0;border-radius:15px;background:var(--w08);color:var(--text);font:inherit;text-align:left;box-sizing:border-box;}
+.k-sit b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750;font-size:1.05rem;}
+.k-sit .avatar{width:36px;height:36px;flex:none;}
+.k-sit-p{transition:transform .18s ease;}
+.k-sit-p.now{box-shadow:inset 0 0 0 2px var(--lit,#ffd34d);}
+.k-sit-p.drag{position:relative;z-index:3;transition:none;background:var(--surface-3,var(--w14));box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 0 0 2px var(--c);}
+.k-sit-grip{flex:none;display:grid;place-items:center;width:44px;height:54px;border-radius:12px;color:var(--text-3);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;}
+.k-sit-grip .ico{width:26px;height:26px;}.k-sit-p.drag .k-sit-grip,.k-sit-grip:active{cursor:grabbing;color:var(--text);}
+.k-sit-add{background:none;color:var(--text-2);cursor:pointer;padding-left:58px;}
+.k-sit-add i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--w08);color:var(--text);}.k-sit-add i .ico{width:20px;height:20px;}
+.k-sit-add:active{transform:scale(.98);}
+.k-sit-p:has(.k-sit-x){padding-right:2px;}
+.k-sit-x{flex:none;display:grid;place-items:center;width:44px;height:54px;padding:0;border:0;border-radius:12px;background:none;color:var(--text-3);cursor:pointer;}
+.k-sit-x .ico{width:20px;height:20px;} .k-sit-x:active{transform:scale(.88);color:var(--text);}
+.k-sit-add.out{padding-right:5px;} .k-sit-add.out .avatar{opacity:.45;filter:saturate(.4);} .k-sit-add.out b{color:var(--text-3);text-decoration:line-through;}
 /* Game timer: the countdown in the last two minutes (in the top bar, or a slim pill where there's no bar) */
 .k-timer{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 9px;border-radius:999px;background:var(--w08);color:var(--text);font-weight:800;font-size:.9rem;font-variant-numeric:tabular-nums;white-space:nowrap;animation:kTmIn .35s var(--spring);}
 .k-timer .ico{width:17px;height:17px;}

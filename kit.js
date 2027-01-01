@@ -5080,8 +5080,9 @@
     var savedAll = saved; if (mix && scorer && saved.sc) saved = Object.assign({}, saved, saved.sc, { robots: [], mode: null });   // (a score keeper's own settings stand beside its game's: saveSetup)
     if (scorer) (o.options || []).forEach(function (op) { state.options[op.id] = saved.sc && saved.sc.options && saved.sc.options[op.id] != null ? saved.sc.options[op.id] : op.value; });
     var names = (saved.names || []).map(function (n) { return isPersonName(n) && !guestGone(n) ? n : ''; });
-    // (the people chosen on this game's other page, Keep score's or the game's, a moment ago)
-    (function () { var c = null; try { c = JSON.parse(sessionStorage.getItem('gn_ppl') || 'null'); } catch (e) {} if (mix && c && game && c.id === game.id && c.to === pageKey() && Date.now() - c.t < 20000) { names = c.names.slice(); saved = Object.assign({}, saved, { count: Math.max(c.count || 0, names.length), robots: c.robots || [], names: names }); if (c.p) panel = c.p; } })();
+    // (the people chosen on this game's other page, Keep score's or the game's, a moment ago; not after the home sheet's Play,
+    // which saved everyone chosen since, or anyone added in those 20 seconds was left out)
+    (function () { var c = null; try { c = JSON.parse(sessionStorage.getItem('gn_ppl') || 'null'); } catch (e) {} if (mix && !GO && c && game && c.id === game.id && c.to === pageKey() && Date.now() - c.t < 20000) { names = c.names.slice(); saved = Object.assign({}, saved, { count: Math.max(c.count || 0, names.length), robots: c.robots || [], names: names }); if (c.p) panel = c.p; } })();
     // The first seat starts as whoever is signed in on this device, rather than an empty "Player 1" (unless that
     // seat was last played by someone else, or they sit somewhere else at this table)
     (function () {
@@ -7304,6 +7305,95 @@
       return g;
     };
   }
+  // ── Who's playing, while a game on one device is going on (Kit.seats): everyone in the order they sit, dragged into a
+  // new order when they change seats, a cross to take someone out (and bring them back), and a row to add someone. A game using it keeps S.players and S.cur (the index of
+  // whose turn it is), plus two marks of its own: p.w (this player has gone this round) and S.twice.
+  //   open(S, {got, all, max, before(), add(name, color), moved(at), left(who, i, was), back(who, i, was), close()})  the sheet.
+  //     before() runs just before anything changes (for undo); moved(at): at(i) is where the player who was i sits now;
+  //     add puts them last in S.players. Taking someone out keeps them, with all they scored, in S.out as who = {p, i, ...}
+  //     (left can keep more there); was = {up: it was their turn, round: a new round began}. back: they're in S.players[i]
+  //     again, and was.up when nobody has had a turn meanwhile, so it's theirs again.
+  //   turn(S, got, all, i)  after player i has had a turn: moves S.cur on and returns true when a new round starts.
+  //     got(p) = turns they've had, all = turns in a game. It goes round the seats to the next one who hasn't gone this
+  //     round, so nobody gains or loses a turn when seats change halfway through one. Someone behind (they joined late)
+  //     takes two in a row until they catch up; someone one ahead sits a round out; a turn taken by someone who isn't up
+  //     leaves the turn where it is.
+  //   again(S, got, all)  whether the one who is up has a second turn to come after this one
+  function seatMid(c) { var up = c.slice().sort(function (a, b) { return a - b; }); return { mid: up[up.length >> 1], top: up[up.length - 1] }; }
+  function seatLate(S, c, all, f) { var m = seatMid(c); return !S.twice && f < all && (f < m.mid || f < m.top - 1); }
+  function seatAgain(S, got, all) { var c = S.players.map(got); c[S.cur]++; return seatLate(S, c, all, c[S.cur]); }
+  function seatTurn(S, got, all, i) {
+    var ps = S.players, n = ps.length, c = ps.map(got), mid = seatMid(c).mid;
+    ps[i].w = 1;
+    if (i !== S.cur && c[S.cur] < all) return false;
+    S.cur = i;
+    if (seatLate(S, c, all, c[i])) { S.twice = true; return false; }
+    S.twice = false;
+    return seatNext(S, c, all, (i + 1) % n, mid);
+  }
+  // the turn goes to the first from this seat on who hasn't gone this round; true when that starts a new round
+  function seatNext(S, c, all, from, mid) {
+    var ps = S.players, n = ps.length, k, j;
+    for (k = 0; k < n; k++) { j = (from + k) % n; if (!ps[j].w && c[j] < all) { S.cur = j; return false; } }
+    ps.forEach(function (p, q) { p.w = c[q] === mid + 1 ? 1 : 0; });
+    for (k = 0; k < 2 * n; k++) { j = (from + k) % n; if (c[j] < all && (!ps[j].w || k >= n)) { S.cur = j; break; } }
+    return true;
+  }
+  // (a game saved before the marks: whoever has had more turns than the one who is up has gone this round)
+  function seatMarks(S, got) { S.players.forEach(function (p) { if (p.w == null) p.w = got(p) > got(S.players[S.cur]) ? 1 : 0; }); }
+  function seatsSheet(S, o) {
+    var box = el('div', { class: 'k-sit' });
+    function sum() { return S.players.reduce(function (a, p) { return a + o.got(p); }, 0); }   // (turns had, by everyone in)
+    var grip = dragGrip(box, '.k-sit-p', function (from, to) {
+      o.before();
+      var ps = S.players, was = ps.slice(), cur = ps[S.cur];
+      ps.splice(to, 0, ps.splice(from, 1)[0]); S.cur = ps.indexOf(cur);
+      o.moved(function (i) { return ps.indexOf(was[i]); });
+      paint();
+    }, 'k-sit-grip');
+    function face(p) { return p.cpu ? el('span', { class: 'avatar', style: { '--c': p.color }, html: icon('bot') }) : avEl(p.name, null, p.color); }
+    function takeOut(i) {
+      o.before();
+      var ps = S.players, up = i === S.cur, w = { p: ps[i], i: i, up: up }, cur = ps[S.cur], was = { up: up, round: false };
+      ps.splice(i, 1); w.c = sum(); (S.out = S.out || []).push(w);
+      if (up) { var c = ps.map(o.got); S.twice = false; S.cur = 0; if (ps.some(function (p) { return o.got(p) < o.all; })) was.round = seatNext(S, c, o.all, i % ps.length, seatMid(c).mid); w.r = was.round; }
+      else S.cur = ps.indexOf(cur);
+      o.left(w, i, was); sfx('whoosh'); haptic('light'); paint();
+    }
+    function bringBack(w) {
+      o.before();
+      var ps = S.players, i = Math.min(w.i, ps.length), cur = ps[S.cur], same = w.c === sum();
+      S.out.splice(S.out.indexOf(w), 1); ps.splice(i, 0, w.p);
+      if (!same) w.p.w = 0;   // (time has passed: they're in from here on, two turns at a time until they catch up)
+      if (same && w.r) ps.forEach(function (p) { if (p !== w.p) p.w = 1; });   // (the round hadn't ended after all)
+      if (same && w.up || o.got(cur) >= o.all) { S.cur = i; S.twice = false; } else S.cur = ps.indexOf(cur);
+      o.back(w, i, { up: same && w.up, round: same && !!w.r }); sfx('good'); haptic('success'); paint();
+    }
+    function add(name) {
+      var k = avKey(name), w = (S.out || []).filter(function (x) { return avKey(x.p.name) === k; })[0], c = 0;
+      if (w) return bringBack(w);
+      function used(x) { return S.players.concat((S.out || []).map(function (y) { return y.p; })).some(function (p) { return p.color === x; }); }
+      while (c < 24 && used(playerColor(c))) c++;
+      o.before(); o.add(name, playerColor(c)); sfx('good'); haptic('success'); paint();
+    }
+    function paint() {
+      box.innerHTML = '';
+      S.players.forEach(function (p, i) {
+        box.appendChild(el('div', { class: 'k-sit-p' + (i === S.cur ? ' now' : ''), style: { '--c': p.color } }, [
+          grip(), face(p), el('b', { text: p.name }),
+          S.players.length > 1 ? el('button', { type: 'button', class: 'k-sit-x', 'aria-label': 'Take ' + p.name + ' out', html: icon('close'), onclick: function () { takeOut(S.players.indexOf(p)); } }) : null]));
+      });
+      if (S.players.length < o.max) box.appendChild(el('button', { type: 'button', class: 'k-sit-add', html: '<i>' + icon('plus') + '</i><b>Add a player</b>', onclick: function () {
+        sfx('tap');
+        pickName(add, { title: 'Who’s joining?', taken: S.players.map(function (p) { return p.name; }) });
+      } }));
+      if (S.players.length < o.max) (S.out || []).forEach(function (w) {   // (someone who left, a tap from coming back)
+        box.appendChild(el('button', { type: 'button', class: 'k-sit-add out', style: { '--c': w.p.color }, 'aria-label': 'Bring ' + w.p.name + ' back', onclick: function () { bringBack(w); } }, [face(w.p), el('b', { text: w.p.name }), el('i', { html: icon('undo') })]));
+      });
+    }
+    paint(); sfx('tap');
+    return sheet({ title: 'Who’s playing', node: box, onClose: o.close });
+  }
   // ── Play time: how long the app is in use, per PIN, by day and hour ──
   // Counted while a page is on screen and someone has touched it (or a key or pad) in the last 5 minutes, so an iPad
   // left on a game doesn't run up time. Each device keeps its own record (gn_usage_<device>: {'YYYY-MM-DD': [seconds
@@ -7731,7 +7821,7 @@
   // The list (profile menu) opens a game's page with ?defaults=1: its normal setup screen, saving instead of
   // starting (see EDIT_DEFAULTS at the top). The choices land in gn_setup_<id>, the same place a game remembers
   // its last setup, with a short summary (sum) for the list. SETUP_PAGES: the pages that call Kit.setup.
-  var SETUP_PAGES = ['applestoapples', 'arrowjam', 'asteroids', 'axisallies-score', 'axisallies', 'baccarat', 'backgammon', 'boardwalk', 'battleship', 'bingo', 'blackjack', 'boggle', 'breakout', 'bridge', 'candymatch', 'carmen', 'centipede', 'checkers', 'chess', 'xiangqi', 'chinesecheckers', 'codebreaker', 'connectfour', 'conversation', 'craps', 'crazytower', 'cribbage', 'crossyroad', 'cubehopper', 'dealornodeal', 'dominoes', 'dotsboxes', 'euchre-ai', 'euchre', 'farkle', 'five-crowns', 'fivecrownss-ai', 'flappybird', 'flip7-ai', 'flip7', 'galaga', 'goblindefenders', 'gin-rummy-ai', 'junglehunt', 'gin-rummy', 'go', 'hangman', 'hearts-ai', 'hearts', 'horserace', 'hotdogstand', 'invaders', 'jokerrun', 'lorcana-play', 'lorcana', 'lrc', 'madlibs', 'mahjong', 'mahjong4', 'mancala', 'marbles', 'marblesolitaire', 'mathpuzzles', 'mazes', 'mysteries', 'oregon', 'logicgrid', 'truthlies', 'ciphers', 'riddles', 'memorymatch', 'minesweeper', 'minigolf', 'othello', 'lines-of-action', 'pacman', 'paddleball', 'paigow', 'peggle', 'phase10-ai', 'phase10', 'pinball', 'pinochle', 'plinko', 'poker', 'pokersquares', 'pressyourluck', 'riddlestories', 'rook-ai', 'rook', 'roulette', 'sandlot', 'scorecard', 'scrabble', 'shellgame', 'slidepuzzle', 'slots', 'snake', 'solitaire', 'spades-ai', 'spades', 'sudoku', 'tetris', 'mindmeld', 'monopoly', 'tetrinet', 'donkeykong', 'threecardpoker', 'tictactoe', 'trivia', 'wheeloffortune', 'willycrash', 'wizard-ai', 'wizard', 'wordscramble', 'wordsearch', 'wouldyourather', 'yahtzee', 'gofish', 'spanishone', 'war', 'canasta', 'crazy8s', 'waxpack', 'shogi', 'abalone', 'twixt', 'blokus', 'entropy', 'boku', 'kamisado', 'pacru', 'continuo', 'wisecrackers', 'weighoff'];
+  var SETUP_PAGES = ['applestoapples', 'arrowjam', 'asteroids', 'axisallies-score', 'axisallies', 'baccarat', 'backgammon', 'boardwalk', 'battleship', 'bingo', 'blackjack', 'boggle', 'breakout', 'bridge', 'candymatch', 'carmen', 'centipede', 'checkers', 'chess', 'xiangqi', 'chinesecheckers', 'codebreaker', 'connectfour', 'conversation', 'craps', 'crazytower', 'cribbage', 'crossyroad', 'cubehopper', 'dealornodeal', 'dominoes', 'dotsboxes', 'euchre-ai', 'euchre', 'farkle', 'five-crowns', 'fivecrownss-ai', 'flappybird', 'flip7-ai', 'flip7', 'galaga', 'goblindefenders', 'gin-rummy-ai', 'junglehunt', 'gin-rummy', 'go', 'hangman', 'hearts-ai', 'hearts', 'horserace', 'hotdogstand', 'invaders', 'jokerrun', 'lorcana-play', 'lorcana', 'lrc', 'madlibs', 'mahjong', 'mahjong4', 'mancala', 'marbles', 'marblesolitaire', 'mathpuzzles', 'mazes', 'mysteries', 'oregon', 'logicgrid', 'truthlies', 'ciphers', 'riddles', 'memorymatch', 'minesweeper', 'minigolf', 'othello', 'lines-of-action', 'pacman', 'paddleball', 'paigow', 'peggle', 'phase10-ai', 'phase10', 'pinball', 'pinochle', 'plinko', 'poker', 'pokersquares', 'pressyourluck', 'riddlestories', 'rook-ai', 'rook', 'roulette', 'sandlot', 'scorecard', 'scrabble', 'shellgame', 'slidepuzzle', 'slots', 'snake', 'solitaire', 'spades-ai', 'spades', 'sudoku', 'tetris', 'mindmeld', 'monopoly', 'tetrinet', 'donkeykong', 'threecardpoker', 'tictactoe', 'trivia', 'wheeloffortune', 'willycrash', 'wizard-ai', 'wizard', 'wordscramble', 'wordsearch', 'wouldyourather', 'yahtzee-score', 'yahtzee', 'gofish', 'spanishone', 'war', 'canasta', 'crazy8s', 'waxpack', 'shogi', 'abalone', 'twixt', 'blokus', 'entropy', 'boku', 'kamisado', 'pacru', 'continuo', 'wisecrackers', 'weighoff'];
   function setupPageOf(g) {
     if (g.play && SETUP_PAGES.indexOf(g.play) >= 0) return g.play;
     if (g.score && SETUP_PAGES.indexOf(g.score) >= 0) return g.score;
@@ -9061,8 +9151,9 @@
   }
 
   window.Kit = {
+    seats: { open: seatsSheet, turn: seatTurn, again: seatAgain, marks: seatMarks },
     netTurns: netTurns, netQuit: netQuit, away: away, awayNote: awayNote, awayFace: awFace, awaySeat: awaySeat, turnsMark: turnsMark, turnBanner: turnBanner, turnBadge: turnBadge, badgeAsk: badgeAsk, notify: notifySheet, notifyStatus: notifyStatus, inbox: inboxSheet, inboxNew: inboxNew,
-    pull: pull, marquee: marquee, glide: glide, init: init, keepAwake: keepAwake, setup: setup, cashOut: cashOutBtn, fitText: fitText, modes: modes, depth: depth, win: win, winClear: winPeekClear, sheet: sheet, confirm: confirmSheet, toast: toast, callout: callout, moment: moment,
+    pull: pull, marquee: marquee, glide: glide, init: init, keepAwake: keepAwake, setup: setup, cashOut: cashOutBtn, fitText: fitText, inkFor: inkFor, modes: modes, depth: depth, win: win, winClear: winPeekClear, sheet: sheet, confirm: confirmSheet, toast: toast, callout: callout, moment: moment,
     confetti: confetti, sfx: sfx, _sounds: soundsLoaded, haptic: haptic, card: card, joker: joker, cardFace: cardFace, die: die, color: playerColor, el: el, esc: esc, poss: poss, icon: icon, catName: catName, avatar: { el: avEl, fill: avFill, html: avHTML, color: avColor, edit: avatarEdit, has: function (n) { return !!avRec(n); } },
     defaults: { sheet: defaultsSheet, get: setupSaved }, setupPage: function (g) { return g && g.play && SETUP_PAGES.indexOf(g.play) >= 0 ? g.play : null; }, prefs: function () { defaultsSheet(); }, homeSheet: homeSheet, sortCat: sortCat, timerSheet: timerSheet, timerStatus: timerStatus, homeStatus: homeStatus, playTime: playTimeSheet, playToday: playToday, playing: playing, cats: catsOrdered, catOn: catOn, timer: { get: timerGet, set: timerSet }, dragGrip: dragGrip, gameOn: gameOn, family: familySheet, familyStatus: famStatus, kids: { open: kidSheet, setup: parentSetup, request: parentReqSheet },
     initials: { of: iniOf, set: iniSet }, player: curPlayer, players: function () { return curPlayers.slice(); },
