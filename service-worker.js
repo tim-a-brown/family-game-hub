@@ -704,6 +704,7 @@ const PRECACHE_URLS = [
   '/games/couch/core.js',
   '/games/couch/couch.css',
   '/games/couch/couch.js',
+  '/games/couch/ink.js',
   '/games/couch/juice.js',
   '/games/couch/lines.js',
   '/games/couch/music.js',
