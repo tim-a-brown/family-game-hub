@@ -71,6 +71,19 @@ table.sc{width:100%;border-collapse:collapse;table-layout:fixed;}
 .sc tr.grand .lbl b{font-family:var(--display);font-size:1.05rem;}
 .sc tr.grand td.v{font-size:1.85rem;}
 .sc .sect th{height:28px;text-align:left;padding:2px 0 0 12px;font-size:.8rem;font-weight:700;color:var(--text-2);background:var(--well);}
+/* more players than the card has room for (.yslide, set by the script when a column would be too narrow to read or tap):
+   the players slide under the names of the boxes, and the one whose turn it is comes into view */
+.yslide{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;}
+.yslide table.sc{width:calc(112px + var(--n) * 44px);}
+.yslide .sc th.lbl.lbl{width:112px;padding-left:8px;position:sticky;left:0;z-index:2;background:color-mix(in srgb,var(--bg) 86%,var(--text));}
+.yslide .sc tr.sum th.lbl{background:color-mix(in srgb,var(--bg) 76%,var(--text));}
+.yslide .sc .lbl.lbl b{font-size:.82rem;}
+.card .yslide .sc .lbl.lbl.lbl small{display:none;}
+.yslide .sc tr.sum td.v.v{font-size:.88rem;letter-spacing:-.02em;}
+.yslide .sc tr.grand td.v.v{font-size:1.45rem;letter-spacing:0;}
+.yslide .sc .lbl.lbl .die{margin-right:6px;}
+.yslide .sc thead th{font-size:.95rem;}
+.yslide .sc .sect th{position:sticky;left:0;}
 .valgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
 .valgrid .btn{min-height:52px;padding:0;font-family:var(--hand);font-size:1.4rem;}
 /* iPad and up: bigger dice; landscape puts the scorecard on the left and the tray on the right */
@@ -320,7 +333,7 @@ html.yw .ylay .sc .lbl small{display:none;}
     Kit.setup(app, {
       modes: Kit.modes(['cpu', { id: 'roll', kind: 'local' }]),
       players: {
-        range: function (m) { return m === 'cpu' ? [2, 8] : [1, 8]; },
+        range: function (m) { return m === 'cpu' ? [2, 12] : [1, 12]; },
         cpu: function (m) { return m === 'cpu' ? 'seats' : m === 'roll' ? 'mix' : false; },
         count: 2
       },
@@ -826,8 +839,19 @@ html.yw .ylay .sc .lbl small{display:none;}
     sumRow('Grand total', function (q) { return String(total(q)); }, 'grand');
     if (split) card.appendChild(el('div', { class: 'sc2' }, tbls)); else card.appendChild(tbl);
     wrap.appendChild(card);
-    if (DK) deskPaint(wrap, card);
+    if (DK) deskPaint(wrap, card); else slideCard(card, tbl);
     lastScored = null; lastBy = -1;
+  }
+  // (a column under 34px can't be read or tapped: the card slides sideways instead, .yslide)
+  var slideX = 0;
+  function slideCard(card, tbl) {
+    var td = tbl.querySelector('tr.grand td'), n = S.players.length;
+    if (!td || td.offsetWidth >= 34) return;
+    var box = el('div', { class: 'yslide', style: { '--n': n } }); card.replaceChild(box, tbl); box.appendChild(tbl);
+    box.scrollLeft = slideX;
+    var c = tbl.querySelector('tr.grand td.cur'), w = box.clientWidth - 112, x = c ? c.offsetLeft - 112 : 0;
+    if (c && (x < box.scrollLeft || x + 44 > box.scrollLeft + w)) box.scrollLeft = Math.max(0, x - (w - 44) / 2);
+    slideX = box.scrollLeft; box.addEventListener('scroll', function () { slideX = box.scrollLeft; }, { passive: true });
   }
   var lastScored = null, lastBy = -1, turnEl = null;
   function nudge() {

@@ -118,7 +118,7 @@ var GAMES = [
     ] },
 
   // ── Dice & luck ──────────────────────────────────────────────────────────
-  { id: 'yahtzee', ways: 'spo',     name: 'Yahtzee',      color: '#ef4444', cat: 'dice', min: 1, max: 8, tag: 'Roll for the best combos', play: 'yahtzee', demo: 1 },
+  { id: 'yahtzee', ways: 'spo',     name: 'Yahtzee',      color: '#ef4444', cat: 'dice', min: 1, max: 12, tag: 'Roll for the best combos', play: 'yahtzee', demo: 1 },
   { id: 'plinko', ways: 'sp',      name: 'Plinko',       color: '#eab308', cat: 'dice', min: 1, max: 4, tag: 'Drop the chip, hope for the big slot', play: 'plinko', demo: 1 },
   { id: 'wheeloffortune', ways: 'spo', name: 'Wheel of Fortune', color: '#7c3aed', cat: 'dice', min: 1, max: 3, tag: 'Spin, guess, solve the puzzle', play: 'wheeloffortune', demo: 1 },
   { id: 'dealornodeal', ways: 'sp',name: 'Deal or No Deal', color: '#ca8a04', cat: 'dice', min: 1, max: 4, tag: 'Take the offer or risk it all', play: 'dealornodeal', demo: 1 },
