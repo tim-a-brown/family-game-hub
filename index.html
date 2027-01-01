@@ -3338,7 +3338,8 @@ var all = c.total > 0 && c.done >= c.total; pz.classList.toggle('done', all); da
 
   // The tray is one row of cards, or two once there are more than a row holds (Tim, 2026-12-31: "expand keep playing games section to
   // two rows"), filled down and then across: as wide as they need while they fit, and past that sized so the last one in view is
-  // cut through its middle, which says there are more to slide to (with an arrow for a mouse)
+  // cut through its middle, which says there are more to slide to (with an arrow for a mouse). An iPad held sideways has one row, and
+  // the favorites get the height (Tim, 2026-12-31: "On landscape, iPad, keep playing, try to just one row")
   function kpLayout(shelf) {
     shelf = shelf || document.querySelector('#rail .shelf'); if (!shelf) return;
     var n = shelf.querySelectorAll('.sbox').length, cs = getComputedStyle(shelf), g = parseFloat(cs.columnGap) || 8, root = document.documentElement;
@@ -3346,7 +3347,7 @@ var all = c.total > 0 && c.done >= c.total; pz.classList.toggle('done', all); da
     if (avail <= 0) { if (!shelf._kpT && (shelf._kpN = (shelf._kpN || 0) + 1) < 30) shelf._kpT = requestAnimationFrame(function () { shelf._kpT = 0; if (shelf.isConnected) kpLayout(shelf); }); return; }   // (not on the screen yet: laid out on the next frame)
     var big = innerHeight > 500 && innerWidth >= 600, base = big ? 116 : innerWidth < 360 ? 78 : 82, most = big ? 150 : 108;
     var fit = Math.max(1, Math.floor((avail + g) / (base + g))), w;
-    var two = n > fit && innerHeight >= 600; shelf.classList.toggle('r2', two);
+    var two = n > fit && innerHeight >= 600 && !(innerWidth > innerHeight && matchMedia('(pointer: coarse)').matches); shelf.classList.toggle('r2', two);
     shelf.classList.toggle('fl2', two && [].some.call(shelf.children, function (c, i) { return i % 2 && c.querySelector('.flag'); }));   // (room for a ribbon in the lower row)
     if (two) n = Math.ceil(n / 2);
     if (n <= fit) w = Math.min(most, (avail - (n - 1) * g) / n);

@@ -1194,7 +1194,7 @@ Underlying principles for everything:
     (`.front.long`) with whole rows and a part of the next in view. With no tray, `#fr-fade` fades it out before the drawer until its end.
   - **Keep playing stands still and the favorites scroll under it** (Tim, 2026-12-31: "scroll my favorite games if there are more than
     fit on the screen. scroll them under the keep playing bar"): `#dock`, sticky over the drawer, held by hand in `drHold` while the
-    drawer is out. Two rows once there are more cards than one holds (`kpLayout`, `.shelf.r2`, down and then across), one in a window under
+    drawer is out. Two rows once there are more cards than one holds (`kpLayout`, `.shelf.r2`, down and then across), one on an iPad held sideways (Tim, 2026-12-31) and in a window under
     600px tall. A card is its picture and its name: no line of where you are (it is still in the label VoiceOver reads); the picture's
     lower right corner has how many can play, or a globe on an online game (`kpCount`).
     Its foot is tucked 16px in under the drawer (`--ktuck`, 10px sideways; Tim, 2026-12-31: "just slightly tucked underneath the game
