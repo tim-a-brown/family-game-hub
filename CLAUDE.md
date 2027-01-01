@@ -700,7 +700,8 @@ Underlying principles for everything:
   never scrolled but on the smallest phones: `lay()` sizes the rows (`--rh`, 32 to 110px), the box names (`--lw`) and the
   columns (`--cw`, never under 36px) from the window, and a window wider than tall opens the card flat, the two sections side
   by side (`.two`). A box tapped asks only for a score it can hold (`pick`), dice drawn under each in the top section; a
-  filled box tapped can be changed or cleared. The corner holds who's playing and every score in the order it went in
+  filled box tapped can be changed or cleared. An extra Yahtzee entered for the player who is up ends their turn (Tim, 2026-12-31); its box can be
+  filled then or left open, and `p.owe` remembers it so it's never a second turn. The corner holds who's playing and every score in the order it went in
   (`S.log`: a changed score keeps its place with the old one crossed out, and a line opens its box). A name longer than its
   column gets smaller, and the players get the width before the box names do. The Yahtzee bonus
   box opens once 50 is in the Yahtzee box. Nothing is recorded until Finish, so the last box can still be fixed. It records as

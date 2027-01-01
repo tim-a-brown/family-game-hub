@@ -7319,17 +7319,20 @@
   //     takes two in a row until they catch up; someone one ahead sits a round out; a turn taken by someone who isn't up
   //     leaves the turn where it is.
   //   again(S, got, all)  whether the one who is up has a second turn to come after this one
+  // (p.owe: turns a player has had without got() going up yet, like an extra Yahtzee whose box is still to be filled. They
+  // count as turns had, so nobody is given them again, and never put anyone ahead)
+  function seatHad(S, got) { return S.players.map(function (p) { return got(p) + (p.owe || 0); }); }
   function seatMid(c) { var up = c.slice().sort(function (a, b) { return a - b; }); return { mid: up[up.length >> 1], top: up[up.length - 1] }; }
   function seatLate(S, c, all, f) { var m = seatMid(c); return !S.twice && f < all && (f < m.mid || f < m.top - 1); }
-  function seatAgain(S, got, all) { var c = S.players.map(got); c[S.cur]++; return seatLate(S, c, all, c[S.cur]); }
+  function seatAgain(S, got, all) { var c = S.players.map(got); c[S.cur]++; return seatLate(S, c, all, c[S.cur] + (S.players[S.cur].owe || 0)); }
   function seatTurn(S, got, all, i) {
-    var ps = S.players, n = ps.length, c = ps.map(got), mid = seatMid(c).mid;
+    var ps = S.players, n = ps.length, c = ps.map(got), had = seatHad(S, got);
     ps[i].w = 1;
     if (i !== S.cur && c[S.cur] < all) return false;
     S.cur = i;
-    if (seatLate(S, c, all, c[i])) { S.twice = true; return false; }
+    if (seatLate(S, c, all, had[i])) { S.twice = true; return false; }
     S.twice = false;
-    return seatNext(S, c, all, (i + 1) % n, mid);
+    return seatNext(S, c, all, (i + 1) % n, seatMid(had).mid);
   }
   // the turn goes to the first from this seat on who hasn't gone this round; true when that starts a new round
   function seatNext(S, c, all, from, mid) {
@@ -7343,7 +7346,7 @@
   function seatMarks(S, got) { S.players.forEach(function (p) { if (p.w == null) p.w = got(p) > got(S.players[S.cur]) ? 1 : 0; }); }
   function seatsSheet(S, o) {
     var box = el('div', { class: 'k-sit' });
-    function sum() { return S.players.reduce(function (a, p) { return a + o.got(p); }, 0); }   // (turns had, by everyone in)
+    function sum() { return S.players.reduce(function (a, p) { return a + o.got(p) + (p.owe || 0); }, 0); }   // (turns had, by everyone in)
     var grip = dragGrip(box, '.k-sit-p', function (from, to) {
       o.before();
       var ps = S.players, was = ps.slice(), cur = ps[S.cur];
@@ -7356,7 +7359,7 @@
       o.before();
       var ps = S.players, up = i === S.cur, w = { p: ps[i], i: i, up: up }, cur = ps[S.cur], was = { up: up, round: false };
       ps.splice(i, 1); w.c = sum(); (S.out = S.out || []).push(w);
-      if (up) { var c = ps.map(o.got); S.twice = false; S.cur = 0; if (ps.some(function (p) { return o.got(p) < o.all; })) was.round = seatNext(S, c, o.all, i % ps.length, seatMid(c).mid); w.r = was.round; }
+      if (up) { var c = ps.map(o.got); S.twice = false; S.cur = 0; if (ps.some(function (p) { return o.got(p) < o.all; })) was.round = seatNext(S, c, o.all, i % ps.length, seatMid(seatHad(S, o.got)).mid); w.r = was.round; }
       else S.cur = ps.indexOf(cur);
       o.left(w, i, was); sfx('whoosh'); haptic('light'); paint();
     }

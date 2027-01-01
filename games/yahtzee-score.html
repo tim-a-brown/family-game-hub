@@ -124,7 +124,7 @@
       '<h3>Top section</h3><p>Add up the dice showing that number. Reach <b>63</b> for a <b>35 point bonus</b>, which is added for you.</p>' +
       '<h3>Bottom section</h3><ul><li><b>3 and 4 of a Kind:</b> the total of all five dice.</li><li><b>Full House:</b> three of one number and two of another, 25.</li>' +
       '<li><b>Small Straight:</b> four in a row, 30. <b>Large Straight:</b> five in a row, 40.</li><li><b>Yahtzee:</b> five alike, 50.</li><li><b>Chance:</b> the total of any five dice.</li></ul>' +
-      '<h3>Extra Yahtzees</h3><p>With 50 in your Yahtzee box, every extra Yahtzee earns <b>100 points</b>: tap the <b>Yahtzee bonus</b> box and add a check. Then score the roll in the matching top box. If that one is full, use any open bottom box: Full House and the straights score in full.</p>'
+      '<h3>Extra Yahtzees</h3><p>With 50 in your Yahtzee box, every extra Yahtzee earns <b>100 points</b>: tap the <b>Yahtzee bonus</b> box and add a check, and the turn moves on. Score the roll too, right away or later, in the matching top box. If that one is full, use any open bottom box: Full House and the straights score in full.</p>'
   });
 
   // ── What is kept ──
@@ -132,7 +132,7 @@
   function clear() { past = []; try { localStorage.removeItem(SAVE); } catch (e) {} Kit.resume.clear(); }
   function load() { try { var s = JSON.parse(localStorage.getItem(SAVE)); if (!s || !s.players || !s.players.length) return null; s.log = s.log || []; Kit.seats.marks(s, filled); return s; } catch (e) { return null; } }
   function filled(p) { return CATS.filter(function (c) { return p.card[c.id] != null; }).length; }
-  function round() { return Math.min(13, 1 + Math.min.apply(null, S.players.map(filled))); }
+  function round() { return Math.min(13, 1 + Math.min.apply(null, S.players.map(function (p) { return filled(p) + (p.owe || 0); }))); }
   function full() { return S.players.every(function (p) { return filled(p) === 13; }); }
   function upper(p) { return CATS.reduce(function (a, c) { return a + (c.up && p.card[c.id] || 0); }, 0); }
   function total(p) { return CATS.reduce(function (a, c) { return a + (p.card[c.id] || 0); }, 0) + (upper(p) >= 63 ? 35 : 0) + (p.yb || 0) * 100; }
@@ -169,16 +169,22 @@
     snap();
     var up = upper(p);
     if (v == null) { delete p.card[id]; S.cur = i; S.twice = false; p.w = 0; }
-    else { p.card[id] = v; just = i + id; if (was == null) pass(i); }
+    else { p.card[id] = v; just = i + id;
+      if (was == null && p.owe && (i !== S.cur || p.w)) { p.owe--; if (i === S.cur) pass(i); }   // (the box for an extra Yahtzee whose turn is already over)
+      else if (was == null) pass(i);
+    }
     note(i, id, v);
-    if (id === 'yz' && v !== 50 && p.yb) { noteExtra(i, 0, p.yb); p.yb = 0; }   // (the extra 100s go with the 50)
+    if (id === 'yz' && v !== 50 && p.yb) { noteExtra(i, 0, p.yb); p.yb = 0; p.owe = 0; }   // (the extra 100s go with the 50)
     Kit.sfx(v ? 'good' : 'tap'); Kit.haptic(v ? 'success' : 'light');
     save(); render();
     if (id === 'yz' && v === 50) cheer('Yahtzee!'); else if (up < 63 && upper(p) >= 63) cheer('+35 Bonus!');
   }
   function extra(i, n) {
     var p = S.players[i], was = p.yb || 0; if (n === was) return;
-    snap(); p.yb = n; noteExtra(i, n, was); just = i + 'yb'; Kit.haptic('success'); save(); render();
+    snap(); p.yb = n; noteExtra(i, n, was); just = i + 'yb'; Kit.haptic('success');
+    if (n < was) p.owe = Math.min(p.owe || 0, n);
+    else if (i === S.cur && S.players.length > 1 && filled(p) + (p.owe || 0) < 13) { p.owe = (p.owe || 0) + 1; pass(i); }   // (that was their turn: its box can be filled now or later, p.owe)
+    save(); render();
     if (n > was) cheer('+' + (n - was) * 100 + ' Bonus!'); else Kit.sfx('tap');
   }
   // Who's playing: drag people into the order they sit, take someone out, or add someone. Cards, turns and the log go with
