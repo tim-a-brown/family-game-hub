@@ -677,8 +677,7 @@ Underlying principles for everything:
   larger (`tray`, `.k3`), the felt's height from the dice (`--fh`). `deskPlan` weighs two compositions by the row
   height and the dice they allow: `col` (the card at the left, the tray at the right of it, the room under the tray,
   or beside it in a low window, and under the card) and `stack` (the tray across the top, the card under it, the
-  room under the card: tall windows). Real dice (`mode: 'card'`) is the card alone with whose card is being filled
-  at the top of the room. The room, in glass panels placed in the boxes the plan leaves (`slots`): The race (every
+  room under the card: tall windows). The room, in glass panels placed in the boxes the plan leaves (`slots`): The race (every
   player's running total round by round with the upper bonus where it was earned and extra Yahtzees, the round now
   in gold; alone, your total against your best earlier game's, dashed, from the history: `runTotals`, `bestPace`);
   Turns so far (each scored box with the five dice it was scored with, newest first: alone in up to three columns,
@@ -687,8 +686,26 @@ Underlying principles for everything:
   whole rows from its foot (`trimList`). Every box is fixed-positioned from the plan, so the page never scrolls; a
   new window size lays the table out again from the state, gliding when the composition changes (`Kit.glide`). Test
   hook `__yahtzee.desk()`. The scratchpad's `big/dice/` has the scripts: `h.js` (scenes, screenshots and an audit),
-  `ys.js` (Yahtzee's scenes: solo, two, four, eight, real dice, a finished game), `proof.js` with `cmp.sh` (the
+  `ys.js` (Yahtzee's scenes: solo, two, four, eight, a finished game), `proof.js` with `cmp.sh` (the
   device proof), `rz.js` (resize), `demo.js`.
+  **Who's playing, mid-game** (`Kit.seats`, 2026-12-31, Tim: "rearrange what order players are playing in games like
+  Yahtzee, because sometimes they move seats at the table"): one sheet with everyone in the order they sit, dragged by a grip
+  into a new order, a cross to take someone out (kept in `S.out` with their scores, a tap from coming back), and a row to
+  add someone. In both Yahtzee pages (not online: seats there belong to accounts). Everything
+  a player has must hang on the player object or be moved with `moved(at)`; `turn()` passes the turn by who has gone this
+  round (`p.w`), never by seat number, so nobody gains or loses a turn. Someone who joins late takes two turns in a row until
+  they catch up. Not for games where seats set the teams.
+  **Yahtzee with real dice** (`games/yahtzee-score.html`, Keep score; 2026-12-31, Tim: "Isn't there a scorekeeping mode for
+  Yahtzee?" when it was there as a setting, Rules, Dice, Real dice, and nobody found it). Every player's card on one screen,
+  never scrolled but on the smallest phones: `lay()` sizes the rows (`--rh`, 32 to 110px), the box names (`--lw`) and the
+  columns (`--cw`, never under 36px) from the window, and a window wider than tall opens the card flat, the two sections side
+  by side (`.two`). A box tapped asks only for a score it can hold (`pick`), dice drawn under each in the top section; a
+  filled box tapped can be changed or cleared. The corner holds who's playing and every score in the order it went in
+  (`S.log`: a changed score keeps its place with the old one crossed out, and a line opens its box). A name longer than its
+  column gets smaller, and the players get the width before the box names do. The Yahtzee bonus
+  box opens once 50 is in the Yahtzee box. Nothing is recorded until Finish, so the last box can still be fixed. It records as
+  'Real dice' to Yahtzee's own past games. Its save is `yahtzee_score`; an old real dice game in `yahtzee_state` moves over when
+  yahtzee.html opens. Test hook `__yscore`.
   **Farkle at a desk** (`html.fk-dk`; `deskPlan`, `deskPaint`, `deskSync`, `sheetPanel`, `chartPanel` in
   farkle.html, and `chartHtml`, the scoring chart's table, shared with the menu's sheet; `deviceShape` keeps phones
   and tablets on their layouts). The felt is sized from the window and the dice from the felt (`--fds`, 56 to

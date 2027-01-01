@@ -117,6 +117,9 @@
     '.dv-card td.w{color:#0f7a3d;font-weight:900;}',
     '.dv-card td.dd{padding:2px 4px;}',
     '.dv-card .cap{font-size:.7rem;font-weight:800;color:#6d6790;}',
+    '.yo{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));grid-auto-rows:30px;gap:0 18px;counter-reset:yo;}.yo>div{display:flex;align-items:center;gap:7px;min-width:0;border-bottom:1px solid var(--gl-line);font-size:.86rem;}.yo>div::before{counter-increment:yo;content:counter(yo);width:1.9em;text-align:right;font-size:.72rem;color:var(--text-3);}.yo i{flex:none;width:9px;height:9px;border-radius:50%;}.yo span{color:var(--text-2);white-space:nowrap;}.yo em{margin-left:auto;font-style:normal;font-family:var(--hand);font-size:1.15rem;}',
+    // (Yahtzee's card is glass: its names and totals in the page's own ink, not the paper cards' dark one above)
+    '.dv-card.yc th,.dv-card.yc th:first-child{color:var(--text);}.dv-card.yc tr.sect th{color:var(--text-2);}.dv-card.yc tr.sum td.v{color:var(--text);background:var(--gl-3);}.dv-card.yc tr.sum td.v.w{color:var(--lit-ink);}.dv-card.yc tr.sum td.v.e,.dv-card.yc tr.sum td.v.short{color:var(--text-3);}',
     /* Wheel of Fortune */
     '.wv-pz{display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:14px;background:rgba(255,255,255,.04);}',
     '.wv-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:900;font-size:.82rem;color:var(--text-3);}',
@@ -224,6 +227,16 @@
       ['Best turn', bt && bt.v ? bt.v : null, bt && bt.v ? YCATS[bt.k][0] + ' · turn ' + bt.n : ''], ['Scratched', me.c.filter(function (v) { return v === 0; }).length || null, 'boxes with a 0']]));
     else out.push(ui.stats(cards.map(function (c, i) { return i; }).sort(function (a, b) { return cards[b].total - cards[a].total; }).map(function (i) { var c = cards[i], y = yzN(c, ps[i]); return [nm[i] || 'P' + (i + 1), c.total, (y ? y + ' Yahtzee' + (y > 1 ? 's' : '') + ' · ' : '') + (c.bonus ? 'bonus' : 'no bonus')]; })));
     out.push(ui.section(solo ? 'Scorecard' : 'Scorecards', ui.el('div', { class: 'dv-card yc', html: t }), { icon: 'pencil' }));
+    // kept by hand (real dice): every score in the order it went on the card
+    if (d.o) {
+      var ord = ui.el('div', { class: 'yo' });
+      String(d.o).replace(/(.)(.)/g, function (m, a, b) {
+        var i = a.charCodeAt(0) - 97, k = b.charCodeAt(0) - 97, c = cards[i]; if (!c || !YCATS[k]) return '';
+        ord.appendChild(ui.el('div', null, [ui.el('i', { style: { background: ui.color(i) } }), solo ? null : ui.el('b', { text: nm[i] || 'P' + (i + 1) }), ui.el('span', { text: YCATS[k][0] }), ui.el('em', { text: String(c.c[k]) })]));
+        return '';
+      });
+      out.push(ui.section('In order', ord, { icon: 'history' }));
+    }
     // every turn: the rolls, the dice kept, the box it went in
     if (cards.some(function (c) { return c.turns.length; })) {
       var who = solo ? 0 : Math.max(0, nm.indexOf(e.winner)), box = ui.el('div', { class: 'hv' }), stripBox = ui.el('div');

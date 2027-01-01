@@ -10,7 +10,7 @@
 // the first visit. Total cache size ~3-5MB.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'v1156-2026-12-31-yahtzee-wide';
+const CACHE_VERSION = 'v1157-2026-12-31-yahtzee-score';
 // Preview channels (familygames-da3e5--name-xyz.web.app) and local testing: pages and code always from the network
 const PREVIEW = self.location.hostname.includes('--') || /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const CACHE_NAME = 'game-night-' + CACHE_VERSION;
@@ -776,6 +776,7 @@ const PRECACHE_URLS = [
   '/fonts/gofish-countries.woff2',
   '/data/a2a-cards.js',
   '/data/cah-cards.js',
+  '/games/yahtzee-score.html',
   '/games/yahtzee.html',
 ];
 

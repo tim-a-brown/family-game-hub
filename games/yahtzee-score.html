@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yahtzee Scorekeeper</title>
+<link rel="stylesheet" href="../kit.css">
+<script src="../sync.js"></script>
+<script src="../games.js"></script>
+<script src="../game-icons.js"></script>
+<script src="../kit.js"></script>
+<script src="../hist.js"></script>
+<script src="../players.js"></script>
+<style>
+/* The whole card on the screen at once: lay() sizes it from the window. --rh a row, --lw the names of the boxes, --cw a
+   player's column, --vf the handwriting, --lf the labels. In a window wider than tall it lies open, the top section on
+   the left and the bottom section on the right (.two). */
+#app:has(.ypad){max-width:none;padding:8px 10px max(calc(var(--safe-b) + 6px),12px);}
+@media (orientation:landscape){#app:has(.ypad){padding-left:calc(10px + var(--corner-x,0px));padding-right:calc(10px + var(--corner-x,0px));}}
+.ypad{width:max-content;max-width:100%;margin:0 auto;border-radius:22px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;color:var(--text);
+  background:linear-gradient(165deg,color-mix(in srgb,var(--h) 14%,transparent),transparent 50%),var(--gl);
+  box-shadow:inset 0 0 0 1px var(--gl-line),inset 0 1px 0 rgba(255,255,255,.12),var(--shadow);}
+.ypad.two{display:flex;}
+.ypad.two table + table{border-left:3px double color-mix(in srgb,var(--h) 55%,var(--gl-line));}
+.ypad table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:calc(var(--lw) + var(--n) * var(--cw));}
+.ypad th,.ypad td{height:var(--rh);padding:0;border-bottom:1px solid var(--gl-line);box-sizing:border-box;}
+.ypad tr:last-child th,.ypad tr:last-child td{border-bottom:0;}
+.ypad .l{width:var(--lw);padding-left:calc(var(--rh) * .2 + 3px);text-align:left;font-size:var(--lf);font-weight:750;line-height:1.05;letter-spacing:-.01em;}
+.ypad .l > span{display:flex;align-items:center;gap:.55em;}
+.ypad .l .die{--ds:calc(var(--rh) * .56);padding:calc(var(--rh) * .075);flex:none;box-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none;}
+.ypad.slide .l{position:sticky;left:0;z-index:2;background:color-mix(in srgb,var(--bg) 88%,var(--text));}
+/* who is who: a tap on a name gives them the turn */
+.ypad thead th{height:calc(var(--rh) * .92);border-bottom:3px double color-mix(in srgb,var(--h) 55%,var(--gl-line));}
+.ypad thead button{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;width:100%;height:100%;padding:0 1px;border:0;background:none;color:var(--c);font-family:var(--hand);font-size:min(calc(var(--rh) * .48),calc(var(--cw) * .34));line-height:1;overflow:hidden;cursor:pointer;}
+.ypad thead button span{display:block;max-width:100%;padding:.22em min(.5em,calc(var(--cw) * .07));border-radius:999px;white-space:nowrap;box-sizing:border-box;}
+.ypad thead .cur span{background:var(--c);color:var(--ci);}
+/* a box: dashed while it waits on the player whose turn it is, then the score in handwriting */
+.ypad td{width:var(--cw);border-left:1px solid var(--gl-line);text-align:center;font-family:var(--hand);font-size:var(--vf);line-height:1;}
+.ypad td button{position:relative;display:grid;place-items:center;width:100%;height:100%;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.ypad .cur{background:color-mix(in srgb,var(--lit) 9%,transparent);}
+.ypad td.cur.open button::after{content:"";position:absolute;inset:max(3px,calc(var(--rh) * .09));border-radius:calc(var(--rh) * .2);border:1.5px dashed color-mix(in srgb,var(--text) 34%,transparent);}
+.ypad td button:active{background:color-mix(in srgb,var(--lit) 20%,transparent);}
+@media (hover:hover){.ypad td button:hover{background:color-mix(in srgb,var(--lit) 12%,transparent);}}
+.ypad s{color:var(--bad-ink);text-decoration-thickness:2px;}
+.ypad .just b{animation:ywrite .5s ease-out;}
+.ypad td b{font-weight:400;}
+@keyframes ywrite{from{clip-path:inset(-20% 100% -20% 0);}to{clip-path:inset(-20% 0 -20% 0);}}
+/* two turns in a row while a late player catches up */
+.ypad thead em{font-style:normal;font-family:var(--font);font-weight:850;font-size:.62em;margin-left:.3em;}
+/* the corner: someone joins, and the order the scores went in */
+.ypad .corner{padding-left:6px;} .ypad .corner div{display:flex;gap:6px;}
+.ypad .corner button{width:min(38px,calc(var(--rh) * .84));height:min(38px,calc(var(--rh) * .84));border-radius:11px;background:var(--gl-3);color:var(--text);box-shadow:inset 0 0 0 1px var(--gl-line);}
+.ypad .corner svg{width:58%;height:58%;}
+/* the bonuses and the total */
+.ypad tr.sum > *{background-color:var(--gl-3);}
+.ypad tr.sum > .cur{background-color:color-mix(in srgb,var(--lit) 16%,var(--gl-3));}
+.ypad.slide tr.sum .l{background:color-mix(in srgb,var(--bg) 78%,var(--text));}
+.ypad .got{color:var(--lit-ink);}
+.ypad .meter{display:grid;justify-items:center;gap:calc(var(--rh) * .08);font-size:min(calc(var(--rh) * .43),calc(var(--cw) * .32));color:var(--text-2);}
+.ypad .meter i{width:min(72%,110px);height:max(4px,calc(var(--rh) * .1));border-radius:9px;background:linear-gradient(90deg,var(--lit) var(--p),var(--gl-line) 0);}
+.ypad .ticks{display:flex;justify-content:center;gap:1px;color:var(--lit-ink);}
+.ypad .ticks svg{width:min(calc(var(--rh) * .42),calc(var(--cw) * .3));height:auto;}
+.ypad .ticks em{font-style:normal;}
+.ypad tr.tot > *{height:calc(var(--rh) * 1.15);}
+.ypad tr.tot .l{font-family:var(--display);font-size:calc(var(--lf) * 1.15);}
+.ypad tr.tot td{font-size:min(calc(var(--rh) * .69),calc(var(--cw) * .5));}
+.ypad.two tr.tot > *{height:var(--rh);}
+.ydone{display:flex;gap:10px;width:min(420px,100%);margin:10px auto 0;}
+/* what goes in the box: the scores it can hold, a tap each */
+.ypick{display:grid;grid-template-columns:repeat(var(--k,3),1fr);gap:8px;}
+.ypick .btn{min-height:50px;padding:6px 2px;flex-direction:column;gap:6px;font-family:var(--hand);font-size:1.5rem;line-height:1;}
+.ypick .btn.big{min-height:84px;font-size:2.3rem;}
+.ypick .btn.on{outline:3px solid var(--lit);outline-offset:2px;}
+.ypick .btn s{color:var(--bad-ink);text-decoration-thickness:2px;}
+.ypick .yd{display:flex;gap:2px;min-height:14px;}
+.ypick .yd .die{--ds:14px;padding:2px;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.35);pointer-events:none;}
+.ypick .ticks{display:flex;min-height:14px;} .ypick .ticks svg{width:14px;height:14px;}
+/* the order the scores went on the card, newest first: a changed score keeps its place, the old one crossed out */
+.ylog{display:flex;flex-direction:column;}
+.ylog button{display:grid;grid-template-columns:2em 1fr auto;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 6px;border:0;border-bottom:1px solid var(--gl-line);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;}
+.ylog button:disabled{cursor:default;opacity:1;color:var(--text);}
+.ylog .no{font-size:.8rem;font-weight:700;color:var(--text-3);text-align:right;font-variant-numeric:tabular-nums;}
+.ylog .who{display:flex;align-items:center;gap:8px;min-width:0;font-weight:750;}
+.ylog .who i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c);}
+.ylog .who small{font-size:.86rem;font-weight:600;color:var(--text-2);}
+.ylog .who .ico{width:18px;height:18px;color:var(--c);}
+.ylog .pt{display:flex;align-items:baseline;gap:8px;font-family:var(--hand);font-size:1.5rem;line-height:1;}
+.ylog .pt s{font-size:1.1rem;color:var(--text-3);text-decoration-thickness:2px;}
+.ypick + .btn{margin-top:12px;}
+@media (max-height:520px){.ypick .btn{min-height:44px;} .ypick .btn.big{min-height:64px;}}
+</style>
+</head>
+<body>
+<main class="stage" id="app"></main>
+<script>
+// Keep score for Yahtzee with real dice: every player's card side by side, the bonuses and totals added up.
+// (The game with dice on the screen is yahtzee.html. Both record to the same past games.)
+(function () {
+  'use strict';
+  var el = Kit.el, app = document.getElementById('app'), SAVE = 'yahtzee_score';
+  var CATS = [
+    { id: 'ones', name: 'Ones', up: 1 }, { id: 'twos', name: 'Twos', up: 2 }, { id: 'threes', name: 'Threes', up: 3 },
+    { id: 'fours', name: 'Fours', up: 4 }, { id: 'fives', name: 'Fives', up: 5 }, { id: 'sixes', name: 'Sixes', up: 6 },
+    { id: 'k3', name: '3 of a Kind' }, { id: 'k4', name: '4 of a Kind' }, { id: 'fh', name: 'Full House', fix: 25 },
+    { id: 'ss', name: 'Sm. Straight', fix: 30 }, { id: 'ls', name: 'Lg. Straight', fix: 40 },
+    { id: 'yz', name: 'Yahtzee', fix: 50 }, { id: 'ch', name: 'Chance' }
+  ], CAT = {};
+  CATS.forEach(function (c) { CAT[c.id] = c; });
+  var S = null, past = [], L = null, just = '', show = -1;   // S: {players: [{name, color, card: {}, yb, w}], cur, twice, log, started, over}
+  // (log, in the order things went on the card: {i: the player, id: the box ('yb' an extra Yahtzee, '+' joined late), v: its
+  // score now (null once cleared), x: what it said before, oldest first})
+  var MAX = 12;
+
+  Kit.init({
+    id: 'yahtzee', title: 'Yahtzee score',
+    onNew: function () { clear(); showSetup(); },
+    undo: undo,
+    menu: [{ icon: 'history', label: 'Past games', onClick: function () { Kit.history('yahtzee', { title: 'Yahtzee: past games' }); } }],
+    rules:
+      '<p class="goal">Play Yahtzee with your own dice and keep everyone’s card here. After 13 turns each, the highest total wins.</p>' +
+      '<h3>Keeping score</h3><ul><li>Tap a box, then tap what it scored. The turn moves to the next player.</li>' +
+      '<li>Made a mistake? Tap the box again to change or clear it.</li><li>Tap a name to give that player the turn.</li><li>The people in the corner open who’s playing. Drag someone when they change seats: their card and turns go with them. The cross takes someone out, and a tap on their name brings them back with their scores. Add someone there at any point: they start with an empty card and take two turns in a row each round until they catch up.</li>' +
+      '<li>The clock beside it lists every score in the order it went in. Tap one to fix it.</li></ul>' +
+      '<h3>Top section</h3><p>Add up the dice showing that number. Reach <b>63</b> for a <b>35 point bonus</b>, which is added for you.</p>' +
+      '<h3>Bottom section</h3><ul><li><b>3 and 4 of a Kind:</b> the total of all five dice.</li><li><b>Full House:</b> three of one number and two of another, 25.</li>' +
+      '<li><b>Small Straight:</b> four in a row, 30. <b>Large Straight:</b> five in a row, 40.</li><li><b>Yahtzee:</b> five alike, 50.</li><li><b>Chance:</b> the total of any five dice.</li></ul>' +
+      '<h3>Extra Yahtzees</h3><p>With 50 in your Yahtzee box, every extra Yahtzee earns <b>100 points</b>: tap the <b>Yahtzee bonus</b> box and add a check. Then score the roll in the matching top box. If that one is full, use any open bottom box: Full House and the straights score in full.</p>'
+  });
+
+  // ── What is kept ──
+  function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} Kit.resume.set('Round ' + round() + ' of 13'); }
+  function clear() { past = []; try { localStorage.removeItem(SAVE); } catch (e) {} Kit.resume.clear(); }
+  function load() { try { var s = JSON.parse(localStorage.getItem(SAVE)); if (!s || !s.players || !s.players.length) return null; s.log = s.log || []; Kit.seats.marks(s, filled); return s; } catch (e) { return null; } }
+  function filled(p) { return CATS.filter(function (c) { return p.card[c.id] != null; }).length; }
+  function round() { return Math.min(13, 1 + Math.min.apply(null, S.players.map(filled))); }
+  function full() { return S.players.every(function (p) { return filled(p) === 13; }); }
+  function upper(p) { return CATS.reduce(function (a, c) { return a + (c.up && p.card[c.id] || 0); }, 0); }
+  function total(p) { return CATS.reduce(function (a, c) { return a + (p.card[c.id] || 0); }, 0) + (upper(p) >= 63 ? 35 : 0) + (p.yb || 0) * 100; }
+
+  function showSetup() {
+    S = null; app.innerHTML = '';
+    Kit.setup(app, { players: { min: 1, max: MAX, count: 2 }, start: 'Start scoring', onStart: function (c) { start(c.players); } });
+  }
+  function start(players) {
+    past = [];
+    S = { players: players.map(function (p, i) { return { name: p.name, color: p.color || Kit.color(i), card: {}, yb: 0, w: 0 }; }), cur: 0, log: [], started: Date.now() };
+    save(); render();
+  }
+
+  // ── Scoring ──
+  function snap() { past.push(JSON.stringify(S)); if (past.length > 60) past.shift(); }
+  function undo() {
+    if (!S || S.over || !past.length) return Kit.toast('Nothing to undo');
+    S = JSON.parse(past.pop()); Kit.sfx('whoosh'); save(); render();
+  }
+  function pass(i) { Kit.seats.turn(S, filled, 13, i); }
+  function entry(i, id) { for (var k = S.log.length - 1; k >= 0; k--) { var e = S.log[k]; if (e.i === i && e.id === id && e.v != null) return e; } return null; }
+  function note(i, id, v) {   // a score into the log: a new line, or the old one changed where it stands
+    var e = id === 'yb' ? null : entry(i, id);
+    if (!e) { if (v != null) S.log.push({ i: i, id: id, v: v }); return; }
+    (e.x = e.x || []).push(e.v); e.v = v;
+  }
+  function noteExtra(i, n, was) {   // (a line for each extra Yahtzee)
+    for (; was < n; was++) S.log.push({ i: i, id: 'yb', v: 100 });
+    for (; was > n; was--) { var e = entry(i, 'yb'); if (e) { (e.x = e.x || []).push(100); e.v = null; } }
+  }
+  function put(i, id, v) {   // (v null: the box is cleared)
+    var p = S.players[i], was = p.card[id]; if (was === v || (was == null && v == null)) return;
+    snap();
+    var up = upper(p);
+    if (v == null) { delete p.card[id]; S.cur = i; S.twice = false; p.w = 0; }
+    else { p.card[id] = v; just = i + id; if (was == null) pass(i); }
+    note(i, id, v);
+    if (id === 'yz' && v !== 50 && p.yb) { noteExtra(i, 0, p.yb); p.yb = 0; }   // (the extra 100s go with the 50)
+    Kit.sfx(v ? 'good' : 'tap'); Kit.haptic(v ? 'success' : 'light');
+    save(); render();
+    if (id === 'yz' && v === 50) cheer('Yahtzee!'); else if (up < 63 && upper(p) >= 63) cheer('+35 Bonus!');
+  }
+  function extra(i, n) {
+    var p = S.players[i], was = p.yb || 0; if (n === was) return;
+    snap(); p.yb = n; noteExtra(i, n, was); just = i + 'yb'; Kit.haptic('success'); save(); render();
+    if (n > was) cheer('+' + (n - was) * 100 + ' Bonus!'); else Kit.sfx('tap');
+  }
+  // Who's playing: drag people into the order they sit, take someone out, or add someone. Cards, turns and the log go with
+  // the person; someone taken out keeps theirs for when they come back (S.out).
+  function stamp() { S.seq = S.seq || 0; S.log.forEach(function (e) { if (e.n == null) e.n = ++S.seq; }); }
+  function seats() {
+    Kit.seats.open(S, {
+      got: filled, all: 13, max: MAX, before: snap,
+      moved: function (at) { S.log.forEach(function (e) { e.i = at(e.i); }); show = S.cur; save(); render(); },
+      add: function (name, color) {
+        var i = S.players.length, end = full();
+        S.players.push({ name: name, color: color, card: {}, yb: 0, w: 0 }); S.log.push({ i: i, id: '+', v: 0 });
+        if (end) { S.cur = i; S.twice = false; }
+        show = i; save(); render();
+      },
+      left: function (who, i) {
+        stamp(); who.log = S.log.filter(function (e) { return e.i === i; });
+        S.log = S.log.filter(function (e) { return e.i !== i; }); S.log.forEach(function (e) { if (e.i > i) e.i--; });
+        show = S.cur; save(); render();
+      },
+      back: function (who, i) {
+        stamp(); S.log.forEach(function (e) { if (e.i >= i) e.i++; }); (who.log || []).forEach(function (e) { e.i = i; });
+        S.log = S.log.concat(who.log || []).sort(function (a, b) { return a.n - b.n; });
+        show = i; save(); render();
+      }
+    });
+  }
+  // The log: who scored what, in order. A line opens its box.
+  function openLog() {
+    var box = el('div', { class: 'ylog' }), sh;
+    S.log.forEach(function (e, k) {
+      var p = S.players[e.i], c = CAT[e.id], plus = e.id === '+', gone = e.v == null;
+      box.insertBefore(el('button', { type: 'button', disabled: plus || gone || S.over || null, onclick: function () { sh.close(); pick(e.i, e.id); } }, [
+        el('span', { class: 'no', text: String(k + 1) }),
+        el('span', { class: 'who', style: { '--c': p.color } }, [el('i'), el('span', { text: p.name }), plus ? el('small', { text: 'joined' }) : el('small', { text: c ? c.name : 'Yahtzee bonus' })]),
+        plus ? el('span') : el('span', { class: 'pt' }, (e.x || []).map(function (v) { return el('s', { text: String(v) }); }).concat(gone ? [] : [el('b', { text: String(e.v) })]))
+      ]), box.firstChild);
+    });
+    if (!S.log.length) return Kit.toast('Nothing scored yet');
+    Kit.sfx('tap'); sh = Kit.sheet({ title: 'In order', node: box });
+  }
+  function cheer(t) { Kit.callout(t); Kit.sfx('win'); Kit.confetti({ count: 80 }); }
+
+  // ── A box tapped: what it can score, a button each ──
+  function dice(v, n) { var d = el('span', { class: 'yd' }); for (var i = 0; i < n; i++) d.appendChild(die(v)); return d; }
+  function die(v) { var d = Kit.die(v); d.tabIndex = -1; d.setAttribute('aria-hidden', 'true'); return d; }
+  function ticks(n) { return el('span', { class: 'ticks', html: new Array(n + 1).join(Kit.icon('check')) }); }
+  function pick(i, id) {
+    var p = S.players[i], yb = id === 'yb', c = CAT[id], now = yb ? p.yb || 0 : p.card[id], sh, box = el('div', { class: 'ypick' }), k = 3;
+    function add(v, pic, big) {
+      box.appendChild(el('button', { type: 'button', class: 'btn ' + (v ? 'btn-primary' : 'btn-soft') + (big ? ' big' : '') + (now === v ? ' on' : ''), 'aria-pressed': String(now === v), 'aria-label': String(yb ? v * 100 : v),
+        onclick: function () { sh.close(); if (yb) extra(i, v); else put(i, id, v); } }, [el(v || yb ? 'span' : 's', { text: String(yb ? v * 100 : v) }), pic || null]));
+    }
+    if (yb) for (var b = 0; b <= 5; b++) add(b, ticks(b));
+    else if (c.up) for (var m = 0; m <= 5; m++) add(m * c.up, dice(c.up, m));
+    else if (c.fix) { k = 2; add(0, null, true); add(c.fix, null, true); }
+    else { k = innerWidth >= 560 ? 9 : 5; add(0); for (var s = 5; s <= 30; s++) add(s); }
+    box.style.setProperty('--k', k);
+    var node = el('div', null, [box]);
+    if (!yb && now != null) node.appendChild(el('button', { type: 'button', class: 'btn btn-soft btn-block', html: Kit.icon('trash') + '<span>Clear the box</span>', onclick: function () { sh.close(); put(i, id, null); } }));
+    Kit.sfx('tap'); Kit.haptic('light');
+    sh = Kit.sheet({ title: p.name + ': ' + (yb ? 'Yahtzee bonus' : c.name), node: node });
+  }
+
+  // ── The card ──
+  function lay() {
+    var n = S.players.length, cs = getComputedStyle(app), bar = document.querySelector('.gbar'), top = bar ? bar.offsetHeight : 58;
+    var W = innerWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = innerHeight - top - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (full() ? 70 : 0) - 2;
+    function plan(two) {
+      var k = two ? 2 : 1, r = H / (two ? 8.92 : 17.07), rh = Math.max(32, Math.min(110, r)), room = W / k - (two ? 2 : 0), least = 36;
+      var lw = Math.max(92, Math.min(rh * 3.9, room - n * least, Math.max(room * (two ? .24 : .18), room - n * rh * 1.5))), cw = Math.max(least, Math.min(rh * 3.2, (room - lw) / n));
+      var fits = lw + n * least <= room + 1;   // (too many to fit: wider columns that slide, instead of the narrowest)
+      return { two: two, r: r, rh: rh, lw: Math.round(lw), cw: fits ? Math.floor(cw) : 44, fits: fits };
+    }
+    var a = plan(false), b = plan(true);
+    return b.fits && W > H && a.r < 84 && (b.cw >= 64 || a.r < 36) ? b : a;   // (opened flat, unless whole the card gives a crowd wider columns)
+  }
+  function render() {
+    if (!S) return;
+    L = lay();
+    var named = L.lw >= L.rh * .8 + 58;   // (room for a word beside the die in the top section)
+    var n = S.players.length, old = app.querySelector('.ypad'), sx = old ? old.scrollLeft : 0, end = full();
+    var best = Math.max.apply(null, S.players.map(total));
+    var pad = el('div', { class: 'ypad' + (L.two ? ' two' : '') + (L.fits ? '' : ' slide') }), body;
+    [['--n', n], ['--rh', L.rh.toFixed(2) + 'px'], ['--lw', L.lw + 'px'], ['--cw', L.cw + 'px'], ['--vf', Math.min(L.rh * .6, L.cw * .56).toFixed(1) + 'px'], ['--lf', Math.min(L.rh * .36, L.lw / 7.4, named ? (L.lw - L.rh * .8 - 6) / 4 : 26, 26).toFixed(1) + 'px']]
+      .forEach(function (x) { pad.style.setProperty(x[0], x[1]); });
+    function isCur(i) { return i === S.cur && !end && !S.over; }
+    function corner() {
+      if (app.contains(pad) || pad.firstChild) return el('th', { class: 'l' });   // (the first table's corner holds both)
+      function b(ic, lab, fn) { return el('button', { type: 'button', 'aria-label': lab, html: Kit.icon(ic), onclick: fn }); }
+      return el('th', { class: 'l corner' }, [el('div', null, [S.over ? null : b('users', 'Who’s playing', seats), b('history', 'Scores in order', openLog)].filter(Boolean))]);
+    }
+    function table() {
+      body = el('tbody');
+      pad.appendChild(el('table', null, [el('thead', null, [el('tr', null, [corner()].concat(S.players.map(function (p, i) {
+        return el('th', { class: isCur(i) ? 'cur' : '', style: { '--c': p.color, '--ci': Kit.inkFor(p.color) } }, [el('button', { type: 'button', 'aria-label': p.name + (isCur(i) ? ', whose turn it is' : ''), onclick: function () { if (S.over || S.cur === i) return; S.cur = i; S.twice = false; Kit.sfx('tap'); save(); render(); } }, [el('span', null, [p.name, isCur(i) && Kit.seats.again(S, filled, 13) ? el('em', { text: '×2' }) : ''])])]);
+      })))]), body]));
+    }
+    function row(label, cls, fn) {
+      var tr = el('tr', { class: cls || '' }, [el('th', { class: 'l', scope: 'row' }, [el('span', null, label)])]);
+      S.players.forEach(function (p, i) { var td = fn(p, i); if (isCur(i)) td.classList.add('cur'); tr.appendChild(td); });
+      body.appendChild(tr);
+    }
+    function tap(p, i, id, name, kid, says) { return el('button', { type: 'button', disabled: S.over || null, 'aria-label': p.name + ', ' + name + ', ' + says, onclick: function () { pick(i, id); } }, kid ? [kid] : []); }
+    function boxRow(c) {
+      var label = c.up ? [die(c.up), named ? el('span', { text: c.name }) : null] : [el('span', { text: c.name })];
+      row(label.filter(Boolean), '', function (p, i) {
+        var v = p.card[c.id];
+        return el('td', { class: (v == null ? 'open' : '') + (just === i + c.id ? ' just' : '') }, [tap(p, i, c.id, c.name, v == null ? null : el('b', null, [el(v ? 'span' : 's', { text: String(v) })]), v == null ? 'empty' : String(v))]);
+      });
+    }
+    function bonusRow() {
+      row([el('span', { text: 'Bonus' })], 'sum', function (p) {
+        var u = upper(p), done = CATS.every(function (c) { return !c.up || p.card[c.id] != null; });
+        if (u >= 63) return el('td', { class: 'got', text: '35' });
+        if (done) return el('td', null, [el('s', { text: '0' })]);
+        return el('td', null, [el('span', { class: 'meter', 'aria-label': u + ' of 63' }, [el('span', { text: u + '/63' }), el('i', { style: { '--p': Math.round(100 * u / 63) + '%' } })])]);
+      });
+    }
+    function extraRow() {
+      row([el('span', { text: 'Yahtzee bonus' })], 'sum', function (p, i) {
+        var k = p.yb || 0;
+        if (p.card.yz !== 50) return el('td');
+        return el('td', { class: (k ? 'got' : 'open') + (just === i + 'yb' ? ' just' : '') }, [tap(p, i, 'yb', 'Yahtzee bonus', k ? el('b', null, [el('span', { text: String(k * 100) })]) : null, String(k * 100))]);
+      });
+    }
+    table(); CATS.slice(0, 6).forEach(boxRow); bonusRow();
+    if (L.two) { extraRow(); table(); }
+    CATS.slice(6).forEach(boxRow);
+    if (!L.two) extraRow();
+    row([el('span', { text: 'Total' })], 'sum tot', function (p) { var t = total(p); return el('td', { class: n > 1 && t && t === best ? 'got' : '', text: String(t) }); });
+    app.innerHTML = ''; app.appendChild(pad);
+    if (end && !S.over) app.appendChild(el('button', { type: 'button', class: 'btn btn-primary btn-lg ydone', html: Kit.icon('trophy') + '<span>Finish</span>', onclick: finish }));
+    [].forEach.call(pad.querySelectorAll('thead button span'), function (s) { Kit.fitText(s, .5); });
+    pad.scrollLeft = sx;
+    var c = show >= 0 ? pad.querySelectorAll('thead th')[show + 1] : pad.querySelector('thead th.cur'); show = -1;   // (more players than fit: the one whose turn it is slides into view)
+    if (c && !L.fits) { var x = c.offsetLeft - L.lw, w = pad.clientWidth - L.lw; if (x < pad.scrollLeft || x + L.cw > pad.scrollLeft + w) pad.scrollTo({ left: Math.max(0, x - (w - L.cw) / 2), behavior: old ? 'smooth' : 'auto' }); }
+    just = '';
+  }
+
+  // ── The end: into past games, then the results ──
+  function finish() {
+    if (S.over || !full()) return;
+    var ps = S.players, rank = ps.map(function (p) { return { name: p.name, score: total(p), color: p.color }; }).sort(function (a, b) { return b.score - a.score; });
+    var solo = ps.length === 1, tie = !solo && rank[1].score === rank[0].score, hl = [], prev = {}, pbs = [];
+    try { GameHistory.load('yahtzee').forEach(function (e) { (e.players || []).forEach(function (q) { if (q && !q.cpu && typeof q.score === 'number') prev[q.name] = Math.max(prev[q.name] || 0, q.score); }); }); } catch (e) {}
+    ps.forEach(function (p) {
+      var t = total(p), y = (p.card.yz === 50 ? 1 : 0) + (p.yb || 0), z = CATS.filter(function (c) { return p.card[c.id] === 0; }).length;
+      if (prev[p.name] != null && t > prev[p.name]) { pbs.push(p.name); hl.unshift(p.name + ' set a personal best of ' + t + ', beating ' + prev[p.name]); }
+      if (y) hl.push(p.name + ' rolled ' + (y > 1 ? y + ' Yahtzees' : 'a Yahtzee'));
+      if (upper(p) >= 63) hl.push(p.name + ' earned the upper bonus (' + upper(p) + ')');
+      if (z >= 3) hl.push(p.name + ' scratched ' + z + ' boxes');
+    });
+    Kit.record('yahtzee', {
+      started: S.started, mode: 'Real dice', winner: tie ? null : rank[0].name, highlights: hl,
+      players: ps.map(function (p) { return { name: p.name, score: total(p) }; }),
+      detail: { p: ps.map(function (p) { return { c: CATS.map(function (c) { return p.card[c.id]; }), yb: p.yb || 0, d: '', t: '' }; }),
+        // (the order the boxes were filled, two letters each: the player, then the box, both counted from a)
+        o: S.log.filter(function (e) { return CAT[e.id] && e.v != null; }).map(function (e) { return String.fromCharCode(97 + e.i, 97 + CATS.indexOf(CAT[e.id])); }).join('') }
+    });
+    clear(); S.over = true; render();
+    Kit.win({
+      title: solo ? rank[0].score + ' points!' : tie ? 'It’s a tie!' : rank[0].name + ' wins!',
+      sub: pbs.length ? (solo ? 'A new personal best!' : pbs.length === 1 ? pbs[0] + ' set a new personal best' : 'New personal bests for ' + pbs.join(' and ')) : 'Final scores',
+      rank: solo ? null : rank, look: 'Look at the card', setup: showSetup,
+      again: function () { start(ps); }
+    });
+  }
+
+  // ── The window turned or resized: the card is laid out again, gliding when it opens or closes ──
+  var raf = 0;
+  addEventListener('resize', function () {
+    if (raf) return;
+    raf = requestAnimationFrame(function () { raf = 0; if (!S) return; var b = lay(); if (b.two !== L.two) Kit.glide(render); else if (b.rh !== L.rh || b.cw !== L.cw || b.lw !== L.lw) render(); });
+  });
+
+  S = load();
+  if (S) { save(); render(); } else showSetup();
+  window.__yscore = { state: function () { return S; }, set: function (s) { S = s; save(); render(); } };   // (for tests)
+})();
+</script>
+</body>
+</html>

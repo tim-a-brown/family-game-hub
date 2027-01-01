@@ -71,24 +71,17 @@ table.sc{width:100%;border-collapse:collapse;table-layout:fixed;}
 .sc tr.grand .lbl b{font-family:var(--display);font-size:1.05rem;}
 .sc tr.grand td.v{font-size:1.85rem;}
 .sc .sect th{height:28px;text-align:left;padding:2px 0 0 12px;font-size:.8rem;font-weight:700;color:var(--text-2);background:var(--well);}
-/* Real dice, on a phone or an iPad (.ysheet, sizes from wideCard): the card takes the screen's width and the names of the
-   boxes only what they need, so the players get the rest; the rows share an iPad's height */
-html #app:has(.ycard){max-width:none;}
-.ysheet{width:min(100%,var(--card));margin:0 auto;}
+/* three players or more (.ysheet, sizes from slimCard): the names of the boxes keep only the width they need, a player's
+   name stays on one line and the bonus fits its box */
 .ysheet .sc .lbl.lbl{width:var(--lw);}
-.ysheet .sc thead th{white-space:nowrap;overflow:hidden;padding:0 1px;cursor:pointer;} .ysheet .sc thead th span{display:block;}
-.ysheet .sc td.v{line-height:1;font-size:min(2rem,calc(var(--cw) * .5));}
-.ysheet .sc tr.sum td.v{font-size:min(1.25rem,calc(var(--cw) * .31));}
-.ysheet .sc tr.sum td.v.won,.ysheet .sc tr.grand td.v.v{font-size:min(2.2rem,calc(var(--cw) * .5));}
-.ysheet.slim .sc .lbl small{display:none;}
-.ysheet.slim .sc .lbl b{white-space:nowrap;}
-.ysheet.tall .sc th,.ysheet.tall .sc td{height:var(--rh);}
-.ysheet.tall .sc .sect th{height:26px;}
-.ysheet.tall .sc thead th{height:44px;font-size:1.35rem;}
-.ysheet.tall .sc tr.grand td,.ysheet.tall .sc tr.grand th{height:calc(var(--rh) + 6px);}
-.ysheet.tall .sc .lbl b{font-size:1.02rem;}
-.ysheet.low .card-head{display:none;} .ysheet.low .sc thead th{padding-top:6px;}
-.sc td.v.set{cursor:pointer;}
+.ysheet .sc thead th{white-space:nowrap;overflow:hidden;padding:0 1px;} .ysheet .sc thead th span{display:block;}
+.ysheet .sc thead th.lbl{overflow:visible;}
+.ysheet .sc td.v{font-size:min(1.6rem,calc(var(--cw) * .5));}
+.ysheet .sc tr.sum td.v{font-size:min(1.15rem,calc(var(--cw) * .31));}
+.ysheet .sc tr.sum td.v.won{font-size:min(1.5rem,calc(var(--cw) * .5));}
+.ysheet .sc tr.grand td.v.v{font-size:min(1.9rem,calc(var(--cw) * .5));}
+.ysheet.slim .sc .lbl.lbl.lbl small{display:none;}
+.ysheet.slim .sc .lbl b{white-space:nowrap;} .ysheet.slim .sc tr.sum:not(.grand) .lbl b{font-size:.82rem;}
 /* more players than the card has room for (.yslide, set by the script when a column would be too narrow to read or tap):
    the players slide under the names of the boxes, and the one whose turn it is comes into view */
 .yslide{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;}
@@ -102,8 +95,7 @@ html #app:has(.ycard){max-width:none;}
 .yslide .sc .lbl.lbl .die{margin-right:6px;}
 .yslide .sc thead th{font-size:.95rem;}
 .yslide .sc .sect th{position:sticky;left:0;}
-.valgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
-.valgrid .btn{min-height:52px;padding:0;font-family:var(--hand);font-size:1.4rem;}
+.sc .yjoin{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:9px;background:var(--gl-3);color:var(--text);box-shadow:inset 0 0 0 1px var(--gl-line);cursor:pointer;} .sc .yjoin svg{width:18px;height:18px;}
 /* iPad and up: bigger dice; landscape puts the scorecard on the left and the tray on the right */
 @media (min-width:700px){
   .dice .die{--ds:72px;}
@@ -153,11 +145,9 @@ html.yw .ylay .sc .lbl small{display:none;}
    and its label column (--lw) are sized from the window's height, the dice from the tray (--dds). */
 :root.yz-dk.yz-dk,:root.yz-dk.yz-dk body{overflow:hidden;overscroll-behavior:none;}
 :root.yz-dk.yz-dk #app{max-width:none;margin:0;padding:0;}
-:root.yz-dk.yz-dk .ylay,:root.yz-dk.yz-dk .ycard{position:fixed;inset:0;display:block;z-index:1;pointer-events:none;}
-:root.yz-dk.yz-dk .ylay > *,:root.yz-dk.yz-dk .ycard > *{position:absolute;margin:0;box-sizing:border-box;pointer-events:auto;}
+:root.yz-dk.yz-dk .ylay{position:fixed;inset:0;display:block;z-index:1;pointer-events:none;}
+:root.yz-dk.yz-dk .ylay > *{position:absolute;margin:0;box-sizing:border-box;pointer-events:auto;}
 :root.yz-dk.yz-dk .ylay .yleft{min-height:0;display:flex;flex-direction:column;justify-content:center;}
-:root.yz-dk.yz-dk .ycard .yleft{display:flex;flex-direction:column;justify-content:center;--dds:0px;}
-:root.yz-dk.yz-dk .ycard .yleft .turnline{justify-content:flex-start;margin:0;}
 :root.yz-dk.yz-dk .ylay .turnline{font-size:calc(1.35rem + var(--dds) * .06);margin:0 0 calc(var(--dds) * .12);}
 :root.yz-dk.yz-dk .ylay .tray{position:static;margin:0;padding:8px;}
 :root.yz-dk.yz-dk .ylay .tray .felt-in{min-height:0;height:var(--fh);padding:0 12px;display:flex;align-items:center;justify-content:center;}
@@ -345,9 +335,6 @@ html.yw .ylay .sc .lbl small{display:none;}
   // ── Setup ─────────────────────────────────────────────────────────────────
   function showSetup() {
     S = null; DK = null; dkKey = ''; document.documentElement.classList.remove('yz-dk');
-    // A setup saved when Real dice was a card of its own starts on Real dice
-    var realLast = false;
-    try { var sv = JSON.parse(localStorage.getItem('gn_setup_yahtzee')) || {}; realLast = sv.mode === 'card' && !(sv.options && sv.options.dice); } catch (e) {}
     Kit.setup(app, {
       modes: Kit.modes(['cpu', { id: 'roll', kind: 'local' }]),
       players: {
@@ -356,17 +343,12 @@ html.yw .ylay .sc .lbl small{display:none;}
         count: 2
       },
       options: [
-        { id: 'dice', label: 'Dice', value: realLast ? 'real' : 'screen', choices: [
-          ['screen', 'On screen', 'You roll the dice on this phone.'],
-          ['real', 'Real dice', 'You roll your own dice at the table and keep the score here. Computer players sit this game out.']] },
-        { id: 'hints', label: 'Hints', value: 'on', when: function (m, o) { return !o || o.dice !== 'real'; }, choices: [['on', 'On', 'After each roll, every open box shows what the dice would score there, and the box that scores the most is lit.'], ['off', 'Off', 'The open boxes stay blank, as on a paper pad: work out the score yourself and tap a box to take it.']] },
+        { id: 'hints', label: 'Hints', value: 'on', choices: [['on', 'On', 'After each roll, every open box shows what the dice would score there, and the box that scores the most is lit.'], ['off', 'Off', 'The open boxes stay blank, as on a paper pad: work out the score yourself and tap a box to take it.']] },
         { id: 'level', robot: true, label: 'Computer skill', value: 'normal', choices: LEVELS }
       ],
-      // Real dice is the score card on its own (mode 'card'): only the people at the table get a column
       onStart: function (cfg) {
         cfg.players.forEach(function (p) { if (p.cpu) p.level = lvName(p.level || cfg.options.level); });   // (each robot its own skill)
-        if (cfg.options.dice !== 'real') { cfg.hints = cfg.options.hints !== 'off'; return start(cfg); }
-        start({ mode: 'card', players: cfg.players.filter(function (p) { return !p.cpu; }) });
+        cfg.hints = cfg.options.hints !== 'off'; start(cfg);
       }
     });
   }
@@ -376,7 +358,7 @@ html.yw .ylay .sc .lbl small{display:none;}
     S = {
       mode: cfg.mode, cur: 0, round: 1, rolls: 0, busy: false,
       dice: [0, 0, 0, 0, 0], held: [false, false, false, false, false],
-      players: cfg.players.map(function (p) { return { name: p.name, cpu: p.cpu, level: p.cpu && p.level ? lvName(p.level) : undefined, color: p.color, card: {}, yb: 0 }; }),
+      players: cfg.players.map(function (p) { return { name: p.name, cpu: p.cpu, level: p.cpu && p.level ? lvName(p.level) : undefined, color: p.color, card: {}, yb: 0, w: 0 }; }),
       started: Date.now()
     };
     if (cfg.hints === false) S.hints = false;   // (Hints off; an older save without it plays with hints on)
@@ -418,7 +400,7 @@ html.yw .ylay .sc .lbl small{display:none;}
   }
   function toggleHold(i) {
     if (NET && !S.over && !S.busy && (S.cur !== NET.seat || !NET.myTurn())) { nudge(); return; }
-    if (S.mode === 'card' || S.rolls === 0 || S.rolls >= 3 || (NET ? S.over : P().cpu) || S.busy) return;
+    if (S.rolls === 0 || S.rolls >= 3 || (NET ? S.over : P().cpu) || S.busy) return;
     S.held[i] = !S.held[i]; Kit.sfx(S.held[i] ? 'pop' : 'tap'); Kit.haptic('light');
     paintDice(); save();
   }
@@ -428,9 +410,9 @@ html.yw .ylay .sc .lbl small{display:none;}
     var p = P();
     if (p.card[id] != null) return;
     if (!p.cpu) snapshot();
-    var wasJokerBonus = S.mode !== 'card' && isYahtzee(S.dice) && p.card.yz === 50;
+    var wasJokerBonus = isYahtzee(S.dice) && p.card.yz === 50;
     p.card[id] = val; lastScored = id; lastBy = S.cur;
-    (p.log = p.log || []).push({ r: S.round, id: id, v: val, y: S.mode !== 'card' && isYahtzee(S.dice), d: S.mode !== 'card' ? S.dice.join('') : '', s: S.mode !== 'card' ? turnRolls(S) : '' });
+    (p.log = p.log || []).push({ r: Math.min(13, S.round), id: id, v: val, y: isYahtzee(S.dice), d: S.dice.join(''), s: turnRolls(S) });
     if (wasJokerBonus) { p.yb = (p.yb || 0) + 1; Kit.callout('+100 Bonus!'); Kit.confetti({ count: 80 }); }
     var u = upperSum(p);
     if (CAT[id].up && u >= 63 && u - val < 63) setTimeout(function () { Kit.callout('+35 Bonus!'); Kit.sfx('win'); }, 200);
@@ -438,20 +420,40 @@ html.yw .ylay .sc .lbl small{display:none;}
     if (!(opts && opts.stay)) nextTurn(); else { save(); render(); }
   }
 
+  function fresh() { S.rolls = 0; S.dice = [0, 0, 0, 0, 0]; S.held = [false, false, false, false, false]; }
   function nextTurn() {
-    S.rolls = 0; S.dice = [0, 0, 0, 0, 0]; S.held = [false, false, false, false, false];
+    fresh();
     if (S.players.every(function (p) { return filled(p) === 13; })) { finish(); return; }
     var n = S.players.length;
-    for (var k = 1; k <= n; k++) {
-      var j = (S.cur + k) % n;
-      if (filled(S.players[j]) < 13) { if (j <= S.cur) S.round++; S.cur = j; break; }
-    }
+    if (Kit.seats.turn(S, filled, 13, S.cur)) S.round++;
     if (n === 1) S.round = filled(P()) + 1;
     save(); render(); maybeCpu();
   }
 
+  // Who's playing, while the game is on (the people in the card's corner): drag them into the order they sit, take someone
+  // out (their card is kept for when they come back), or add someone
+  function seats() {
+    function all() { return S.players.every(function (p) { return filled(p) === 13; }); }
+    Kit.seats.open(S, {
+      got: filled, all: 13, max: 12, before: snapshot,
+      moved: function () { lastBy = -1; save(); render(); },
+      add: function (name, color) { S.players.push({ name: name, cpu: false, color: color, card: {}, yb: 0, w: 0 }); save(); render(); },
+      left: function (who, i, was) {
+        lastBy = -1;
+        if (was.up) { who.t = [S.rolls, S.dice, S.held, S.rs]; cpuToken++; cpuPick = null; S.busy = false; fresh(); if (was.round) S.round++; }
+        save(); render(); if (was.up && !all()) maybeCpu();
+      },
+      back: function (who, i, was) {
+        lastBy = -1;
+        if (was.up) { cpuToken++; cpuPick = null; S.busy = false; S.rolls = who.t[0]; S.dice = who.t[1]; S.held = who.t[2]; S.rs = who.t[3]; if (was.round) S.round--; }
+        delete who.t; save(); render(); if (was.up) maybeCpu();
+      },
+      close: function () { if (S && !S.over && all()) finish(); }   // (the one who left was the last with boxes to fill)
+    });
+  }
+
   function finish() {
-    var r = recordGame(S.mode === 'cpu' ? 'vs Computer' : S.mode === 'card' ? 'Real dice' : 'Pass & play'), rank = r.rank, top = r.top, tie = r.tie;
+    var r = recordGame(S.mode === 'cpu' ? 'vs Computer' : 'Pass & play'), rank = r.rank, top = r.top, tie = r.tie;
     clearSave();
     var youLost = S.mode === 'cpu' && top.cpu;
     Kit.win({
@@ -495,13 +497,13 @@ html.yw .ylay .sc .lbl small{display:none;}
       started: S.started, mode: mode,
       players: S.players.map(function (p) { return { name: p.name, score: total(p), cpu: p.cpu }; }),
       winner: tie ? null : top.name,
-      rounds: S.mode === 'card' ? null : { labels: byRound.map(function (x, i) { return String(i + 1); }), scores: byRound },
+      rounds: { labels: byRound.map(function (x, i) { return String(i + 1); }), scores: byRound },
       highlights: hl,
       // the scorecard: each box in order (13 numbers), extra Yahtzee bonuses, and the dice each box was scored with
       detail: { p: S.players.map(function (p) {
         var dice = CATS.map(function (c) { var x = (p.log || []).filter(function (l) { return l.id === c.id; })[0]; return x && x.d ? x.d : '-'; }).join(' ');
         // every turn in order: the box filled (0-c, in card order) and that turn's rolls
-        var t = S.mode === 'card' ? '' : (p.log || []).map(function (l) { var k = CATS.map(function (c) { return c.id; }).indexOf(l.id); return k < 0 ? '' : k.toString(16) + (l.s || l.d || ''); }).filter(Boolean).join(' ');
+        var t = (p.log || []).map(function (l) { var k = CATS.map(function (c) { return c.id; }).indexOf(l.id); return k < 0 ? '' : k.toString(16) + (l.s || l.d || ''); }).filter(Boolean).join(' ');
         return { c: CATS.map(function (c) { return p.card[c.id] == null ? null : p.card[c.id]; }), yb: p.yb || 0, d: /\d/.test(dice) ? dice : '', t: t };
       }) }
     });
@@ -654,7 +656,7 @@ html.yw .ylay .sc .lbl small{display:none;}
   }
   var cpuToken = 0;
   function maybeCpu() {
-    if (NET || !S || S.mode === 'card' || !P().cpu) return;
+    if (NET || !S || !P().cpu) return;
     S.busy = true; render();
     var p = P(), token = ++cpuToken;
     function alive() { return S && P() === p && token === cpuToken; }
@@ -697,26 +699,6 @@ html.yw .ylay .sc .lbl small{display:none;}
     Kit.sfx('whoosh'); Kit.toast('Undone'); save(); render(); maybeCpu();
   }
 
-  // ── Real-dice scorecard entry ─────────────────────────────────────────────
-  function enterValue(id) {
-    var c = CAT[id], vals;
-    if (c.up) { vals = [0, 1, 2, 3, 4, 5].map(function (k) { return k * c.up; }); }
-    else if (id === 'fh') vals = [0, 25];
-    else if (id === 'ss') vals = [0, 30];
-    else if (id === 'ls') vals = [0, 40];
-    else if (id === 'yz') vals = [0, 50];
-    else { vals = []; for (var v = 5; v <= 30; v++) vals.push(v); vals.unshift(0); }
-    var grid = el('div', { class: 'valgrid' }), s;
-    vals.forEach(function (v) {
-      grid.appendChild(el('button', { type: 'button', class: 'btn btn-sm ' + (v ? 'btn-primary' : 'btn-soft'), text: String(v), onclick: function () { s.close(); scoreBox(id, v); } }));
-    });
-    var node = el('div', null, [el('p', { class: 'muted', text: c.hint }), grid]);
-    if (id !== 'yz' && P().card.yz === 50) {
-      node.appendChild(el('button', { type: 'button', class: 'btn btn-yellow btn-block', style: { 'margin-top': '14px' }, text: 'Extra Yahtzee! Add +100', onclick: function () { P().yb = (P().yb || 0) + 1; Kit.callout('+100!'); Kit.confetti({ count: 60 }); save(); render(); } }));
-    }
-    s = Kit.sheet({ title: P().name + ': ' + c.name, node: node });
-  }
-
   // ── Render ────────────────────────────────────────────────────────────────
   function paintDice() {
     diceEls.forEach(function (d, i) {
@@ -733,75 +715,71 @@ html.yw .ylay .sc .lbl small{display:none;}
     if (!DK) document.documentElement.classList.remove('yz-dk');
     var p = P();
     app.innerHTML = '';
-    var wrap = el('div', { class: S.mode === 'card' ? 'ycard' : 'ylay' }), lcol = el('div', { class: 'yleft' });
+    var wrap = el('div', { class: 'ylay' }), lcol = el('div', { class: 'yleft' });
     wrap.appendChild(lcol); app.appendChild(wrap);
 
     // them: someone else is rolling (the computer here, or anyone but you online)
     var them = NET ? (S.over || S.cur !== NET.seat || !NET.myTurn()) : p.cpu;
     var line = NET ? netLine()
-      : S.mode === 'card' ? 'Scoring for ' + p.name
       : S.players.length === 1 ? 'Round ' + S.round + ' of 13'
       : p.cpu ? p.name + ' is rolling…' : Kit.poss(p.name) + ' turn';
     turnEl = el('div', { class: 'turnline', style: { '--c': NET && S.over ? netRank()[0].color : p.color } }, [el('span', { class: 'dot' }), el('span', { text: line })]);
     lcol.appendChild(turnEl);
 
-    var opts = S.mode === 'card' ? null : (S.rolls ? options(p, S.dice) : null);
+    var opts = S.rolls ? options(p, S.dice) : null;
 
     // Dice tray
-    if (S.mode !== 'card') {
-      var tray = el('div', { class: 'tray wood' });
-      var felt = el('div', { class: 'felt-in' });
-      var rl = el('div', { class: 'rolls', 'aria-label': (3 - S.rolls) + ' rolls left' });
-      for (var k = 0; k < 3; k++) rl.appendChild(el('i', { class: k < S.rolls ? 'used' : '' }));
-      felt.appendChild(rl);
-      var row = el('div', { class: 'dice' });
-      diceEls = [];
-      for (var i = 0; i < 5; i++) {
-        (function (i) {
-          var d = Kit.die(S.dice[i] || 1);
-          if (animate && !S.held[i]) {
-            d.classList.add('rolling');
-            d.style.animationDelay = (i * 45) + 'ms';
-            d.style.setProperty('--dx', ((Math.random() - .5) * 120) + 'px');
-            d.style.setProperty('--dr', ((Math.random() > .5 ? 1 : -1) * (240 + Math.random() * 300)) + 'deg');
-          }
-          d.addEventListener('click', function () { toggleHold(i); });
-          diceEls.push(d); row.appendChild(d);
-        })(i);
-      }
-      felt.appendChild(row);
-      if (!S.rolls) felt.appendChild(el('div', { class: 'empty-msg', text: them ? '' : 'Tap Roll to start' }));
-      else if (S.rolls < 3 && !them) felt.appendChild(el('div', { class: 'held-lbl', text: 'Tap dice to hold' }));
-      tray.appendChild(felt);
-      var left = 3 - S.rolls;
-      var rb;
-      if (NET && S.over) rb = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block rollbtn', onclick: function () { NET.again(); } }, [el('span', { text: 'Play again' })]);
-      else if (NET && them) {
-        // someone else's turn: a dimmed button that nudges the turn line when tapped
-        rb = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block rollbtn wait', 'aria-disabled': 'true', onclick: nudge }, [el('span', { text: S.rolls === 0 ? 'Roll!' : left ? 'Roll again' : 'Pick a score' })]);
-      } else {
-        rb = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block rollbtn', onclick: roll },
-          [el('span', { text: S.rolls === 0 ? 'Roll!' : left ? 'Roll again' : 'Pick a score' })]);
-        rb.disabled = left === 0 || them || S.busy;
-      }
-      tray.appendChild(rb);
-      lcol.appendChild(tray);
-      paintDice();
+    var tray = el('div', { class: 'tray wood' });
+    var felt = el('div', { class: 'felt-in' });
+    var rl = el('div', { class: 'rolls', 'aria-label': (3 - S.rolls) + ' rolls left' });
+    for (var k = 0; k < 3; k++) rl.appendChild(el('i', { class: k < S.rolls ? 'used' : '' }));
+    felt.appendChild(rl);
+    var row = el('div', { class: 'dice' });
+    diceEls = [];
+    for (var i = 0; i < 5; i++) {
+      (function (i) {
+        var d = Kit.die(S.dice[i] || 1);
+        if (animate && !S.held[i]) {
+          d.classList.add('rolling');
+          d.style.animationDelay = (i * 45) + 'ms';
+          d.style.setProperty('--dx', ((Math.random() - .5) * 120) + 'px');
+          d.style.setProperty('--dr', ((Math.random() > .5 ? 1 : -1) * (240 + Math.random() * 300)) + 'deg');
+        }
+        d.addEventListener('click', function () { toggleHold(i); });
+        diceEls.push(d); row.appendChild(d);
+      })(i);
     }
+    felt.appendChild(row);
+    if (!S.rolls) felt.appendChild(el('div', { class: 'empty-msg', text: them ? '' : 'Tap Roll to start' }));
+    else if (S.rolls < 3 && !them) felt.appendChild(el('div', { class: 'held-lbl', text: 'Tap dice to hold' }));
+    tray.appendChild(felt);
+    var left = 3 - S.rolls;
+    var rb;
+    if (NET && S.over) rb = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block rollbtn', onclick: function () { NET.again(); } }, [el('span', { text: 'Play again' })]);
+    else if (NET && them) {
+      // someone else's turn: a dimmed button that nudges the turn line when tapped
+      rb = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block rollbtn wait', 'aria-disabled': 'true', onclick: nudge }, [el('span', { text: S.rolls === 0 ? 'Roll!' : left ? 'Roll again' : 'Pick a score' })]);
+    } else {
+      rb = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block rollbtn', onclick: roll },
+        [el('span', { text: S.rolls === 0 ? 'Roll!' : left ? 'Roll again' : 'Pick a score' })]);
+      rb.disabled = left === 0 || them || S.busy;
+    }
+    tray.appendChild(rb);
+    lcol.appendChild(tray);
+    paintDice();
 
     // Paper scorecard: one column per player, the active one highlighted
     var best = null, bestV = 0;
     if (opts) Object.keys(opts).forEach(function (id) { if (opts[id] > bestV) { bestV = opts[id]; best = id; } });
     var card = el('div', { class: 'card' });
-    card.appendChild(el('div', { class: 'card-head' }, [el('h2', { text: 'Yahtzee' }), el('small', { text: S.mode === 'card' ? 'Tap a box to fill it in' : opts && !them ? 'Tap a box to score' : '' })]));
+    card.appendChild(el('div', { class: 'card-head' }, [el('h2', { text: 'Yahtzee' }), el('small', { text: opts && !them ? 'Tap a box to score' : '' })]));
     // (at a desk in a low window the card's two sections stand side by side: DK.split, deskPlan)
     var split = !!(DK && DK.split), tbl, body, tbls = [];
     function newTable() {
       tbl = el('table', { class: 'sc' });
-      var head = el('tr', null, [el('th', { class: 'lbl' })]);
+      var head = el('tr', null, [el('th', { class: 'lbl' }, NET || tbls.length || S.players.every(function (q) { return filled(q) === 13; }) ? [] : [el('button', { type: 'button', class: 'yjoin', 'aria-label': 'Who’s playing', html: Kit.icon('users'), onclick: seats })])]);
       S.players.forEach(function (q, i) {
         var th = el('th', { text: q.name, style: { color: i === S.cur && !(NET && S.over) ? q.color : '' } }); Kit.awaySeat(th, NET, q.name);
-        if (S.mode === 'card') th.addEventListener('click', function () { S.cur = i; Kit.sfx('tap'); save(); render(); });
         head.appendChild(th);
       });
       tbl.appendChild(el('thead', null, [head]));
@@ -823,9 +801,6 @@ html.yw .ylay .sc .lbl small{display:none;}
           td.textContent = q.card[c.id] === 0 ? '' : String(q.card[c.id]);
           if (q.card[c.id] === 0) { td.classList.add('zero'); td.appendChild(el('span', { class: 'x', text: '0' })); }
           if (i === lastBy && c.id === lastScored) td.classList.add('just');
-          if (S.mode === 'card' && isCur) { td.classList.add('set'); td.addEventListener('click', function () { fixValue(c.id); }); }
-        } else if (isCur && S.mode === 'card') {
-          td.classList.add('tap'); td.addEventListener('click', function () { enterValue(c.id); });
         } else if (isCur && opts && opts[c.id] != null) {
           var v = opts[c.id], hint = S.hints !== false || (them && cpuPick === c.id);   // (Hints off: a blank box, as on a paper pad)
           if (hint) { td.textContent = String(v); td.classList.add('ghost'); if (v > 0) td.classList.add('good'); }
@@ -857,26 +832,15 @@ html.yw .ylay .sc .lbl small{display:none;}
     sumRow('Grand total', function (q) { return String(total(q)); }, 'grand');
     if (split) card.appendChild(el('div', { class: 'sc2' }, tbls)); else card.appendChild(tbl);
     wrap.appendChild(card);
-    if (DK) deskPaint(wrap, card); else { if (S.mode === 'card') wideCard(card, tbl); slideCard(card, tbl); if (S.mode === 'card') fitNames(tbl); }
+    if (DK) deskPaint(wrap, card); else { slimCard(card, tbl); slideCard(card, tbl); [].forEach.call(tbl.querySelectorAll('thead th span'), function (x) { Kit.fitText(x, .5); }); }
     lastScored = null; lastBy = -1;
   }
-  // Real dice away from a desk: the names of the boxes get a slim column and the players share the rest of the screen
-  var wideAt = '';
-  function wideCard(card, tbl) {
-    wideAt = innerWidth + 'x' + innerHeight;
-    var n = S.players.length, cs = getComputedStyle(app), W = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), big = W >= 600;
-    var lw = Math.round(Math.max(big ? 138 : 120, Math.min(big ? 236 : 190, W - n * (big ? 104 : 84)))), wide = Math.min(W, lw + n * 190), cw = (wide - lw) / n;
-    card.classList.add('ysheet'); if (lw < 180) card.classList.add('slim');
-    [['--card', wide + 'px'], ['--lw', lw + 'px'], ['--cw', Math.max(44, cw).toFixed(1) + 'px']].forEach(function (x) { card.style.setProperty(x[0], x[1]); });
-    if (innerHeight < 600 || !big) return;
-    card.classList.add('tall'); card.style.setProperty('--rh', '40px');
-    var rows = tbl.querySelectorAll('tbody tr:not(.sect)').length;
-    function rowH() { return 40 + Math.floor((innerHeight - card.getBoundingClientRect().top - scrollY - card.offsetHeight - Math.max(16, parseFloat(cs.paddingBottom))) / rows); }
-    if (rowH() < 40) card.classList.add('low');   // (an iPad on its side: the card's title gives its height to the rows)
-    card.style.setProperty('--rh', Math.max(32, Math.min(66, rowH())) + 'px');
-  }
-  function fitNames(tbl) {   // (a name stays on one line, smaller if it has to be)
-    [].forEach.call(tbl.querySelectorAll('thead th:not(.lbl)'), function (th) { var s = el('span', { text: th.textContent }); th.textContent = ''; th.appendChild(s); Kit.fitText(s, .5); });
+  function slimCard(card, tbl) {
+    var n = S.players.length, W = card.clientWidth; if (n < 3) return;
+    var lw = Math.round(Math.max(118, Math.min(W * .52, W - n * 76)));
+    card.classList.add('ysheet'); if (lw < 176) card.classList.add('slim');
+    card.style.setProperty('--lw', lw + 'px'); card.style.setProperty('--cw', Math.max(44, (W - lw) / n).toFixed(1) + 'px');
+    [].forEach.call(tbl.querySelectorAll('thead th:not(.lbl)'), function (th) { if (th.childNodes.length === 1 && th.firstChild.nodeType === 3) { var x = el('span', { text: th.textContent }); th.textContent = ''; th.appendChild(x); } });
   }
   // (a column under 34px can't be read or tapped: the card slides sideways instead, .yslide)
   var slideX = 0;
@@ -896,11 +860,6 @@ html.yw .ylay .sc .lbl small{display:none;}
     turnEl.classList.remove('nudge'); void turnEl.offsetWidth; turnEl.classList.add('nudge');
   }
 
-  function fixValue(id) {
-    Kit.confirm('Clear ' + CAT[id].name + ' for ' + P().name + '?', { ok: 'Clear it', body: 'Use this to fix a mistake.' }).then(function (ok) {
-      if (ok) { delete P().card[id]; save(); render(); }
-    });
-  }
   function peek(q) {
     var box = el('div', { class: 'sc' });
     CATS.forEach(function (c) {
@@ -1083,7 +1042,7 @@ html.yw .ylay .sc .lbl small{display:none;}
     if (!S || deviceShape(W, Hw) || W < 480 || Hw < 540) return null;
     var gp = Math.round(Math.max(14, Math.min(30, W / 90))), G = gp, top = deskTop() + 4;
     var X0 = gp, Y0 = top, AW = W - 2 * gp, AH = Hw - Y0 - Math.max(18, gp);
-    var n = S.players.length, yb = S.players.some(function (q) { return q.yb; }) ? 1 : 0, noTray = S.mode === 'card';
+    var n = S.players.length, yb = S.players.some(function (q) { return q.yb; }) ? 1 : 0;
     // a card of this height: its row height, its type's step and the widths it can take
     // (in a narrow place the type steps down before the card would be too wide: maxW)
     function card(h, sp, maxW) {
@@ -1107,8 +1066,7 @@ html.yw .ylay .sc .lbl small{display:none;}
     [false, true].forEach(function (sp) {
       if (sp && AH > 760) return;             // (a tall enough window keeps the card whole, as the pad is)
       // the card at the left, the tray at the right of it, the room under the tray (or beside it in a low window)
-      var c = card(noTray ? AH - 62 : AH, sp, noTray ? AW : AW - 400), ok = c.rh >= 23 && c.min <= AW;
-      if (noTray) { if (ok) consider({ comp: 'card', c: c, cw: Math.min(AW, c.ideal), score: Math.min(c.rh, 56) / 56 - (sp ? .05 : 0) }); return; }
+      var c = card(AH, sp, AW - 400), ok = c.rh >= 23 && c.min <= AW;
       var cw = Math.max(c.min, Math.min(c.ideal, AW - G - 420)), R = AW - cw - G, t = { ds: 0 };
       if (ok && R >= 150) { t = tray(R, roomy ? AH * .62 : AH); if (AH - t.h - G < 170) t = tray(R, AH); }
       if (t.ds >= 44) consider({ comp: 'col', c: c, cw: cw, t: t, R: R, score: Math.min(c.rh, 56) / 56 + 1.2 * Math.min(t.ds, 120) / 120 - (sp ? .05 : 0) });
@@ -1120,13 +1078,7 @@ html.yw .ylay .sc .lbl small{display:none;}
     var P0 = best, c = P0.c, slots = [], L = { split: c.split, rh: c.rh, ys: c.ys, hint: c.hint, lw: c.lw, comp: P0.comp, W: W, H: Hw, gp: G };
     L.pf = Math.round(Math.max(14, Math.min(24, 15 * Math.min(W / 1500, Hw / 1000))));
     function slot(x, y, w, h, kind) { if (w >= 280 && h >= 150) slots.push({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), kind: kind }); }
-    if (P0.comp === 'card') {
-      // real dice: the card, and over the room at its left whose card is being filled in
-      var cw0 = P0.cw, left = AW - cw0 - G;
-      if (left >= 300) { L.card = [X0 + left + G, Y0 + 62, cw0, c.h]; L.tray = [X0 + left + G, Y0, cw0, 56]; slot(X0, Y0, left, AH, 'left'); }
-      else { L.card = [X0 + (AW - cw0) / 2, Y0 + 62, cw0, c.h]; L.tray = [L.card[0], Y0, cw0, 56]; }
-      if (AH - 62 - c.h - G >= 150) slot(L.card[0], Y0 + 62 + c.h + G, cw0, AH - 62 - c.h - G, 'under');
-    } else if (P0.comp === 'col') {
+    if (P0.comp === 'col') {
       var t = P0.t, R = P0.R, rx = X0 + P0.cw + G, tw = R > 1300 && roomy ? Math.max(t.w, 1300) : R, low = AH - t.h - G < 170 || !roomy;
       L.card = [X0, Y0, P0.cw, c.h];
       L.tray = [rx + R - tw, Y0, tw, low ? AH : t.h];
@@ -1161,7 +1113,7 @@ html.yw .ylay .sc .lbl small{display:none;}
   function pastGames() { try { return GameHistory.load('yahtzee') || []; } catch (e) { return []; } }
   function bestPace() {
     // alone: the best earlier game of yours that kept its rounds, as a running total
-    if (S.players.length !== 1 || S.mode === 'card') return null;
+    if (S.players.length !== 1) return null;
     var me = S.players[0].name, top = null;
     pastGames().forEach(function (e) {
       var ps = e.players || [], i = -1;
@@ -1291,8 +1243,7 @@ html.yw .ylay .sc .lbl small{display:none;}
     for (var g2 = 0; g2 < 12 && thf > 10 && ths.some(function (t) { return t.scrollWidth > t.clientWidth + 1; }); g2++) { thf -= 1; card.style.setProperty('--thf', thf + 'px'); }
     var lc = wrap.querySelector('.yleft');
     if (lc && !L.tray) lc.style.display = 'none';
-    if (lc && L.tray && S.mode === 'card') box(lc, L.tray);
-    else if (lc && L.tray) { box(lc, L.tray); lc.style.setProperty('--dds', L.ds + 'px'); lc.style.setProperty('--fh', L.fh + 'px'); lc.classList.toggle('k3', L.k === 3); }
+    if (lc && L.tray) { box(lc, L.tray); lc.style.setProperty('--dds', L.ds + 'px'); lc.style.setProperty('--fh', L.fh + 'px'); lc.classList.toggle('k3', L.k === 3); }
     // the panels: the race where a wide, low place is, then the turns so far, then the best scores
     var slots = L.slots.map(function (s) { return { x: s.x, y: s.y, w: s.w, h: s.h, kind: s.kind }; }), G = L.gp, put = [];
     var race = racePanel(), TURNS = {}, turns = S.players.some(function (q) { return q.log && q.log.length; }) ? TURNS : null, bestP = bestPanel();
@@ -1333,12 +1284,18 @@ html.yw .ylay .sc .lbl small{display:none;}
     if (was && L && comp === now) go(); else Kit.glide(go);
   }
   var dkRaf = 0;
-  window.addEventListener('resize', function () { if (dkRaf) return; dkRaf = requestAnimationFrame(function () { dkRaf = 0; if (S) deskSync(); if (S && !DK && S.mode === 'card' && wideAt !== innerWidth + 'x' + innerHeight) render(); }); });
+  window.addEventListener('resize', function () { if (dkRaf) return; dkRaf = requestAnimationFrame(function () { dkRaf = 0; if (S) deskSync(); }); });
 
   // ── Boot ──────────────────────────────────────────────────────────────────
   var saved = load();
-  if (saved && saved.players && saved.players.length) {
-    S = saved; S.busy = false;
+  if (saved && saved.mode === 'card' && saved.players) {
+    // a real dice game begun when that was a setting here carries on in Keep score (yahtzee-score.html)
+    if (!localStorage.getItem('yahtzee_score')) localStorage.setItem('yahtzee_score', JSON.stringify({ cur: saved.cur || 0, started: saved.started, players: saved.players.map(function (p) {
+      return { name: p.name, color: p.color, card: p.card || {}, yb: p.yb || 0 };
+    }) }));
+    localStorage.removeItem(SAVE); location.replace('yahtzee-score.html');
+  } else if (saved && saved.players && saved.players.length) {
+    S = saved; S.busy = false; Kit.seats.marks(S, filled);
     render(); maybeCpu();
   } else showSetup();
   // test hook: start a game ({mode, players:[{name, cpu}]}) and read the state
