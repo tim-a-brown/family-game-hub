@@ -71,6 +71,24 @@ table.sc{width:100%;border-collapse:collapse;table-layout:fixed;}
 .sc tr.grand .lbl b{font-family:var(--display);font-size:1.05rem;}
 .sc tr.grand td.v{font-size:1.85rem;}
 .sc .sect th{height:28px;text-align:left;padding:2px 0 0 12px;font-size:.8rem;font-weight:700;color:var(--text-2);background:var(--well);}
+/* Real dice, on a phone or an iPad (.ysheet, sizes from wideCard): the card takes the screen's width and the names of the
+   boxes only what they need, so the players get the rest; the rows share an iPad's height */
+html #app:has(.ycard){max-width:none;}
+.ysheet{width:min(100%,var(--card));margin:0 auto;}
+.ysheet .sc .lbl.lbl{width:var(--lw);}
+.ysheet .sc thead th{white-space:nowrap;overflow:hidden;padding:0 1px;cursor:pointer;} .ysheet .sc thead th span{display:block;}
+.ysheet .sc td.v{line-height:1;font-size:min(2rem,calc(var(--cw) * .5));}
+.ysheet .sc tr.sum td.v{font-size:min(1.25rem,calc(var(--cw) * .31));}
+.ysheet .sc tr.sum td.v.won,.ysheet .sc tr.grand td.v.v{font-size:min(2.2rem,calc(var(--cw) * .5));}
+.ysheet.slim .sc .lbl small{display:none;}
+.ysheet.slim .sc .lbl b{white-space:nowrap;}
+.ysheet.tall .sc th,.ysheet.tall .sc td{height:var(--rh);}
+.ysheet.tall .sc .sect th{height:26px;}
+.ysheet.tall .sc thead th{height:44px;font-size:1.35rem;}
+.ysheet.tall .sc tr.grand td,.ysheet.tall .sc tr.grand th{height:calc(var(--rh) + 6px);}
+.ysheet.tall .sc .lbl b{font-size:1.02rem;}
+.ysheet.low .card-head{display:none;} .ysheet.low .sc thead th{padding-top:6px;}
+.sc td.v.set{cursor:pointer;}
 /* more players than the card has room for (.yslide, set by the script when a column would be too narrow to read or tap):
    the players slide under the names of the boxes, and the one whose turn it is comes into view */
 .yslide{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;}
@@ -805,7 +823,7 @@ html.yw .ylay .sc .lbl small{display:none;}
           td.textContent = q.card[c.id] === 0 ? '' : String(q.card[c.id]);
           if (q.card[c.id] === 0) { td.classList.add('zero'); td.appendChild(el('span', { class: 'x', text: '0' })); }
           if (i === lastBy && c.id === lastScored) td.classList.add('just');
-          if (S.mode === 'card' && isCur) { td.classList.add('tap'); td.addEventListener('click', function () { fixValue(c.id); }); }
+          if (S.mode === 'card' && isCur) { td.classList.add('set'); td.addEventListener('click', function () { fixValue(c.id); }); }
         } else if (isCur && S.mode === 'card') {
           td.classList.add('tap'); td.addEventListener('click', function () { enterValue(c.id); });
         } else if (isCur && opts && opts[c.id] != null) {
@@ -826,7 +844,7 @@ html.yw .ylay .sc .lbl small{display:none;}
     }
     function sumRow(label, fn, cls) {
       var tr = el('tr', { class: 'sum ' + (cls || '') }, [el('th', { class: 'lbl' }, [el('b', { text: label })])]);
-      S.players.forEach(function (q, i) { tr.appendChild(el('td', { class: 'v' + (i === S.cur && !(NET && S.over) ? ' cur' : ''), text: fn(q) })); });
+      S.players.forEach(function (q, i) { tr.appendChild(el('td', { class: 'v' + (i === S.cur && !(NET && S.over) ? ' cur' : '') + (fn(q).indexOf('/') < 0 ? ' won' : ''), text: fn(q) })); });
       body.appendChild(tr);
     }
     sect('Upper section');
@@ -839,8 +857,26 @@ html.yw .ylay .sc .lbl small{display:none;}
     sumRow('Grand total', function (q) { return String(total(q)); }, 'grand');
     if (split) card.appendChild(el('div', { class: 'sc2' }, tbls)); else card.appendChild(tbl);
     wrap.appendChild(card);
-    if (DK) deskPaint(wrap, card); else slideCard(card, tbl);
+    if (DK) deskPaint(wrap, card); else { if (S.mode === 'card') wideCard(card, tbl); slideCard(card, tbl); if (S.mode === 'card') fitNames(tbl); }
     lastScored = null; lastBy = -1;
+  }
+  // Real dice away from a desk: the names of the boxes get a slim column and the players share the rest of the screen
+  var wideAt = '';
+  function wideCard(card, tbl) {
+    wideAt = innerWidth + 'x' + innerHeight;
+    var n = S.players.length, cs = getComputedStyle(app), W = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), big = W >= 600;
+    var lw = Math.round(Math.max(big ? 138 : 120, Math.min(big ? 236 : 190, W - n * (big ? 104 : 84)))), wide = Math.min(W, lw + n * 190), cw = (wide - lw) / n;
+    card.classList.add('ysheet'); if (lw < 180) card.classList.add('slim');
+    [['--card', wide + 'px'], ['--lw', lw + 'px'], ['--cw', Math.max(44, cw).toFixed(1) + 'px']].forEach(function (x) { card.style.setProperty(x[0], x[1]); });
+    if (innerHeight < 600 || !big) return;
+    card.classList.add('tall'); card.style.setProperty('--rh', '40px');
+    var rows = tbl.querySelectorAll('tbody tr:not(.sect)').length;
+    function rowH() { return 40 + Math.floor((innerHeight - card.getBoundingClientRect().top - scrollY - card.offsetHeight - Math.max(16, parseFloat(cs.paddingBottom))) / rows); }
+    if (rowH() < 40) card.classList.add('low');   // (an iPad on its side: the card's title gives its height to the rows)
+    card.style.setProperty('--rh', Math.max(32, Math.min(66, rowH())) + 'px');
+  }
+  function fitNames(tbl) {   // (a name stays on one line, smaller if it has to be)
+    [].forEach.call(tbl.querySelectorAll('thead th:not(.lbl)'), function (th) { var s = el('span', { text: th.textContent }); th.textContent = ''; th.appendChild(s); Kit.fitText(s, .5); });
   }
   // (a column under 34px can't be read or tapped: the card slides sideways instead, .yslide)
   var slideX = 0;
@@ -1297,7 +1333,7 @@ html.yw .ylay .sc .lbl small{display:none;}
     if (was && L && comp === now) go(); else Kit.glide(go);
   }
   var dkRaf = 0;
-  window.addEventListener('resize', function () { if (dkRaf) return; dkRaf = requestAnimationFrame(function () { dkRaf = 0; if (S) deskSync(); }); });
+  window.addEventListener('resize', function () { if (dkRaf) return; dkRaf = requestAnimationFrame(function () { dkRaf = 0; if (S) deskSync(); if (S && !DK && S.mode === 'card' && wideAt !== innerWidth + 'x' + innerHeight) render(); }); });
 
   // ── Boot ──────────────────────────────────────────────────────────────────
   var saved = load();
