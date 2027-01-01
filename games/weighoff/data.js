@@ -1,4 +1,4 @@
-// Weigh Off: the scales. All written for Game Night.
+// Weigh In: the scales. All written for Game Night.
 //   write: what to name | the 1 end | the 10 end | clue=where it lies (0 to 100), the computer players' clues
 //   draw:  what to draw | the 1 end | the 10 end
 //   WG, RG: the same for grown-ups, only in a show with Family friendly switched off (after the first nW and nR)

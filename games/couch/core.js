@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// Couch games, the shared rules part: the plain-JSON state both TV party games (Wisecrackers, Weigh Off) keep, and
+// Couch games, the shared rules part: the plain-JSON state both TV party games (Wisecrackers, Weigh In) keep, and
 // the few moves on it they share. No page, no clock of its own: the host's page (couch.js) and Node run it alike.
 //
 //   G = { v, id, mode: 'tv' | 'each' | 'one', opts, phase, k (a new number for every scene), t0, ms (how long the scene

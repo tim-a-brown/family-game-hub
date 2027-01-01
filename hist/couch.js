@@ -1,5 +1,5 @@
 'use strict';
-// History views: the couch games (Wisecrackers, Weigh Off; games/couch/)
+// History views: the couch games (Wisecrackers, Weigh In; games/couch/)
 (function () {
   if (!window.HistView) return;
   var R = HistView.register;
@@ -29,7 +29,7 @@
     return ui.wrap(out);
   });
 
-  // ── Weigh Off: every clue on its own scale, with the notch it was for and what hung where ──
+  // ── Weigh In: every clue on its own scale, with the notch it was for and what hung where ──
   HistView.css('hv-weigh',
     '.sk{border-radius:14px;padding:12px 12px 10px;background:linear-gradient(#2f60e6,#1c41ae);color:#fff3d6;margin-bottom:10px;}' +
     '.sk p{margin:0 0 2px;font-weight:700;font-size:.82rem;line-height:1.35;color:#cbd8ff;text-wrap:pretty;}.sk b.q{display:block;font-family:var(--display);font-weight:400;font-size:1.12rem;line-height:1.25;overflow-wrap:anywhere;text-wrap:balance;}' +

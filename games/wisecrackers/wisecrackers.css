@@ -351,7 +351,7 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .wide .wc-say{font-size:calc(var(--u)*4.2);line-height:1.08;max-width:calc(var(--u)*40);padding:.4em .75em .46em;width:max-content;text-wrap:balance;}
 
 .wide .wc-lobby .wc-door,.wide.wc-lobby .wc-door{left:calc(var(--u)*5);width:calc(var(--u)*62);justify-content:flex-start;top:calc(var(--u)*4);gap:calc(var(--u)*3);}
-.wide .wc-scan2 small{font-size:calc(var(--u)*4.4);white-space:normal;line-height:1;overflow-wrap:anywhere;}
+.wide .wc-scan2 small{font-size:calc(var(--u)*4.4);line-height:1;}
 .wide .wc-code i{width:calc(var(--u)*6.4);}
 .wide .wc-code{gap:calc(var(--u)*.5);}
 .wide .wc-room{left:calc(var(--u)*70);}
@@ -713,3 +713,29 @@ html.k-kb .wp-dipt,html.k-kb .wp-pips{display:none;}
 .tall.squat .wc-pod .wc-guy{width:min(calc(var(--u)*20),calc(var(--u)*46/var(--w)));}
 /* four answers on a wide screen: narrower crackers, so the last three keep their words big when they come forward */
 .wide:not(.short) .wc-grid.g4{padding-left:calc(var(--u)*17);padding-right:calc(var(--u)*17);box-sizing:border-box;}
+
+/* ── The votes still to come, nameless: an empty place for each, and a slice in it once it is in ── */
+.wc-bal{position:relative;display:block;flex:none;width:min(calc(var(--u)*7),calc(var(--u)*(118/var(--v) - 1.4)));aspect-ratio:1;border-radius:22%;border:calc(var(--u)*.34) dashed color-mix(in srgb,var(--ink) 62%,transparent);}
+.wc-bal svg{display:block;width:100%;height:100%;opacity:0;}
+.wc-bal.in{border-color:transparent;}.wc-bal.in svg{opacity:1;}
+.wc-bal.thrown{opacity:0;transition:opacity .1s;}.wc-bal.zz{opacity:.45;transform:scale(.86);transition:.3s;}
+.wc-foot.bal{align-items:center;bottom:calc(var(--u)*2.6);gap:calc(var(--u)*1.4);}
+.tall .wc-foot.bal{gap:calc(var(--u)*.9);}.tall .wc-bal{width:min(calc(var(--u)*4.6),calc(var(--u)*(40/var(--v) - .9)));}
+.wc-match:not(.voting):not(.tallied) .wc-foot.bal{opacity:0;}
+.wc-match .wc-sl span{visibility:hidden;}.wc-match .wc-sl.named span{visibility:visible;}
+
+/* ── The door: the address on a line of its own, as wide as the code above it ── */
+.wc-door .cz-addr{font:900 calc(var(--u)*4.6)/1 var(--txt);color:var(--pap);text-align:center;margin-top:calc(var(--u)*-.2);}
+.wide .wc-lobby .wc-door{gap:calc(var(--u)*2.5);}
+.wide .wc-lobby .wc-q{width:calc(var(--u)*30);}
+.wide .wc-lobby .wc-scan{justify-content:center;gap:calc(var(--u)*3.4);}
+.wide .wc-lobby .wc-scan2{align-items:center;gap:calc(var(--u)*2.4);}
+.tall .wc-door .cz-addr{font-size:calc(var(--u)*3.7);}
+.tall:not(.squat) .wc-door .wc-q{width:calc(var(--u)*25);}.tall:not(.squat) .wc-door{gap:calc(var(--u)*2.6);}.tall:not(.squat) .wc-scan{justify-content:center;align-items:center;}
+/* (the matchups so far: one column for up to seven, two as long as each other for eight, filled side by side) */
+.wc-num{display:grid;grid-template-columns:repeat(var(--c,1),auto);max-height:none;}.tall .wc-num{display:none;}
+.wide .wc-match .wc-num{left:calc(var(--u)*1.3);gap:calc(var(--u)*.6);}.wide .wc-num i{width:calc(var(--u)*2);height:calc(var(--u)*2);}
+.wide .wc-dip:has(:is(.g7,.g8,.g9,.g10,.g11,.g12)) .wc-host{width:calc(var(--u)*10);}
+.wide :is(.wc-grid.g7,.wc-grid.g8,.wc-grid.g9,.wc-grid.g10,.wc-grid.g11,.wc-grid.g12){bottom:calc(var(--u)*13.2);}
+/* (a long answer stands clear of the holes in the cracker) */
+.wp-ans:has(.lw) .bg{background:#f7cc78;}

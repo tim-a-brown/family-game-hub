@@ -7,7 +7,7 @@
 //   D_ALL: [[setup, punchlines…], …] for the Big Dip
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('../couch/core.js'), require('./data.js')); else root.WiseCore = make(root.CouchCore, root.WISE_DATA); })(typeof self !== 'undefined' ? self : this, function (C, D) {
   'use strict';
-  var POT = 1000, WIN = 100, SWEEP = 250, DIP = 3000, MAXLEN = 70;
+  var POT = 1000, WIN = 100, SWEEP = 250, DIP = 3000, MAXLEN = 90;
   // (what goes with anything, for a full table of computer players at the Big Dip)
   var SPARE = ['Geese', 'My mother, again', 'Somehow, soup', 'Two raccoons in a coat', 'Ask me after lunch', 'A very confident pigeon', 'Whatever Gary did', 'Forty feet of yarn', 'Just the lid', 'Not in front of the ham'];
   function reading(s) { return Math.min(5200, 900 + String(s || '').length * 48); }

@@ -1,4 +1,4 @@
-/* Weigh Off: an old strongman's workshop. Cobalt, violet and raspberry, brass and cream, navy ink; everything in --u (couch.js) */
+/* Weigh In: an old strongman's workshop. Cobalt, violet and raspberry, brass and cream, navy ink; everything in --u (couch.js) */
 /* Fredoka for headlines, a narrower Fredoka for names and points, and Itim for the clues people write (Tim picked sheet 16, 2026-12-31) */
 @font-face{font-family:WeighD;src:url(../../fonts/fredoka.woff2) format('woff2');font-weight:700;size-adjust:116%;ascent-override:95%;descent-override:25%;line-gap-override:0%;font-display:swap;}
 @font-face{font-family:WeighT;src:url(../../fonts/fredoka.woff2) format('woff2');font-weight:600;font-stretch:80%;size-adjust:95.5%;ascent-override:95%;descent-override:25%;line-gap-override:0%;font-display:swap;}
@@ -709,3 +709,25 @@ html.k-kb .cp.sp .cp-q{font-size:1.35rem;}
 .wide .hs-up > b{font-size:min(calc(var(--u)*4.4),28cqw);}.tall .hs-up > b{font-size:min(calc(var(--u)*2.7),27cqw);}
 /* The weights keep their hands to themselves: they come out when a weight has something to say with them */
 .hv-a{animation:wohand .42s cubic-bezier(.3,1.7,.5,1) both;}@keyframes wohand{from{transform:scale(0);}to{transform:none;}}
+
+/* ── Guessing on a phone: the button carries the notch it locks in, and the weight stays hung after it ── */
+.sp-go{gap:9px;}
+.sp-pl{display:block;height:38px;width:40px;flex:none;}
+.sp-pl:empty{border-radius:9px;border:2.5px dashed currentColor;opacity:.5;height:34px;width:34px;}
+.sp-pl svg{display:block;width:100%;height:100%;overflow:visible;}
+.sp-tip{position:absolute;left:52%;top:62%;width:44%;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(44,42,85,.35));}
+.sp-tip svg{display:block;width:100%;animation:none !important;}
+.sp-sc.mv .sp-tip,.sp-sc:not(.drag) .sp-tip{display:none;}
+.sp-sc.drag:not(.mv) .sp-w{animation:spshow 3.2s cubic-bezier(.5,0,.4,1) infinite;}
+@keyframes spshow{0%,12%,100%{translate:0;}34%{translate:120% 0;}68%{translate:-120% 0;}}
+.cp.sp-in{max-width:640px;}
+.sp-in .cp-char{width:min(30vw,16vh,130px);}
+.sp-set{width:100%;pointer-events:none;}
+.sp-lock{position:absolute;right:-26%;bottom:-8%;width:44%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#fcc54f;border:2px solid var(--ink);color:var(--ink);}
+.sp-lock .ico{width:62%;height:62%;}
+.sp-go .sp-pl{font-style:normal;}.sp-go .sp-pl text{font-style:normal;}
+@media (max-width:360px){.cp.sp.sp-draw .sp-ends:not(.up) span,.cp.sp.sp-draw .sp-ends:not(.up) span:last-child{flex:0 1 auto;min-width:0;max-width:40%;font-size:1rem;padding:4px 8px;}.sp-draw .dp-paper{width:min(100%,calc((100dvh - 345px)*1.333));}}
+/* A short phone on its side has no room for the whole beam while a clue is written: the little row of notches stands in for it */
+@media (orientation:landscape) and (max-height:520px){.cp.sp.cp-write .sp-sc{display:none;}.cp.sp.cp-write .sp-bar{display:block;}.cp.sp.cp-write .sp-ends{align-items:center;margin:0;}.cp.sp.cp-write{gap:8px;padding-top:6px;padding-bottom:10px;}.cp.sp.cp-write .cp-look{min-height:96px;}.cp.sp.sp-draw{--dh:58px;}}
+@media (orientation:landscape) and (min-height:521px){.cp.sp.sp-draw{--dh:256px;}}
+@media (max-width:360px){.sp-draw .dp-paper{width:min(100%,calc((100dvh - 372px)*1.333));}}

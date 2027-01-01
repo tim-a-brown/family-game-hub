@@ -59,7 +59,7 @@
     A: { ch: 'C C F C D7 G7 C G7', parts: [['tuba', 'oom', .85, 2], ['marimba', 'off', .4, 4]], mel: [['kazoo', 'G4 . C5 . E5_ . D5 C5 | G5_ . E5 . C5 . . . | A4 . C5 . F5_ . E5 D5 | E5 . G5 . E5 . . . | F#5_ . D5 . A4 . C5 . | B4 . D5 . G5 . F5 . | E5_ . G5 . C5_ . . . | . . . . G4 . B4 .', .7]] },
     B: { ch: 'F F#dim C A7 D7 G7 C C', parts: [['tuba', 'oom', .85, 2], ['clav', 'chop', .26, 4], ['bell', 'drip', .2, 4]], mel: [['kazoo', 'A5_ . F5 . C5 . . . | A5_ . F#5 . D#5 . . . | G5_ . E5 . C5 . E5 . | C#5 . E5 . A5 . G5 . | F#5 . A5 . F#5 . D5 . | F5 . D5 . B4 . G4 . | C5 . E5 . G5 . E5 . | C5_ . . . . . . .', .7]] } } });
 
-  // ═══ Weigh Off: a very small brass band, and a music box for thinking ═══
+  // ═══ Weigh In: a very small brass band, and a music box for thinking ═══
   var MARCH = [['kick', 'x . . . x . . .', .5], ['snare', '. . x . . . x x', .38], ['hat', 'x x x x x x x x', .4]];
   song('wo_lobby', { bpm: 140, swing: .12, order: 'A A B A', dr: MARCH, sec: {
     A: { ch: 'F Dm Gm C7 F Dm C7 F', parts: [['tuba', 'oom', .85, 2], ['organ', 'off', .34, 4]], mel: [['marimba', 'F5 E5 F5 G5 A5 . C6 . | A5 . F5 . D5 . . . | Bb5 A5 G5 A5 Bb5 . D6 . | C6 . Bb5 . G5 . E5 . | F5 E5 F5 G5 A5 . C6 . | D6 . C6 . A5 . F5 . | G5 . E5 . C5 . E5 . | F5 . . . . . . .', .55]] },

@@ -1668,9 +1668,9 @@ Underlying principles for everything:
 - **The board and card are drawn after Tim's reference photos** (what is printed on the game keeps its look): a white watercolor sheet, level 1 a blue quarter circle top left, the numbered circles snaking to an exit arrow (laid out for each screen by `layBoard`/`boardGeo`, every level's pawns clear of the circles over it), glossy pawns in seat colors; the card's three speech bubbles and "Or make up your own question!". Calliope's cards go in `games/mindmeld/questions-hm.js` as `HIVEMIND_CARDS = [{qs: [{q, n, a} x3]}]` (empty until Tim photographs his cards; the house questions are dealt three to a card). The card's comic portrait is left off (Calliope's art, not redrawn).
 - Credit: "Hive Mind was designed by Richard Garfield and is published by Calliope Games. Used with permission." and at How to play's foot "Hive Mind is a trademark of Compound Fun, Inc."
 
-## The couch games: Wisecrackers and Weigh Off (2026-12-30; Tim: "add a quiplash and nonsensory party game knockoff to party games ... really polished, good for TV display, and with great fun, zany animations")
+## The couch games: Wisecrackers and Weigh In (2026-12-30; Tim: "add a quiplash and nonsensory party game knockoff to party games ... really polished, good for TV display, and with great fun, zany animations")
 
-- **What was asked** (Tim, 2026-12-29 and 30): two party games for the TV; Weigh Off has three rounds, always on a
+- **What was asked** (Tim, 2026-12-29 and 30): two party games for the TV; Weigh In has three rounds, always on a
   scale (a written answer, a drawn answer, then two concepts with one drawing between them); "really cool and slick
   transition screens too between rounds as players get ready"; "some good background puzzle music. That's fun with sound
   effects too"; up to 12 players; "a real tactile feeling of all the animations ... well beyond basic animations"; "all the
@@ -1700,7 +1700,7 @@ Underlying principles for everything:
   plate turns over to show a number (`S.plate`). Fine detail belongs on the phones.
 - **Motion** (`juice.js`): what moves has weight. `S.world()` holds bodies (`W.body`, `W.hold`, `.toss`, `.kick`) and
   cords (`W.cord`, kinds `line`, `chain`, and `cheese`) that swing, stretch, and drag; CSS easing is only for small things
-  (`CouchJuice.spring`). Weigh Off: guesses hook onto the notch, matching ones hook
+  (`CouchJuice.spring`). Weigh In: guesses hook onto the notch, matching ones hook
   onto each other, and the line each came up on reels away at once; points come back as a tossed coin.
   Wisecrackers: a vote is a slice thrown at a cracker, still joined to its voter by a string of melted cheese.
 - **The pen** (`couch/ink.js`, `CouchInk(K)`): both games' characters are drawn with it, so they share one finish: `solid()`, `limb()`, `glove()`, `eyes()`, `mouth()`.
@@ -1711,9 +1711,9 @@ Underlying principles for everything:
 - **Their fonts** (Tim picked sheets 1 and 16, 2026-12-31): Fredoka in both, one variable file (`fonts/fredoka.woff2`, weight and width). `WiseD` and `WeighD` are the
   headlines, `WiseT` and `WeighT` (narrower) the rest, and `WeighH` (Itim) is what people write as clues. Each `@font-face` carries a size and line metrics that put capitals
   in the middle of the line, so text needs no nudging; the wordmarks in `logo()` use the same faces.
-- **Weigh Off's two ends** (Tim, 2026-12-31: "format longer clues better") are a pair of signs: one size of type, centered, on two lines at most. On a phone `signs()` in show.js
+- **Weigh In's two ends** (Tim, 2026-12-31: "format longer clues better") are a pair of signs: one size of type, centered, on two lines at most. On a phone `signs()` in show.js
   makes both as wide as the longest line and stands each over its own notch; on the TV `S.fit(..., { mate })` sets the pair in the smaller of the two sizes.
-- **Weigh Off's points** (Tim, 2026-12-31, from two clips he sent: "match the point scale and behavior"): `PAY` in core.js is 1,000 on the notch, 500 beside it, then 350, 200, 150, 100, 50
+- **Weigh In's points** (Tim, 2026-12-31, from two clips he sent: "match the point scale and behavior"): `PAY` in core.js is 1,000 on the notch, 500 beside it, then 350, 200, 150, 100, 50
   and 25; confident doubles the first two and costs 500 anywhere else. `when()` is the one timetable of a reveal, for the show, the phones and the clock: the answer, then the guesses paid
   nearest first, confidence before points. Gold is on the notch, teal is beside it, and everything else is plain, on the strip, the name plates, the phones and in High Scores.
 - **The Big Dip's votes** (Tim, 2026-12-31: "quiplash allows you to vote as many times as you want for an answer instead of gold/silver/bronze"): a tap throws a
@@ -1728,7 +1728,7 @@ Underlying principles for everything:
 - **Wisecrackers' art** (`wisecrackers/art.js`, redrawn 2026-12-31; Tim: "make the wisecrackers graphics more professional and friendly/fun without
   making them busy"): a snack keeps its food color and one or two marks; the player's color is on the sleeves, legs, and sneakers. The set behind stays
   soft (wide low-contrast rays, a faint tile wall), and a beaten cracker's pieces are swept away after two seconds so the names are clear.
-- **Weigh Off's art** (`weighoff/art.js`, redrawn 2026-12-31; Tim: "improve on the walrus and weight designs to make them look more
+- **Weigh In's art** (`weighoff/art.js`, redrawn 2026-12-31; Tim: "improve on the walrus and weight designs to make them look more
   professional too"): one outline weight, light from the top left. `solid()` gives a shape its outline, a rim of light and a shaded far side; `shade()`
   mixes the darker color toward violet, so no color goes gray. Weights have boots and lids, and gloved hands that
   are tucked away at rest: idle, asleep, or `{rest: 1}` for one that hangs or waits with another face (Tim: "give them back hands except when at rest"); `BROW` says which have room for eyebrows.
@@ -1736,7 +1736,7 @@ Underlying principles for everything:
 - **Pops of detail in both party games** (Tim, 2026-12-31, on clips he sent: "fun animations and little pops of detail"): one thing at a
   time, and still while there is something to read. In couch.js: `S.antics(list, {gap, act})` has one player fidget now and then (never while
   the host talks), `S.fling()` sends something small over in an arc, `S.flash()` is a flashbulb behind everything, and `S.burst` knows `coil`,
-  `bolt`, `puff`, and `glint`. Weigh Off: `stomp()`, `nudge()`, `rg.cross`, `spot()`, the belt, and the crown that changes heads. Wisecrackers:
+  `bolt`, `puff`, and `glint`. Weigh In: `stomp()`, `nudge()`, `rg.cross`, `spot()`, the belt, and the crown that changes heads. Wisecrackers:
   `jolt()`, `hatToss()`, `butter()` (only where the name and the points leave it room), and the crack. All of it is off with reduced motion.
 - **What every notch pays** (Tim, 2026-12-31: "when the correct answer is revealed, show all of the scoring that each answer
   gets along the scale"): the moment the answer is known a strip unrolls along the top of the beam from the answer outward
@@ -1756,7 +1756,7 @@ Underlying principles for everything:
 - **The robots** (Tim, 2026-12-31: "should there be difficulties for the weigh in and wisecrackers ai?", then "build the robot
   changes too"): each keeps how it plays in `players[i].lv`, set in the setup's Who card (`robot: true, each: true`), one by one or
   all together, and the lobby shows it as the same face on the TV and the phones (`Couch.wit`). One the captain adds gets what
-  the setup gave all of them (`lvAt`). Weigh Off has the four skills (`SKILL` in its core: how far a guess strays and when it
+  the setup gave all of them (`lvAt`). Weigh In has the four skills (`SKILL` in its core: how well it reads a clue and when it
   bets); their clues are as good at every skill, since a bad clue would spoil the round for people. Wisecrackers has senses of humor
   instead, Dry, Silly, and Puns, with faces of their own (`BOT_WIT` in kit.js), and starts on Mixed (`deal: 'mix'`: the option's
   others dealt out in turn). Every punchline in data.js is marked with its kind (`=` dry, `+` silly, `~` a pun), every setup has
@@ -1777,6 +1777,27 @@ Underlying principles for everything:
   answer's letters sit in the exact middle of the cracker's face (`.ck-t` makes up for each font's own offset), votes run in one
   row centered along the bottom edge, and a short last row of anything stands in the middle: crackers by `cols()`, people by
   `S.even(box)`, which also splits them into rows as equal as they go.
+- **Weigh In was Weigh Off** until 2026-12-31 (Tim: "rename weigh off to weigh in"). Everything people see or hear says Weigh In; the
+  id, file names, keys, and history stay `weighoff`, so old links and saved games still work.
+- **The robots are never tipped off** (Tim, 2026-12-31: "confirm that the ai isn't tipped off to the correct value on the scale from
+  human players"; until then every guess of theirs started from the real notch). `bot()` hands `hunch()` only the question, the two
+  ends, and the clue's words, `weighoff/reader.js` rates the words, and a drawing it can't see is a blind guess. The sim fails if a robot looks at
+  the notch. Secret notches are independent draws from the device's cryptographic random numbers, all ten alike (`aSpot`), and the robots'
+  written clues are picked by weight so theirs come up evenly too (`aHint`).
+- **The clock waits for the phones** (Tim, 2026-12-31: "sometimes the voting players don't get the option to respond ... as soon as
+  the timer starts"): `G.hold` stands a scene still at its full time until every phone that has to answer says its buttons are up
+  (`{t: 'up'}`), four seconds at most. The clock, its ticking, and every phone's own countdown (`.cp-time`) run only in a scene people answer in (`waits`).
+- **Two presses to send** (Tim, 2026-12-31: "do a confirmation on phones when submitting to avoid accidental submissions"): Done
+  shows the whole answer on its card, or the drawing with the pens away, and Send it sends; the pencil goes back. What is written or
+  drawn so far is sent as a draft all along, so nothing is lost when the time runs out or a phone drops off. Answers can be 90 characters in
+  Wisecrackers and 80 in Weigh In. A guess locks in with one press on a button that carries its notch.
+- **Who wrote it stays a secret** (Tim, 2026-12-31: "it removes mystery on whose answers we're voting on"): in a matchup the show has
+  an unnamed slice for each vote to come (`.wc-bal`), never the voters, because whoever isn't voting wrote one of the two. The
+  faces on the slices turn up with the writers (`by()`).
+- **The dots for what is left to vote on** (Tim, 2026-12-31: "the dots that tell me how many more responses there are to vote on"): one
+  column for up to seven matchups, two of four for eight (`--c`), never a full column and a straggler. Nine players or more have six matchups at most.
+- **The join address** is one line on every show (`Couch.addr()`), on a row of its own under the code in Wisecrackers. A TV that reports a small screen still gets the TV layout.
+- **More from the hosts** (Tim, 2026-12-31: "triple the banter quotes", with longer gaps): lines without a clip live in `WAIT` in lines.js and are said in the bubble only.
 - **Checks**: `node scripts/couch-sim.js` plays about 1,900 whole games of both with every table size, then prints how
   each skill guesses and how often a robot found a line of its own kind.
   `window.__couch` is the test hook (`tv`, `each`, `one`, `act`, `advance`, `hold`). TV keys: M mute, V the announcer, P pause, F full
