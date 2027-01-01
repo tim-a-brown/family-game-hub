@@ -1304,6 +1304,21 @@ Underlying principles for everything:
   player reads while typing is marked `data-osk-view` around the box (it stays in view above the keyboard), and a
   helper beside it that should not put the keyboard away (Mad Libs' ideas, Ranker's note) `data-osk-keep`. Desktops keep their keyboard, and a real key pressed on an iPad's keyboard case puts the
   screen keyboard away for the visit.
+- **Swipe typing and the spacebar as a trackpad** (Tim, 2026-12-31: "have the in-game keyboard work as a swipe typer,
+  and also that tap and hold on the spacebar moves the cursor within a word"). In `KitOsk` (kit.js): a tap types as the
+  finger lands, as before; a lone finger that leaves its key by more than a roll (over 1.25 keys, or 0.9 after 150 ms)
+  is a swipe, and as it lifts the word takes the place of that first letter in one `input` event. A second finger landing
+  makes the first one a tap for good. Spaces and capitals follow the iPhone: a space before the word, none after it, and
+  a letter tapped next starts a new word; delete takes the whole word back. Up to three other likely words sit in a strip
+  (`.k-osk-sug`) that opens over the keys with the first swipe, growing upward (left out on a screen under 350 tall).
+  The matching is `osk-swipe.js` and its 38,000 words `data/swipe-words.js` (built by `scripts/build-swipe-words.py`),
+  loaded 350 ms after the keyboard opens for a box that takes words; nothing typed is kept or sent. Players' names, game
+  names and unusual words visible on the page are added, never a word that is hidden. A box says `data-osk-swipe="off"`
+  where a slide through known letters would find the word (Hangman's Solve it), and `"plain"` for the word with no others
+  offered (Riddles); codes, initials, PINs, numbers, emails and links never swipe. **A new game where the typed word is
+  the puzzle sets one of them.** `scripts/swipe-sim.js` measures the matching over made-up slides: run it before and after
+  any change to it. Holding space 380 ms blanks the keys (`.k-osk-tp`) and the slide moves the caret, measured on a copy of
+  the box (`stops`), with a gold caret (`.k-osk-car`) drawn over the page; space itself is typed as the finger lifts.
 - **Every game is in Night glass** (the sweep of 2026-11-14, every game page, its own folder and history view). The line
   between what a game keeps and what follows the look: **anything that would be printed on the physical game keeps its own
   type and look** (a show's logo, words printed on a felt, card faces, dice, a pinball playfield, slot reels, an arcade

@@ -590,7 +590,7 @@ body.lastlife::before{opacity:.5;animation:redpulse .64s ease-out infinite;}
   }
   function solveSheet() {
     var W = S.W; if (!W || W.over || busy) return;
-    var inp = el('input', { class: 'input solve-in', maxlength: 30, placeholder: 'Type the whole answer', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', 'data-osk': 'letters' }), s;
+    var inp = el('input', { class: 'input solve-in', maxlength: 30, placeholder: 'Type the whole answer', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', 'data-osk': 'letters', 'data-osk-swipe': 'off' }), s;   // (a slide through the letters that show would find the word)
     function go() {
       var v = inp.value.toUpperCase().replace(/[^A-Z ]/g, '').replace(/\s+/g, ' ').trim();
       if (!v) return;
