@@ -11,12 +11,15 @@
   var KEY = 'couch_voice_dev', HEARD = 'couch_heard_dev', gid = '', said = {}, heard = null, raw = {}, now = null, tries = 0;
   function id(t) { var h = 0x811c9dc5, i; for (i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return ((h >>> 0) % 60466176).toString(36); }
   function off() { try { return localStorage.getItem(KEY) === '0'; } catch (e) { return false; } }
-  function pool(keys) { var L = window.CouchLines || {}, l = []; [].concat(keys).forEach(function (k) { l = l.concat((L[gid] || {})[k] || [], (L.all || {})[k] || []); }); return l; }
+  function pool(keys) { var L = window.CouchLines || {}, l = []; [].concat(keys).forEach(function (k) { l = l.concat((L[gid] || {})[k] || [], (L.all || {})[k] || []); }); [].concat(keys).forEach(function (k) { l = l.concat(((L.wait || {})[gid] || {})[k] || []); }); return l; }
+  // the lines nobody has recorded yet (lines.js WAIT): said in the bubble only, so about one in four, unless nothing is heard anyway
+  var mute = null; function waits(t) { if (!mute) { mute = {}; var W = (window.CouchLines || {}).wait || {}; Object.keys(W).forEach(function (g) { Object.keys(W[g]).forEach(function (k) { W[g][k].forEach(function (x) { mute[x] = 1; }); }); }); } return !!mute[t]; }
   function when() { if (!heard) { try { heard = JSON.parse(localStorage.getItem(HEARD) || '{}'); } catch (e) { heard = {}; } } return heard; }
   // Never the same line twice in a game (with none left, nothing is said); between games, the ones heard longest ago come first
   function pick(keys) {
     var l = pool(keys), W = when(); if (!l.length) return '';
     var f = l.filter(function (t) { return !said[t]; }); if (!f.length) return '';
+    if (!off()) { var some = Math.random() < .25, g = f.filter(function (t) { return waits(t) === some; }); if (g.length) f = g; }
     f = f.map(function (t) { return [t, W[id(t)] || 0, Math.random()]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2]; }).slice(0, Math.max(3, Math.ceil(f.length / 2)));
     return f[Math.floor(Math.random() * f.length)][0];
   }
@@ -31,7 +34,7 @@
     o = o || {}; if (left() > 250) { if (o.filler) return false; if (!o.cut) { var my = ++turn; setTimeout(function () { if (my === turn) say(keys, o, show); }, left() + 160); return true; } } turn++;
     var t = o.i != null ? pool(keys)[o.i] : pick(keys); if (!t || (o.ok && !o.ok())) return false; stop(); note(t); var me = now = { t: t, end: Date.now() + est(t), src: null }, shown = false;
     function up(ms) { if (shown || now !== me) return; shown = true; me.end = Date.now() + ms; show(t, ms); }
-    if (off() || !window.CouchSound || CouchSound.muted() || !CouchSound.ok()) { up(est(t)); return true; }
+    if (off() || waits(t) || !window.CouchSound || CouchSound.muted() || !CouchSound.ok()) { up(est(t)); return true; }
     setTimeout(function () { up(est(t)); }, 450);   // (a clip that is late is not waited for)
     get(t).then(function (b) { if (!b || shown || now !== me) return null; return CouchSound.voice(b.slice(0), function () { return !shown && now === me; }); }).then(function (v) { if (!v) return up(est(t)); me.src = v.src; up(v.ms + 60); }).catch(function () { up(est(t)); });
     return true;

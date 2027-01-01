@@ -1,11 +1,11 @@
-// Weigh Off: the drawings computer players hand in. CouchDoodles.make('what,spot,seed') -> strokes in the same text a
+// Weigh In: the drawings computer players hand in. CouchDoodles.make('what,spot,seed') -> strokes in the same text a
 // person's drawing is (couch.js, Drawings: "ink,nib,x,y,…" joined by ";", 1000 by 750). t = spot / 100 is how far from the
 // nose's idea to the tail's, and it shows: a tidier or a wilder hairdo, a cat that is a little or almost entirely a teapot.
 (function () {
   'use strict';
   var INK = 0, RED = 1, ORA = 2, YEL = 3, GRN = 4, BLU = 5, PUR = 6, PNK = 7, BRN = 8, WHT = 9;
   function make(key) {
-    var a = String(key).split(','), t = Math.max(0, Math.min(1, (+a[1] || 0) / 100)), S = (+a[2] || 1) * 7919 + 13, out = [];
+    var a = String(key).split(','), t = Math.max(0, Math.min(1, (+a[1] || 0) / 100)), S = (+a[2] || 1) * 7919 + 13, out = [], fill = {};
     function rnd() { S = (S * 1103515245 + 12345) % 2147483648; return S / 2147483648; }
     function j(n) { return (rnd() - .5) * 2 * n; }
     function mix(p, q) { return p + (q - p) * t; }
@@ -14,8 +14,8 @@
     function E(c, w, x, y, rx, ry, a0, a1, wob) { var P = [], n = Math.max(8, Math.round((rx + ry) / 12)), i, A0 = a0 == null ? -1.7 : a0, A1 = a1 == null ? 4.75 : a1; for (i = 0; i <= n; i++) { var g = A0 + (A1 - A0) * i / n; P.push([x + Math.cos(g) * rx, y + Math.sin(g) * ry]); } curve(c, w, P, wob); }
     function curve(c, w, P, wob) { var o = [c, w]; wob = wob == null ? 4 : wob; P.forEach(function (p) { o.push(Math.round(p[0] + j(wob)), Math.round(p[1] + j(wob))); }); out.push(o.join(',')); }
     // colored in, by scribbling back and forth
-    function fillE(c, x, y, rx, ry) { var o = [c, 2], k, n = Math.ceil(2 * ry / 27), s = 1; for (k = 0; k <= n; k++) { var yy = y - ry * .86 + k * ry * 1.72 / Math.max(1, n), h = rx * .92 * Math.sqrt(Math.max(.02, 1 - Math.pow((yy - y) / ry, 2))) - 8; o.push(Math.round(x - s * h + j(5)), Math.round(yy + j(4)), Math.round(x + s * h + j(5)), Math.round(yy + 8 + j(4))); s = -s; } out.push(o.join(',')); }
-    function fillR(c, x, y, w, h) { var o = [c, 2], k, n = Math.ceil((h - 34) / 27), s = 0; for (k = 0; k <= n; k++) { var yy = y + 18 + k * (h - 36) / Math.max(1, n); o.push(Math.round(x + (s ? w - 18 : 18) + j(4)), Math.round(yy + j(3)), Math.round(x + (s ? 18 : w - 18) + j(4)), Math.round(yy + 6 + j(3))); s = 1 - s; } out.push(o.join(',')); }
+    function fillE(c, x, y, rx, ry) { var o = [c, 2], k, n = Math.ceil(2 * ry / 27), s = 1; for (k = 0; k <= n; k++) { var yy = y - ry * .86 + k * ry * 1.72 / Math.max(1, n), h = rx * .92 * Math.sqrt(Math.max(.02, 1 - Math.pow((yy - y) / ry, 2))) - 8; o.push(Math.round(x - s * h + j(5)), Math.round(yy + j(4)), Math.round(x + s * h + j(5)), Math.round(yy + 8 + j(4))); s = -s; } fill[out.length] = 1; out.push(o.join(',')); }
+    function fillR(c, x, y, w, h) { var o = [c, 2], k, n = Math.ceil((h - 34) / 27), s = 0; for (k = 0; k <= n; k++) { var yy = y + 18 + k * (h - 36) / Math.max(1, n); o.push(Math.round(x + (s ? w - 18 : 18) + j(4)), Math.round(yy + j(3)), Math.round(x + (s ? 18 : w - 18) + j(4)), Math.round(yy + 6 + j(3))); s = 1 - s; } fill[out.length] = 1; out.push(o.join(',')); }
     function R(c, w, x, y, ww, h, wob) { L(c, w, [[x, y], [x + ww, y], [x + ww, y + h], [x, y + h], [x, y - 4]], wob); }
     function dot(c, w, x, y) { L(c, w, [[x, y]], 0); }
     function eyes(x, y, d, r, big) { E(INK, 0, x - d, y, r, r * (big || 1)); E(INK, 0, x + d, y, r, r * (big || 1)); dot(INK, 1, x - d + 3, y + 3); dot(INK, 1, x + d + 3, y + 3); }
@@ -143,7 +143,27 @@
       }
     };
     try { (W[a[0]] || W.face)(); } catch (e) { console.error(e); }
-    return out.join(';').replace(/-\d+/g, '0');
+    return mess().join(';');
+
+    // Nobody draws like that with a finger on a phone against the clock (Tim, 2026-12-31: "be messier with the bot drawings"). So the
+    // whole sheet leans and squashes a little, lines wander, miss where they started or are gone over twice, the coloring in
+    // runs out early and outside the lines, and now and then something is scribbled out. Small parts move least, so a face
+    // is still a face and it still shows how far along the scale it is
+    function mess() {
+      var R = [], lean = j(.15), sx = .88 + rnd() * .18, sy = .86 + rnd() * .18, sh = j(.1), ox = j(26), oy = j(16);
+      function put(c, w, P) { var q = [c, w]; P.forEach(function (p) { var x = (p[0] - 500) * sx + (p[1] - 390) * sh, y = (p[1] - 390) * sy; q.push(Math.max(8, Math.min(992, Math.round(500 + ox + x * Math.cos(lean) - y * Math.sin(lean)))), Math.max(8, Math.min(742, Math.round(385 + oy + x * Math.sin(lean) + y * Math.cos(lean))))); }); R.push(q.join(',')); }
+      function wander(P, d, k) { var A = Math.min(20, 3 + d * .052) * k, f = .5 + rnd() * .5, h = rnd() * 7, g = rnd() * 7, off = Math.min(13, 2 + d * .03) * k, dx = j(off), dy = j(off); return P.map(function (p, n) { return [p[0] + dx + Math.sin(n * f + h) * A + j(1.5), p[1] + dy + Math.cos(n * f * .8 + g) * A + j(1.5)]; }); }
+      out.forEach(function (str, n) {
+        var q = str.split(',').map(Number), P = [], i, x0 = 1e4, x1 = -1e4, y0 = 1e4, y1 = -1e4; for (i = 2; i < q.length; i += 2) { P.push([q[i], q[i + 1]]); x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
+        var d = Math.hypot(x1 - x0, y1 - y0), cx = (x0 + x1) / 2; if (P.length < 3) { var mx = j(5), my = j(5); put(q[0], q[1], P.map(function (p) { return [p[0] + mx, p[1] + my]; })); return; }
+        if (fill[n]) { var tilt = j(.3), far = d > 150 ? 1 : .3, keep = d > 150 ? Math.ceil(P.length * (.74 + rnd() * .26)) : P.length; put(q[0], q[1], P.slice(0, keep).map(function (p) { var z = 1 + far * (rnd() * .42 - .22); return [cx + (p[0] - cx) * z, p[1] + (p[0] - cx) * tilt * far * .6 + j(7 * far)]; })); return; }
+        var shut = P.length > 7 && Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 26 + d * .1, L1 = wander(P, d, 1);
+        if (shut && d > 90) { if (rnd() < .5) L1 = L1.slice(0, L1.length - 1 - Math.floor(rnd() * L1.length * .09)); else L1 = L1.concat(wander(P.slice(0, 3 + Math.floor(rnd() * 3)), d, 1.5)); }   // (it stops short, or runs on past where it began)
+        put(q[0], q[1], L1); if (d > 170 && q[1] < 2 && rnd() < .3) put(q[0], q[1], wander(P.slice(0, Math.ceil(P.length * (.45 + rnd() * .5))), d, 1.3));
+      });
+      if (rnd() < .2) { var bx = rnd() < .5 ? 90 + rnd() * 70 : 850 + rnd() * 70, by = rnd() < .5 ? 110 + rnd() * 90 : 560 + rnd() * 90, B = [], m; var bw = 20 + rnd() * 34; for (m = 0; m < 19; m++) B.push([bx + (m % 2 ? 1 : -1) * bw * (.5 + rnd() * .9) + m * 2, by + j(bw * .8)]); put(rnd() < .6 ? INK : Math.floor(rnd() * 8), 1, B); }   // (a start that went wrong)
+      return R;
+    }
   }
   window.CouchDoodles = { make: make, ids: ['monster', 'house', 'sandwich', 'hair', 'face', 'cloud', 'snowman', 'cactus', 'cake', 'tower', 'spider', 'fish', 'catpot', 'snowcactus', 'fishbike', 'robohouse', 'duckboat', 'bugbus', 'owlclock', 'spiderlamp'] };
 })();

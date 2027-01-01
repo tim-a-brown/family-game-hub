@@ -261,7 +261,7 @@ var Cards = (function () {
     '.spad thead th{font-family:var(--hand);font-weight:400;font-size:1.15rem;color:var(--text-2);border-bottom:1px solid color-mix(in srgb,var(--text) 22%,transparent);line-height:1.05;text-wrap:balance;}',   // (a team, Player 2 & Player 4, takes two lines instead of being cut)
     '.spad th.rn{width:44px;font-family:var(--font);font-size:.74rem;font-weight:700;color:var(--text-3);}',
     '.spad td{font-family:var(--hand);font-size:1.4rem;color:var(--text);border-left:1px solid var(--gl-line);}',
-    '.spad td small{display:block;font-size:.8rem;line-height:1;color:var(--text-3);margin-top:-4px;}',
+    '.spad td small{display:block;font-size:.8rem;line-height:1;color:var(--text-3);margin-top:-4px;}.spad.crowd td small{white-space:nowrap;letter-spacing:-.01em;}',
     '.spad td.neg{color:var(--bad-ink);}',
     '.spad tbody tr{cursor:pointer;}',
     '.spad tbody tr:active{background:var(--gl-2);}',
@@ -271,6 +271,11 @@ var Cards = (function () {
     '.spad tfoot td{font-size:1.8rem;}',
     '.spad tfoot td.lead{background:color-mix(in srgb,var(--lit) 16%,transparent);color:var(--lit-ink);}',
     '.spad .goal{padding:8px 14px;font-family:var(--hand);font-size:1.05rem;color:var(--text-3);text-align:center;}',
+    // who's playing (the corner), someone who isn't in a round, and the score a late player joined with
+    '.spad-who{display:grid;place-items:center;width:34px;height:34px;margin:0 auto;padding:0;border:0;border-radius:10px;background:var(--gl-3);color:var(--text);box-shadow:inset 0 0 0 1px var(--gl-line);cursor:pointer;}.spad-who .ico{width:19px;height:19px;}.spad-who:active{transform:scale(.92);}',
+    '.spad td.rest{color:var(--text-3);vertical-align:middle;}.spad td.rest .sp-tg{flex-direction:column;border-style:dashed;min-height:48px;}',
+    '.spad td.from{color:var(--text-3);font-style:italic;}',
+    '.spad-slide{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}.spad-slide th.rn{position:sticky;left:0;z-index:2;background:color-mix(in srgb,var(--bg) 88%,var(--text));}',
     '.spad-empty{padding:26px 16px;text-align:center;font-family:var(--hand);font-size:1.25rem;color:var(--text-3);}',
     '.spad-acts{display:flex;gap:10px;margin-top:14px;}',
     '.spad-acts .btn-lg{flex:1;white-space:nowrap;}',
@@ -632,10 +637,24 @@ var Cards = (function () {
 //                done(scores, extra)  write the round in (adds or replaces)
 //                draft() / draft(obj)  the unlocked new round, kept across
 //                                 reloads (null while fixing or for another round)
+//                away(i)    player i isn't in this round (joined later, or sat it out):
+//                rest(i)    the cell to put in their place; leave them out of the checks
 //              }
 //   onLock(ctx)   the lock / save button was tapped: check, then ctx.done(…)
 //   lockLabel     'Lock round' (followed by the number), or fn(ctx) -> text
 //   afterRender(ctx)  after each render with open rows
+//
+//   seats:    who's playing can change mid-game (entryRows pages): the people in the sheet's corner open Kit.seats. {
+//     min, max        how many can be in (max a number or fn(begun))
+//     begun()         something is already written for the open round: whoever joins now waits for the next one
+//     level(S, t, list)  optional: what a late player starts with, from the players in list and the totals t: {start, ...}
+//                     kept on their side (default: level with last place)
+//     names(list, was)  the sides as they now sit, and as they sat: the page saves its own setup and starts its pad again
+//     draft(move, m)  the page's own unlocked entry: move(array, blank) gives an array with an entry a side in the new
+//                     order (m: where each side sat; null when it is only being read)
+//     keys            the page's own localStorage keys, so Undo can put them back }
+//   A side can hold color, start (the score they joined with) and wait (not in the open round); a round can hold id and
+//   away ([bool] a side). A round someone sat out scores nothing, or the round's highest score where the lowest total wins.
 //
 //   Old way (pop-up, still works for pages without entryRows):
 //   form(ctx)  builds the round-entry UI in a sheet. ctx = {sides, round,
@@ -656,9 +675,92 @@ function Scorepad(host, o) {
   }
   function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} if (!S.over) Kit.resume.set(S.rounds.length ? 'Round ' + (S.rounds.length + 1) : 'Ready', { keys: [SAVE, DRAFT] }); }
   function dropDraft() { try { localStorage.removeItem(DRAFT); } catch (e) {} }
-  function clear() { try { localStorage.removeItem(SAVE); } catch (e) {} dropDraft(); Kit.resume.clear(); }
+  function clear() { PAST.length = 0; try { localStorage.removeItem(SAVE); } catch (e) {} dropDraft(); Kit.resume.clear(); }
+  // ── Who's playing, mid-game (o.seats) ──
+  var PAST = Scorepad.past = Scorepad.past || [];   // (changes of seats Undo can take back, until the next round is written)
+  function hue(i) { return S.sides[i].color || Kit.color(i); }
+  function lead0(i) { for (var k = 0; k < S.rounds.length; k++) { var r = S.rounds[k]; if (!(r.away && r.away[i])) return k; } return S.rounds.length; }   // (rounds before their first)
+  function late(i) { return S.sides[i].start != null && lead0(i) === S.rounds.length; }   // (joined, and hasn't played a round yet)
+  function level(i) {
+    var t = totals(), list = S.sides.map(function (x, k) { return k; }).filter(function (k) { return k !== i && !late(k); }), v;
+    if (o.seats.level) v = o.seats.level(S, t, list);
+    else v = { start: !S.rounds.length || !list.length ? 0 : Math[o.lowWins ? 'max' : 'min'].apply(null, list.map(function (k) { return t[k]; })) };
+    Object.keys(v).forEach(function (k) { S.sides[i][k] = v[k]; });
+  }
+  function satOut(scores, away) { var v = scores.filter(function (x, i) { return !away[i] && x != null; }); return o.lowWins && v.length ? Math.max.apply(null, v) : 0; }
+  // a round about to be kept: whoever isn't in it has no score, or the one for sitting out
+  function settle(r, old) {
+    var away = old ? old.away : S.sides.map(function (x) { return !!x.wait; });
+    if (old && old.id) r.id = old.id;
+    if (!away || !away.some(Boolean)) return r;
+    var sat = satOut(r.scores, away);
+    r.scores = r.scores.map(function (v, i) { return !away[i] ? v : old ? (old.scores[i] == null ? null : sat) : late(i) ? null : sat; });
+    if (r.detail) r.detail = r.detail.map(function (v, i) { return away[i] ? '' : v; });
+    r.away = away.slice();
+    return r;
+  }
+  function tidy() { S.sides.forEach(function (x, i) { if (x.start && !x.wait && !lead0(i)) x.start = 0; }); }   // (every round before they joined was deleted)
+  function seats() {
+    var q = o.seats, was = null, ids = S.seq || 0;
+    S.sides.forEach(function (x, i) { x.color = hue(i); });
+    S.rounds.forEach(function (r) { if (!r.id) r.id = ++ids; }); S.seq = ids;
+    S.out = S.out || []; save();
+    var R = { players: S.sides, cur: -1, out: S.out };
+    function begun() { return !!(q.begun && q.begun()); }
+    function change(w) {   // (w: who came back, with what they left behind)
+      var m = S.sides.map(function (x) { return was.indexOf(x); }), n = was.length, bag = w && w.bag;
+      function move(a, blank) { return m.map(function (j) { return j >= 0 ? a[j] : typeof blank === 'function' ? blank() : blank; }); }
+      var dq = w && w.at === S.rounds.length && w.dr || null, di = 0;   // (back in the round they left: what they had written in it too)
+      function moveD(a, blank) { var k = di++; return move(a, dq && dq[k] !== undefined ? dq[k] : blank); }
+      S.rounds.forEach(function (r) {
+        var b = bag && bag[r.id], gone = r.away || was.map(function () { return false; }), sat = satOut(r.scores, gone);
+        r.scores = move(r.scores, b ? b.s : w ? sat : null);
+        if (r.detail) r.detail = move(r.detail, b && b.d || '');
+        if (r.data) Object.keys(r.data).forEach(function (k) { if (Array.isArray(r.data[k]) && r.data[k].length === n) r.data[k] = move(r.data[k], b && b.x && b.x[k] || ''); });
+        r.away = move(gone, b ? b.a : true); if (!r.away.some(Boolean)) delete r.away;
+      });
+      if (q.draft) q.draft(function (a, blank) { return Array.isArray(a) && a.length === n ? moveD(a, blank) : a; }, m);
+      try { var d = JSON.parse(localStorage.getItem(DRAFT)); if (d && d.v) { Object.keys(d.v).forEach(function (k) { if (Array.isArray(d.v[k]) && d.v[k].length === n) d.v[k] = moveD(d.v[k], null); }); if (d.v.out >= 0) d.v.out = m.indexOf(d.v.out); localStorage.setItem(DRAFT, JSON.stringify(d)); } } catch (e) {}
+    }
+    function done() { save(); q.names(S.sides.slice(), was); }
+    Kit.seats.open(R, {
+      got: function () { return 0; }, all: 1, min: q.min, max: function () { return typeof q.max === 'function' ? q.max(begun(), S.rounds.length) : q.max; },
+      before: function () {
+        was = S.sides.slice();
+        var k = {}; [SAVE, DRAFT].concat(q.keys || []).forEach(function (x) { k[x] = localStorage.getItem(x); });
+        PAST.push(k); if (PAST.length > 30) PAST.shift();
+      },
+      moved: function () { change(); done(); },
+      add: function (name, color) {
+        var x = { name: name, color: color, start: 0 }; S.sides.push(x);
+        x.wait = begun(); change(); level(S.sides.length - 1); done();
+      },
+      left: function (w, i) {
+        w.bag = {}; w.at = S.rounds.length; w.dr = [];
+        function note(a) { if (Array.isArray(a) && a.length === was.length) w.dr.push(a[i]); return a; }
+        if (q.draft) q.draft(note, null);
+        try { var d = JSON.parse(localStorage.getItem(DRAFT)); if (d && d.v) Object.keys(d.v).forEach(function (k) { note(d.v[k]); }); } catch (e) {}
+        S.rounds.forEach(function (r) { var x = {}; if (r.data) Object.keys(r.data).forEach(function (k) { if (Array.isArray(r.data[k])) x[k] = r.data[k][i]; }); w.bag[r.id] = { s: r.scores[i], d: r.detail && r.detail[i], a: !!(r.away && r.away[i]), x: x }; });
+        change(); done();
+      },
+      back: function (w, i) {
+        var x = S.sides[i], fresh = x.start != null && !Object.keys(w.bag).some(function (k) { return !w.bag[k].a; });
+        x.wait = begun() && !(w.at === S.rounds.length && !x.wait);
+        change(w);
+        if (fresh) { S.rounds.forEach(function (r) { r.scores[i] = null; }); level(i); }   // (never played a round: they join now)
+        done();
+      },
+      close: function () { if (q.close) q.close(); }
+    });
+  }
+  function restCell(i, editing, idx) {
+    if (editing) { var v = S.rounds[idx].scores[i]; return el('td', { class: 'rest', text: v == null ? '–' : String(v) }); }
+    return el('td', { class: 'rest' }, [el('button', { type: 'button', class: 'sp-tg', 'aria-label': S.sides[i].name + ' plays from round ' + (idx + 2) + '. Tap to play this one', html: Kit.icon('plus') + '<span>Round ' + (idx + 2) + '</span>', onclick: function () {
+      S.sides[i].wait = false; if (late(i)) level(i); Kit.sfx('good'); Kit.haptic('light'); save(); render();
+    } })]);
+  }
   function totals(skip) {
-    var t = S.sides.map(function () { return 0; });
+    var t = S.sides.map(function (x) { return x.start || 0; });
     S.rounds.forEach(function (r, ri) { if (ri !== skip) r.scores.forEach(function (v, i) { t[i] += Number(v) || 0; }); });
     return t;
   }
@@ -668,7 +770,7 @@ function Scorepad(host, o) {
     return t.filter(function (v) { return v === t[best]; }).length > 1 ? -1 : best;
   }
   function isOver(t) {
-    if (o.isOver) return o.isOver(t, S.rounds);
+    if (o.isOver) return o.isOver(t, S.rounds, S.sides);
     if (o.rounds && S.rounds.length >= o.rounds) return true;
     if (o.target != null) return t.some(function (v) { return o.lowWins ? v >= o.target : v >= o.target; });
     return false;
@@ -676,13 +778,16 @@ function Scorepad(host, o) {
   function roundWord(ri) { var l = S.rounds[ri] && S.rounds[ri].label; return /^[a-z]+$/i.test(l || '') ? l.toLowerCase() : 'round ' + (ri + 1); }
 
   function render(justAdded) {
+    var sl = host.querySelector('.spad-slide'), slx = sl ? sl.scrollLeft : 0;
     host.innerHTML = '';
     if (!o.entryRows || editIdx >= S.rounds.length) editIdx = -1;
-    var editing = editIdx >= 0, t = totals(), lead = S.rounds.length ? (o.winner ? o.winner(t, S.rounds) : leader(t)) : -1;
+    var editing = editIdx >= 0, t = totals(), lead = S.rounds.length ? (o.winner ? o.winner(t, S.rounds, S.sides) : leader(t)) : -1;
     var pad = el('div', { class: 'spad' + (editing ? ' fixing' : '') + (S.sides.length >= 5 ? ' many' : '') });
     pad.appendChild(el('div', { class: 'spad-h' }, [el('h2', { text: o.title || (Kit.game() ? Kit.game().name : 'Score') }), el('small', { text: editing ? 'fixing ' + roundWord(editIdx) : S.rounds.length ? 'tap a round to fix it' : '' })]));
-    var tbl = el('table'), hr = el('tr', null, [el('th', { class: 'rn' })]);
-    S.sides.forEach(function (s, i) { hr.appendChild(el('th', { text: s.name, style: { color: Kit.color(i) } })); });
+    var tbl = el('table'), hr = el('tr', null, [el('th', { class: 'rn' }, o.seats && !S.over && !editing ? [el('button', { type: 'button', class: 'spad-who', 'aria-label': 'Who’s playing', html: Kit.icon('users'), onclick: seats })] : [])]);
+    S.sides.forEach(function (s, i) { hr.appendChild(el('th', { text: s.name, style: { color: hue(i) } })); });
+    // (more players than the sheet has room for: wider columns that slide under the round numbers)
+    if (S.sides.length > 8) { pad.classList.add('crowd'); tbl.style.minWidth = (44 + S.sides.length * 51) + 'px'; }
     tbl.appendChild(el('thead', null, [hr]));
     var tb = el('tbody');
     // o.entryRows(ctx): the round being entered (or fixed) is written right on the sheet
@@ -693,10 +798,12 @@ function Scorepad(host, o) {
       ectx = {
         round: idx + 1, index: idx, editing: editing, prev: editing ? S.rounds[editIdx] : null,
         rounds: S.rounds, sides: S.sides, totals: base.slice(),
+        away: function (i) { return editing ? !!(S.rounds[idx].away && S.rounds[idx].away[i]) : !!S.sides[i].wait; },
+        rest: function (i) { return restCell(i, editing, idx); },
         pending: function (arr) {
           lastPend = arr || null;
           if (!footCells.length) return;
-          var tt = base.map(function (v, i) { return v + (Number(arr && arr[i]) || 0); }), ld = o.winner ? o.winner(tt, S.rounds) : leader(tt);
+          var tt = base.map(function (v, i) { return v + (Number(arr && arr[i]) || 0); }), ld = o.winner ? o.winner(tt, S.rounds, S.sides) : leader(tt);
           footCells.forEach(function (td, i) { td.textContent = String(tt[i]); td.className = (i === ld && tt[i] !== base[i] ? 'lead' : i === ld && !arr ? 'lead' : '') + (tt[i] < 0 ? ' neg' : '') + (tt[i] !== base[i] ? ' pend' : ''); });
         },
         status: function (msg, ok) {
@@ -722,7 +829,8 @@ function Scorepad(host, o) {
       if (editing && ri === editIdx) { entry.forEach(function (n) { tb.appendChild(n); }); return; }
       var tr = el('tr', { class: (justAdded && ri === S.rounds.length - 1 ? 'just' : '') + (editing ? ' dim' : '') }, [el('th', { class: 'rn', text: r.label || String(ri + 1) })]);
       r.scores.forEach(function (v, i) {
-        var td = el('td', { class: Number(v) < 0 ? 'neg' : '', text: v == null ? '–' : String(v) });
+        var from = v == null && S.sides[i].start != null && ri === lead0(i) - 1;   // (the score they joined with, in the last round before their first)
+        var td = el('td', { class: (Number(v) < 0 ? 'neg' : '') + (from ? 'from' : r.away && r.away[i] ? 'rest' : ''), text: from ? String(S.sides[i].start) : v == null ? '–' : String(v) });
         if (r.detail && r.detail[i]) td.appendChild(Kit.facts(el('small'), r.detail[i]));   // (a round's facts, a line each)
         tr.appendChild(td);
       });
@@ -739,7 +847,7 @@ function Scorepad(host, o) {
       base.forEach(function (v, i) { var td = el('td', { class: (!editing && i === lead ? 'lead' : '') + (v < 0 ? ' neg' : ''), text: String(v) }); footCells.push(td); fr.appendChild(td); });
       tbl.appendChild(el('tfoot', null, [fr]));
     }
-    pad.appendChild(tbl);
+    if (S.sides.length > 8) { var slide = el('div', { class: 'spad-slide' }, [tbl]); pad.appendChild(slide); } else pad.appendChild(tbl);
     if (!S.rounds.length && !ectx) pad.appendChild(el('div', { class: 'spad-empty', text: o.noAdd ? 'The scores land here after the first round.' : 'Play a hand at the table, then tap Add round.' }));
     if (o.goal) pad.appendChild(el('div', { class: 'goal', text: o.goal }));
     host.appendChild(pad);
@@ -766,18 +874,23 @@ function Scorepad(host, o) {
     if (S.over && !editing) acts.appendChild(el('button', { type: 'button', class: 'btn btn-primary btn-lg', html: Kit.icon('sparkle') + '<span>New game</span>', onclick: function () { reset(); } }));
     if (acts.childNodes.length) host.appendChild(acts);
     if (ectx && o.afterRender) o.afterRender(ectx);
+    if (slx && (sl = host.querySelector('.spad-slide'))) sl.scrollLeft = slx;
   }
   function pushRound(scores, extra) {
     extra = extra || {};
     Kit.resume.set('Round ' + (S.rounds.length + 2), { keys: [SAVE, DRAFT] });
-    S.rounds.push({ scores: scores, label: extra.label || '', detail: extra.detail || null, highlights: extra.highlights || [], data: extra.data || null });
+    PAST.length = 0;
+    var fresh = S.sides.map(function (x, i) { return !!x.wait && late(i); });
+    S.rounds.push(settle({ scores: scores, label: extra.label || '', detail: extra.detail || null, highlights: extra.highlights || [], data: extra.data || null }));
+    S.sides.forEach(function (x, i) { if (fresh[i]) level(i); }); S.sides.forEach(function (x) { delete x.wait; });
     if (extra.callout) Kit.callout(extra.callout);
     Kit.sfx('good'); Kit.haptic('success');
     afterChange(true);
   }
   function replaceRound(ri, scores, extra) {
     var r = S.rounds[ri];
-    S.rounds[ri] = { scores: scores, label: extra.label || r.label || '', detail: extra.detail || null, highlights: extra.highlights || [], data: extra.data || null };
+    PAST.length = 0;
+    S.rounds[ri] = settle({ scores: scores, label: extra.label || r.label || '', detail: extra.detail || null, highlights: extra.highlights || [], data: extra.data || null }, r);
     editIdx = -1; S.over = false; Kit.sfx('good'); Kit.haptic('success');
     afterChange();
   }
@@ -841,20 +954,21 @@ function Scorepad(host, o) {
     });
   }
   function afterChange(added) {
+    PAST.length = 0; tidy();
     if (o.onChange) try { o.onChange(S); } catch (e) {}
     var t = totals();
     if (!S.over && isOver(t)) { S.over = true; save(); render(added); finish(t); return; }
     save(); render(added);
   }
   function finish(t) {
-    var w = o.winner ? o.winner(t, S.rounds) : leader(t);
-    var order = S.sides.map(function (s, i) { return { name: s.name, score: t[i], color: Kit.color(i) }; })
+    var w = o.winner ? o.winner(t, S.rounds, S.sides) : leader(t);
+    var order = S.sides.map(function (s, i) { return { name: s.name, score: t[i], color: hue(i) }; })
       .sort(function (a, b) { return o.lowWins ? a.score - b.score : b.score - a.score; });
     Kit.record(o.key, {
       started: S.started, mode: o.mode || 'Scorekeeper', lowWins: !!o.lowWins,
       players: S.sides.map(function (s, i) { return { name: s.name, score: t[i] }; }),
       winner: w >= 0 ? S.sides[w].name : null,
-      rounds: { labels: S.rounds.map(function (r, i) { return r.label || String(i + 1); }), scores: S.rounds.map(function (r) { return r.scores; }) },
+      rounds: { labels: S.rounds.map(function (r, i) { return r.label || String(i + 1); }), scores: S.rounds.map(function (r, ri) { return r.scores.map(function (v, i) { return v == null && S.sides[i].start && ri === lead0(i) - 1 ? S.sides[i].start : v; }); }) },
       // Highlights live on each round, so fixing or deleting a round updates them
       highlights: (S.highlights || []).concat([].concat.apply([], S.rounds.map(function (r) { return r.highlights || []; }))).concat([S.rounds.filter(function (r) { return !/^bonus/i.test(r.label || ''); }).length + ' rounds played'])
     });
@@ -869,16 +983,23 @@ function Scorepad(host, o) {
     }, 450);
   }
   function undo() {
+    if (PAST.length && o.seats) {   // (the last thing done was a change of seats)
+      var k = PAST.pop(); Object.keys(k).forEach(function (x) { try { if (k[x] == null) localStorage.removeItem(x); else localStorage.setItem(x, k[x]); } catch (e) {} });
+      Kit.sfx('whoosh'); Kit.toast('Undone'); o.seats.names(null); return;
+    }
     if (!S.rounds.length) return Kit.toast('Nothing to undo');
-    editIdx = -1; S.rounds.pop(); S.over = false; Kit.sfx('whoosh'); Kit.toast('Last round removed'); save(); render();
+    var pop = S.rounds.pop(); editIdx = -1; if (pop.away) S.sides.forEach(function (x, i) { if (pop.away[i]) x.wait = true; }); else tidy();
+    S.over = false; Kit.sfx('whoosh'); Kit.toast('Last round removed'); save(); render();
   }
   function reset() {
     editIdx = -1; dropDraft();
-    S = { sides: o.sides.map(function (s) { return { name: s.name }; }), rounds: [], over: false, highlights: [], started: Date.now() };
+    PAST.length = 0;
+    S = { sides: S.sides.map(function (s) { return s.color ? { name: s.name, color: s.color } : { name: s.name }; }), rounds: [], over: false, highlights: [], started: Date.now() };
     save(); render();
   }
+  function check() { if (!S.over && S.rounds.length && isOver(totals())) afterChange(); }   // (someone left, and that settles it)
   render(); save();
-  return { state: function () { return S; }, render: render, addRound: addRound, add: pushRound, undo: undo, reset: reset, totals: totals, clear: clear, edit: editRound, editing: function () { return editIdx; } };
+  return { state: function () { return S; }, render: render, addRound: addRound, add: pushRound, undo: undo, reset: reset, totals: totals, clear: clear, check: check, edit: editRound, editing: function () { return editIdx; } };
 }
 
 // ── Pieces for a game's entryRows (paper look, sized for narrow columns) ────

@@ -25,6 +25,8 @@
 .pc .sc{font-family:var(--display);font-size:1.35rem;line-height:1.05;color:var(--text);font-variant-numeric:tabular-nums;}
 .pc.lead .sc{color:var(--lit-ink);}
 .pc .sub{font-size:.68rem;font-weight:600;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:.9em;}
+.board.crowd .pc{padding:5px 6px 5px 10px;border-radius:12px;} .board.crowd .sub{display:none;} .board.crowd .sc{font-size:1.1rem;} .board.crowd .nm{font-size:.74rem;}
+@media (orientation:portrait) and (min-width:700px){.board.crowd{--cols:6 !important;}}
 .pc .fk{position:absolute;right:7px;top:7px;display:flex;gap:3px;}
 .pc .fk i{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px rgba(255,77,94,.25);}
 .pc.bump .sc{animation:bump .5s var(--spring);transform-origin:left center;}
@@ -162,6 +164,9 @@
   .ledge{min-height:46px;padding:5px 10px;}
   .spot .die{--ds:min(64px,16svh);}
   .stage > .board .pc .sub{white-space:normal;overflow:visible;line-height:1.15;}
+  .stage:has(> .board.crowd){grid-template-columns:minmax(252px,.84fr) minmax(0,1.34fr) minmax(128px,.4fr);}
+  .stage > .board.crowd{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:6px;} .stage:has(> .board.crowd) > .readout{flex-direction:row;align-items:center;justify-content:space-between;} .stage:has(> .board.crowd) > .final{padding:4px 8px;font-size:.72rem;margin-bottom:5px;}
+  .stage > .board.crowd .pc{padding:3px 3px 3px 9px;gap:0;} .stage > .board.crowd .sc{font-size:.92rem;line-height:1.15;}
 }
 /* AT A DESK (html.fk-dk, set by the script's deskPlan only while a computer's window shows the table; phones and
    tablets never get it): the script places the table and the two columns; the dice, the cup and the ledge's dice are
@@ -183,6 +188,7 @@
 .fcol{display:flex;flex-direction:column;gap:14px;overflow:hidden;font-size:var(--pf,16px);}
 .fcol > *{flex:none;margin:0 !important;}
 :root.fk-dk .fleft .board{gap:8px;}
+:root.fk-dk .fleft .board.crowd{--cols:3 !important;}
 :root.fk-dk .fleft .pc{padding:.55em .8em .55em .95em;}
 :root.fk-dk .fleft .pc .nm{font-size:.86em;}
 :root.fk-dk .fleft .pc .sc{font-size:1.6em;}
@@ -357,11 +363,12 @@
 
   // ── Setup ────────────────────────────────────────────────────────────────
   function showSetup() {
+    Kit.seats.bar(null);
     S = null; DK = null; dkKey = ''; document.documentElement.classList.remove('fk-dk');
     Kit.setup(app, {
       modes: Kit.modes(['cpu', { id: 'pass', kind: 'local' }]),
       players: {
-        range: function (m) { return m === 'cpu' ? [2, 6] : [1, 6]; },
+        range: function (m) { return m === 'cpu' ? [2, 12] : [1, 12]; },
         cpu: function (m) { return m === 'cpu' ? 'seats' : m === 'pass' ? 'mix' : false; },
         count: 2
       },
@@ -388,7 +395,7 @@
       mode: cfg.mode,
       rules: { dbl: o.scoring === 'dbl', entry: Number(o.entry) || 0, target: Number(o.target) || 10000, pen: o.pen !== 'off' },
       players: cfg.players.map(function (p) {
-        return { name: p.name, cpu: p.cpu, level: p.cpu ? lvName(p.level || o.level) : undefined, color: p.color, score: 0, on: false, fk: 0, risk: 0.85 + Math.random() * 0.35,
+        return { name: p.name, cpu: p.cpu, level: p.cpu ? lvName(p.level || o.level) : undefined, color: p.color, score: 0, on: false, fk: 0, risk: 0.85 + Math.random() * 0.35, w: 0,
           st: { farkles: 0, best: 0, hot: 0, maxHotTurn: 0, lostMax: 0, banks: 0 } };
       }),
       cur: 0, round: 1, phase: 'start', dice: freshDice(), turn: 0, sets: [], hot: 0, rolls: 0,
@@ -585,7 +592,7 @@
     S.rounds[S.round - 1][S.cur] += amt;
     if (S.hot >= 2) note(3, p.name + ' had hot dice ' + (S.hot === 2 ? 'twice' : S.hot + ' times') + ' in one turn');
     var trig = S.final == null && p.score >= S.rules.target;
-    if (trig) { S.final = S.cur; S.finalLeft = S.players.length - 1; note(2, p.name + ' reached ' + fmt(S.rules.target) + ' first in round ' + S.round); }
+    if (trig) { S.final = S.cur; S.players.forEach(function (q) { delete q.z; }); S.finalLeft = S.players.length - 1; note(2, p.name + ' reached ' + fmt(S.rules.target) + ' first in round ' + S.round); }
     S.turn = 0; S.phase = 'banked';
     void before;
     return { amt: amt, trig: trig };
@@ -617,6 +624,18 @@
   function passTurn() {
     S.dice = freshDice(); S.turn = 0; S.sets = []; S.hot = 0; S.rolls = 0; S.fkInfo = null;
     var n = S.players.length;
+    if (S.mode !== 'online') {   // (one device: the turn goes by who has gone this round, so people can change seats)
+      S.tn = (S.tn || 0) + 1;
+      if (S.final != null) {
+        P().z = 1;
+        var left = S.players.filter(function (p) { return !p.z; }).length;
+        if (!left) { S.phase = 'over'; return true; }
+        S.finalLeft = left - 1;
+      }
+      if (Kit.seats.turn(S, gone, 1, S.cur)) newRow();
+      S.phase = 'start';
+      return false;
+    }
     if (S.final != null) {
       if (S.finalLeft <= 0) { S.phase = 'over'; return true; }
       S.finalLeft--;
@@ -625,6 +644,69 @@
     if (S.cur === 0) { S.round++; S.rounds.push(S.players.map(function () { return 0; })); }
     S.phase = 'start';
     return false;
+  }
+  // ── Who's playing, mid-game (one device): the people in the bar ──
+  // p.w: has gone this round; p.z: has had their last turn in the final round; S.tn: turns taken in the game.
+  // A round's row has a score a seat, null for a round before someone joined (the score they joined with is in the last).
+  function gone(p) { return S.final != null && p.z ? 1 : 0; }
+  function allDone() { return S.final != null && S.players.every(function (p) { return p.z; }); }
+  function newRow() { S.round++; S.rounds.push(S.players.map(function () { return 0; })); }
+  // (a game saved before the marks: seats went in order, and finalLeft counted the last turns still to come)
+  function marks(s) {
+    var n = s.players.length;
+    s.players.forEach(function (p, i) { if (p.w == null) p.w = i < s.cur ? 1 : 0; if (s.final != null && p.z == null) p.z = i !== s.cur && (i - s.cur + n) % n > s.finalLeft || i === s.final ? 1 : 0; });
+  }
+  function seats() {
+    if (!S || NET || S.phase === 'over') return;
+    // (the table holds still while the list is open: a roll or a bank still on its way is finished first)
+    token++; lock = false; inCup = [];
+    document.querySelectorAll('.flypts').forEach(function (n) { n.remove(); });
+    if (S.phase === 'banked' || S.phase === 'farkle') { if (S.phase === 'farkle') applyFarkle(); if (passTurn()) return finish(); }
+    save(); render();
+    function done() { save(); render(); }
+    function reset() { S.dice = freshDice(); S.turn = 0; S.sets = []; S.hot = 0; S.rolls = 0; S.fkInfo = null; S.phase = 'start'; }
+    Kit.seats.open(S, {
+      got: gone, all: 1, max: 12, people: true, stamp: function () { return S.tn || 0; },
+      before: function () { snapshot(1); },
+      moved: function (at) {
+        var n = S.players.length, was = []; for (var i = 0; i < n; i++) was[at(i)] = i;
+        S.rounds = S.rounds.map(function (r) { return was.map(function (i) { return r[i]; }); });
+        if (S.final != null) S.final = at(S.final);
+        done();
+      },
+      add: function (name, color) {
+        var start = Math.min.apply(null, S.players.map(function (p) { return p.score; })), end = allDone(), r = S.rounds.length - 1;   // (level with last place)
+        S.players.push({ name: name, cpu: false, color: color, score: start, on: start > 0, fk: 0, risk: 1, w: 0, st: { farkles: 0, best: 0, hot: 0, maxHotTurn: 0, lostMax: 0, banks: 0 } });
+        S.rounds.forEach(function (x, k) { x.push(k === r ? r ? 0 : start : k === r - 1 && start ? start : null); });
+        if (end) { S.cur = S.players.length - 1; reset(); }
+        done();
+      },
+      left: function (w, i, was) {
+        w.rs = S.rounds.map(function (r) { return r.splice(i, 1)[0]; });
+        w.rd = S.round; w.gone = w.p.w;
+        if (was.up) { w.t = [S.dice, S.turn, S.sets, S.hot, S.rolls, S.phase]; reset(); }
+        if (was.round) newRow();
+        if (S.final === i) {   // (they were the one to beat: the best score over the target is now, or the game goes on)
+          w.fin = S.players.map(function (p) { return p.z ? 1 : 0; });
+          var top = 0; S.players.forEach(function (p, k) { if (p.score > S.players[top].score) top = k; });
+          if (S.players[top].score >= S.rules.target) S.final = top; else { S.final = null; S.finalLeft = 0; S.players.forEach(function (p) { delete p.z; }); }
+        } else if (S.final > i) S.final--;
+        done();
+      },
+      back: function (w, i, was) {
+        if (was.round) { S.round--; S.rounds.pop(); }
+        S.rounds.forEach(function (r, k) { r.splice(i, 0, k < w.rs.length ? w.rs[k] : k === S.rounds.length - 1 ? 0 : null); });
+        if (S.final >= i && S.final != null) S.final++;
+        if (w.fin && w.p.score >= S.rules.target && (S.final == null || S.players[S.final].score < w.p.score)) {
+          if (S.final == null) { var z = w.fin.length === S.players.length - 1 && w.rd === S.round ? w.fin : []; S.players.forEach(function (p, k) { if (k !== i) p.z = z[k > i ? k - 1 : k] || 0; }); }
+          S.final = i; w.p.z = 1;
+        }
+        if (w.c !== (S.tn || 0)) w.p.w = w.rd === S.round && w.gone ? 1 : 0;
+        if (was.up && w.t) { S.dice = w.t[0]; S.turn = w.t[1]; S.sets = w.t[2]; S.hot = w.t[3]; S.rolls = w.t[4]; S.phase = w.t[5]; }
+        delete w.t; done();
+      },
+      close: function () { if (!S || NET) return; if (allDone()) return finish(); S.finalLeft = S.final == null ? 0 : S.players.filter(function (p) { return !p.z; }).length - 1; save(); render(); maybeCpu(); }
+    });
   }
   // Highlights: keep the juiciest moments
   function note(pri, text, v) { S.ev.push({ p: pri, t: text, v: v || 0, r: S.round }); }
@@ -813,16 +895,16 @@
 
   // ── Undo: takes back your last Bank (and any computer turns after it). Rolls are final.
   var undoStack = [];
-  function snapshot() { undoStack.push(JSON.stringify(S)); if (undoStack.length > 20) undoStack.shift(); }
+  function snapshot(seat) { undoStack.push({ s: JSON.stringify(S), seat: seat }); if (undoStack.length > 20) undoStack.shift(); }
   function undo() {
     if (S && S.phase === 'pick' && !P().cpu && selIdx().length) {
       S.dice.forEach(function (d) { d.sel = false; }); save(); render(); Kit.toast('Selection cleared'); return;
     }
     if (!undoStack.length) return Kit.toast('Nothing to undo. Rolls can\'t be taken back.');
     token++; lock = false; inCup = [];
-    S = JSON.parse(undoStack.pop());
+    var u = undoStack.pop(); S = JSON.parse(u.s);
     document.querySelectorAll('.flypts').forEach(function (n) { n.remove(); });
-    Kit.sfx('whoosh'); Kit.toast('Bank taken back'); save(); render(); maybeCpu();
+    Kit.sfx('whoosh'); Kit.toast(u.seat ? 'Undone' : 'Bank taken back'); save(); render(); maybeCpu();
   }
 
   // ── Theatrics ────────────────────────────────────────────────────────────
@@ -868,13 +950,14 @@
   })();
   function render() {
     if (!S) return;
+    Kit.seats.bar(!NET && S.phase !== 'over' ? seats : null);
     DK = deskPlan(); dkKey = DK ? DK.key : '';
     if (!DK) document.documentElement.classList.remove('fk-dk');
     app.innerHTML = '';
     var p = P(), live = S.phase !== 'over';
     // Scoreboard
-    var n = S.players.length, cols = n <= 3 ? n : n === 4 ? 2 : 3;
-    var board = el('div', { class: 'board', style: { '--cols': cols } });
+    var n = S.players.length, cols = n <= 3 ? n : n === 4 ? 2 : n > 6 ? 4 : 3;
+    var board = el('div', { class: 'board' + (n > 6 ? ' crowd' : ''), style: { '--cols': cols } });
     var lead = Math.max.apply(null, S.players.map(function (q) { return q.score; }));
     S.players.forEach(function (q, i) {
       var sub = S.rules.entry && !q.on ? 'not on the board' : q.st.banks ? 'best turn ' + fmt(q.st.best) : '';
@@ -1056,6 +1139,7 @@
   function deskBox(e, b, noH) { e.style.left = b[0] + 'px'; e.style.top = b[1] + 'px'; e.style.width = b[2] + 'px'; if (!noH) e.style.height = b[3] + 'px'; }
   function sheetPanel() {
     var rs = S.rounds || [], n = S.players.length;
+    if (n > 6) return null;   // (no room for a column each: the scoreboard over it has the totals)
     if (!rs.length || (rs.length === 1 && !S.players.some(function (q) { return q.score; }))) return null;
     var pn = el('div', { class: 'fpn fsheet' });
     pn.appendChild(el('h4', { text: 'The score sheet' }));
@@ -1241,7 +1325,7 @@
     NET = null; showQ = []; token++; lock = false; inCup = [];
     if (winRef) { winRef.close(); winRef = null; }
     var sv = load();
-    if (sv && sv.players && sv.players.length && sv.phase !== 'over') { S = sv; render(); maybeCpu(); } else showSetup();
+    if (sv && sv.players && sv.players.length && sv.phase !== 'over') { S = sv; marks(S); render(); maybeCpu(); } else showSetup();
   }
   TurnNet.setup({
     game: 'farkle', title: 'Farkle', min: 2, max: 6, botMs: 1700,
@@ -1266,7 +1350,7 @@
   // ── Boot ─────────────────────────────────────────────────────────────────
   var saved = load();
   if (saved && saved.players && saved.players.length && saved.phase !== 'over') {
-    S = saved; lock = false;
+    S = saved; lock = false; marks(S);
     if (S.phase === 'banked') { endTurn(); }
     else if (S.phase === 'farkle') { applyFarkle(); render(); later(endTurn, 900); }
     else { render(); maybeCpu(); }

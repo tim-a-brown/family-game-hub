@@ -10,7 +10,7 @@
 // the first visit. Total cache size ~3-5MB.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'v1125-2026-12-30-tab-hold';
+const CACHE_VERSION = 'v1161-2027-01-01-tab-hold';
 // Preview channels (familygames-da3e5--name-xyz.web.app) and local testing: pages and code always from the network
 const PREVIEW = self.location.hostname.includes('--') || /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const CACHE_NAME = 'game-night-' + CACHE_VERSION;
@@ -27,6 +27,9 @@ const PRECACHE_URLS = [
   '/spotify.js',
   '/spotify.html',
   '/kit.js',
+  '/cards.js',
+  '/osk-swipe.js',          // swipe typing on the Kit keyboard, and its words
+  '/data/swipe-words.js',
   '/ai-pass.js',
   '/matkit.js',
   // the small paintings of the court cards and jokers (kit.css), so a deck has its faces offline from the first visit
@@ -181,12 +184,8 @@ const PRECACHE_URLS = [
   '/diag.js',
   '/data/wordle-words.js',
   '/fonts/lilita-one.woff2',
-  '/fonts/chango.woff2',
-  '/fonts/grandstander.woff2',
-  '/fonts/shrikhand.woff2',
-  '/fonts/londrina-400.woff2',
-  '/fonts/londrina-900.woff2',
-  '/fonts/gochi-hand.woff2',
+  '/fonts/fredoka.woff2',
+  '/fonts/itim.woff2',
   '/fonts/baloo2-700.woff2',
   '/fonts/fredoka-600.woff2',
   '/fonts/patrick-hand.woff2',
@@ -210,7 +209,7 @@ const PRECACHE_URLS = [
   '/fonts/pagella-700italic.woff2',
   '/app.js',
   '/sync.js',
-  '/qr.js',
+  '/qr.js', '/qr-scan.js',
   '/hist.js',
   '/players.js',
   '/casino.js', '/daily.js',
@@ -492,6 +491,7 @@ const PRECACHE_URLS = [
   '/games/waxpack/finish.js',
   '/games/waxpack/finish.css',
   '/games/waxpack/art/index.js',
+  '/games/waxpack/art/goudey38/heads.js',
   '/games/axisallies-score.html',
   '/games/marblesolitaire.html',
   '/games/farkle.html',
@@ -706,6 +706,7 @@ const PRECACHE_URLS = [
   '/games/couch/core.js',
   '/games/couch/couch.css',
   '/games/couch/couch.js',
+  '/games/couch/ink.js',
   '/games/couch/juice.js',
   '/games/couch/lines.js',
   '/games/couch/music.js',
@@ -714,6 +715,7 @@ const PRECACHE_URLS = [
   '/games/weighoff.html',
   '/games/weighoff/art.js',
   '/games/weighoff/core.js',
+  '/games/weighoff/reader.js',
   '/games/weighoff/data.js',
   '/games/weighoff/doodles.js',
   '/games/weighoff/show.js',
@@ -774,6 +776,7 @@ const PRECACHE_URLS = [
   '/fonts/gofish-countries.woff2',
   '/data/a2a-cards.js',
   '/data/cah-cards.js',
+  '/games/yahtzee-score.html',
   '/games/yahtzee.html',
 ];
 

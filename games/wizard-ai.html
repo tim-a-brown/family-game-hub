@@ -417,6 +417,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
   function clearSave() { try { localStorage.removeItem(SAVE); } catch (e) {} Kit.resume.clear(); }
 
   function showSetup() {
+    Kit.seats.bar(null);
     S = null; token++; undoStack = []; Kit.handoff.close();
     Kit.setup(app, {
       modes: Kit.modes(['cpu', 'local']),
@@ -453,6 +454,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
   // ── Viewer seat (pass & play) ─────────────────────────────────────────────
   // S.me is the seat whose hand is face up at the bottom; the table turns so they sit there.
   // One person at the table: always seat 0, exactly as vs Computer.
+  function hue(p) { var q = S && S.players && S.players[p]; return q && q.color || Kit.color(p); }   // (their own color, kept when they change seats)
   function person(p) { return !!(S && S.players[p] && !S.players[p].cpu); }
   function humans() { return S ? S.players.filter(function (p) { return !p.cpu; }).length : 1; }
   function isMe(p) { return p === S.me; }
@@ -467,7 +469,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
   function gate(p) {
     var t = ++token;
     S.cover = true; clearUndo(); save(); paintSeats(); paintHand(); paintMsg();
-    Kit.handoff({ name: S.players[p].name, color: Kit.color(p), what: 'cards' }).then(function () {
+    Kit.handoff({ name: S.players[p].name, color: hue(p), what: 'cards' }).then(function () {
       if (t !== token || !S || !S.cover) return;
       S.cover = false; S.me = p; S.dealt = false;
       save(); render(); next();
@@ -537,7 +539,31 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
   }
 
   // ── Round flow ────────────────────────────────────────────────────────────
+  // ── Who's playing, mid-game (one device): the people in the bar, and on the scores between rounds. Cards are on the
+  // table during a round, so a change waits for the next deal (S.plan, Kit.seats.plan)
+  function seats(redraw) {
+    if (!S || NET || S.phase === 'over') return;
+    if (S.round >= S.nRounds) return Kit.toast('This is the last round');
+    Kit.seats.plan(S, { min: 3, max: Math.min(6, Math.floor(60 / (S.round + 1))), title: S.phase === 'roundover' ? null : 'Playing from round ' + (S.round + 1), save: save, close: redraw });   // (as many as 60 cards can be dealt to)
+  }
+  function reseat() {
+    var n = S.rounds.length, first = S.players[0], c = Kit.seats.reseat(S, {
+      cols: function (col) {
+        for (var r = 0; r < n; r++) { col(S.rounds, r, function (back) { return back ? 0 : null; }, 'r' + r); col(S.detail[r], 'bids', null, 'b' + r); col(S.detail[r], 'took', null, 't' + r); }
+        col(S, 'wizPlayed', 0, 'w');
+      },
+      refs: function (ref) { S.detail.forEach(function (d) { ref(d, 'd'); }); },
+      level: function (ps) { return Math.min.apply(null, ps.map(function (p) { return p.total; })); },   // (level with last place)
+      join: function (name, color, low) { return { name: name, color: color, cpu: false, total: n ? low : 0 }; }
+    });
+    if (!c) return;
+    if (n) c.late.forEach(function (j) { if (S.players[j].total) S.rounds[n - 1][j] = S.players[j].total; });   // (the score they join with)
+    if (S.players[0] !== first) S.detail.forEach(function (d) { d.h = ''; });   // (the history shows the first seat's cards: these were someone else's)
+    S.want = S.want || S.nRounds;
+    S.nRounds = Math.max(S.round + 1, Math.min(S.want, Math.floor(60 / S.players.length)));   // (as long as they chose, or as the deck lasts with this many)
+  }
   function newRound() {
+    if (S.round) reseat();
     var n = N();
     S.round++; S.dealer = (S.dealer + 1) % n;
     var d = makeDeck(), k = S.round;
@@ -669,7 +695,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
   function roundMoment(D, R, me, P) {
     var d = D[D.length - 1], pts = R[R.length - 1], n = d.bids.length, felt = document.querySelector('.ctable .felt-in');
     if (!d || me == null || me < 0) return false;
-    var all = d.bids.every(function (b, i) { return b === d.took[i]; }), mine = d.bids[me] === d.took[me], cards = D.length > 0 ? d.took.reduce(function (a, b) { return a + b; }, 0) : 0;
+    var all = d.bids.every(function (b, i) { return b == null || b === d.took[i]; }), mine = d.bids[me] === d.took[me], cards = D.length > 0 ? d.took.reduce(function (a, b) { return a + b; }, 0) : 0;
     var run = 0; for (var k = D.length - 1; k >= 0 && D[k].bids[me] === D[k].took[me]; k--) run++;
     if (all && n >= 3 && cards >= 3) {
       Kit.moment({ big: true, title: 'Everyone made their bid', line: 'All ' + n + ' players took exactly what they bid in this round of ' + cards + ' cards.', icon: 'sparkle', pts: '+' + pts[me], at: felt, ms: 2200 });
@@ -717,6 +743,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
       node.appendChild(t);
       if (!between && S.rounds.length > 1) node.appendChild(roundGrid());
     } else node.appendChild(el('p', { class: 'muted', text: 'No rounds finished yet.' }));
+    if (between && !online) node.appendChild(Kit.seats.strip(S, seats));
     if (online) return Kit.sheet({ title: 'Round ' + rn + ' done', node: node, onClose: online, actions: [{ label: 'Next round', primary: true }] });
     Kit.sheet({
       title: between ? 'Round ' + S.round + ' done' : 'Scores', node: node, dismissible: !between,
@@ -725,12 +752,12 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
   }
   function roundGrid() {
     var t = el('table'), hr = el('tr', null, [el('th', { text: '' })]);
-    S.players.forEach(function (p, i) { hr.appendChild(el('th', { text: p.name.length > 8 ? p.name.slice(0, 7) + '…' : p.name, style: { color: Kit.color(i) } })); });
+    S.players.forEach(function (p, i) { hr.appendChild(el('th', { text: p.name.length > 8 ? p.name.slice(0, 7) + '…' : p.name, style: { color: hue(i) } })); });
     t.appendChild(hr);
     S.detail.forEach(function (d, ri) {
       var tr = el('tr', null, [el('th', { text: String(ri + 1) })]);
       d.bids.forEach(function (b, i) {
-        var v = S.rounds[ri][i];
+        var v = S.rounds[ri][i]; if (b == null) { tr.appendChild(el('td', { text: v ? String(v) : '–' })); return; }
         tr.appendChild(el('td', { class: v > 0 ? 'hit' : 'miss', html: (v > 0 ? '+' : '') + v + '<small>' + b + ' / ' + d.took[i] + '</small>' }));
       });
       t.appendChild(tr);
@@ -742,30 +769,31 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
   function buildHighlights() {
     var out = [], P = S.players, D = S.detail, n = P.length;
     function nm(i) { return P[i].name; }
+    function hit(d, j) { return d.bids[j] != null && d.bids[j] === d.took[j]; }   // (no bid: they weren't in that round)
     // Longest run of exact bids
     var best = { len: 0 };
     for (var i = 0; i < n; i++) {
       var run = 0;
-      D.forEach(function (d, ri) { run = d.bids[i] === d.took[i] ? run + 1 : 0; if (run > best.len) best = { len: run, i: i, end: ri + 1 }; });
+      D.forEach(function (d, ri) { run = hit(d, i) ? run + 1 : 0; if (run > best.len) best = { len: run, i: i, end: ri + 1 }; });
     }
     if (best.len >= 3) out.push(nm(best.i) + ' nailed ' + best.len + ' bids in a row' + (best.end === D.length ? ' to finish the game' : ''));
     // Biggest miss
     var miss = { d: 0 };
-    D.forEach(function (d, ri) { d.bids.forEach(function (b, j) { var x = Math.abs(b - d.took[j]); if (x > miss.d || (x === miss.d && b > miss.b)) miss = { d: x, i: j, b: b, t: d.took[j], r: ri + 1 }; }); });
+    D.forEach(function (d, ri) { d.bids.forEach(function (b, j) { var x = Math.abs(b - d.took[j]); if (b != null && (x > miss.d || (x === miss.d && b > miss.b))) miss = { d: x, i: j, b: b, t: d.took[j], r: ri + 1 }; }); });
     if (miss.d >= 2) out.push(nm(miss.i) + ' bid ' + miss.b + ' and took ' + miss.t + ' in round ' + miss.r);
     // Biggest bid made exactly
     var made = { b: 0 };
     D.forEach(function (d, ri) { d.bids.forEach(function (b, j) { if (b === d.took[j] && b > made.b) made = { b: b, i: j, r: ri + 1 }; }); });
     if (made.b >= 3) out.push(nm(made.i) + ' bid ' + made.b + ' and got exactly ' + made.b + ' in round ' + made.r + ' (+' + score(made.b, made.b) + ')');
     // Most rounds hit
-    var hits = P.map(function (p, j) { return D.filter(function (d) { return d.bids[j] === d.took[j]; }).length; });
+    var hits = P.map(function (p, j) { return D.filter(function (d) { return hit(d, j); }).length; });
     var top = hits.indexOf(Math.max.apply(null, hits));
     if (D.length >= 3) out.push(nm(top) + ' hit their bid in ' + hits[top] + ' of ' + D.length + ' rounds');
     // Zero bids that worked late in the game
     var zero = null;
     D.forEach(function (d, ri) { d.bids.forEach(function (b, j) { if (b === 0 && d.took[j] === 0 && ri + 1 >= 5 && (!zero || ri + 1 > zero.r)) zero = { i: j, r: ri + 1 }; }); });
     if (zero && out.length < 5) out.push(nm(zero.i) + ' bid zero with ' + zero.r + ' cards and dodged every trick');
-    var allIn = []; D.forEach(function (d, ri) { if (n >= 3 && ri >= 2 && d.bids.every(function (b, j) { return b === d.took[j]; })) allIn.push(ri + 1); });
+    var allIn = []; D.forEach(function (d, ri) { if (n >= 3 && ri >= 2 && d.bids.every(function (b, j) { return b == null || b === d.took[j]; })) allIn.push(ri + 1); });
     if (allIn.length) out.unshift('Everyone made their bid in round ' + allIn[allIn.length - 1]);
     if (D.length >= 5) P.forEach(function (p, j) { if (hits[j] === D.length) out.unshift(nm(j) + ' made every bid of the game'); });
     var wz = S.wizPlayed.indexOf(Math.max.apply(null, S.wizPlayed));
@@ -775,7 +803,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
   function finish() {
     S.phase = 'over';
     if (DESK && DESK.on()) { paintSeats(); paintBar(); }   // (a desk: the last round goes on the score sheet behind the results)
-    var rank = S.players.map(function (p, i) { return { name: p.name, score: p.total, cpu: p.cpu, color: Kit.color(i), i: i }; }).sort(function (a, b) { return b.score - a.score; });
+    var rank = S.players.map(function (p, i) { return { name: p.name, score: p.total, cpu: p.cpu, color: hue(i), i: i }; }).sort(function (a, b) { return b.score - a.score; });
     var tie = rank[1].score === rank[0].score;
     var top = rank[0], youWin = humans() < 2 ? top.score === S.players[0].total : !top.cpu;
     Kit.record(KEY, {
@@ -967,7 +995,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
   function clearUndo() { undoStack = []; }
   function undo() {
     if (!undoStack.length) return Kit.toast('Nothing to undo this round');
-    token++; S = JSON.parse(undoStack.pop()); S.dealt = false;
+    token++; var plan = S.plan; S = JSON.parse(undoStack.pop()); if (plan) S.plan = plan; else delete S.plan; S.dealt = false;
     Kit.sfx('whoosh'); Kit.toast('Undone'); save(); render(); next();
   }
 
@@ -995,6 +1023,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
   })();
   function pos(p) { return LAYOUT[N()][(p - (S.me || 0) + N()) % N()]; }
   function render() {
+    Kit.seats.bar(!NET && S.phase !== 'over' ? function () { seats(); } : null);
     app.innerHTML = '';
     var n = N();
     var table = el('div', { class: 'ctable wood' + (n >= 5 ? ' many' : '') }), felt = el('div', { class: 'felt-in' });
@@ -1046,7 +1075,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
       s.classList.toggle('turn', (S.phase === 'play' || S.phase === 'bid') && S.turn === p || S.phase === 'trump' && S.dealer === p);
       s.classList.toggle('dealer', S.dealer === p);
       var tag = el('div', { class: 'tag' }, [
-        Kit.awaySeat(el('span', { class: 'avatar', style: { '--c': Kit.color(p) }, html: pl.cpu ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }), NET, pl.name),
+        Kit.awaySeat(el('span', { class: 'avatar', style: { '--c': hue(p) }, html: pl.cpu ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }), NET, pl.name),
         el('span', { text: pl.name })
       ]);
       var b = S.bids[p], tk = S.taken[p], bidTxt, cls = 'chip-s';
@@ -1166,7 +1195,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
   // play at the right (the trump, every bid against the tricks taken, the bids against the tricks there are, the last
   // trick, who took each trick). Both are drawn from the game as it stands, and only when a desk layout shows: a
   // phone and a tablet never draw them.
-  function seatDisc(p) { return el('span', { class: 'avatar', style: { '--c': Kit.color(p) }, html: S.players[p].cpu ? Kit.icon('bot') : Kit.esc(S.players[p].name.charAt(0).toUpperCase()) }); }
+  function seatDisc(p) { return el('span', { class: 'avatar', style: { '--c': hue(p) }, html: S.players[p].cpu ? Kit.icon('bot') : Kit.esc(S.players[p].name.charAt(0).toUpperCase()) }); }
   function firstWord(n) { var w = String(n || '').trim().split(/\s+/)[0]; return w || String(n || ''); }
   function signed(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
   function tricksOf(k) { return k + (k === 1 ? ' trick' : ' tricks'); }
@@ -1206,10 +1235,10 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
     if (me >= 0) pad.appendChild(el('div', { class: 'meb' }));
     function row(cls, label, cells) { return el('div', { class: 'pr ' + cls }, [label].concat(cells)); }
     function cell(b, k, v, now) {
-      if (b == null && !now) return el('span', { class: 'wz-c' });
+      if (b == null && !now) return el('span', { class: 'wz-c' }, v == null ? [] : [el('span', { class: 'p' + (v < 0 ? ' neg' : ''), text: signed(v) })]);   // (not in that round)
       return el('span', { class: 'wz-c' }, [
         el('span', { class: 'b' + (b != null && k === b && v != null ? ' made' : '') + (now ? ' now' : ''), text: b == null ? '' : String(b) }),
-        el('span', { class: 'k' + (v != null && k !== b ? ' off' : ''), text: k == null ? '' : String(k) }),
+        el('span', { class: 'k' + (v != null && b != null && k !== b ? ' off' : ''), text: k == null ? '' : String(k) }),
         el('span', { class: 'p' + (v < 0 ? ' neg' : ''), text: v == null ? '' : signed(v) })
       ]);
     }
@@ -1247,7 +1276,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
     if (box) {
       var run = S.players.map(function () { return [0]; });
       R.forEach(function (rr) { rr.forEach(function (v, p) { run[p].push(run[p][run[p].length - 1] + v); }); });
-      drawRace(box, run.map(function (v, p) { return { v: v, c: Kit.color(p), me: p === me }; }), T);
+      drawRace(box, run.map(function (v, p) { return { v: v, c: hue(p), me: p === me }; }), T);
     }
   }
   // The race: each line a player's total after every round so far, along a chart as long as the game
@@ -1282,7 +1311,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
     var g0 = el('div', { class: 'wz-g0' }), list = el('div', { class: 'wz-bl' }), sum = 0, cnt = 0;
     g0.appendChild(el('div', { class: 'cdk-lbl' }, [el('span', { text: 'Bids and tricks taken' })]));
     for (var q = 0; q < n; q++) (function (p) {
-      var b = S.bids[p], tk = bidding ? 0 : S.taken[p], cls = 'st', txt, pips = el('span', { class: 'pips', style: { '--c': Kit.color(p) } });
+      var b = S.bids[p], tk = bidding ? 0 : S.taken[p], cls = 'st', txt, pips = el('span', { class: 'pips', style: { '--c': hue(p) } });
       if (b != null) { sum += b; cnt++; }
       if (b == null) { txt = S.phase === 'bid' && S.turn === p ? 'bidding' : 'no bid'; cls += ' wait'; }
       else if (bidding) txt = 'bid ' + b;
@@ -1297,7 +1326,7 @@ html.cdesk-on #app .roundbox small{font-size:.8em;}
     g0.appendChild(list);
     // the bids against the tricks there are
     var tkb = el('div', { class: 'tk' }), segs = [], all = cnt === n, full = Math.max(sum, T), words;
-    S.bids.forEach(function (b, p) { if (b) segs.push(el('b', { style: { '--c': Kit.color(p), flex: b + ' ' + b + ' 0' } })); });
+    S.bids.forEach(function (b, p) { if (b) segs.push(el('b', { style: { '--c': hue(p), flex: b + ' ' + b + ' 0' } })); });
     segs.forEach(function (x, i) { if (i === segs.length - 1 && sum >= T) x.className = segs.length === 1 ? 'only' : 'end'; tkb.appendChild(x); });
     if (sum < T) tkb.appendChild(el('span', { style: { flex: (T - sum) + ' ' + (T - sum) + ' 0' } }));
     if (sum > T) tkb.appendChild(el('u', { style: { left: (100 * T / full) + '%' } }));

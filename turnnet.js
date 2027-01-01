@@ -129,6 +129,7 @@
         }).catch(err);
         return function () { dead = true; if (off) off(); };
       },
+      openNow: function (game) { return db().then(function (d) { return col(d).where('game', '==', game).where('status', '==', 'open').limit(30).get({ source: 'server' }); }).then(list); },   // (asked now, for the lobby pulled down)
       // the tables this account sits at (every game)
       mine: function (tag) { return db().then(function (d) { return col(d).where('accts', 'array-contains', tag).limit(40).get(); }).then(list); }
     };
@@ -811,7 +812,9 @@
     wrap.appendChild(E('button', { type: 'button', class: 'btn btn-ghost btn-block', text: 'Play on this device instead', onclick: closeOv }));
 
     // your games: tables you sit at (any of your devices), your move first
-    acctTag().then(function (tag) {
+    var had = {}, came = 0;   // (what the lobby has shown, and how many are new since it was last pulled down)
+    function seen(k) { if (!had[k]) { had[k] = 1; came++; } }
+    function mine() { return acctTag().then(function (tag) {
       T.tag = tag;
       var codes = lsJ(REM(), []), mineP = tag ? store().mine(tag).catch(function () { return []; }) : Promise.resolve([]);
       return mineP.then(function (l) {
@@ -823,6 +826,7 @@
         var list = l.filter(function (x) { var d = x.d; return d.game === G.game && (d.status === 'open' || d.status === 'playing') && seatOf(d, tag) >= 0; });
         list.forEach(function (x) { var d = x.d, s = seatOf(d, tag); x.mine = d.status === 'playing' && ((d.turn || []).indexOf(s) >= 0 || (d.turn || []).some(function (i) { return d.seats[i] && d.seats[i].bot; }) && d.drive === s); x.s = s; });
         list.sort(function (a, b) { return (b.mine - a.mine) || ((b.d.at || 0) - (a.d.at || 0)); });
+        list.forEach(function (x) { if (x.mine) seen('m' + x.code); else delete had['m' + x.code]; });
         mineBox.innerHTML = ''; mineH.hidden = !list.length;
         list.forEach(function (x) {
           var d = x.d, others = d.seats.filter(function (s, i) { return i !== x.s; }), faces = E('span', { class: 'tn-faces' });
@@ -835,14 +839,15 @@
           mineBox.appendChild(b);
         });
       });
-    }).catch(function () {});
+    }).catch(function () {}); }
+    mine();
 
     // open tables of this game: the people you've linked first
     function paint(l) {
       if (T.lobbyAlive !== alive) return;
       var md = dev();
       var list = l.filter(function (x) { var d = x.d; return d.status === 'open' && d.seats && d.seats[0] && d.seats[0].dev !== md && seatOf(d, T.tag) < 0 && humans(d).length < (d.max || 2) && Date.now() - (d.at || 0) < 7 * 864e5; });
-      list.forEach(function (x) { x.host = x.d.seats[0]; });
+      list.forEach(function (x) { x.host = x.d.seats[0]; seen('t' + x.code); });
       var p = window.Online && Online.whose ? Online.whose(list.map(function (x) { return { code: x.code, host: x.host, x: x }; })) : Promise.resolve(list.map(function (x) { return { x: x }; }));
       Promise.resolve(p).then(function (rs) {
         if (T.lobbyAlive !== alive) return;
@@ -864,6 +869,9 @@
       });
     }
     T.lobbyOff = store().open(G.game, paint, function (e) { if (T.lobbyAlive !== alive) return; rooms.innerHTML = ''; rooms.appendChild(E('p', { class: 'ol-note', text: 'Couldn’t reach the tables. ' + errText(e) })); });
+    if (Kit.pull && store().openNow) Kit.pull({ move: wrap, can: function () { return T.lobbyAlive === alive && !busy; }, run: function () {
+      came = 0; return Promise.all([store().openNow(G.game).then(paint), mine()]).then(function () { return { n: came }; });
+    } });
   }
   function showWait() {
     var d = T.d, root = ov();

@@ -349,6 +349,7 @@
   function clearSave() { token++; clearTimeout(timer); try { localStorage.removeItem(SAVE); } catch (e) {} Kit.resume.clear(); }
 
   function showSetup() {
+    Kit.seats.bar(null);
     S = null; token++; clearTimeout(timer); deskClass('');
     Kit.setup(app, {
       modes: Kit.modes(['cpu', { id: 'local' }]),
@@ -382,7 +383,26 @@
     undoStack = [];
     newRound(true);
   }
+  // ── Who's playing, mid-game (one device): the people in the bar, and on the scores between rounds. Cards are on the
+  // table during a round, so a change waits for the next deal (S.plan, Kit.seats.plan)
+  function seats(redraw) {
+    if (!S || NET || S.phase === 'over') return;
+    Kit.seats.plan(S, { min: 3, max: 8, title: S.phase === 'roundover' ? null : 'Playing from round ' + (S.round + 1), save: save, close: redraw });
+  }
+  function reseat() {
+    var n = S.rounds.length, c = Kit.seats.reseat(S, {
+      cols: function (col) {
+        for (var r = 0; r < n; r++) { col(S.rounds, r, null, 'r' + r); col(S.details, r, null, 'd' + r); if (S.rr) col(S.rr, r, '', 'c' + r); }
+        col(S, 'best', null, 'best'); col(S, 'fin', '', 'fin');
+      },
+      refs: function (ref) { (S.ev || []).forEach(function (e) { ref(e, 'p'); ref(e, 'by'); }); },
+      level: function (ps) { return Math.min.apply(null, ps.map(function (p) { return p.total; })); },   // (level with last place)
+      join: function (name, color, low) { return { name: name, color: color, cpu: false, total: n ? low : 0, bold: 1 }; }
+    });
+    if (c && n) c.late.forEach(function (j) { if (S.players[j].total) S.rounds[n - 1][j] = S.players[j].total; });   // (the score they join with)
+  }
   function newRound(first) {
+    if (!first) reseat();
     newRoundCore(first);
     undoStack = [];
     Kit.sfx('deal');
@@ -403,6 +423,7 @@
 
   // ── Card helpers ──────────────────────────────────────────────────────────
   // One person at the table (seat 0 against computers): they're "you". More than one person: everyone by name.
+  function hue(p) { var q = S && S.players && S.players[p]; return q && q.color || Kit.color(p); }   // (their own color, kept when they change seats)
   function solo() { return S.players.filter(function (p) { return !p.cpu; }).length === 1; }
   function human(p) { return p >= 0 && (NET && !QUIET ? p === ME : !S.players[p].cpu); }
   function isYou(p) { return QUIET ? false : NET ? p === ME : p === 0 && solo(); }
@@ -749,20 +770,20 @@
       ]));
     });
     var tie = top >= S.target;
-    var node = el('div', null, [el('p', { class: 'muted', text: tie ? 'Tied at the top! One more round to settle it.' : 'First to ' + S.target + ' at the end of a round wins.' }), t]);
+    var node = el('div', null, [el('p', { class: 'muted', text: tie ? 'Tied at the top! One more round to settle it.' : 'First to ' + S.target + ' at the end of a round wins.' }), t, between && !NET ? Kit.seats.strip(S, seats) : null]);
     return Kit.sheet({
       title: between ? 'Round ' + (o ? o.round : S.rounds.length) + ' done' : 'Scores', node: node, dismissible: !between || !!o,
       actions: o ? [{ label: 'Play round ' + (o.round + 1), primary: true }] : between ? [{ label: 'Deal round ' + (S.round + 1), primary: true, onClick: function () { newRound(); } }] : [{ label: 'Close', cls: 'btn-soft' }]
     });
   }
   function highlights() {
-    var hl = [], P = S.players, ev = S.ev;
+    var hl = [], P = S.players, ev = S.ev.filter(function (e) { return e.p >= 0 && !(e.by < 0); });   // (not of anyone who left)
     function nm(p) { return P[p].name; }
     ev.filter(function (e) { return e.k === 'f7'; }).slice(0, 2).forEach(function (e) {
       hl.push(nm(e.p) + ' flipped 7 in round ' + e.r + ' for +' + BONUS + ' (' + e.pts + ' points)');
     });
     var busts = ev.filter(function (e) { return e.k === 'bust'; }).sort(function (a, b) { return b.pts - a.pts; });
-    var sx = S.ev.filter(function (e) { return e.k === 'six'; })[0];
+    var sx = ev.filter(function (e) { return e.k === 'six'; })[0];
     if (sx) hl.push(nm(sx.p) + ' had six different numbers in round ' + sx.r + ' and busted on ' + (/^(8|11)$/.test(String(sx.v)) ? 'an ' : 'a ') + sx.v);
     if (busts.length && busts[0].pts >= 15) hl.push(nm(busts[0].p) + ' busted on ' + (/^(8|11)$/.test(String(busts[0].v)) ? 'an ' : 'a ') + busts[0].v + ' with ' + busts[0].pts + ' points showing');
     var best = ev.filter(function (e) { return e.k === 'round'; }).sort(function (a, b) { return b.pts - a.pts; })[0];
@@ -778,7 +799,7 @@
   }
   function finish() {
     S.phase = 'over';
-    var rank = S.players.map(function (p, i) { return { name: p.name, score: p.total, cpu: p.cpu, color: Kit.color(i), i: i }; }).sort(function (a, b) { return b.score - a.score; });
+    var rank = S.players.map(function (p, i) { return { name: p.name, score: p.total, cpu: p.cpu, color: hue(i), i: i }; }).sort(function (a, b) { return b.score - a.score; });
     var w = rank[0];
     var recKey = NET ? NET.code + ':' + S.started : null;
     if (!NET || (NET.seat >= 0 && !NETREC[recKey])) { if (NET) NETREC[recKey] = 1; Kit.record(KEY, {
@@ -792,7 +813,7 @@
         var ST = { Bust: 'b', 'Flip 7': '7', Frozen: 'f' };
         return {
           target: S.target, fin: S.fin || [], rr: (S.rr || []).slice(-16).map(function (r) { return { c: r }; }), best: (S.best || []).map(function (b) { return b || { r: 0, pts: 0, c: '' }; }),
-          st: S.details.map(function (d) { return d.map(function (x) { return ST[x] || 's'; }).join(''); }),
+          st: S.details.map(function (d) { return d.map(function (x) { return x == null ? '-' : ST[x] || 's'; }).join(''); }),
           bust: cnt('bust'), f7: cnt('f7'), frz: cnt('freeze', 'by'), sv: cnt('save')
         };
       })()
@@ -823,7 +844,7 @@
   function undo() {
     if (!S || !undoStack.length) return Kit.toast('Nothing to undo this round');
     token++; clearTimeout(timer);
-    S = JSON.parse(undoStack.pop()); Kit.sfx('whoosh'); Kit.toast('Undone');
+    var plan = S.plan; S = JSON.parse(undoStack.pop()); if (plan) S.plan = plan; else delete S.plan; Kit.sfx('whoosh'); Kit.toast('Undone');
     save(); render(); step();
   }
 
@@ -861,6 +882,7 @@
   var spotEls = [], deckEl, discEl, barEl;
   function render() {
     if (!S) return;
+    Kit.seats.bar(!NET && S.phase !== 'over' ? function () { seats(); } : null);
     app.innerHTML = '';
     var n = S.players.length;
     deskClass(deskShape() || (SMALL[smallKey()] === 1 ? 'small' : ''));
@@ -914,7 +936,7 @@
     var s = el('div', { class: 'spot' + (p === ME ? ' me' : '') + (S.phase === 'play' && S.turn === p && st === 'in' && !S.choose ? ' now' : '') + (st === 'bust' ? ' out' : '') + (picking ? ' pick' : '') });
     if (picking) s.addEventListener('click', function () { pick(p); });
     var head = el('div', { class: 'sh' }, [
-      Kit.awaySeat(el('span', { class: 'avatar', style: { '--c': Kit.color(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }), NET, p),
+      Kit.awaySeat(el('span', { class: 'avatar', style: { '--c': hue(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }), NET, p),
       el('span', { class: 'nm', text: pl.name })
     ]);
     // the bust risk: the first seat's shows here (the big spot has room); another person's shows in the bar on their turn
@@ -1157,7 +1179,7 @@
     });
     var live = ended ? null : { label: S.round, cells: S.players.map(function (pl, p) { return S.status[p] === 'bust' ? { v: 'Bust', bust: 1 } : { v: (S.rows[p] || []).length ? shown(p) : '', hot: p === ME && human(p) }; }) };
     var pad = Cards.pad(host, {
-      cols: S.players.map(function (pl, p) { return { name: pl.name, color: Kit.color(p), cpu: isCpu(p), me: p === ME && human(p) }; }),
+      cols: S.players.map(function (pl, p) { return { name: pl.name, color: hue(p), cpu: isCpu(p), me: p === ME && human(p) }; }),
       rows: rows, live: live, just: sheetDone >= 0 && done === sheetDone + 1,
       total: S.players.map(function (pl) { return { v: pl.total, lead: pl.total === top && top > 0, pct: pl.total / S.target }; }),
       meter: String(S.target)
@@ -1177,7 +1199,7 @@
     var out = [], six = {};
     (S.ev || []).forEach(function (e) { if (e.r === r && e.k === 'six') six[e.p] = 1; });
     (S.ev || []).forEach(function (e) {
-      if (e.r !== r) return;
+      if (e.r !== r || e.p < 0 || e.by < 0) return;
       var a = function (v) { return (v === 8 || v === 11 ? 'an ' : 'a ') + v; };
       if (e.k === 'six') out.push(who(e.p) + ' had six different numbers and busted on ' + a(e.v) + '.');
       else if (e.k === 'bust') { if (!six[e.p]) out.push(who(e.p) + ' busted on a second ' + e.v + (e.pts ? ' with ' + e.pts + ' points showing.' : '.')); }
@@ -1197,8 +1219,8 @@
       var st = S.status[p] || 'in', pts = ended ? (S.rounds[S.round - 1] || [])[p] || 0 : shown(p), base = ended ? pl.total - pts : pl.total;
       var safe = ended || st === 'stay' || st === 'frozen' || st === 'flip7', T = S.target;
       if (!ended && st === 'in' && pts) any = true;
-      race.appendChild(el('div', { class: 'f7r' + (p === ME && human(p) ? ' me' : '') + (st === 'bust' ? ' out' : safe ? ' safe' : '') + (!ended && S.phase === 'play' && S.turn === p && st === 'in' && !S.choose ? ' now' : ''), style: { '--c': Kit.color(p) } }, [
-        Kit.awaySeat(el('span', { class: 'avatar', style: { '--c': Kit.color(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }), NET, p),
+      race.appendChild(el('div', { class: 'f7r' + (p === ME && human(p) ? ' me' : '') + (st === 'bust' ? ' out' : safe ? ' safe' : '') + (!ended && S.phase === 'play' && S.turn === p && st === 'in' && !S.choose ? ' now' : ''), style: { '--c': hue(p) } }, [
+        Kit.awaySeat(el('span', { class: 'avatar', style: { '--c': hue(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }), NET, p),
         el('span', { class: 'nm', text: pl.name }),
         el('span', { class: 'pts', html: String(pl.total) + (st === 'bust' ? '<i>Bust</i>' : ended ? '' : pts ? '<i>+' + pts + '</i>' : '') }),
         el('span', { class: 'bar' }, [el('b', { style: { '--v': Math.min(100, base / T * 100).toFixed(1) + '%' } }),

@@ -597,6 +597,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
   // ── Viewer seat (pass & play) ─────────────────────────────────────────────
   // S.me is the seat whose hand is face up at the bottom; the other seats line the top from their left.
   // One person at the table: always seat 0, exactly as vs Computer.
+  function hue(p) { var q = S && S.players && S.players[p]; return q && q.color || Kit.color(p); }   // (their own color, kept when they change seats)
   function person(p) { return !!(S && S.players[p] && !S.players[p].cpu); }
   function humans() { return S ? S.players.filter(function (p) { return !p.cpu; }).length : 1; }
   function isMe(p) { return p === S.me; }
@@ -605,7 +606,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
   function gate(p) {
     var t = ++token;
     S.cover = true; clearUndo(); save(); paint();
-    Kit.handoff({ name: S.players[p].name, color: Kit.color(p), what: 'cards' }).then(function () {
+    Kit.handoff({ name: S.players[p].name, color: hue(p), what: 'cards' }).then(function () {
       if (t !== token || !S || !S.cover) return;
       S.cover = false; S.me = p; S.sel = null;
       save(); render(); next();
@@ -613,6 +614,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
   }
 
   function showSetup() {
+    Kit.seats.bar(null);
     S = null; token++; app.innerHTML = ''; Kit.handoff.close();
     app.classList.remove('p10-play');
     Kit.setup(app, {
@@ -637,7 +639,39 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
   }
 
   // ── Dealing ───────────────────────────────────────────────────────────────
+  // ── Who's playing, mid-game (one device): the people in the bar, and on the scores between rounds. Cards are on the
+  // table during a round, so a change waits for the next deal (S.plan, Kit.seats.plan)
+  function seats(redraw) {
+    if (!S || NET || S.stage === 'over') return;
+    Kit.seats.plan(S, { min: 2, max: 6, title: S.stage === 'handover' ? null : 'Playing from hand ' + (S.hand + 1), save: save, close: redraw });
+  }
+  function reseat() {
+    var n = S.rounds.length, st = S.stats, sk = st.skips, was = S.players.length;
+    var c = Kit.seats.reseat(S, {
+      cols: function (col) {
+        // (someone back after sitting hands out takes each hand's highest points, and stays on their phase)
+        for (var r = 0; r < n; r++) { col(S.rounds, r, function (back, a) { return back ? Math.max.apply(null, a) : null; }, 'r' + r); col(S.phRounds, r, '-', 'p' + r); }
+        ['outs', 'streak', 'missed', 'finishedHand'].forEach(function (k) { col(st, k, 0, k); });
+      },
+      refs: function (ref) { if (st.stuck) ref(st.stuck, 'p'); if (st.big) ref(st.big, 'p'); (S.phAt || []).forEach(function (x) { ref(x, 'o'); }); ref(S, 'lastOut'); },
+      // (level with last place: the phase of whoever is furthest behind, and the most points on it)
+      level: function (ps) { var lo = Math.min.apply(null, ps.map(function (p) { return p.ph; })); return { ph: lo, t: Math.max.apply(null, ps.filter(function (p) { return p.ph === lo; }).map(function (p) { return p.total; })) }; },
+      join: function (name, color, l) { return { name: name, color: color, cpu: false, ph: n ? l.ph : 1, ph0: n ? l.ph : 1, late: n ? 1 : 0, total: n ? l.t : 0, done: false }; }
+    });
+    if (!c) return;
+    var m = S.players.map(function (p, j) { return c.at.indexOf(j); });   // (where each one sat, or -1)
+    st.skips = m.map(function (a) { return m.map(function (b) { return a >= 0 && b >= 0 ? sk[a][b] : 0; }); });
+    if (st.stuck && st.stuck.p < 0) st.stuck = null;
+    if (st.big && st.big.p < 0) st.big = null;
+    (S.phAt || []).forEach(function (x) {
+      function mv(s, d, blank) { if (!s) return s; var a = s.split(d); return m.map(function (i) { return i >= 0 && a[i] != null ? a[i] : blank; }).join(d); }
+      x.a = mv(x.a, ',', ''); x.sk = mv(x.sk, ',', '0'); x.t = mv(x.t, '/', ';');
+    });
+    if (n) c.late.forEach(function (j) { if (S.players[j].total) S.rounds[n - 1][j] = S.players[j].total; });   // (the score they join with)
+    c.back.forEach(function (j) { S.players[j].total = S.rounds.reduce(function (a, r) { return a + (r[j] || 0); }, 0); });
+  }
   function newHand() {
+    if (S.hand) reseat();
     dealHand();
     clearUndo(); save(); render();
     Kit.sfx('deal'); setTimeout(function () { Kit.sfx('deal'); }, 120); setTimeout(function () { Kit.sfx('deal'); }, 240);
@@ -958,7 +992,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
       if (ops.length === 1) { snapshot(); doDiscard(m, c, S.skipNext[ops[0]] ? -1 : ops[0]); return; }
       var box = el('div', { class: 'skiplist' }), sh;
       ops.forEach(function (o) {
-        var pl = S.players[o], b = el('button', { type: 'button', class: 'btn btn-soft btn-block', html: '<span class="avatar sm" style="--c:' + Kit.color(o) + '">' + (pl.cpu ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase())) + '</span><span>' + Kit.esc(pl.name) + ', on phase ' + pl.ph + (S.laid[o] ? ', has laid down with ' + S.hands[o].length + ' cards left' : '') + '</span>', onclick: function () { sh.close(); snapshot(); doDiscard(m, c, o); } });
+        var pl = S.players[o], b = el('button', { type: 'button', class: 'btn btn-soft btn-block', html: '<span class="avatar sm" style="--c:' + hue(o) + '">' + (pl.cpu ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase())) + '</span><span>' + Kit.esc(pl.name) + ', on phase ' + pl.ph + (S.laid[o] ? ', has laid down with ' + S.hands[o].length + ' cards left' : '') + '</span>', onclick: function () { sh.close(); snapshot(); doDiscard(m, c, o); } });
         if (S.skipNext[o]) { b.disabled = true; }
         box.appendChild(b);
       });
@@ -985,7 +1019,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
   // Five (and eight) phases in a row without missing a hand: a moment on the table before the scores
   function cleanRun() {
     var me = -1; S.players.forEach(function (pl, i) { if (me < 0 && isMe(i)) me = i; });
-    if (me < 0 || !S.laid[me] || S.stats.missed[me]) return false;
+    if (me < 0 || !S.laid[me] || S.stats.missed[me] || S.players[me].late) return false;
     var made = S.players[me].ph - 1;
     if (made !== 5 && made !== 8) return false;
     Kit.moment({ big: made === 8, title: made + ' phases, no misses', line: 'You have made your phase in every hand so far.', icon: 'flame', at: app.querySelector('.ctable .felt-in'), ms: 2200 });
@@ -1036,7 +1070,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
     });
     var my = NET ? S.me : 0, alone = !NET && humans() < 2;
     var sub = between ? (S.lastOut >= 0 && isYou(S.lastOut) ? 'You went out! ' : S.lastOut >= 0 ? S.players[S.lastOut].name + ' went out. ' : '') + (!NET && !alone ? '' : lph[my] ? 'You made your phase.' : 'You try phase ' + S.players[my].ph + ' again.') : 'First to finish phase ' + S.last + ' wins. Fewest points breaks a tie.';
-    var node = el('div', null, [el('p', { class: 'muted', text: sub }), t]);
+    var node = el('div', null, [el('p', { class: 'muted', text: sub }), t, between && !NET ? Kit.seats.strip(S, seats) : null]);
     var sh = Kit.sheet({
       title: between ? 'Hand ' + (o ? o.hand : S.hand) + ' done' : 'Scores', node: node, dismissible: !between || !!o,
       actions: o ? [{ label: 'Play hand ' + (o.hand + 1), primary: true }] : between ? [{ label: 'Deal hand ' + (S.hand + 1), primary: true, onClick: function () { handSheet = null; newHand(); } }] : [{ label: 'Close', cls: 'btn-soft' }]
@@ -1052,7 +1086,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
     done.sort(function (a, b) { return S.players[a].total - S.players[b].total; });
     var tie = done.length > 1 && S.players[done[0]].total === S.players[done[1]].total;
     var w = tie ? -1 : done[0];
-    var rank = S.players.map(function (p, i) { return { i: i, name: p.name, cpu: p.cpu, ph: p.done ? S.last + 1 : p.ph, pts: p.total, color: Kit.color(i) }; })
+    var rank = S.players.map(function (p, i) { return { i: i, name: p.name, cpu: p.cpu, ph: p.done ? S.last + 1 : p.ph, pts: p.total, color: hue(i) }; })
       .sort(function (a, b) { return b.ph - a.ph || a.pts - b.pts; })
       .map(function (r) { return { name: r.name, score: (r.ph > S.last ? 'Done, ' : 'Phase ' + r.ph + ', ') + r.pts, color: r.color, i: r.i, cpu: r.cpu }; });
     var lose = NET ? (w >= 0 ? w !== S.me : done.indexOf(S.me) < 0) : w >= 0 && !!S.players[w].cpu;
@@ -1109,7 +1143,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
     if (sk && sk.v >= 2) out.push(names[sk.a] + ' skipped ' + names[sk.b] + ' ' + sk.v + ' times');
     var mo = st.outs.indexOf(Math.max.apply(null, st.outs));
     if (st.outs[mo] >= 2) out.push(names[mo] + ' went out first ' + st.outs[mo] + ' times');
-    S.players.forEach(function (p, i) { if (st.missed[i] === 0 && S.hand >= 3) out.push(names[i] + ' never missed a phase'); });
+    S.players.forEach(function (p, i) { if (st.missed[i] === 0 && S.hand >= 3 && !p.late) out.push(names[i] + ' never missed a phase'); });
     if (st.big && st.big.pts >= 50) out.push(names[st.big.p] + ' got caught holding ' + st.big.pts + ' points in hand ' + st.big.hand);
     st.firstTurn.slice(0, 1).forEach(function (h) { out.push(h); });
     out.push('Final phases: ' + S.players.map(function (p) { return p.name + ' ' + (p.done ? 'done' : p.ph); }).join(', '));
@@ -1121,7 +1155,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
   function clearUndo() { undoStack = []; }
   function undo() {
     if (!undoStack.length) return Kit.toast('Nothing to undo');
-    token++; S = JSON.parse(undoStack.pop()); Kit.sfx('whoosh'); Kit.toast('Undone'); save(); render(); next();
+    token++; var plan = S.plan; S = JSON.parse(undoStack.pop()); if (plan) S.plan = plan; else delete S.plan; Kit.sfx('whoosh'); Kit.toast('Undone'); save(); render(); next();
   }
 
   // ── Animation helpers ─────────────────────────────────────────────────────
@@ -1215,6 +1249,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
     if (S.stage === 'handover') setTimeout(function () { showScores(true); }, 200);
   }
   function build() {
+    Kit.seats.bar(!NET && S.stage !== 'over' ? function () { seats(); } : null);
     app.innerHTML = '';
     app.classList.add('p10-play');
     document.documentElement.classList.toggle('rd-many', N() >= 5);   // (five or six at the table: see the grid for a short wide window)
@@ -1234,7 +1269,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
   function seat(p) {
     var pl = S.players[p], s = el('div', { class: 'cseat' + (isMe(p) ? ' me' : '') + (S.stage === 'play' && S.turn === p ? ' turn' : '') });
     var tag = el('div', { class: 'tag' }, [
-      Kit.awaySeat(el('span', { class: 'avatar', style: { '--c': Kit.color(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }), NET, p),
+      Kit.awaySeat(el('span', { class: 'avatar', style: { '--c': hue(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(pl.name.charAt(0).toUpperCase()) }), NET, p),
       el('span', { class: 'nm', text: S.players[p].name })
     ]);
     var info = el('div', { class: 'info' }, [
@@ -1277,7 +1312,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
     var melds = el('div', { class: 'melds' }), any = false;
     for (var p = 0; p < n; p++) {
       if (!S.laid[p]) continue; any = true;
-      var row = el('div', { class: 'mrow', 'data-p': p }, [el('div', { class: 'who' }, [el('span', { text: S.players[p].name, style: { color: Kit.color(p) } }), el('small', { text: 'Phase ' + S.players[p].ph })])]);
+      var row = el('div', { class: 'mrow', 'data-p': p }, [el('div', { class: 'who' }, [el('span', { text: S.players[p].name, style: { color: hue(p) } }), el('small', { text: 'Phase ' + S.players[p].ph })])]);
       var grps = el('div', { class: 'grps' });
       S.laid[p].forEach(function (g, gi) {
         var target = mine && S.step === 'play' && S.laid[S.me] && sel && canHit(sel, g);
@@ -1521,7 +1556,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
   // phases) and the ladder of the phases at the right (each phase in words, every player standing on theirs, who has
   // laid down this hand and who loses a turn, what a card left in the hand costs). Both are drawn from the game as it
   // stands, and only when a desk layout shows: a phone and a tablet never draw them.
-  function seatDisc(p) { return el('span', { class: 'avatar', style: { '--c': Kit.color(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(S.players[p].name.charAt(0).toUpperCase()) }); }
+  function seatDisc(p) { return el('span', { class: 'avatar', style: { '--c': hue(p) }, html: isCpu(p) ? Kit.icon('bot') : Kit.esc(S.players[p].name.charAt(0).toUpperCase()) }); }
   function firstWord(n) { var w = String(n || '').trim().split(/\s+/)[0]; return w || String(n || ''); }
   function listOf(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function paintDesk() {
@@ -1540,8 +1575,8 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
   function paintSheet(my) {
     var n = N(), R = S.rounds || [], PR = S.phRounds || [], live = S.stage === 'play' || S.stage === 'ending', PW = DESK.l.clientWidth;
     // the phase each player was on in every hand so far (they move on after each hand they made it)
-    var at = [], cur = S.players.map(function () { return 1; });
-    PR.forEach(function (row) { at.push(cur.slice()); row.forEach(function (v, i) { if (v && cur[i] < S.last) cur[i]++; }); });
+    var at = [], cur = S.players.map(function (pl) { return pl.ph0 || 1; });
+    PR.forEach(function (row) { at.push(cur.slice()); row.forEach(function (v, i) { if (v === 1 && cur[i] < S.last) cur[i]++; }); });
     var order = S.players.map(function (pl, i) { return i; }).sort(function (a, b) { return (S.players[b].done ? S.last + 1 : S.players[b].ph) - (S.players[a].done ? S.last + 1 : S.players[a].ph) || S.players[a].total - S.players[b].total; });
     var inner = el('div', { class: 'cdk-in' }, [el('div', { class: 'cdk-h' }, [el('h2', { text: 'Score sheet' }), PW >= 330 ? el('small', { text: 'Phase, points left in hand' }) : null])]);
     DESK.l.innerHTML = ''; DESK.l.appendChild(inner);
@@ -1558,7 +1593,7 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
       return el('span', { class: 'pc' + (p === my ? ' me' : '') }, [seatDisc(p), el('span', { text: n >= 5 ? firstWord(pl.name) : pl.name })]);
     })));
     var body = el('div', { class: 'pb' }), liveRow = null, k;
-    for (k = 0; k < R.length; k++) body.appendChild(row(k === R.length - 1 && deskHands >= 0 && R.length === deskHands + 1 ? 'just' : '', String(k + 1), R[k].map(function (v, i) { return cell(at[k] ? at[k][i] : '', PR[k] && PR[k][i], v); })));
+    for (k = 0; k < R.length; k++) body.appendChild(row(k === R.length - 1 && deskHands >= 0 && R.length === deskHands + 1 ? 'just' : '', String(k + 1), R[k].map(function (v, i) { return PR[k] && PR[k][i] === '-' ? el('span', { class: 'pd-c' }, [el('span', { class: 'p', text: v == null ? '' : String(v) })]) : cell(at[k] ? at[k][i] : '', PR[k] && PR[k][i], v); })));
     if (live) { liveRow = row('live', String(S.hand), S.players.map(function (pl, i) { return cell(pl.ph, !!S.laid[i], null); })); body.appendChild(liveRow); }
     else liveRow = body.lastElementChild;
     deskHands = R.length;
@@ -1584,9 +1619,9 @@ html.rdesk #app .pd .builder .pcard.p10.mini.wild .ov b{font-size:calc(var(--cw)
       if (have > vis) body.scrollTop = Math.round((have - vis) * rh);
     } else for (k = have; k < rows; k++) body.appendChild(row('todo', String(k + nextNo), S.players.map(function () { return el('span', { class: 'pd-c' }); })));
     if (box) {
-      var run = S.players.map(function () { return [0]; }), c2 = S.players.map(function () { return 0; });
-      PR.forEach(function (rr) { rr.forEach(function (v, i) { if (v) c2[i]++; run[i].push(c2[i]); }); });
-      drawClimb(box, run.map(function (v, i) { return { v: v, c: Kit.color(i), me: i === my }; }), Math.max(R.length + 2, 10), S.last);
+      var run = S.players.map(function (pl) { return [(pl.ph0 || 1) - 1]; }), c2 = S.players.map(function (pl) { return (pl.ph0 || 1) - 1; });
+      PR.forEach(function (rr) { rr.forEach(function (v, i) { if (v === 1) c2[i]++; run[i].push(c2[i]); }); });
+      drawClimb(box, run.map(function (v, i) { return { v: v, c: hue(i), me: i === my }; }), Math.max(R.length + 2, 10), S.last);
     }
   }
   // The climb: each line the phases a player has finished after every hand so far

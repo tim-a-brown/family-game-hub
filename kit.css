@@ -704,13 +704,13 @@ html.k-in-setup .gbar.k-tight .k-home{height:48px;}   /* (the bigger bar: the sa
 .k-sheet{
   width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:none;
   background:var(--bg-2);border-radius:var(--r-xl) var(--r-xl) 0 0;
-  padding:10px 20px max(calc(var(--safe-b) + 20px),22px);box-shadow:0 -10px 40px rgba(0,0,0,.4);
+  --sh-pb:max(calc(var(--safe-b) + 20px),22px);padding:10px 20px var(--sh-pb);box-shadow:0 -10px 40px rgba(0,0,0,.4);
   transform:translateY(100%);transition:transform .38s var(--ease);
 }
 .k-scrim.show .k-sheet{transform:none;}
 /* the on-screen keyboard is up (--kb, set by kit.js): the sheet sits on top of it and fits the space left */
 html.k-kb .k-scrim{padding-bottom:var(--kb,0px);}
-html.k-kb .k-sheet{max-height:calc(var(--vvh,100vh) - 12px);padding-bottom:12px;border-radius:var(--r-xl);}
+html.k-kb .k-sheet{max-height:calc(var(--vvh,100vh) - 12px);--sh-pb:12px;border-radius:var(--r-xl);}
 /* little room left above it (a phone on its side, a small phone): the sheet's buttons scroll with the rest instead of
    staying over the box being typed in; the keyboard's own action key does the main button's job meanwhile */
 html.k-kb-short .k-sheet .k-acts{position:relative;bottom:auto;}
@@ -729,8 +729,10 @@ html.k-kblift body{transform:translateY(calc(-1 * var(--kblift,0px)));transition
 .k-sheet.k-sh-has-help > h2{padding-right:48px;}
 .k-sh-help{position:absolute;top:22px;right:14px;z-index:3;}
 .k-sheet .k-acts{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
-/* Long sheets keep their main buttons in view while the rest scrolls */
-.k-sheet .k-acts{position:sticky;bottom:calc(-20px - var(--safe-b));margin:18px -20px calc(-20px - var(--safe-b));padding:12px 20px max(calc(var(--safe-b) + 16px),18px);   /* (18px off the bottom even with no safe area: Safari with its bar tucked away) */
+/* Long sheets keep their main buttons in view while the rest scrolls. They cover the sheet's whole foot, a pixel over: its
+   padding is --sh-pb whatever the safe area, or a strip of what scrolls shows under them (Tim, 2026-12-31: "an uncovered
+   sliver beneath the close button") */
+.k-sheet .k-acts{position:sticky;bottom:calc(-1px - var(--sh-pb));margin:18px -20px calc(-1px - var(--sh-pb));padding:12px 20px max(calc(var(--safe-b) + 17px),19px);   /* (18px off the bottom even with no safe area: Safari with its bar tucked away) */
   background:linear-gradient(rgba(0,0,0,0),var(--bg-2) 14px);z-index:2;}
 @media (min-width:700px){
   .k-scrim{align-items:center;}
@@ -1614,6 +1616,43 @@ input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:
 .lk .lk-scan video{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;}
 .lk .lk-scan.live video{opacity:1;}
 .lk .lk-scan i{position:absolute;inset:14%;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 2000px rgba(0,0,0,.35);pointer-events:none;}
+/* Link a friend: the camera or your own code, one sheet (friendSheet in kit.js) */
+.lk-fr .lk-tabs{margin:14px 0;} .lk-tabs > button{display:flex;align-items:center;justify-content:center;gap:8px;} .lk-tabs .ico{width:20px;height:20px;}
+.lk-fr .lk-pane{min-height:min(414px,54vh);display:flex;flex-direction:column;}
+.lk-fr .lk-scan{flex:none;width:min(100%,320px,39vh);margin:0 auto;border-radius:24px;}
+.lk-fr .lk-scan > i{inset:15%;border-radius:0;box-shadow:none;--b:4px;--l:22%;
+  background:linear-gradient(#fff,#fff) 0 0/var(--l) var(--b),linear-gradient(#fff,#fff) 0 0/var(--b) var(--l),linear-gradient(#fff,#fff) 100% 0/var(--l) var(--b),linear-gradient(#fff,#fff) 100% 0/var(--b) var(--l),
+    linear-gradient(#fff,#fff) 0 100%/var(--l) var(--b),linear-gradient(#fff,#fff) 0 100%/var(--b) var(--l),linear-gradient(#fff,#fff) 100% 100%/var(--l) var(--b),linear-gradient(#fff,#fff) 100% 100%/var(--b) var(--l);background-repeat:no-repeat;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));animation:lkSeek 1.8s ease-in-out infinite;}
+@keyframes lkSeek{50%{transform:scale(1.06);}}
+.lk-fr .lk-scan.got > i{animation:none;transform:scale(.9);filter:drop-shadow(0 0 0 #3fb56b) brightness(1);transition:transform .25s var(--spring);}
+.lk-fr .lk-scan.got video{filter:brightness(.55);}
+.lk-tick{position:absolute;inset:0;margin:auto;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#3fb56b;color:#fff;opacity:0;transform:scale(.4);pointer-events:none;}
+.lk-tick .ico{width:42px;height:42px;stroke-width:3;} .lk-scan.got .lk-tick{opacity:1;transform:none;transition:transform .3s var(--spring),opacity .15s;}
+.lk-scan.no{animation:lkNo .4s;box-shadow:0 0 0 4px #ff5d5d;transition:box-shadow .9s .5s;} @keyframes lkNo{20%,60%{transform:translateX(-7px);}40%,80%{transform:translateX(7px);}}
+.lk-off{display:none;position:absolute;inset:0;place-items:center;width:100%;border:0;background:#1c1a2b;color:rgba(255,255,255,.72);cursor:pointer;} .lk-off .ico{width:64px;height:64px;}
+.lk-scan.off .lk-off{display:grid;} .lk-scan.off > i{display:none;}
+.lk-fr .lk-msg,.lk-ask .lk-msg{text-align:center;text-wrap:balance;} .lk .lk-msg.bad{color:var(--red,#ff6b6b);font-weight:700;}
+.lk-type{display:flex;gap:8px;align-items:stretch;margin-top:10px;} .lk-type .input{flex:1;min-width:0;margin:0;} .lk-fr .lk-go{flex:none;width:54px;padding:0;min-height:0;} .lk-go[disabled]{opacity:.35;}
+.lk-fr .lk-code:not(.has){text-transform:none;letter-spacing:0;font-size:1rem;font-weight:700;}
+/* your code, as a card the other phone reads */
+.lk-card{align-self:center;width:min(100%,286px,36vh);padding:14px 14px 10px;border-radius:24px;background:#fff;color:#0b0a1a;box-shadow:0 2px 0 rgba(0,0,0,.18),0 0 0 1.5px rgba(0,0,0,.08);}
+.lk-fr .lk-card .lk-qr-box{width:100%;padding:0;box-shadow:none;border-radius:0;} .lk-fr .lk-card .lk-qr-box:empty{background:rgba(11,10,26,.06);border-radius:12px;}
+.lk-card-who{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;} .lk-card-who .avatar{width:34px;height:34px;font-size:1rem;} .lk-card-who b{font-size:1.15rem;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lk-fr .lk-type .lk-big{flex:1;min-width:0;margin:0;padding-block:0;min-height:54px;display:grid;place-items:center;font-size:1.8rem;line-height:1;} .lk-fr .lk-card + .lk-type{margin-top:16px;} .lk-fr .lk-type .ico{width:24px;height:24px;} .lk-fr .lk-msg:empty{min-height:0;margin:0;} .lk-fr .lk-scan + .lk-msg{min-height:1.2em;margin:10px 2px 0;} .lk-nocode{display:grid;place-items:center;flex:1;min-height:180px;color:var(--text-3);} .lk-nocode .ico{width:110px;height:110px;stroke-width:1.2;}
+.icon-btn.lk-scanb{width:44px;height:44px;flex:none;align-self:center;} .lk-scanb .ico{width:24px;height:24px;}
+/* whose code it is, before the ask goes out */
+.lk-sent .lk-sent-pair{margin-top:14px;} .lk-ask .lk-sent-pair{margin-bottom:14px;} .lk .lk-name{text-align:center;font-size:1.25rem;font-weight:900;}
+.lk-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px;} .lk-chips button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 5px;border:0;border-radius:999px;background:var(--w08);color:var(--text);font:inherit;font-weight:800;cursor:pointer;}
+.lk-chips .avatar{width:34px;height:34px;font-size:.95rem;} .lk-chips button.on{box-shadow:inset 0 0 0 2.5px var(--accent);}
+@media (max-height:600px){.lk-fr .lk-scan{width:30vh;} .lk-fr .lk-card{width:27vh;padding:10px 10px 7px;} .lk-fr .lk-tabs{margin:10px 0;} .lk-fr .lk-card + .lk-type{margin-top:10px;} .lk-fr .lk-pane{min-height:0;}}
+@media (max-height:500px) and (min-width:560px){   /* a phone on its side: the picture at the left, the rest at the right */
+  .lk-fr{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-content:start;} .lk-fr .lk-pane{display:contents;} .lk-fr > .lk-tabs,.lk-fr .lk-pane > *{grid-column:2;}
+  .lk-fr .lk-pane > :is(.lk-scan,.lk-card,.lk-nocode){grid-column:1;grid-row:1 / span 6;align-self:start;} .lk-fr .lk-scan{width:min(220px,47vh);} .lk-fr .lk-card{width:min(180px,37vh);padding:10px 10px 7px;} .lk-fr .lk-tabs{margin:0 0 10px;} .lk-nocode{min-height:0;}
+  .lk-ask{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-items:start;} .lk-ask > *{grid-column:2;} .lk-ask .lk-sent-pair{grid-column:1;grid-row:1 / span 3;align-self:center;margin:0;} .lk-chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin-top:8px;padding:3px;scrollbar-width:none;} .lk-chips button{flex:none;}
+  .lk-card-who{margin-top:5px;} .lk-card-who .avatar{width:26px;height:26px;font-size:.8rem;}
+}
+@media (prefers-reduced-motion:reduce){.lk-fr .lk-scan > i,.lk-scan.no{animation:none;}}
 .lk .lk-code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:1.4rem;font-weight:900;margin-top:4px;}
 .lk .lk-msg{min-height:1.2em;margin:8px 2px 0;color:var(--text-2);font-size:.88rem;}
 .lk .lk-sw{display:flex;align-items:center;gap:12px;margin:16px 0 6px;cursor:pointer;}
@@ -1861,6 +1900,26 @@ html[data-theme="light"] .csort:not(:is(.felt,.wood,.felt-in) *) .csg-s i,html[d
 .k-ord.dragging .k-ord-row:not(.drag){pointer-events:none;}
 .k-ord-grip{flex:none;display:grid;place-items:center;width:30px;height:52px;margin-right:-4px;border-radius:10px;color:var(--text-3);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;}
 .k-ord-grip .ico{width:24px;height:24px;}.k-ord-row.drag .k-ord-grip,.k-ord-grip:active{cursor:grabbing;color:var(--text);}
+/* Who's playing, mid-game: a row for each seat with a grip to drag it, and one to add someone */
+.k-sit{display:flex;flex-direction:column;gap:6px;}
+.k-sit-p,.k-sit-add{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 14px 0 2px;border:0;border-radius:15px;background:var(--w08);color:var(--text);font:inherit;text-align:left;box-sizing:border-box;}
+.k-sit b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750;font-size:1.05rem;}
+.k-sit .avatar{width:36px;height:36px;flex:none;}
+.k-sit-p{transition:transform .18s ease;}
+.k-sit-p.now{box-shadow:inset 0 0 0 2px var(--lit,#ffd34d);}
+.k-sit-p.drag{position:relative;z-index:3;transition:none;background:var(--surface-3,var(--w14));box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 0 0 2px var(--c);}
+.k-sit-grip{flex:none;display:grid;place-items:center;width:44px;height:54px;border-radius:12px;color:var(--text-3);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;}
+.k-sit-grip .ico{width:26px;height:26px;}.k-sit-p.drag .k-sit-grip,.k-sit-grip:active{cursor:grabbing;color:var(--text);}
+.k-sit-add{background:none;color:var(--text-2);cursor:pointer;padding-left:58px;}
+.k-sit-add i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--w08);color:var(--text);}.k-sit-add i .ico{width:20px;height:20px;}
+.k-sit-add:active{transform:scale(.98);}
+.k-sit-p:has(.k-sit-x){padding-right:2px;}
+.k-sit-x{flex:none;display:grid;place-items:center;width:44px;height:54px;padding:0;border:0;border-radius:12px;background:none;color:var(--text-3);cursor:pointer;}
+.k-sit-x .ico{width:20px;height:20px;} .k-sit-x:active{transform:scale(.88);color:var(--text);}
+.k-sit-add.out{padding-right:5px;} .k-sit-add.out .avatar{opacity:.45;filter:saturate(.4);} .k-sit-add.out b{color:var(--text-3);text-decoration:line-through;}
+.k-sit-strip{display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;width:100%;margin-top:14px;padding:11px 54px 11px 12px;position:relative;border:0;border-radius:15px;background:var(--w08);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-sizing:border-box;}
+.k-sit-strip > span{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;} .k-sit-strip .avatar{flex:none;width:26px;height:26px;font-size:.8rem;} .k-sit-strip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:.92rem;}
+.k-sit-strip i{position:absolute;right:12px;top:50%;width:32px;height:32px;margin-top:-16px;display:grid;place-items:center;border-radius:50%;background:var(--w14);} .k-sit-strip i .ico{width:18px;height:18px;} .k-sit-strip:active{transform:scale(.985);}
 /* Game timer: the countdown in the last two minutes (in the top bar, or a slim pill where there's no bar) */
 .k-timer{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 9px;border-radius:999px;background:var(--w08);color:var(--text);font-weight:800;font-size:.9rem;font-variant-numeric:tabular-nums;white-space:nowrap;animation:kTmIn .35s var(--spring);}
 .k-timer .ico{width:17px;height:17px;}
@@ -2612,6 +2671,33 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 @media (min-height:501px) and (max-height:600px){.k-osk-k{height:40px;}.k-osk-in{gap:8px;}.k-osk.k-osk-num .k-osk-k{height:46px;}}   /* (a small phone: the page keeps more of its room) */
 @media (max-height:500px){.k-osk{padding-top:6px;}.k-osk-in{gap:5px;}.k-osk-k{height:34px;font-size:1.15rem;}.k-osk.k-osk-num .k-osk-k{height:38px;}.k-osk.k-osk-num .k-osk-in{max-width:640px;}.k-osk.k-osk-num .k-osk-r.k-osk-r1 .k-osk-k{flex:1 1 0;}.k-osk.k-osk-num .k-osk-r.k-osk-r1 .k-osk-go{flex:3 1 0;}
   .k-osk:not(.k-osk-num) .k-osk-k[data-ch].k-osk-dn::after{height:44px;font-size:1.4rem;}}
+/* swiping a word: the gold trail under the finger, and the other likely words in a strip over the keys. The strip opens
+   with the first swipe and grows upward, so no key moves under a thumb */
+.k-osk-cv{position:absolute;left:0;top:-70px;width:100%;height:calc(100% + 70px);pointer-events:none;z-index:3;opacity:.78;}
+.k-osk-sug{display:none;max-width:760px;height:38px;margin:0 auto 9px;gap:var(--kg,6px);align-items:stretch;}
+.k-osk.k-osk-sg .k-osk-sug{display:flex;}
+.k-osk-s{flex:1 1 0;min-width:0;margin:0;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--text);font:600 1.06rem/38px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:inset 0 0 0 1px var(--gl-line,rgba(255,255,255,.12));-webkit-tap-highlight-color:transparent;}
+.k-osk-s:active{background:var(--gl-3,rgba(255,255,255,.16));}
+.k-osk-s.k-live{box-shadow:none;color:var(--lit-ink,#ffe28a);font-weight:700;}
+/* the spacebar held: the keys go blank and the whole keyboard is a trackpad; the caret in the box is drawn bigger, in the gold */
+.k-osk-k .ico{transition:opacity .12s;}
+.k-osk-tp .k-osk-k{color:transparent;transform:none;}
+.k-osk-tp .k-osk-k .ico{opacity:0;}
+.k-osk-tp .k-osk-k.k-osk-go{background:var(--gl,rgba(255,255,255,.07));box-shadow:inset 0 0 0 1px var(--gl-line,rgba(255,255,255,.12));}
+.k-osk-tp .k-osk-s{color:transparent;}
+/* the caret, drawn for as long as the keyboard is up: blinking at rest, gold and thicker while the spacebar moves it */
+[data-osk-car]{caret-color:transparent!important;}
+.k-osk-car{position:fixed;left:0;top:0;width:2px;border-radius:2px;background:var(--cc,var(--text));pointer-events:none;z-index:2147482001;animation:k-osk-bl1 1.06s linear infinite;}
+.k-osk-car.k-b2{animation-name:k-osk-bl2;}
+@keyframes k-osk-bl1{0%,52%{opacity:1;}60%,92%{opacity:0;}100%{opacity:1;}}
+@keyframes k-osk-bl2{0%,52%{opacity:1;}60%,92%{opacity:0;}100%{opacity:1;}}
+.k-osk-car.k-go{width:3px;background:var(--gold-lo,#f6b93b);box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 10px rgba(255,190,60,.55);animation:none;transition:transform .06s linear;}
+@media (prefers-reduced-motion:reduce){.k-osk-car,.k-osk-car.k-go,.k-osk-k .ico{transition:none;animation:none;}}
+@media (min-width:700px) and (min-height:600px){.k-osk-sug{height:46px;}.k-osk-s{font-size:1.2rem;line-height:46px;border-radius:12px;}}
+@media (max-height:600px){.k-osk-sug{height:32px;margin-bottom:7px;}.k-osk-s{font-size:1rem;line-height:32px;}}
+@media (max-height:500px){.k-osk-sug{height:28px;margin-bottom:5px;}.k-osk-s{font-size:.95rem;line-height:28px;border-radius:8px;}}
+@media (max-height:350px){.k-osk.k-osk-sg .k-osk-sug{display:none;}}   /* (the smallest phone on its side: the page needs that room for the box itself) */
 /* the light themes: the keys' glass follows the theme's tokens; only the shadow under each key is lighter */
 html[data-theme="light"] .k-osk-k,html[data-theme="parchment"] .k-osk-k{box-shadow:inset 0 0 0 1px var(--gl-line),0 1px 0 rgba(0,0,0,.12);}
 
@@ -2632,6 +2718,10 @@ html[data-theme="light"] .k-osk-k,html[data-theme="parchment"] .k-osk-k{box-shad
 .avatar.bot-n{--gi:rgba(255,200,50,.95);--gw2:rgba(255,190,40,.45);}
 .avatar.bot-h{--gi:rgba(240,50,50,.96);--gw2:rgba(230,40,40,.45);}
 .avatar.bot-x{--gi:rgba(255,95,30,.98);--gw2:rgba(255,80,25,.5);}
+.avatar.bot-d{--gi:rgba(80,190,255,.95);--gw2:rgba(60,170,250,.45);}
+.avatar.bot-s{--gi:rgba(255,90,190,.95);--gw2:rgba(250,70,180,.45);}
+.avatar.bot-p{--gi:rgba(255,150,30,.96);--gw2:rgba(255,130,20,.45);}
+.avatar.bot-m{--gi:rgba(170,110,255,.95);--gw2:rgba(150,90,250,.45);}
 .avatar.botav .glow{position:absolute;inset:0;border-radius:50%;z-index:4;pointer-events:none;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 0 0 3px var(--c),inset 0 0 0 5.5px rgba(8,9,20,.95),inset 0 0 6px 5.5px var(--gi),inset 0 0 13px 5.5px var(--gw2);}
 /* (the whole robot, antenna to chin, centered in its circle; Tim, 2026-11-15: "fix the robot icon alignment in circle") */
@@ -3294,13 +3384,31 @@ html:root .setup.k-mix.k-mix > *{flex:none;width:100%;max-width:600px;margin-lef
 .setup.k-mix:not([data-p="rules"]):not([data-p="way"]) > :not(.k-mxk):not(.k-desk),.setup.k-mix[data-p="rules"] > [data-mx="way"],.setup.k-mix[data-p="way"] > :not(.k-mxk):not(.k-desk):not([data-mx="way"]),
 .setup.k-mix:not([data-p="who"]) > .k-seats,.setup.k-mix:not([data-p="way"]) > .modes,.setup.k-mix:not([data-p="rules"]) > .k-opts,.setup.k-mix > :is(.k-seats,.modes,.k-opts,.k-joins):empty,.setup.k-mix[data-p=""] > .k-mxq,.setup.k-mix > .k-mxq:empty{display:none !important;}
 /* what is open stands on the tiles; the room left over is above it */
-html:root .setup.k-mix.k-mix > .k-mxq{margin:auto auto 0;font-family:var(--display);font-weight:800;font-size:1.62rem;line-height:1.05;letter-spacing:-.01em;text-align:center;color:var(--text);}
+html:root .setup.k-mix.k-mix > .k-mxq{margin:auto auto 0;padding-top:var(--try);font-family:var(--display);font-weight:800;font-size:1.4rem;line-height:1.05;letter-spacing:-.01em;text-align:center;color:var(--text);}
+/* The tray (Tim, 2026-12-30: "options above game details should be in a tray when they pop up"): what the open tile holds
+   stands in a well of its own, sunk into the sheet, with a point down to the tile that opened it. mixTray (kit.js) lays it.
+   --trx, --try: the room between its edge and the choices, enough for the ring round a chosen one and every shadow */
+.setup.k-mix{--sg:12px;--trx:10px;--try:14px;--trc:color-mix(in srgb,var(--mxbg0) 66%,#04030c);--mxbg0:var(--bk-page,var(--bg));}
+html.k-insheet .setup.k-mix{--mxbg0:var(--bg-2);}
+html:is([data-theme="light"],[data-theme="parchment"]) .setup.k-mix{--trc:color-mix(in srgb,var(--mxbg0) 88%,#2b1d46);--trs:rgba(30,20,60,.09);}
+html:root .setup.k-mix.k-mix > .k-mxtr{position:absolute;z-index:-1;max-width:none;margin:0;border:var(--mb);border-radius:22px;background:var(--trc);box-shadow:inset 0 5px 0 var(--trs,rgba(0,0,0,.2));pointer-events:none;transition:top .22s cubic-bezier(.3,.7,.2,1),height .22s cubic-bezier(.3,.7,.2,1);}
+.setup.k-mix > .k-mxtr[hidden]{display:none !important;}
+.setup.k-mix.k-mxin > .k-mxtr{animation:kMxIn .16s ease-out both;}
+html:root .setup.k-mix.k-mix > :not(.k-mxtr){transition:none !important;}   /* (what the tray is laid by must stand where it will be at once) */
+html:root .setup.k-mix.k-mix.k-mxo1 > :is(.k-seats,.modes.k-mxm,.k-opts):not(#_){margin-bottom:0;}
+html:root .setup.k-mix.k-mix.k-mxo1 > .k-startdock.k-startdock{margin-top:calc(var(--try) + 2px - var(--sg));padding-top:13px;}
+/* (more than the room holds: the tray goes on under the foot, which draws its edge) */
+.k-mxsc .k-mxt.k-mxt:not([hidden])::before{top:-24px;clip-path:polygon(100% 0,calc(100% + 3px) 0,calc(100% + 3px) calc(100% + 3px),0 calc(100% + 3px),0 100%);}
+.setup.k-mix.k-mxsc > .k-startdock::after{content:"";position:absolute;top:0;left:calc(0px - var(--trx));right:calc(0px - var(--trx));border-top:var(--mb);pointer-events:none;}
+.k-mxo1 .k-mxt{position:relative;}
+.k-mxo1 .k-mxt:not([hidden])::before{content:"";position:absolute;z-index:1;top:-26px;left:calc((100% + var(--g,10px)) * (var(--i) + .5) / var(--n) - var(--g,10px) / 2 - 11px);width:22px;height:22px;box-sizing:border-box;transform:scaleX(1.3) rotate(45deg);border:var(--mb);border-radius:0 0 5px 0;background:var(--trc);clip-path:polygon(calc(100% - 5px) -3px,calc(100% + 3px) -3px,calc(100% + 3px) calc(100% + 3px),-3px calc(100% + 3px),-3px calc(100% - 5px));transition:left .2s cubic-bezier(.3,.7,.2,1);pointer-events:none;}
+@media (prefers-reduced-motion:reduce){.setup.k-mix > .k-mxtr,.k-mxo1 .k-mxt::before{transition:none !important;}}
 html:root .setup.k-mix.k-mix[data-p=""] > .k-startdock{margin-top:auto;}
-html.k-insheet.k-insheet{--font:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}   /* (a game with type of its own: here it is the home screen's sheet) */
+html.k-insheet.k-insheet{box-shadow:none;--font:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}   /* (a game with type of its own: here it is the home screen's sheet) */
 html.k-insheet .setup.k-mix.k-mix{inset:0;padding:4px 20px 0;}
 html.k-insheet body:has(.setup.k-mix){height:100% !important;overflow:hidden;}
 @keyframes kMxIn{from{opacity:0;}to{opacity:1;}}
-html:root.k-insheet .setup.k-mix.k-mix:has(.k-mxg) > .k-mxq{display:none;}   /* (typing a name: the room goes to the faces) */
+html:root.k-insheet .setup.k-mix.k-mix:has(.k-mxg) > .k-mxq{display:none;} html:root.k-insheet .setup.k-mix.k-mix:has(.k-mxg) > .k-seats{margin-top:calc(var(--try) - 2px);}   /* (typing a name: the room goes to the faces) */
 .setup.k-mix.k-mxin > :is(.k-mxq,.k-seats,.modes,.k-opts,:not(.k-mxk):not(.k-desk)){animation:kMxIn .16s ease-out both;}
 @media (prefers-reduced-motion:reduce){.setup.k-mix.k-mxin > *{animation:none !important;}}
 /* the head on the game's own page: its icon, its name, and its demo and rules */
@@ -3437,6 +3545,7 @@ html:root .setup.k-mix.k-mix > .k-opts{display:flex;flex-direction:column;gap:7p
 }
 @media (max-width:340px){.k-mxi-t small{font-size:.69rem;letter-spacing:-.035em;}}
 @media (max-height:600px) and (max-width:599px){
+  .setup.k-mix{--sg:9px;--try:12px;}
   .k-mxi-t{height:84px;padding:5px 3px 6px;} .k-few{--s:26px;} .k-mxi{width:54px;height:33px;} .k-mxu .ico{width:28px;height:28px;} html:root .setup.k-mix.k-mix > .k-startdock.k-startdock{gap:9px;} .setup.k-mix > .k-startdock .k-start,html:root .setup.k-mix > .k-startdock .k-start.k-start{min-height:50px;}
   html:root .setup.k-mix.k-mix{gap:9px;} html:root .setup.k-mix.k-mix > .k-mxq{font-size:1.4rem;} html:root .setup.k-mix .modes.k-mxm > .mode > .e{height:48px;} html:root .setup.k-mix > .setup-hero.k-row .k-hero-ic .gicon{width:40px;height:40px;}
 }
@@ -3452,14 +3561,14 @@ html:root .setup.k-mix.k-mix > .k-opts{display:flex;flex-direction:column;gap:7p
   html:root .setup.k-mix.k-mix > .k-startdock.k-startdock{flex-direction:row;gap:10px;padding:6px 0 max(calc(var(--safe-b) + 4px),12px);} .k-mxt{flex:1 1 auto;min-width:0;}
   .k-mxi-t{height:50px;justify-content:center;gap:2px;padding:3px 6px;} .k-mxi-p{display:none;} .setup.k-mix > .k-startdock .k-start,html:root .setup.k-mix > .k-startdock .k-start.k-start{width:auto;min-width:150px;min-height:50px;flex:none;}
   html:root .setup.k-mix.k-mix.k-mx1 > .k-startdock .k-start.k-start,html:root .setup.k-mix.k-mix:has(.k-mxt[hidden]) > .k-startdock .k-start.k-start{flex:1;}
-  html:root .setup.k-mix.k-mix{gap:8px;} html:root .setup.k-mix.k-mix > .k-mxq{font-size:1.25rem;}
+  .setup.k-mix{--sg:8px;--try:10px;} html:root .setup.k-mix.k-mix{gap:8px;} html:root .setup.k-mix.k-mix > .k-mxq{font-size:1.15rem;}
   html:root .setup.k-mix.k-mix > .modes.k-mxm.k-mxm{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);} .k-mxm > .mode.mode{grid-column:auto !important;} html:root .setup.k-mix .modes.k-mxm > .mode > .e{height:62px;} .k-mxd{display:none;}
   .k-mxf{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));} .k-mxw{padding:9px 12px 10px;} .k-fc .avatar{width:42px;height:42px;}
 }
 /* typing a name: the keyboard has the foot, the box stands on it */
 html.k-kb .setup.k-mix.k-mix{bottom:var(--kb,0px);}
 html.k-kb:root .setup.k-mix.k-mix > .k-startdock.k-startdock{display:none !important;}
-html.k-kb .setup.k-mix.k-mix > .k-seats{padding-bottom:12px;}
+html.k-kb:root .setup.k-mix.k-mix.k-mxo1 > .k-seats:not(#_){margin-bottom:22px;}
 /* a large window: the start screen at the right, what this game has to show at its left (deskAside) */
 @media (min-width:900px) and (min-height:600px){
   html:root .setup.k-mix.k-mix.k-mxd2{--rw:clamp(420px,34vw,560px);left:auto;width:calc(var(--rw) + 28px + max(24px,2vw));padding-left:28px;padding-right:max(24px,2vw);}
@@ -3470,8 +3579,30 @@ html.k-kb .setup.k-mix.k-mix > .k-seats{padding-bottom:12px;}
 .k-mxi-t .k-few:has(> :nth-child(6)) > *:not(:first-child){margin-left:calc(var(--s) * -.62);}
 .k-mxi-t .k-few:has(> :nth-child(7)) > *:not(:first-child){margin-left:calc(var(--s) * -.68);}
 @media (max-width:430px){.k-mxr:has(> :nth-child(5):last-child){flex-wrap:nowrap;gap:0;} .k-mxr:has(> :nth-child(5):last-child) .k-mxo{width:38px;} .k-mxr:has(> :nth-child(5):last-child) .botav{width:33px;height:33px;}}
-@media (max-width:340px){.k-mxl.k-mxl button{font-size:.72rem;letter-spacing:-.03em;padding-inline:1px;overflow-wrap:normal;}}
+@media (max-width:340px){html:root:not(.ng-x) .setup.k-mix > .setup-hero.k-row h1{font-size:1.36rem;} .k-mxl.k-mxl button{font-size:.72rem;letter-spacing:-.03em;padding-inline:1px;overflow-wrap:normal;}}
 /* on the TV: the phones that join, over the computer's row */
 .k-mxtv{display:flex;align-items:center;gap:12px;} .k-mxtv i{flex:none;width:104px;border-radius:12px;overflow:hidden;background:#93e3cf;line-height:0;} .k-mxtv i svg{width:100%;height:auto;} .k-mxtv b{font:800 1.05rem/1.2 var(--display);}
 .k-mxtv + .k-mxb{margin-top:12px;padding-top:12px;border-top:2px dashed var(--mdash);}
 .k-few .avatar.k-few-ph{background:#93e3cf;color:#0b0a1a;display:grid;place-items:center;} .k-few-ph .ico{width:62%;height:62%;}
+
+/* ── Kit.pull: the die that rolls in the gap when a page is pulled down to check again ── */
+.k-pull{position:fixed;left:50%;top:0;z-index:58;width:38px;height:38px;pointer-events:none;opacity:0;--pd:#fff3c4;--pi:#1b1433;will-change:transform;}
+.k-pull-h{position:absolute;inset:0;perspective:280px;filter:drop-shadow(0 3px 0 rgba(6,4,20,.45));}
+.k-pull-d{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-15deg) rotateY(-18deg);}
+.k-pull-d > i{position:absolute;inset:0;display:grid;place-items:center;border-radius:9px;background:var(--pd);box-shadow:inset 0 0 0 2px var(--pi);color:var(--pi);transition:background .18s;}
+.k-pull-d > .f-front{transform:translateZ(18px);} .k-pull-d > .f-back{transform:rotateY(180deg) translateZ(18px);}
+.k-pull-d > .f-right{transform:rotateY(90deg) translateZ(18px);} .k-pull-d > .f-left{transform:rotateY(-90deg) translateZ(18px);}
+.k-pull-d > .f-top{transform:rotateX(90deg) translateZ(18px);} .k-pull-d > .f-bottom{transform:rotateX(-90deg) translateZ(18px);}
+.k-pull-d > :is(.f-left,.f-right){background:color-mix(in srgb,var(--pd) 82%,#6b4a12);} .k-pull-d > :is(.f-top,.f-bottom){background:color-mix(in srgb,var(--pd) 90%,#fff);}
+.k-pull-d span{display:grid;grid-template-columns:repeat(3,6px);gap:2px;} .k-pull-d :is(u,s){width:6px;height:6px;border-radius:50%;} .k-pull-d u{background:var(--pi);}
+.k-pull-d svg{width:26px;height:26px;} .k-pull-d b{font:900 1.15rem/1 var(--font);letter-spacing:-.03em;}
+.k-pull:is(.arm,.is-new){--pd:#ffce3a;} .k-pull.is-off{--pd:#a9a7bd;}
+.k-pull.go:not(.calm) .k-pull-h{animation:kPullHop .46s cubic-bezier(.3,0,.7,1) infinite alternate;}
+.k-pull-ring{position:absolute;inset:-3px;border-radius:13px;border:3px solid #ffce3a;opacity:0;}
+.k-pull.is-new.down:not(.calm) .k-pull-ring{animation:kPullRing .6s ease-out;}
+.k-pull.is-off.down:not(.calm){animation:kPullNo .42s ease-in-out;}
+.k-pull.calm.go .k-pull-h{animation:kPullDim .8s ease-in-out infinite alternate;}
+@keyframes kPullHop{from{translate:0 3px;}to{translate:0 -7px;}}
+@keyframes kPullRing{from{opacity:.9;transform:scale(1);}to{opacity:0;transform:scale(2.1);}}
+@keyframes kPullNo{20%{translate:-5px 0;}45%{translate:5px 0;}70%{translate:-3px 0;}100%{translate:0 0;}}
+@keyframes kPullDim{to{opacity:.45;}}

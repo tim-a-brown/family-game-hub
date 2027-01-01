@@ -571,7 +571,7 @@
   var ST_DEVICE = /^(online_.*|spotify_.*|tn_.*|.*_dev|.*_online|.*_net[a-z]*(_.*)?|lorc_lktag|lorc_newrel|console_local|lorcana_(cards|story).*|lorcana_slips|lorc_(art|fancy)|slots_thumbs.*|gn_console_(idx|house)|gn_con_ram|gn_offline.*|pinball_qauto|peggle_hi_mig|centi_2d|.*_cache(_.*)?)$/;
   // each game file's saved-game keys (the home screen's Keep playing deletes these; sync uses them to tell which device
   // played a game last: stTie)
-  var ST_SAVES = {"2048":["2048_state"],"asteroids":["asteroids_state"],"baccarat":["baccarat_state"],"backgammon":["backgammon_state"],"boardwalk":["boardwalk_state"],"battleship":["battleship_state"],"bingo":["bingo_state"],"blackjack":["blackjack_state"],"boggle":["boggle_state"],"breakout":["breakout_state"],"checkers":["checkers_state"],"chess":["chess_state"],"chinesecheckers":["chinesecheckers_state"],"codebreaker":["codebreaker_state"],"connectfour":["c4_state"],"conversation":["conversation_state"],"craps":["cr_state"],"cribbage":["cribbage_state"],"crossword":["crossword_state"],"cubehopper":["cubehopper_state"],"dealornodeal":["dond_state"],"dice-roller":["diceroller_state"],"dotsboxes":["dotsboxes_state"],"euchre-ai":["euchre_state"],"farkle":["farkle_state"],"fivecrownss-ai":["fivecrowns_state"],"flip7-ai":["flip7_state"],"freecell":["freecell_state"],"gin-rummy-ai":["gin_state"],"hangman":["hangman_state"],"hearts-ai":["hearts_state"],"horserace":["horserace_state"],"hotdogstand":["hotdogstand_state"],"oregon":["oregon_state"],"drugwars":["drugwars_state"],"jokerrun":["jokerrun_state"],"lorcana":["lorcana_state"],"lrc":["lrc_state"],"madlibs":["madlibs_state"],"mahjong":["mahjong_state"],"mahjong4":["mj4_state"],"mancala":["mancala_state"],"marbles":["marbles_state"],"mathpuzzles":["mathpuzzles_state"],"memorymatch":["memorymatch_state"],"minesweeper":["minesweeper_state"],"minigolf":["mg_state"],"othello":["othello_state"],"lines-of-action":["loa_state"],"xiangqi":["xiangqi_state"],"shogi":["shogi_state"],"abalone":["abalone_state"],"twixt":["twixt_state"],"blokus":["blokus_state"],"entropy":["entropy_state"],"kamisado":["kamisado_state"],"pacru":["pacru_state"],"boku":["boku_state"],"pacman":["pacman_state"],"paddleball":["paddleball_state"],"paigow":["paigow_state"],"peggle":["peggle_state"],"phase10-ai":["phase10_state"],"plinko":["plinko_state"],"poker":["poker_vp","poker_he_cash","poker_he_tourn","poker_om_cash","poker_om_tourn","poker_circ","poker_circ_om","poker_circ_mx","poker_last"],"pokersquares":["pokersquares_state"],"pyramid":["pyramid_state"],"riddlestories":["riddlestories_state"],"rook-ai":["rook_state"],"roulette":["rl_state"],"scorecard":["scorecard_state"],"shellgame":["shellgame_state"],"slidepuzzle":["slidepuzzle_state"],"slots":["slots_state"],"snake":["snake_state"],"solitaire":["solitaire_state"],"spades-ai":["spades_state"],"spellingbee":["spellingbee_state"],"sudoku":["sdk_state","sudoku_state"],"tetris":["tetris_state"],"threecardpoker":["threecardpoker_state"],"tictactoe":["tictactoe_state"],"trivia":["trivia_state"],"wheeloffortune":["wof_state"],"wizard-ai":["wizard_state"],"wordle":["wordle_state"],"wordscramble":["wordscramble_state"],"wordsearch":["wordsearch_state"],"wouldyourather":["wyr_state"],"yahtzee":["yahtzee_state"],"hearts":["pad_ht"],"flip7":["pad_f7"],"rook":["pad_rk"],"spades":["pad_sp"],"euchre":["pad_eu"],"five-crowns":["pad_fc"],"gin-rummy":["pad_rm"],"phase10":["pad_p10"],"wizard":["pad_wz","wizard_pad_bids"],"carmen":["carmen_case"],"ciphers":["ciphers_state"],"donkeykong":["dk_state"],"go":["go_state"],"invaders":["invaders_state"],"galaga":["galaga_state"],"goblindefenders":["goblin_run"],"junglehunt":["junglehunt_state"],"logicgrid":["logicgrid_state"],"lorcana-play":["lorcana_play_state"],"marblesolitaire":["marblesolitaire_state"],"mazes":["mazes_state"],"mysteries":["mysteries_state"],"pressyourluck":["pyl_state"],"riddles":["riddles_state"],"sandlot":["sandlot_state"],"waxpack":["waxpack_state"],"scrabble":["scrabble_state"],"truthlies":["truthlies_state"],"continuo":["continuo_state"]};
+  var ST_SAVES = {"2048":["2048_state"],"asteroids":["asteroids_state"],"baccarat":["baccarat_state"],"backgammon":["backgammon_state"],"boardwalk":["boardwalk_state"],"battleship":["battleship_state"],"bingo":["bingo_state"],"blackjack":["blackjack_state"],"boggle":["boggle_state"],"breakout":["breakout_state"],"checkers":["checkers_state"],"chess":["chess_state"],"chinesecheckers":["chinesecheckers_state"],"codebreaker":["codebreaker_state"],"connectfour":["c4_state"],"conversation":["conversation_state"],"craps":["cr_state"],"cribbage":["cribbage_state"],"crossword":["crossword_state"],"cubehopper":["cubehopper_state"],"dealornodeal":["dond_state"],"dice-roller":["diceroller_state"],"dotsboxes":["dotsboxes_state"],"euchre-ai":["euchre_state"],"farkle":["farkle_state"],"fivecrownss-ai":["fivecrowns_state"],"flip7-ai":["flip7_state"],"freecell":["freecell_state"],"gin-rummy-ai":["gin_state"],"hangman":["hangman_state"],"hearts-ai":["hearts_state"],"horserace":["horserace_state"],"hotdogstand":["hotdogstand_state"],"oregon":["oregon_state"],"drugwars":["drugwars_state"],"jokerrun":["jokerrun_state"],"lorcana":["lorcana_state"],"lrc":["lrc_state"],"madlibs":["madlibs_state"],"mahjong":["mahjong_state"],"mahjong4":["mj4_state"],"mancala":["mancala_state"],"marbles":["marbles_state"],"mathpuzzles":["mathpuzzles_state"],"memorymatch":["memorymatch_state"],"minesweeper":["minesweeper_state"],"minigolf":["mg_state"],"othello":["othello_state"],"lines-of-action":["loa_state"],"xiangqi":["xiangqi_state"],"shogi":["shogi_state"],"abalone":["abalone_state"],"twixt":["twixt_state"],"blokus":["blokus_state"],"entropy":["entropy_state"],"kamisado":["kamisado_state"],"pacru":["pacru_state"],"boku":["boku_state"],"pacman":["pacman_state"],"paddleball":["paddleball_state"],"paigow":["paigow_state"],"peggle":["peggle_state"],"phase10-ai":["phase10_state"],"plinko":["plinko_state"],"poker":["poker_vp","poker_he_cash","poker_he_tourn","poker_om_cash","poker_om_tourn","poker_circ","poker_circ_om","poker_circ_mx","poker_last"],"pokersquares":["pokersquares_state"],"pyramid":["pyramid_state"],"riddlestories":["riddlestories_state"],"rook-ai":["rook_state"],"roulette":["rl_state"],"scorecard":["scorecard_state"],"shellgame":["shellgame_state"],"slidepuzzle":["slidepuzzle_state"],"slots":["slots_state"],"snake":["snake_state"],"solitaire":["solitaire_state"],"spades-ai":["spades_state"],"spellingbee":["spellingbee_state"],"sudoku":["sdk_state","sudoku_state"],"tetris":["tetris_state"],"threecardpoker":["threecardpoker_state"],"tictactoe":["tictactoe_state"],"trivia":["trivia_state"],"wheeloffortune":["wof_state"],"wizard-ai":["wizard_state"],"wordle":["wordle_state"],"wordscramble":["wordscramble_state"],"wordsearch":["wordsearch_state"],"wouldyourather":["wyr_state"],"yahtzee":["yahtzee_state"],"yahtzee-score":["yahtzee_score"],"hearts":["pad_ht"],"flip7":["pad_f7"],"rook":["pad_rk"],"spades":["pad_sp"],"euchre":["pad_eu"],"five-crowns":["pad_fc"],"gin-rummy":["pad_rm"],"phase10":["pad_p10"],"wizard":["pad_wz","wizard_pad_bids"],"carmen":["carmen_case"],"ciphers":["ciphers_state"],"donkeykong":["dk_state"],"go":["go_state"],"invaders":["invaders_state"],"galaga":["galaga_state"],"goblindefenders":["goblin_run"],"junglehunt":["junglehunt_state"],"logicgrid":["logicgrid_state"],"lorcana-play":["lorcana_play_state"],"marblesolitaire":["marblesolitaire_state"],"mazes":["mazes_state"],"mysteries":["mysteries_state"],"pressyourluck":["pyl_state"],"riddles":["riddles_state"],"sandlot":["sandlot_state"],"waxpack":["waxpack_state"],"scrabble":["scrabble_state"],"truthlies":["truthlies_state"],"continuo":["continuo_state"]};
   var ST_NORELOAD = /^(gn_resume|arcade_tickets|couch_seen_.+|gn_name_counts|frequent_players|gn_hiscores_sel|gn_guests|gn_kept_.+|gn_keptd_.+|gn_snap_.+)$/;   // (gn_kept_, gn_keptd_: games put by for later; gn_snap_: Keep playing's picture of a game, which a page never reloads for)
   function stKey(k){ return !!k && k.length <= 120 && /^[A-Za-z0-9_]+$/.test(k) && !ST_SKIP.test(k) && !PREF_RE.test(k) && !DEVICE_RE.test(k) && !ST_DEVICE.test(k); }
   function stLoad(){
@@ -1168,13 +1168,13 @@
   function restGetAcct(path){
     return authHeaders().then(function(h){ return restGetDoc(path, h); });
   }
-  function restGetDoc(path, h){
+  function restGetDoc(path, h, only){
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, to = ctl ? setTimeout(function(){ ctl.abort(); }, 12000) : 0;
-    var url = 'https://firestore.googleapis.com/v1/projects/' + firebaseConfig.projectId + '/databases/(default)/documents/' + path + '?key=' + firebaseConfig.apiKey;
+    var url = 'https://firestore.googleapis.com/v1/projects/' + firebaseConfig.projectId + '/databases/(default)/documents/' + path + '?key=' + firebaseConfig.apiKey + (only ? '&mask.fieldPaths=' + only : '');
     return fetch(url, { cache: 'no-store', headers: h || {}, signal: ctl ? ctl.signal : undefined }).then(function(r){
       if(r.status === 404) return { exists: false, data: function(){ return null; } };
       if(!r.ok) throw new Error('read refused (' + r.status + ')');
-      return r.json().then(function(j){ var d = fromRest({ mapValue: { fields: j.fields || {} } }); return { exists: true, data: function(){ return d; } }; });
+      return r.json().then(function(j){ var d = fromRest({ mapValue: { fields: j.fields || {} } }); return { exists: true, up: j.updateTime || null, data: function(){ return d; } }; });
     }).then(function(x){ clearTimeout(to); return x; }, function(e){ clearTimeout(to); throw e; });
   }
   // A query as one plain web request (see restGetPin): [{ id, data }]. Used where waiting on the live connection
@@ -1190,6 +1190,26 @@
       clearTimeout(to);
       return (rows || []).filter(function(x){ return x && x.document; }).map(function(x){ return { id: x.document.name.split('/').pop(), data: fromRest({ mapValue: { fields: x.document.fields || {} } }) }; });
     }, function(e){ clearTimeout(to); throw e; });
+  }
+  // Several conditions at once ([field, 'EQUAL' | 'IN' | 'ARRAY_CONTAINS', value]) and, with fields, only those parts of each
+  // document (a table's saved game can be big, and a phone on a weak signal waits for every byte): [{ id, data }]. Rejects
+  // with .status when the cloud refused it, without one when nothing came back.
+  function restFind(col, where, limit, fields){
+    var fs = where.map(function(w){ return { fieldFilter: { field: { fieldPath: w[0] }, op: w[1], value: Array.isArray(w[2]) ? { arrayValue: { values: w[2].map(function(v){ return { stringValue: String(v) }; }) } } : { stringValue: String(w[2]) } } }; });
+    var q = { from: [{ collectionId: col }], where: fs.length > 1 ? { compositeFilter: { op: 'AND', filters: fs } } : fs[0], limit: limit || 20 };
+    if(fields) q.select = { fields: fields.map(function(f){ return { fieldPath: f }; }) };
+    return stFetch(stBase() + ':runQuery', { structuredQuery: q }, 8000).then(function(r){
+      if(!r.ok) throw Object.assign(new Error('query refused (' + r.status + ')'), { status: r.status });
+      return r.json();
+    }).then(function(rows){ return (rows || []).filter(function(x){ return x && x.document; }).map(function(x){ return { id: x.document.name.split('/').pop(), data: fromRest({ mapValue: { fields: x.document.fields || {} } }) }; }); });
+  }
+  // When the account's cloud copy last changed, without downloading it. SEEN_KEY keeps the time of the copy this device last
+  // took in: the same time again means there is nothing to fetch.
+  var SEEN_KEY = 'fgh_sync_seen';
+  function sawCloud(remote){ try{ if(remote && remote.up) LS.setItem(SEEN_KEY, JSON.stringify({ pin: acctKey(), t: remote.up })); else LS.removeItem(SEEN_KEY); }catch(e){} }
+  function cloudSame(){
+    var s = lsJSON(SEEN_KEY); if(!s || s.pin !== acctKey() || !s.t || dirtySinceLastPush() || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && LS.getItem('fgh_emu'))) return Promise.resolve(false);
+    return authHeaders().then(function(h){ return restGetDoc(acctPath(), h, 'updatedAt'); }).then(function(x){ return !!x.up && x.up === s.t; });
   }
   function getPinDoc(ref){
     var emu = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && LS.getItem('fgh_emu');
@@ -1208,7 +1228,7 @@
         return {hi:{}, gh:{}, label:null, bank:null, rklists:null, favs:null, favsAt:null, lorc:null, avatars:null, ghDel:null, links:null, isNew:true};
       }
       var d = doc.data() || {};
-      var result = { hi: hiFromFirestore(d.hi||{}), gh: d.gh||{}, label: d.label||null, labelAt: d.labelAt||null, bank: typeof d.bank === 'number' && isFinite(d.bank) ? d.bank : null, rklists: d.rklists||null, favs: d.favs||null, favsAt: d.favsAt||null, lorc: d.lorcana||null, avatars: d.avatars||null, ghDel: d.ghDel||null, links: d.links||null, players: d.players||null, prefs: d.prefs||null, prog: d.prog||null, pc: d.pc||null, isNew:false, moved: !!d.moved, kid: d.kid === true, to: d.to || null, movedAt: tsMs(d.updatedAt), reborn: tsMs(d.reborn) };
+      var result = { hi: hiFromFirestore(d.hi||{}), gh: d.gh||{}, label: d.label||null, labelAt: d.labelAt||null, bank: typeof d.bank === 'number' && isFinite(d.bank) ? d.bank : null, rklists: d.rklists||null, favs: d.favs||null, favsAt: d.favsAt||null, lorc: d.lorcana||null, avatars: d.avatars||null, ghDel: d.ghDel||null, links: d.links||null, players: d.players||null, prefs: d.prefs||null, prog: d.prog||null, pc: d.pc||null, isNew:false, moved: !!d.moved, kid: d.kid === true, to: d.to || null, movedAt: tsMs(d.updatedAt), reborn: tsMs(d.reborn), up: doc.up || null };
       console.log('[sync] pull', {
         rklists_count: result.rklists && result.rklists.lists ? asArray(result.rklists.lists).length : 0,
         favs_count: Array.isArray(result.favs) ? result.favs.length : 'absent',
@@ -1763,7 +1783,7 @@
         if(remote.bank !== null && remote.bank !== undefined) try{ LS.setItem('casino_bank', String(remote.bank)); }catch(e){}
         var local  = scanLocal();
         var merged = mergeSnapshots(local, remote);
-        writeSnapshotToLocal(merged); reconcileName();
+        writeSnapshotToLocal(merged); sawCloud(remote); reconcileName();
         return timed(R, 'upload', function(){ return pushNow({ force: !opts.soft }); }).then(function(r){ ssSet(PULL_KEY, String(Date.now())); return stSync(true).then(function(){ return r; }); });
       })
       .then(function(){
@@ -1780,6 +1800,36 @@
         setStatus('error', { error: (err && err.message) || String(err) });
         return { ok: false, error: err };
       });
+  }
+
+  // A page pulled down (Kit.pull): is there anything new for this account? The saves and scores, the saved games and what
+  // linked players sent are asked for side by side, and it resolves, {ok}, as soon as they are on this device. Nobody waits
+  // for an upload (Tim, 2026-12-31: "It took 10 seconds to refresh": syncNow here sent the whole account back up first, one
+  // step after another): what this device has to send goes up afterwards, only the parts that changed. The account itself
+  // comes down only when the cloud's copy has changed since this device last took it in.
+  var _freshP = null;
+  function freshNow(){
+    if(_freshP) return _freshP;
+    if(!isPin()) return Promise.resolve({ ok: true, reason: 'guest' });
+    if(typeof navigator !== 'undefined' && navigator.onLine === false){ setStatus('offline'); return Promise.resolve({ ok: false, reason: 'offline' }); }
+    setStatus('syncing');
+    var R = runStart('Pulled down'), took = false;
+    var acct = timed(R, 'check', function(){ return cloudSame().catch(function(){ return false; }); }).then(function(same){
+      if(same) return;
+      return timed(R, 'cloud code', ensureFirebase).then(function(){ return timed(R, 'download', pullCloud); }).then(function(remote){
+        if(!stillMine(remote)) throw Object.assign(new Error('PIN moved'), { code: 'moved' });
+        takeLabel(remote); takePc(remote);
+        if(remote.bank !== null && remote.bank !== undefined) try{ LS.setItem('casino_bank', String(remote.bank)); }catch(e){}
+        writeSnapshotToLocal(mergeSnapshots(scanLocal(), remote)); sawCloud(remote); reconcileName(); took = true;
+        try{ document.dispatchEvent(new CustomEvent('fghsync:updated')); }catch(e){}
+      });
+    });
+    var all = Promise.all([acct, stSync(true), linkPoll(true)]);
+    acct.then(function(){ return took ? timed(R, 'upload', function(){ return pushNow(); }) : null; }).then(function(){
+      runDone(R); ssSet(PULL_KEY, String(Date.now())); setStatus('synced'); gdPull();
+      if(took && linksGet().own && LS.getItem('fgh_link_pub') !== pubSig()) linkPublish();
+    }, function(err){ runDone(R, err); console.warn('[sync] pulled down', err); setStatus('error', { error: (err && err.message) || String(err) }); });
+    return _freshP = all.then(function(){ _freshP = null; return { ok: true }; }, function(err){ _freshP = null; return { ok: false, error: err }; });
   }
 
   function noteWrite(key){
@@ -1901,7 +1951,7 @@
           if(remote.bank !== null && remote.bank !== undefined) try{ LS.setItem('casino_bank', String(remote.bank)); }catch(e){}
           var local  = scanLocal();
           var merged = mergeSnapshots(local, remote);
-          writeSnapshotToLocal(merged); reconcileName();
+          writeSnapshotToLocal(merged); sawCloud(remote); reconcileName();
           try{ tagOldScores(); }catch(e){}
           return timed(R, 'upload', function(){ return pushNow(); });
         })
@@ -2570,12 +2620,13 @@
     return answerNote(r, 'deny').catch(function(e){ console.warn('[links] decline', e); });
   }
   // Check your inbox, your linked people's avatars and rejections, and send anything waiting
+  var _linkP = Promise.resolve();   // the check under way, for whoever has to wait for its end
   function linkPoll(force){
     if(!isPin()) return Promise.resolve();
-    if(_linkBusy){ if(force) _pollAgain = true; return Promise.resolve(); }   // something arrived mid-check: check again right after
+    if(_linkBusy){ if(force) _pollAgain = true; return _linkP; }   // something arrived mid-check: check again right after
     if(!force && Date.now() - _lastPoll < 20000) return Promise.resolve();
     _linkBusy = true; _lastPoll = Date.now();
-    return ensureFirebase().then(function(){
+    return _linkP = ensureFirebase().then(function(){
       var l = linksGet(), jobs = [];
       if(l.own && l.own.code){
         var own = l.own;
@@ -2985,7 +3036,7 @@
     logGet: function(){ try{ var a = JSON.parse(LS.getItem(DLOG) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } },
     lastSync: function(){ try{ return JSON.parse(LS.getItem(DLAST) || 'null'); }catch(e){ return null; } },
     logClear: function(){ try{ LS.removeItem(DLOG); }catch(e){} },
-    restQuery: restQuery,
+    restQuery: restQuery, restFind: restFind,
     warm: function(){ return ensureFirebase().then(function(){ return true; }, function(){ return false; }); },   // load the cloud code early (the sign-in page)
     signInWithPin: signInWithPin, changePin: changePin, weakPin: weakPin, randomPin: randomPin,
     setLabel: setLabel,
@@ -2998,7 +3049,7 @@
     // parents and children (see Parents above)
     parents: { mine: pcLocal, pull: pcPull, answer: parentAnswer, unlock: pcUnlock, isKid: isKidAcct },
     kids: { list: kidsGet, ask: kidAsk, read: kidRead, edit: kidEdit, end: kidEnd },
-    syncNow: syncNow,
+    syncNow: syncNow, freshNow: freshNow,
     syncStatus: syncStatus,
     onStatusChange: onStatusChange,
     pullCloudRaw: pullCloudRaw,

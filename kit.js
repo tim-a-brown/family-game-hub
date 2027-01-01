@@ -37,6 +37,7 @@
 //   Kit.rules()                                open the rules sheet
 //   Kit.cashOut(onClick, {label, tile})        the casino games' Cash out button (walk away with your money)
 //   Kit.marquee(host, {dir, speed, make}) -> {set(items)}   ticker strip: rolls on through new data, swipeable
+//   Kit.pull({on, move, can, not, run}) -> {stop}   pull down from the top of a page to check again (a die rolls in the gap)
 //   Kit.fitText(el, min)                       ease a one-line number or label down until it fits (no "…")
 //   Kit.music({search})                        the Music sheet (your Spotify: a playlist per game, search); Kit.spotifyOwns(id)
 //   Kit.offline()                              save everything on this device for offline (a flight); Kit.offlineTag()
@@ -457,10 +458,14 @@
     pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     bookmark: '<path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.6-6.5 4.6v-16a1 1 0 0 1 1-1z"/>',
     camera: '<path d="M4 8h3.2l1.8-2.6h6l1.8 2.6H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/>',
+    cameraoff: '<path d="M7 8h-.2L4 8a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14"/><path d="M9.8 5.4h5.2l1.8 2.6H20a1 1 0 0 1 1 1v8.2"/><path d="M14.6 15.4a3.6 3.6 0 0 1-5-5"/><path d="m3 3 18 18"/>',
+    qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5"/><path d="M20 14v.01"/><path d="M14 20v-.01"/><path d="M17.5 20H20v-2.5"/>',
+    qrscan: '<path d="M3 7.5V5a2 2 0 0 1 2-2h2.5"/><path d="M16.5 3H19a2 2 0 0 1 2 2v2.5"/><path d="M21 16.5V19a2 2 0 0 1-2 2h-2.5"/><path d="M7.500 21H5a2 2 0 0 1-2-2v-2.5"/><rect x="7.500" y="7.500" width="3.200" height="3.200" rx=".4"/><rect x="13.300" y="7.500" width="3.200" height="3.200" rx=".4"/><rect x="7.500" y="13.300" width="3.200" height="3.200" rx=".4"/><path d="M13.600 13.600h.01M16.400 16.400h.01M16.400 13.600h.01M13.600 16.400h.01"/>',
     undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
     chart: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
     share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
     flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    jigsaw: '<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/>',
     calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
     infinity: '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/>',
     close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
@@ -1912,11 +1917,24 @@
   }
   // Every online table you sit at: [{ id, code, at, mine, vs, file }], your move first. file is the page in games/
   // (with the room), so home adds 'games/' and a game page uses it as it is.
-  function netTurns() {
+  // Asked as plain web requests, only the parts it needs (the cloud code's own reads can sit for 10 seconds on a weak
+  // signal before they give up); those turn to the cloud code when that fails, unless o.quick, which rejects instead.
+  function netTurns(o) {
     if (!window.FGHSync || !FGHSync.isPin || !FGHSync.isPin() || !FGHSync.db) return Promise.resolve(null);
     return acctTag().then(function (tag) {
       if (!tag) return null;
-      return FGHSync.db().then(function (db) {
+      var F = FGHSync.restFind;
+      var web = function () {
+        function q(col, seat, st, parts) {
+          return F(col, [[seat + '.acct', 'EQUAL', tag], ['status', 'IN', st]], 10, parts)
+            .catch(function (e) { if (!e || !e.status) throw e; return F(col, [[seat + '.acct', 'EQUAL', tag]], 30, parts); })
+            .then(function (l) { return l.filter(function (x) { return st.indexOf(x.data.status) >= 0; }).map(function (x) { return { code: x.id, d: x.data, seat: seat }; }); });
+        }
+        var C = ['host', 'guest', 'status', 'game', 'hw', 'moves', 'at'], L = ['host', 'guest', 'status', 'pr', 'an', 'st', 'owner', 'at'];
+        return Promise.all([q('chessRooms', 'host', ['playing'], C), q('chessRooms', 'guest', ['playing'], C), q('lorcanaRooms', 'host', ['joined', 'playing'], L), q('lorcanaRooms', 'guest', ['joined', 'playing'], L),
+          F('turnRooms', [['accts', 'ARRAY_CONTAINS', tag]], 40, ['game', 'status', 'seats', 'turn', 'drive', 'at']).then(function (l) { return l.map(function (x) { return { code: x.id, d: x.data }; }); })]);
+      };
+      var lib = function () { return FGHSync.db().then(function (db) {
         function q(col, seat, st) {
           var c = db.collection(col);
           return c.where(seat + '.acct', '==', tag).where('status', 'in', st).limit(10).get()
@@ -1928,7 +1946,8 @@
         var tq = db.collection('turnRooms').where('accts', 'array-contains', tag).limit(40).get()
           .then(function (qs) { var l = []; qs.forEach(function (x) { l.push({ code: x.id, d: x.data() }); }); return l; }).catch(function () { return []; });
         return Promise.all([q('chessRooms', 'host', ['playing']), q('chessRooms', 'guest', ['playing']), q('lorcanaRooms', 'host', ['joined', 'playing']), q('lorcanaRooms', 'guest', ['joined', 'playing']), tq]);
-      }).then(function (r) {
+      }); };
+      return (!F ? lib() : o && o.quick ? web() : web().catch(lib)).then(function (r) {
         if (!r) return null;
         var out = [], seen = {};
         r[0].concat(r[1]).forEach(function (x) {
@@ -1964,7 +1983,7 @@
         if (FGHSync.inboxRead) FGHSync.inboxRead(out.filter(function (x) { return !x.mine; }).map(function (x) { return 'turn:' + x.id + ':' + x.code; }));
         return out;
       });
-    }).catch(function () { return null; });
+    }).catch(function (e) { if (o && o.quick) throw e; return null; });
   }
   // ── Giving up an online game (Tim, 2026-11-28: an online game waits for a player who has gone quiet for as long as
   // it takes, "but even in lorcana, allow an option to surrender by removing the online game from your keep playing
@@ -2873,6 +2892,15 @@
   //   word     letters, apostrophe, hyphen and space, capitals as the box asks: a word or an answer
   //   code     capitals and digits, a row of digits over the letters, no space (data-osk-space="on" adds one)
   //   (none)   the full keyboard: letters and a symbols page, for free text, search and notes
+  // Swipe typing (Tim, 2026-12-31: "have the in-game keyboard work as a swipe typer, and also that tap and hold on the
+  // spacebar moves the cursor within a word"): a slide through the letters puts the likeliest word in as the finger lifts,
+  // with the space before it that an iPhone gives, and up to three other likely words in a strip over the keys; delete
+  // takes the whole word back. The matching and its words (osk-swipe.js, data/swipe-words.js) load when the keyboard first
+  // opens for a box that takes words, and nothing typed leaves the device. It is on for free text, notes, names, words, and
+  // letters that take a space; off for codes, initials, PINs, numbers, emails and links. data-osk-swipe="off" on a box (or
+  // around it) turns it off: a box where a slide through known letters would find the word (Hangman's Solve it).
+  // data-osk-swipe="plain" gives the word but offers no others: a guess, where a list of words could prompt one (Riddles).
+  // Holding the spacebar turns the keys into a trackpad that moves the caret, line to line too in a box with several.
   // A number box gets the number pad (above). A box with a simple pattern ("[A-Za-z]*", "[A-Z0-9]{4}", "[0-9]*") gets
   // the set that pattern takes without saying so. A box that can only take capitals (autocapitalize="characters", or
   // styled uppercase) has no shift key.
@@ -2882,6 +2910,7 @@
     var root = doc.documentElement, box = null, inner = null, cur = null, kind = 'text', page = 'abc', shift = 0, lastShift = 0, h = 0, repT = 0, repI = 0, hideT = 0;
     var chEl = null, chV = '', chDirty = false;   // (a box typed in here hears 'change' on Enter or as it loses the focus, as with a real keyboard)
     var held = null;   // (the key under the finger, kept pressed when the keys are redrawn)
+    var sig = '', ptrs = {}, still = false; try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     function keyId(b) { return b.dataset.ch != null ? 'c' + b.dataset.ch.toLowerCase() : 'a' + b.dataset.act; }
     function changed(a) { if (a && a === chEl && chDirty && a.value !== chV) { chV = a.value; chDirty = false; try { a.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} } }
     function textual(a) {
@@ -2925,8 +2954,10 @@
     function before(a) { try { var p = a.selectionStart; return p == null ? a.value : a.value.slice(0, p); } catch (e) { return a.value; } }
     function autoShift() {
       if (!cur || shift === 2) return;
-      var m = capMode(cur), b = before(cur);
-      shift = m === 'all' ? 1 : m === 'none' ? 0 : !b.trim() ? 1 : m === 'words' ? (/\s$/.test(b) ? 1 : 0) : (/[.!?]\s+$/.test(b) ? 1 : 0);
+      shift = capAt(capMode(cur), before(cur) + (joined() ? ' ' : ''));   // (after a swiped word the next letter starts a new one)
+    }
+    function capAt(m, b) {
+      return m === 'all' ? 1 : m === 'none' ? 0 : !b.trim() ? 1 : m === 'words' ? (/\s$/.test(b) ? 1 : 0) : (/[.!?]\s+$/.test(b) ? 1 : 0);
     }
     var ROWS = {
       abc: [['q','w','e','r','t','y','u','i','o','p'], ['a','s','d','f','g','h','j','k','l'], ['@shift','z','x','c','v','b','n','m','@back'], ['@123','@space','@enter']],
@@ -3008,11 +3039,20 @@
       if (!box) return;
       kind = cur ? cur.dataset.oskKind : 'text';
       box.classList.toggle('k-osk-num', /^num/.test(kind));
-      inner.innerHTML = '';
-      rows().forEach(function (r, i) {
+      var rs = rows(), sg = kind + '|' + enterLabel() + '|' + JSON.stringify(rs);
+      if (sg === sig && inner.firstChild) { relabel(); return; }   // (the same keys: only shift changed. The keys stay, so a finger on one keeps its touch)
+      sig = sg; inner.innerHTML = '';
+      rs.forEach(function (r, i) {
         var row = doc.createElement('div'); row.className = 'k-osk-r k-osk-r' + i + (r[0] === 'a' ? ' k-osk-mid' : '');
         r.forEach(function (k) { var b = keyEl(k); if (held && keyId(b) === held) b.classList.add('k-osk-dn'); row.appendChild(b); });
         inner.appendChild(row);
+      });
+    }
+    function relabel() {
+      Array.prototype.forEach.call(inner.querySelectorAll('.k-osk-k'), function (b) {
+        var c = b.dataset.ch;
+        if (c != null && /^[a-z]$/i.test(c)) { var n = shift ? c.toUpperCase() : c.toLowerCase(); if (n !== c) { b.dataset.ch = n; b.textContent = n; } }
+        else if (b.dataset.act === 'shift') { b.classList.toggle('k-osk-on', !!shift); var ic = shift === 2 ? 'kshiftlock' : 'kshift'; if (b.dataset.ic !== ic) { b.dataset.ic = ic; b.innerHTML = icon(ic); } }
       });
     }
     function build() {
@@ -3024,7 +3064,8 @@
       // never takes a tap on a key for a tap outside itself
       function keep(e) { e.stopPropagation(); if (e.cancelable && e.type !== 'pointerup' && e.type !== 'pointercancel') e.preventDefault(); }
       box.addEventListener('pointerdown', function (e) { keep(e); down(e); });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); up(e); }); });
+      box.addEventListener('pointermove', function (e) { keep(e); move(e); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); up(e, t); }); });
       ['mousedown', 'mouseup', 'click', 'dblclick', 'touchend', 'contextmenu'].forEach(function (t) { box.addEventListener(t, keep); });
       box.addEventListener('touchstart', keep, { passive: false });
     }
@@ -3037,7 +3078,7 @@
       if (a.closest && a.closest('.k-sheet')) { try { a.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
       else if (window.KitKb) window.KitKb.place();
     }
-    function fire(a, inputType, data) { try { a.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: inputType, data: data })); } catch (e) { var ev = doc.createEvent('Event'); ev.initEvent('input', true, false); a.dispatchEvent(ev); } }
+    function fire(a, inputType, data) { try { if (cur === a && a.selectionStart != null && a.type !== 'password') reveal(a, stops(a, a.selectionStart).at.pop()); } catch (e) {} caret(); try { a.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: inputType, data: data })); } catch (e) { var ev = doc.createEvent('Event'); ev.initEvent('input', true, false); a.dispatchEvent(ev); } }
     function keydown(k) {
       var a = cur, ev = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true });
       var ok = a.dispatchEvent(ev); a.dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true }));
@@ -3045,12 +3086,15 @@
     }
     function insert(t) {
       var a = cur; if (!a) return;
+      var after = joined() && /^[a-z0-9]$/i.test(t);   // (a letter tapped after a swiped word starts the next word)
       if (!keydown(t)) return;
       if (cur !== a) return;
+      wipe();
       var v = a.value, st = v.length, en = v.length;
       try { if (a.selectionStart != null) { st = a.selectionStart; en = a.selectionEnd; } } catch (e) {}
       var max = a.maxLength > 0 ? a.maxLength : Infinity;
       if (v.length - (en - st) + t.length > max) { haptic('error'); return; }
+      if (after && st === en && v.length + 2 <= max) t = ' ' + t;
       if (/^num/.test(kind)) {
         if (t === '-' && (st !== 0 || v.indexOf('-') >= 0)) return;
         if (t === '.' && v.indexOf('.') >= 0) return;
@@ -3060,6 +3104,8 @@
     }
     function backspace() {
       var a = cur; if (!a || !keydown('Backspace') || cur !== a) return;
+      if (joined()) { var w = last; wipe(); if (a.setRangeText) { a.setRangeText('', w.st, w.en, 'end'); chDirty = true; fire(a, 'deleteWordBackward', null); return; } }   // (a swiped word goes whole)
+      wipe();
       var v = a.value, st = v.length, en = v.length;
       try { if (a.selectionStart != null) { st = a.selectionStart; en = a.selectionEnd; } } catch (e) {}
       if (st === en) { if (!st) return; st -= (/[\uDC00-\uDFFF]/.test(v.charAt(st - 1)) ? 2 : 1); }
@@ -3103,29 +3149,294 @@
       if (act === 'paste') { paste(); return; }
       if (act === 'hide') { if (cur) cur.blur(); hide(); return; }
     }
-    function down(e) {
-      var b = e.target.closest && e.target.closest('.k-osk-k');
-      if (!b || b.disabled) return;
-      b.classList.add('k-osk-dn'); held = keyId(b); haptic('light'); sfx('tap', 0.4);
-      press(b);
-      var act = b.dataset.act;
-      if (act === 'back' || b.dataset.ch === ' ') { clearTimeout(repT); clearInterval(repI); repT = setTimeout(function () { repI = setInterval(function () { if (act === 'back') backspace(); }, 70); }, 420); }
+    // ── Swiping a word ──
+    var last = null, putting = false, sug = null, cv = null, cvRaf = 0, trails = [], pageW = null;
+    // the word just swiped is still the end of what was typed, the caret right after it
+    function joined() { var w = last; if (!w || w.a !== cur || w.a.value !== w.v) return false; try { return w.a.selectionStart === w.en && w.a.selectionEnd === w.en; } catch (e) { return false; } }
+    function wipe() { last = null; offer([]); }
+    // 0: no swiping in this box, 1: swiping with other words offered, 2: the word alone
+    function swipes(a) {
+      if (!a) return 0;
+      var k = a.dataset.oskKind, q = a.closest && a.closest('[data-osk-swipe]'), m = q ? q.getAttribute('data-osk-swipe') : '';
+      if (m === 'off' || !a.setRangeText) return 0;
+      if (!(/^(text|area|name|word)$/.test(k) || (k === 'letters' && (a.getAttribute('data-osk-space') || '').toLowerCase() !== 'off'))) return 0;
+      return m === 'plain' ? 2 : 1;
     }
-    function up(e) {
-      clearTimeout(repT); clearInterval(repI); held = null;
-      if (!box) return;
-      Array.prototype.forEach.call(box.querySelectorAll('.k-osk-k.k-osk-dn'), function (b) { b.classList.remove('k-osk-dn'); });
+    function swipeLoad() {
+      if (window.KitSwipe) return window.KitSwipe.load(KIT_BASE);
+      return loadJs(KIT_BASE + 'osk-swipe.js').then(function () { return window.KitSwipe.load(KIT_BASE); });
+    }
+    // Words the list may not have: the players' names, and unusual words the player can see on the page (never a word that
+    // is hidden, and never a word the list has, so nothing on the page makes one guess likelier than another)
+    function moreWords(a) {
+      var S = window.KitSwipe, out = [], have = {};
+      if (pageW && pageW.a === a && Date.now() - pageW.at < 4000) return pageW.w;
+      function name(n) { String(n || '').split(/[^A-Za-z']+/).forEach(function (w) { var l = w.toLowerCase(); if (l.length < 2 || have[l]) return; have[l] = 1; out.push({ w: S.common(l) >= 5 ? l : w, z: 5.2 }); }); }   // ("Will" is mostly "will"; a name box writes the capital itself)
+      try { fpRead().forEach(name); name(lsGet('my_name', '')); } catch (e) {}
+      if (swipes(a) === 1) try {
+        if (window.GAMES) window.GAMES.forEach(function (g) { String(g.name || '').split(/[^A-Za-z']+/).forEach(function (w) { var l = w.toLowerCase(); if (l.length > 2 && !have[l] && !S.common(l)) { have[l] = 1; out.push({ w: w, z: 4 }); } }); });
+        var top = (a.closest && a.closest('.k-sheet')) || doc.body, tw = doc.createTreeWalker(top, 4, null), n, seen = 0, box2;
+        while ((n = tw.nextNode()) && seen < 2500) {
+          var t = n.nodeValue; if (!/[A-Za-z]{3}/.test(t)) continue;
+          var p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT|TEMPLATE)$/.test(p.tagName) || p.closest('[aria-hidden="true"],[hidden]')) continue;
+          seen++;
+          var ws = t.match(/[A-Za-z][A-Za-z']{2,}/g).filter(function (w) { var l = w.toLowerCase(); return !have[l] && !S.common(l) && /^[A-Z]?[a-z']+$/.test(w); });
+          if (!ws.length || (p.checkVisibility ? !p.checkVisibility({ opacityProperty: true, visibilityProperty: true, checkOpacity: true, checkVisibilityCSS: true }) : !p.offsetParent)) continue;
+          box2 = p.getBoundingClientRect(); if (box2.width < 4 || box2.height < 4) continue;
+          ws.forEach(function (w) { have[w.toLowerCase()] = 1; out.push({ w: w, z: 3.6 }); });
+        }
+      } catch (e) {}
+      pageW = { a: a, at: Date.now(), w: out };
+      return out;
+    }
+    function centers() {
+      var K = {}, r = box.getBoundingClientRect(), q = null, w = null;
+      Array.prototype.forEach.call(inner.querySelectorAll('.k-osk-k[data-ch]'), function (b) { var c = b.dataset.ch.toLowerCase(); if (!/^[a-z]$/.test(c)) return; K[c] = [b.offsetLeft + b.offsetWidth / 2 + r.left, b.offsetTop + b.offsetHeight / 2 + r.top]; });
+      q = K.q; w = K.w; return { K: K, kw: q && w ? Math.max(20, w[0] - q[0]) : 36 };
+    }
+    // the word as this box takes it: its capitals, no apostrophe where the box has none
+    function dress(w, a, s) {
+      if (a.dataset.oskKind === 'letters') w = w.replace(/'/g, '');
+      var m = capMode(a);
+      return m === 'all' || s === 2 ? w.toUpperCase() : m === 'none' ? w.toLowerCase() : s === 1 ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+    }
+    function lead(v, st) { return st > 0 && !/[\s(\[{"“‘\/\-@#$]/.test(v.charAt(st - 1)) && !(v.charAt(st - 1) === "'" && !/[a-z]'$/i.test(v.slice(0, st))) ? ' ' : ''; }
+    function tail(v, en) { return /[A-Za-z0-9]/.test(v.charAt(en)) ? ' ' : ''; }
+    function guess(p, n) {
+      var a = cur, S = window.KitSwipe; if (!a || !S || !S.ready()) return [];
+      var g = p.g || (p.g = centers()), sn = p.snap, room = a.maxLength > 0 ? a.maxLength - (sn.v.length - (sn.en - sn.st)) - lead(sn.v, sn.st).length - tail(sn.v, sn.en).length : Infinity;
+      return S.decode(p.path, g.K, { kw: g.kw, n: n, extra: moreWords(a), fits: function (w) { return w.length <= room; } }).map(function (x) { return x.w; });
+    }
+    function put(a, t, st, en, type) { putting = true; try { a.setRangeText(t, st, en, 'end'); chDirty = true; fire(a, type, t); } finally { putting = false; } }
+    // the slide is a word now: the first letter, typed as the finger landed, stays until the word takes its place
+    function startSwipe(p) {
+      p.mode = 'swipe';
+      unpress(); trails.push(p); trail();
+      if (swipes(cur) === 1) { strip(true); offer([]); }
+      if (!window.KitSwipe || !window.KitSwipe.ready()) swipeLoad().catch(function () {});
+    }
+    function endSwipe(p) {
+      p.mode = 'done'; p.end = Date.now(); trail();
+      var a = cur, sn = p.snap;
+      function word() {
+        if (cur !== a || a.value !== sn.after) { offer([]); return; }   // (the page or the player moved on while the words were loading)
+        var ws = guess(p, 4), all = swipes(a) === 1;
+        if (!ws.length) { offer([]); haptic('error'); return; }
+        var ld = lead(sn.v, sn.st), tl = tail(sn.v, sn.en), en = sn.st + sn.after.length - (sn.v.length - (sn.en - sn.st));
+        var sh = sn.shift || (ld ? capAt(capMode(a), sn.v.slice(0, sn.st) + ld) : 0), ds = [];
+        ws.forEach(function (w) { w = dress(w, a, sh); if (ds.indexOf(w) < 0) ds.push(w); });
+        put(a, ld + ds[0] + tl, sn.st, en, 'insertText');
+        if (cur !== a) return;
+        if (tl) try { a.setSelectionRange(sn.st + ld.length + ds[0].length, sn.st + ld.length + ds[0].length); } catch (e) {}
+        last = { a: a, st: sn.st, w0: sn.st + ld.length, en: sn.st + ld.length + ds[0].length, v: a.value, w: ds[0], alts: all ? ds.slice(1) : [] };
+        if (tl) last.st = last.w0;
+        if (last.v.slice(last.w0, last.en) !== last.w) last = null;   // (the page rewrote the text)
+        haptic('light'); sfx('tap', 0.4); offer(last ? last.alts : []);
+        if (shift === 1) shift = 0; autoShift(); paint(); inView(a);
+      }
+      if (window.KitSwipe && window.KitSwipe.ready()) word(); else swipeLoad().then(word, function () { offer([]); });
+    }
+    // the other likely words, in a strip over the keys; the one tapped trades places with the one it replaces
+    function strip(on) {
+      if (!box || !!on === box.classList.contains('k-osk-sg')) return;
+      if (on && !sug) { sug = doc.createElement('div'); sug.className = 'k-osk-sug'; box.insertBefore(sug, inner); }
+      box.classList.toggle('k-osk-sg', !!on);
+      if (on) measure();
+    }
+    function offer(ws, live) {
+      if (!sug) return; sug.innerHTML = '';
+      ws.slice(0, 3).forEach(function (w, i) { var b = doc.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.className = 'k-osk-s' + (live ? ' k-live' : ''); b.dataset.i = i; b.textContent = w; sug.appendChild(b); });
+    }
+    function pick(b) {
+      var w = last, i = +b.dataset.i; if (!w || w.a !== cur || w.a.value !== w.v || !w.alts[i]) return;
+      var t = w.alts[i], a = w.a, max = a.maxLength > 0 ? a.maxLength : Infinity;
+      if (w.v.length - w.w.length + t.length > max) { haptic('error'); return; }
+      haptic('light'); sfx('tap', 0.4);
+      put(a, t, w.w0, w.en, 'insertReplacementText'); if (cur !== a) return;
+      w.alts[i] = w.w; w.w = t; w.en = w.w0 + t.length; w.v = a.value; last = w; offer(w.alts); autoShift(); paint();
+    }
+    // the trail under the finger: the last moment of the slide, tapering away
+    function trail() {
+      if (!cv) { cv = doc.createElement('canvas'); cv.className = 'k-osk-cv'; box.appendChild(cv); }
+      cv.style.display = ''; if (!cvRaf) cvRaf = requestAnimationFrame(ink);
+    }
+    function ink() {
+      cvRaf = 0; var now = Date.now(), r = cv.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, r.width, r.height);
+      trails = trails.filter(function (p) { return p.mode === 'swipe' || (!still && now - p.end < 260); });
+      c.lineCap = 'round'; c.strokeStyle = getComputedStyle(root).getPropertyValue('--gold-lo').trim() || '#f6b93b';
+      // drawn solid and thinning to nothing at its tail, with the whole trail let through a little (kit.css), so no joint shows
+      trails.forEach(function (p) {
+        var P = p.path, on = p.mode === 'swipe', end = on ? now : p.end, out = on ? 1 : 1 - (now - p.end) / 260;
+        for (var i = P.length - 1; i > 0; i--) {
+          var A = P[i - 1], B = P[i], fb = 1 - (end - B[2]) / 520, fa = 1 - (end - A[2]) / 520; if (fb <= 0) break;
+          for (var k = 0; k < 4; k++) {   // (in quarters, so it thins evenly)
+            var f = fb + (fa - fb) * (k + 0.5) / 4; if (f <= 0) break;
+            c.lineWidth = Math.max(0.5, 9 * Math.pow(f, 0.7) * out);
+            c.beginPath(); c.moveTo(B[0] + (A[0] - B[0]) * k / 4 - r.left, B[1] + (A[1] - B[1]) * k / 4 - r.top); c.lineTo(B[0] + (A[0] - B[0]) * (k + 1) / 4 - r.left, B[1] + (A[1] - B[1]) * (k + 1) / 4 - r.top); c.stroke();
+          }
+        }
+      });
+      if (trails.length) cvRaf = requestAnimationFrame(ink); else cv.style.display = 'none';
+    }
+    // ── The spacebar held: a trackpad for the caret ──
+    // where the caret can stand, worked out on a copy of the box's text laid out the same way
+    // the box inside its border (clientWidth and clientLeft leave an input's padding out in some browsers)
+    function inside(a, cs) {
+      cs = cs || getComputedStyle(a); var n = function (k) { return parseFloat(cs['border' + k + 'Width']) || 0; }, l = n('Left'), t = n('Top');
+      return a.tagName === 'TEXTAREA' ? { l: l, t: t, w: a.clientWidth, h: a.clientHeight } : { l: l, t: t, w: a.offsetWidth - l - n('Right'), h: a.offsetHeight - t - n('Bottom') };
+    }
+    // (only: just the place the caret is at, for the caret at rest)
+    function stops(a, only) {
+      var cs = getComputedStyle(a), area = a.tagName === 'TEXTAREA', F = inside(a, cs), m = doc.createElement('div'), v = a.value, out = [], i;
+      ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontStretch', 'fontVariant', 'fontFeatureSettings', 'fontVariationSettings', 'letterSpacing', 'wordSpacing', 'textTransform', 'textIndent', 'textAlign', 'lineHeight', 'direction', 'tabSize',
+        'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'].forEach(function (k) { m.style[k] = cs[k]; });
+      m.style.cssText += ';position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;box-sizing:border-box;border:0;margin:0;width:' + F.w + 'px;white-space:' + (area ? 'pre-wrap' : 'pre') + ';overflow-wrap:break-word;';
+      var t = doc.createTextNode(v + '\u200b'); m.appendChild(t); root.appendChild(m);
+      var g = doc.createRange(), o = m.getBoundingClientRect(), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.25, x0 = parseFloat(cs.paddingLeft) || 0, xr = F.w - (parseFloat(cs.paddingRight) || 0), from = 0, px = x0, py = parseFloat(cs.paddingTop) || 0, ph = lh, was = '';
+      if (only != null) { only = Math.min(only, v.length); from = Math.max(0, only - 1); while (from > 0 && v.charAt(from) === '\n') from--; }
+      for (i = from; i <= (only != null ? only : v.length); i++) {
+        if (i && /[\uDC00-\uDFFF]/.test(v.charAt(i)) && /[\uD800-\uDBFF]/.test(v.charAt(i - 1))) continue;
+        g.setStart(t, i); g.setEnd(t, i + 1);
+        var rs = g.getClientRects(), r = rs.length ? rs[rs.length - 1] : null, x, y, hh;
+        if (r && r.height) { x = r.left - o.left; y = r.top - o.top; hh = r.height; }
+        else { x = was === '\n' ? x0 : px; y = was === '\n' ? py + lh : py; hh = ph; }   // (an empty line)
+        if (area) x = Math.min(x, xr);   // (spaces that hang past the end of a line)
+        out.push({ i: i, x: x, y: y, h: hh }); was = v.charAt(i); px = r ? r.right - o.left : x; py = y; ph = hh;
+      }
+      m.remove();
+      if (!area) { var mid = F.h / 2; out.forEach(function (s) { s.y = mid - s.h / 2; }); }
+      return { at: out, lh: lh };
+    }
+    function nearest(S, x, y) {
+      var b = null, by = 1e9, bx = 1e9;
+      S.at.forEach(function (s) { var dy = Math.abs(s.y + s.h / 2 - y), dx = Math.abs(s.x - x); if (dy < by - 2 || (dy <= by + 2 && dx < bx)) { b = s; by = Math.min(dy, by); bx = dx; } });
+      return b;
+    }
+    function startCaret(p) {
+      var a = cur, at = null; try { at = a && a.selectionEnd; } catch (e) {}
+      if (at == null) return;   // (an email box doesn't say where its caret is)
+      p.mode = 'caret'; p.S = stops(a); p.a = a;
+      var s = p.S.at.filter(function (q) { return q.i <= at; }).pop() || p.S.at[0];
+      p.vx = s.x; p.vy = s.y + s.h / 2; p.at = s.i;
+      var xs = p.S.at.map(function (q) { return q.x; }), f = p.S.at[0], l = p.S.at[p.S.at.length - 1];
+      p.lim = [Math.min.apply(null, xs) - 3, Math.max.apply(null, xs) + 3, f.y + f.h / 2, l.y + l.h / 2];
+      unpress(); box.classList.add('k-osk-tp'); haptic('medium');
+      setCaret(p, s);
+    }
+    function moveCaret(p, dx, dy) {
+      p.vx = Math.max(p.lim[0], Math.min(p.lim[1], p.vx + dx * 1.1));
+      p.vy = Math.max(p.lim[2], Math.min(p.lim[3], p.vy + dy * p.S.lh / Math.max(26, p.S.lh)));
+      var s = nearest(p.S, p.vx, p.vy); if (s && s.i !== p.at) setCaret(p, s);
+    }
+    function setCaret(p, s) {
+      var a = p.a; p.at = s.i; try { a.setSelectionRange(s.i, s.i); } catch (e) {}
+      reveal(a, s); caret();
+    }
+    // the box scrolls to keep the caret in it
+    function reveal(a, s) {
+      var F = inside(a), pad = 10, W = F.w, H = F.h;
+      if (s.x - a.scrollLeft > W - pad) a.scrollLeft = s.x - W + pad + 14; else if (s.x - a.scrollLeft < pad) a.scrollLeft = Math.max(0, s.x - pad - 14);
+      if (a.tagName === 'TEXTAREA') { if (s.y + s.h - a.scrollTop > H - 4) a.scrollTop = s.y + s.h - H + 8; else if (s.y - a.scrollTop < 4) a.scrollTop = Math.max(0, s.y - 8); }
+    }
+    function endCaret(p) {
+      p.mode = 'done'; box.classList.remove('k-osk-tp'); caret();
+      if (cur && page === 'abc') { autoShift(); paint(); }
+    }
+    // ── The caret ──
+    // An iPhone draws no caret in a box whose own keyboard never came up (Tim, 2026-12-31: "the cursor isn't visible
+    // outside of when it's moving"), so the keyboard draws it, all the while it is up: a bar in the box's own caret color
+    // that blinks at rest, and the bigger gold one while the spacebar moves it. The box's own is hidden so there are never
+    // two. It follows the box (a sheet rising, the page lifting, a list scrolling) for a moment after anything happens,
+    // and looks again four times a second. A password box keeps its own: where its dots fall can't be measured.
+    var car = null, carA = null, carKey = '', carS = null, carRaf = 0, carT = 0, carAt = '', carC = '';
+    function caret() { carT = Date.now() + 700; if (!carRaf) carRaf = requestAnimationFrame(carStep); }
+    function carStep() { carRaf = 0; if (!cur) { carOff(); return; } carDraw(); if (Date.now() < carT) carRaf = requestAnimationFrame(carStep); }
+    function carOff() { if (car) car.style.display = 'none'; if (carA) { carA.removeAttribute('data-osk-car'); carA = null; } carKey = ''; carAt = ''; }
+    function carDraw() {
+      var a = cur, at = null, end = null;
+      if (!a || doc.activeElement !== a || a.type === 'password') { carOff(); return; }
+      try { at = a.selectionStart; end = a.selectionEnd; } catch (e) {}
+      if (at == null) { carOff(); return; }
+      if (carA !== a) {
+        carOff(); var cs = getComputedStyle(a); carC = cs.caretColor && cs.caretColor !== 'auto' ? cs.caretColor : cs.color;
+        if (/^transparent$|,\s*0\)$|\/\s*0\)$/.test(carC)) return;   // (a box that hides its caret on purpose)
+        carA = a; a.setAttribute('data-osk-car', '');
+      }
+      if (!car) { car = doc.createElement('div'); car.className = 'k-osk-car'; car.setAttribute('aria-hidden', 'true'); root.appendChild(car); }
+      var r = a.getBoundingClientRect(), F = inside(a), key = at + '|' + F.w + '|' + F.h + '|' + a.value;
+      if (key !== carKey) { carKey = key; carS = stops(a, at).at.pop(); }
+      var k = a.offsetWidth ? r.width / a.offsetWidth : 1, x = r.left + (F.l + carS.x - a.scrollLeft) * k, y = r.top + (F.t + carS.y - a.scrollTop) * k, hh = carS.h * k, mid = y + hh / 2;
+      var vis = at === end && r.width > 2 && x >= r.left - 1 && x <= r.right + 1 && mid > r.top && mid < r.bottom && mid < window.innerHeight - h && mid > 0;
+      // (out of sight: scrolled out of a list or a sheet, or under something laid over the box)
+      for (var n = a.parentElement; vis && n && n !== doc.body; n = n.parentElement) { var o = getComputedStyle(n); if (o.overflowY !== 'visible' || o.overflowX !== 'visible') { var q = n.getBoundingClientRect(); if (mid < q.top || mid > q.bottom || x < q.left - 1 || x > q.right + 1) vis = false; } }
+      if (vis) { var t = doc.elementFromPoint(Math.max(r.left + 2, Math.min(r.right - 2, x)), mid); if (t && t !== a && !t.contains(a) && !(t.closest && t.closest('label') && t.closest('label').contains(a))) vis = false; }
+      if (vis && a.checkVisibility && !a.checkVisibility({ opacityProperty: true, visibilityProperty: true, checkOpacity: true, checkVisibilityCSS: true })) vis = false;
+      car.style.display = vis ? '' : 'none'; if (!vis) { carAt = ''; return; }
+      car.style.setProperty('--cc', carC); car.style.height = Math.round(hh) + 'px';
+      car.style.transform = 'translate(' + (x - 1).toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+      var moving = box.classList.contains('k-osk-tp'); car.classList.toggle('k-go', moving);
+      if (carAt !== key) { carAt = key; car.classList.toggle('k-b2'); }   // (it starts its blink again, lit, after every key)
+    }
+    // everything a finger was in the middle of is let go (the keyboard is leaving, or the box changed)
+    function drop() { Object.keys(ptrs).forEach(function (id) { var p = ptrs[id]; clearTimeout(p.hold); if (p.mode === 'caret') endCaret(p); p.mode = 'done'; delete ptrs[id]; }); clearTimeout(repT); clearInterval(repI); held = null; trails = []; unpress(); }
+    function unpress(b) { if (!box) return; if (b) { b.classList.remove('k-osk-dn'); return; } Array.prototype.forEach.call(box.querySelectorAll('.k-osk-dn'), function (x) { x.classList.remove('k-osk-dn'); }); }
+    function space(p) { clearTimeout(p.hold); p.mode = 'done'; press(p.b); }
+    function down(e) {
+      var b = e.target.closest && e.target.closest('.k-osk-k,.k-osk-s'), now = Date.now(), alone = true, id;
+      // a second finger: what the first one was doing is settled first, so the letters land in the order they were hit
+      for (id in ptrs) { var q = ptrs[id]; if (q.mode === 'caret') return; alone = false; q.alone = false; if (q.mode === 'space') space(q); else if (q.mode === 'swipe') endSwipe(q); }
+      if (e.isPrimary) { for (id in ptrs) delete ptrs[id]; alone = true; }   // (the only finger on the screen: any other is one whose lift never came)
+      if (!b || b.disabled) return;
+      if (b.classList.contains('k-osk-s')) { if (!b.classList.contains('k-live')) pick(b); return; }
+      var act = b.dataset.act, a = cur, p = ptrs[e.pointerId] = { b: b, mode: 'key', alone: alone, x: e.clientX, y: e.clientY, t: now, path: [[e.clientX, e.clientY, now]] };
+      try { box.setPointerCapture(e.pointerId); p.cap = true; } catch (x) {}   // (the keyboard keeps the touch, whatever becomes of the key)
+      b.classList.add('k-osk-dn'); held = keyId(b); haptic('light'); sfx('tap', 0.4);
+      if (act === 'space') { p.mode = 'space'; p.hold = setTimeout(function () { if (p.mode === 'space') startCaret(p); }, 380); return; }   // (typed as the finger lifts: a hold moves the caret instead)
+      if (alone && page === 'abc' && /^[a-z]$/i.test(b.dataset.ch || '') && swipes(a)) {
+        p.can = true; p.snap = { v: a.value, st: a.selectionStart, en: a.selectionEnd, shift: shift };
+      }
+      press(b);
+      if (p.can) { if (cur !== a) p.can = false; else p.snap.after = a.value; }
+      if (act === 'back') { clearTimeout(repT); clearInterval(repI); repT = setTimeout(function () { repI = setInterval(backspace, 70); }, 420); }
+    }
+    function move(e) {
+      var p = ptrs[e.pointerId]; if (!p) return;
+      var now = Date.now(), x = e.clientX, y = e.clientY;
+      if (p.mode === 'caret') { moveCaret(p, x - p.x, y - p.y); p.x = x; p.y = y; return; }
+      if (p.mode === 'space') { p.x = x; p.y = y; return; }
+      if (p.mode !== 'swipe' && !(p.mode === 'key' && p.can && p.alone)) return;
+      p.path.push([x, y, now]);
+      if (p.mode === 'key') {
+        // a swipe has left its key by more than a finger's roll: well over a key away, or a key away and not in a hurry
+        var g = p.g || (p.g = centers()), d = Math.sqrt((x - p.x) * (x - p.x) + (y - p.y) * (y - p.y)) / g.kw;
+        if (d > 1.25 || (d > 0.9 && now - p.t > 150)) startSwipe(p); else return;
+      }
+      if (swipes(cur) === 1 && now - (p.live || 0) > 120 && p.path.length > 6) { p.live = now; var w = guess(p, 1)[0]; if (w) offer([dress(w, cur, p.snap.shift)], true); }
+    }
+    function up(e, type) {
+      var p = ptrs[e.pointerId];
+      if (!p) { if (type !== 'pointerleave') { clearTimeout(repT); clearInterval(repI); held = null; unpress(); } return; }
+      if (type === 'pointerleave' && p.cap) return;
+      delete ptrs[e.pointerId]; clearTimeout(p.hold);
+      if (p.b.dataset.act === 'back') { clearTimeout(repT); clearInterval(repI); }
+      if (held === keyId(p.b)) held = null;
+      if (p.mode === 'swipe') { if (type === 'pointercancel') { p.mode = 'done'; p.end = 0; offer([]); } else { p.path.push([e.clientX, e.clientY, Date.now()]); endSwipe(p); } }
+      else if (p.mode === 'caret') endCaret(p);
+      else if (p.mode === 'space' && type !== 'pointercancel') space(p);
+      unpress(p.b); if (held == null) unpress();
     }
     function show(a) {
       clearTimeout(hideT);
       build(); prep(a);
       var same = cur === a; cur = a;
       if (chEl !== a) { chEl = a; chV = a.value; chDirty = false; }
-      if (!same) { page = 'abc'; if (shift !== 2) shift = 0; }
+      if (!same) { page = 'abc'; if (shift !== 2) shift = 0; wipe(); drop(); if (swipes(a) !== 1) strip(false); if (swipes(a)) setTimeout(function () { if (cur === a) swipeLoad().catch(function () {}); }, 350); }
       autoShift(); paint();
       root.classList.add('k-osk-up');
       box.classList.add('k-osk-open');
-      measure();
+      measure(); caret();
     }
     function measure() {
       if (!box) return;
@@ -3135,7 +3446,8 @@
     }
     function hide() {
       if (!box || !box.classList.contains('k-osk-open')) return;
-      box.classList.remove('k-osk-open'); root.classList.remove('k-osk-up'); cur = null;
+      wipe(); drop(); strip(false);
+      box.classList.remove('k-osk-open'); root.classList.remove('k-osk-up'); cur = null; carOff();
       h = 0; root.style.setProperty('--osk', '0px');
       if (window.KitKb) window.KitKb.fit();
     }
@@ -3163,10 +3475,13 @@
         hide();
       }, 60); });
       // a page changes what is on the screen while the keyboard is up: a box that leaves takes the keyboard with it
+      doc.addEventListener('input', function (e) { if (last && e.target === last.a && e.target.value !== last.v && !putting) wipe(); });   // (the page changed the text: the words offered are no longer for it)
       setInterval(function () { if (cur && (!cur.isConnected || doc.activeElement !== cur)) { if (wants(doc.activeElement)) show(doc.activeElement); else hide(); } }, 500);
       window.addEventListener('resize', function () { if (cur) { paint(); setTimeout(measure, 30); } });
       // a real keyboard in use (an iPad's keyboard case): the screen keyboard steps aside for the rest of the visit
       doc.addEventListener('keydown', function (e) { if (e.isTrusted && touch && cur && e.key && (e.key.length === 1 || e.key === 'Backspace')) { touch = false; hide(); } }, true);
+      ['selectionchange', 'input', 'scroll', 'transitionend', 'animationend', 'pointerup', 'focusin'].forEach(function (t) { doc.addEventListener(t, function () { if (cur) caret(); }, true); });
+      setInterval(function () { if (cur && !carRaf) carDraw(); }, 250);
       doc.addEventListener('selectionchange', function () { if (cur && doc.activeElement === cur && page === 'abc') { var s0 = shift; autoShift(); if (s0 !== shift) paint(); } });
     }
     return { on: function () { return !!(box && box.classList.contains('k-osk-open')); }, h: function () { return h; }, show: show, hide: hide, active: function () { return touch; } };
@@ -3699,7 +4014,8 @@
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') add(); });
     wrap.appendChild(el('p', { class: 'muted', style: { 'margin-bottom': '12px' }, text: 'These names are offered whenever a game asks who’s playing, most played first.' }));
     wrap.appendChild(list);
-    wrap.appendChild(el('div', { class: 'row', style: { 'margin-top': '14px' } }, [inp, el('button', { type: 'button', class: 'btn btn-primary btn-sm', text: 'Add', onclick: add })]));
+    wrap.appendChild(el('div', { class: 'row', style: { 'margin-top': '14px' } }, [inp, el('button', { type: 'button', class: 'btn btn-primary btn-sm', text: 'Add', onclick: add }),
+      el('button', { type: 'button', class: 'icon-btn lk-scanb', 'aria-label': 'Link a friend with their code', title: 'Link a friend', html: icon('qrscan'), onclick: function () { sfx('pop'); friendSheet(); } })]));
     paint();
     return wrap;
   }
@@ -3984,6 +4300,7 @@
   // front of a flame. The skill's own words (Easy, Normal, Hard, or a game's names for them) decide which.
   function botLevel(tag) {
     var t = String(tag || '').toLowerCase();
+    var hum = { dry: 'd', silly: 's', puns: 'p', mixed: 'm' }[t]; if (hum) return hum;   // (a sense of humor, in Wisecrackers: Tim, 2026-12-31)
     if (/easy|begin|novice|gentle|casual|relax|kid|learn/.test(t)) return 'e';
     if (/expert|master|brutal|elite|champion/.test(t)) return 'x';
     if (/hard|tough|pro\b|shark|strong|sharp/.test(t)) return 'h';
@@ -3994,13 +4311,21 @@
     '<linearGradient id="kBotF2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb02e"/><stop offset="1" stop-color="#ffe98a"/></linearGradient></defs>' +
     '<g class="fg"><path fill="url(#kBotF1)" d="M20 1.5c1.6 5.6 7 8.4 8.6 14.4 1-2.4.6-4.6-.4-6.8 4.8 3.6 7 9.6 6 15.4C33 32 27 37 20 37S7 32 6 24.6c-.6-5 1.8-9.4 5-12.2-.2 3 .6 5.2 2.6 6.6-.8-7 2.4-12.6 6.4-17.5z"/>' +
     '<path fill="url(#kBotF2)" d="M20.4 12.5c1 4.4 5.6 7 5.6 12.2 0 4.2-2.8 7.3-6 7.3s-6-2.8-6-6.4c0-3.2 1.8-5.4 3.6-6.8 0 2 .8 3.2 2 3.6-.6-3.8.2-7 .8-9.9z"/></g></svg>';
+  // The senses of humor: Dry doesn't so much as smile (eyes half shut), Silly has one big eye and its tongue out, Puns winks at
+  // its own joke, and Mixed has an eye from each of the first two
+  var BOT_LID = '<circle cx="9" cy="12.3" r="1.7" fill="#2f8fd6"/><path d="M6.9 9.2h4.2v2.5H6.9z" fill="#f3f1fb"/><path d="M6.9 11.6h4.2" stroke="#1b1c2e" stroke-width="1.4" stroke-linecap="round"/>', BOT_WIT = {
+    d: ['#7fd4ff', BOT_LID + '<g transform="translate(6 0)">' + BOT_LID + '</g><path d="M9.8 15.7h4.4" stroke="#1b1c2e" stroke-width="1.4" stroke-linecap="round"/>'],
+    s: ['#ff8fd0', '<circle cx="8.8" cy="11.2" r="2.5" fill="#fff" stroke="#e0379b" stroke-width="1.3"/><circle cx="9.5" cy="11.7" r="1.1" fill="#1b1c2e"/><circle cx="15.4" cy="11.8" r="1.3" fill="#e0379b"/><path d="M11.8 15.2h3v1.1a1.5 1.5 0 0 1-3 0z" fill="#ff4d74"/><path d="M9 14.9q3 1.1 6.2 0" fill="none" stroke="#1b1c2e" stroke-width="1.3" stroke-linecap="round"/>'],
+    p: ['#ffb03a', '<circle cx="8.9" cy="11.4" r="1.6" fill="#e07400"/><path d="M13.4 11.9q1.5-1.7 3 0" fill="none" stroke="#e07400" stroke-width="1.7" stroke-linecap="round"/><path d="M8.2 13.9h7.6c-.3 2.1-1.8 3.1-3.8 3.1s-3.5-1-3.8-3.1z" fill="#1b1c2e"/><path d="M9.2 13.9h5.6v1H9.2z" fill="#fff"/>'],
+    m: ['#c79bff', BOT_LID + '<circle cx="15.2" cy="11.2" r="2.4" fill="#fff" stroke="#e0379b" stroke-width="1.3"/><circle cx="14.6" cy="11.7" r="1" fill="#1b1c2e"/><path d="M9.6 15q2.4 1.8 4.8 0" fill="none" stroke="#1b1c2e" stroke-width="1.4" stroke-linecap="round"/>']
+  };
   function botHead(lv) {
-    var ink = '#1b1c2e', eyes = lv === 'e'
+    var ink = '#1b1c2e', wit = BOT_WIT[lv], eyes = wit ? wit[1] : lv === 'e'
       ? '<path d="M7.6 12.4q1.4-1.5 2.8 0M13.6 12.4q1.4-1.5 2.8 0" fill="none" stroke="#10a650" stroke-width="1.7" stroke-linecap="round"/><path d="M10.2 15.1q1.8 1.2 3.6 0" fill="none" stroke="' + ink + '" stroke-width="1.3" stroke-linecap="round"/>'
       : lv === 'n'
         ? '<circle cx="9" cy="12" r="1.6" fill="#e8a200"/><circle cx="15" cy="12" r="1.6" fill="#e8a200"/><path d="M10.2 15.2h3.6" stroke="' + ink + '" stroke-width="1.3" stroke-linecap="round"/>'
         : '<path d="M7.2 9.7l3.4 1.3M16.8 9.7l-3.4 1.3" stroke="' + ink + '" stroke-width="1.5" stroke-linecap="round"/><circle cx="9.1" cy="12.6" r="1.45" fill="#ff3b1f"/><circle cx="14.9" cy="12.6" r="1.45" fill="#ff3b1f"/><path d="M10.2 15.9q1.8-1 3.6 0" fill="none" stroke="' + ink + '" stroke-width="1.3" stroke-linecap="round"/>';
-    return '<svg class="hd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4v2.4" stroke="#f3f1fb" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="2.9" r="1.6" fill="' + (lv === 'h' || lv === 'x' ? '#ff5a2a' : lv === 'e' ? '#5cff9f' : '#ffd34d') + '"/>' +
+    return '<svg class="hd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4v2.4" stroke="#f3f1fb" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="2.9" r="1.6" fill="' + (wit ? wit[0] : lv === 'h' || lv === 'x' ? '#ff5a2a' : lv === 'e' ? '#5cff9f' : '#ffd34d') + '"/>' +
       '<rect x="2.6" y="10" width="2.2" height="4.4" rx="1" fill="#d9d7e6"/><rect x="19.2" y="10" width="2.2" height="4.4" rx="1" fill="#d9d7e6"/>' +
       '<rect x="4.4" y="6" width="15.2" height="12.2" rx="4.2" fill="#f3f1fb"/>' + eyes + '</svg>';
   }
@@ -4755,8 +5080,9 @@
     var savedAll = saved; if (mix && scorer && saved.sc) saved = Object.assign({}, saved, saved.sc, { robots: [], mode: null });   // (a score keeper's own settings stand beside its game's: saveSetup)
     if (scorer) (o.options || []).forEach(function (op) { state.options[op.id] = saved.sc && saved.sc.options && saved.sc.options[op.id] != null ? saved.sc.options[op.id] : op.value; });
     var names = (saved.names || []).map(function (n) { return isPersonName(n) && !guestGone(n) ? n : ''; });
-    // (the people chosen on this game's other page, Keep score's or the game's, a moment ago)
-    (function () { var c = null; try { c = JSON.parse(sessionStorage.getItem('gn_ppl') || 'null'); } catch (e) {} if (mix && c && game && c.id === game.id && c.to === pageKey() && Date.now() - c.t < 20000) { names = c.names.slice(); saved = Object.assign({}, saved, { count: Math.max(c.count || 0, names.length), robots: c.robots || [], names: names }); if (c.p) panel = c.p; } })();
+    // (the people chosen on this game's other page, Keep score's or the game's, a moment ago; not after the home sheet's Play,
+    // which saved everyone chosen since, or anyone added in those 20 seconds was left out)
+    (function () { var c = null; try { c = JSON.parse(sessionStorage.getItem('gn_ppl') || 'null'); } catch (e) {} if (mix && !GO && c && game && c.id === game.id && c.to === pageKey() && Date.now() - c.t < 20000) { names = c.names.slice(); saved = Object.assign({}, saved, { count: Math.max(c.count || 0, names.length), robots: c.robots || [], names: names }); if (c.p) panel = c.p; } })();
     // The first seat starts as whoever is signed in on this device, rather than an empty "Player 1" (unless that
     // seat was last played by someone else, or they sit somewhere else at this table)
     (function () {
@@ -4881,11 +5207,18 @@
     // skill should be tied to the player picker not in game options")
     function lvTiles() { return !!(lvOp && P && cpuFor()); }
     function lvChoices() { return lvOp ? (typeof lvOp.choices === 'function' ? lvOp.choices(state.count, state.mode, state.options) : lvOp.choices) : []; }
-    function levelOf(i) {
+    // (deal: 'mix' on that option: a choice that deals the others out, one kind after another, robot by robot)
+    function ownLv(i) {
       var cs = lvChoices(), v = levels[i];
       if (v != null && cs.some(function (c) { return String(c[0]) === String(v); })) return v;
       return state.options[lvOp.id];
     }
+    function levelOf(i) {
+      var v = ownLv(i); if (!lvOp.deal || String(v) !== lvOp.deal) return v;
+      var cs = lvChoices().filter(function (c) { return String(c[0]) !== lvOp.deal; }), k = 0; for (var j = 1; j < i; j++) if (seatCpu(j)) k++;
+      return cs[k % cs.length][0];
+    }
+    function hasLv(i, v) { return String(lvOp.deal && String(v) === lvOp.deal ? ownLv(i) : levelOf(i)) === String(v); }
     // A Hard computer at the table turns Hints off (Tim, 2026-11-26: "I want hints off against hard automatically").
     // Only a change of whether a Hard computer sits acts, so a player can still turn Hints back on by hand.
     var hintOp = (o.options || []).filter(function (op) { return op.id === 'hints'; })[0] || null, hardWas = null;
@@ -5179,7 +5512,7 @@
     // then "Build it".) The tiles and Play stand still at the bottom at one size; the tile that is open shows its choices
     // above them. The parts of the setup stay direct children of .setup, so a game that adds its own keeps working: what
     // isn't marked k-mxk belongs to Rules, or to Mode when it says data-mx="way" (kit.css shows them by data-p).
-    var mxQ = el('h3', { class: 'k-mxq k-mxk', 'aria-live': 'polite' }), mxT = el('div', { class: 'k-mxt' }), startBtn = null;
+    var mxTr = el('div', { class: 'k-mxtr k-mxk', 'aria-hidden': 'true' }), mxQ = el('h3', { class: 'k-mxq k-mxk', 'aria-live': 'polite' }), mxT = el('div', { class: 'k-mxt' }), startBtn = null;
     var botSel = -1, adding = false, starred = false, swapSel = -1, moreWho = false, took = {}, lastBots = [], roster = null;
     // the table as a list, seat by seat, and back
     function table() {
@@ -5233,7 +5566,7 @@
     }
     function setLevel(v) {
       var L = table(), at = botSel > 0 && L[botSel] && L[botSel].bot ? [botSel] : L.map(function (x, i) { return x.bot ? i : 0; }).filter(Boolean), sel = botSel;
-      if (at.every(function (i) { return String(levelOf(i)) === String(v); })) return;
+      if (at.every(function (i) { return hasLv(i, v); })) return;
       if (sel < 1) state.options[lvOp.id] = v;
       // (a new skill brings a new robot, with a name of its own: Tim, 2026-11-27)
       var fresh = cpuNames(at.length, bots, L.length >= 4 ? 8 : 0);
@@ -5399,7 +5732,7 @@
       var bs = []; L.forEach(function (x, i) { if (x.bot) bs.push(i); });
       var canAdd = L.length < r[1] && !!cpuAt(L.length + 1) && !(together && L.length - bs.length > 1), anyCpu = !!cpu || canAdd;
       if (anyCpu && !scorer) {
-        var lvs = lvOp ? lvChoices() || [] : [], each = bs.length > 1 && lvs.length > 1 && (cpu === 'mix' || (lvOp && lvOp.each)); if (!each) botSel = -1;
+        var lvs = (lvOp ? lvChoices() || [] : []).filter(function (c) { return !lvOp.deal || String(c[0]) !== lvOp.deal || (bs.length > 1 && botSel < 1); }), each = bs.length > 1 && lvs.length > 1 && (cpu === 'mix' || (lvOp && lvOp.each)); if (!each) botSel = -1;
         var mid = el('span', { class: 'k-mxr' }), canCut = bs.length > 0 && L.length > r[0];
         if (each) mid.appendChild(el('button', { type: 'button', class: 'k-mxall' + (botSel < 1 ? ' on' : ''), 'aria-pressed': String(botSel < 1), text: 'All', onclick: function () { botSel = -1; sfx('tap'); mixWho(); } }));
         bs.forEach(function (i) {
@@ -5409,8 +5742,8 @@
         if (!bs.length) mid.appendChild(el('span', { class: 'k-mxoff' }, [botFace('', 'var(--text-3)')]));
         if (canAdd || canCut || bs.length > 1) card.appendChild(el('div', { class: 'k-mxb' }, [stepBtn('minus', 'Fewer robots', canCut, function () { moreBots(-1); }), mid, stepBtn('plus', 'More robots', canAdd, function () { moreBots(1); })]));
         else if (bs.length && lvs.length < 2) card.appendChild(el('div', { class: 'k-mxb' }, [mid]));
-        if (bs.length && lvs.length > 1) card.appendChild(el('div', { class: 'k-mxl', role: 'group', 'aria-label': 'Computer skill' }, lvs.map(function (c) {
-          var at = botSel > 0 ? [botSel] : bs, on = at.every(function (i) { return String(levelOf(i)) === String(c[0]); });
+        if (bs.length && lvs.length > 1) card.appendChild(el('div', { class: 'k-mxl', role: 'group', 'aria-label': lvOp.label || 'Computer skill' }, lvs.map(function (c) {
+          var at = botSel > 0 ? [botSel] : bs, on = at.every(function (i) { return hasLv(i, c[0]); });
           return el('button', { type: 'button', class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': chText(c) + (c[2] ? '. ' + c[2] : ''), title: c[2] || null, onclick: function () { sfx('pop'); haptic('light'); setLevel(c[0]); } }, [botFace(chText(c), botSel > 0 ? playerColor(botSel) : 'var(--k-mxbot,#ff8a4c)'), el('b', { text: chText(c) })]);
         })));
       }
@@ -5455,6 +5788,16 @@
       var rs = optsBox.querySelectorAll('.k-inrow'); [].forEach.call(rs, function (r) { r.classList.remove('wide'); });
       [].forEach.call(rs, function (r) { var l = r.firstChild; if (r.offsetParent && l.scrollWidth > l.clientWidth + 1) r.classList.add('wide'); });
     }
+    function mixMore() { wrap.classList.toggle('k-mxsc', !!panel && wrap.scrollHeight - wrap.clientHeight - wrap.scrollTop > 6); }
+    // the tray behind the open tile's choices (kit.css, .k-mxtr): from over the question to under the last of them. They are
+    // the setup's own children, so the tray is a pane of its own, laid where they lie
+    function mixTray() {
+      if (!mix || !wrap.isConnected) return;
+      var C = [].filter.call(wrap.children, function (c) { return (mxTr.compareDocumentPosition(c) & 4) && !/\b(k-startdock|k-desk|k-joins)\b/.test(c.className) && c.offsetHeight > 0; }), on = !!panel && C.length > 0;
+      wrap.classList.toggle('k-mxo1', on); mxTr.hidden = !on; mixMore(); if (!on) return;
+      var a = C[0], b = C[C.length - 1], st = getComputedStyle(wrap), x = parseFloat(st.getPropertyValue('--trx')) || 10, y = parseFloat(st.getPropertyValue('--try')) || 14, t = a.offsetTop - (a === mxQ ? 0 : y);
+      mxTr.style.left = a.offsetLeft - x + 'px'; mxTr.style.width = a.offsetWidth + x * 2 + 'px'; mxTr.style.top = t + 'px'; mxTr.style.height = b.offsetTop + b.offsetHeight + y - t + 'px';
+    }
     function mixTiles() {
       if (!mix || !startBtn) return;
       if (extras().some(function (c) { return c.getAttribute('data-mxq'); }) !== ownPick) mixModes();
@@ -5478,13 +5821,14 @@
       if (!panel && !IN_SHEET && T.length) panel = T.filter(function (t) { return !t[4]; })[0][0];
       if (T.length === 1) panel = T[0][0];   // (one kind of choice: it stands open, with no tile)
       wrap.classList.toggle('k-mx1', T.length === 1);
-      mxT.innerHTML = ''; mxT.style.setProperty('--n', Math.max(1, T.length)); mxT.hidden = T.length < 2;
+      mxT.innerHTML = ''; mxT.style.setProperty('--n', Math.max(1, T.length)); mxT.style.setProperty('--i', T.map(function (t) { return t[0]; }).indexOf(panel)); mxT.hidden = T.length < 2;
       if (T.length > 1) T.forEach(function (t) {
         mxT.appendChild(el('button', { type: 'button', class: 'k-mxi-t' + (panel === t[0] ? ' on' : ''), 'data-t': t[0], disabled: t[4] || null, 'aria-expanded': String(panel === t[0]), 'aria-label': t[1] + ': ' + t[3], onclick: function () { sfx('tap'); haptic('light'); setPanel(panel === t[0] ? null : t[0]); } }, [el('b', { text: t[1] }), el('span', { class: 'k-mxi-p' }, [t[2]]), el('small', { text: t[3] })]));
       });
       wrap.setAttribute('data-p', panel || '');
       mxQ.textContent = panel === 'who' ? (P && P.names === false ? 'How many?' : 'Who’s playing?') : panel === 'way' ? wayQ() : panel === 'rules' ? (game && /^(cards|specialty|board|dice)$/.test(game.cat) ? 'House rules' : 'Your rules') : '';
       mixFit();
+      mixTray();
       mixTell();
     }
     // the tiles over Play, in the setup's own dock (a game may set Play's words: "Play level 12")
@@ -5492,7 +5836,8 @@
       ownNet = ownModes && o.modes.some(function (m) { return m.kind === 'online' || /net|online/i.test(String(m.id)); });
       netOk = !!o.net && !DEMO || !o.noOnline && !DEMO && !scorer && !!((merged && MK.online) || (!ownNet && window.TurnNet));
       startBtn = el('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block k-start' + (scorer ? ' k-pen' : ''), text: scorer ? 'Keep score' : /\d/.test(o.start || '') ? o.start : 'Play', onclick: press });
-      wrap.insertBefore(mxQ, seatsBox);
+      wrap.addEventListener('scroll', mixMore, { passive: true });
+      wrap.insertBefore(mxTr, seatsBox); wrap.insertBefore(mxQ, seatsBox);
       wrap.appendChild(el('div', { class: 'k-startdock k-mxk' }, [mxT, startBtn]));
     }
     // first drawn: the way it was played last, or the one asked for (?way=, the home screen's row of ways and Keep score)
@@ -5514,7 +5859,7 @@
     // a part the game adds later, or whose few words change (data-mxv): the tiles say so; one that changes size is told
     function mixWatch() {
       try {
-        var ro = new ResizeObserver(mixTell), seen = [], mo = new MutationObserver(look);
+        var ro = new ResizeObserver(mixTell), seen = []; ro.observe(wrap); var mo = new MutationObserver(look);
         function look() {
           [].forEach.call(wrap.children, function (c) { if (seen.indexOf(c) >= 0) return; seen.push(c); ro.observe(c); if (!c.classList.contains('k-mxk')) new MutationObserver(function () { mixTiles(); }).observe(c, { attributes: true, attributeFilter: ['data-mxv', 'data-mx', 'hidden'] }); });
           mixTiles();
@@ -5530,10 +5875,12 @@
     // in the home screen's sheet: how tall this is now (the sheet grows from its bottom to match, once per change)
     var tellT = 0;
     function mixTell() {
-      if (!IN_SHEET || tellT) return;
+      mixTray();
+      if (tellT) return;
       tellT = requestAnimationFrame(function () {
         tellT = 0; if (!wrap.isConnected) return;
-        var first = [].filter.call(wrap.children, function (c) { return c.offsetParent !== null || getComputedStyle(c).position === 'sticky' && c.offsetHeight; })[0], pt = parseFloat(getComputedStyle(wrap).paddingTop) || 0;
+        mixTray(); if (!IN_SHEET) return;   // (again: with Reduce Motion on every change of style lands a frame late)
+        var first = [].filter.call(wrap.children, function (c) { return c === mxTr ? false : c.offsetParent !== null || getComputedStyle(c).position === 'sticky' && c.offsetHeight; })[0], pt = parseFloat(getComputedStyle(wrap).paddingTop) || 0;
         var h = wrap.scrollHeight > wrap.clientHeight + 1 ? wrap.scrollHeight : wrap.clientHeight - (first ? first.offsetTop : 0) + pt;
         if (root.classList.contains('k-kb')) h += parseFloat(root.style.getPropertyValue('--kb')) || 0;   // (typing: the keyboard stands under the box)
         try { parent.postMessage({ kitSheet: 'mix', h: Math.ceil(h), page: pageKey(), w: waysNow() }, location.origin); } catch (e) {}
@@ -5683,7 +6030,7 @@
         // (a game with one skill for all its robots plays the first robot's; after the save, so the robots without a level of
         // their own keep the one they were given)
         var firstBot = players.filter(function (q) { return q.level != null; })[0];
-        if (firstBot && lvOp) state.options[lvOp.id] = firstBot.level;
+        if (firstBot && lvOp && !lvOp.deal) state.options[lvOp.id] = firstBot.level;
         sfx('pop'); haptic('medium');
         if (net === 'tv' && o.tv && o.tv.onStart) { o.tv.onStart({ mode: state.mode, players: players, options: state.options }); return; }
         o.onStart && o.onStart({ mode: state.mode, players: players, options: state.options, net: online ? net || 'open' : undefined });
@@ -6781,7 +7128,7 @@
   function linkErr(e) {
     var c = e && (e.code || ''), m = (e && e.message) || '';
     if (c === 'permission-denied' || /insufficient permissions/i.test(m)) return 'Profile sharing isn’t switched on yet. It starts working once this update is live.';
-    if (c === 'unavailable' || /offline|network/i.test(m)) return 'Couldn’t reach the cloud. Try again when you’re online.';
+    if (c === 'unavailable' || navigator.onLine === false || /offline|network|^load /i.test(m)) return 'Couldn’t reach the cloud. Try again when you’re online.';
     return m || 'Something went wrong. Try again.';
   }
   function linksOn() { return !!(window.FGHSync && FGHSync.isPin && FGHSync.isPin() && FGHSync.linkAdd); }
@@ -6861,28 +7208,32 @@
   // accepted while no page could show it (the app was closed): on the next page
   window.addEventListener('load', function () { setTimeout(acceptedBanner, 1200); });
   // The request went out: you and them with a dotted link between, waiting for their answer
-  function sentSheet(name, them) {
+  // (linked: you already are, so it opens on that)
+  function sentSheet(name, them, linked) {
     var me = lsGet('my_name', '').trim() || 'You';
     var node = el('div', { class: 'lk lk-sent' }, [
       el('div', { class: 'lk-sent-pair' }, [
-        avEl(me, 'lg', 'var(--surface-3)'),
+        avEl(me, 'lg', '#3f86e0'),
         el('span', { class: 'lk-sent-line' }, [el('i'), el('b', { html: icon('link') })]),
-        el('span', { class: 'lk-sent-them' }, [avEl(name, 'lg', 'var(--surface-3)'), el('em', { text: '?' })])
+        el('span', { class: 'lk-sent-them' }, [avEl(name, 'lg', '#e2557f'), el('em', { text: '?' })])
       ]),
       el('p', { class: 'lk-sent-t', html: 'Asked <b>' + esc(name) + '</b> to link' }),
       el('p', { class: 'muted', text: 'Once they accept, you’re linked.' })
     ]);
+    if (linked) { joined(); sheet({ title: 'Linked', node: node, actions: [{ label: 'Done', primary: true }] }); return; }
     sfx('good'); haptic('success');
     // they accept while this is open: the question mark turns into a check and the link closes
     function onLinks(e) {
       var lk = (e.detail && e.detail.accepted) || [];
       if (!lk.some(function (n) { return String(n).toLowerCase() === name.toLowerCase(); })) return;
+      joined(); sfx('win'); haptic('success');
+    }
+    function joined() {
       node.classList.add('done');
       node.querySelector('.lk-sent-them em').innerHTML = icon('check');
       node.querySelector('.lk-sent-t').innerHTML = 'Linked with <b>' + esc(name) + '</b>';
       node.querySelector('.muted').textContent = 'You’re all set.';
       var h = node.closest('.k-sheet') && node.closest('.k-sheet').querySelector('h2'); if (h) h.textContent = 'Linked';
-      sfx('win'); haptic('success');
     }
     window.addEventListener('fghlinks', onLinks);
     // on a game page there's no live listener: look for their answer every 3 seconds while this is open
@@ -6953,6 +7304,184 @@
       g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
       return g;
     };
+  }
+  // ── Who's playing, while a game on one device is going on (Kit.seats): everyone in the order they sit, dragged into a
+  // new order when they change seats, a cross to take someone out (and bring them back), and a row to add someone. A game using it keeps S.players and S.cur (the index of
+  // whose turn it is), plus two marks of its own: p.w (this player has gone this round) and S.twice.
+  //   open(S, {got, all, max, before(), add(name, color), moved(at), left(who, i, was), back(who, i, was), close()})  the sheet.
+  //     (also min: the fewest who can be in; max can be a function; people: one person at least stays; title; stamp(): a
+  //     count that goes up with every turn, for a game where got doesn't. S.cur -1: nobody's turn to keep.)
+  //     before() runs just before anything changes (for undo); moved(at): at(i) is where the player who was i sits now;
+  //     add puts them last in S.players. Taking someone out keeps them, with all they scored, in S.out as who = {p, i, ...}
+  //     (left can keep more there); was = {up: it was their turn, round: a new round began}. back: they're in S.players[i]
+  //     again, and was.up when nobody has had a turn meanwhile, so it's theirs again.
+  //   turn(S, got, all, i)  after player i has had a turn: moves S.cur on and returns true when a new round starts.
+  //     got(p) = turns they've had, all = turns in a game. It goes round the seats to the next one who hasn't gone this
+  //     round, so nobody gains or loses a turn when seats change halfway through one. Someone behind (they joined late)
+  //     takes two in a row until they catch up; someone one ahead sits a round out; a turn taken by someone who isn't up
+  //     leaves the turn where it is.
+  //   again(S, got, all)  whether the one who is up has a second turn to come after this one
+  // (p.owe: turns a player has had without got() going up yet, like an extra Yahtzee whose box is still to be filled. They
+  // count as turns had, so nobody is given them again, and never put anyone ahead)
+  function seatHad(S, got) { return S.players.map(function (p) { return got(p) + (p.owe || 0); }); }
+  function seatMid(c) { var up = c.slice().sort(function (a, b) { return a - b; }); return { mid: up[up.length >> 1], top: up[up.length - 1] }; }
+  function seatLate(S, c, all, f) { var m = seatMid(c); return !S.twice && f < all && (f < m.mid || f < m.top - 1); }
+  function seatAgain(S, got, all) { var c = S.players.map(got); c[S.cur]++; return seatLate(S, c, all, c[S.cur] + (S.players[S.cur].owe || 0)); }
+  function seatTurn(S, got, all, i) {
+    var ps = S.players, n = ps.length, c = ps.map(got), had = seatHad(S, got);
+    ps[i].w = 1;
+    if (i !== S.cur && c[S.cur] < all) return false;
+    S.cur = i;
+    if (seatLate(S, c, all, had[i])) { S.twice = true; return false; }
+    S.twice = false;
+    return seatNext(S, c, all, (i + 1) % n, seatMid(had).mid);
+  }
+  // the turn goes to the first from this seat on who hasn't gone this round; true when that starts a new round
+  function seatNext(S, c, all, from, mid) {
+    var ps = S.players, n = ps.length, k, j;
+    for (k = 0; k < n; k++) { j = (from + k) % n; if (!ps[j].w && c[j] < all) { S.cur = j; return false; } }
+    ps.forEach(function (p, q) { p.w = c[q] === mid + 1 ? 1 : 0; });
+    for (k = 0; k < 2 * n; k++) { j = (from + k) % n; if (c[j] < all && (!ps[j].w || k >= n)) { S.cur = j; break; } }
+    return true;
+  }
+  // (a game saved before the marks: whoever has had more turns than the one who is up has gone this round)
+  function seatMarks(S, got) { S.players.forEach(function (p) { if (p.w == null) p.w = got(p) > got(S.players[S.cur]) ? 1 : 0; }); }
+  function seatsSheet(S, o) {
+    var box = el('div', { class: 'k-sit' });
+    function sum() { return o.stamp ? o.stamp() : S.players.reduce(function (a, p) { return a + o.got(p) + (p.owe || 0); }, 0); }   // (turns had, by everyone in)
+    function most() { return typeof o.max === 'function' ? o.max() : o.max; }
+    function canGo(p) { return S.players.length > (o.min || 1) && (!o.people || p.cpu || S.players.filter(function (q) { return !q.cpu; }).length > 1); }
+    var grip = dragGrip(box, '.k-sit-p', function (from, to) {
+      o.before();
+      var ps = S.players, was = ps.slice(), cur = ps[S.cur];
+      ps.splice(to, 0, ps.splice(from, 1)[0]); S.cur = ps.indexOf(cur);
+      o.moved(function (i) { return ps.indexOf(was[i]); });
+      paint();
+    }, 'k-sit-grip');
+    function face(p) { return p.cpu ? el('span', { class: 'avatar', style: { '--c': p.color }, html: icon('bot') }) : avEl(p.name, null, p.color); }
+    function takeOut(i) {
+      o.before();
+      var ps = S.players, up = i === S.cur, w = { p: ps[i], i: i, up: up }, cur = ps[S.cur], was = { up: up, round: false };
+      ps.splice(i, 1); w.c = sum(); (S.out = S.out || []).push(w);
+      if (up) { var c = ps.map(o.got); S.twice = false; S.cur = 0; if (ps.some(function (p) { return o.got(p) < o.all; })) was.round = seatNext(S, c, o.all, i % ps.length, seatMid(seatHad(S, o.got)).mid); w.r = was.round; }
+      else S.cur = ps.indexOf(cur);
+      o.left(w, i, was); sfx('whoosh'); haptic('light'); paint();
+    }
+    function bringBack(w) {
+      o.before();
+      var ps = S.players, i = Math.min(w.i, ps.length), cur = ps[S.cur], same = w.c === sum();
+      S.out.splice(S.out.indexOf(w), 1); ps.splice(i, 0, w.p);
+      if (!same) w.p.w = 0;   // (time has passed: they're in from here on, two turns at a time until they catch up)
+      if (same && w.r) ps.forEach(function (p) { if (p !== w.p) p.w = 1; });   // (the round hadn't ended after all)
+      if (same && w.up || o.got(cur) >= o.all) { S.cur = i; S.twice = false; } else S.cur = ps.indexOf(cur);
+      o.back(w, i, { up: same && w.up, round: same && !!w.r }); sfx('good'); haptic('success'); paint();
+    }
+    function add(name) {
+      var k = avKey(name), w = (S.out || []).filter(function (x) { return avKey(x.p.name) === k; })[0], c = 0;
+      if (w) return bringBack(w);
+      function used(x) { return S.players.concat((S.out || []).map(function (y) { return y.p; })).some(function (p) { return p.color === x; }); }
+      while (c < 24 && used(playerColor(c))) c++;
+      o.before(); o.add(name, playerColor(c)); sfx('good'); haptic('success'); paint();
+    }
+    function paint() {
+      box.innerHTML = '';
+      S.players.forEach(function (p, i) {
+        box.appendChild(el('div', { class: 'k-sit-p' + (i === S.cur ? ' now' : ''), style: { '--c': p.color } }, [
+          grip(), face(p), el('b', { text: p.name }),
+          canGo(p) ? el('button', { type: 'button', class: 'k-sit-x', 'aria-label': 'Take ' + p.name + ' out', html: icon('close'), onclick: function () { takeOut(S.players.indexOf(p)); } }) : null]));
+      });
+      var room = S.players.length < most();
+      if (room) box.appendChild(el('button', { type: 'button', class: 'k-sit-add', html: '<i>' + icon('plus') + '</i><b>Add a player</b>', onclick: function () {
+        sfx('tap');
+        pickName(add, { title: 'Who’s joining?', taken: S.players.map(function (p) { return p.name; }) });
+      } }));
+      if (room) (S.out || []).forEach(function (w) {   // (someone who left, a tap from coming back)
+        box.appendChild(el('button', { type: 'button', class: 'k-sit-add out', style: { '--c': w.p.color }, 'aria-label': 'Bring ' + w.p.name + ' back', onclick: function () { bringBack(w); } }, [face(w.p), el('b', { text: w.p.name }), el('i', { html: icon('undo') })]));
+      });
+    }
+    paint(); sfx('tap');
+    return sheet({ title: o.title || 'Who’s playing', node: box, onClose: o.close });
+  }
+  // A table with cards dealt: nobody changes seats with a hand in front of them, so the same list makes a plan (S.plan,
+  // kept with the game) and the next deal seats it.
+  //   plan(S, {min, max, title, save(), close()})   the list, over the plan
+  //   reseat(S, {cols(col), refs(ref), level(players), join(name, color, level)})   called just before a deal: seats the plan
+  //     and returns {at: [where each player who was i sits now, or -1], late: [seats of the new], back: [seats of the returned]},
+  //     or null with nothing to do. cols hands every array that has an entry a seat to col(holder, key, blank, id), blank
+  //     a value or fn(returning, old array), id the same for the same array every time; refs hands every seat number kept to
+  //     ref(holder, key) (someone who leaves is a number of -10 or less until they come back). S.players, S.dealer, S.me and
+  //     S.out are done here; who leaves keeps their entries in S.out.
+  //   strip(S, open)   who the next deal is for, a tap from the list (open(redraw))
+  //   bar(fn | null)   the people in the game bar
+  function seatList(S) { return S.plan ? S.plan.players : S.players; }
+  function seatPlan(S, o) {
+    var P = S.plan || { cur: -1,
+      players: S.players.map(function (p, i) { return { name: p.name, color: p.color || playerColor(i), cpu: p.cpu, i: i }; }),
+      out: (S.out || []).map(function (w, k) { return { p: { name: w.p.name, color: w.p.color, cpu: w.p.cpu, k: k }, i: w.i }; }) };
+    function keep() {
+      var same = P.players.length === S.players.length && P.players.every(function (p, i) { return p.i === i; });
+      if (same) delete S.plan; else S.plan = P;
+      o.save();
+    }
+    return seatsSheet(P, { got: function () { return 0; }, all: 1, min: o.min, max: o.max, people: true, title: o.title, before: function () {},
+      moved: keep, left: keep, back: keep, add: function (name, color) { P.players.push({ name: name, color: color }); keep(); }, close: o.close });
+  }
+  function reseat(S, o) {
+    var P = S.plan; if (!P) return null;
+    delete S.plan;
+    var was = S.players, out = S.out || [], list = P.players, hum = list.filter(function (p) { return !p.cpu; }), n = list.length, u = S.outN || 0;
+    if (hum.length) { var h = list.indexOf(hum[0]); list = list.slice(h).concat(list.slice(0, h)); }   // (a person always has the first seat, never a robot; the order round the table is the same)
+    was.forEach(function (p, i) { if (!p.color) p.color = playerColor(i); });
+    function seatOf(f) { for (var j = 0; j < n; j++) if (f(list[j])) return j; return -1; }
+    var at = was.map(function (p, i) { return seatOf(function (x) { return x.i === i; }); });
+    var left = {}, backAt = {}, late = [], back = [], lvl = o.level(was.filter(function (p, i) { return at[i] >= 0; }).length ? was.filter(function (p, i) { return at[i] >= 0; }) : was);
+    at.forEach(function (t, i) { if (t < 0) left[i] = { p: was[i], i: i, u: ++u, bag: {} }; });
+    S.players = list.map(function (x, j) {
+      if (x.i != null) return was[x.i];
+      if (x.k != null) { backAt[-10 - out[x.k].u] = j; back.push(j); return out[x.k].p; }
+      late.push(j); return o.join(x.name, x.color, lvl);
+    });
+    o.cols(function (c, k, blank, id) {
+      var a = c[k]; if (!a) return;
+      Object.keys(left).forEach(function (i) { left[i].bag[id] = a[i]; });
+      c[k] = list.map(function (x) {
+        if (x.i != null) return a[x.i];
+        var bag = x.k != null && out[x.k].bag;
+        return bag && id in bag ? bag[id] : typeof blank === 'function' ? blank(!!bag, a) : blank;
+      });
+    });
+    if (o.refs) o.refs(function (c, k) {
+      var v = c[k]; if (v == null) return;
+      if (v >= 0) c[k] = at[v] >= 0 ? at[v] : left[v] ? -10 - left[v].u : -1;
+      else if (backAt[v] != null) c[k] = backAt[v];
+    });
+    S.outN = u;
+    S.out = out.filter(function (w, k) { return !list.some(function (x) { return x.k === k; }); }).concat(Object.keys(left).map(function (i) { return left[i]; }));
+    // (the deal passes on from the last dealer as everyone sits now, or from the seat they left)
+    var d = S.dealer, q;
+    if (d >= 0) { if (at[d] >= 0) S.dealer = at[d]; else { for (q = 1; q < was.length && at[(d + q) % was.length] < 0; q++); q = at[(d + q) % was.length]; S.dealer = ((q < 0 ? 0 : q) + n - 1) % n; } }
+    if (S.me != null) { var m = at[S.me]; S.me = m >= 0 && !S.players[m].cpu && hum.length > 1 ? m : seatOf(function (x) { return !x.cpu; }); if (S.me < 0) S.me = 0; }
+    if (hum.length > 1 && S.mode === 'cpu') S.mode = 'local';
+    return { at: at, late: late, back: back };
+  }
+  function seatStrip(S, open) {
+    var b = el('button', { type: 'button', class: 'k-sit-strip', 'aria-label': 'Who’s playing', onclick: function () { open(paint); } });
+    function paint() {
+      b.innerHTML = '';
+      seatList(S).forEach(function (p, i) { var c = p.color || playerColor(i); b.appendChild(el('span', { style: { '--c': c } }, [p.cpu ? el('span', { class: 'avatar sm', style: { '--c': c }, html: icon('bot') }) : avEl(p.name, 'sm', c), el('b', { text: p.name })])); });
+      b.appendChild(el('i', { html: icon('users') }));
+    }
+    paint(); return b;
+  }
+  function seatBar(fn) {
+    var b = gbarEl && gbarEl.querySelector('.k-who');
+    if (!fn) { if (b) { b.remove(); requestAnimationFrame(fitBar); } return; }
+    if (!gbarEl) return;
+    if (!b) {
+      b = el('button', { type: 'button', class: 'icon-btn k-who', 'aria-label': 'Who’s playing', html: icon('users'), onclick: function () { b._fn(); } });
+      gbarEl.insertBefore(b, gbarEl.querySelector('.k-rules') || gbarEl.querySelector('.icon-btn:last-child')); requestAnimationFrame(fitBar);
+    }
+    b._fn = fn;
   }
   // ── Play time: how long the app is in use, per PIN, by day and hour ──
   // Counted while a page is on screen and someone has touched it (or a key or pad) in the last 5 minutes, so an iPad
@@ -7381,7 +7910,7 @@
   // The list (profile menu) opens a game's page with ?defaults=1: its normal setup screen, saving instead of
   // starting (see EDIT_DEFAULTS at the top). The choices land in gn_setup_<id>, the same place a game remembers
   // its last setup, with a short summary (sum) for the list. SETUP_PAGES: the pages that call Kit.setup.
-  var SETUP_PAGES = ['applestoapples', 'arrowjam', 'asteroids', 'axisallies-score', 'axisallies', 'baccarat', 'backgammon', 'boardwalk', 'battleship', 'bingo', 'blackjack', 'boggle', 'breakout', 'bridge', 'candymatch', 'carmen', 'centipede', 'checkers', 'chess', 'xiangqi', 'chinesecheckers', 'codebreaker', 'connectfour', 'conversation', 'craps', 'crazytower', 'cribbage', 'crossyroad', 'cubehopper', 'dealornodeal', 'dominoes', 'dotsboxes', 'euchre-ai', 'euchre', 'farkle', 'five-crowns', 'fivecrownss-ai', 'flappybird', 'flip7-ai', 'flip7', 'galaga', 'goblindefenders', 'gin-rummy-ai', 'junglehunt', 'gin-rummy', 'go', 'hangman', 'hearts-ai', 'hearts', 'horserace', 'hotdogstand', 'invaders', 'jokerrun', 'lorcana-play', 'lorcana', 'lrc', 'madlibs', 'mahjong', 'mahjong4', 'mancala', 'marbles', 'marblesolitaire', 'mathpuzzles', 'mazes', 'mysteries', 'oregon', 'logicgrid', 'truthlies', 'ciphers', 'riddles', 'memorymatch', 'minesweeper', 'minigolf', 'othello', 'lines-of-action', 'pacman', 'paddleball', 'paigow', 'peggle', 'phase10-ai', 'phase10', 'pinball', 'pinochle', 'plinko', 'poker', 'pokersquares', 'pressyourluck', 'riddlestories', 'rook-ai', 'rook', 'roulette', 'sandlot', 'scorecard', 'scrabble', 'shellgame', 'slidepuzzle', 'slots', 'snake', 'solitaire', 'spades-ai', 'spades', 'sudoku', 'tetris', 'mindmeld', 'monopoly', 'tetrinet', 'donkeykong', 'threecardpoker', 'tictactoe', 'trivia', 'wheeloffortune', 'willycrash', 'wizard-ai', 'wizard', 'wordscramble', 'wordsearch', 'wouldyourather', 'yahtzee', 'gofish', 'spanishone', 'war', 'canasta', 'crazy8s', 'waxpack', 'shogi', 'abalone', 'twixt', 'blokus', 'entropy', 'boku', 'kamisado', 'pacru', 'continuo', 'wisecrackers', 'weighoff'];
+  var SETUP_PAGES = ['applestoapples', 'arrowjam', 'asteroids', 'axisallies-score', 'axisallies', 'baccarat', 'backgammon', 'boardwalk', 'battleship', 'bingo', 'blackjack', 'boggle', 'breakout', 'bridge', 'candymatch', 'carmen', 'centipede', 'checkers', 'chess', 'xiangqi', 'chinesecheckers', 'codebreaker', 'connectfour', 'conversation', 'craps', 'crazytower', 'cribbage', 'crossyroad', 'cubehopper', 'dealornodeal', 'dominoes', 'dotsboxes', 'euchre-ai', 'euchre', 'farkle', 'five-crowns', 'fivecrownss-ai', 'flappybird', 'flip7-ai', 'flip7', 'galaga', 'goblindefenders', 'gin-rummy-ai', 'junglehunt', 'gin-rummy', 'go', 'hangman', 'hearts-ai', 'hearts', 'horserace', 'hotdogstand', 'invaders', 'jokerrun', 'lorcana-play', 'lorcana', 'lrc', 'madlibs', 'mahjong', 'mahjong4', 'mancala', 'marbles', 'marblesolitaire', 'mathpuzzles', 'mazes', 'mysteries', 'oregon', 'logicgrid', 'truthlies', 'ciphers', 'riddles', 'memorymatch', 'minesweeper', 'minigolf', 'othello', 'lines-of-action', 'pacman', 'paddleball', 'paigow', 'peggle', 'phase10-ai', 'phase10', 'pinball', 'pinochle', 'plinko', 'poker', 'pokersquares', 'pressyourluck', 'riddlestories', 'rook-ai', 'rook', 'roulette', 'sandlot', 'scorecard', 'scrabble', 'shellgame', 'slidepuzzle', 'slots', 'snake', 'solitaire', 'spades-ai', 'spades', 'sudoku', 'tetris', 'mindmeld', 'monopoly', 'tetrinet', 'donkeykong', 'threecardpoker', 'tictactoe', 'trivia', 'wheeloffortune', 'willycrash', 'wizard-ai', 'wizard', 'wordscramble', 'wordsearch', 'wouldyourather', 'yahtzee-score', 'yahtzee', 'gofish', 'spanishone', 'war', 'canasta', 'crazy8s', 'waxpack', 'shogi', 'abalone', 'twixt', 'blokus', 'entropy', 'boku', 'kamisado', 'pacru', 'continuo', 'wisecrackers', 'weighoff'];
   function setupPageOf(g) {
     if (g.play && SETUP_PAGES.indexOf(g.play) >= 0) return g.play;
     if (g.score && SETUP_PAGES.indexOf(g.score) >= 0) return g.score;
@@ -7671,41 +8200,224 @@
     var m = /[?&]link=([A-Za-z0-9]{6})(?:&|#|$)/.exec(text) || /^([A-Za-z0-9]{3})\s?([A-Za-z0-9]{3})$/.exec(text);
     return m ? (m[1] + (m[2] || '')).toUpperCase() : null;
   }
-  // Scan someone's QR code with the camera, in the app. BarcodeDetector where the browser has it, jsQR otherwise.
-  function scanSheet(name, onCode) {
-    var node = el('div', { class: 'lk' }), s, stream = null, raf = 0, stopped = false, det = null;
-    var video = el('video', { playsinline: 'true', muted: 'true', autoplay: 'true' }), box = el('div', { class: 'lk-scan' }, [video, el('i')]);
-    var msg = el('p', { class: 'lk-msg', text: 'Point at the QR code on ' + poss(name) + ' Share my profile screen.' });
-    node.appendChild(box); node.appendChild(msg);
+  // The camera in a .lk-scan box, reading QR codes: onText(text) for each one it sees (true stops the reading, with the
+  // picture held still), onFail(denied) when there is no camera to use. BarcodeDetector where the browser has it, jsQR
+  // otherwise. start() also goes on after a hold; stop() lets the camera go.
+  function qrReader(box, onText, onFail) {
+    var video = el('video', { playsinline: 'true', muted: 'true', autoplay: 'true' }), stream = null, run = 0, det = null, ready = null;
     var cv = doc.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
-    function stop() { stopped = true; cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
-    function found(text) {
+    video.muted = true; box.insertBefore(video, box.firstChild);
+    function lib() { return loadLib('qr-scan.js', 'jsQR'); }
+    function reads() {
+      return ready || (ready = ('BarcodeDetector' in window ? BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('qr_code') < 0) return lib(); det = new BarcodeDetector({ formats: ['qr_code'] }); }).catch(lib) : lib()).catch(function (e) { ready = null; throw e; }));
+    }
+    function drop() { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; box.classList.remove('live'); }
+    function tick(me) {
+      if (me !== run) return;
+      var next = function (ms) { setTimeout(function () { requestAnimationFrame(function () { tick(me); }); }, ms || 0); };
+      if (video.readyState < 2 || !video.videoWidth) return next(60);
+      var got = function (t) { if (me !== run || !onText(t)) return false; if (me === run) { run++; video.pause(); } return true; };
+      if (det) return void det.detect(video).then(function (l) { if (!l.some(function (c) { return got(c.rawValue); })) next(); }, function () { next(200); });
+      var sc = Math.max(video.videoWidth, video.videoHeight) / 480;
+      cv.width = Math.round(video.videoWidth / sc); cv.height = Math.round(video.videoHeight / sc);
+      g.drawImage(video, 0, 0, cv.width, cv.height);
+      var r = window.jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+      if (!r || !got(r.data)) next(90);
+    }
+    function start() {
+      var me = ++run, live = stream && stream.getVideoTracks().some(function (t) { return t.readyState === 'live'; });
+      if (live) { video.play().catch(function () {}); tick(me); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { onFail(false); return; }
+      drop();
+      Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false }).then(function (st) {
+        if (me !== run) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+        stream = st; video.srcObject = st; video.play().catch(function () {}); box.classList.add('live');
+      }), reads()]).then(function () { tick(me); }, function (e) { if (me !== run) return; run++; drop(); onFail(!!e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')); });
+    }
+    // back from another app: the phone may have let the camera go meanwhile
+    function back() { if (doc.visibilityState === 'visible' && stream && !box.classList.contains('got')) start(); }
+    doc.addEventListener('visibilitychange', back);
+    return { start: start, stop: function () { run++; drop(); }, end: function () { run++; drop(); doc.removeEventListener('visibilitychange', back); } };
+  }
+  // Scan the code of someone already in your players, in the app
+  function scanSheet(name, onCode) {
+    var box = el('div', { class: 'lk-scan' }, [el('i')]), msg = el('p', { class: 'lk-msg', text: 'Point at the QR code on ' + poss(name) + ' Share my profile screen.' }), s;
+    var rd = qrReader(box, function (text) {
       var code = codeFromScan(text); if (!code) return false;
-      stop(); sfx('good'); haptic('success'); s.close(); onCode(code); return true;
+      sfx('good'); haptic('success'); s.close(); onCode(code); return true;
+    }, function (denied) { msg.textContent = denied ? 'Camera access was turned down. Allow it in Settings, or type the code instead.' : 'Couldn’t start the camera. Type the code instead.'; });
+    s = sheet({ title: 'Scan ' + poss(name) + ' code', node: el('div', { class: 'lk' }, [box, msg]), actions: [{ label: 'Cancel', cls: 'btn-ghost' }], onClose: rd.end });
+    rd.start();
+  }
+  // ── Link a friend (Tim, 2026-12-31: "something that allows one person to open up their camera from inside the app and scan
+  // the other person's QR code") ── One sheet, from the home screen's header: the camera on one side, your own code on the
+  // other. Nobody has to be one of your players first: the code says who it is, and they still accept on their own phone.
+  function friendSheet(tab) {
+    var node = el('div', { class: 'lk lk-fr' }), pane = el('div', { class: 'lk-pane' }), s, rd = null, peek = 0, gone = false, hit = 0, turn = 0, mine;
+    var tabs = el('div', { class: 'seg lk-tabs', role: 'group' }, [['scan', 'camera', 'Scan'], ['mine', 'qr', 'My code']].map(function (x) {
+      return el('button', { type: 'button', 'data-t': x[0], html: icon(x[1]) + '<span>' + x[2] + '</span>', onclick: function () { if (mine !== (x[0] === 'mine')) { sfx('tap'); haptic('light'); show(x[0]); } } });
+    }));
+    function leave() { if (rd) rd.end(); rd = null; clearInterval(peek); }
+    function show(t) {
+      leave(); turn++; mine = t === 'mine'; pane.innerHTML = '';
+      Array.prototype.forEach.call(tabs.children, function (b) { var on = b.getAttribute('data-t') === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      if (mine) codePane(); else scanPane();
     }
-    function tick() {
-      if (stopped) return;
-      if (video.readyState >= 2 && video.videoWidth) {
-        if (det) det.detect(video).then(function (codes) { if (codes.some(function (c) { return found(c.rawValue); })) return; raf = requestAnimationFrame(tick); }).catch(function () { raf = requestAnimationFrame(tick); });
-        else {
-          var sz = 480, sc = Math.max(video.videoWidth, video.videoHeight) / sz;
-          cv.width = Math.round(video.videoWidth / sc); cv.height = Math.round(video.videoHeight / sc);
-          g.drawImage(video, 0, 0, cv.width, cv.height);
-          var r = window.jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
-          if (r && found(r.data)) return;
-          setTimeout(function () { raf = requestAnimationFrame(tick); }, 90);
-        }
-      } else raf = requestAnimationFrame(tick);
+    // (the tick on the picture is seen before the next sheet comes; changing sides meanwhile calls it off)
+    function then(fn) { var t = turn; setTimeout(function () { if (gone || t !== turn) return; s.close(); setTimeout(fn, 330); }, Math.max(0, hit + 600 - Date.now())); }
+
+    function scanPane() {
+      var off = el('button', { type: 'button', class: 'lk-off', 'aria-label': 'Turn on the camera', html: icon('cameraoff'), onclick: function () { sfx('tap'); box.classList.remove('off'); say(''); rd.start(); } });
+      var box = el('div', { class: 'lk-scan' }, [el('i'), el('b', { class: 'lk-tick', html: icon('check') }), off]), msg = el('p', { class: 'lk-msg', role: 'status' });
+      var inp = el('input', { class: 'input lk-code', maxlength: 7, placeholder: 'Or type a code', 'aria-label': 'Their code', 'data-osk': 'code', enterkeyhint: 'go', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'characters', spellcheck: 'false' });
+      var goB = el('button', { type: 'button', class: 'btn btn-primary lk-go', 'aria-label': 'Look up this code', disabled: true, html: icon('right'), onclick: typed });
+      var busy = false, last = '', lastAt = 0;
+      function say(t, bad) { msg.textContent = t; msg.classList.toggle('bad', !!bad); }
+      function no(t) { say(t, true); sfx('bad'); haptic('error'); box.classList.remove('no'); void box.offsetWidth; box.classList.add('no'); }
+      // the code couldn't be used: say why and carry on reading (the same picture still in view isn't said twice)
+      function fail(t, by, again) { busy = false; box.classList.remove('got'); goB.disabled = false; no(t); last = by; lastAt = Date.now(); if (again) setTimeout(function () { last = ''; }, 4000); if (rd && !box.classList.contains('off')) setTimeout(function () { if (rd && !busy) rd.start(); }, 900); }
+      function look(code, from, by) {
+        var own = linksOn() && FGHSync.links().own;
+        if (own && own.code === code) { no('That’s your own code'); return false; }
+        busy = true; hit = Date.now(); box.classList.add('got'); goB.disabled = true; say(''); sfx('good'); haptic('success');
+        if (!linksOn()) { var ask = { code: code, from: from }; try { sessionStorage.setItem(LINK_ASK, JSON.stringify(ask)); } catch (e) {} then(function () { linkSignIn(ask); }); return true; }
+        if (linkKnown(code, null, then)) return true;
+        var t = turn;
+        linkInfo(code).then(function (d) {
+          if (gone || t !== turn) return;
+          if (!d) return fail('That code doesn’t work anymore', by);
+          then(function () { linkAsk({ code: code, from: String(d.name || from || '').trim(), info: d }); });
+        }).catch(function (e) { if (!gone && t === turn) fail(linkErr(e), by, true); });
+        return true;
+      }
+      function seen(text) {
+        if (busy) return false;
+        if (text === last && Date.now() - lastAt < 4000) { lastAt = Date.now(); return false; }
+        last = text; lastAt = Date.now();
+        var code = codeFromScan(text);
+        if (!code) { no('That’s not a friend’s code'); return false; }
+        return look(code, fromScan(text), text);
+      }
+      function typed() {
+        var code = codeFromScan(inp.value); if (busy || !code) { if (!busy && inp.value.trim()) no('Codes are 6 letters and numbers'); return; }
+        inp.blur(); look(code, '', '');
+      }
+      inp.addEventListener('input', function () { inp.classList.toggle('has', !!inp.value); goB.disabled = busy || !codeFromScan(inp.value); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') typed(); });
+      [box, msg, el('div', { class: 'lk-type' }, [inp, goB])].forEach(function (x) { pane.appendChild(x); });
+      rd = qrReader(box, seen, function (denied) { box.classList.add('off'); say(denied ? 'The camera is turned off for Game Night. You can turn it on in Settings.' : 'The camera didn’t start.'); });
+      rd.start();
     }
-    s = sheet({ title: 'Scan ' + poss(name) + ' code', node: node, actions: [{ label: 'Cancel', cls: 'btn-ghost' }], onClose: stop });
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'This browser can’t use the camera here. Type the code instead.'; return; }
-    var ready = ('BarcodeDetector' in window) ? BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('qr_code') >= 0) det = new BarcodeDetector({ formats: ['qr_code'] }); else return loadLib('qr-scan.js', 'jsQR'); }).catch(function () { return loadLib('qr-scan.js', 'jsQR'); }) : loadLib('qr-scan.js', 'jsQR');
-    Promise.all([ready, navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false })]).then(function (r) {
-      if (stopped) { r[1].getTracks().forEach(function (t) { t.stop(); }); return; }
-      stream = r[1]; video.srcObject = stream; video.play().catch(function () {}); box.classList.add('live'); tick();
-    }).catch(function (e) {
-      msg.textContent = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'Camera access was turned down. Allow it in Settings, or type the code instead.' : 'Couldn’t start the camera. Type the code instead.';
-    });
+
+    function codePane() {
+      var me = lsGet('my_name', '').trim(), was = {};
+      if (!linksOn()) {
+        pane.appendChild(el('div', { class: 'lk-nocode', html: icon('qr') }));
+        pane.appendChild(el('button', { type: 'button', class: 'btn btn-primary btn-block', text: 'Sign in to get your code', onclick: toSignIn })); return;
+      }
+      if (!me) {
+        var nin = el('input', { class: 'input', maxlength: 14, placeholder: 'Your name', 'aria-label': 'Your name', 'data-osk': 'name', autocomplete: 'off', enterkeyhint: 'done' });
+        var nameGo = function () { var v = nin.value.trim(); if (!v) { nin.focus(); return; } if (typeof FrequentPlayers !== 'undefined' && FrequentPlayers.setMyName) FrequentPlayers.setMyName(v); else lsSet('my_name', v); show('mine'); };
+        nin.addEventListener('keydown', function (e) { if (e.key === 'Enter') nameGo(); });
+        pane.appendChild(el('div', { class: 'lk-nocode', html: icon('qr') }));
+        pane.appendChild(el('div', { class: 'lk-type' }, [nin, el('button', { type: 'button', class: 'btn btn-primary lk-go', 'aria-label': 'Continue', html: icon('right'), onclick: nameGo })]));
+        setTimeout(function () { nin.focus(); }, 300); return;
+      }
+      // already waiting for your answer
+      linkReqs().forEach(function (r) { was[r.id] = 1; });
+      var rows = reqRows(function () {}); if (rows.length) pane.appendChild(el('div', { class: 'k-names lk-reqs' }, rows));
+      var qr = el('div', { class: 'lk-qr-box' }), big = el('div', { class: 'lk-big' }), msg = el('p', { class: 'lk-msg', role: 'status' }), share = el('button', { type: 'button', class: 'btn btn-primary lk-go', disabled: true, 'aria-label': 'Share your code', title: 'Share', html: icon('share') });
+      [el('div', { class: 'lk-card' }, [qr, el('div', { class: 'lk-card-who' }, [avEl(me, null, 'var(--surface-3)'), el('b', { text: me })])]), el('div', { class: 'lk-type' }, [big, share]), msg].forEach(function (x) { pane.appendChild(x); });
+      function paint(own) {
+        var url = linkUrl(own.code, me), txt = 'Link me in Game Night: ' + own.code + '\n' + url;
+        big.textContent = own.code.slice(0, 3) + ' ' + own.code.slice(3); big.setAttribute('aria-label', 'Your code ' + own.code.split('').join(' '));
+        loadQr().then(function () { qr.innerHTML = ''; qr.appendChild(qrSvg(url)); }).catch(function () {});
+        share.disabled = false;
+        share.onclick = function () { sfx('tap'); if (navigator.share) navigator.share({ text: txt }).catch(function () {}); else try { navigator.clipboard.writeText(txt).then(function () { toast('Copied'); }); } catch (e) { toast(own.code); } };
+      }
+      // a code you already have shows at once, with no connection too
+      var own = FGHSync.links().own; if (own && own.code) paint(own);
+      FGHSync.linkShare().then(function (o) { if (!own || o.code !== own.code) paint(o); }).catch(function (e) { if (!own) msg.textContent = linkErr(e); });
+      // they scanned it: this makes way for their request (the home screen may bring that up itself)
+      var beat = 0;
+      peek = setInterval(function () {
+        var r = linkReqs().filter(function (x) { return !was[x.id]; })[0];
+        if (r) { clearInterval(peek); then(function () { setTimeout(function () { if (!doc.querySelector('.k-scrim.show')) requestSheet(r.id); }, 260); }); return; }
+        if (doc.visibilityState === 'visible' && FGHSync.linkPeek && ++beat % 6 === 0) FGHSync.linkPeek();
+      }, 500);
+    }
+    node.appendChild(tabs); node.appendChild(pane);
+    s = sheet({ title: 'Link a friend', node: node, help: function () { tour('link'); }, helpLabel: 'How playing together works', actions: [{ label: 'Done', cls: 'btn-ghost' }], onClose: function () { gone = true; leave(); } });
+    show(tab === 'mine' ? 'mine' : 'scan');
+  }
+  // the name that came along in a scanned link
+  function fromScan(text) { var f = /[?&]from=([^&#]*)/.exec(String(text || '')); try { return decodeURIComponent((f && f[1] || '').replace(/\+/g, ' ')).trim().slice(0, 40); } catch (e) { return ''; } }
+  // Whose code it is (null: nobody's now). A phone that can't reach the cloud says so within 10 seconds.
+  function linkInfo(code) {
+    if (navigator.onLine === false) return Promise.reject({ code: 'unavailable' });
+    return Promise.race([FGHSync.linkReqInfo(code), new Promise(function (res, rej) { setTimeout(function () { rej({ code: 'unavailable' }); }, 10000); })]);
+  }
+  function toSignIn() { if (window.FGHSync && FGHSync.signOut) FGHSync.signOut(); location.href = rootPath() + 'gate.html'; }
+  function linkSignIn(ask) {
+    sheet({ title: 'Link ' + (ask.from || 'a friend'), html: '<p class="muted">Sign in first, and then you can link' + (ask.from ? ' ' + esc(ask.from) : '') + '.</p>', actions: [{ label: 'Sign in', primary: true, onClick: toSignIn }, { label: 'Not now', cls: 'btn-ghost', onClick: function () { try { sessionStorage.removeItem(LINK_ASK); } catch (e) {} } }] });
+  }
+  // A friend's avatar from their profile, before you're linked
+  function profAv(av, d) {
+    var a = d && d.avatar, c = a && a.cur; if (!c) return;
+    if (c.k === 'photo') { if (!a.d) return; av.innerHTML = ''; av.style.background = 'none'; av.appendChild(el('img', { src: a.d, alt: '', style: { width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' } })); return; }
+    if (c.k === 'icon' && P[c.i]) av.innerHTML = icon(c.i);
+    if (/^#[0-9a-f]{3,8}$/i.test(c.c || '')) { av.style.setProperty('--c', c.c); av.style.color = inkFor(c.c); }
+  }
+  // A code you already know: linked (say so), asked and waiting (ask again), or theirs is the request waiting for you (answer it).
+  // False for anyone else. swap(fn): takes an open sheet away first.
+  function linkKnown(code, done, swap) {
+    swap = swap || function (fn) { fn(); };
+    var r = linkedList().filter(function (x) { return x.code === code && !x.gone; })[0], q = linkReqs().filter(function (x) { return x.code === code; })[0];
+    if (!r && !q) return false;
+    if (done) done();
+    if (r && r.hs) swap(function () { sentSheet(r.name, r.them, true); });
+    else if (q) swap(function () { requestSheet(q.id); });
+    else { FGHSync.linkAdd(r.name, code).catch(function () {}); swap(function () { sentSheet(r.name, r.them); }); }
+    return true;
+  }
+  // Someone's code in hand (scanned, typed, or from a link they sent): who they are to you, and the ask goes out.
+  // Their name is filled in from their profile; a player you already have by that name is the one that gets linked.
+  function linkAsk(ask, done) {
+    var from = ask.from || '', s, me = lsGet('my_name', '').trim() || 'You', busy = false;
+    var them = avEl(from || '?', 'lg', '#e2557f', from ? null : icon('user'));
+    var names = knownNames().filter(function (n) { return whoMark(n) !== 'me' && !FGHSync.linkOf(n); }), have = names.filter(function (n) { return avKey(n) === avKey(from); })[0];
+    var inp = el('input', { class: 'input lk-name', maxlength: 14, value: (have || from).slice(0, 14), placeholder: 'Their name', 'aria-label': 'Their name here', 'data-osk': 'name', autocomplete: 'off', enterkeyhint: 'done' });
+    var hint = el('p', { class: 'lk-msg', role: 'status' }), chips = el('div', { class: 'lk-chips', role: 'group', 'aria-label': 'Your players' });
+    if (!have) names.slice(0, 8).forEach(function (n) { chips.appendChild(el('button', { type: 'button', 'data-n': n, onclick: function () { sfx('tap'); haptic('light'); inp.value = avKey(inp.value) === avKey(n) ? from.slice(0, 14) : n; check(); } }, [avEl(n, null, 'var(--surface-3)'), el('span', { text: n })])); });
+    function taken(v) { var l = FGHSync.linkOf(v); return l && l.code !== ask.code && l.hs && !l.gone; }
+    function check() {
+      var v = inp.value.trim(), k = avKey(v), old = knownNames().some(function (n) { return avKey(n) === k; }), bad = !!v && (whoMark(v) === 'me' || taken(v));
+      hint.classList.toggle('bad', bad);
+      hint.textContent = !v ? '' : whoMark(v) === 'me' ? 'That’s your name. What do you call them?' : bad ? 'You already have a ' + v + ' linked to someone else. Use another name.' : old ? 'Links your player ' + v : 'Adds ' + v + ' to your players';
+      Array.prototype.forEach.call(chips.children, function (b) { var on = avKey(b.getAttribute('data-n')) === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      return !!v && !bad;
+    }
+    function go() {
+      var name = inp.value.trim(); if (busy) return; if (!check()) { inp.focus(); return; }
+      busy = true; hint.textContent = 'Asking ' + name + '…';
+      var late = new Promise(function (res, rej) { setTimeout(function () { rej({ code: 'unavailable' }); }, 12000); });
+      Promise.race([navigator.onLine === false ? Promise.reject({ code: 'unavailable' }) : FGHSync.linkAdd(name, ask.code), late]).then(function (d) {
+        if (done) done(); s.close();
+        if (!fpRead().some(function (x) { return avKey(x) === avKey(name); })) fpWrite(fpRead().concat([name]));   // (someone new is one of your players from here on)
+        unhide(name, true); avRefresh();
+        setTimeout(function () { sentSheet(name, d.name); }, 330);
+      }).catch(function (e) { busy = false; hint.classList.add('bad'); hint.textContent = linkErr(e); sfx('bad'); });
+    }
+    inp.addEventListener('input', check);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    var node = el('div', { class: 'lk lk-sent lk-ask' }, [
+      el('div', { class: 'lk-sent-pair' }, [avEl(me, 'lg', '#3f86e0'), el('span', { class: 'lk-sent-line' }, [el('i'), el('b', { html: icon('link') })]), el('span', { class: 'lk-sent-them' }, [them])]),
+      inp, hint, chips.children.length ? chips : null]);
+    if (ask.info) profAv(them, ask.info);
+    else linkInfo(ask.code).then(function (d) { profAv(them, d); if (d && d.name && !inp.value) { from = d.name; inp.value = from.slice(0, 14); check(); } }).catch(function () {});
+    check();
+    s = sheet({ title: 'Link ' + (from || 'a friend'), node: node, actions: [{ label: 'Link', primary: true, keep: true, onClick: go }, { label: 'Not now', cls: 'btn-ghost', onClick: function () { if (done) done(); } }] });
+    if (!inp.value) setTimeout(function () { inp.focus(); }, 300);
   }
   function qrSvg(text) {
     var q = window.qrcode(0, 'M'); q.addData(text); q.make();
@@ -7731,38 +8443,12 @@
     if (!ask || !ask.code || doc.querySelector('.k-scrim')) return false;
     var done = function () { try { sessionStorage.removeItem(LINK_ASK); } catch (e) {} };
     if (!linksOn()) {
-      sheet({ title: 'Link ' + (ask.from || 'a player'), html: '<p class="muted">' + esc(ask.from || 'Someone') + ' shared their profile with you. Sign in with a PIN first, then it links on its own.</p>', actions: [{ label: 'OK', cls: 'btn-soft' }] });
+      linkSignIn(ask);
       return true;
     }
     var own = FGHSync.links().own;
     if (own && own.code === ask.code) { done(); toast('That’s your own code'); return true; }
-    var from = ask.from || '', node = el('div', { class: 'lk' }), s, picked = from;
-    node.appendChild(el('p', { class: 'muted', style: { margin: '0 0 10px' }, text: (from || 'Someone') + ' shared their profile with you. Which of your players is this?' }));
-    var names = knownNames(), have = names.some(function (n) { return n.toLowerCase() === from.toLowerCase(); });
-    if (from && !have) names.unshift(from);
-    var list = el('div', { class: 'k-names lk-pick' }), btns = [];
-    names.slice(0, 12).forEach(function (n) {
-      var lk = FGHSync.linkOf(n), b = el('button', { type: 'button', class: 'k-name' + (lk ? ' used' : ''), disabled: !!lk, onclick: function () { picked = n; inp.value = ''; mark(); } }, [
-        avMarked(n, 'var(--surface-3)'), el('span', { class: 'grow', text: n }), lk ? el('small', { class: 'k-plays', text: 'already linked' }) : (n === from && !have ? el('small', { class: 'k-plays', text: 'new' }) : null)]);
-      btns.push([b, n]); list.appendChild(b);
-    });
-    node.appendChild(list);
-    var inp = el('input', { class: 'input', maxlength: 14, placeholder: 'Or type another name', 'data-osk': 'name', autocomplete: 'off', enterkeyhint: 'done', style: { marginTop: '10px' } });
-    inp.addEventListener('input', function () { picked = inp.value.trim(); mark(); });
-    node.appendChild(inp);
-    var msg = el('p', { class: 'lk-msg' }); node.appendChild(msg);
-    function mark() { btns.forEach(function (x) { x[0].classList.toggle('on', !!picked && x[1].toLowerCase() === picked.toLowerCase()); }); }
-    mark();
-    function go() {
-      var name = (picked || '').trim(); if (!name) { inp.focus(); return; }
-      msg.textContent = 'Linking…';
-      FGHSync.linkAdd(name, ask.code).then(function (d) {
-        done(); s.close(); unhide(name, true); avRefresh();
-        setTimeout(function () { sentSheet(name, d.name); }, 330);
-      }).catch(function (e) { msg.textContent = linkErr(e); sfx('bad'); });
-    }
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
-    s = sheet({ title: 'Link ' + (from || 'a player'), node: node, actions: [{ label: 'Link', primary: true, keep: true, onClick: go }, { label: 'Not now', cls: 'btn-ghost', onClick: done }] });
+    if (!linkKnown(ask.code, done)) linkAsk(ask, done);
     return true;
   }
   // How the ways of playing together fit: PINs, linking, one shared phone, each on their own device
@@ -7772,7 +8458,7 @@
       '<h3>Your PIN</h3><p>Your PIN is your account. Sign in with it on any phone or tablet and your games, high scores and Lorcana decks are all there. You’ll need one to link players or to play Chess or Lorcana online. Playing as a guest works fine, but nothing leaves that device.</p>' +
       '<h3>Linking players</h3><ul>' +
         '<li>Your code is on this screen, with a QR code of it. Point the other phone’s camera at the QR code, tap <b>Share</b> to send the code, or just read it out.</li>' +
-        '<li>To link someone, open <b>Frequent players</b> from any game’s menu, tap the link button next to their name, then scan their QR code or type their code.</li>' +
+        '<li>To link someone, tap the scan button at the top of the home screen, then scan their QR code or type their code.</li>' +
         '<li>After that, their avatar comes from their own phone, games you play together show up in both histories, and you each see the other’s best arcade scores.</li>' +
         '<li>One code is enough: when you link someone, their phone asks them first. Once they accept, it works both ways; if they decline, nothing is linked.</li></ul>' +
       '<h3>Playing on one phone</h3><p>Just pass the phone around. Pick everyone at the start, and when the game ends it’s saved here, with a copy sent to anyone you’ve linked. If someone has <b>Ask before adding games</b> turned on, they get to look it over first, and can tap <b>Not me</b> if it wasn’t them.</p>' +
@@ -7862,8 +8548,7 @@
     node.appendChild(inp); node.appendChild(hint);
     // their avatar from their profile, once it loads
     FGHSync.linkReqInfo(r.code).then(function (d) {
-      if (!d || !d.avatar || !d.avatar.cur) return;
-      if (d.avatar.cur.k === 'photo' && d.avatar.d) { av.innerHTML = ''; av.style.background = 'none'; av.appendChild(el('img', { src: d.avatar.d, alt: '', style: { width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' } })); }
+      profAv(av, d);
     }).catch(function () {});
     function accept() {
       var v = inp.value.trim(); if (!v) { inp.focus(); return; }
@@ -7995,7 +8680,7 @@
     function paint() {
       box.innerHTML = '';
       var list = linkedList();
-      if (!list.length) { box.appendChild(el('p', { class: 'muted lk-none', text: 'No one yet. In Frequent players, tap the link button next to someone and enter their profile code.' })); return; }
+      if (!list.length) { box.appendChild(el('button', { type: 'button', class: 'btn btn-soft btn-block', html: icon('qrscan') + '<span>Link a friend</span>', onclick: function () { friendSheet(); } })); return; }
       list.forEach(function (r) {
         box.appendChild(el('div', { class: 'lk-person' }, [
           el('button', { type: 'button', class: 'lk-who', onclick: function () { linkSheet(r.name, function () { paint(); if (onChange) onChange(); }); } }, [
@@ -8451,16 +9136,120 @@
     };
   }
 
+  // ── Kit.pull: pull down to check again ────────────────────────────────────────────
+  // Tim, 2026-12-31: "where appropriate can we include pull to refresh like on the home page? to check for open tables, etc?"
+  // Pulled down from the very top of a page, its content comes with the finger and a die rolls in the gap, turning gold once
+  // letting go will check. Let go, it tumbles while the page asks the network, and lands on the answer: gold pips for how many
+  // new things came in, a tick when nothing did, a gray crossed-out cloud when it couldn't reach anything, an arrow when a new
+  // version is on its way. No words (a screen reader hears them).
+  //   o: {on: element whose touches count (default the page), move: element(s) or fn that go down with the finger,
+  //       can: fn -> bool, not: selector left alone, run: fn -> Promise<{n: new things, off: couldn't reach, up: new version}>,
+  //       part: fn -> the same, for what has come in by then, late: how long it waits (ms)}
+  // The die never waits past LATE: it lands on what part() says (or the cloud), and whatever comes in later is still shown.
+  // Returns {stop}; it lets go of the page by itself once what it moves is gone.
+  var PULL_PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  function pullFace(v) {
+    if (typeof v === 'number') return v > 6 ? '<b>' + (v > 99 ? 99 : v) + '</b>' : '<span>' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return PULL_PIPS[v].indexOf(i) >= 0 ? '<u></u>' : '<s></s>'; }).join('') + '</span>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">' + { ok: '<path d="M19 7 10 17l-5-5"/>', up: '<path d="M12 19V6M6 11.5 12 5.500l6 6"/>', off: '<path d="M17 18.500H9A6 6 0 0 1 5.3 7.700M10 5.800a6 6 0 0 1 5.3 4.700H17a4 4 0 0 1 3.3 6.200M4 3l16 18"/>' }[v] + '</svg>';
+  }
+  function pull(o) {
+    var REST = 66, ARM = 58, MIN = 450, LATE = o.late || 5000, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var st = null, busy = false, dead = false, P = null, d = 0, raf = 0;
+    if (DEMO || IN_SHEET) return { stop: function () {} };
+    function moved() { var m = typeof o.move === 'function' ? o.move() : o.move; return [].concat(m || []).filter(function (n) { return n && n.isConnected; }); }
+    // from the very top only: nothing under the finger, nor the page, is scrolled down
+    function atTop(t) {
+      for (var n = t; n && n.nodeType === 1 && n !== doc.documentElement; n = n.parentElement) if (n.scrollTop > 0 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return false;
+      return (window.scrollY || 0) <= 0;
+    }
+    function mount() {
+      var m = moved()[0], r = m.getBoundingClientRect(), sides = [5, 2, 3, 4, 6];
+      var cube = el('div', { class: 'k-pull-d' }, ['front', 'right', 'left', 'top', 'bottom', 'back'].map(function (s, i) { return el('i', { class: 'f-' + s, html: pullFace(i ? sides[i - 1] : 1) }); }));
+      P = { el: el('div', { class: 'k-pull' + (calm ? ' calm' : ''), 'aria-hidden': 'true' }, [el('i', { class: 'k-pull-ring' }), el('div', { class: 'k-pull-h' }, [cube])]), cube: cube, rx: 0, ry: 0, y: Math.max(r.top + (parseFloat(getComputedStyle(m).paddingTop) || 0), 0), m: moved() };
+      P.el.style.left = r.left + r.width / 2 + 'px'; doc.body.appendChild(P.el);
+      root.classList.add('k-pulling');
+    }
+    function turn() { if (!calm) P.cube.style.transform = 'rotateX(-15deg) rotateY(-18deg) rotateX(' + P.rx.toFixed(1) + 'deg) rotateY(' + P.ry.toFixed(1) + 'deg)'; }
+    function put(y, ease) {
+      d = y;
+      P.m.forEach(function (n) { n.style.transition = ease ? 'translate ' + ease : 'none'; n.style.translate = y ? '0 ' + y.toFixed(1) + 'px' : ease ? '0 0' : ''; });
+      var k = Math.max(0, Math.min(1, (y - 12) / (ARM - 12)));
+      P.el.style.transition = ease ? 'transform ' + ease + ',opacity .2s' : 'none';
+      P.el.style.transform = 'translate(-50%,-50%) translateY(' + (P.y + y / 2 - 4).toFixed(1) + 'px) scale(' + (.35 + .65 * k).toFixed(3) + ')'; P.el.style.opacity = Math.min(1, k * 2.2).toFixed(2);
+    }
+    function away() {
+      var p = P; if (!p) return;
+      put(0, calm ? '.2s linear' : '.4s cubic-bezier(.2,.9,.25,1)');
+      setTimeout(function () { p.m.forEach(function (n) { n.style.transition = ''; n.style.translate = ''; }); p.el.remove(); if (P === p) P = null; busy = false; root.classList.remove('k-pulling'); try { window.dispatchEvent(new CustomEvent('kit-pull-end')); } catch (e) {} }, 420);
+    }
+    function say(t) { var s = doc.getElementById('k-pull-say'); if (!s) { s = el('div', { id: 'k-pull-say', class: 'sr-only', role: 'status' }); doc.body.appendChild(s); } s.textContent = t; }
+    function land(v) {
+      cancelAnimationFrame(raf);
+      var face = v.n > 0 ? v.n : v.off ? 'off' : v.up ? 'up' : 'ok', kind = v.n > 0 || (v.up && !v.off) ? 'new' : v.off ? 'off' : 'ok';
+      P.cube.firstChild.innerHTML = pullFace(face); P.el.classList.remove('arm', 'go'); P.el.classList.add('is-' + kind);
+      say(v.n > 0 ? v.n + ' new' : v.off ? 'Couldn’t check. Look at your connection.' : v.up ? 'A new version is on its way' : 'Nothing new');
+      if (calm) turned(); else {
+        // on from where the tumble has got to, forward, to the front face
+        P.rx = -360 * Math.ceil((-P.rx + 200) / 360); P.ry = 360 * Math.ceil((P.ry + 120) / 360);
+        P.cube.style.transition = 'transform .56s cubic-bezier(.2,1.25,.4,1)'; turn(); setTimeout(turned, 430);
+      }
+      function turned() { if (!P) return; P.el.classList.add('down'); haptic(kind === 'new' ? 'success' : kind === 'off' ? 'error' : 'light'); setTimeout(away, kind !== 'ok' ? 900 : calm ? 800 : 500); }
+    }
+    function check() {
+      busy = true; P.el.classList.add('arm', 'go'); put(REST, calm ? '.15s linear' : '.32s cubic-bezier(.3,1.5,.5,1)'); sfx('roll'); haptic('medium'); say('Checking');
+      var t0 = performance.now(), last = t0;
+      if (!calm) (function spin(t) { var dt = Math.min(50, Math.max(0, (t || last) - last)); last = t || last; P.rx -= dt * .62; P.ry += dt * .37; turn(); raf = requestAnimationFrame(spin); })();
+      var late = new Promise(function (r) { setTimeout(function () { r((o.part && o.part()) || { off: 1 }); }, LATE); });
+      Promise.race([Promise.resolve().then(o.run), late]).catch(function (e) { console.warn('[pull]', e); return { off: 1 }; }).then(function (v) {
+        setTimeout(function () { if (P) land(v || {}); }, Math.max(0, MIN - (performance.now() - t0)));
+      });
+    }
+    function start(e) {
+      st = null; if (dead) return;
+      if (!moved().length) { if (!P && o.on == null) stop(); return; }
+      var t = e.target; if (busy || P || e.touches.length > 1 || !t || !t.closest || (o.can && !o.can()) || t.closest('input,textarea,select,.k-scrim,.gbar' + (o.not ? ',' + o.not : '')) || doc.querySelector('.k-scrim')) return;
+      // (on a page of its own: a finger on what it moves, or on the bare page round it)
+      if (o.on == null && !moved().some(function (n) { return n.contains(t) || t.contains(n); })) return;
+      st = { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false, arm: false };
+    }
+    function move(e) {
+      if (!st) return;
+      if (e.touches.length > 1 || !moved().length) { if (st.on) away(); st = null; return; }
+      var dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
+      if (!st.on) {
+        if (Math.abs(dx) + Math.abs(dy) < 6) return;
+        if (dy <= Math.abs(dx) * 1.2 || !atTop(e.target) || (o.can && !o.can())) { st = null; return; }
+        st.on = true; st.y += dy; dy = 0; mount();
+      }
+      if (e.cancelable) e.preventDefault();
+      var y = dy > 0 ? 132 * (1 - Math.exp(-dy / 172)) : 0, arm = y >= ARM;
+      P.rx = -y * 2.7; P.ry = y * .15; turn(); put(y);
+      if (arm !== st.arm) { st.arm = arm; P.el.classList.toggle('arm', arm); haptic('light'); if (arm) sfx('tick', .5); }
+    }
+    function end(e) {
+      if (!st) return; var s = st; st = null;
+      if (!s.on || !P) return;
+      if (s.arm && e.type === 'touchend') check(); else { busy = true; away(); }
+    }
+    var on = o.on || doc;
+    on.addEventListener('touchstart', start, { passive: true });
+    on.addEventListener('touchmove', move, { passive: false });
+    on.addEventListener('touchend', end); on.addEventListener('touchcancel', end);
+    function stop() { dead = true; st = null; on.removeEventListener('touchstart', start); on.removeEventListener('touchmove', move); on.removeEventListener('touchend', end); on.removeEventListener('touchcancel', end); }
+    return { stop: stop };
+  }
+
   window.Kit = {
+    seats: { open: seatsSheet, turn: seatTurn, again: seatAgain, marks: seatMarks, plan: seatPlan, reseat: reseat, strip: seatStrip, bar: seatBar },
     netTurns: netTurns, netQuit: netQuit, away: away, awayNote: awayNote, awayFace: awFace, awaySeat: awaySeat, turnsMark: turnsMark, turnBanner: turnBanner, turnBadge: turnBadge, badgeAsk: badgeAsk, notify: notifySheet, notifyStatus: notifyStatus, inbox: inboxSheet, inboxNew: inboxNew,
-    marquee: marquee, glide: glide, init: init, keepAwake: keepAwake, setup: setup, cashOut: cashOutBtn, fitText: fitText, modes: modes, depth: depth, win: win, winClear: winPeekClear, sheet: sheet, confirm: confirmSheet, toast: toast, callout: callout, moment: moment,
+    pull: pull, marquee: marquee, glide: glide, init: init, keepAwake: keepAwake, setup: setup, cashOut: cashOutBtn, fitText: fitText, inkFor: inkFor, modes: modes, depth: depth, win: win, winClear: winPeekClear, sheet: sheet, confirm: confirmSheet, toast: toast, callout: callout, moment: moment,
     confetti: confetti, sfx: sfx, _sounds: soundsLoaded, haptic: haptic, card: card, joker: joker, cardFace: cardFace, die: die, color: playerColor, el: el, esc: esc, poss: poss, icon: icon, catName: catName, avatar: { el: avEl, fill: avFill, html: avHTML, color: avColor, edit: avatarEdit, has: function (n) { return !!avRec(n); } },
     defaults: { sheet: defaultsSheet, get: setupSaved }, setupPage: function (g) { return g && g.play && SETUP_PAGES.indexOf(g.play) >= 0 ? g.play : null; }, prefs: function () { defaultsSheet(); }, homeSheet: homeSheet, sortCat: sortCat, timerSheet: timerSheet, timerStatus: timerStatus, homeStatus: homeStatus, playTime: playTimeSheet, playToday: playToday, playing: playing, cats: catsOrdered, catOn: catOn, timer: { get: timerGet, set: timerSet }, dragGrip: dragGrip, gameOn: gameOn, family: familySheet, familyStatus: famStatus, kids: { open: kidSheet, setup: parentSetup, request: parentReqSheet },
     initials: { of: iniOf, set: iniSet }, player: curPlayer, players: function () { return curPlayers.slice(); },
     snap: { now: function () { snapS.id = snapS.id || (game && game.id); snapS.dirty = true; return snapTake(); }, target: function () { return snapTarget(); }, crop: function () { return snapCrop(snapTarget()); }, hide: function () { var l = snapHideOn(); l.forEach(function (e) { e.removeAttribute('data-ksh'); }); return l; }, busy: function () { return snapBusy(); }, moving: function () { return snapMoving(); } },
     tour: tour, demo: demo, demoScript: demoScript, hasDemo: hasDemo, demoSeen: demoSeen, demoHref: demoHref, inDemo: function () { return DEMO; }, inSheet: function () { return IN_SHEET; },
     sheetCarry: function (name, fn) { if (IN_SHEET) CARRY[name] = fn; },
-    sheetTake: function (name) { if (!CARRIED || !CARRIED.v || !(name in CARRIED.v)) return null; var v = CARRIED.v[name]; delete CARRIED.v[name]; return v; }, links: { link: linkSheet, profile: profileSheet, review: reviewSheet, fromUrl: linkFromUrl, request: requestSheet, on: linksOn, initials: initialsSheet, panel: linkedPanel, list: linkedList, remove: unlinkAsk }, histGame: histGameId, histSkip: GH_SKIP, fmtDur: fmtDur, cpuNameList: function () { return CPU_NAMES.slice(); },
+    sheetTake: function (name) { if (!CARRIED || !CARRIED.v || !(name in CARRIED.v)) return null; var v = CARRIED.v[name]; delete CARRIED.v[name]; return v; }, links: { link: linkSheet, friend: friendSheet, profile: profileSheet, review: reviewSheet, fromUrl: linkFromUrl, request: requestSheet, on: linksOn, initials: initialsSheet, panel: linkedPanel, list: linkedList, remove: unlinkAsk }, histGame: histGameId, histSkip: GH_SKIP, fmtDur: fmtDur, cpuNameList: function () { return CPU_NAMES.slice(); },
     orientOk: function () { return orientOk; },
     orient: function (want, tablets) { orientGate(want, tablets); },
     theme: { list: THEME_LIST, get: themeGet, set: themeSet, name: function () { return themeRec(themeGet()).name; }, pick: themePick },

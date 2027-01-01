@@ -19,9 +19,17 @@
     noiseB = A.createBuffer(1, A.sampleRate * 2, A.sampleRate); var d = noiseB.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return A;
   }
-  function wake() { var a = ctx(); if (!a) return false; if (a.state === 'suspended') a.resume().catch(function () {}); return a.state === 'running'; }
-  ['pointerdown', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { if (A || cur) wake(); }, { passive: true }); });
-  document.addEventListener('visibilitychange', function () { if (!A) return; if (document.hidden) A.suspend().catch(function () {}); else A.resume().catch(function () {}); });
+  // Allowed to play? A phone starts a page's sound only from a finished tap (iPhone: touchend or click, never pointerdown), and
+  // can stop it again by itself: a call, the keyboard's microphone or another app leaves it 'interrupted', and the kit puts a
+  // context to sleep once it has been quiet for five seconds. Whatever the reason, it is asked to go on again
+  var asked = 0;
+  function wake() { var a = ctx(); if (!a) return false; if (a.state !== 'running' && a.state !== 'closed' && !document.hidden) { asked = Date.now(); try { var p = a.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} } return a.state === 'running'; }
+  function live() { if (!ctx()) return false; if (A.state === 'running') return true; if (Date.now() - asked > 700) wake(); return false; }
+  // An iPhone with its ring switch off mutes a page's sound unless the page says that it is there to be listened to, as a video
+  // is. A show is; once it is over the page goes back to how it was
+  function listen(on) { try { if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) {} }
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { if ((A || cur) && !(A && A.state === 'running')) wake(); }, { passive: true, capture: true }); });
+  document.addEventListener('visibilitychange', function () { if (!A) return; if (document.hidden) A.suspend().catch(function () {}); else if (cur) wake(); });
 
   // ── Voices ──
   function env(g, t, a, peak, d, sus) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(Math.max(.0001, sus || .0001), t + a + d); }
@@ -96,7 +104,7 @@
   // (every voice above names its options where osc and hiss take their output: this puts the output in)
   (function () { var o0 = osc, h0 = hiss; osc = function (ty, f, t, d, v, a, b) { return a && a.connect ? o0(ty, f, t, d, v, a, b) : o0(ty, f, t, d, v, fx, a); }; hiss = function (t, d, v, f, q, a, b) { return a && a.connect ? h0(t, d, v, f, q, a, b) : h0(t, d, v, f, q, fx, a); }; })();
   function sfx(name, o) {
-    o = o || {}; if (off() || !S[name] || !ctx() || A.state !== 'running') return;
+    o = o || {}; if (off() || !S[name] || !live()) return;
     try { S[name](A.currentTime + (o.at || 0) / 1000 + .005, (o.vol == null ? 1 : o.vol) * (LV[name] || 1), (o.rate || 1) * (1 + (Math.random() - .5) * .04), o.dur); } catch (e) {}
   }
 
@@ -125,12 +133,12 @@
   function track(name, def) { def.v = def.v.map(function (x) { return { i: x[0], n: x[1].trim().split(/\s+/), vol: x[2] == null ? 1 : x[2] }; }); T[name] = def; }
   function music(name) {
     if (cur && cur.name === name) return; clearInterval(timer); timer = 0;
-    if (!name || !T[name]) { cur = null; return; }
+    if (!name || !T[name]) { cur = null; return; } listen(!off());
     cur = { name: name, d: T[name], step: 0, at: 0 };
     timer = setInterval(run, 60); run();
   }
   function run() {
-    if (!cur || off() || !ctx() || A.state !== 'running') return;
+    if (!cur || off() || !live()) return;
     var d = cur.d, st = 60 / d.bpm / (d.per || 2) / (fast ? 1.22 : 1), sw = d.swing || 0;
     if (!cur.at || cur.at < A.currentTime - .5) cur.at = A.currentTime + .08;
     while (cur.at < A.currentTime + .22) {
@@ -151,6 +159,6 @@
     });
   }
   function quiet(s) { try { var t = A.currentTime; s._g.gain.setTargetAtTime(0, t, .04); s.stop(t + .25); [[mus, MV], [fx, .8]].forEach(function (x) { x[0].gain.cancelScheduledValues(t); x[0].gain.setTargetAtTime(x[1], t, .2); }); } catch (e) {} }
-  function mute(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); if (!v && localStorage.getItem('gn_sound') === '0') localStorage.setItem('gn_sound', '1'); } catch (e) {} if (!v) wake(); if (master) master.gain.setTargetAtTime(off() ? 0 : .9, A.currentTime, .03); }
-  window.CouchSound = { sfx: sfx, voice: voice, quiet: quiet, music: music, hurry: hurry, track: track, duck: duck, mute: mute, muted: off, wake: wake, ok: function () { return !!A && A.state === 'running'; }, names: Object.keys(S), _t: T };
+  function mute(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); if (!v && localStorage.getItem('gn_sound') === '0') localStorage.setItem('gn_sound', '1'); } catch (e) {} listen(!v && !!cur); if (!v) wake(); if (master) master.gain.setTargetAtTime(off() ? 0 : .9, A.currentTime, .03); }
+  window.CouchSound = { listen: listen, sfx: sfx, voice: voice, quiet: quiet, music: music, hurry: hurry, track: track, duck: duck, mute: mute, muted: off, wake: wake, ok: function () { return !!A && A.state === 'running'; }, names: Object.keys(S), _t: T };
 })();
