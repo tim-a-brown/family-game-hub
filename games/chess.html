@@ -1145,6 +1145,7 @@
         }).catch(err);
         return function () { dead = true; if (off) off(); };
       },
+      openNow: function () { return db().then(function (d) { return col(d).where('status', '==', 'waiting').limit(40).get({ source: 'server' }); }).then(function (qs) { var l = []; qs.forEach(function (x) { l.push({ code: x.id, d: x.data() }); }); return l; }); },   // (asked now, for the lobby pulled down)
       // this account's tables (open or being played), at either seat: small one-off queries
       mine: function (tag) {
         return db().then(function (d) {
@@ -1729,7 +1730,7 @@
       return;
     }
     netStop(false);
-    wrap.appendChild(mineBox('Your games'));
+    var mines = mineBox('Your games'); wrap.appendChild(mines);
     wrap.appendChild(el('p', { class: 'cn-note', text: 'Each of you plays on your own device, like sitting across the board. One of you opens a table; the other joins it. You don’t both need to be here at once: games stay open, so move when you can and come back any time, on any device signed in with your PIN.' }));
     var me = netMe(), seat = el('div');
     function paintMe() {
@@ -1759,14 +1760,16 @@
     function fail(e) { box.innerHTML = ''; box.appendChild(el('p', { class: 'cn-note', text: 'Couldn’t reach the tables: ' + (e && e.message || e) })); }
     var myAcct = null; acctTag().then(function (t) { myAcct = t; });
     var yoursNote = function (h) { return h.acct && h.acct === myAcct ? ' \u00b7 Opened with your PIN' : ''; };
-    NET.lobbyOff = rooms().open(function (list) {
+    var shown = {}, came = 0;   // (the tables listed, and how many are new since the lobby was pulled down)
+    function listed(list) {
       if (!box.isConnected) { lobbyOff(); return; }
       // still waiting for a player (the query asks for that; a closed, finished or deleted table drops out), not
       // closed here a moment ago, not this device's own, and not left untouched for over 30 days
       list = list.filter(function (r) { return r.d && r.d.host && r.d.status === 'waiting' && !isGone(r.code) && r.d.host.dev !== NET.dev && Date.now() - netLast(r.d) < WAIT_MS; })
         .sort(function (a, b) { return (b.d.at || 0) - (a.d.at || 0); });
+      list.forEach(function (r) { if (!shown[r.code]) { shown[r.code] = 1; came++; } });
       var gen = ++NET.lobbyGen;
-      netWhose(list).then(function (list) {
+      return netWhose(list).then(function (list) {
         if (gen !== NET.lobbyGen || !box.isConnected) return;
         box.innerHTML = '';
         if (!list.length) { box.appendChild(el('p', { class: 'cn-note', text: 'No open tables yet. When the other player opens one, it shows up here.' })); return; }
@@ -1787,7 +1790,12 @@
           }
         });
       });
-    }, fail);
+    }
+    NET.lobbyOff = rooms().open(listed, fail);
+    if (rooms().openNow) Kit.pull({ move: wrap, can: function () { return NET.screen === 'lobby' && box.isConnected; }, run: function () {
+      came = 0; var m2 = mineBox('Your games'); mines.replaceWith(m2); mines = m2;
+      return rooms().openNow().then(listed).then(function () { return { n: came }; });
+    } });
   }
 
   // ── Test hook (used by automated checks; harmless otherwise) ─────────────

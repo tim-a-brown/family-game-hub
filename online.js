@@ -140,6 +140,8 @@
     function live(start) { var off = null, dead = false; start(function (o) { if (dead) o(); else off = o; }); return function () { dead = true; if (off) off(); }; }
     return {
       kind: 'firestore',
+      // the same list asked of the server now, not the listener's copy (the lobby pulled down)
+      list: function (game) { return db().then(function (d) { return d.collection(COL).where('game', '==', game).limit(30).get({ source: 'server' }); }).then(function (qs) { var l = []; qs.forEach(function (doc) { l.push(Object.assign({ code: doc.id }, doc.data())); }); return l; }); },
       rooms: function (game, cb, err) {
         return live(function (set) { db().then(function (d) { set(d.collection(COL).where('game', '==', game).limit(30).onSnapshot(function (qs) { var l = []; qs.forEach(function (doc) { l.push(Object.assign({ code: doc.id }, doc.data())); }); cb(l); }, err)); }).catch(err); });
       },
@@ -793,7 +795,11 @@
     off = T().rooms(o.game, got, function (e) { if (!alive) return; rooms.innerHTML = ''; rooms.appendChild(E('p', { class: 'ol-note', text: 'Couldn’t reach the tables. ' + errText(e) })); });
     // tables go stale without a heartbeat: look again now and then
     var tick = setInterval(function () { if (last.length) got(last); }, 10000);
-    return { close: function () { alive = false; clearInterval(tick); if (off) off(); }, refresh: function () { shownSig = null; got(last); } };
+    var pl = window.Kit && Kit.pull && T().list ? Kit.pull({ move: wrap, can: function () { return alive && !one.busy; }, run: function () {
+      var was = {}; last.forEach(function (r) { was[r.code] = 1; });
+      return T().list(o.game).then(function (l) { got(l); return { n: last.filter(function (r) { return !was[r.code]; }).length }; });
+    } }) : null;
+    return { close: function () { alive = false; clearInterval(tick); if (pl) pl.stop(); if (off) off(); }, refresh: function () { shownSig = null; got(last); } };
   }
 
   // Online.waitRoom(root, {code, host: bool, hostName, players: [{name, color, me, host}], max, onStart, onLeave, note})
