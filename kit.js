@@ -1914,11 +1914,24 @@
   }
   // Every online table you sit at: [{ id, code, at, mine, vs, file }], your move first. file is the page in games/
   // (with the room), so home adds 'games/' and a game page uses it as it is.
-  function netTurns() {
+  // Asked as plain web requests, only the parts it needs (the cloud code's own reads can sit for 10 seconds on a weak
+  // signal before they give up); those turn to the cloud code when that fails, unless o.quick, which rejects instead.
+  function netTurns(o) {
     if (!window.FGHSync || !FGHSync.isPin || !FGHSync.isPin() || !FGHSync.db) return Promise.resolve(null);
     return acctTag().then(function (tag) {
       if (!tag) return null;
-      return FGHSync.db().then(function (db) {
+      var F = FGHSync.restFind;
+      var web = function () {
+        function q(col, seat, st, parts) {
+          return F(col, [[seat + '.acct', 'EQUAL', tag], ['status', 'IN', st]], 10, parts)
+            .catch(function (e) { if (!e || !e.status) throw e; return F(col, [[seat + '.acct', 'EQUAL', tag]], 30, parts); })
+            .then(function (l) { return l.filter(function (x) { return st.indexOf(x.data.status) >= 0; }).map(function (x) { return { code: x.id, d: x.data, seat: seat }; }); });
+        }
+        var C = ['host', 'guest', 'status', 'game', 'hw', 'moves', 'at'], L = ['host', 'guest', 'status', 'pr', 'an', 'st', 'owner', 'at'];
+        return Promise.all([q('chessRooms', 'host', ['playing'], C), q('chessRooms', 'guest', ['playing'], C), q('lorcanaRooms', 'host', ['joined', 'playing'], L), q('lorcanaRooms', 'guest', ['joined', 'playing'], L),
+          F('turnRooms', [['accts', 'ARRAY_CONTAINS', tag]], 40, ['game', 'status', 'seats', 'turn', 'drive', 'at']).then(function (l) { return l.map(function (x) { return { code: x.id, d: x.data }; }); })]);
+      };
+      var lib = function () { return FGHSync.db().then(function (db) {
         function q(col, seat, st) {
           var c = db.collection(col);
           return c.where(seat + '.acct', '==', tag).where('status', 'in', st).limit(10).get()
@@ -1930,7 +1943,8 @@
         var tq = db.collection('turnRooms').where('accts', 'array-contains', tag).limit(40).get()
           .then(function (qs) { var l = []; qs.forEach(function (x) { l.push({ code: x.id, d: x.data() }); }); return l; }).catch(function () { return []; });
         return Promise.all([q('chessRooms', 'host', ['playing']), q('chessRooms', 'guest', ['playing']), q('lorcanaRooms', 'host', ['joined', 'playing']), q('lorcanaRooms', 'guest', ['joined', 'playing']), tq]);
-      }).then(function (r) {
+      }); };
+      return (!F ? lib() : o && o.quick ? web() : web().catch(lib)).then(function (r) {
         if (!r) return null;
         var out = [], seen = {};
         r[0].concat(r[1]).forEach(function (x) {
@@ -1966,7 +1980,7 @@
         if (FGHSync.inboxRead) FGHSync.inboxRead(out.filter(function (x) { return !x.mine; }).map(function (x) { return 'turn:' + x.id + ':' + x.code; }));
         return out;
       });
-    }).catch(function () { return null; });
+    }).catch(function (e) { if (o && o.quick) throw e; return null; });
   }
   // ── Giving up an online game (Tim, 2026-11-28: an online game waits for a player who has gone quiet for as long as
   // it takes, "but even in lorcana, allow an option to surrender by removing the online game from your keep playing
@@ -8729,7 +8743,9 @@
   // new things came in, a tick when nothing did, a gray crossed-out cloud when it couldn't reach anything, an arrow when a new
   // version is on its way. No words (a screen reader hears them).
   //   o: {on: element whose touches count (default the page), move: element(s) or fn that go down with the finger,
-  //       can: fn -> bool, not: selector left alone, run: fn -> Promise<{n: new things, off: couldn't reach, up: new version}>}
+  //       can: fn -> bool, not: selector left alone, run: fn -> Promise<{n: new things, off: couldn't reach, up: new version}>,
+  //       part: fn -> the same, for what has come in by then, late: how long it waits (ms)}
+  // The die never waits past LATE: it lands on what part() says (or the cloud), and whatever comes in later is still shown.
   // Returns {stop}; it lets go of the page by itself once what it moves is gone.
   var PULL_PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   function pullFace(v) {
@@ -8737,7 +8753,7 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">' + { ok: '<path d="M19 7 10 17l-5-5"/>', up: '<path d="M12 19V6M6 11.5 12 5.500l6 6"/>', off: '<path d="M17 18.500H9A6 6 0 0 1 5.3 7.700M10 5.800a6 6 0 0 1 5.3 4.700H17a4 4 0 0 1 3.3 6.200M4 3l16 18"/>' }[v] + '</svg>';
   }
   function pull(o) {
-    var REST = 66, ARM = 58, MIN = 700, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var REST = 66, ARM = 58, MIN = 450, LATE = o.late || 5000, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var st = null, busy = false, dead = false, P = null, d = 0, raf = 0;
     if (DEMO || IN_SHEET) return { stop: function () {} };
     function moved() { var m = typeof o.move === 'function' ? o.move() : o.move; return [].concat(m || []).filter(function (n) { return n && n.isConnected; }); }
@@ -8777,13 +8793,13 @@
         P.rx = -360 * Math.ceil((-P.rx + 200) / 360); P.ry = 360 * Math.ceil((P.ry + 120) / 360);
         P.cube.style.transition = 'transform .56s cubic-bezier(.2,1.25,.4,1)'; turn(); setTimeout(turned, 430);
       }
-      function turned() { if (!P) return; P.el.classList.add('down'); haptic(kind === 'new' ? 'success' : kind === 'off' ? 'error' : 'light'); setTimeout(away, kind === 'ok' ? 800 : 1150); }
+      function turned() { if (!P) return; P.el.classList.add('down'); haptic(kind === 'new' ? 'success' : kind === 'off' ? 'error' : 'light'); setTimeout(away, kind !== 'ok' ? 900 : calm ? 800 : 500); }
     }
     function check() {
       busy = true; P.el.classList.add('arm', 'go'); put(REST, calm ? '.15s linear' : '.32s cubic-bezier(.3,1.5,.5,1)'); sfx('roll'); haptic('medium'); say('Checking');
       var t0 = performance.now(), last = t0;
       if (!calm) (function spin(t) { var dt = Math.min(50, Math.max(0, (t || last) - last)); last = t || last; P.rx -= dt * .62; P.ry += dt * .37; turn(); raf = requestAnimationFrame(spin); })();
-      var late = new Promise(function (r) { setTimeout(function () { r({ off: 1 }); }, 12000); });
+      var late = new Promise(function (r) { setTimeout(function () { r((o.part && o.part()) || { off: 1 }); }, LATE); });
       Promise.race([Promise.resolve().then(o.run), late]).catch(function (e) { console.warn('[pull]', e); return { off: 1 }; }).then(function (v) {
         setTimeout(function () { if (P) land(v || {}); }, Math.max(0, MIN - (performance.now() - t0)));
       });

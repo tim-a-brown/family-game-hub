@@ -1168,13 +1168,13 @@
   function restGetAcct(path){
     return authHeaders().then(function(h){ return restGetDoc(path, h); });
   }
-  function restGetDoc(path, h){
+  function restGetDoc(path, h, only){
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, to = ctl ? setTimeout(function(){ ctl.abort(); }, 12000) : 0;
-    var url = 'https://firestore.googleapis.com/v1/projects/' + firebaseConfig.projectId + '/databases/(default)/documents/' + path + '?key=' + firebaseConfig.apiKey;
+    var url = 'https://firestore.googleapis.com/v1/projects/' + firebaseConfig.projectId + '/databases/(default)/documents/' + path + '?key=' + firebaseConfig.apiKey + (only ? '&mask.fieldPaths=' + only : '');
     return fetch(url, { cache: 'no-store', headers: h || {}, signal: ctl ? ctl.signal : undefined }).then(function(r){
       if(r.status === 404) return { exists: false, data: function(){ return null; } };
       if(!r.ok) throw new Error('read refused (' + r.status + ')');
-      return r.json().then(function(j){ var d = fromRest({ mapValue: { fields: j.fields || {} } }); return { exists: true, data: function(){ return d; } }; });
+      return r.json().then(function(j){ var d = fromRest({ mapValue: { fields: j.fields || {} } }); return { exists: true, up: j.updateTime || null, data: function(){ return d; } }; });
     }).then(function(x){ clearTimeout(to); return x; }, function(e){ clearTimeout(to); throw e; });
   }
   // A query as one plain web request (see restGetPin): [{ id, data }]. Used where waiting on the live connection
@@ -1190,6 +1190,26 @@
       clearTimeout(to);
       return (rows || []).filter(function(x){ return x && x.document; }).map(function(x){ return { id: x.document.name.split('/').pop(), data: fromRest({ mapValue: { fields: x.document.fields || {} } }) }; });
     }, function(e){ clearTimeout(to); throw e; });
+  }
+  // Several conditions at once ([field, 'EQUAL' | 'IN' | 'ARRAY_CONTAINS', value]) and, with fields, only those parts of each
+  // document (a table's saved game can be big, and a phone on a weak signal waits for every byte): [{ id, data }]. Rejects
+  // with .status when the cloud refused it, without one when nothing came back.
+  function restFind(col, where, limit, fields){
+    var fs = where.map(function(w){ return { fieldFilter: { field: { fieldPath: w[0] }, op: w[1], value: Array.isArray(w[2]) ? { arrayValue: { values: w[2].map(function(v){ return { stringValue: String(v) }; }) } } : { stringValue: String(w[2]) } } }; });
+    var q = { from: [{ collectionId: col }], where: fs.length > 1 ? { compositeFilter: { op: 'AND', filters: fs } } : fs[0], limit: limit || 20 };
+    if(fields) q.select = { fields: fields.map(function(f){ return { fieldPath: f }; }) };
+    return stFetch(stBase() + ':runQuery', { structuredQuery: q }, 8000).then(function(r){
+      if(!r.ok) throw Object.assign(new Error('query refused (' + r.status + ')'), { status: r.status });
+      return r.json();
+    }).then(function(rows){ return (rows || []).filter(function(x){ return x && x.document; }).map(function(x){ return { id: x.document.name.split('/').pop(), data: fromRest({ mapValue: { fields: x.document.fields || {} } }) }; }); });
+  }
+  // When the account's cloud copy last changed, without downloading it. SEEN_KEY keeps the time of the copy this device last
+  // took in: the same time again means there is nothing to fetch.
+  var SEEN_KEY = 'fgh_sync_seen';
+  function sawCloud(remote){ try{ if(remote && remote.up) LS.setItem(SEEN_KEY, JSON.stringify({ pin: acctKey(), t: remote.up })); else LS.removeItem(SEEN_KEY); }catch(e){} }
+  function cloudSame(){
+    var s = lsJSON(SEEN_KEY); if(!s || s.pin !== acctKey() || !s.t || dirtySinceLastPush() || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && LS.getItem('fgh_emu'))) return Promise.resolve(false);
+    return authHeaders().then(function(h){ return restGetDoc(acctPath(), h, 'updatedAt'); }).then(function(x){ return !!x.up && x.up === s.t; });
   }
   function getPinDoc(ref){
     var emu = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && LS.getItem('fgh_emu');
@@ -1208,7 +1228,7 @@
         return {hi:{}, gh:{}, label:null, bank:null, rklists:null, favs:null, favsAt:null, lorc:null, avatars:null, ghDel:null, links:null, isNew:true};
       }
       var d = doc.data() || {};
-      var result = { hi: hiFromFirestore(d.hi||{}), gh: d.gh||{}, label: d.label||null, labelAt: d.labelAt||null, bank: typeof d.bank === 'number' && isFinite(d.bank) ? d.bank : null, rklists: d.rklists||null, favs: d.favs||null, favsAt: d.favsAt||null, lorc: d.lorcana||null, avatars: d.avatars||null, ghDel: d.ghDel||null, links: d.links||null, players: d.players||null, prefs: d.prefs||null, prog: d.prog||null, pc: d.pc||null, isNew:false, moved: !!d.moved, kid: d.kid === true, to: d.to || null, movedAt: tsMs(d.updatedAt), reborn: tsMs(d.reborn) };
+      var result = { hi: hiFromFirestore(d.hi||{}), gh: d.gh||{}, label: d.label||null, labelAt: d.labelAt||null, bank: typeof d.bank === 'number' && isFinite(d.bank) ? d.bank : null, rklists: d.rklists||null, favs: d.favs||null, favsAt: d.favsAt||null, lorc: d.lorcana||null, avatars: d.avatars||null, ghDel: d.ghDel||null, links: d.links||null, players: d.players||null, prefs: d.prefs||null, prog: d.prog||null, pc: d.pc||null, isNew:false, moved: !!d.moved, kid: d.kid === true, to: d.to || null, movedAt: tsMs(d.updatedAt), reborn: tsMs(d.reborn), up: doc.up || null };
       console.log('[sync] pull', {
         rklists_count: result.rklists && result.rklists.lists ? asArray(result.rklists.lists).length : 0,
         favs_count: Array.isArray(result.favs) ? result.favs.length : 'absent',
@@ -1763,7 +1783,7 @@
         if(remote.bank !== null && remote.bank !== undefined) try{ LS.setItem('casino_bank', String(remote.bank)); }catch(e){}
         var local  = scanLocal();
         var merged = mergeSnapshots(local, remote);
-        writeSnapshotToLocal(merged); reconcileName();
+        writeSnapshotToLocal(merged); sawCloud(remote); reconcileName();
         return timed(R, 'upload', function(){ return pushNow({ force: !opts.soft }); }).then(function(r){ ssSet(PULL_KEY, String(Date.now())); return stSync(true).then(function(){ return r; }); });
       })
       .then(function(){
@@ -1782,9 +1802,35 @@
       });
   }
 
-  // Everything that comes from the cloud, asked for now and waited for (a page pulled down: Kit.pull): the saves and
-  // scores, then what linked players sent. Resolves like syncNow, {ok}
-  function freshNow(){ return syncNow().then(function(r){ return r && r.ok && r.reason !== 'guest' ? _linkP.then(function(){ return r; }) : r || { ok: false }; }); }
+  // A page pulled down (Kit.pull): is there anything new for this account? The saves and scores, the saved games and what
+  // linked players sent are asked for side by side, and it resolves, {ok}, as soon as they are on this device. Nobody waits
+  // for an upload (Tim, 2026-12-31: "It took 10 seconds to refresh": syncNow here sent the whole account back up first, one
+  // step after another): what this device has to send goes up afterwards, only the parts that changed. The account itself
+  // comes down only when the cloud's copy has changed since this device last took it in.
+  var _freshP = null;
+  function freshNow(){
+    if(_freshP) return _freshP;
+    if(!isPin()) return Promise.resolve({ ok: true, reason: 'guest' });
+    if(typeof navigator !== 'undefined' && navigator.onLine === false){ setStatus('offline'); return Promise.resolve({ ok: false, reason: 'offline' }); }
+    setStatus('syncing');
+    var R = runStart('Pulled down'), took = false;
+    var acct = timed(R, 'check', function(){ return cloudSame().catch(function(){ return false; }); }).then(function(same){
+      if(same) return;
+      return timed(R, 'cloud code', ensureFirebase).then(function(){ return timed(R, 'download', pullCloud); }).then(function(remote){
+        if(!stillMine(remote)) throw Object.assign(new Error('PIN moved'), { code: 'moved' });
+        takeLabel(remote); takePc(remote);
+        if(remote.bank !== null && remote.bank !== undefined) try{ LS.setItem('casino_bank', String(remote.bank)); }catch(e){}
+        writeSnapshotToLocal(mergeSnapshots(scanLocal(), remote)); sawCloud(remote); reconcileName(); took = true;
+        try{ document.dispatchEvent(new CustomEvent('fghsync:updated')); }catch(e){}
+      });
+    });
+    var all = Promise.all([acct, stSync(true), linkPoll(true)]);
+    acct.then(function(){ return took ? timed(R, 'upload', function(){ return pushNow(); }) : null; }).then(function(){
+      runDone(R); ssSet(PULL_KEY, String(Date.now())); setStatus('synced'); gdPull();
+      if(took && linksGet().own && LS.getItem('fgh_link_pub') !== pubSig()) linkPublish();
+    }, function(err){ runDone(R, err); console.warn('[sync] pulled down', err); setStatus('error', { error: (err && err.message) || String(err) }); });
+    return _freshP = all.then(function(){ _freshP = null; return { ok: true }; }, function(err){ _freshP = null; return { ok: false, error: err }; });
+  }
 
   function noteWrite(key){
     if(DEMO || (/\/games\//.test(location.pathname) && /[?&]defaults=1(&|$)/.test(location.search))) return;
@@ -1905,7 +1951,7 @@
           if(remote.bank !== null && remote.bank !== undefined) try{ LS.setItem('casino_bank', String(remote.bank)); }catch(e){}
           var local  = scanLocal();
           var merged = mergeSnapshots(local, remote);
-          writeSnapshotToLocal(merged); reconcileName();
+          writeSnapshotToLocal(merged); sawCloud(remote); reconcileName();
           try{ tagOldScores(); }catch(e){}
           return timed(R, 'upload', function(){ return pushNow(); });
         })
@@ -2990,7 +3036,7 @@
     logGet: function(){ try{ var a = JSON.parse(LS.getItem(DLOG) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } },
     lastSync: function(){ try{ return JSON.parse(LS.getItem(DLAST) || 'null'); }catch(e){ return null; } },
     logClear: function(){ try{ LS.removeItem(DLOG); }catch(e){} },
-    restQuery: restQuery,
+    restQuery: restQuery, restFind: restFind,
     warm: function(){ return ensureFirebase().then(function(){ return true; }, function(){ return false; }); },   // load the cloud code early (the sign-in page)
     signInWithPin: signInWithPin, changePin: changePin, weakPin: weakPin, randomPin: randomPin,
     setLabel: setLabel,

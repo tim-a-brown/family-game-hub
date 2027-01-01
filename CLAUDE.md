@@ -1228,8 +1228,12 @@ Underlying principles for everything:
     etc?"): `Kit.pull` (kit.js, `.k-pull` in kit.css). Only from the very top; the content goes with the finger and a die rolls in the gap, gold
     once letting go will check. It tumbles while the page asks and lands on the answer: pips for how many new things came, a tick for none, a gray
     crossed-out cloud when it couldn't reach anything (never a tick after a failed check), an arrow for a new version. No words; still under
-    reduced motion. Home (`homeFresh`): shut drawer only, never from Keep playing, while arranging or editing; it asks the network for the saves
-    (`FGHSync.freshNow`), the tables (`ftNow`), your turns and a new version, which home moves to once the pull is over (`swGo`). Also on the
+    reduced motion. Home (`homeFresh`): shut drawer only, never from Keep playing, while arranging or editing; it asks the network for the tables
+    (`ftNow`), your turns, then the saves (`FGHSync.freshNow`) and a new version, which home moves to once the pull is over (`swGo`).
+    **Quick on a weak signal** (Tim, 2026-12-31: "It took 10 seconds to refresh on the home screen": it waited for a whole-account download and
+    upload, one step after another): the die waits only for the tables and turns (small web requests, `FGHSync.restFind`), 4 s at most
+    (`late`, 5 s elsewhere), everything shows as it lands, and the saves come in behind. Never make a pull wait for an upload. `freshNow`
+    reads the account's stamp first and downloads it only when that changed (`fgh_sync_seen`). Also on the
     online lobbies (Online.lobby, turnnet.js, Chess, Lorcana), Game History, High Scores and the Sportsbook. Not on games in play, waiting
     rooms (live already) or pop-up sheets (pulled down, they close). A new page that shows other people's or synced things calls it too.
   - A sheet over the home screen must not let go of what is stuck to it: `body` is `overflow:clip` under a `.k-scrim`, never hidden.

@@ -2980,10 +2980,10 @@ var all = c.total > 0 && c.done >= c.total; pz.classList.toggle('done', all); da
   // Kit.netTurns does the looking (signed in with a PIN only: a few small one-off queries, at most once a minute here);
   // tapping one opens that game. What home has shown counts as told, so a game page doesn't drop a banner for it too.
   var netTurns = [], netAt = 0;
-  function loadNetTurns() {
-    if (!window.FGHSync || !FGHSync.isPin || !FGHSync.isPin() || Date.now() - netAt < 60000) return Promise.resolve();
+  function loadNetTurns(quick) {
+    if (!window.FGHSync || !FGHSync.isPin || !FGHSync.isPin() || (!quick && Date.now() - netAt < 60000)) return Promise.resolve();
     netAt = Date.now();
-    return Kit.netTurns().then(function (out) {
+    return Kit.netTurns({ quick: !!quick }).then(function (out) {
       if (!out) return;
       out.forEach(function (x) { x.href = 'games/' + x.file; });
         // your move first (newest first), then the ones waiting on the other player
@@ -2996,7 +2996,7 @@ var all = c.total > 0 && c.done >= c.total; pz.classList.toggle('done', all); da
         Kit.turnsMark(out);
         turnBadge();
         renderRail();
-    }).catch(function (e) { console.warn('[home] online games', e); });
+    }).catch(function (e) { if (quick) throw e; console.warn('[home] online games', e); });
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') loadNetTurns(); });
   setInterval(function () { if (document.visibilityState === 'visible') loadNetTurns(); }, 61000);   // (home left open: a move the other player made shows up within a minute)
@@ -3128,14 +3128,15 @@ var all = c.total > 0 && c.done >= c.total; pz.classList.toggle('done', all); da
     tablesIn(fresh.length > 0); refreshLive();
     if (FT.sheet) FT.sheet.paint();
   }
-  // Pulled down from the top (Kit.pull), home asks for everything it shows, whatever the live listeners last said: your saves,
-  // favorites and today's puzzles from your other devices, what linked players sent, games back on your move, the open tables,
-  // and a new version of the app (which home then moves to by itself, as it does on coming back: swGo). Rejects when the
-  // tables couldn't be read.
+  // Pulled down from the top (Kit.pull), home asks for everything it shows, whatever the live listeners last said: the open
+  // tables, games back on your move, your saves, favorites and today's puzzles from your other devices, what linked players
+  // sent, and a new version of the app (which home then moves to by itself, as it does on coming back: swGo). Each one shows
+  // as it comes in. The die is the answer to who's around: it waits for the tables and your turns, both small, and gives the
+  // rest a moment (GRACE) to be counted too; on a slow signal they come in behind it.
   function ftNow() {
     if (!FT.keys || !FGHSync.restQuery) return Promise.resolve();
     var key = FT.key;
-    return Promise.all(FT_COLS.map(function (col) { return FGHSync.restQuery(col, ftField(col), FT.keys, 20).then(function (l) { if (FT.key === key) FT.rest[col] = { at: Date.now(), l: l.map(function (x) { return { code: x.id, d: x.data }; }) }; }); })).then(function () { if (FT.key === key) ftEval(); });
+    return Promise.all(FT_COLS.map(function (col) { return FGHSync.restQuery(col, ftField(col), FT.keys, 20).then(function (l) { if (FT.key === key) { FT.rest[col] = { at: Date.now(), l: l.map(function (x) { return { code: x.id, d: x.data }; }) }; ftEval(); } }); }));
   }
   function homeHas() {
     var m = {};
@@ -3145,23 +3146,22 @@ var all = c.total > 0 && c.done >= c.total; pz.classList.toggle('done', all); da
     linkReqs().forEach(function (x) { m['r' + x.id] = 1; });
     return m;
   }
+  var fresh = null;   // the pull under way: {was, pin, miss, wait: tables and turns still to answer, up}
+  function homeSaid() { renderRail(); var h = homeHas(); return { n: Object.keys(h).filter(function (k) { return !fresh.was[k]; }).length, off: fresh.miss > 0 || fresh.wait > 0, up: fresh.up }; }
   function homeFresh() {
     if (navigator.onLine === false) return Promise.resolve({ off: 1 });
-    var was = homeHas(), pin = window.FGHSync && FGHSync.isPin && FGHSync.isPin(), miss = 0;
-    var ask = function (p) { return Promise.resolve(p).catch(function (e) { miss++; console.warn('[home] pulled down', e); }); };
-    var reg = typeof swReg === 'undefined' ? null : swReg;
-    var jobs = [ask(reg ? reg.update().then(function (r) { r = r || reg; return !!(r.installing || r.waiting); }) : false)];
-    if (pin) {
-      netAt = 0;
-      jobs.push(ask(FGHSync.freshNow().then(function (r) { if (!r.ok) throw r.error || new Error(r.reason || 'sync'); })), ask(ftNow()), ask(loadNetTurns()));
-    }
-    return Promise.all(jobs).then(function (r) {
-      renderRail();
-      var n = Object.keys(homeHas()).filter(function (k) { return !was[k]; }).length;
-      return { n: n, off: miss > 0, up: r[0] };
-    });
+    var f = fresh = { was: homeHas(), miss: 0, wait: 0, up: false }, GRACE = 1100, reg = typeof swReg === 'undefined' ? null : swReg;
+    var bad = function (e) { f.miss++; console.warn('[home] pulled down', e); };
+    var soon = function (p) { f.wait++; return p.then(function () { f.wait--; }, function (e) { f.wait--; bad(e); }); };
+    if (reg) reg.update().then(function (r) { r = r || reg; f.up = !!(r.installing || r.waiting); }).catch(function () {});
+    if (!(window.FGHSync && FGHSync.isPin && FGHSync.isPin())) return sleepFor(300).then(homeSaid);
+    // (the saves start once the tables and turns are in, or soon after anyway: on a weak signal they would slow them down)
+    var who = Promise.all([soon(ftNow()), soon(loadNetTurns(true))]);
+    var saves = Promise.race([who, sleepFor(2500)]).then(function () { return FGHSync.freshNow(); }).then(function (r) { if (!r.ok) throw r.error || new Error(r.reason || 'sync'); renderRail(); }).catch(bad);
+    return Promise.all([who, Promise.race([saves, sleepFor(GRACE)])]).then(homeSaid);
   }
-  Kit.pull({ on: $('front'), not: '.dock,.top button', run: homeFresh,
+  function sleepFor(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  Kit.pull({ on: $('front'), not: '.dock,.top button', run: homeFresh, late: 4000, part: function () { return fresh && homeSaid(); },
     move: function () { return [].slice.call($('front').children).filter(function (n) { return !n.matches('.top,.dock,.fr-dim'); }); },
     can: function () { return drIsShut() && !DR.run && !DR.grab && !wiggling && !dragOn && !editing; } });
   // a table's heartbeat stops when its page closes: look again every 15 s so it leaves on time
