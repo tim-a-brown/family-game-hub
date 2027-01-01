@@ -1323,6 +1323,10 @@ Underlying principles for everything:
   the puzzle sets one of them.** `scripts/swipe-sim.js` measures the matching over made-up slides: run it before and after
   any change to it. Holding space 380 ms blanks the keys (`.k-osk-tp`) and the slide moves the caret, measured on a copy of
   the box (`stops`), with a gold caret (`.k-osk-car`) drawn over the page; space itself is typed as the finger lifts.
+- **The Kit keyboard draws the caret** (Tim, 2026-12-31: "the cursor isn't visible outside of when it's moving"). An
+  iPhone showed none of its own in these boxes, so `.k-osk-car` stands in the box for as long as the keyboard is up, in the
+  box's own caret color (so a box sets its caret with `caret-color` or `color` as ever), and the box's own is hidden
+  (`data-osk-car`). Only an iPhone shows whether its own caret would have; Chromium always draws one.
 - **Every game is in Night glass** (the sweep of 2026-11-14, every game page, its own folder and history view). The line
   between what a game keeps and what follows the look: **anything that would be printed on the physical game keeps its own
   type and look** (a show's logo, words printed on a felt, card faces, dice, a pinball playfield, slot reels, an arcade
